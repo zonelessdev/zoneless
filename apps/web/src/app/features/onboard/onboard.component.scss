@@ -166,18 +166,6 @@
   }
 }
 
-.disabled-button {
-  opacity: $dimmed-disabled;
-  cursor: default;
-
-  &:hover {
-    opacity: $dimmed-disabled;
-    transform: none;
-    box-shadow: none;
-    background-color: $base-color;
-  }
-}
-
 .feature-wrapper {
   margin-top: $spacing-extra-large;
 }
