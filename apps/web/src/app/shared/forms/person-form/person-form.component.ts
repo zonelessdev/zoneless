@@ -16,7 +16,6 @@ import { Person } from '@zoneless/shared-types';
 
 import { TestModeBannerComponent } from '../../ui';
 import {
-  NAME_MIN_LENGTH,
   NAME_MAX_LENGTH,
   ISO_CODES,
   GetCountryDialCode,
@@ -338,8 +337,6 @@ export class PersonFormComponent implements OnInit, OnChanges {
     const value = this.firstName();
     if (!value || !value.trim()) {
       this.firstNameError.set('Please enter a first name');
-    } else if (value.trim().length < NAME_MIN_LENGTH) {
-      this.firstNameError.set('First name is too short');
     } else if (value.length > NAME_MAX_LENGTH) {
       this.firstNameError.set('First name is too long');
     } else if (/^\d+$/.test(value.trim())) {
@@ -353,8 +350,6 @@ export class PersonFormComponent implements OnInit, OnChanges {
     const value = this.lastName();
     if (!value || !value.trim()) {
       this.lastNameError.set('Please enter a last name');
-    } else if (value.trim().length < NAME_MIN_LENGTH) {
-      this.lastNameError.set('Last name is too short');
     } else if (value.length > NAME_MAX_LENGTH) {
       this.lastNameError.set('Last name is too long');
     } else if (/^\d+$/.test(value.trim())) {

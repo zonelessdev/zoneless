@@ -124,17 +124,25 @@ function BuildAccount(overrides: Partial<Account> = {}): Account {
 
 describe('IdentityValidators', () => {
   describe('CheckPersonName', () => {
-    it('rejects empty, short, digit-only, and placeholder names', () => {
+    it('rejects empty, digit-only, and placeholder names', () => {
       expect(CheckPersonName('').valid).toBe(false);
-      expect(CheckPersonName('A').valid).toBe(false);
       expect(CheckPersonName('12345').valid).toBe(false);
       expect(CheckPersonName('test').valid).toBe(false);
       expect(CheckPersonName('xxxx').valid).toBe(false);
+      expect(CheckPersonName('--').valid).toBe(false);
     });
 
     it('accepts real names', () => {
       expect(CheckPersonName('Alice').valid).toBe(true);
+      expect(CheckPersonName('K').valid).toBe(true);
       expect(CheckPersonName("O'Brien").valid).toBe(true);
+    });
+
+    it('accepts names written in non-Latin scripts', () => {
+      expect(CheckPersonName('ಮಂಜುನಾಥ').valid).toBe(true);
+      expect(CheckPersonName('Дмитрий').valid).toBe(true);
+      expect(CheckPersonName('محمد').valid).toBe(true);
+      expect(CheckPersonName('丽丽').valid).toBe(true);
     });
   });
 

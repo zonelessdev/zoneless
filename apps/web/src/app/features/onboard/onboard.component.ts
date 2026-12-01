@@ -2,6 +2,9 @@ import {
   Component,
   OnInit,
   ChangeDetectionStrategy,
+  ElementRef,
+  Injector,
+  afterNextRender,
   inject,
   signal,
   WritableSignal,
@@ -57,6 +60,8 @@ enum OnboardStep {
 export class OnboardComponent implements OnInit {
   private readonly meta = inject(MetaService);
   private readonly router = inject(Router);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
   readonly accountService = inject(AccountService);
   private readonly accountLinkService = inject(AccountLinkService);
   readonly personService = inject(PersonService);
@@ -85,10 +90,6 @@ export class OnboardComponent implements OnInit {
 
   showPersonErrors: WritableSignal<boolean> = signal(false);
   showWalletErrors: WritableSignal<boolean> = signal(false);
-
-  personFormValid: WritableSignal<boolean> = signal(false);
-  accountTypeFormValid: WritableSignal<boolean> = signal(true);
-  walletFormValid: WritableSignal<boolean> = signal(false);
 
   // Edit panel state
   editPersonPanelOpen: WritableSignal<boolean> = signal(false);
@@ -192,30 +193,14 @@ export class OnboardComponent implements OnInit {
     this.step.set(OnboardStep.FINISH);
   }
 
-  OnPersonFormChange(): void {
-    // Form data tracked through personService after save
-  }
-
-  OnPersonValidationChange(isValid: boolean): void {
-    this.personFormValid.set(isValid);
-  }
-
-  OnAccountTypeValidationChange(isValid: boolean): void {
-    this.accountTypeFormValid.set(isValid);
-  }
-
   ShowBusinessDetails(): boolean {
     return IsBusinessAccount(this.accountService.account());
-  }
-
-  OnWalletValidationChange(isValid: boolean): void {
-    this.walletFormValid.set(isValid);
   }
 
   async Next(): Promise<void> {
     const currentStep = this.step();
 
-    if (!this.IsStepValid(currentStep)) {
+    if (!this.ValidateStep(currentStep)) {
       this.ShowStepErrors(currentStep);
       return;
     }
@@ -233,12 +218,15 @@ export class OnboardComponent implements OnInit {
     }
   }
 
-  IsStepValid(step: number): boolean {
+  ValidateStep(step: number): boolean {
     switch (step) {
-      case OnboardStep.PERSON:
-        return this.personFormValid() && this.accountTypeFormValid();
+      case OnboardStep.PERSON: {
+        const accountTypeValid = this.accountTypeForm.ValidateAll();
+        const personValid = this.personForm.ValidateAll();
+        return accountTypeValid && personValid;
+      }
       case OnboardStep.WALLET:
-        return this.walletFormValid();
+        return this.walletForm.ValidateAll();
       case OnboardStep.FINISH:
         return true;
       default:
@@ -249,6 +237,15 @@ export class OnboardComponent implements OnInit {
   ShowStepErrors(step: number): void {
     if (step === OnboardStep.PERSON) this.showPersonErrors.set(true);
     if (step === OnboardStep.WALLET) this.showWalletErrors.set(true);
+
+    // The first invalid field is often above the fold of a long form
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector('.error')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      { injector: this.injector }
+    );
   }
 
   async SaveStep(step: number): Promise<void> {
@@ -286,11 +283,6 @@ export class OnboardComponent implements OnInit {
 
       if (!account || !person || !this.personForm || !this.accountTypeForm) {
         throw new Error('Account or person not found');
-      }
-
-      if (!this.accountTypeForm.ValidateAll()) {
-        this.showPersonErrors.set(true);
-        throw new Error('Please complete your account type details');
       }
 
       await this.accountService.UpdateAccount(
@@ -380,10 +372,6 @@ export class OnboardComponent implements OnInit {
 
   GetLinkContext() {
     return this.accountLinkService.linkContext();
-  }
-
-  IsNextButtonEnabled(step: number): boolean {
-    return this.IsStepValid(step);
   }
 
   // Edit Person Panel

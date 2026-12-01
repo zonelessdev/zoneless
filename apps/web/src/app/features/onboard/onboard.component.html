@@ -83,15 +83,12 @@
             mode="onboard"
             [person]="personService.person()"
             [showErrors]="showPersonErrors()"
-            (formChange)="OnPersonFormChange()"
-            (validationChange)="OnPersonValidationChange($event)"
           >
             <app-account-type-form
               #onboardAccountTypeForm
               mode="onboard"
               [account]="accountService.account()"
               [showErrors]="showPersonErrors()"
-              (validationChange)="OnAccountTypeValidationChange($event)"
             ></app-account-type-form>
           </app-person-form>
 
@@ -107,8 +104,6 @@
               type="button"
               class="action-button action-button-wide"
               (click)="Next()"
-              [class.disabled-button]="!IsNextButtonEnabled(step())"
-              [disabled]="!IsNextButtonEnabled(step())"
             >
               Continue
             </button>
@@ -122,7 +117,6 @@
             mode="onboard"
             [wallet]="externalWalletService.wallet()"
             [showErrors]="showWalletErrors()"
-            (validationChange)="OnWalletValidationChange($event)"
           ></app-external-wallet-form>
 
           <div class="form-navigation">
@@ -137,8 +131,6 @@
               type="button"
               class="action-button action-button-wide"
               (click)="Next()"
-              [class.disabled-button]="!IsNextButtonEnabled(step())"
-              [disabled]="!IsNextButtonEnabled(step())"
             >
               Continue
             </button>
@@ -335,7 +327,6 @@
       [wallet]="externalWalletService.wallet()"
       [isOpen]="editWalletPanelOpen()"
       [showErrors]="editWalletShowErrors()"
-      (validationChange)="OnWalletValidationChange($event)"
     ></app-external-wallet-form>
   </app-slide-panel>
 </div>

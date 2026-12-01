@@ -168,15 +168,11 @@ export function CheckPersonName(
   }
 
   const trimmed = name.trim();
-  if (trimmed.length < 2) {
-    return { valid: false, reason: 'Name must be at least 2 characters' };
-  }
-
   if (/^\d+$/.test(trimmed)) {
     return { valid: false, reason: 'Name cannot be only numbers' };
   }
 
-  if (/^(.)\1+$/i.test(trimmed)) {
+  if (/^([a-z])\1+$/i.test(trimmed)) {
     return { valid: false, reason: 'Name looks invalid' };
   }
 
@@ -185,7 +181,7 @@ export function CheckPersonName(
     return { valid: false, reason: 'Please enter a real name' };
   }
 
-  if (!/[a-zA-Z]/.test(trimmed)) {
+  if (!/\p{L}/u.test(trimmed)) {
     return { valid: false, reason: 'Name must contain letters' };
   }
 
