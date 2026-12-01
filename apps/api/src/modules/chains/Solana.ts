@@ -15,6 +15,7 @@ import {
   TransactionInstruction,
   ParsedTransactionWithMeta,
   ConfirmedSignatureInfo,
+  SendTransactionError,
 } from '@solana/web3.js';
 import bs58 from 'bs58';
 import {
@@ -169,6 +170,9 @@ const CONFIRM_POLL_MS = 400;
 const CONFIRM_MAX_ATTEMPTS = 75; // ~30s at 400ms
 const MAX_RETRIES = 3;
 const INITIAL_RETRY_DELAY_MS = 2000;
+// An RPC node that is a slot or two behind catches up within this window.
+const PREFLIGHT_MAX_RETRIES = 3;
+const PREFLIGHT_RETRY_DELAY_MS = 500;
 
 // Solana transaction size limit (~1232 bytes) constrains how many transfers fit in one tx.
 // Each transfer is ~35 bytes, creating a token account adds ~165 bytes.
@@ -461,13 +465,7 @@ export class Solana {
     try {
       const transactionBuffer = Buffer.from(signedTransaction, 'base64');
 
-      const signature = await this.WithRetry(() =>
-        this.connection.sendRawTransaction(transactionBuffer, {
-          skipPreflight: false,
-          preflightCommitment: 'confirmed',
-          maxRetries: 3,
-        })
-      );
+      const signature = await this.SendRawTransaction(transactionBuffer);
 
       // Poll via HTTP — confirmTransaction's websocket path hangs on many RPCs.
       const confirmed = await this.WaitForSignatureConfirmation(signature);
@@ -512,6 +510,37 @@ export class Solana {
         viewer_url: '',
         failure_message: `Broadcast failed: ${errorMessage}`,
       };
+    }
+  }
+
+  /**
+   * Send a signed transaction, resending it when preflight rejects it before
+   * any program ran (no logs). RPC pools can serve the blockhash and the
+   * simulation from different nodes, so a node that is behind reports a fresh
+   * blockhash as not found. The same signed bytes can only land once.
+   */
+  private async SendRawTransaction(transactionBuffer: Buffer): Promise<string> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.WithRetry(() =>
+          this.connection.sendRawTransaction(transactionBuffer, {
+            skipPreflight: false,
+            preflightCommitment: 'confirmed',
+            maxRetries: 3,
+          })
+        );
+      } catch (error) {
+        const neverExecuted =
+          error instanceof SendTransactionError &&
+          error.transactionError.logs?.length === 0;
+        if (!neverExecuted || attempt >= PREFLIGHT_MAX_RETRIES) {
+          throw error;
+        }
+        console.log(
+          `[Solana] Preflight rejected the transaction before it ran, resending in ${PREFLIGHT_RETRY_DELAY_MS}ms...`
+        );
+        await Sleep(PREFLIGHT_RETRY_DELAY_MS);
+      }
     }
   }
 

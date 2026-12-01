@@ -2,6 +2,7 @@ import {
   AccountInfo,
   Keypair,
   PublicKey,
+  SendTransactionError,
   SystemProgram,
   Transaction,
 } from '@solana/web3.js';
@@ -256,5 +257,75 @@ describe('Solana batch payout wallet checks', () => {
     await expect(Build(solana)).rejects.toMatchObject({
       message: expect.stringContaining('needs at least 0.00204428 SOL'),
     });
+  });
+});
+
+describe('Solana broadcast preflight retries', () => {
+  const SIGNATURE = 'sig_broadcast';
+
+  function PreflightError(logs: string[]): SendTransactionError {
+    return new SendTransactionError({
+      action: 'simulate',
+      signature: '',
+      transactionMessage: 'Transaction simulation failed',
+      logs,
+    });
+  }
+
+  function StubSolana(sendRawTransaction: jest.Mock) {
+    const solana = new Solana();
+    Object.assign(solana.connection, {
+      sendRawTransaction,
+      getSignatureStatuses: jest.fn().mockResolvedValue({
+        value: [{ err: null, confirmationStatus: 'confirmed' }],
+      }),
+    });
+    return solana;
+  }
+
+  async function Broadcast(solana: Solana) {
+    const result = solana.BroadcastSignedTransaction('c2lnbmVk');
+    await jest.runAllTimersAsync();
+    return result;
+  }
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('resends a transaction that preflight rejected before it ran', async () => {
+    const sendRawTransaction = jest
+      .fn()
+      .mockRejectedValueOnce(PreflightError([]))
+      .mockResolvedValue(SIGNATURE);
+
+    const result = await Broadcast(StubSolana(sendRawTransaction));
+
+    expect(result).toMatchObject({ status: 'paid', signature: SIGNATURE });
+    expect(sendRawTransaction).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails once the resends run out', async () => {
+    const sendRawTransaction = jest.fn().mockRejectedValue(PreflightError([]));
+
+    const result = await Broadcast(StubSolana(sendRawTransaction));
+
+    expect(result.status).toBe('failed');
+    expect(sendRawTransaction).toHaveBeenCalledTimes(4);
+  });
+
+  it('does not resend a transaction whose program failed in simulation', async () => {
+    const sendRawTransaction = jest
+      .fn()
+      .mockRejectedValue(
+        PreflightError(['Program log: Error: insufficient funds'])
+      );
+
+    const result = await Broadcast(StubSolana(sendRawTransaction));
+
+    expect(result).toMatchObject({
+      status: 'failed',
+      failure_message: expect.stringContaining('insufficient funds'),
+    });
+    expect(sendRawTransaction).toHaveBeenCalledTimes(1);
   });
 });
