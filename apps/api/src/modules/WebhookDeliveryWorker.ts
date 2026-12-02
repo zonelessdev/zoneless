@@ -14,6 +14,9 @@ import { Logger } from '../utils/Logger';
 const DEFAULT_BATCH_SIZE = 20;
 const MAX_BATCH_SIZE = 100;
 
+/** A run stops claiming after this long; a request already in flight still finishes. */
+export const WEBHOOK_BATCH_TIME_BUDGET_SECONDS = 25;
+
 export type WebhookDeliveryOutcome = 'succeeded' | 'retrying' | 'failed';
 
 export type WebhookDeliveryBatchResult = Omit<WebhookDeliveryBatch, 'object'>;
@@ -44,8 +47,9 @@ export class WebhookDeliveryWorker {
       retrying: 0,
       failed: 0,
     };
+    const deadline = Now() + WEBHOOK_BATCH_TIME_BUDGET_SECONDS;
 
-    for (let index = 0; index < limit; index++) {
+    for (let index = 0; index < limit && Now() < deadline; index++) {
       const delivery = await this.deliveryModule.ClaimNext(
         options.platformAccountId
       );
