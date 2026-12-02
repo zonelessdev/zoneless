@@ -48,16 +48,19 @@ export class Database {
   /**
    * Atomically find and update a document matching an arbitrary filter.
    * Returns null when no document matches (e.g. claim already taken).
+   * `sort` picks which document is updated when several match.
    */
   async FindOneAndUpdateByFilter<T>(
     collection: string,
     filter: Record<string, unknown>,
     data: Record<string, unknown>,
-    session?: ClientSession
+    session?: ClientSession,
+    sort?: Record<string, 1 | -1>
   ): Promise<T | null> {
     const model = this.GetModel(collection);
     const options: mongoose.QueryOptions = { new: true };
     if (session) options.session = session;
+    if (sort) options.sort = sort;
     const result = await model
       .findOneAndUpdate(filter, data, options)
       .lean()

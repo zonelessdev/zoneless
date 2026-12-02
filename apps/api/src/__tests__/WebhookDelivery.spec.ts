@@ -129,19 +129,28 @@ class DeliveryStore extends Database {
   override async FindOneAndUpdateByFilter<T>(
     collection: string,
     filter: Record<string, unknown>,
-    data: Record<string, unknown>
+    data: Record<string, unknown>,
+    _session?: undefined,
+    sort: Record<string, 1 | -1> = {}
   ): Promise<T | null> {
-    for (const [key, row] of this.rows) {
-      if (!key.startsWith(`${collection}:`) || !MatchesFilter(row, filter)) {
-        continue;
-      }
+    const matches = [...this.rows].filter(
+      ([key, row]) =>
+        key.startsWith(`${collection}:`) && MatchesFilter(row, filter)
+    );
 
-      const next = ApplyUpdate(row, data);
-      this.rows.set(key, next);
-      return next as T;
+    for (const [field, direction] of Object.entries(sort)) {
+      matches.sort(
+        ([, a], [, b]) =>
+          ((a[field] as number) - (b[field] as number)) * direction
+      );
     }
 
-    return null;
+    const [match] = matches;
+    if (!match) return null;
+
+    const next = ApplyUpdate(match[1], data);
+    this.rows.set(match[0], next);
+    return next as T;
   }
 
   override async Find<T>(
@@ -714,6 +723,25 @@ describe('WebhookDelivery', () => {
         failed: 0,
       });
       expect(send).not.toHaveBeenCalled();
+    });
+
+    it('should attempt the delivery that has been due longest first', async () => {
+      const second = MakeEndpoint({
+        id: 'we_z_test002',
+        url: 'https://example.com/second',
+      });
+      const [newer, older] = await deliveries.CreateDeliveriesForEvent(event, [
+        endpoint,
+        second,
+      ]);
+      await store.Update<WebhookDelivery>(COLLECTION, older.id, {
+        next_attempt_at: now - 60,
+      });
+
+      await worker.ProcessBatch({ limit: 1 });
+
+      expect(ReadDelivery(older.id).status).toBe('succeeded');
+      expect(ReadDelivery(newer.id).status).toBe('pending');
     });
 
     const endpointStates: Array<[string, WebhookEndpointRecord | null]> = [
