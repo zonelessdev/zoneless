@@ -149,7 +149,11 @@ export class WebhookDeliveryWorker {
       return settled ? 'succeeded' : null;
     }
 
-    const status = await this.deliveryModule.RecordFailure(delivery, attempt);
+    const status = await this.deliveryModule.RecordFailure(
+      delivery,
+      attempt,
+      event
+    );
     if (status === null) return null;
 
     return status === 'failed' ? 'failed' : 'retrying';

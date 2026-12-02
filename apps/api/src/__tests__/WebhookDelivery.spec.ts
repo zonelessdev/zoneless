@@ -45,7 +45,7 @@ const EVENT_ID = 'evt_z_test001';
 const ENDPOINT_ID = 'we_z_test001';
 const OTHER_PLATFORM = 'acct_z_other';
 const COLLECTION = 'WebhookDeliveries';
-const RETRY_BACKOFF_SECONDS = WEBHOOK_RETRY_BACKOFF_SECONDS;
+const RETRY_BACKOFF_SECONDS = WEBHOOK_RETRY_BACKOFF_SECONDS.test;
 
 type Row = Record<string, unknown>;
 
@@ -457,6 +457,29 @@ describe('WebhookDelivery', () => {
       expect(send).toHaveBeenCalledTimes(4);
     });
 
+    it('should retry a live event with exponential backoff for up to three days', async () => {
+      event = MakeEvent({ livemode: true });
+      await store.Set('Events', EVENT_ID, event);
+      send.mockResolvedValue(MakeResult('http_error', 503, 'HTTP 503'));
+      const delivery = await SeedDelivery();
+
+      for (const backoff of WEBHOOK_RETRY_BACKOFF_SECONDS.live) {
+        expect((await worker.ProcessBatch()).retrying).toBe(1);
+        expect(ReadDelivery(delivery.id).next_attempt_at).toBe(now + backoff);
+        now += backoff;
+      }
+
+      expect(now - event.created).toBeLessThanOrEqual(3 * 24 * 60 * 60);
+      expect((await worker.ProcessBatch()).failed).toBe(1);
+
+      const stored = ReadDelivery(delivery.id);
+      expect(stored.status).toBe('failed');
+      expect(stored.next_attempt_at).toBeNull();
+      expect(stored.attempts).toHaveLength(
+        WEBHOOK_RETRY_BACKOFF_SECONDS.live.length + 1
+      );
+    });
+
     it('should stop retrying once a later attempt succeeds', async () => {
       send.mockResolvedValue(
         MakeResult(
@@ -684,7 +707,7 @@ describe('WebhookDelivery', () => {
 
       expect(owner.claim_token).not.toBe(stale.claim_token);
 
-      expect(await deliveries.RecordFailure(stale, attempt)).toBeNull();
+      expect(await deliveries.RecordFailure(stale, attempt, event)).toBeNull();
       expect(await deliveries.RecordSuccess(stale, attempt)).toBe(false);
       expect(await deliveries.MarkFailed(delivery.id, stale.claim_token)).toBe(
         false
@@ -706,7 +729,7 @@ describe('WebhookDelivery', () => {
         claim_token: null,
       });
 
-      expect(await deliveries.RecordFailure(stale, attempt)).toBeNull();
+      expect(await deliveries.RecordFailure(stale, attempt, event)).toBeNull();
       expect(await deliveries.RecordSuccess(stale, attempt)).toBe(false);
 
       expect(ReadDelivery(delivery.id).status).toBe('succeeded');

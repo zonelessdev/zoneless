@@ -310,6 +310,18 @@ const webhookEndpoint = await zoneless.webhookEndpoints.create({
         },
         {
           type: 'paragraph',
+          text: 'If your endpoint does not return a <code>2xx</code> response, Zoneless retries the delivery with exponential backoff for up to three days in live mode, and three times over a few hours in test mode. Retries of an event stop if the endpoint is disabled or deleted when the next attempt is due.',
+          html: true,
+        },
+        {
+          type: 'callout',
+          variant: 'info',
+          title: 'Self-hosting. ',
+          text: "Retries are sent when <code>POST /v1/webhook_deliveries/process_for_platform</code> is called with your platform API key. Call it every minute from cron or your host's job runner. Zoneless Cloud does this for you.",
+          html: true,
+        },
+        {
+          type: 'paragraph',
           text: 'Use the <a href="/events">Events API</a> to inspect event history and retrieve an event when recovering or reconciling application state.',
           html: true,
         },
