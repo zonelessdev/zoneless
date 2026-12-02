@@ -63,6 +63,5 @@ Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBU
 
 ## Commits and pull requests
 
-- Commit messages and PR titles use [Conventional Commits](./CONTRIBUTING.md#commit-messages), for example `fix: add missing countries to the country list`. The PR title becomes the squash commit on `main`.
+- Commit messages and PR titles use [Conventional Commits](./CONTRIBUTING.md#commit-messages), for example `feat: add payout failure webhook`. The PR title becomes the squash commit on `main`.
 - Fill out the PR template. In the description, say what changed and why in a sentence or two. Leave out how you did it and the choices you made along the way.
-- Do not single out sensitive details, such as naming sanctioned countries, in commit messages or PR descriptions.
