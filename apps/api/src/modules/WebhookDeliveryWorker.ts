@@ -103,8 +103,14 @@ export class WebhookDeliveryWorker {
       delivery.webhook_endpoint_id
     );
 
-    if (!event || !endpoint || endpoint.status !== 'enabled') {
-      Logger.warn('Webhook delivery abandoned: endpoint is gone or disabled', {
+    const expired =
+      event !== null && this.deliveryModule.IsRetryWindowClosed(event);
+
+    if (!event || !endpoint || endpoint.status !== 'enabled' || expired) {
+      Logger.warn('Webhook delivery abandoned', {
+        reason: expired
+          ? 'retry window has closed'
+          : 'endpoint is gone or disabled',
         deliveryId: delivery.id,
         eventId: delivery.event_id,
         webhookEndpointId: delivery.webhook_endpoint_id,

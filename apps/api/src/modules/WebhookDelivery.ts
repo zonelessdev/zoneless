@@ -16,6 +16,9 @@ export const WEBHOOK_RETRY_BACKOFF_SECONDS = [5 * 60, 60 * 60, 6 * 60 * 60];
 export const WEBHOOK_DELIVERY_LOCK_SECONDS =
   WEBHOOK_REQUEST_TIMEOUT_SECONDS + 30;
 
+/** No attempt is made once the event is older than this. */
+export const WEBHOOK_RETRY_WINDOW_SECONDS = 3 * 24 * 60 * 60;
+
 export class WebhookDeliveryModule {
   private readonly db: Database;
 
@@ -98,6 +101,10 @@ export class WebhookDeliveryModule {
     );
 
     return settled ? status : null;
+  }
+
+  IsRetryWindowClosed(event: Event): boolean {
+    return Now() > event.created + WEBHOOK_RETRY_WINDOW_SECONDS;
   }
 
   async MarkFailed(
