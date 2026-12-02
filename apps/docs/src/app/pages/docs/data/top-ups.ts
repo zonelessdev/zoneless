@@ -960,7 +960,7 @@ const result = await zoneless.topups.checkDeposits();
 
 console.log(\`Processed \${result.processed} deposits\`);
 for (const topup of result.topups) {
-  console.log(\`New top-up: \${topup.id} - \${topup.amount} USDC\`);
+  console.log(\`New top-up: \${topup.id} - \${(topup.amount / 100).toFixed(2)} USDC\`);
 }`,
             },
           ],
