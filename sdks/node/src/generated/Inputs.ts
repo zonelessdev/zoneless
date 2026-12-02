@@ -625,6 +625,15 @@ export type CreateCheckoutSessionInput = {
 };
 
 export type CreateCustomerInput = {
+  payment_method?: string | undefined;
+  tax?:
+    | {
+        ip_address?: string | undefined;
+        validate_location?: 'deferred' | 'immediately' | undefined;
+      }
+    | undefined;
+  tax_id_data?: { type: string; value: string }[] | undefined;
+  test_clock?: string | undefined;
   address?:
     | {
         city?: string | undefined;
@@ -667,7 +676,6 @@ export type CreateCustomerInput = {
   metadata?: Record<string, string> | undefined;
   name?: string | undefined;
   next_invoice_sequence?: number | undefined;
-  payment_method?: string | undefined;
   phone?: string | undefined;
   preferred_locales?: string[] | undefined;
   shipping?:
@@ -685,15 +693,7 @@ export type CreateCustomerInput = {
       }
     | undefined;
   source?: string | undefined;
-  tax?:
-    | {
-        ip_address?: string | undefined;
-        validate_location?: 'deferred' | 'immediately' | undefined;
-      }
-    | undefined;
   tax_exempt?: 'none' | 'exempt' | 'reverse' | undefined;
-  tax_id_data?: { type: string; value: string }[] | undefined;
-  test_clock?: string | undefined;
   expand?: string[] | undefined;
 };
 
@@ -2595,6 +2595,13 @@ export type UpdateCheckoutSessionInput = {
 };
 
 export type UpdateCustomerInput = {
+  default_source?: string | undefined;
+  tax?:
+    | {
+        ip_address?: string | undefined;
+        validate_location?: 'auto' | 'deferred' | 'immediately' | undefined;
+      }
+    | undefined;
   address?:
     | {
         city?: string | undefined;
@@ -2614,7 +2621,6 @@ export type UpdateCustomerInput = {
           | undefined;
       }
     | undefined;
-  default_source?: string | undefined;
   description?: string | undefined;
   email?: string | undefined;
   individual_name?: string | undefined;
@@ -2655,12 +2661,6 @@ export type UpdateCustomerInput = {
       }
     | undefined;
   source?: string | undefined;
-  tax?:
-    | {
-        ip_address?: string | undefined;
-        validate_location?: 'auto' | 'deferred' | 'immediately' | undefined;
-      }
-    | undefined;
   tax_exempt?: 'none' | 'exempt' | 'reverse' | undefined;
   expand?: string[] | undefined;
 };

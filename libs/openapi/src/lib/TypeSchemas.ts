@@ -1,0 +1,276 @@
+import { join } from 'node:path';
+import * as ts from 'typescript';
+import type { JsonSchema } from './OpenApi';
+
+const SHARED_TYPES_ENTRY = join(
+  __dirname,
+  '../../../shared-types/src/index.ts'
+);
+
+const EXTENSION_TAG = 'zoneless_extension';
+
+/**
+ * Turns the response interfaces in `@zoneless/shared-types` into JSON Schema
+ * components, carrying each JSDoc comment across as the field description.
+ */
+export class TypeSchemas {
+  readonly components: Record<string, JsonSchema> = {};
+
+  private readonly checker: ts.TypeChecker;
+  private readonly exported = new Map<string, ts.Symbol>();
+  private readonly componentSymbols = new Map<string, ts.Symbol>();
+
+  constructor(entry: string = SHARED_TYPES_ENTRY) {
+    const program = ts.createProgram([entry], {
+      target: ts.ScriptTarget.ES2020,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+    });
+    this.checker = program.getTypeChecker();
+
+    const source = program.getSourceFile(entry);
+    const moduleSymbol = source && this.checker.getSymbolAtLocation(source);
+    if (!moduleSymbol) {
+      throw new Error(`No exports found in ${entry}`);
+    }
+    for (const symbol of this.checker.getExportsOfModule(moduleSymbol)) {
+      this.exported.set(symbol.name, this.Resolve(symbol));
+    }
+  }
+
+  /** Registers an exported type as a component and returns a `$ref` to it. */
+  Ref(name: string): JsonSchema {
+    const symbol = this.exported.get(name);
+    if (!symbol) {
+      throw new Error(`Unknown shared type: ${name}`);
+    }
+    return this.Convert(this.checker.getDeclaredTypeOfSymbol(symbol));
+  }
+
+  private Resolve(symbol: ts.Symbol): ts.Symbol {
+    return symbol.flags & ts.SymbolFlags.Alias
+      ? this.checker.getAliasedSymbol(symbol)
+      : symbol;
+  }
+
+  private Convert(type: ts.Type): JsonSchema {
+    const flags = type.flags;
+    if (flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) {
+      return {};
+    }
+    if (flags & ts.TypeFlags.Null) {
+      return { type: 'null' };
+    }
+    if (flags & ts.TypeFlags.Boolean) {
+      return { type: 'boolean' };
+    }
+    if (type.isUnion()) {
+      return this.ConvertUnion(type);
+    }
+    if (type.isStringLiteral()) {
+      return { type: 'string', enum: [type.value] };
+    }
+    if (type.isNumberLiteral()) {
+      return { type: 'number', enum: [type.value] };
+    }
+    if (flags & ts.TypeFlags.BooleanLiteral) {
+      const value = this.checker.typeToString(type) === 'true';
+      return { type: 'boolean', enum: [value] };
+    }
+    if (flags & ts.TypeFlags.String) {
+      return { type: 'string' };
+    }
+    if (flags & ts.TypeFlags.Number) {
+      return { type: 'number' };
+    }
+    if (flags & ts.TypeFlags.NonPrimitive) {
+      return { type: 'object' };
+    }
+    if (this.checker.isTupleType(type) || this.checker.isArrayType(type)) {
+      return this.ConvertArray(type as ts.TypeReference);
+    }
+    if (flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection)) {
+      return this.ConvertObject(type);
+    }
+    throw new Error(
+      `Cannot express type as JSON Schema: ${this.checker.typeToString(type)}`
+    );
+  }
+
+  private ConvertUnion(type: ts.UnionType): JsonSchema {
+    const members = type.types.filter(
+      (member) => !(member.flags & ts.TypeFlags.Undefined)
+    );
+    const nullable = members.some((member) => member.flags & ts.TypeFlags.Null);
+    const strings = members.filter((member) => member.isStringLiteral());
+    const numbers = members.filter((member) => member.isNumberLiteral());
+    const booleans = members.filter(
+      (member) => member.flags & ts.TypeFlags.BooleanLiteral
+    );
+    const others = members.filter(
+      (member) =>
+        !(
+          member.flags &
+          (ts.TypeFlags.Null | ts.TypeFlags.Literal | ts.TypeFlags.Boolean)
+        )
+    );
+
+    const variants: JsonSchema[] = [];
+    if (strings.length > 0) {
+      variants.push({
+        type: 'string',
+        enum: strings.map((member) => (member as ts.StringLiteralType).value),
+      });
+    }
+    if (numbers.length > 0) {
+      variants.push({
+        type: 'number',
+        enum: numbers.map((member) => (member as ts.NumberLiteralType).value),
+      });
+    }
+    if (booleans.length === 2) {
+      variants.push({ type: 'boolean' });
+    } else if (booleans.length === 1) {
+      variants.push(this.Convert(booleans[0]));
+    }
+    variants.push(...others.map((member) => this.Convert(member)));
+
+    if (variants.length === 0) {
+      return { type: 'null' };
+    }
+    const schema = variants.length === 1 ? variants[0] : { anyOf: variants };
+    return nullable ? Nullable(schema) : schema;
+  }
+
+  private ConvertArray(type: ts.TypeReference): JsonSchema {
+    const elements = this.checker
+      .getTypeArguments(type)
+      .map((element) => this.Convert(element));
+    return {
+      type: 'array',
+      items: elements.length === 1 ? elements[0] : { anyOf: elements },
+    };
+  }
+
+  private ConvertObject(type: ts.Type): JsonSchema {
+    const symbol = this.ComponentSymbol(type);
+    if (!symbol) {
+      return this.ObjectSchema(type);
+    }
+
+    const name = symbol.name;
+    const registered = this.componentSymbols.get(name);
+    if (registered && registered !== symbol) {
+      throw new Error(`Two shared types are named ${name}`);
+    }
+    if (!registered) {
+      this.componentSymbols.set(name, symbol);
+      // Reserve the slot first so self-referencing types terminate.
+      this.components[name] = {};
+      this.components[name] = WithDescription(
+        { title: name, ...this.ObjectSchema(type) },
+        this.Description(symbol)
+      );
+    }
+    return { $ref: `#/components/schemas/${name}` };
+  }
+
+  /** The declaration a type should be published under, if it has its own name. */
+  private ComponentSymbol(type: ts.Type): ts.Symbol | undefined {
+    const symbol = type.aliasSymbol ?? type.getSymbol();
+    const isReference =
+      type.flags & ts.TypeFlags.Object &&
+      (type as ts.ObjectType).objectFlags & ts.ObjectFlags.Reference;
+    const isGeneric =
+      (type.aliasTypeArguments?.length ?? 0) > 0 ||
+      (isReference &&
+        this.checker.getTypeArguments(type as ts.TypeReference).length > 0);
+    const isNamed = symbol?.declarations?.some(
+      (declaration) =>
+        ts.isInterfaceDeclaration(declaration) ||
+        ts.isTypeAliasDeclaration(declaration)
+    );
+    return isNamed && !isGeneric ? symbol : undefined;
+  }
+
+  private ObjectSchema(type: ts.Type): JsonSchema {
+    if (type.getCallSignatures().length > 0) {
+      throw new Error(
+        `Cannot express function as JSON Schema: ${this.checker.typeToString(
+          type
+        )}`
+      );
+    }
+    const schema: JsonSchema = { type: 'object' };
+    const properties: Record<string, JsonSchema> = {};
+    const required: string[] = [];
+
+    for (const property of this.checker.getPropertiesOfType(type)) {
+      const converted = this.Convert(this.checker.getTypeOfSymbol(property));
+      const described = WithDescription(converted, this.Description(property));
+      properties[property.name] = this.IsExtension(property)
+        ? { ...described, 'x-zoneless-extension': true }
+        : described;
+      if (!(property.flags & ts.SymbolFlags.Optional)) {
+        required.push(property.name);
+      }
+    }
+
+    if (Object.keys(properties).length > 0) {
+      schema.properties = properties;
+    }
+    if (required.length > 0) {
+      schema.required = required;
+    }
+    const indexType = this.checker.getIndexTypeOfType(
+      type,
+      ts.IndexKind.String
+    );
+    if (indexType) {
+      schema.additionalProperties = this.Convert(indexType);
+    }
+    return schema;
+  }
+
+  private IsExtension(symbol: ts.Symbol): boolean {
+    return symbol
+      .getJsDocTags(this.checker)
+      .some((tag) => tag.name === EXTENSION_TAG);
+  }
+
+  /** The JSDoc comment, followed by any `@zoneless_extension` and `@remarks` text. */
+  private Description(symbol: ts.Symbol): string {
+    const tags = symbol
+      .getJsDocTags(this.checker)
+      .filter((tag) => tag.name === EXTENSION_TAG || tag.name === 'remarks')
+      .map((tag) => ts.displayPartsToString(tag.text));
+    const comment = ts.displayPartsToString(
+      symbol.getDocumentationComment(this.checker)
+    );
+    return [comment, ...tags]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join('\n\n')
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.replace(/\s*\n\s*/g, ' '))
+      .join('\n\n');
+  }
+}
+
+function WithDescription(schema: JsonSchema, description: string): JsonSchema {
+  return description ? { description, ...schema } : schema;
+}
+
+function Nullable(schema: JsonSchema): JsonSchema {
+  if (typeof schema.type === 'string') {
+    return {
+      ...schema,
+      type: [schema.type, 'null'],
+      ...(schema.enum && { enum: [...schema.enum, null] }),
+    };
+  }
+  return { anyOf: [...(schema.anyOf ?? [schema]), { type: 'null' }] };
+}

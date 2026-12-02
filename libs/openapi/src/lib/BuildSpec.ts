@@ -1,0 +1,215 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { z, type ZodObject } from 'zod';
+import type {
+  ApiOperation,
+  JsonSchema,
+  OpenApiDocument,
+  OpenApiOperation,
+  OpenApiParameter,
+} from './OpenApi';
+import { OPERATIONS } from './operations';
+import { TypeSchemas } from './TypeSchemas';
+
+const ROOT_PACKAGE = join(__dirname, '../../../../package.json');
+const JSON_CONTENT = 'application/json';
+const ERROR_REF = '#/components/schemas/Error';
+
+const ERROR_SCHEMA: JsonSchema = {
+  description: 'An error response from the Zoneless API.',
+  type: 'object',
+  properties: {
+    error: {
+      type: 'object',
+      properties: {
+        message: {
+          description: 'A human-readable message describing the error.',
+          type: 'string',
+        },
+        type: {
+          description:
+            'The type of error returned, such as `invalid_request_error`.',
+          type: 'string',
+        },
+        request_id: {
+          description: 'ID of the request, for tracing.',
+          type: 'string',
+        },
+      },
+      required: ['message', 'type'],
+    },
+  },
+  required: ['error'],
+};
+
+/** `PostCustomersCustomer` for `POST /v1/customers/{customer}`, as Stripe names them. */
+export function OperationId(method: string, path: string): string {
+  return [method, ...path.replace(/^\/v1\//, '').split(/[/_.]/)]
+    .map((part) => part.replace(/[{}]/g, ''))
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+}
+
+/** Zod's JSON Schema output, minus the noise that only matters to Zod. */
+function CleanSchema(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(CleanSchema);
+  }
+  if (typeof value !== 'object' || value === null) {
+    return value;
+  }
+  const schema = value as JsonSchema;
+  const cleaned: JsonSchema = {};
+  for (const [key, child] of Object.entries(schema)) {
+    const isSafeIntegerBound =
+      (key === 'minimum' && child === Number.MIN_SAFE_INTEGER) ||
+      (key === 'maximum' && child === Number.MAX_SAFE_INTEGER);
+    const isFormatPattern = key === 'pattern' && schema['format'] === 'email';
+    if (key === '$schema' || isSafeIntegerBound || isFormatPattern) {
+      continue;
+    }
+    cleaned[key] =
+      key === 'properties' ? SortKeys(CleanSchema(child)) : CleanSchema(child);
+  }
+  return cleaned;
+}
+
+function SortKeys(value: unknown): unknown {
+  const entries = Object.entries(value as Record<string, unknown>);
+  return Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function RequestSchema(schema: ZodObject): JsonSchema {
+  return CleanSchema(z.toJSONSchema(schema, { io: 'input' })) as JsonSchema;
+}
+
+function PathParameters(path: string): OpenApiParameter[] {
+  return [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) => ({
+    name,
+    in: 'path',
+    required: true,
+    schema: { type: 'string' },
+  }));
+}
+
+function QueryParameters(query: ZodObject): OpenApiParameter[] {
+  const { properties = {}, required = [] } = RequestSchema(query);
+  return Object.entries(properties).map(([name, property]) => {
+    const { description, ...schema } = property;
+    const isNested = schema.type === 'object' || schema.type === 'array';
+    return {
+      name,
+      in: 'query',
+      required: required.includes(name),
+      ...(description && { description }),
+      schema,
+      // `created[gte]=1` and `expand[]=subscriptions`
+      ...(isNested && { style: 'deepObject', explode: true }),
+    };
+  });
+}
+
+function ListSchema(item: JsonSchema): JsonSchema {
+  return {
+    type: 'object',
+    properties: {
+      object: {
+        description:
+          "String representing the object's type. Always has the value `list`.",
+        type: 'string',
+        enum: ['list'],
+      },
+      data: { type: 'array', items: item },
+      has_more: {
+        description:
+          'True if this list has another page of items after this one that can be fetched.',
+        type: 'boolean',
+      },
+      url: {
+        description: 'The URL where this list can be accessed.',
+        type: 'string',
+      },
+    },
+    required: ['object', 'data', 'has_more', 'url'],
+  };
+}
+
+function BuildOperation(
+  operation: ApiOperation,
+  types: TypeSchemas
+): OpenApiOperation {
+  const { method, path, query, body, response } = operation;
+  const parameters = [
+    ...PathParameters(path),
+    ...(query ? QueryParameters(query) : []),
+  ];
+  const bodySchema = body && RequestSchema(body);
+  const responseSchema =
+    'list' in response
+      ? ListSchema(types.Ref(response.list))
+      : types.Ref(response.type);
+
+  return {
+    operationId: OperationId(method, path),
+    summary: operation.summary,
+    description: operation.description,
+    tags: [operation.tag],
+    ...(parameters.length > 0 && { parameters }),
+    ...(bodySchema && {
+      requestBody: {
+        required: (bodySchema.required ?? []).length > 0,
+        content: { [JSON_CONTENT]: { schema: bodySchema } },
+      },
+    }),
+    responses: {
+      [operation.status ?? 200]: {
+        description: 'Successful response.',
+        content: { [JSON_CONTENT]: { schema: responseSchema } },
+      },
+      default: {
+        description: 'Error response.',
+        content: { [JSON_CONTENT]: { schema: { $ref: ERROR_REF } } },
+      },
+    },
+  };
+}
+
+export function BuildSpec(
+  operations: ApiOperation[] = OPERATIONS
+): OpenApiDocument {
+  const types = new TypeSchemas();
+  const paths: OpenApiDocument['paths'] = {};
+  for (const operation of operations) {
+    paths[operation.path] = {
+      ...paths[operation.path],
+      [operation.method]: BuildOperation(operation, types),
+    };
+  }
+
+  const { version } = JSON.parse(readFileSync(ROOT_PACKAGE, 'utf8'));
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'Zoneless API',
+      version,
+      description:
+        'Stripe-compatible payments API that settles in USDC on Solana.',
+    },
+    paths,
+    components: {
+      schemas: SortKeys({
+        ...types.components,
+        Error: ERROR_SCHEMA,
+      }) as Record<string, JsonSchema>,
+      securitySchemes: {
+        apiKey: {
+          type: 'apiKey',
+          in: 'header',
+          name: 'x-api-key',
+          description: 'Your secret API key.',
+        },
+      },
+    },
+    security: [{ apiKey: [] }],
+  };
+}
