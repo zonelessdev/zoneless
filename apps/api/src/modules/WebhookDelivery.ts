@@ -10,8 +10,28 @@ import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
 import { WEBHOOK_REQUEST_TIMEOUT_SECONDS } from './WebhookDispatcher';
 
-/** Retry delays after the first attempt, in seconds. */
-export const WEBHOOK_RETRY_BACKOFF_SECONDS = [5 * 60, 60 * 60, 6 * 60 * 60];
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+
+/**
+ * Retry delays after the first attempt, in seconds. A live event backs off
+ * exponentially over three days; a test event is retried three times over a
+ * few hours.
+ */
+export const WEBHOOK_RETRY_BACKOFF_SECONDS = {
+  live: [
+    5 * MINUTE,
+    30 * MINUTE,
+    2 * HOUR,
+    5 * HOUR,
+    10 * HOUR,
+    12 * HOUR,
+    12 * HOUR,
+    12 * HOUR,
+    12 * HOUR,
+  ],
+  test: [5 * MINUTE, HOUR, 6 * HOUR],
+};
 
 export const WEBHOOK_DELIVERY_LOCK_SECONDS =
   WEBHOOK_REQUEST_TIMEOUT_SECONDS + 30;
@@ -77,9 +97,12 @@ export class WebhookDeliveryModule {
   /** Null when another worker holds the claim, so the attempt was not recorded. */
   async RecordFailure(
     delivery: WebhookDelivery,
-    attempt: WebhookDeliveryAttempt
+    attempt: WebhookDeliveryAttempt,
+    event: Event
   ): Promise<WebhookDeliveryStatus | null> {
-    const backoff = WEBHOOK_RETRY_BACKOFF_SECONDS[attempt.attempt_number - 1];
+    const schedule =
+      WEBHOOK_RETRY_BACKOFF_SECONDS[event.livemode ? 'live' : 'test'];
+    const backoff = schedule[attempt.attempt_number - 1];
     const nextAttemptAt =
       backoff === undefined ? null : attempt.completed_at + backoff;
     const status: WebhookDeliveryStatus =
