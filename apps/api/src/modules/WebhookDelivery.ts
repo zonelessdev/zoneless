@@ -155,7 +155,9 @@ export class WebhookDeliveryModule {
           claim_until: Now() + WEBHOOK_DELIVERY_LOCK_SECONDS,
           claim_token: GenerateId('claim_z'),
         },
-      }
+      },
+      undefined,
+      { next_attempt_at: 1 }
     );
   }
 
