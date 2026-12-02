@@ -10,6 +10,7 @@ import {
   WebhookDeliveryModule,
   WEBHOOK_DELIVERY_LOCK_SECONDS,
   WEBHOOK_RETRY_BACKOFF_SECONDS,
+  WEBHOOK_RETRY_WINDOW_SECONDS,
 } from '../modules/WebhookDelivery';
 import { WebhookDeliveryWorker } from '../modules/WebhookDeliveryWorker';
 import {
@@ -741,6 +742,32 @@ describe('WebhookDelivery', () => {
         expect(stored.attempts).toEqual([]);
       }
     );
+
+    it('should abandon a delivery whose event is older than the retry window', async () => {
+      const delivery = await SeedDelivery();
+      now += WEBHOOK_RETRY_WINDOW_SECONDS + 1;
+
+      expect(await worker.ProcessBatch()).toEqual({
+        processed: 1,
+        succeeded: 0,
+        retrying: 0,
+        failed: 1,
+      });
+      expect(send).not.toHaveBeenCalled();
+
+      const stored = ReadDelivery(delivery.id);
+      expect(stored.status).toBe('failed');
+      expect(stored.next_attempt_at).toBeNull();
+      expect(stored.attempts).toEqual([]);
+      expect(ReadEvent().pending_webhooks).toBe(1);
+    });
+
+    it('should still attempt a delivery on the last second of the retry window', async () => {
+      await SeedDelivery();
+      now += WEBHOOK_RETRY_WINDOW_SECONDS;
+
+      expect((await worker.ProcessBatch()).succeeded).toBe(1);
+    });
   });
 
   describe('WebhookDispatcher', () => {
