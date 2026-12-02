@@ -583,6 +583,38 @@ describe('WebhookDelivery', () => {
       expect(ReadEvent(otherEvent.id).pending_webhooks).toBe(0);
     });
 
+    it('should carry on with the batch when one attempt throws', async () => {
+      const second = MakeEndpoint({
+        id: 'we_z_test002',
+        url: 'https://example.com/second',
+      });
+      endpointModule.GetWebhookEndpoint.mockImplementation(async (id) =>
+        id === second.id ? second : endpoint
+      );
+      send.mockImplementation(async (_event, url) => {
+        if (url === endpoint.url) throw new Error('boom');
+        return MakeResult('succeeded', 200);
+      });
+      const [broken, healthy] = await deliveries.CreateDeliveriesForEvent(
+        event,
+        [endpoint, second]
+      );
+
+      expect(await worker.ProcessBatch()).toEqual({
+        processed: 2,
+        succeeded: 1,
+        retrying: 0,
+        failed: 0,
+      });
+
+      expect(ReadDelivery(healthy.id).status).toBe('succeeded');
+
+      const stored = ReadDelivery(broken.id);
+      expect(stored.status).toBe('pending');
+      expect(stored.attempts).toEqual([]);
+      expect(stored.claim_until).toBe(now + WEBHOOK_DELIVERY_LOCK_SECONDS);
+    });
+
     it('should claim one delivery at a time so a claim never expires mid-batch', async () => {
       const endpoints = [
         endpoint,

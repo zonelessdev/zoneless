@@ -51,7 +51,7 @@ export class WebhookDeliveryWorker {
       );
       if (!delivery) break;
 
-      const outcome = await this.Attempt(delivery);
+      const outcome = await this.AttemptOrSkip(delivery);
       result.processed += 1;
 
       if (outcome === 'succeeded') {
@@ -73,6 +73,21 @@ export class WebhookDeliveryWorker {
     if (!delivery) return null;
 
     return this.Attempt(delivery);
+  }
+
+  /** Null when the attempt threw: the delivery is retried once its claim expires. */
+  private async AttemptOrSkip(
+    delivery: WebhookDelivery
+  ): Promise<WebhookDeliveryOutcome | null> {
+    try {
+      return await this.Attempt(delivery);
+    } catch (error) {
+      Logger.error('Webhook delivery attempt threw', error, {
+        deliveryId: delivery.id,
+        eventId: delivery.event_id,
+      });
+      return null;
+    }
   }
 
   /** Null when another worker holds the claim, so this attempt settled nothing. */
