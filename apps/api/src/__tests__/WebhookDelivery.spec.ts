@@ -11,7 +11,10 @@ import {
   WEBHOOK_DELIVERY_LOCK_SECONDS,
   WEBHOOK_RETRY_BACKOFF_SECONDS,
 } from '../modules/WebhookDelivery';
-import { WebhookDeliveryWorker } from '../modules/WebhookDeliveryWorker';
+import {
+  WebhookDeliveryWorker,
+  WEBHOOK_BATCH_TIME_BUDGET_SECONDS,
+} from '../modules/WebhookDeliveryWorker';
 import {
   WebhookDispatcher,
   WebhookResponse,
@@ -699,6 +702,23 @@ describe('WebhookDelivery', () => {
 
       expect([first.processed, second.processed].sort()).toEqual([0, 1]);
       expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop claiming once the time budget is spent', async () => {
+      const second = MakeEndpoint({
+        id: 'we_z_test002',
+        url: 'https://example.com/second',
+      });
+      await deliveries.CreateDeliveriesForEvent(event, [endpoint, second]);
+      send.mockImplementation(async () => {
+        now += WEBHOOK_BATCH_TIME_BUDGET_SECONDS;
+        return MakeResult('succeeded', 200);
+      });
+
+      expect((await worker.ProcessBatch()).processed).toBe(1);
+      expect(
+        ReadDeliveries().filter((delivery) => delivery.status === 'pending')
+      ).toHaveLength(1);
     });
 
     it('should not attempt a delivery whose next attempt is not due', async () => {
