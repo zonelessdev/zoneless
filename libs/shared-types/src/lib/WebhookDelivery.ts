@@ -59,7 +59,7 @@ export interface WebhookDelivery {
 /** Result of one bounded retry run. @internal */
 export interface WebhookDeliveryBatch {
   object: 'webhook_delivery.batch';
-  /** A claim lost to another worker counts here and in none of the outcomes below */
+  /** A claim lost to another worker, or an attempt that threw, counts here and in none of the outcomes below */
   processed: number;
   succeeded: number;
   retrying: number;
