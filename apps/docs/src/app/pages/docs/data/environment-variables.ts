@@ -152,6 +152,32 @@ export const ENVIRONMENT_VARIABLES_PAGE: DocPage = {
           ],
         },
         {
+          type: 'heading',
+          level: 2,
+          text: 'Top-up deposits',
+        },
+        {
+          type: 'paragraph',
+          text: 'Zoneless detects USDC sent to a platform wallet when you call the check-deposits endpoint. A built-in poller is also available.',
+        },
+        {
+          type: 'list',
+          items: [
+            {
+              text: '<code>POST /v1/topups/check-deposits</code>: Call after funds are sent. See <a href="/topups">Top-ups</a>.',
+              html: true,
+            },
+            {
+              text: '<code>TOPUP_MONITOR_ENABLED</code>: Enables the built-in deposit poller. Use only for local or single-instance deployments, since several instances can process the same deposit. Ignored with simulated settlement.',
+              html: true,
+            },
+            {
+              text: '<code>TOPUP_POLL_INTERVAL_MS</code>: Poll interval in milliseconds. Defaults to <code>30000</code>.',
+              html: true,
+            },
+          ],
+        },
+        {
           type: 'callout',
           variant: 'info',
           title: 'Using Zoneless Cloud? ',
