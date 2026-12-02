@@ -14,7 +14,10 @@ import { Logger } from '../utils/Logger';
 const DEFAULT_BATCH_SIZE = 20;
 const MAX_BATCH_SIZE = 100;
 
-/** A run stops claiming after this long; a request already in flight still finishes. */
+/** Deliveries sent at once, so one slow endpoint cannot hold up the rest of a run. */
+export const WEBHOOK_BATCH_CONCURRENCY = 5;
+
+/** A run stops claiming after this long; requests already in flight still finish. */
 export const WEBHOOK_BATCH_TIME_BUDGET_SECONDS = 25;
 
 export type WebhookDeliveryOutcome = 'succeeded' | 'retrying' | 'failed';
@@ -48,24 +51,28 @@ export class WebhookDeliveryWorker {
       failed: 0,
     };
     const deadline = Now() + WEBHOOK_BATCH_TIME_BUDGET_SECONDS;
+    let claims = 0;
 
-    for (let index = 0; index < limit && Now() < deadline; index++) {
-      const delivery = await this.deliveryModule.ClaimNext(
-        options.platformAccountId
-      );
-      if (!delivery) break;
+    const RunLane = async (): Promise<void> => {
+      while (claims < limit && Now() < deadline) {
+        claims += 1;
+        const delivery = await this.deliveryModule.ClaimNext(
+          options.platformAccountId
+        );
+        if (!delivery) return;
 
-      const outcome = await this.AttemptOrSkip(delivery);
-      result.processed += 1;
-
-      if (outcome === 'succeeded') {
-        result.succeeded += 1;
-      } else if (outcome === 'retrying') {
-        result.retrying += 1;
-      } else if (outcome === 'failed') {
-        result.failed += 1;
+        const outcome = await this.AttemptOrSkip(delivery);
+        result.processed += 1;
+        if (outcome) result[outcome] += 1;
       }
-    }
+    };
+
+    await Promise.all(
+      Array.from(
+        { length: Math.min(limit, WEBHOOK_BATCH_CONCURRENCY) },
+        RunLane
+      )
+    );
 
     return result;
   }

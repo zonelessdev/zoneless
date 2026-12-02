@@ -14,6 +14,7 @@ import {
 } from '../modules/WebhookDelivery';
 import {
   WebhookDeliveryWorker,
+  WEBHOOK_BATCH_CONCURRENCY,
   WEBHOOK_BATCH_TIME_BUDGET_SECONDS,
 } from '../modules/WebhookDeliveryWorker';
 import {
@@ -651,20 +652,29 @@ describe('WebhookDelivery', () => {
       expect(stored.claim_until).toBe(now + WEBHOOK_DELIVERY_LOCK_SECONDS);
     });
 
-    it('should claim one delivery at a time so a claim never expires mid-batch', async () => {
-      const endpoints = [
-        endpoint,
-        MakeEndpoint({ id: 'we_z_test002', url: 'https://example.com/second' }),
-        MakeEndpoint({ id: 'we_z_test003', url: 'https://example.com/third' }),
-      ];
+    const SeedDeliveries = async (
+      count: number
+    ): Promise<WebhookDelivery[]> => {
+      const endpoints = Array.from({ length: count }, (_value, index) =>
+        MakeEndpoint({
+          id: `we_z_batch${index}`,
+          url: `https://example.com/${index}`,
+        })
+      );
       endpointModule.GetWebhookEndpoint.mockImplementation(
         async (id) => endpoints.find((candidate) => candidate.id === id) ?? null
       );
       await store.Set('Events', EVENT_ID, {
         ...ReadEvent(),
-        pending_webhooks: endpoints.length,
+        pending_webhooks: count,
       });
-      await deliveries.CreateDeliveriesForEvent(event, endpoints);
+
+      return deliveries.CreateDeliveriesForEvent(event, endpoints);
+    };
+
+    it('should only claim a delivery when it is about to be sent', async () => {
+      const total = WEBHOOK_BATCH_CONCURRENCY + 2;
+      await SeedDeliveries(total);
 
       const claimedAtSend: number[] = [];
       send.mockImplementation(async () => {
@@ -676,13 +686,23 @@ describe('WebhookDelivery', () => {
       });
 
       expect(await worker.ProcessBatch()).toEqual({
-        processed: 3,
-        succeeded: 3,
+        processed: total,
+        succeeded: total,
         retrying: 0,
         failed: 0,
       });
 
-      expect(claimedAtSend).toEqual([1, 1, 1]);
+      expect(claimedAtSend).toHaveLength(total);
+      expect(Math.max(...claimedAtSend)).toBe(WEBHOOK_BATCH_CONCURRENCY);
+    });
+
+    it('should not process more deliveries than the batch size', async () => {
+      await SeedDeliveries(WEBHOOK_BATCH_CONCURRENCY + 2);
+
+      const batch = await worker.ProcessBatch({ limit: 3 });
+
+      expect(batch.processed).toBe(3);
+      expect(send).toHaveBeenCalledTimes(3);
     });
 
     it('should not let a stale worker resettle a delivery another worker reclaimed', async () => {
@@ -770,20 +790,18 @@ describe('WebhookDelivery', () => {
     });
 
     it('should stop claiming once the time budget is spent', async () => {
-      const second = MakeEndpoint({
-        id: 'we_z_test002',
-        url: 'https://example.com/second',
-      });
-      await deliveries.CreateDeliveriesForEvent(event, [endpoint, second]);
+      await SeedDeliveries(WEBHOOK_BATCH_CONCURRENCY + 2);
       send.mockImplementation(async () => {
         now += WEBHOOK_BATCH_TIME_BUDGET_SECONDS;
         return MakeResult('succeeded', 200);
       });
 
-      expect((await worker.ProcessBatch()).processed).toBe(1);
+      expect((await worker.ProcessBatch()).processed).toBe(
+        WEBHOOK_BATCH_CONCURRENCY
+      );
       expect(
         ReadDeliveries().filter((delivery) => delivery.status === 'pending')
-      ).toHaveLength(1);
+      ).toHaveLength(2);
     });
 
     it('should not attempt a delivery whose next attempt is not due', async () => {
