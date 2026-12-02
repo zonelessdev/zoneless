@@ -60,3 +60,8 @@ When you change how money moves (checkout, balances, transfers, payouts), run `n
 When you change a public API, update docs and the Node SDK in the same PR.
 
 Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Commits and pull requests
+
+- Commit messages and PR titles use [Conventional Commits](./CONTRIBUTING.md#commit-messages), for example `feat: add payout failure webhook`. The PR title becomes the squash commit on `main`.
+- Fill out the PR template. In the description, say what changed and why in a sentence or two. Leave out how you did it and the choices you made along the way.
