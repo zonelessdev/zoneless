@@ -121,7 +121,10 @@ function PathParameters(path: string): OpenApiParameter[] {
   }));
 }
 
-function QueryParameters(query: ZodObject): OpenApiParameter[] {
+function QueryParameters(
+  query: ZodObject,
+  bracketArrays: string[] = []
+): OpenApiParameter[] {
   const { properties = {}, required = [] } = RequestSchema(query);
   return Object.entries(properties).map(([name, property]) => {
     const { description, ...schema } = property;
@@ -131,10 +134,14 @@ function QueryParameters(query: ZodObject): OpenApiParameter[] {
       required: required.includes(name),
       ...(description && { description }),
       schema,
-      // `created[gte]=1`
-      ...(schema.type === 'object' && { style: 'deepObject', explode: true }),
+      // `created[gte]=1` and `types[]=charge.succeeded`
+      ...((schema.type === 'object' || bracketArrays.includes(name)) && {
+        style: 'deepObject',
+        explode: true,
+      }),
       // `ids=prod_1,prod_2`
-      ...(schema.type === 'array' && { style: 'form', explode: false }),
+      ...(schema.type === 'array' &&
+        !bracketArrays.includes(name) && { style: 'form', explode: false }),
     };
   });
 }
@@ -171,7 +178,7 @@ function BuildOperation(
   const { method, path, query, body, response } = operation;
   const parameters = [
     ...PathParameters(path),
-    ...(query ? QueryParameters(query) : []),
+    ...(query ? QueryParameters(query, operation.bracketArrays) : []),
     ...(operation.connectedAccount
       ? [ConnectedAccountHeader(operation.connectedAccount === 'required')]
       : []),

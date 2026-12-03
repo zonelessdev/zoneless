@@ -80,6 +80,10 @@ describe('TypeSchemas', () => {
     });
   });
 
+  it('publishes a partial type as a free-form object', () => {
+    expect(properties['changes']).toEqual({ type: ['object', 'null'] });
+  });
+
   it('flags Zoneless extensions', () => {
     expect(properties['network']).toEqual({
       description: 'The Solana network the wallet is on.',

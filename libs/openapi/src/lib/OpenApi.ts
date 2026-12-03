@@ -17,6 +17,8 @@ export interface ApiOperation {
   summary: string;
   description: string;
   query?: ZodObject;
+  /** Array query parameters sent as `name[]=a&name[]=b` rather than comma-separated. */
+  bracketArrays?: string[];
   body?: ZodObject;
   response: OperationResponse;
   /** Success status code. Defaults to 200. */

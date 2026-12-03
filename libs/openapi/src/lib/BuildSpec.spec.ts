@@ -141,6 +141,14 @@ describe('BuildSpec', () => {
     });
   });
 
+  it('sends bracketed array query parameters where a route expects them', () => {
+    expect(Parameter(spec.paths['/v1/events'].get, 'types')).toMatchObject({
+      schema: { type: 'array', maxItems: 20 },
+      style: 'deepObject',
+      explode: true,
+    });
+  });
+
   it('accepts an idempotency key on POST requests only', () => {
     const idempotencyKey = { $ref: '#/components/parameters/IdempotencyKey' };
 

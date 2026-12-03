@@ -25,6 +25,7 @@ export interface Wallet {
   payout_methods: ['standard' | 'instant'] | null;
   history: ListOf<Owner>;
   limits: { daily: number } | null;
+  changes: Partial<Owner | Wallet> | null;
   /**
    * The Solana network the wallet is on.
    * @zoneless_extension

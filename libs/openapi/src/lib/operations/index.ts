@@ -5,6 +5,7 @@ import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
+import { EVENT_OPERATIONS } from './events';
 import { EXTERNAL_ACCOUNT_OPERATIONS } from './externalAccounts';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
@@ -19,6 +20,7 @@ import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 import { TOPUP_OPERATIONS } from './topups';
 import { TRANSFER_OPERATIONS } from './transfers';
+import { WEBHOOK_ENDPOINT_OPERATIONS } from './webhookEndpoints';
 
 export const OPERATIONS: ApiOperation[] = [
   ...ACCOUNT_LINK_OPERATIONS,
@@ -28,6 +30,7 @@ export const OPERATIONS: ApiOperation[] = [
   ...CHARGE_OPERATIONS,
   ...CHECKOUT_SESSION_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
+  ...EVENT_OPERATIONS,
   ...EXTERNAL_ACCOUNT_OPERATIONS,
   ...INVOICE_ITEM_OPERATIONS,
   ...INVOICE_OPERATIONS,
@@ -42,4 +45,5 @@ export const OPERATIONS: ApiOperation[] = [
   ...SUBSCRIPTION_OPERATIONS,
   ...TOPUP_OPERATIONS,
   ...TRANSFER_OPERATIONS,
+  ...WEBHOOK_ENDPOINT_OPERATIONS,
 ];
