@@ -2,11 +2,13 @@ import type { ApiOperation } from '../OpenApi';
 import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
 import { ACCOUNT_OPERATIONS } from './accounts';
 import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
+import { BILLING_OPERATIONS } from './billing';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { EVENT_OPERATIONS } from './events';
 import { EXTERNAL_ACCOUNT_OPERATIONS } from './externalAccounts';
+import { IDENTITY_VERIFICATION_SESSION_OPERATIONS } from './identityVerificationSessions';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
 import { LOGIN_LINK_OPERATIONS } from './loginLinks';
@@ -27,11 +29,13 @@ export const OPERATIONS: ApiOperation[] = [
   ...ACCOUNT_OPERATIONS,
   ...BALANCE_OPERATIONS,
   ...BALANCE_TRANSACTION_OPERATIONS,
+  ...BILLING_OPERATIONS,
   ...CHARGE_OPERATIONS,
   ...CHECKOUT_SESSION_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
   ...EVENT_OPERATIONS,
   ...EXTERNAL_ACCOUNT_OPERATIONS,
+  ...IDENTITY_VERIFICATION_SESSION_OPERATIONS,
   ...INVOICE_ITEM_OPERATIONS,
   ...INVOICE_OPERATIONS,
   ...LOGIN_LINK_OPERATIONS,

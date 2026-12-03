@@ -156,6 +156,9 @@ describe('BuildSpec', () => {
     expect(customer.post?.parameters).toContainEqual(idempotencyKey);
     expect(customers.get?.parameters).not.toContainEqual(idempotencyKey);
     expect(customer.delete?.parameters).not.toContainEqual(idempotencyKey);
+    expect(
+      spec.paths['/v1/billing/run_for_platform'].post?.parameters
+    ).toBeUndefined();
     expect(spec.components.parameters?.['IdempotencyKey']).toMatchObject({
       name: 'Idempotency-Key',
       in: 'header',
