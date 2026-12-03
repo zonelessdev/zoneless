@@ -99,6 +99,21 @@ describe('Node SDK', () => {
     expect(unauthorized).toMatchObject({ statusCode: 401 });
   });
 
+  it('replays the first response for a repeated idempotency key', async () => {
+    const options = { idempotencyKey: `node-sdk-${Date.now()}` };
+
+    const first = await zoneless.customers.create(
+      { email: 'once.node@example.com' },
+      options
+    );
+    const second = await zoneless.customers.create(
+      { email: 'once.node@example.com' },
+      options
+    );
+
+    expect(second.id).toBe(first.id);
+  });
+
   it('filters and expands lists the way the API reads them', async () => {
     const product = await zoneless.products.create({ name: 'Trail Map' });
     const oneTime = await zoneless.prices.create({

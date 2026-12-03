@@ -2,7 +2,7 @@
 
 The official Node.js SDK for the [Zoneless](https://zoneless.com) API — an open-source Stripe-compatible payments platform that uses USDC on Solana.
 
-Source lives in this monorepo at [`sdks/node`](https://github.com/zonelessdev/zoneless/tree/main/sdks/node). Types and request schemas come from [`libs/shared-types`](https://github.com/zonelessdev/zoneless/tree/main/libs/shared-types) and [`libs/shared-schemas`](https://github.com/zonelessdev/zoneless/tree/main/libs/shared-schemas).
+Source lives in this monorepo at [`sdks/node`](https://github.com/zonelessdev/zoneless/tree/main/sdks/node). Its methods are generated from the API's [OpenAPI spec](https://github.com/zonelessdev/zoneless/blob/main/libs/openapi/openapi.json), and its types come from [`libs/shared-types`](https://github.com/zonelessdev/zoneless/tree/main/libs/shared-types) and [`libs/shared-schemas`](https://github.com/zonelessdev/zoneless/tree/main/libs/shared-schemas).
 
 ## Installation
 
@@ -29,6 +29,14 @@ const account = await zoneless.accounts.create({
 });
 
 console.log(account.id); // acct_...
+```
+
+## Request options
+
+Every method takes the options of the request as its last argument. Use them to act as a connected account, or to retry a request safely with an idempotency key:
+
+```typescript
+const payout = await zoneless.payouts.create({ amount: 1200, currency: 'usdc' }, { zonelessAccount: 'acct_z_...', idempotencyKey: 'payout-2024-07-01' });
 ```
 
 ## Documentation

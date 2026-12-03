@@ -1,0 +1,117 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type {
+  Invoice,
+  InvoiceDeleted,
+  ListResponse,
+} from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreateInvoiceInput,
+  FinalizeInvoiceInput,
+  ListInvoicesInput,
+  MarkInvoiceUncollectibleInput,
+  PayInvoiceInput,
+  RetrieveInvoiceInput,
+  UpdateInvoiceInput,
+  VoidInvoiceInput,
+} from './Inputs';
+
+export class Invoices extends BaseResource {
+  /** Creates a draft invoice for a given customer. The invoice remains a draft until you finalize it, which allows you to pay or send the invoice to your customer. */
+  create(
+    params?: CreateInvoiceInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>('POST', `/invoices`, params, options);
+  }
+
+  /** Lists all invoices, or the invoices for a specific customer. The invoices are returned sorted by creation date, with the most recently created invoices appearing first. */
+  list(
+    params?: ListInvoicesInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Invoice>> {
+    return this.Send<ListResponse<Invoice>>(
+      'GET',
+      `/invoices`,
+      params,
+      options
+    );
+  }
+
+  /** Drafts are finalized automatically before sending and attempting payment on invoices. Use this method to finalize a draft invoice manually. */
+  finalizeInvoice(
+    id: string,
+    params?: FinalizeInvoiceInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>(
+      'POST',
+      `/invoices/${id}/finalize`,
+      params,
+      options
+    );
+  }
+
+  /** Marking an invoice as uncollectible is useful for keeping track of bad debts that can be written off for accounting purposes. */
+  markUncollectible(
+    id: string,
+    params?: MarkInvoiceUncollectibleInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>(
+      'POST',
+      `/invoices/${id}/mark_uncollectible`,
+      params,
+      options
+    );
+  }
+
+  /** Payment is collected automatically on invoices for customers on subscriptions. Use this endpoint to attempt payment on an invoice outside of the normal collection schedule. Collection settles in USDC on Solana. */
+  pay(
+    id: string,
+    params?: PayInvoiceInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>('POST', `/invoices/${id}/pay`, params, options);
+  }
+
+  /** Marks a finalized invoice as void. This cannot be undone. Voiding an invoice is similar to deletion, but it only applies to finalized invoices and maintains a papertrail where the invoice can still be found. */
+  voidInvoice(
+    id: string,
+    params?: VoidInvoiceInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>('POST', `/invoices/${id}/void`, params, options);
+  }
+
+  /** Draft invoices are fully editable. Once an invoice is finalized, monetary values and `collection_method` become uneditable. To stop automatic finalization, payment reattempts and reminders, pass `auto_advance=false`. */
+  update(
+    id: string,
+    params?: UpdateInvoiceInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>('POST', `/invoices/${id}`, params, options);
+  }
+
+  /** Retrieves the invoice with the given ID. */
+  retrieve(
+    id: string,
+    params?: RetrieveInvoiceInput,
+    options?: RequestExtraOptions
+  ): Promise<Invoice> {
+    return this.Send<Invoice>('GET', `/invoices/${id}`, params, options);
+  }
+
+  /** Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized, or if it is for a subscription, it must be voided. */
+  del(id: string, options?: RequestExtraOptions): Promise<InvoiceDeleted> {
+    return this.Send<InvoiceDeleted>(
+      'DELETE',
+      `/invoices/${id}`,
+      undefined,
+      options
+    );
+  }
+}

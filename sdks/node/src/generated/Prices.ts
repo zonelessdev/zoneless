@@ -1,0 +1,48 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type { ListResponse, Price } from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreatePriceInput,
+  ListPricesInput,
+  RetrievePriceInput,
+  UpdatePriceInput,
+} from './Inputs';
+
+export class Prices extends BaseResource {
+  /** Creates a new price for an existing product. */
+  create(
+    params: CreatePriceInput,
+    options?: RequestExtraOptions
+  ): Promise<Price> {
+    return this.Send<Price>('POST', `/prices`, params, options);
+  }
+
+  /** Returns a list of your prices. The prices are returned sorted by creation date, with the most recently created prices appearing first. */
+  list(
+    params?: ListPricesInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Price>> {
+    return this.Send<ListResponse<Price>>('GET', `/prices`, params, options);
+  }
+
+  /** Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(
+    id: string,
+    params?: UpdatePriceInput,
+    options?: RequestExtraOptions
+  ): Promise<Price> {
+    return this.Send<Price>('POST', `/prices/${id}`, params, options);
+  }
+
+  /** Retrieves the price with the given ID. */
+  retrieve(
+    id: string,
+    params?: RetrievePriceInput,
+    options?: RequestExtraOptions
+  ): Promise<Price> {
+    return this.Send<Price>('GET', `/prices/${id}`, params, options);
+  }
+}

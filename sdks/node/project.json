@@ -6,6 +6,18 @@
   "tags": ["scope:sdk", "type:client"],
   "implicitDependencies": ["shared-types", "shared-schemas"],
   "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json sdks/node/generator/Generate.ts && npx tsx sdks/node/scripts/generate-inputs.ts && npx prettier --write sdks/node/src/generated/Inputs.ts"
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json sdks/node/generator/Generate.ts --check"
+      }
+    },
     "build": {
       "executor": "nx:run-commands",
       "outputs": ["{projectRoot}/dist"],
@@ -30,7 +42,8 @@
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "sdks/node/jest.config.ts"
-      }
+      },
+      "dependsOn": ["check"]
     }
   }
 }

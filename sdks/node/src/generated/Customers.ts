@@ -1,0 +1,67 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type {
+  Customer,
+  CustomerDeleted,
+  ListResponse,
+} from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreateCustomerInput,
+  ListCustomersInput,
+  RetrieveCustomerInput,
+  UpdateCustomerInput,
+} from './Inputs';
+
+export class Customers extends BaseResource {
+  /** Creates a new customer object. */
+  create(
+    params?: CreateCustomerInput,
+    options?: RequestExtraOptions
+  ): Promise<Customer> {
+    return this.Send<Customer>('POST', `/customers`, params, options);
+  }
+
+  /** Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first. */
+  list(
+    params?: ListCustomersInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Customer>> {
+    return this.Send<ListResponse<Customer>>(
+      'GET',
+      `/customers`,
+      params,
+      options
+    );
+  }
+
+  /** Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(
+    id: string,
+    params?: UpdateCustomerInput,
+    options?: RequestExtraOptions
+  ): Promise<Customer> {
+    return this.Send<Customer>('POST', `/customers/${id}`, params, options);
+  }
+
+  /** Retrieves a Customer object. */
+  retrieve(
+    id: string,
+    params?: RetrieveCustomerInput,
+    options?: RequestExtraOptions
+  ): Promise<Customer> {
+    return this.Send<Customer>('GET', `/customers/${id}`, params, options);
+  }
+
+  /** Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer. */
+  del(id: string, options?: RequestExtraOptions): Promise<CustomerDeleted> {
+    return this.Send<CustomerDeleted>(
+      'DELETE',
+      `/customers/${id}`,
+      undefined,
+      options
+    );
+  }
+}

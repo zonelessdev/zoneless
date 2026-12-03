@@ -1,0 +1,59 @@
+import { Customers } from '../generated/Customers';
+import { HttpClient } from '../HttpClient';
+import { LoginLinks } from '../resources/LoginLinks';
+
+describe('A resource', () => {
+  const Request = jest.fn().mockResolvedValue({});
+  const client = { Request } as unknown as HttpClient;
+  const customers = new Customers(client);
+  const options = { idempotencyKey: 'key_1', zonelessAccount: 'acct_z_123' };
+
+  beforeEach(() => {
+    Request.mockClear();
+  });
+
+  it('sends the parameters of a GET as its query', async () => {
+    await customers.list({ limit: 3 }, options);
+
+    expect(Request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/customers',
+        query: { limit: 3 },
+        zonelessAccount: 'acct_z_123',
+      })
+    );
+    expect(Request.mock.calls[0][0].idempotencyKey).toBeUndefined();
+  });
+
+  it('sends the parameters of a POST as its body, with the idempotency key', async () => {
+    await customers.create({ email: 'ana@example.com' }, options);
+
+    expect(Request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'POST',
+        path: '/customers',
+        body: { email: 'ana@example.com' },
+        idempotencyKey: 'key_1',
+        zonelessAccount: 'acct_z_123',
+      })
+    );
+  });
+
+  it('sends an empty body with a POST that has no parameters', async () => {
+    await customers.update('cus_z_123');
+
+    expect(Request.mock.calls[0][0].body).toEqual({});
+  });
+
+  it('keeps the deprecated loginLinks.create', async () => {
+    await new LoginLinks(client).create('acct_z_123');
+
+    expect(Request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'POST',
+        path: '/accounts/acct_z_123/login_links',
+      })
+    );
+  });
+});

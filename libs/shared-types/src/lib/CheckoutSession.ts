@@ -885,15 +885,3 @@ export interface CheckoutSessionTaxAmount {
    */
   taxable_amount: number | null;
 }
-
-/**
- * Deleted checkout session response object.
- */
-export interface CheckoutSessionDeleted {
-  /** Unique identifier for the object */
-  id: string;
-  /** String representing the object's type */
-  object: 'checkout.session';
-  /** Always true for a deleted object */
-  deleted: true;
-}

@@ -1,0 +1,251 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type {
+  Account,
+  AccountDeletedResponse,
+  ExternalWallet,
+  ExternalWalletDeletedResponse,
+  ListResponse,
+  LoginLink,
+  Person,
+  PersonDeleted,
+} from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreateAccountInput,
+  CreateExternalWalletInput,
+  CreatePersonInput,
+  ListAccountsInput,
+  ListExternalWalletsInput,
+  ListPersonsInput,
+  RejectAccountInput,
+  UpdateAccountInput,
+  UpdateExternalWalletInput,
+  UpdatePersonInput,
+} from './Inputs';
+
+export class Accounts extends BaseResource {
+  /** Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest. */
+  create(
+    params?: CreateAccountInput,
+    options?: RequestExtraOptions
+  ): Promise<Account> {
+    return this.Send<Account>('POST', `/accounts`, params, options);
+  }
+
+  /** Returns a list of accounts connected to your platform. This endpoint requires a platform API key. */
+  list(
+    params?: ListAccountsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Account>> {
+    return this.Send<ListResponse<Account>>(
+      'GET',
+      `/accounts`,
+      params,
+      options
+    );
+  }
+
+  /** Retrieves the account that the API key belongs to. */
+  retrieveCurrent(options?: RequestExtraOptions): Promise<Account> {
+    return this.Send<Account>('GET', `/accounts/me`, undefined, options);
+  }
+
+  /** Retrieves the details of an account. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Account> {
+    return this.Send<Account>('GET', `/accounts/${id}`, undefined, options);
+  }
+
+  /** Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(
+    id: string,
+    params?: UpdateAccountInput,
+    options?: RequestExtraOptions
+  ): Promise<Account> {
+    return this.Send<Account>('POST', `/accounts/${id}`, params, options);
+  }
+
+  /** Deletes a connected account that you manage. */
+  del(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<AccountDeletedResponse> {
+    return this.Send<AccountDeletedResponse>(
+      'DELETE',
+      `/accounts/${id}`,
+      undefined,
+      options
+    );
+  }
+
+  /** Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero. */
+  reject(
+    id: string,
+    params: RejectAccountInput,
+    options?: RequestExtraOptions
+  ): Promise<Account> {
+    return this.Send<Account>(
+      'POST',
+      `/accounts/${id}/reject`,
+      params,
+      options
+    );
+  }
+
+  /** Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added. */
+  createExternalAccount(
+    id: string,
+    params: CreateExternalWalletInput,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWallet> {
+    return this.Send<ExternalWallet>(
+      'POST',
+      `/accounts/${id}/external_accounts`,
+      params,
+      options
+    );
+  }
+
+  /** Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first. */
+  listExternalAccounts(
+    id: string,
+    params?: ListExternalWalletsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<ExternalWallet>> {
+    return this.Send<ListResponse<ExternalWallet>>(
+      'GET',
+      `/accounts/${id}/external_accounts`,
+      params,
+      options
+    );
+  }
+
+  /** Retrieves the details of an existing external wallet. */
+  retrieveExternalAccount(
+    account: string,
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWallet> {
+    return this.Send<ExternalWallet>(
+      'GET',
+      `/accounts/${account}/external_accounts/${id}`,
+      undefined,
+      options
+    );
+  }
+
+  /** Updates the metadata, account holder name, account holder type, and default status of an external wallet. The wallet address cannot be changed; delete the wallet and create a new one instead. */
+  updateExternalAccount(
+    account: string,
+    id: string,
+    params?: UpdateExternalWalletInput,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWallet> {
+    return this.Send<ExternalWallet>(
+      'POST',
+      `/accounts/${account}/external_accounts/${id}`,
+      params,
+      options
+    );
+  }
+
+  /** Deletes an external wallet from a connected account. Once deleted, the wallet can no longer receive payouts. You cannot delete a wallet that is the default for its currency while it is the only wallet for that currency. */
+  deleteExternalAccount(
+    account: string,
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWalletDeletedResponse> {
+    return this.Send<ExternalWalletDeletedResponse>(
+      'DELETE',
+      `/accounts/${account}/external_accounts/${id}`,
+      undefined,
+      options
+    );
+  }
+
+  /** Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes. */
+  createLoginLink(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<LoginLink> {
+    return this.Send<LoginLink>(
+      'POST',
+      `/accounts/${id}/login_links`,
+      undefined,
+      options
+    );
+  }
+
+  /** Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later. */
+  createPerson(
+    id: string,
+    params?: CreatePersonInput,
+    options?: RequestExtraOptions
+  ): Promise<Person> {
+    return this.Send<Person>(
+      'POST',
+      `/accounts/${id}/persons`,
+      params,
+      options
+    );
+  }
+
+  /** Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first. */
+  listPersons(
+    id: string,
+    params?: ListPersonsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Person>> {
+    return this.Send<ListResponse<Person>>(
+      'GET',
+      `/accounts/${id}/persons`,
+      params,
+      options
+    );
+  }
+
+  /** Retrieves an existing person. */
+  retrievePerson(
+    account: string,
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<Person> {
+    return this.Send<Person>(
+      'GET',
+      `/accounts/${account}/persons/${id}`,
+      undefined,
+      options
+    );
+  }
+
+  /** Updates an existing person. Any parameters not provided are left unchanged. */
+  updatePerson(
+    account: string,
+    id: string,
+    params?: UpdatePersonInput,
+    options?: RequestExtraOptions
+  ): Promise<Person> {
+    return this.Send<Person>(
+      'POST',
+      `/accounts/${account}/persons/${id}`,
+      params,
+      options
+    );
+  }
+
+  /** Deletes an existing person's relationship to the account's legal entity. */
+  deletePerson(
+    account: string,
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<PersonDeleted> {
+    return this.Send<PersonDeleted>(
+      'DELETE',
+      `/accounts/${account}/persons/${id}`,
+      undefined,
+      options
+    );
+  }
+}

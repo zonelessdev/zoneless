@@ -1,0 +1,83 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type {
+  ListResponse,
+  WebhookEndpoint,
+  WebhookEndpointDeletedResponse,
+} from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreateWebhookEndpointInput,
+  ListWebhookEndpointsInput,
+  UpdateWebhookEndpointInput,
+} from './Inputs';
+
+export class WebhookEndpoints extends BaseResource {
+  /** Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures. */
+  create(
+    params: CreateWebhookEndpointInput,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpoint> {
+    return this.Send<WebhookEndpoint>(
+      'POST',
+      `/webhook_endpoints`,
+      params,
+      options
+    );
+  }
+
+  /** Returns a list of your webhook endpoints. */
+  list(
+    params?: ListWebhookEndpointsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<WebhookEndpoint>> {
+    return this.Send<ListResponse<WebhookEndpoint>>(
+      'GET',
+      `/webhook_endpoints`,
+      params,
+      options
+    );
+  }
+
+  /** Retrieves the webhook endpoint with the given ID. */
+  retrieve(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpoint> {
+    return this.Send<WebhookEndpoint>(
+      'GET',
+      `/webhook_endpoints/${id}`,
+      undefined,
+      options
+    );
+  }
+
+  /** Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided. */
+  update(
+    id: string,
+    params?: UpdateWebhookEndpointInput,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpoint> {
+    return this.Send<WebhookEndpoint>(
+      'POST',
+      `/webhook_endpoints/${id}`,
+      params,
+      options
+    );
+  }
+
+  /** Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events. */
+  del(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpointDeletedResponse> {
+    return this.Send<WebhookEndpointDeletedResponse>(
+      'DELETE',
+      `/webhook_endpoints/${id}`,
+      undefined,
+      options
+    );
+  }
+}
