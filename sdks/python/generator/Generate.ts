@@ -1,11 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { BuildSdkServices, SdkService } from '@zoneless/openapi';
 
 /**
  * Generates the Python SDK's services, parameter types and resource classes
  * from the OpenAPI spec, in the shape of Stripe's Python SDK.
  *
- * Usage: tsx Generate.ts [--check]
+ * Usage: npx nx run python-sdk:generate, or python-sdk:check to compare
+ * the files on disk with what would be generated.
  */
 
 interface Schema {
@@ -81,15 +83,6 @@ const CLASS_NAMES: Record<string, string> = {
   TopUp: 'Topup',
 };
 
-/** Methods that Stripe's SDK does not name after the last part of the path. */
-const METHOD_NAMES: Record<string, string> = {
-  'get /v1/accounts/me': 'retrieve_current',
-  'get /v1/balance': 'retrieve',
-  'post /v1/invoices/{invoice}/finalize': 'finalize_invoice',
-  'post /v1/invoices/{invoice}/void': 'void_invoice',
-  'delete /v1/subscriptions/{subscription_exposed_id}': 'cancel',
-};
-
 /** What a method returns when its response has no `object` value to tell its class by. */
 const UNTYPED: Resource = { name: 'ZonelessObject', package: '' };
 
@@ -127,11 +120,6 @@ function Singular(snake: string): string {
   return snake.endsWith('s') && !snake.endsWith('ss')
     ? snake.slice(0, -1)
     : snake;
-}
-
-/** `Top-ups` is the `topups` service, as it is in Stripe's SDK. */
-function ServiceAttribute(tag: string): string {
-  return tag.toLowerCase().replace(/-/g, '').replace(/\s/g, '_');
 }
 
 /** `zoneless._customer`, or `zoneless.checkout._session` inside a namespace. */
@@ -520,52 +508,6 @@ class ResourceFile {
 // Services
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * `create`, `retrieve`, `update`, `list` and `delete`, or the action's own
- * name. `rest` is what follows the service's collection in the path.
- */
-function MethodName(endpoint: Endpoint, rest: string[]): string {
-  const override = METHOD_NAMES[`${endpoint.httpMethod} ${endpoint.path}`];
-  if (override) {
-    return override;
-  }
-  const action = rest.filter((segment) => !segment.startsWith('{'));
-  if (action.length > 0) {
-    return action.join('_').replace(/-/g, '_');
-  }
-  const names: Record<string, string> =
-    rest.length > 0
-      ? { get: 'retrieve', post: 'update', delete: 'delete' }
-      : { get: 'list', post: 'create' };
-  return names[endpoint.httpMethod];
-}
-
-/** The component schema an operation returns, alone or in a list. */
-function ResponseType(operation: Operation): {
-  component: string;
-  isList: boolean;
-} {
-  const success = Object.entries(operation.responses).find(
-    ([code]) => code !== 'default'
-  );
-  const schema = success?.[1].content?.[JSON_CONTENT].schema ?? {};
-  const items = schema.properties?.['data']?.items;
-  const item = items ?? schema;
-  // A deleted object is returned as its resource's class, with `deleted` set.
-  const resource = Object.entries(spec.components.schemas).find(
-    ([, candidate]) =>
-      ObjectName(candidate) === ObjectName(item) &&
-      !candidate.properties?.['deleted']
-  )?.[0];
-  const component = Resolve(item).properties?.['deleted']
-    ? resource
-    : RefName(item);
-  if (!component) {
-    throw new Error(`No response type: ${operation.description}`);
-  }
-  return { component, isList: Boolean(items) };
-}
-
 /** The lines that give a service its child services, loaded on first use. */
 function Subservices(children: Service[]): {
   imports: string[];
@@ -839,32 +781,15 @@ function ParamsInitFile(
 // Main
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The path of a tag's collection: `/v1/accounts/{account}/persons`. */
-function CollectionPath(endpoints: Endpoint[]): string {
-  const [first, ...others] = endpoints.map(({ path }) => path.split('/'));
-  const shared = first.filter((segment, index) =>
-    others.every((other) => other[index] === segment)
-  );
-  const length = first.findIndex((segment, index) => shared[index] !== segment);
-  return first
-    .slice(0, length < 0 ? first.length : length)
-    .join('/')
-    .replace(/\/\{\w+\}$/, '');
-}
-
 /**
- * The tree of services below `client.v1`, and the class of each component
- * schema they return. Each tag is a service. Where it sits follows its path,
- * as it does in Stripe's SDK:
+ * The tree of services as Python classes, and the class of each component
+ * schema they return. Where each service sits comes from `BuildSdkServices`.
+ * This adds the names Stripe's Python SDK gives them:
  *
- * - `/v1/customers` is `customers`
- * - `/v1/checkout/sessions` is `checkout.sessions`, in the `checkout` package
- * - `/v1/accounts/{account}/persons` is `accounts.persons`
- * - a list below an item, `/v1/payment_links/{payment_link}/line_items`, is
- *   a service of its own with one method: `payment_links.line_items.list`
- *
- * A Zoneless extension is a method of the service its path belongs to:
- * `/v1/payouts/build` is `payouts.build`.
+ * - `customers` is `CustomerService`, after the `Customer` it returns
+ * - `checkout.sessions` is `SessionService`, in the `checkout` package
+ * - `accounts.persons` is `AccountPersonService`
+ * - `payment_links.line_items` is `PaymentLinkLineItemService`
  */
 function BuildServices(): {
   services: Service[];
@@ -872,18 +797,7 @@ function BuildServices(): {
 } {
   const services: Service[] = [];
   const resources = new Map<string, Resource>();
-  const collections = new Map<string, Service>();
-  const byTag = new Map<string, Endpoint[]>();
-
-  for (const [path, operations] of Object.entries(spec.paths)) {
-    for (const [httpMethod, operation] of Object.entries(operations)) {
-      const [tag] = operation.tags;
-      byTag.set(tag, [
-        ...(byTag.get(tag) ?? []),
-        { httpMethod, path, operation },
-      ]);
-    }
-  }
+  const built = new Map<SdkService<Operation>, Service>();
 
   const Register = (component: string, packageName: string): Resource => {
     const prefix = Camel(packageName);
@@ -900,118 +814,40 @@ function BuildServices(): {
     return resource;
   };
 
-  const AddMethod = (
-    service: Service,
-    endpoint: Endpoint,
-    rest: string[]
-  ): void => {
-    const { component, isList } = ResponseType(endpoint.operation);
-    const resource = ObjectName(spec.components.schemas[component])
-      ? resources.get(component) ?? Register(component, '')
-      : UNTYPED;
-    const name = MethodName(endpoint, rest);
-    service.methods.push({
-      ...endpoint,
-      name,
-      pathParams: [...endpoint.path.matchAll(/\{(\w+)\}/g)].map(([, id]) => id),
-      paramsClass: `${service.name}${Camel(name)}Params`,
-      resource,
-      returns: isList ? `ListObject[${resource.name}]` : resource.name,
-    });
-  };
-
-  // Shorter paths first, so that a service is there before the ones below it.
-  const tags = [...byTag]
-    .map(([tag, endpoints]) => ({
-      tag,
-      endpoints,
-      collection: CollectionPath(endpoints),
-    }))
-    .sort(
-      (a, b) =>
-        a.collection.split('/').length - b.collection.split('/').length ||
-        a.collection.localeCompare(b.collection)
-    );
-
-  for (const { tag, endpoints, collection } of tags) {
-    const depth = collection.split('/').length;
-    const Rest = ({ path }: Endpoint): string[] => path.split('/').slice(depth);
-    const IsListBelowItem = (endpoint: Endpoint): boolean =>
-      endpoint.httpMethod === 'get' &&
-      Rest(endpoint).length === 2 &&
-      Rest(endpoint)[0].startsWith('{');
-    // The service is named after the one resource its Stripe methods return.
-    const components = new Set(
-      endpoints
-        .filter(
-          (endpoint) =>
-            !IsListBelowItem(endpoint) &&
-            !endpoint.operation['x-zoneless-extension']
-        )
-        .map(({ operation }) => ResponseType(operation).component)
-    );
-    if (components.size > 1) {
-      throw new Error(`${tag} returns ${[...components].join(' and ')}`);
-    }
-    const [component] = components;
-    const [first, second, third, ...deeper] = collection.split('/').slice(2);
+  for (const sdk of BuildSdkServices(spec).all) {
+    const parent = sdk.parent && built.get(sdk.parent);
     const service: Service = {
-      attribute: third ?? second ?? ServiceAttribute(tag),
-      name: '',
-      package: '',
+      attribute: sdk.attribute,
+      name: Camel(Singular(sdk.attribute)),
+      package: parent?.package ?? '',
       methods: [],
       children: [],
     };
-
-    if (!second) {
-      service.name = component
-        ? Register(component, '').name
-        : Camel(Singular(service.attribute));
-      services.push(service);
-    } else if (!component) {
-      throw new Error(`${tag} has no resource to be named after`);
-    } else if (!third && !second.startsWith('{')) {
-      service.name = Register(component, first).name;
-      service.package = first;
-      const namespace = collections.get(`/v1/${first}`) ?? {
-        attribute: first,
-        name: Camel(first),
-        package: '',
-        methods: [],
-        children: [],
-      };
-      if (!collections.has(`/v1/${first}`)) {
-        collections.set(`/v1/${first}`, namespace);
-        services.push(namespace);
+    if (sdk.parent?.kind === 'namespace' && sdk.component) {
+      service.package = sdk.parent.attribute;
+      service.name = Register(sdk.component, service.package).name;
+    } else if (parent) {
+      // Below a resource: `AccountPerson`, `PaymentLinkLineItem`.
+      service.name = `${parent.name}${service.name}`;
+      if (sdk.component) {
+        Register(sdk.component, '');
       }
-      namespace.children.push(service);
-    } else {
-      const parent = collections.get(`/v1/${first}`);
-      if (!parent || !third || deeper.length > 0) {
-        throw new Error(`No place for the service at ${collection}`);
-      }
-      Register(component, '');
-      service.name = `${parent.name}${Camel(Singular(third))}`;
-      service.package = parent.package;
-      parent.children.push(service);
+    } else if (sdk.component) {
+      service.name = Register(sdk.component, '').name;
     }
-    collections.set(collection, service);
+    (parent ? parent.children : services).push(service);
+    built.set(sdk, service);
 
-    for (const endpoint of endpoints) {
-      const rest = Rest(endpoint);
-      if (!IsListBelowItem(endpoint)) {
-        AddMethod(service, endpoint, rest);
-        continue;
-      }
-      const child: Service = {
-        attribute: rest[1],
-        name: `${service.name}${Camel(Singular(rest[1]))}`,
-        package: service.package,
-        methods: [],
-        children: [],
-      };
-      service.children.push(child);
-      AddMethod(child, endpoint, []);
+    for (const method of sdk.methods) {
+      const resource = ObjectName(spec.components.schemas[method.component])
+        ? resources.get(method.component) ?? Register(method.component, '')
+        : UNTYPED;
+      service.methods.push({
+        ...method,
+        paramsClass: `${service.name}${Camel(method.name)}Params`,
+        resource,
+        returns: method.isList ? `ListObject[${resource.name}]` : resource.name,
+      });
     }
   }
   return { services, resources };
