@@ -1,0 +1,27 @@
+{
+  "name": "openapi",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/openapi/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:spec"],
+  "implicitDependencies": ["shared-types", "shared-schemas"],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/openapi.json"],
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json libs/openapi/scripts/generate-spec.ts && npx prettier --write libs/openapi/openapi.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/openapi/jest.config.ts"
+      }
+    }
+  }
+}

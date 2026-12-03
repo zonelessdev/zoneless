@@ -1,0 +1,46 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { ApiOperation } from '../OpenApi';
+import { CUSTOMER_OPERATIONS } from './customers';
+
+const ROUTES_DIR = join(__dirname, '../../../../../apps/api/src/routes');
+
+const RESOURCES: {
+  routeFile: string;
+  mountPath: string;
+  operations: ApiOperation[];
+}[] = [
+  {
+    routeFile: 'customers.routes.ts',
+    mountPath: '/v1/customers',
+    operations: CUSTOMER_OPERATIONS,
+  },
+];
+
+function Endpoint(method: string, path: string): string {
+  const normalized = path.replace(/:\w+|\{\w+\}/g, '{}').replace(/\/$/, '');
+  return `${method} ${normalized}`;
+}
+
+function RouteEndpoints(routeFile: string, mountPath: string): string[] {
+  const source = readFileSync(join(ROUTES_DIR, routeFile), 'utf8');
+  const routes = source.matchAll(
+    /router\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]/g
+  );
+  return [...routes]
+    .map(([, method, path]) => Endpoint(method, `${mountPath}${path}`))
+    .sort();
+}
+
+describe('operations', () => {
+  it.each(RESOURCES)(
+    'declare exactly the routes in $routeFile',
+    ({ routeFile, mountPath, operations }) => {
+      const declared = operations
+        .map((operation) => Endpoint(operation.method, operation.path))
+        .sort();
+
+      expect(declared).toEqual(RouteEndpoints(routeFile, mountPath));
+    }
+  );
+});
