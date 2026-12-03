@@ -97,6 +97,7 @@ export class Accounts extends BaseResource {
       limit: params.limit,
       starting_after: params.starting_after,
       ending_before: params.ending_before,
+      status: params.status,
     };
 
     ApplyDateFilter(query, 'created', params.created);

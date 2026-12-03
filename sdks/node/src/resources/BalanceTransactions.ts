@@ -17,11 +17,10 @@ export class BalanceTransactions extends BaseResource {
     id: string,
     options: BalanceTransactionRequestOptions = {}
   ): Promise<BalanceTransaction> {
-    const headers = this.BuildHeaders(options);
     return this.client.Get<BalanceTransaction>(
       `/balance_transactions/${id}`,
       undefined,
-      headers
+      options
     );
   }
 
@@ -30,22 +29,11 @@ export class BalanceTransactions extends BaseResource {
     params: ListBalanceTransactionsInput = {},
     options: BalanceTransactionRequestOptions = {}
   ): Promise<ListResponse<BalanceTransaction>> {
-    const query = this.BuildQuery(params);
-    const headers = this.BuildHeaders(options);
     return this.client.Get<ListResponse<BalanceTransaction>>(
       '/balance_transactions',
-      query,
-      headers
+      this.BuildQuery(params),
+      options
     );
-  }
-
-  private BuildHeaders(
-    options: BalanceTransactionRequestOptions
-  ): Record<string, string> | undefined {
-    if (options.zonelessAccount) {
-      return { 'Zoneless-Account': options.zonelessAccount };
-    }
-    return undefined;
   }
 
   private BuildQuery(

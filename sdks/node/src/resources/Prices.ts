@@ -30,12 +30,14 @@ export class Prices extends BaseResource {
   /** @see https://docs.zoneless.com/prices/list */
   async list(params: ListPricesInput = {}): Promise<ListResponse<Price>> {
     const query: ListQuery = {
+      expand: params.expand?.join(','),
       limit: params.limit,
       starting_after: params.starting_after,
       ending_before: params.ending_before,
       active: params.active,
       currency: params.currency,
       product: params.product,
+      type: params.type,
       lookup_keys: params.lookup_keys,
     };
     ApplyDateFilter(query, 'created', params.created);

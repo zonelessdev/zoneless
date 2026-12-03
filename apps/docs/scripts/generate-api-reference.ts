@@ -3,6 +3,11 @@ import { join } from 'node:path';
 import * as prettier from 'prettier';
 import {
   BuildSdkServices,
+  Camel,
+  LowerCamel,
+  NodeCall,
+  PythonCall,
+  Singular,
   type SdkMethod,
   type SdkService,
 } from '@zoneless/openapi';
@@ -139,24 +144,8 @@ const EXPAND_TOOLTIP = {
     'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
 };
 
-function Camel(snake: string): string {
-  return snake
-    .split(/[_\s-]/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-}
-
-function LowerCamel(snake: string): string {
-  const camel = Camel(snake);
-  return camel.charAt(0).toLowerCase() + camel.slice(1);
-}
-
 function Snake(pascal: string): string {
   return pascal.replace(/(?<!^)([A-Z])/g, '_$1').toLowerCase();
-}
-
-function Singular(plural: string): string {
-  return plural.replace(/ies$/, 'y').replace(/s$/, '');
 }
 
 /** The tags whose pages are not at the address their name would give. */
@@ -481,39 +470,6 @@ function RequestOf(method: Method, example: TitledExample): Request {
     ...(example.params && { params: example.params }),
     ...(example.account && { account: example.account }),
   };
-}
-
-function Chain(service: Service): Service[] {
-  return service.parent ? [...Chain(service.parent), service] : [service];
-}
-
-/**
- * `accounts.createLoginLink`. In the Node SDK a service below a resource is
- * a set of methods on that resource: `accounts.persons.create` is
- * `accounts.createPerson`, and `payment_links.line_items.list` is
- * `paymentLinks.listLineItems`.
- */
-export function NodeCall(service: Service, method: Method): string {
-  const chain = Chain(service);
-  const isOnParent = service.parent && service.parent.kind !== 'namespace';
-  const owner = (isOnParent ? chain.slice(0, -1) : chain)
-    .map(({ attribute }) => LowerCamel(attribute))
-    .join('.');
-  if (!isOnParent) {
-    return `${owner}.${
-      method.name === 'delete' ? 'del' : LowerCamel(method.name)
-    }`;
-  }
-  const noun =
-    method.name === 'list' ? service.attribute : Singular(service.attribute);
-  return `${owner}.${LowerCamel(method.name)}${Camel(noun)}`;
-}
-
-export function PythonCall(service: Service, method: Method): string {
-  return [
-    ...Chain(service).map(({ attribute }) => attribute),
-    method.name,
-  ].join('.');
 }
 
 function CurlExample(
