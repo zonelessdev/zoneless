@@ -2,11 +2,11 @@
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
 import type {
-  ListResponse,
   WebhookEndpoint,
   WebhookEndpointDeletedResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateWebhookEndpointInput,
@@ -32,9 +32,8 @@ export class WebhookEndpoints extends BaseResource {
   list(
     params?: ListWebhookEndpointsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<WebhookEndpoint>> {
-    return this.Send<ListResponse<WebhookEndpoint>>(
-      'GET',
+  ): ApiListPromise<WebhookEndpoint> {
+    return this.SendList<WebhookEndpoint>(
       `/webhook_endpoints`,
       params,
       options

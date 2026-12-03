@@ -1,8 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { ListResponse, Transfer } from '@zoneless/shared-types';
+import type { Transfer } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateTransferInput,
@@ -23,13 +24,8 @@ export class Transfers extends BaseResource {
   list(
     params?: ListTransfersInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Transfer>> {
-    return this.Send<ListResponse<Transfer>>(
-      'GET',
-      `/transfers`,
-      params,
-      options
-    );
+  ): ApiListPromise<Transfer> {
+    return this.SendList<Transfer>(`/transfers`, params, options);
   }
 
   /** Updates the specified transfer by setting the values of the parameters passed. Only `description` and `metadata` can be updated after a transfer is created. */

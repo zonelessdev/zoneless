@@ -4,9 +4,9 @@
 import type {
   CheckoutSession,
   CheckoutSessionLineItem,
-  ListResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateCheckoutSessionInput,
@@ -34,9 +34,8 @@ export class CheckoutSessions extends BaseResource {
   list(
     params?: ListCheckoutSessionsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<CheckoutSession>> {
-    return this.Send<ListResponse<CheckoutSession>>(
-      'GET',
+  ): ApiListPromise<CheckoutSession> {
+    return this.SendList<CheckoutSession>(
       `/checkout/sessions`,
       params,
       options
@@ -96,9 +95,8 @@ export class CheckoutSessions extends BaseResource {
     id: string,
     params?: ListCheckoutSessionLineItemsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<CheckoutSessionLineItem>> {
-    return this.Send<ListResponse<CheckoutSessionLineItem>>(
-      'GET',
+  ): ApiListPromise<CheckoutSessionLineItem> {
+    return this.SendList<CheckoutSessionLineItem>(
       `/checkout/sessions/${id}/line_items`,
       params,
       options

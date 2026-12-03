@@ -64,5 +64,6 @@ export default Zoneless;
 // Named exports
 export { ZonelessApiError } from './HttpClient';
 export type { RequestExtraOptions } from './HttpClient';
+export type { ApiListPromise, AutoPagingHandler } from './ListPromise';
 export { WebhookSignatureVerificationError } from './resources/Webhooks';
 export * from '@zoneless/shared-types';

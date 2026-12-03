@@ -82,6 +82,22 @@ describe('Node SDK', () => {
     expect(deleted).toMatchObject({ id: first.id, deleted: true });
   });
 
+  it('reaches every customer when a list is iterated', async () => {
+    const created = await Promise.all(
+      [0, 1, 2].map((index) =>
+        zoneless.customers.create({ email: `page${index}.node@example.com` })
+      )
+    );
+
+    const paged: string[] = [];
+    for await (const customer of zoneless.customers.list({ limit: 1 })) {
+      paged.push(customer.id);
+    }
+
+    expect(paged).toEqual(expect.arrayContaining(created.map(({ id }) => id)));
+    expect(new Set(paged).size).toBe(paged.length);
+  });
+
   it("raises the SDK's error for a request the API rejects", async () => {
     const missing = await Rejection(
       zoneless.customers.retrieve('cus_z_missing')

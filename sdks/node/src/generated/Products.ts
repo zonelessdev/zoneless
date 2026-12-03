@@ -1,12 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type {
-  ListResponse,
-  Product,
-  ProductDeleted,
-} from '@zoneless/shared-types';
+import type { Product, ProductDeleted } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateProductInput,
@@ -28,13 +25,8 @@ export class Products extends BaseResource {
   list(
     params?: ListProductsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Product>> {
-    return this.Send<ListResponse<Product>>(
-      'GET',
-      `/products`,
-      params,
-      options
-    );
+  ): ApiListPromise<Product> {
+    return this.SendList<Product>(`/products`, params, options);
   }
 
   /** Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged. */

@@ -1,8 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { BalanceTransaction, ListResponse } from '@zoneless/shared-types';
+import type { BalanceTransaction } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type { ListBalanceTransactionsInput } from './Inputs';
 
@@ -11,9 +12,8 @@ export class BalanceTransactions extends BaseResource {
   list(
     params?: ListBalanceTransactionsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<BalanceTransaction>> {
-    return this.Send<ListResponse<BalanceTransaction>>(
-      'GET',
+  ): ApiListPromise<BalanceTransaction> {
+    return this.SendList<BalanceTransaction>(
       `/balance_transactions`,
       params,
       options

@@ -1,12 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type {
-  InvoiceItem,
-  InvoiceItemDeleted,
-  ListResponse,
-} from '@zoneless/shared-types';
+import type { InvoiceItem, InvoiceItemDeleted } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateInvoiceItemInput,
@@ -28,13 +25,8 @@ export class InvoiceItems extends BaseResource {
   list(
     params?: ListInvoiceItemsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<InvoiceItem>> {
-    return this.Send<ListResponse<InvoiceItem>>(
-      'GET',
-      `/invoiceitems`,
-      params,
-      options
-    );
+  ): ApiListPromise<InvoiceItem> {
+    return this.SendList<InvoiceItem>(`/invoiceitems`, params, options);
   }
 
   /** Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed. */

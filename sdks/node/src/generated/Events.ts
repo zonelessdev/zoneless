@@ -1,8 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { Event, ListResponse } from '@zoneless/shared-types';
+import type { Event } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type { ListEventsInput } from './Inputs';
 
@@ -26,9 +27,7 @@ export class Events extends BaseResource {
   list(
     params?: ListEventsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Event>> {
-    return this.Send<ListResponse<Event>>('GET', `/events`, params, options, [
-      'types',
-    ]);
+  ): ApiListPromise<Event> {
+    return this.SendList<Event>(`/events`, params, options, ['types']);
   }
 }

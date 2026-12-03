@@ -2,11 +2,11 @@
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
 import type {
-  ListResponse,
   PaymentIntent,
   PaymentIntentAmountDetailsLineItem,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CancelPaymentIntentInput,
@@ -35,13 +35,8 @@ export class PaymentIntents extends BaseResource {
   list(
     params?: ListPaymentIntentsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<PaymentIntent>> {
-    return this.Send<ListResponse<PaymentIntent>>(
-      'GET',
-      `/payment_intents`,
-      params,
-      options
-    );
+  ): ApiListPromise<PaymentIntent> {
+    return this.SendList<PaymentIntent>(`/payment_intents`, params, options);
   }
 
   /** Updates properties on a PaymentIntent object without confirming. A PaymentIntent can only be updated while its status is `requires_payment_method`, `requires_confirmation`, or `requires_action`. */
@@ -91,9 +86,8 @@ export class PaymentIntents extends BaseResource {
     id: string,
     params?: ListPaymentIntentLineItemsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<PaymentIntentAmountDetailsLineItem>> {
-    return this.Send<ListResponse<PaymentIntentAmountDetailsLineItem>>(
-      'GET',
+  ): ApiListPromise<PaymentIntentAmountDetailsLineItem> {
+    return this.SendList<PaymentIntentAmountDetailsLineItem>(
       `/payment_intents/${id}/amount_details_line_items`,
       params,
       options

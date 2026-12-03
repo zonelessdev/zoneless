@@ -67,6 +67,24 @@ describe('A resource', () => {
     );
   });
 
+  it('asks for the next page of a list with the same options', async () => {
+    Request.mockResolvedValueOnce({ data: [{ id: 'cus_1' }], has_more: true });
+    Request.mockResolvedValueOnce({ data: [{ id: 'cus_2' }], has_more: false });
+
+    const items = await customers
+      .list({ limit: 1 }, options)
+      .autoPagingToArray({ limit: 10 });
+
+    expect(items).toEqual([{ id: 'cus_1' }, { id: 'cus_2' }]);
+    expect(Request).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        path: '/customers',
+        query: { limit: 1, starting_after: 'cus_1' },
+        zonelessAccount: 'acct_z_123',
+      })
+    );
+  });
+
   it('keeps the deprecated loginLinks.create', async () => {
     await new LoginLinks(client).create('acct_z_123');
 

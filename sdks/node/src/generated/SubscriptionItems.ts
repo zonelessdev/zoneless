@@ -2,11 +2,11 @@
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
 import type {
-  ListResponse,
   SubscriptionItem,
   SubscriptionItemDeleted,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CreateSubscriptionItemInput,
@@ -34,9 +34,8 @@ export class SubscriptionItems extends BaseResource {
   list(
     params: ListSubscriptionItemsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<SubscriptionItem>> {
-    return this.Send<ListResponse<SubscriptionItem>>(
-      'GET',
+  ): ApiListPromise<SubscriptionItem> {
+    return this.SendList<SubscriptionItem>(
       `/subscription_items`,
       params,
       options

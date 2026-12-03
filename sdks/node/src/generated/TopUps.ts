@@ -1,12 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type {
-  CheckDepositsResponse,
-  ListResponse,
-  TopUp,
-} from '@zoneless/shared-types';
+import type { CheckDepositsResponse, TopUp } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateTopUpInput,
@@ -45,8 +42,8 @@ export class TopUps extends BaseResource {
   list(
     params?: ListTopUpsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<TopUp>> {
-    return this.Send<ListResponse<TopUp>>('GET', `/topups`, params, options);
+  ): ApiListPromise<TopUp> {
+    return this.SendList<TopUp>(`/topups`, params, options);
   }
 
   /** Retrieves the details of a top-up that has previously been created. */
