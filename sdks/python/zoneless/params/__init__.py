@@ -1,5 +1,107 @@
 # File generated from the OpenAPI spec. Do not edit.
 
+from zoneless.params import checkout as checkout
+from zoneless.params import identity as identity
+from zoneless.params._account_create_params import (
+    AccountCreateParams as AccountCreateParams,
+    AccountCreateParamsBusinessProfile as AccountCreateParamsBusinessProfile,
+    AccountCreateParamsCapabilities as AccountCreateParamsCapabilities,
+    AccountCreateParamsCapabilitiesTransfers as AccountCreateParamsCapabilitiesTransfers,
+    AccountCreateParamsCapabilitiesUsdcPayouts as AccountCreateParamsCapabilitiesUsdcPayouts,
+    AccountCreateParamsController as AccountCreateParamsController,
+    AccountCreateParamsControllerFees as AccountCreateParamsControllerFees,
+    AccountCreateParamsControllerLosses as AccountCreateParamsControllerLosses,
+    AccountCreateParamsControllerZonelessDashboard as AccountCreateParamsControllerZonelessDashboard,
+    AccountCreateParamsSettings as AccountCreateParamsSettings,
+    AccountCreateParamsSettingsBranding as AccountCreateParamsSettingsBranding,
+    AccountCreateParamsSettingsDashboard as AccountCreateParamsSettingsDashboard,
+    AccountCreateParamsSettingsIdentity as AccountCreateParamsSettingsIdentity,
+    AccountCreateParamsSettingsIdentityDidit as AccountCreateParamsSettingsIdentityDidit,
+    AccountCreateParamsSettingsIdentityRules as AccountCreateParamsSettingsIdentityRules,
+    AccountCreateParamsSettingsIdentityRulesCountryThreshold as AccountCreateParamsSettingsIdentityRulesCountryThreshold,
+    AccountCreateParamsSettingsPayouts as AccountCreateParamsSettingsPayouts,
+    AccountCreateParamsSettingsPayoutsSchedule as AccountCreateParamsSettingsPayoutsSchedule,
+    AccountCreateParamsTosAcceptance as AccountCreateParamsTosAcceptance,
+)
+from zoneless.params._account_delete_params import (
+    AccountDeleteParams as AccountDeleteParams,
+)
+from zoneless.params._account_external_account_create_params import (
+    AccountExternalAccountCreateParams as AccountExternalAccountCreateParams,
+)
+from zoneless.params._account_external_account_delete_params import (
+    AccountExternalAccountDeleteParams as AccountExternalAccountDeleteParams,
+)
+from zoneless.params._account_external_account_list_params import (
+    AccountExternalAccountListParams as AccountExternalAccountListParams,
+)
+from zoneless.params._account_external_account_retrieve_params import (
+    AccountExternalAccountRetrieveParams as AccountExternalAccountRetrieveParams,
+)
+from zoneless.params._account_external_account_update_params import (
+    AccountExternalAccountUpdateParams as AccountExternalAccountUpdateParams,
+)
+from zoneless.params._account_link_create_params import (
+    AccountLinkCreateParams as AccountLinkCreateParams,
+)
+from zoneless.params._account_list_params import (
+    AccountListParams as AccountListParams,
+    AccountListParamsCreated as AccountListParamsCreated,
+)
+from zoneless.params._account_login_link_create_params import (
+    AccountLoginLinkCreateParams as AccountLoginLinkCreateParams,
+)
+from zoneless.params._account_person_create_params import (
+    AccountPersonCreateParams as AccountPersonCreateParams,
+    AccountPersonCreateParamsAddress as AccountPersonCreateParamsAddress,
+    AccountPersonCreateParamsDob as AccountPersonCreateParamsDob,
+    AccountPersonCreateParamsRelationship as AccountPersonCreateParamsRelationship,
+    AccountPersonCreateParamsVerification as AccountPersonCreateParamsVerification,
+    AccountPersonCreateParamsVerificationAdditionalDocument as AccountPersonCreateParamsVerificationAdditionalDocument,
+    AccountPersonCreateParamsVerificationDocument as AccountPersonCreateParamsVerificationDocument,
+)
+from zoneless.params._account_person_delete_params import (
+    AccountPersonDeleteParams as AccountPersonDeleteParams,
+)
+from zoneless.params._account_person_list_params import (
+    AccountPersonListParams as AccountPersonListParams,
+    AccountPersonListParamsRelationship as AccountPersonListParamsRelationship,
+)
+from zoneless.params._account_person_retrieve_params import (
+    AccountPersonRetrieveParams as AccountPersonRetrieveParams,
+)
+from zoneless.params._account_person_update_params import (
+    AccountPersonUpdateParams as AccountPersonUpdateParams,
+    AccountPersonUpdateParamsAddress as AccountPersonUpdateParamsAddress,
+    AccountPersonUpdateParamsDob as AccountPersonUpdateParamsDob,
+    AccountPersonUpdateParamsRelationship as AccountPersonUpdateParamsRelationship,
+    AccountPersonUpdateParamsVerification as AccountPersonUpdateParamsVerification,
+    AccountPersonUpdateParamsVerificationAdditionalDocument as AccountPersonUpdateParamsVerificationAdditionalDocument,
+    AccountPersonUpdateParamsVerificationDocument as AccountPersonUpdateParamsVerificationDocument,
+)
+from zoneless.params._account_reject_params import (
+    AccountRejectParams as AccountRejectParams,
+)
+from zoneless.params._account_retrieve_params import (
+    AccountRetrieveParams as AccountRetrieveParams,
+)
+from zoneless.params._account_update_params import (
+    AccountUpdateParams as AccountUpdateParams,
+    AccountUpdateParamsBusinessProfile as AccountUpdateParamsBusinessProfile,
+    AccountUpdateParamsCapabilities as AccountUpdateParamsCapabilities,
+    AccountUpdateParamsCapabilitiesTransfers as AccountUpdateParamsCapabilitiesTransfers,
+    AccountUpdateParamsCapabilitiesUsdcPayouts as AccountUpdateParamsCapabilitiesUsdcPayouts,
+    AccountUpdateParamsSettings as AccountUpdateParamsSettings,
+    AccountUpdateParamsSettingsBranding as AccountUpdateParamsSettingsBranding,
+    AccountUpdateParamsSettingsDashboard as AccountUpdateParamsSettingsDashboard,
+    AccountUpdateParamsSettingsIdentity as AccountUpdateParamsSettingsIdentity,
+    AccountUpdateParamsSettingsIdentityDidit as AccountUpdateParamsSettingsIdentityDidit,
+    AccountUpdateParamsSettingsIdentityRules as AccountUpdateParamsSettingsIdentityRules,
+    AccountUpdateParamsSettingsIdentityRulesCountryThreshold as AccountUpdateParamsSettingsIdentityRulesCountryThreshold,
+    AccountUpdateParamsSettingsPayouts as AccountUpdateParamsSettingsPayouts,
+    AccountUpdateParamsSettingsPayoutsSchedule as AccountUpdateParamsSettingsPayoutsSchedule,
+    AccountUpdateParamsTosAcceptance as AccountUpdateParamsTosAcceptance,
+)
 from zoneless.params._balance_retrieve_params import (
     BalanceRetrieveParams as BalanceRetrieveParams,
 )
@@ -169,6 +271,9 @@ from zoneless.params._invoice_update_params import (
 from zoneless.params._invoice_void_invoice_params import (
     InvoiceVoidInvoiceParams as InvoiceVoidInvoiceParams,
 )
+from zoneless.params._payment_intent_amount_details_line_item_list_params import (
+    PaymentIntentAmountDetailsLineItemListParams as PaymentIntentAmountDetailsLineItemListParams,
+)
 from zoneless.params._payment_intent_cancel_params import (
     PaymentIntentCancelParams as PaymentIntentCancelParams,
 )
@@ -225,6 +330,116 @@ from zoneless.params._payment_intent_update_params import (
     PaymentIntentUpdateParamsShippingAddress as PaymentIntentUpdateParamsShippingAddress,
     PaymentIntentUpdateParamsTransferData as PaymentIntentUpdateParamsTransferData,
     PaymentIntentUpdateParamsTransferDataPaymentData as PaymentIntentUpdateParamsTransferDataPaymentData,
+)
+from zoneless.params._payment_link_create_params import (
+    PaymentLinkCreateParams as PaymentLinkCreateParams,
+    PaymentLinkCreateParamsAfterCompletion as PaymentLinkCreateParamsAfterCompletion,
+    PaymentLinkCreateParamsAfterCompletionHostedConfirmation as PaymentLinkCreateParamsAfterCompletionHostedConfirmation,
+    PaymentLinkCreateParamsAfterCompletionRedirect as PaymentLinkCreateParamsAfterCompletionRedirect,
+    PaymentLinkCreateParamsAutomaticTax as PaymentLinkCreateParamsAutomaticTax,
+    PaymentLinkCreateParamsAutomaticTaxLiability as PaymentLinkCreateParamsAutomaticTaxLiability,
+    PaymentLinkCreateParamsConsentCollection as PaymentLinkCreateParamsConsentCollection,
+    PaymentLinkCreateParamsConsentCollectionPaymentMethodReuseAgreement as PaymentLinkCreateParamsConsentCollectionPaymentMethodReuseAgreement,
+    PaymentLinkCreateParamsCustomField as PaymentLinkCreateParamsCustomField,
+    PaymentLinkCreateParamsCustomFieldDropdown as PaymentLinkCreateParamsCustomFieldDropdown,
+    PaymentLinkCreateParamsCustomFieldDropdownOption as PaymentLinkCreateParamsCustomFieldDropdownOption,
+    PaymentLinkCreateParamsCustomFieldLabel as PaymentLinkCreateParamsCustomFieldLabel,
+    PaymentLinkCreateParamsCustomFieldNumeric as PaymentLinkCreateParamsCustomFieldNumeric,
+    PaymentLinkCreateParamsCustomFieldText as PaymentLinkCreateParamsCustomFieldText,
+    PaymentLinkCreateParamsCustomText as PaymentLinkCreateParamsCustomText,
+    PaymentLinkCreateParamsCustomTextAfterSubmit as PaymentLinkCreateParamsCustomTextAfterSubmit,
+    PaymentLinkCreateParamsCustomTextShippingAddress as PaymentLinkCreateParamsCustomTextShippingAddress,
+    PaymentLinkCreateParamsCustomTextSubmit as PaymentLinkCreateParamsCustomTextSubmit,
+    PaymentLinkCreateParamsCustomTextTermsOfServiceAcceptance as PaymentLinkCreateParamsCustomTextTermsOfServiceAcceptance,
+    PaymentLinkCreateParamsInvoiceCreation as PaymentLinkCreateParamsInvoiceCreation,
+    PaymentLinkCreateParamsInvoiceCreationInvoiceData as PaymentLinkCreateParamsInvoiceCreationInvoiceData,
+    PaymentLinkCreateParamsInvoiceCreationInvoiceDataCustomField as PaymentLinkCreateParamsInvoiceCreationInvoiceDataCustomField,
+    PaymentLinkCreateParamsInvoiceCreationInvoiceDataIssuer as PaymentLinkCreateParamsInvoiceCreationInvoiceDataIssuer,
+    PaymentLinkCreateParamsInvoiceCreationInvoiceDataRenderingOptions as PaymentLinkCreateParamsInvoiceCreationInvoiceDataRenderingOptions,
+    PaymentLinkCreateParamsLineItem as PaymentLinkCreateParamsLineItem,
+    PaymentLinkCreateParamsLineItemAdjustableQuantity as PaymentLinkCreateParamsLineItemAdjustableQuantity,
+    PaymentLinkCreateParamsLineItemPriceData as PaymentLinkCreateParamsLineItemPriceData,
+    PaymentLinkCreateParamsLineItemPriceDataProductData as PaymentLinkCreateParamsLineItemPriceDataProductData,
+    PaymentLinkCreateParamsLineItemPriceDataProductDataTaxDetails as PaymentLinkCreateParamsLineItemPriceDataProductDataTaxDetails,
+    PaymentLinkCreateParamsLineItemPriceDataRecurring as PaymentLinkCreateParamsLineItemPriceDataRecurring,
+    PaymentLinkCreateParamsManagedPayments as PaymentLinkCreateParamsManagedPayments,
+    PaymentLinkCreateParamsNameCollection as PaymentLinkCreateParamsNameCollection,
+    PaymentLinkCreateParamsNameCollectionBusiness as PaymentLinkCreateParamsNameCollectionBusiness,
+    PaymentLinkCreateParamsNameCollectionIndividual as PaymentLinkCreateParamsNameCollectionIndividual,
+    PaymentLinkCreateParamsOptionalItem as PaymentLinkCreateParamsOptionalItem,
+    PaymentLinkCreateParamsOptionalItemAdjustableQuantity as PaymentLinkCreateParamsOptionalItemAdjustableQuantity,
+    PaymentLinkCreateParamsPaymentIntentData as PaymentLinkCreateParamsPaymentIntentData,
+    PaymentLinkCreateParamsPaymentMethodOptions as PaymentLinkCreateParamsPaymentMethodOptions,
+    PaymentLinkCreateParamsPaymentMethodOptionsCard as PaymentLinkCreateParamsPaymentMethodOptionsCard,
+    PaymentLinkCreateParamsPaymentMethodOptionsCardRestrictions as PaymentLinkCreateParamsPaymentMethodOptionsCardRestrictions,
+    PaymentLinkCreateParamsPaymentMethodOptionsCrypto as PaymentLinkCreateParamsPaymentMethodOptionsCrypto,
+    PaymentLinkCreateParamsPhoneNumberCollection as PaymentLinkCreateParamsPhoneNumberCollection,
+    PaymentLinkCreateParamsRestrictions as PaymentLinkCreateParamsRestrictions,
+    PaymentLinkCreateParamsRestrictionsCompletedSessions as PaymentLinkCreateParamsRestrictionsCompletedSessions,
+    PaymentLinkCreateParamsShippingAddressCollection as PaymentLinkCreateParamsShippingAddressCollection,
+    PaymentLinkCreateParamsShippingOption as PaymentLinkCreateParamsShippingOption,
+    PaymentLinkCreateParamsSubscriptionData as PaymentLinkCreateParamsSubscriptionData,
+    PaymentLinkCreateParamsSubscriptionDataInvoiceSettings as PaymentLinkCreateParamsSubscriptionDataInvoiceSettings,
+    PaymentLinkCreateParamsSubscriptionDataInvoiceSettingsIssuer as PaymentLinkCreateParamsSubscriptionDataInvoiceSettingsIssuer,
+    PaymentLinkCreateParamsSubscriptionDataTrialSettings as PaymentLinkCreateParamsSubscriptionDataTrialSettings,
+    PaymentLinkCreateParamsSubscriptionDataTrialSettingsEndBehavior as PaymentLinkCreateParamsSubscriptionDataTrialSettingsEndBehavior,
+    PaymentLinkCreateParamsTaxIdCollection as PaymentLinkCreateParamsTaxIdCollection,
+    PaymentLinkCreateParamsTransferData as PaymentLinkCreateParamsTransferData,
+)
+from zoneless.params._payment_link_line_item_list_params import (
+    PaymentLinkLineItemListParams as PaymentLinkLineItemListParams,
+)
+from zoneless.params._payment_link_list_params import (
+    PaymentLinkListParams as PaymentLinkListParams,
+)
+from zoneless.params._payment_link_retrieve_params import (
+    PaymentLinkRetrieveParams as PaymentLinkRetrieveParams,
+)
+from zoneless.params._payment_link_update_params import (
+    PaymentLinkUpdateParams as PaymentLinkUpdateParams,
+    PaymentLinkUpdateParamsAfterCompletion as PaymentLinkUpdateParamsAfterCompletion,
+    PaymentLinkUpdateParamsAfterCompletionHostedConfirmation as PaymentLinkUpdateParamsAfterCompletionHostedConfirmation,
+    PaymentLinkUpdateParamsAfterCompletionRedirect as PaymentLinkUpdateParamsAfterCompletionRedirect,
+    PaymentLinkUpdateParamsAutomaticTax as PaymentLinkUpdateParamsAutomaticTax,
+    PaymentLinkUpdateParamsAutomaticTaxLiability as PaymentLinkUpdateParamsAutomaticTaxLiability,
+    PaymentLinkUpdateParamsCustomField as PaymentLinkUpdateParamsCustomField,
+    PaymentLinkUpdateParamsCustomFieldDropdown as PaymentLinkUpdateParamsCustomFieldDropdown,
+    PaymentLinkUpdateParamsCustomFieldDropdownOption as PaymentLinkUpdateParamsCustomFieldDropdownOption,
+    PaymentLinkUpdateParamsCustomFieldLabel as PaymentLinkUpdateParamsCustomFieldLabel,
+    PaymentLinkUpdateParamsCustomFieldNumeric as PaymentLinkUpdateParamsCustomFieldNumeric,
+    PaymentLinkUpdateParamsCustomFieldText as PaymentLinkUpdateParamsCustomFieldText,
+    PaymentLinkUpdateParamsCustomText as PaymentLinkUpdateParamsCustomText,
+    PaymentLinkUpdateParamsCustomTextAfterSubmit as PaymentLinkUpdateParamsCustomTextAfterSubmit,
+    PaymentLinkUpdateParamsCustomTextShippingAddress as PaymentLinkUpdateParamsCustomTextShippingAddress,
+    PaymentLinkUpdateParamsCustomTextSubmit as PaymentLinkUpdateParamsCustomTextSubmit,
+    PaymentLinkUpdateParamsCustomTextTermsOfServiceAcceptance as PaymentLinkUpdateParamsCustomTextTermsOfServiceAcceptance,
+    PaymentLinkUpdateParamsInvoiceCreation as PaymentLinkUpdateParamsInvoiceCreation,
+    PaymentLinkUpdateParamsInvoiceCreationInvoiceData as PaymentLinkUpdateParamsInvoiceCreationInvoiceData,
+    PaymentLinkUpdateParamsInvoiceCreationInvoiceDataCustomField as PaymentLinkUpdateParamsInvoiceCreationInvoiceDataCustomField,
+    PaymentLinkUpdateParamsInvoiceCreationInvoiceDataIssuer as PaymentLinkUpdateParamsInvoiceCreationInvoiceDataIssuer,
+    PaymentLinkUpdateParamsInvoiceCreationInvoiceDataRenderingOptions as PaymentLinkUpdateParamsInvoiceCreationInvoiceDataRenderingOptions,
+    PaymentLinkUpdateParamsLineItem as PaymentLinkUpdateParamsLineItem,
+    PaymentLinkUpdateParamsLineItemAdjustableQuantity as PaymentLinkUpdateParamsLineItemAdjustableQuantity,
+    PaymentLinkUpdateParamsNameCollection as PaymentLinkUpdateParamsNameCollection,
+    PaymentLinkUpdateParamsNameCollectionBusiness as PaymentLinkUpdateParamsNameCollectionBusiness,
+    PaymentLinkUpdateParamsNameCollectionIndividual as PaymentLinkUpdateParamsNameCollectionIndividual,
+    PaymentLinkUpdateParamsOptionalItem as PaymentLinkUpdateParamsOptionalItem,
+    PaymentLinkUpdateParamsOptionalItemAdjustableQuantity as PaymentLinkUpdateParamsOptionalItemAdjustableQuantity,
+    PaymentLinkUpdateParamsPaymentIntentData as PaymentLinkUpdateParamsPaymentIntentData,
+    PaymentLinkUpdateParamsPaymentMethodOptions as PaymentLinkUpdateParamsPaymentMethodOptions,
+    PaymentLinkUpdateParamsPaymentMethodOptionsCard as PaymentLinkUpdateParamsPaymentMethodOptionsCard,
+    PaymentLinkUpdateParamsPaymentMethodOptionsCardRestrictions as PaymentLinkUpdateParamsPaymentMethodOptionsCardRestrictions,
+    PaymentLinkUpdateParamsPaymentMethodOptionsCrypto as PaymentLinkUpdateParamsPaymentMethodOptionsCrypto,
+    PaymentLinkUpdateParamsPhoneNumberCollection as PaymentLinkUpdateParamsPhoneNumberCollection,
+    PaymentLinkUpdateParamsRestrictions as PaymentLinkUpdateParamsRestrictions,
+    PaymentLinkUpdateParamsRestrictionsCompletedSessions as PaymentLinkUpdateParamsRestrictionsCompletedSessions,
+    PaymentLinkUpdateParamsShippingAddressCollection as PaymentLinkUpdateParamsShippingAddressCollection,
+    PaymentLinkUpdateParamsSubscriptionData as PaymentLinkUpdateParamsSubscriptionData,
+    PaymentLinkUpdateParamsSubscriptionDataInvoiceSettings as PaymentLinkUpdateParamsSubscriptionDataInvoiceSettings,
+    PaymentLinkUpdateParamsSubscriptionDataInvoiceSettingsIssuer as PaymentLinkUpdateParamsSubscriptionDataInvoiceSettingsIssuer,
+    PaymentLinkUpdateParamsSubscriptionDataTrialSettings as PaymentLinkUpdateParamsSubscriptionDataTrialSettings,
+    PaymentLinkUpdateParamsSubscriptionDataTrialSettingsEndBehavior as PaymentLinkUpdateParamsSubscriptionDataTrialSettingsEndBehavior,
+    PaymentLinkUpdateParamsTaxIdCollection as PaymentLinkUpdateParamsTaxIdCollection,
 )
 from zoneless.params._payout_cancel_params import (
     PayoutCancelParams as PayoutCancelParams,

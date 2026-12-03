@@ -62,6 +62,28 @@ BILLING_RESPONSES = [
     },
 ]
 
+SESSION = {"id": "cs_1", "object": "checkout.session", "status": "open"}
+CONNECT_RESPONSES = [
+    {"id": "acct_1", "object": "account", "country": "PT"},
+    {"object": "account_link", "url": "https://example.com/onboard"},
+    {
+        "object": "list",
+        "url": "/v1/accounts/acct_1/persons",
+        "has_more": False,
+        "data": [{"id": "person_1", "object": "person", "first_name": "Ana"}],
+    },
+    {"object": "login_link", "url": "https://example.com/login"},
+    SESSION,
+    {
+        "object": "list",
+        "url": "/v1/checkout/sessions/cs_1/line_items",
+        "has_more": False,
+        "data": [{"id": "li_1", "object": "item", "quantity": 2}],
+    },
+    {**SESSION, "status": "expired"},
+    {"id": "vs_1", "object": "identity.verification_session", "status": "canceled"},
+]
+
 
 class FakeStripeHTTPClient(stripe.HTTPClient):
     name = "fake"
@@ -146,9 +168,62 @@ def billing(client: Any) -> List[Any]:
     ]
 
 
+def connect_and_checkout(client: Any) -> List[Any]:
+    account = client.v1.accounts.create({"country": "PT"})
+    link = client.v1.account_links.create(
+        {
+            "account": account.id,
+            "type": "account_onboarding",
+            "refresh_url": "https://example.com/refresh",
+            "return_url": "https://example.com/return",
+        }
+    )
+    people = client.v1.accounts.persons.list(account.id)
+    login = client.v1.accounts.login_links.create(account.id)
+    session = client.v1.checkout.sessions.create(
+        {
+            "mode": "payment",
+            "success_url": "https://example.com/thanks",
+            "line_items": [{"price": "price_1", "quantity": 2}],
+        }
+    )
+    items = client.v1.checkout.sessions.line_items.list(session.id, {"limit": 5})
+    expired = client.v1.checkout.sessions.expire(session.id)
+    canceled = client.v1.identity.verification_sessions.cancel("vs_1")
+    return [
+        link.url,
+        people.data[0].first_name,
+        login.url,
+        items.data[0].quantity,
+        expired.status,
+        canceled.status,
+        [
+            type(each).__name__
+            for each in (
+                account,
+                link,
+                people.data[0],
+                login,
+                session,
+                items.data[0],
+                canceled,
+                client.v1.accounts.persons,
+                client.v1.checkout,
+                client.v1.checkout.sessions,
+                client.v1.checkout.sessions.line_items,
+                client.v1.identity.verification_sessions,
+            )
+        ],
+    ]
+
+
 @pytest.mark.parametrize(
     "integration, responses",
-    [(customers, CUSTOMER_RESPONSES), (billing, BILLING_RESPONSES)],
+    [
+        (customers, CUSTOMER_RESPONSES),
+        (billing, BILLING_RESPONSES),
+        (connect_and_checkout, CONNECT_RESPONSES),
+    ],
 )
 def test_the_same_code_gives_the_same_results_on_both_sdks(integration, responses):
     """Each integration is code as it would be written against Stripe's SDK."""

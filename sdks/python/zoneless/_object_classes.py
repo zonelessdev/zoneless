@@ -6,6 +6,8 @@ from typing import Optional
 # Which class to build for each value of an object's `object` field.
 _OBJECT_CLASSES = {
     "list": ("zoneless._list_object", "ListObject"),
+    "account_link": ("zoneless._account_link", "AccountLink"),
+    "account": ("zoneless._account", "Account"),
     "balance": ("zoneless._balance", "Balance"),
     "balance_transaction": ("zoneless._balance_transaction", "BalanceTransaction"),
     "charge": ("zoneless._charge", "Charge"),
@@ -14,6 +16,9 @@ _OBJECT_CLASSES = {
     "invoiceitem": ("zoneless._invoice_item", "InvoiceItem"),
     "invoice": ("zoneless._invoice", "Invoice"),
     "payment_intent": ("zoneless._payment_intent", "PaymentIntent"),
+    "payment_intent_amount_details_line_item": ("zoneless._payment_intent_amount_details_line_item", "PaymentIntentAmountDetailsLineItem"),
+    "payment_link": ("zoneless._payment_link", "PaymentLink"),
+    "item": ("zoneless._line_item", "LineItem"),
     "payout": ("zoneless._payout", "Payout"),
     "price": ("zoneless._price", "Price"),
     "product": ("zoneless._product", "Product"),
@@ -22,6 +27,11 @@ _OBJECT_CLASSES = {
     "topup": ("zoneless._topup", "Topup"),
     "transfer": ("zoneless._transfer", "Transfer"),
     "webhook_endpoint": ("zoneless._webhook_endpoint", "WebhookEndpoint"),
+    "checkout.session": ("zoneless.checkout._session", "Session"),
+    "identity.verification_session": ("zoneless.identity._verification_session", "VerificationSession"),
+    "wallet": ("zoneless._external_wallet", "ExternalWallet"),
+    "login_link": ("zoneless._login_link", "LoginLink"),
+    "person": ("zoneless._person", "Person"),
 }
 
 

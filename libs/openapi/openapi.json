@@ -27412,7 +27412,8 @@
           },
           "object": {
             "description": "String representing the object's type. Objects of the same type share the same value.",
-            "type": "string"
+            "type": "string",
+            "enum": ["item"]
           },
           "amount_discount": {
             "description": "Total discount amount applied. If no discounts were applied, defaults to 0.",

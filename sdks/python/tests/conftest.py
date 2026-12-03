@@ -1,5 +1,6 @@
 import inspect
 import json
+from functools import reduce
 from importlib import import_module
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
@@ -31,6 +32,9 @@ class FakeHTTPClient(HTTPClient):
         return self._responses.pop(0)
 
 
+_V1 = ZonelessClient("sk_z_test", base_url="https://api.example.com").v1
+
+
 @pytest.fixture
 def http() -> FakeHTTPClient:
     return FakeHTTPClient()
@@ -43,13 +47,25 @@ def client(http: FakeHTTPClient) -> ZonelessClient:
     )
 
 
+def services(subservices: dict = _subservices, prefix: str = "") -> Iterator[str]:
+    """Every generated service, as its path below `client.v1`."""
+    for attribute, (module, _) in subservices.items():
+        yield prefix + attribute
+        children = getattr(import_module(module), "_subservices", {})
+        yield from services(children, prefix + attribute + ".")
+
+
 def service_methods() -> Iterator[Tuple[str, str]]:
-    """Every generated method, as its service's attribute and its own name."""
-    for service, (module, name) in _subservices.items():
-        members = inspect.getmembers(getattr(import_module(module), name))
-        for method, member in members:
+    """Every generated method, as its service's path and its own name."""
+    for service in services():
+        for method, member in inspect.getmembers(type(resolve(_V1, service))):
             if inspect.isfunction(member) and not method.startswith("_"):
                 yield service, method
+
+
+def resolve(root: Any, path: str) -> Any:
+    """`resolve(client.v1, "checkout.sessions")` is `client.v1.checkout.sessions`."""
+    return reduce(getattr, path.split("."), root)
 
 
 def customer(id: str = "cus_z_1", **fields: Any) -> Dict[str, Any]:

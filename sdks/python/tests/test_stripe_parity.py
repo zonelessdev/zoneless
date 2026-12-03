@@ -17,82 +17,41 @@ import stripe.params
 import zoneless
 import zoneless.params
 from zoneless._object_classes import _OBJECT_CLASSES
-from zoneless._v1_services import _subservices
 
-from .conftest import service_methods
+from .conftest import resolve, service_methods, services
+from .known_differences import (
+    EXTRA_FIELDS,
+    EXTRA_PARAMS,
+    PARAMS_REQUIRED,
+    SAME_NAME,
+    ZONELESS_ONLY,
+)
 
 SPEC = json.loads(
     (Path(__file__).parents[3] / "libs/openapi/openapi.json").read_text()
 )
 ZONELESS = zoneless.ZonelessClient("sk_z_test", base_url="https://api.example.com")
 STRIPE = stripe.StripeClient("sk_test")
-RESOURCES = sorted(name for _, name in _OBJECT_CLASSES.values() if name != "ListObject")
-PARAMS = sorted(name for name in vars(zoneless.params) if "Params" in name)
-
-# Where the API is known to differ from Stripe's. Each entry is a difference in
-# the spec, not in the generator: change the API, then remove the entry. An
-# entry that no longer applies fails the tests as well.
-
-# Methods that need `params` here and not in Stripe's SDK.
-PARAMS_REQUIRED = {("charges", "create"), ("subscriptions", "create")}
-
-# Parameters Stripe's SDK does not have, by params class.
-EXTRA_PARAMS: Dict[str, Set[str]] = {
-    "EventListParams": {"related_object"},
-    "InvoicePayParams": {"settlement_signature"},
-    "PaymentIntentCreateParams": {"payment_method_types"},
-    "PaymentIntentCreateParamsPaymentMethodData": {"shared_payment_granted_token"},
-    "PaymentIntentListParams": {"status"},
-    "PaymentIntentUpdateParams": {"payment_method_types"},
-    "PaymentIntentUpdateParamsPaymentMethodData": {"shared_payment_granted_token"},
-    "PriceCreateParamsProductDataTaxDetails": {"performance_locations"},
-    "ProductCreateParams": {"identifiers"},
-    "ProductCreateParamsDefaultPriceData": {"product"},
-    "ProductCreateParamsDefaultPriceDataRecurring": {
-        "meter",
-        "trial_period_days",
-        "usage_type",
-    },
-    "ProductCreateParamsIdentifiers": {
-        "ean",
-        "gtin",
-        "isbn",
-        "jan",
-        "mpn",
-        "nsn",
-        "upc",
-    },
-    "ProductCreateParamsTaxDetails": {"performance_locations"},
-    **{
-        f"{resource}{method}ParamsPaymentSettingsPaymentMethodOptions{suffix}": keys
-        for resource in ("Invoice", "Subscription")
-        for method in ("Create", "Update")
-        for suffix, keys in (("", {"crypto"}), ("Crypto", {"setup_future_usage"}))
-    },
-}
-
-# Fields Stripe's SDK does not have, by class. Top-level fields that the spec
-# flags as Zoneless extensions are expected and not listed.
-EXTRA_FIELDS: Dict[str, Set[str]] = {
-    "Balance.Available.SourceTypes": {"wallet"},
-    "Balance.Pending.SourceTypes": {"wallet"},
-    "Charge.PaymentMethodDetails.Crypto": {"fingerprint"},
-    "Invoice": {"transfer_data"},
-    "Invoice.TransferData": {"amount", "destination"},
-    "PaymentIntent": {"shared_payment_granted_token"},
-    "PaymentIntent.AmountDetails": {"enforce_arithmetic_validation"},
-    "Payout": {"account"},
-    "Payout.Metadata": {
-        "blockchain_tx",
-        "gas_fee",
-        "gas_fee_currency",
-        "network",
-        "viewer_url",
-    },
-    "Price.CurrencyOptions.CustomUnitAmount": {"enabled"},
-    "Price.CustomUnitAmount": {"enabled"},
-    "Topup": {"account", "arrival_date"},
-}
+NAMESPACES = [
+    name
+    for name, member in vars(zoneless.params).items()
+    if inspect.ismodule(member) and not name.startswith("_")
+]
+# Classes by the path they are imported from: `Customer`, `checkout.Session`.
+RESOURCES = sorted(
+    ".".join([*module.split(".")[1:-1], name])
+    for module, name in _OBJECT_CLASSES.values()
+    if name != "ListObject"
+)
+PARAMS = sorted(
+    prefix + name
+    for prefix, module in [
+        ("", zoneless.params),
+        *((name + ".", getattr(zoneless.params, name)) for name in NAMESPACES),
+    ]
+    for name in vars(module)
+    if "Params" in name
+)
 
 
 def signature(function) -> List[Tuple[str, str, bool]]:
@@ -115,6 +74,14 @@ def extensions(object_name: str) -> Set[str]:
     }
 
 
+def counterpart(root: object, path: str) -> Optional[type]:
+    """Stripe's class at the same path, if it has one."""
+    try:
+        return resolve(root, path)
+    except AttributeError:
+        return None
+
+
 def extra_fields(ours: type, theirs: Optional[type], path: str) -> Dict[str, Set[str]]:
     """Fields that Stripe's class lacks, by class, down through nested classes."""
     their_fields = set(theirs.__annotations__) if theirs else set()
@@ -126,15 +93,15 @@ def extra_fields(ours: type, theirs: Optional[type], path: str) -> Dict[str, Set
     return {name: fields for name, fields in found.items() if fields}
 
 
-@pytest.mark.parametrize("service", sorted(_subservices))
+@pytest.mark.parametrize("service", sorted(services()))
 def test_each_service_exists_on_stripes_client(service):
-    assert hasattr(STRIPE.v1, service)
+    assert resolve(STRIPE.v1, service)
 
 
 @pytest.mark.parametrize("service, method", sorted(service_methods()))
 def test_each_method_has_stripes_signature(service, method):
-    ours = signature(getattr(getattr(ZONELESS.v1, service), method))
-    theirs = signature(getattr(getattr(STRIPE.v1, service), method))
+    ours = signature(getattr(resolve(ZONELESS.v1, service), method))
+    theirs = signature(getattr(resolve(STRIPE.v1, service), method))
 
     if (service, method) in PARAMS_REQUIRED:
         assert ours != theirs
@@ -144,20 +111,20 @@ def test_each_method_has_stripes_signature(service, method):
 
 @pytest.mark.parametrize("name", PARAMS)
 def test_each_params_class_has_only_stripes_keys(name):
-    ours = getattr(zoneless.params, name).__annotations__
-    theirs = getattr(getattr(stripe.params, name, None), "__annotations__", {})
+    ours = resolve(zoneless.params, name).__annotations__
+    theirs = getattr(counterpart(stripe.params, name), "__annotations__", {})
 
     assert set(ours) - set(theirs) == EXTRA_PARAMS.get(name, set())
 
 
-@pytest.mark.parametrize("name", RESOURCES)
+@pytest.mark.parametrize("name", sorted(set(RESOURCES) - ZONELESS_ONLY))
 def test_each_resource_class_has_stripes_fields_and_nested_classes(name):
-    ours, theirs = getattr(zoneless, name), getattr(stripe, name)
-    flagged = {name: extensions(ours.OBJECT_NAME)}
+    ours, theirs = resolve(zoneless, name), resolve(stripe, name)
+    flagged = {name: extensions(ours.OBJECT_NAME) - SAME_NAME.get(name, set())}
     expected = {
         path: fields | flagged.get(path, set())
         for path, fields in {**flagged, **EXTRA_FIELDS}.items()
-        if path.split(".")[0] == name
+        if (path + ".").startswith(name + ".")
     }
 
     assert ours.OBJECT_NAME == theirs.OBJECT_NAME
@@ -167,9 +134,13 @@ def test_each_resource_class_has_stripes_fields_and_nested_classes(name):
 
 
 def test_the_known_differences_name_things_that_exist():
-    assert {service for service, _ in PARAMS_REQUIRED} <= set(_subservices)
+    assert {service for service, _ in PARAMS_REQUIRED} <= set(services())
     assert set(EXTRA_PARAMS) <= set(PARAMS)
-    assert {path.split(".")[0] for path in EXTRA_FIELDS} <= set(RESOURCES)
+    assert all(
+        any((path + ".").startswith(name + ".") for name in RESOURCES)
+        for path in EXTRA_FIELDS
+    )
+    assert ZONELESS_ONLY | set(SAME_NAME) <= set(RESOURCES)
 
 
 @pytest.mark.parametrize(
