@@ -1,0 +1,12 @@
+# File generated from the OpenAPI spec. Do not edit.
+
+from typing import Dict, List, Union
+
+from typing_extensions import Literal, NotRequired, TypedDict
+
+
+class PayoutUpdateParams(TypedDict):
+    metadata: NotRequired[Dict[str, str]]
+    """
+    Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    """

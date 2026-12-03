@@ -1,0 +1,137 @@
+# File generated from the OpenAPI spec. Do not edit.
+
+from typing import Optional, cast
+
+from typing_extensions import TYPE_CHECKING
+
+from zoneless._service import ZonelessService
+from zoneless._util import sanitize_id
+
+if TYPE_CHECKING:
+    from zoneless._payout import Payout
+    from zoneless._list_object import ListObject
+    from zoneless._request_options import RequestOptions
+    from zoneless.params._payout_create_params import (
+        PayoutCreateParams,
+    )
+    from zoneless.params._payout_list_params import (
+        PayoutListParams,
+    )
+    from zoneless.params._payout_update_params import (
+        PayoutUpdateParams,
+    )
+    from zoneless.params._payout_retrieve_params import (
+        PayoutRetrieveParams,
+    )
+    from zoneless.params._payout_cancel_params import (
+        PayoutCancelParams,
+    )
+
+
+class PayoutService(ZonelessService):
+    def create(
+        self,
+        params: "PayoutCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an "Insufficient Funds" error.
+        """
+        return cast(
+            "Payout",
+            self._request(
+                "post",
+                "/v1/payouts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def list(
+        self,
+        params: Optional["PayoutListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Payout]":
+        """
+        Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first.
+        """
+        return cast(
+            "ListObject[Payout]",
+            self._request(
+                "get",
+                "/v1/payouts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def update(
+        self,
+        payout: str,
+        /,
+        params: Optional["PayoutUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Updates the specified payout. This request only accepts `metadata`.
+        """
+        return cast(
+            "Payout",
+            self._request(
+                "post",
+                "/v1/payouts/{payout}".format(
+                    payout=sanitize_id(payout),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def retrieve(
+        self,
+        payout: str,
+        /,
+        params: Optional["PayoutRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Retrieves the details of an existing payout.
+        """
+        return cast(
+            "Payout",
+            self._request(
+                "get",
+                "/v1/payouts/{payout}".format(
+                    payout=sanitize_id(payout),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def cancel(
+        self,
+        payout: str,
+        /,
+        params: Optional["PayoutCancelParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled.
+        """
+        return cast(
+            "Payout",
+            self._request(
+                "post",
+                "/v1/payouts/{payout}/cancel".format(
+                    payout=sanitize_id(payout),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

@@ -34,6 +34,7 @@ interface Parameter {
 interface Operation {
   description: string;
   tags: string[];
+  'x-zoneless-extension'?: boolean;
   parameters?: Parameter[];
   requestBody?: { content: Record<string, { schema: Schema }> };
   responses: Record<string, { content?: Record<string, { schema: Schema }> }>;
@@ -55,7 +56,32 @@ interface Method {
 }
 
 /** The spec tags to generate. Every other resource is left for later. */
-const RESOURCES = ['Customers'];
+const RESOURCES = [
+  'Balance',
+  'Balance Transactions',
+  'Charges',
+  'Customers',
+  'Events',
+  'Invoice Items',
+  'Invoices',
+  'Payment Intents',
+  'Payouts',
+  'Prices',
+  'Products',
+  'Subscription Items',
+  'Subscriptions',
+  'Top-ups',
+  'Transfers',
+  'Webhook Endpoints',
+];
+
+/** Methods that Stripe's SDK does not name after the last part of the path. */
+const METHOD_NAMES: Record<string, string> = {
+  'get /v1/balance': 'retrieve',
+  'post /v1/invoices/{invoice}/finalize': 'finalize_invoice',
+  'post /v1/invoices/{invoice}/void': 'void_invoice',
+  'delete /v1/subscriptions/{subscription_exposed_id}': 'cancel',
+};
 
 const ROOT = join(__dirname, '../../..');
 const PACKAGE = join(ROOT, 'sdks/python/zoneless');
@@ -82,12 +108,25 @@ function Singular(snake: string): string {
   if (snake.endsWith('data')) {
     return `${snake.slice(0, -4)}datum`;
   }
+  if (snake.endsWith('xes')) {
+    return snake.slice(0, -2);
+  }
   if (snake.endsWith('ies')) {
     return `${snake.slice(0, -3)}y`;
   }
   return snake.endsWith('s') && !snake.endsWith('ss')
     ? snake.slice(0, -1)
     : snake;
+}
+
+/** `Top-ups` is the `topups` service, as it is in Stripe's SDK. */
+function ServiceAttribute(tag: string): string {
+  return tag.toLowerCase().replace(/-/g, '').replace(/\s/g, '_');
+}
+
+/** `Invoice Items` is served by `InvoiceItemService` and returns `InvoiceItem`s. */
+function ResourceClass(tag: string): string {
+  return Camel(Singular(ServiceAttribute(tag)));
 }
 
 function Docstring(text: string | undefined, indent: string): string {
@@ -146,6 +185,7 @@ function Alternatives(schema: Schema): {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class ParamsFile {
+  readonly names: string[] = [];
   private readonly classes: string[] = [];
 
   constructor(rootName: string, schema: Schema) {
@@ -165,6 +205,10 @@ class ParamsFile {
   }
 
   private AddClass(name: string, schema: Schema): void {
+    if (this.names.includes(name)) {
+      throw new Error(`Two parameter classes are named ${name}`);
+    }
+    this.names.push(name);
     const required = schema.required ?? [];
     const index = this.classes.push('') - 1;
     const fields = Object.entries(schema.properties ?? {}).map(
@@ -265,13 +309,15 @@ function ParamsSchema(operation: Operation): Schema {
 class ResourceFile {
   private readonly imports = new Set<string>();
 
+  /** `resources` maps each generated component schema to its class name. */
   constructor(
-    private readonly name: string,
-    private readonly generated: Map<string, string>
+    private readonly component: string,
+    private readonly resources: Map<string, string>
   ) {}
 
   Render(): string {
-    const schema = spec.components.schemas[this.name];
+    const name = this.resources.get(this.component);
+    const schema = spec.components.schemas[this.component];
     const objectName = ObjectName(schema);
     const hasDeleted = Object.values(spec.components.schemas).some(
       (other) =>
@@ -297,14 +343,16 @@ class ResourceFile {
       HEADER,
       'from typing import ClassVar, Dict, List, Optional, Union',
       '',
-      'from typing_extensions import Literal',
+      'from typing_extensions import TYPE_CHECKING, Literal',
       '',
       'from zoneless._list_object import ListObject',
       'from zoneless._zoneless_object import ZonelessObject',
-      ...[...this.imports].sort(),
+      ...(this.imports.size > 0
+        ? ['', 'if TYPE_CHECKING:', ...[...this.imports].sort()]
+        : []),
       '',
       '',
-      `class ${this.name}(ZonelessObject):`,
+      `class ${name}(ZonelessObject):`,
       `${Docstring(schema.description, '    ')}${body}`,
     ].join('\n');
   }
@@ -344,8 +392,14 @@ class ResourceFile {
     inner: string[]
   ): string {
     const { options, nullable } = Alternatives(schema);
+    // One of several objects is told apart by its `object` field alone, so
+    // an alternative without one has no class of its own.
+    const isOneOfMany =
+      options.filter((option) => Resolve(option).properties).length > 1;
     const types = options.map((option) =>
-      this.OptionType(option, key, indent, nested, inner)
+      isOneOfMany && !ObjectName(option)
+        ? 'ZonelessObject'
+        : this.OptionType(option, key, indent, nested, inner)
     );
     const unique = [...new Set(types)];
     const type =
@@ -388,7 +442,14 @@ class ResourceFile {
     if (resolved.properties && Object.keys(resolved.properties).length > 0) {
       const name = Camel(key);
       const body = this.ClassBody(resolved, `${indent}    `);
-      nested.push(`${indent}class ${name}(ZonelessObject):\n${body}\n`);
+      const rendered = `${indent}class ${name}(ZonelessObject):\n${body}\n`;
+      if (nested.some((other) => other.startsWith(`${indent}class ${name}(`))) {
+        if (!nested.includes(rendered)) {
+          throw new Error(`${this.component} nests two classes named ${name}`);
+        }
+      } else {
+        nested.push(rendered);
+      }
       inner.push(`"${key}": ${name}`);
       return name;
     }
@@ -405,18 +466,20 @@ class ResourceFile {
     return PRIMITIVES[String(resolved.type)] ?? 'object';
   }
 
-  /** Another resource's class when it is generated, and the base class when not. */
+  /**
+   * Another resource's class when it is generated, and the base class when not.
+   * Resources refer to each other, so the class is imported for type checking
+   * only and named in quotes.
+   */
   private ResourceType(schema: Schema): string {
-    const name = RefName(schema);
-    if (name === this.name) {
-      return `"${name}"`;
-    }
-    const module = name && this.generated.get(name);
-    if (!name || !module) {
+    const name = this.resources.get(RefName(schema) ?? '');
+    if (!name) {
       return 'ZonelessObject';
     }
-    this.imports.add(`from zoneless.${module} import ${name}`);
-    return name;
+    if (name !== this.resources.get(this.component)) {
+      this.imports.add(`    from zoneless._${Snake(name)} import ${name}`);
+    }
+    return `"${name}"`;
   }
 }
 
@@ -426,6 +489,10 @@ class ResourceFile {
 
 /** `create`, `retrieve`, `update`, `list` and `delete`, or the action's own name. */
 function MethodName(httpMethod: string, path: string): string {
+  const override = METHOD_NAMES[`${httpMethod} ${path}`];
+  if (override) {
+    return override;
+  }
   const segments = path.split('/').slice(2);
   const last = segments[segments.length - 1];
   const onItem = last.startsWith('{');
@@ -438,7 +505,11 @@ function MethodName(httpMethod: string, path: string): string {
   return names[httpMethod];
 }
 
-function ResponseType(operation: Operation): string {
+/** The component schema an operation returns, alone or in a list. */
+function ResponseType(operation: Operation): {
+  component: string;
+  isList: boolean;
+} {
   const success = Object.entries(operation.responses).find(
     ([code]) => code !== 'default'
   );
@@ -451,8 +522,28 @@ function ResponseType(operation: Operation): string {
     ([, candidate]) =>
       ObjectName(candidate) === objectName && !candidate.properties?.['deleted']
   )?.[0];
-  const name = resource ?? RefName(item) ?? 'ZonelessObject';
-  return items ? `ListObject[${name}]` : name;
+  const component = resource ?? RefName(item);
+  if (!component) {
+    throw new Error(`No response type: ${operation.description}`);
+  }
+  return { component, isList: Boolean(items) };
+}
+
+/**
+ * Operations that are generated. Zoneless extensions and the lists below an
+ * item, which are services of their own in Stripe's SDK, are left for later.
+ */
+function IsGenerated(
+  httpMethod: string,
+  path: string,
+  operation: Operation
+): boolean {
+  const belowItem = path.split('/').length > 4;
+  return (
+    RESOURCES.includes(operation.tags[0]) &&
+    !operation['x-zoneless-extension'] &&
+    !(belowItem && httpMethod === 'get')
+  );
 }
 
 function ServiceFile(resource: string, methods: Method[]): string {
@@ -483,9 +574,11 @@ function ServiceFile(resource: string, methods: Method[]): string {
     return [
       `    def ${method.name}(\n        self,\n${ids.join('')}${
         ids.length > 0 ? '        /,\n' : ''
-      }        params: Optional["${
-        method.paramsClass
-      }"] = None,\n        options: Optional["RequestOptions"] = None,\n    ) -> "${
+      }        params: ${
+        ParamsSchema(method.operation).required?.length
+          ? `"${method.paramsClass}"`
+          : `Optional["${method.paramsClass}"] = None`
+      },\n        options: Optional["RequestOptions"] = None,\n    ) -> "${
         method.returns
       }":\n`,
       Docstring(method.operation.description, '        '),
@@ -576,10 +669,10 @@ function V1ServicesFile(services: Map<string, string>): string {
 
 function ObjectClassesFile(resources: Map<string, string>): string {
   const entries = [...resources].map(
-    ([name, module]) =>
+    ([component, name]) =>
       `    "${ObjectName(
-        spec.components.schemas[name]
-      )}": ("zoneless.${module}", "${name}"),`
+        spec.components.schemas[component]
+      )}": ("zoneless._${Snake(name)}", "${name}"),`
   );
   return [
     HEADER,
@@ -664,68 +757,83 @@ function Build(): Map<string, string> {
   const files = new Map<string, string>();
   const services = new Map<string, string>();
   const resources = new Map<string, string>();
-  const paramsClasses: string[] = [];
-  const byTag = new Map<string, Method[]>();
+  const paramsModules = new Map<string, string[]>();
+  const byTag = new Map<string, Omit<Method, 'paramsClass' | 'returns'>[]>();
 
   for (const [path, operations] of Object.entries(spec.paths)) {
     for (const [httpMethod, operation] of Object.entries(operations)) {
-      const tag = operation.tags[0];
-      if (!RESOURCES.includes(tag)) {
+      if (!IsGenerated(httpMethod, path, operation)) {
         continue;
       }
-      const returns = ResponseType(operation);
-      const resource = returns.replace(/^ListObject\[(.*)\]$/, '$1');
-      const name = MethodName(httpMethod, path);
+      const tag = operation.tags[0];
       byTag.set(tag, [
         ...(byTag.get(tag) ?? []),
         {
-          name,
+          name: MethodName(httpMethod, path),
           httpMethod,
           path,
           pathParams: [...path.matchAll(/\{(\w+)\}/g)].map(([, id]) => id),
           operation,
-          paramsClass: `${resource}${Camel(name)}Params`,
-          returns,
         },
       ]);
     }
   }
 
-  for (const methods of byTag.values()) {
-    const resource = methods[0].returns.replace(/^ListObject\[(.*)\]$/, '$1');
-    services.set(methods[0].path.split('/')[2], resource);
-    resources.set(resource, `_${Snake(resource)}`);
+  for (const [tag, operations] of byTag) {
+    const components = new Set(
+      operations.map(({ operation }) => ResponseType(operation).component)
+    );
+    if (components.size !== 1) {
+      throw new Error(`${tag} returns ${[...components].join(' and ')}`);
+    }
+    resources.set([...components][0], ResourceClass(tag));
+  }
+
+  for (const [tag, operations] of byTag) {
+    const resource = ResourceClass(tag);
+    const methods = operations.map((method) => ({
+      ...method,
+      paramsClass: `${resource}${Camel(method.name)}Params`,
+      returns: ResponseType(method.operation).isList
+        ? `ListObject[${resource}]`
+        : resource,
+    }));
+    services.set(ServiceAttribute(tag), resource);
     files.set(`_${Snake(resource)}_service.py`, ServiceFile(resource, methods));
     for (const method of methods) {
-      paramsClasses.push(method.paramsClass);
-      files.set(
-        `params/_${Snake(method.paramsClass)}.py`,
-        new ParamsFile(
-          method.paramsClass,
-          ParamsSchema(method.operation)
-        ).Render()
+      const module = `_${Snake(method.paramsClass)}`;
+      const file = new ParamsFile(
+        method.paramsClass,
+        ParamsSchema(method.operation)
       );
+      paramsModules.set(module, file.names);
+      files.set(`params/${module}.py`, file.Render());
     }
   }
-  for (const [resource, module] of resources) {
-    files.set(`${module}.py`, new ResourceFile(resource, resources).Render());
+  for (const [component, resource] of resources) {
+    files.set(
+      `_${Snake(resource)}.py`,
+      new ResourceFile(component, resources).Render()
+    );
   }
 
   files.set('_v1_services.py', V1ServicesFile(services));
   files.set('_object_classes.py', ObjectClassesFile(resources));
   files.set(
     'params/__init__.py',
-    `${HEADER}\n${paramsClasses
-      .sort()
+    `${HEADER}\n${[...paramsModules]
+      .sort(([a], [b]) => a.localeCompare(b))
       .map(
-        (name) =>
-          `from zoneless.params._${Snake(name)} import ${name} as ${name}`
+        ([module, names]) =>
+          `from zoneless.params.${module} import (\n${names
+            .map((name) => `    ${name} as ${name},\n`)
+            .join('')})`
       )
       .join('\n')}\n`
   );
   files.set(
     '__init__.py',
-    InitFile([...resources.keys()], [...services.values()])
+    InitFile([...resources.values()], [...services.values()])
   );
   return files;
 }

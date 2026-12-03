@@ -1,9 +1,12 @@
+import inspect
 import json
-from typing import Any, Dict, List, Optional
+from importlib import import_module
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 import pytest
 
 from zoneless import HTTPClient, ZonelessClient
+from zoneless._v1_services import _subservices
 
 
 class FakeHTTPClient(HTTPClient):
@@ -38,6 +41,15 @@ def client(http: FakeHTTPClient) -> ZonelessClient:
     return ZonelessClient(
         "sk_z_test", base_url="https://api.example.com/", http_client=http
     )
+
+
+def service_methods() -> Iterator[Tuple[str, str]]:
+    """Every generated method, as its service's attribute and its own name."""
+    for service, (module, name) in _subservices.items():
+        members = inspect.getmembers(getattr(import_module(module), name))
+        for method, member in members:
+            if inspect.isfunction(member) and not method.startswith("_"):
+                yield service, method
 
 
 def customer(id: str = "cus_z_1", **fields: Any) -> Dict[str, Any]:

@@ -8,7 +8,7 @@ under the same name and with the same signature.
 import inspect
 import json
 from pathlib import Path
-from typing import Iterator, List, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 import pytest
 import stripe
@@ -16,27 +16,83 @@ import stripe.params
 
 import zoneless
 import zoneless.params
+from zoneless._object_classes import _OBJECT_CLASSES
 from zoneless._v1_services import _subservices
+
+from .conftest import service_methods
 
 SPEC = json.loads(
     (Path(__file__).parents[3] / "libs/openapi/openapi.json").read_text()
 )
 ZONELESS = zoneless.ZonelessClient("sk_z_test", base_url="https://api.example.com")
 STRIPE = stripe.StripeClient("sk_test")
+RESOURCES = sorted(name for _, name in _OBJECT_CLASSES.values() if name != "ListObject")
+PARAMS = sorted(name for name in vars(zoneless.params) if "Params" in name)
 
+# Where the API is known to differ from Stripe's. Each entry is a difference in
+# the spec, not in the generator: change the API, then remove the entry. An
+# entry that no longer applies fails the tests as well.
 
-def public_methods(obj: object) -> List[str]:
-    return sorted(
-        name
-        for name, member in inspect.getmembers(type(obj), inspect.isfunction)
-        if not name.startswith("_")
-    )
+# Methods that need `params` here and not in Stripe's SDK.
+PARAMS_REQUIRED = {("charges", "create"), ("subscriptions", "create")}
 
+# Parameters Stripe's SDK does not have, by params class.
+EXTRA_PARAMS: Dict[str, Set[str]] = {
+    "EventListParams": {"related_object"},
+    "InvoicePayParams": {"settlement_signature"},
+    "PaymentIntentCreateParams": {"payment_method_types"},
+    "PaymentIntentCreateParamsPaymentMethodData": {"shared_payment_granted_token"},
+    "PaymentIntentListParams": {"status"},
+    "PaymentIntentUpdateParams": {"payment_method_types"},
+    "PaymentIntentUpdateParamsPaymentMethodData": {"shared_payment_granted_token"},
+    "PriceCreateParamsProductDataTaxDetails": {"performance_locations"},
+    "ProductCreateParams": {"identifiers"},
+    "ProductCreateParamsDefaultPriceData": {"product"},
+    "ProductCreateParamsDefaultPriceDataRecurring": {
+        "meter",
+        "trial_period_days",
+        "usage_type",
+    },
+    "ProductCreateParamsIdentifiers": {
+        "ean",
+        "gtin",
+        "isbn",
+        "jan",
+        "mpn",
+        "nsn",
+        "upc",
+    },
+    "ProductCreateParamsTaxDetails": {"performance_locations"},
+    **{
+        f"{resource}{method}ParamsPaymentSettingsPaymentMethodOptions{suffix}": keys
+        for resource in ("Invoice", "Subscription")
+        for method in ("Create", "Update")
+        for suffix, keys in (("", {"crypto"}), ("Crypto", {"setup_future_usage"}))
+    },
+}
 
-def service_methods() -> Iterator[Tuple[str, str]]:
-    for service in _subservices:
-        for method in public_methods(getattr(ZONELESS.v1, service)):
-            yield service, method
+# Fields Stripe's SDK does not have, by class. Top-level fields that the spec
+# flags as Zoneless extensions are expected and not listed.
+EXTRA_FIELDS: Dict[str, Set[str]] = {
+    "Balance.Available.SourceTypes": {"wallet"},
+    "Balance.Pending.SourceTypes": {"wallet"},
+    "Charge.PaymentMethodDetails.Crypto": {"fingerprint"},
+    "Invoice": {"transfer_data"},
+    "Invoice.TransferData": {"amount", "destination"},
+    "PaymentIntent": {"shared_payment_granted_token"},
+    "PaymentIntent.AmountDetails": {"enforce_arithmetic_validation"},
+    "Payout": {"account"},
+    "Payout.Metadata": {
+        "blockchain_tx",
+        "gas_fee",
+        "gas_fee_currency",
+        "network",
+        "viewer_url",
+    },
+    "Price.CurrencyOptions.CustomUnitAmount": {"enabled"},
+    "Price.CustomUnitAmount": {"enabled"},
+    "Topup": {"account", "arrival_date"},
+}
 
 
 def signature(function) -> List[Tuple[str, str, bool]]:
@@ -46,19 +102,28 @@ def signature(function) -> List[Tuple[str, str, bool]]:
     ]
 
 
-def extensions(schema_name: str) -> List[str]:
+def extensions(object_name: str) -> Set[str]:
     """Fields the spec declares as Zoneless-only, which Stripe will not have."""
-    properties = SPEC["components"]["schemas"][schema_name]["properties"]
-    return [
+    properties = next(
+        schema["properties"]
+        for schema in SPEC["components"]["schemas"].values()
+        if schema.get("properties", {}).get("object", {}).get("enum") == [object_name]
+        and "deleted" not in schema["properties"]
+    )
+    return {
         name for name, field in properties.items() if field.get("x-zoneless-extension")
-    ]
+    }
 
 
-def nested_classes(klass: type, prefix: str = "") -> Iterator[str]:
-    for name, member in vars(klass).items():
+def extra_fields(ours: type, theirs: Optional[type], path: str) -> Dict[str, Set[str]]:
+    """Fields that Stripe's class lacks, by class, down through nested classes."""
+    their_fields = set(theirs.__annotations__) if theirs else set()
+    found = {path: set(ours.__annotations__) - their_fields - {"OBJECT_NAME"}}
+    for name, member in vars(ours).items():
         if inspect.isclass(member) and not name.startswith("_"):
-            yield prefix + name
-            yield from nested_classes(member, prefix + name + ".")
+            counterpart = vars(theirs).get(name) if theirs else None
+            found.update(extra_fields(member, counterpart, f"{path}.{name}"))
+    return {name: fields for name, fields in found.items() if fields}
 
 
 @pytest.mark.parametrize("service", sorted(_subservices))
@@ -68,29 +133,43 @@ def test_each_service_exists_on_stripes_client(service):
 
 @pytest.mark.parametrize("service, method", sorted(service_methods()))
 def test_each_method_has_stripes_signature(service, method):
-    ours = getattr(getattr(ZONELESS.v1, service), method)
-    theirs = getattr(getattr(STRIPE.v1, service), method)
+    ours = signature(getattr(getattr(ZONELESS.v1, service), method))
+    theirs = signature(getattr(getattr(STRIPE.v1, service), method))
 
-    assert signature(ours) == signature(theirs)
+    if (service, method) in PARAMS_REQUIRED:
+        assert ours != theirs
+        ours = [(name, kind, False) for name, kind, _ in ours]
+    assert ours == theirs
 
 
-@pytest.mark.parametrize("name", sorted(zoneless.params.__dict__))
-def test_each_params_class_exists_in_stripe_with_at_least_our_keys(name):
-    if name.startswith("_"):
-        return
+@pytest.mark.parametrize("name", PARAMS)
+def test_each_params_class_has_only_stripes_keys(name):
     ours = getattr(zoneless.params, name).__annotations__
-    theirs = getattr(stripe.params, name).__annotations__
+    theirs = getattr(getattr(stripe.params, name, None), "__annotations__", {})
 
-    assert set(ours) - set(theirs) == set()
+    assert set(ours) - set(theirs) == EXTRA_PARAMS.get(name, set())
 
 
-def test_the_customer_class_has_stripes_fields_and_nested_classes():
-    ours, theirs = zoneless.Customer, stripe.Customer
-    our_fields = set(ours.__annotations__) - {"OBJECT_NAME"}
+@pytest.mark.parametrize("name", RESOURCES)
+def test_each_resource_class_has_stripes_fields_and_nested_classes(name):
+    ours, theirs = getattr(zoneless, name), getattr(stripe, name)
+    flagged = {name: extensions(ours.OBJECT_NAME)}
+    expected = {
+        path: fields | flagged.get(path, set())
+        for path, fields in {**flagged, **EXTRA_FIELDS}.items()
+        if path.split(".")[0] == name
+    }
 
     assert ours.OBJECT_NAME == theirs.OBJECT_NAME
-    assert our_fields - set(theirs.__annotations__) == set(extensions("Customer"))
-    assert set(nested_classes(ours)) - set(nested_classes(theirs)) == set()
+    assert extra_fields(ours, theirs, name) == {
+        path: fields for path, fields in expected.items() if fields
+    }
+
+
+def test_the_known_differences_name_things_that_exist():
+    assert {service for service, _ in PARAMS_REQUIRED} <= set(_subservices)
+    assert set(EXTRA_PARAMS) <= set(PARAMS)
+    assert {path.split(".")[0] for path in EXTRA_FIELDS} <= set(RESOURCES)
 
 
 @pytest.mark.parametrize(
