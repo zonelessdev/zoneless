@@ -10,6 +10,7 @@ import type {
 } from './OpenApi';
 import { OPERATIONS } from './operations';
 import { TypeSchemas } from './TypeSchemas';
+import { WEBHOOK_EVENTS, type WebhookEvent } from './Webhooks';
 
 const ROOT_PACKAGE = join(__dirname, '../../../../package.json');
 const JSON_CONTENT = 'application/json';
@@ -223,6 +224,58 @@ function BuildOperation(
   };
 }
 
+const SIGNATURE_HEADER_REF = '#/components/parameters/ZonelessSignature';
+
+const SIGNATURE_HEADER: OpenApiParameter = {
+  name: 'Zoneless-Signature',
+  in: 'header',
+  required: false,
+  description:
+    'Signature of the payload, in the format `t={timestamp},v1={signature}`. Sent when the endpoint has a secret; verify it with that secret before trusting the event.',
+  schema: { type: 'string' },
+};
+
+function BuildWebhook(
+  eventType: string,
+  event: WebhookEvent,
+  types: TypeSchemas
+): { post: OpenApiOperation } {
+  // An Event whose `type` and `data.object` are narrowed to this event.
+  const schema: JsonSchema = {
+    allOf: [
+      types.Ref('Event'),
+      {
+        type: 'object',
+        properties: {
+          type: { type: 'string', enum: [eventType] },
+          data: {
+            type: 'object',
+            properties: { object: types.Ref(event.payload) },
+          },
+        },
+      },
+    ],
+  };
+  return {
+    post: {
+      operationId: OperationId('webhook', eventType),
+      summary: eventType,
+      description: event.description,
+      tags: ['Webhooks'],
+      parameters: [{ $ref: SIGNATURE_HEADER_REF }],
+      requestBody: {
+        required: true,
+        content: { [JSON_CONTENT]: { schema } },
+      },
+      responses: {
+        '200': {
+          description: 'Return any 2xx status to acknowledge receipt.',
+        },
+      },
+    },
+  };
+}
+
 export function BuildSpec(
   operations: ApiOperation[] = OPERATIONS
 ): OpenApiDocument {
@@ -235,6 +288,13 @@ export function BuildSpec(
     };
   }
 
+  const webhooks = Object.fromEntries(
+    Object.entries(WEBHOOK_EVENTS).map(([eventType, event]) => [
+      eventType,
+      BuildWebhook(eventType, event, types),
+    ])
+  );
+
   const { version } = JSON.parse(readFileSync(ROOT_PACKAGE, 'utf8'));
   return {
     openapi: '3.1.0',
@@ -245,12 +305,16 @@ export function BuildSpec(
         'Stripe-compatible payments API that settles in USDC on Solana.',
     },
     paths,
+    webhooks,
     components: {
       schemas: SortKeys({
         ...types.components,
         Error: ERROR_SCHEMA,
       }) as Record<string, JsonSchema>,
-      parameters: { IdempotencyKey: IDEMPOTENCY_KEY },
+      parameters: {
+        IdempotencyKey: IDEMPOTENCY_KEY,
+        ZonelessSignature: SIGNATURE_HEADER,
+      },
       securitySchemes: {
         apiKey: {
           type: 'apiKey',

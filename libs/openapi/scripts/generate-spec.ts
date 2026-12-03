@@ -12,7 +12,9 @@ const operationCount = Object.values(spec.paths).reduce(
   0
 );
 console.log(
-  `Wrote ${operationCount} operations and ${
+  `Wrote ${operationCount} operations, ${
+    Object.keys(spec.webhooks ?? {}).length
+  } webhooks and ${
     Object.keys(spec.components.schemas).length
   } schemas to ${outputPath}`
 );

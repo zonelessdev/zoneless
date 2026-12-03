@@ -1,4 +1,5 @@
 import * as SwaggerParser from '@apidevtools/swagger-parser';
+import { EVENT_TYPES } from '@zoneless/shared-types';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BuildSpec, OperationId } from './BuildSpec';
@@ -96,9 +97,12 @@ describe('BuildSpec', () => {
   });
 
   it('gives every operation a unique operationId', () => {
-    const operationIds = Object.values(spec.paths).flatMap((methods) =>
-      Object.values(methods).map((operation) => operation.operationId)
-    );
+    const operationIds = [
+      ...Object.values(spec.paths).flatMap((methods) =>
+        Object.values(methods).map((operation) => operation.operationId)
+      ),
+      ...Object.values(spec.webhooks ?? {}).map(({ post }) => post.operationId),
+    ];
 
     expect(new Set(operationIds).size).toBe(operationIds.length);
   });
@@ -152,6 +156,43 @@ describe('BuildSpec', () => {
     );
 
     expect([...inline, ...components]).toEqual([]);
+  });
+
+  it('describes the webhook sent for every event type', () => {
+    const eventTypes = EVENT_TYPES.filter((eventType) => eventType !== '*');
+    const invoicePaid = spec.webhooks?.['invoice.paid'].post;
+
+    expect(Object.keys(spec.webhooks ?? {}).sort()).toEqual(
+      [...eventTypes].sort()
+    );
+    expect(invoicePaid?.operationId).toBe('WebhookInvoicePaid');
+    expect(invoicePaid?.description).toBe(
+      'Occurs whenever an invoice payment attempt succeeds or an invoice is marked as paid out-of-band.'
+    );
+    expect(
+      invoicePaid?.requestBody?.content['application/json'].schema
+    ).toEqual({
+      allOf: [
+        { $ref: '#/components/schemas/Event' },
+        {
+          type: 'object',
+          properties: {
+            type: { type: 'string', enum: ['invoice.paid'] },
+            data: {
+              type: 'object',
+              properties: { object: { $ref: '#/components/schemas/Invoice' } },
+            },
+          },
+        },
+      ],
+    });
+    expect(invoicePaid?.parameters).toEqual([
+      { $ref: '#/components/parameters/ZonelessSignature' },
+    ]);
+    expect(spec.components.parameters?.['ZonelessSignature']).toMatchObject({
+      name: 'Zoneless-Signature',
+      in: 'header',
+    });
   });
 
   it('builds the request body from the Zod schema', () => {

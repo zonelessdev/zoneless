@@ -41,6 +41,7 @@ export interface JsonSchema {
   required?: string[];
   items?: JsonSchema;
   anyOf?: JsonSchema[];
+  allOf?: JsonSchema[];
   additionalProperties?: boolean | JsonSchema;
   [keyword: string]: unknown;
 }
@@ -72,6 +73,8 @@ export interface OpenApiDocument {
   openapi: string;
   info: { title: string; version: string; description?: string };
   paths: Record<string, Partial<Record<HttpMethod, OpenApiOperation>>>;
+  /** Requests the API sends to a webhook endpoint, keyed by event type. */
+  webhooks?: Record<string, { post: OpenApiOperation }>;
   components: {
     schemas: Record<string, JsonSchema>;
     parameters?: Record<string, OpenApiParameter>;
