@@ -21067,7 +21067,6 @@
                       "enabled_events": ["payout.paid", "payout.failed"],
                       "livemode": true,
                       "metadata": {},
-                      "secret": "",
                       "status": "enabled",
                       "url": "https://example.com/my/webhook/endpoint",
                       "platform_account": "acct_z_Platform123abc"
@@ -21100,7 +21099,7 @@
           {
             "variant": "info",
             "title": "Note:",
-            "text": "The `secret` is only returned once, when the webhook endpoint is created. In every later response it is an empty string."
+            "text": "The `secret` is only returned once, when the webhook endpoint is created. Every later response leaves it out."
           }
         ],
         "externalDocs": {
@@ -21136,7 +21135,6 @@
                   "enabled_events": ["payout.paid", "payout.failed"],
                   "livemode": true,
                   "metadata": {},
-                  "secret": "",
                   "status": "enabled",
                   "url": "https://example.com/my/webhook/endpoint",
                   "platform_account": "acct_z_Platform123abc"
@@ -21257,7 +21255,6 @@
                   ],
                   "livemode": true,
                   "metadata": {},
-                  "secret": "",
                   "status": "enabled",
                   "url": "https://example.com/new_endpoint",
                   "platform_account": "acct_z_Platform123abc"
@@ -38894,7 +38891,7 @@
             }
           },
           "secret": {
-            "description": "The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** In every later response it is an empty string. See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.",
+            "description": "The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.",
             "type": "string"
           },
           "status": {
@@ -38926,7 +38923,6 @@
           "enabled_events",
           "livemode",
           "metadata",
-          "secret",
           "status",
           "url",
           "platform_account"
@@ -38942,10 +38938,10 @@
             "enabled_events": ["payout.paid", "payout.failed"],
             "livemode": true,
             "metadata": {},
-            "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z",
             "status": "enabled",
             "url": "https://example.com/my/webhook/endpoint",
-            "platform_account": "acct_z_Platform123abc"
+            "platform_account": "acct_z_Platform123abc",
+            "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z"
           }
         ]
       },

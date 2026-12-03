@@ -1,7 +1,8 @@
 import type { WebhookEndpoint } from '@zoneless/shared-types';
 import type { ApiResource } from '../OpenApi';
 
-const EXAMPLE: WebhookEndpoint = {
+/** The endpoint as every response after its creation returns it. */
+export const WEBHOOK_ENDPOINT_WITHOUT_SECRET: WebhookEndpoint = {
   id: 'we_z_1Mr5jULkdIwHu7ix',
   object: 'webhook_endpoint',
   api_version: null,
@@ -11,16 +12,14 @@ const EXAMPLE: WebhookEndpoint = {
   enabled_events: ['payout.paid', 'payout.failed'],
   livemode: true,
   metadata: {},
-  secret: 'whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z',
   status: 'enabled',
   url: 'https://example.com/my/webhook/endpoint',
   platform_account: 'acct_z_Platform123abc',
 };
 
-/** The endpoint as every response after its creation returns it. */
-export const WEBHOOK_ENDPOINT_WITHOUT_SECRET: WebhookEndpoint = {
-  ...EXAMPLE,
-  secret: '',
+const EXAMPLE: WebhookEndpoint = {
+  ...WEBHOOK_ENDPOINT_WITHOUT_SECRET,
+  secret: 'whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z',
 };
 
 export const WEBHOOK_ENDPOINT_RESOURCE: ApiResource = {

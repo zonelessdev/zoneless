@@ -74,6 +74,47 @@ describe('WebhookEndpointModule', () => {
     });
   });
 
+  describe('responses after creation', () => {
+    let record: WebhookEndpointRecord;
+
+    beforeEach(() => {
+      record = module.CreateWebhookEndpointRecord('acct_z_platform', {
+        url: 'https://example.com/webhooks',
+        enabled_events: ['*'],
+      });
+      mockDb.Get = jest.fn().mockResolvedValue(record);
+    });
+
+    it('should leave the secret out of a retrieved endpoint', async () => {
+      const endpoint = await module.GetWebhookEndpointPublic(record.id);
+
+      expect(endpoint?.id).toBe(record.id);
+      expect(endpoint).not.toHaveProperty('secret');
+      expect(endpoint).not.toHaveProperty('account');
+    });
+
+    it('should leave the secret out of an updated endpoint', async () => {
+      const endpoint = await module.UpdateWebhookEndpoint(record.id, {
+        description: 'Updated',
+      });
+
+      expect(endpoint.id).toBe(record.id);
+      expect(endpoint).not.toHaveProperty('secret');
+    });
+
+    it('should leave the secret out of listed endpoints', async () => {
+      mockDb.Query = jest.fn().mockResolvedValue([record]);
+
+      const result = await module.ListWebhookEndpoints({
+        account: 'acct_z_platform',
+        limit: 10,
+      });
+
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0]).not.toHaveProperty('secret');
+    });
+  });
+
   describe('GetWebhookEndpointsForEvent', () => {
     it('should return endpoints subscribed to the exact event', async () => {
       const endpoints: WebhookEndpointRecord[] = [

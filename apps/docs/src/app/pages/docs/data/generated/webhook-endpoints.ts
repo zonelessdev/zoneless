@@ -135,7 +135,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
                 name: 'secret',
                 type: 'string',
                 description:
-                  'The endpoint\'s secret, used to generate webhook signatures. <strong>Only returned at creation.</strong> In every later response it is an empty string. See <a href="/webhooks">Webhooks</a> for information on verifying webhook signatures.',
+                  'The endpoint\'s secret, used to generate webhook signatures. <strong>Only returned at creation.</strong> See <a href="/webhooks">Webhooks</a> for information on verifying webhook signatures.',
               },
               {
                 name: 'status',
@@ -175,7 +175,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'THE WEBHOOK ENDPOINT OBJECT',
-            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z",\n  "status": "enabled",\n  "url": "https://example.com/my/webhook/endpoint",\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "status": "enabled",\n  "url": "https://example.com/my/webhook/endpoint",\n  "platform_account": "acct_z_Platform123abc",\n  "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z"\n}',
           },
         ],
       },
@@ -276,7 +276,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z",\n  "status": "enabled",\n  "url": "https://example.com/my/webhook/endpoint",\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "status": "enabled",\n  "url": "https://example.com/my/webhook/endpoint",\n  "platform_account": "acct_z_Platform123abc",\n  "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z"\n}',
           },
         ],
       },
@@ -367,7 +367,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed",\n    "payout.created"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "secret": "",\n  "status": "enabled",\n  "url": "https://example.com/new_endpoint",\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed",\n    "payout.created"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "status": "enabled",\n  "url": "https://example.com/new_endpoint",\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
@@ -388,7 +388,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
             type: 'callout',
             variant: 'info',
             title: 'Note: ',
-            text: 'The <code>secret</code> is only returned once, when the webhook endpoint is created. In every later response it is an empty string.',
+            text: 'The <code>secret</code> is only returned once, when the webhook endpoint is created. Every later response leaves it out.',
             html: true,
           },
           { type: 'heading', level: 2, text: 'Parameters' },
@@ -428,7 +428,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "secret": "",\n  "status": "enabled",\n  "url": "https://example.com/my/webhook/endpoint",\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "we_z_1Mr5jULkdIwHu7ix",\n  "object": "webhook_endpoint",\n  "api_version": null,\n  "application": null,\n  "created": 1704067200,\n  "description": "Webhook for payout notifications",\n  "enabled_events": [\n    "payout.paid",\n    "payout.failed"\n  ],\n  "livemode": true,\n  "metadata": {},\n  "status": "enabled",\n  "url": "https://example.com/my/webhook/endpoint",\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
@@ -501,7 +501,7 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "object": "list",\n  "url": "/v1/webhook_endpoints",\n  "has_more": false,\n  "data": [\n    {\n      "id": "we_z_1Mr5jULkdIwHu7ix",\n      "object": "webhook_endpoint",\n      "api_version": null,\n      "application": null,\n      "created": 1704067200,\n      "description": "Webhook for payout notifications",\n      "enabled_events": [\n        "payout.paid",\n        "payout.failed"\n      ],\n      "livemode": true,\n      "metadata": {},\n      "secret": "",\n      "status": "enabled",\n      "url": "https://example.com/my/webhook/endpoint",\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
+            code: '{\n  "object": "list",\n  "url": "/v1/webhook_endpoints",\n  "has_more": false,\n  "data": [\n    {\n      "id": "we_z_1Mr5jULkdIwHu7ix",\n      "object": "webhook_endpoint",\n      "api_version": null,\n      "application": null,\n      "created": 1704067200,\n      "description": "Webhook for payout notifications",\n      "enabled_events": [\n        "payout.paid",\n        "payout.failed"\n      ],\n      "livemode": true,\n      "metadata": {},\n      "status": "enabled",\n      "url": "https://example.com/my/webhook/endpoint",\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
           },
         ],
       },

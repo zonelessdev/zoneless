@@ -332,7 +332,7 @@ describe('Node SDK', () => {
       const event = zoneless.webhooks.constructEvent(
         payload,
         signature,
-        endpoint.secret
+        endpoint.secret as string
       );
       await zoneless.webhookEndpoints.del(endpoint.id);
 
@@ -343,6 +343,26 @@ describe('Node SDK', () => {
       ).toThrow();
     } finally {
       await listener.Stop();
+    }
+  });
+
+  it('returns a webhook endpoint secret only when creating the endpoint', async () => {
+    const endpoint = await zoneless.webhookEndpoints.create({
+      url: 'https://example.com/hooks/secret-check',
+      enabled_events: ['payout.failed'],
+    });
+    const fetched = await zoneless.webhookEndpoints.retrieve(endpoint.id);
+    const updated = await zoneless.webhookEndpoints.update(endpoint.id, {
+      description: 'Secret check',
+    });
+    const listed = await zoneless.webhookEndpoints.list({ limit: 100 });
+    await zoneless.webhookEndpoints.del(endpoint.id);
+
+    expect(endpoint.secret).toMatch(/^whsec_z_/);
+    const inList = listed.data.find((entry) => entry.id === endpoint.id);
+    for (const response of [fetched, updated, inList]) {
+      expect(response).toMatchObject({ id: endpoint.id });
+      expect(response).not.toHaveProperty('secret');
     }
   });
 });
