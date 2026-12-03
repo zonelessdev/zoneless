@@ -135,6 +135,15 @@
       ]
     },
     {
+      "name": "Invoice Items",
+      "description": "Invoice Items represent the component lines of an invoice. When you create an invoice item with an `invoice` field, it is attached to the specified invoice and included as an invoice line item within `invoice.lines`. Invoice items can be created before you are ready to send the invoice, which is useful with subscriptions when you want to add a charge or credit that settles with the customer's wallet at the end of a billing cycle.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/invoiceitems"
+      },
+      "x-zoneless-object-name": "Invoice Item"
+    },
+    {
       "name": "Login Links",
       "description": "Login Links are single-use URLs that take an Express account directly to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard rather than through an onboarding flow.\n\nYou can only create login links for Express accounts that are connected to your platform. The connected account must have already completed onboarding and have access to the Express Dashboard.",
       "externalDocs": {
@@ -225,6 +234,22 @@
         "url": "https://docs.stripe.com/api/products"
       },
       "x-zoneless-object-name": "Product"
+    },
+    {
+      "name": "Subscription Items",
+      "description": "Subscription items let a subscription hold more than one price. Each item pairs a price with a quantity, and the subscription bills for all of its items on the same cycle. Items are also added and changed through the `items` parameter when you create or update a subscription.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/subscription_items"
+      },
+      "x-zoneless-object-name": "Subscription Item",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Adding, changing or removing an item emits `customer.subscription.updated` on the parent subscription. Zoneless does not emit `subscription_item.*` events."
+        }
+      ]
     },
     {
       "name": "Top-ups",
@@ -7327,6 +7352,10 @@
         "summary": "Create an invoice item",
         "description": "Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.",
         "tags": ["Invoice Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoiceitems/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -7350,12 +7379,14 @@
                     "maxLength": 4
                   },
                   "customer": {
-                    "description": "The ID of the customer to bill for this invoice item. Pass this or `customer_account`.",
+                    "description": "The ID of the customer to bill for this invoice item.",
+                    "x-zoneless-required": "Required unless customer_account is provided",
                     "type": "string",
                     "maxLength": 500
                   },
                   "customer_account": {
-                    "description": "The ID of the account representing the customer to bill for this invoice item. Pass this or `customer`.",
+                    "description": "The ID of the account representing the customer to bill for this invoice item.",
+                    "x-zoneless-required": "Required unless customer is provided",
                     "type": "string"
                   },
                   "description": {
@@ -7447,6 +7478,7 @@
                       },
                       "unit_amount_decimal": {
                         "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                        "x-zoneless-required": "Required unless unit_amount is provided",
                         "type": "string"
                       }
                     },
@@ -7496,13 +7528,19 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "customer": "cus_z_KmR4eUfNV2Hib",
+                "pricing": {
+                  "price": "price_z_1QfGHsLkdIwHu7ix1be5Ljaj"
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "The created invoice item object is returned if successful. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7528,6 +7566,10 @@
         "summary": "List all invoice items",
         "description": "Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.",
         "tags": ["Invoice Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoiceitems/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -7617,7 +7659,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "pending",
@@ -7640,7 +7683,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` invoice items, starting after invoice item `starting_after`. Each entry in the array is a separate invoice item object. If no more invoice items are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7691,6 +7734,10 @@
         "summary": "Update an invoice item",
         "description": "Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed.",
         "tags": ["Invoice Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoiceitems/update"
+        },
         "parameters": [
           {
             "name": "invoiceitem",
@@ -7698,7 +7745,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "ii_z_1QfGHtLkdIwHu7ixBYwjAM42"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -7808,6 +7856,7 @@
                       },
                       "unit_amount_decimal": {
                         "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                        "x-zoneless-required": "Required unless unit_amount is provided",
                         "type": "string"
                       }
                     },
@@ -7861,13 +7910,18 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "9284"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "The updated invoice item object is returned upon success. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7893,6 +7947,10 @@
         "summary": "Retrieve an invoice item",
         "description": "Retrieves the invoice item with the given ID.",
         "tags": ["Invoice Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoiceitems/retrieve"
+        },
         "parameters": [
           {
             "name": "invoiceitem",
@@ -7900,7 +7958,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "ii_z_1QfGHtLkdIwHu7ixBYwjAM42"
           },
           {
             "name": "expand",
@@ -7919,7 +7978,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an invoice item if a valid invoice item ID was provided. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7945,6 +8004,10 @@
         "summary": "Delete an invoice item",
         "description": "Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice.",
         "tags": ["Invoice Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoiceitems/delete"
+        },
         "parameters": [
           {
             "name": "invoiceitem",
@@ -7952,12 +8015,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "ii_z_1QfGHtLkdIwHu7ixBYwjAM42"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "An object with the deleted invoice item's ID and a deleted flag upon success. Otherwise, this call raises an error, such as if the invoice item has already been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16610,6 +16674,10 @@
         "summary": "Create a subscription item",
         "description": "Adds a new item to an existing subscription. No existing items will be changed or replaced.",
         "tags": ["Subscription Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscription_items/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -16677,7 +16745,7 @@
                     }
                   },
                   "payment_behavior": {
-                    "description": "Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.",
+                    "description": "Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.\n\nAn item change takes effect immediately and no payment is attempted for it, so this value is accepted and ignored.",
                     "type": "string",
                     "enum": [
                       "allow_incomplete",
@@ -16687,7 +16755,8 @@
                     ]
                   },
                   "price": {
-                    "description": "The ID of the price object. Pass this or `price_data`.",
+                    "description": "The ID of the price object.",
+                    "x-zoneless-required": "Required unless price_data is provided",
                     "type": "string"
                   },
                   "price_data": {
@@ -16734,13 +16803,14 @@
                       },
                       "unit_amount_decimal": {
                         "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                        "x-zoneless-required": "Required unless unit_amount is provided",
                         "type": "string"
                       }
                     },
                     "required": ["currency", "product", "recurring"]
                   },
                   "proration_behavior": {
-                    "description": "Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.",
+                    "description": "Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.\n\nProration invoice items are not created, so this value is accepted and ignored.",
                     "type": "string",
                     "enum": ["always_invoice", "create_prorations", "none"]
                   },
@@ -16767,13 +16837,18 @@
                   }
                 },
                 "required": ["subscription"]
+              },
+              "example": {
+                "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",
+                "price": "price_z_yXmLn04Bpw9Wbjx2",
+                "quantity": 3
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "The created subscription item object is returned if successful. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16799,6 +16874,10 @@
         "summary": "List all subscription items",
         "description": "Returns the items on a subscription. Items are returned sorted by creation date, with the earliest created items appearing first.",
         "tags": ["Subscription Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscription_items/list"
+        },
         "parameters": [
           {
             "name": "ending_before",
@@ -16832,7 +16911,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -16851,12 +16931,13 @@
             "schema": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "example": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` subscription items, starting after subscription item `starting_after`. Each entry in the array is a separate subscription item object. If no more items are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16907,6 +16988,10 @@
         "summary": "Update a subscription item",
         "description": "Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced.",
         "tags": ["Subscription Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscription_items/update"
+        },
         "parameters": [
           {
             "name": "item",
@@ -16914,7 +16999,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "si_z_9Km2pQxR4vL8nHw"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -16994,7 +17080,7 @@
                     "type": "boolean"
                   },
                   "payment_behavior": {
-                    "description": "Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.",
+                    "description": "Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.\n\nAn item change takes effect immediately and no payment is attempted for it, so this value is accepted and ignored.",
                     "type": "string",
                     "enum": [
                       "allow_incomplete",
@@ -17051,13 +17137,14 @@
                       },
                       "unit_amount_decimal": {
                         "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                        "x-zoneless-required": "Required unless unit_amount is provided",
                         "type": "string"
                       }
                     },
                     "required": ["currency", "product", "recurring"]
                   },
                   "proration_behavior": {
-                    "description": "Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.",
+                    "description": "Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.\n\nProration invoice items are not created, so this value is accepted and ignored.",
                     "type": "string",
                     "enum": ["always_invoice", "create_prorations", "none"]
                   },
@@ -17086,13 +17173,16 @@
                     ]
                   }
                 }
+              },
+              "example": {
+                "quantity": 3
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "The updated subscription item object is returned upon success. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17118,6 +17208,10 @@
         "summary": "Retrieve a subscription item",
         "description": "Retrieves the subscription item with the given ID.",
         "tags": ["Subscription Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscription_items/retrieve"
+        },
         "parameters": [
           {
             "name": "item",
@@ -17125,7 +17219,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "si_z_9Km2pQxR4vL8nHw"
           },
           {
             "name": "expand",
@@ -17144,7 +17239,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a subscription item if a valid subscription item ID was provided. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17170,6 +17265,10 @@
         "summary": "Delete a subscription item",
         "description": "Removes an item from the subscription. Removing an item does not cancel the subscription.",
         "tags": ["Subscription Items"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscription_items/delete"
+        },
         "parameters": [
           {
             "name": "item",
@@ -17177,7 +17276,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "si_z_9Km2pQxR4vL8nHw"
           }
         ],
         "requestBody": {
@@ -17192,7 +17292,7 @@
                     "type": "boolean"
                   },
                   "payment_behavior": {
-                    "description": "Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.",
+                    "description": "Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.\n\nAn item change takes effect immediately and no payment is attempted for it, so this value is accepted and ignored.",
                     "type": "string",
                     "enum": [
                       "allow_incomplete",
@@ -17202,7 +17302,7 @@
                     ]
                   },
                   "proration_behavior": {
-                    "description": "Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.",
+                    "description": "Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.\n\nProration invoice items are not created, so this value is accepted and ignored.",
                     "type": "string",
                     "enum": ["always_invoice", "create_prorations", "none"]
                   },
@@ -17217,7 +17317,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "An object with the deleted subscription item's ID and a deleted flag upon success. Otherwise, this call raises an error, such as if the subscription item has already been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17838,6 +17938,7 @@
                             },
                             "unit_amount_decimal": {
                               "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                              "x-zoneless-required": "Required unless unit_amount is provided",
                               "type": "string"
                             }
                           },
@@ -19107,6 +19208,7 @@
                             },
                             "unit_amount_decimal": {
                               "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                              "x-zoneless-required": "Required unless unit_amount is provided",
                               "type": "string"
                             }
                           },
@@ -29995,7 +30097,7 @@
             "enum": ["tax_rate"]
           },
           "active": {
-            "description": "Defaults to true. When set to false, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set.",
+            "description": "Defaults to `true`. When set to `false`, this tax rate cannot be used with new applications, but will still work for subscriptions and invoices that already have it set.",
             "type": "boolean"
           },
           "country": {
@@ -30016,7 +30118,7 @@
             "type": "string"
           },
           "inclusive": {
-            "description": "This specifies if the tax rate is inclusive or exclusive.",
+            "description": "Whether this tax rate is inclusive or exclusive.",
             "type": "boolean"
           },
           "jurisdiction": {
@@ -30024,7 +30126,7 @@
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
@@ -30043,7 +30145,7 @@
             "type": ["string", "null"]
           },
           "tax_type": {
-            "description": "The high-level tax type, such as vat or sales_tax. See Stripe's tax_type enum for the full list of supported values.",
+            "description": "The high-level tax type, such as `vat` or `sales_tax`.\n\n**Difference from Stripe:** Stripe supports many jurisdiction-specific `tax_type` values. Zoneless keeps this as a plain string for maintainability.",
             "type": ["string", "null"]
           }
         },
@@ -31608,7 +31710,7 @@
             "type": "integer"
           },
           "discount": {
-            "description": "The discount that was applied to get this discount amount. Expandable.",
+            "description": "The discount that was applied to get this discount amount.",
             "anyOf": [
               {
                 "type": "string"
@@ -31667,7 +31769,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless invoice item IDs are prefixed with `ii_z_`.",
             "type": "string"
           },
           "object": {
@@ -31676,16 +31778,16 @@
             "enum": ["invoiceitem"]
           },
           "amount": {
-            "description": "Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity.",
+            "description": "Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`. For USDC, this is cents (e.g., 100 = $1 USDC).",
             "type": "integer"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string",
             "enum": ["usdc"]
           },
           "customer": {
-            "description": "The ID of the customer to bill for this invoice item. Expandable. Null when using customer_account.",
+            "description": "The ID of the customer to bill for this invoice item. `null` when using `customer_account`.",
             "anyOf": [
               {
                 "type": "string"
@@ -31708,7 +31810,7 @@
             "format": "unix-time"
           },
           "created": {
-            "description": "Creation timestamp used for list ordering and `created` filters. Mirrors `date`. Stripe’s invoice item object exposes `date` only.",
+            "description": "Creation timestamp used for list ordering and `created` filters. Mirrors `date`.",
             "type": "integer",
             "format": "unix-time",
             "x-zoneless-extension": true
@@ -31722,25 +31824,18 @@
             "type": "boolean"
           },
           "discounts": {
-            "description": "The discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.",
+            "description": "The discounts which apply to the invoice item, as discount IDs. Item discounts are applied before invoice discounts.",
             "type": ["array", "null"],
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerDiscount"
-                }
-              ]
+              "type": "string"
             }
           },
           "invoice": {
-            "description": "The ID of the invoice this invoice item belongs to. Expandable.",
+            "description": "The ID of the invoice this invoice item belongs to.",
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
@@ -31804,21 +31899,14 @@
             "type": "string"
           },
           "tax_rates": {
-            "description": "The tax rates which apply to the invoice item. When set, the default_tax_rates on the invoice do not apply to this invoice item. Use `expand[]=tax_rates` to expand each tax rate.",
+            "description": "The tax rates which apply to the invoice item, as tax rate IDs. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.",
             "type": ["array", "null"],
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerTaxRate"
-                }
-              ]
+              "type": "string"
             }
           },
           "test_clock": {
-            "description": "ID of the test clock this invoice item belongs to. Expandable.",
+            "description": "ID of the test clock this invoice item belongs to.",
             "type": ["string", "null"]
           },
           "platform_account": {
@@ -31853,6 +31941,45 @@
           "tax_rates",
           "test_clock",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "ii_z_1QfGHtLkdIwHu7ixBYwjAM42",
+            "object": "invoiceitem",
+            "amount": 2500,
+            "currency": "usdc",
+            "customer": "cus_z_KmR4eUfNV2Hib",
+            "customer_account": null,
+            "date": 1721415600,
+            "created": 1721415600,
+            "description": "Studio license",
+            "discountable": true,
+            "discounts": [],
+            "invoice": null,
+            "livemode": false,
+            "metadata": {},
+            "net_amount": null,
+            "parent": null,
+            "period": {
+              "end": 1721415600,
+              "start": 1721415600
+            },
+            "pricing": {
+              "price_details": {
+                "price": "price_z_1QfGHsLkdIwHu7ix1be5Ljaj",
+                "product": "prod_z_KmR47xbBdJT8EN"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": "2500"
+            },
+            "proration": false,
+            "proration_details": null,
+            "quantity": 1,
+            "quantity_decimal": "1",
+            "tax_rates": [],
+            "test_clock": null,
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "InvoiceItemDeleted": {
@@ -31883,7 +32010,7 @@
         "type": "object",
         "properties": {
           "subscription_details": {
-            "description": "Details about the subscription that generated this invoice item. Present when type is subscription_details.",
+            "description": "Details about the subscription that generated this invoice item.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceItemSubscriptionDetails"
@@ -31896,7 +32023,10 @@
           "type": {
             "description": "The type of parent that generated this invoice item.",
             "type": "string",
-            "enum": ["subscription_details"]
+            "enum": ["subscription_details"],
+            "x-enumDescriptions": {
+              "subscription_details": "Details of the parent can be found in the `subscription_details` hash."
+            }
           }
         },
         "required": ["subscription_details", "type"]
@@ -31907,7 +32037,7 @@
         "type": "object",
         "properties": {
           "invoice_item": {
-            "description": "When type is invoice_item, the invoice item id for the debited invoice item corresponding to this credit proration.",
+            "description": "When `type` is `invoice_item`, the invoice item ID for the debited invoice item corresponding to this credit proration.",
             "type": ["string", "null"]
           },
           "invoice_line_item_details": {
@@ -31961,7 +32091,7 @@
         "type": "object",
         "properties": {
           "invoice": {
-            "description": "The invoice id for the debited line item(s).",
+            "description": "The invoice ID for the debited line item(s).",
             "type": "string"
           },
           "invoice_line_items": {
@@ -32697,7 +32827,7 @@
         "type": "object",
         "properties": {
           "price": {
-            "description": "The ID of the price this item is associated with. Expandable.",
+            "description": "The ID of the price this item is associated with.",
             "anyOf": [
               {
                 "type": "string"
@@ -32720,7 +32850,7 @@
         "type": "object",
         "properties": {
           "price_details": {
-            "description": "Additional details about the price this item is associated with. Present when type is price_details.",
+            "description": "Additional details about the price this item is associated with. Present only when `type` is `price_details`.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoicePriceDetails"
@@ -32736,7 +32866,7 @@
             "enum": ["price_details"]
           },
           "unit_amount_decimal": {
-            "description": "The unit amount (in the currency specified) of the item which contains a decimal value with at most 12 decimal places.",
+            "description": "The unit amount (in the `currency` specified) of the item, as a decimal string with at most 12 decimal places.",
             "type": ["string", "null"]
           }
         },
@@ -36719,7 +36849,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless subscription item IDs are prefixed with `si_z_`.",
             "type": "string"
           },
           "object": {
@@ -36728,12 +36858,12 @@
             "enum": ["subscription_item"]
           },
           "billed_until": {
-            "description": "The time period the subscription item has been billed for. Expandable.",
+            "description": "The time period the subscription item has been billed for. Zoneless bills through the parent subscription, so this stays `null`.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "billing_thresholds": {
-            "description": "Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period.",
+            "description": "Define thresholds at which an invoice will be sent for this subscription item.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionItemBillingThresholds"
@@ -36749,27 +36879,20 @@
             "format": "unix-time"
           },
           "current_period_end": {
-            "description": "The end time of this subscription item's current billing period.",
+            "description": "The end time of this subscription item's current billing period. Follows the parent subscription's billing cycle and the interval on the item's price.",
             "type": "integer",
             "format": "unix-time"
           },
           "current_period_start": {
-            "description": "The start time of this subscription item's current billing period.",
+            "description": "The start time of this subscription item's current billing period. Set from the parent subscription's billing cycle anchor.",
             "type": "integer",
             "format": "unix-time"
           },
           "discounts": {
-            "description": "The discounts applied to the subscription item. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.",
+            "description": "The discounts applied to the subscription item, as discount IDs. Item discounts are applied before subscription discounts.",
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerDiscount"
-                }
-              ]
+              "type": "string"
             }
           },
           "metadata": {
@@ -36780,7 +36903,7 @@
             }
           },
           "price": {
-            "description": "The price the customer is subscribed to.",
+            "description": "The price the customer is subscribed to. Use `expand[]=price` to return the full price object.",
             "anyOf": [
               {
                 "type": "string"
@@ -36791,7 +36914,7 @@
             ]
           },
           "quantity": {
-            "description": "The quantity of the plan to which the customer should be subscribed.",
+            "description": "The quantity of the plan to which the customer should be subscribed. Defaults to `1` when the item is created.",
             "type": ["integer", "null"]
           },
           "subscription": {
@@ -36799,17 +36922,10 @@
             "type": "string"
           },
           "tax_rates": {
-            "description": "The tax rates which apply to this subscription_item. When set, the default_tax_rates on the subscription do not apply to this subscription_item.",
+            "description": "The tax rates which apply to this subscription item. When set, the `default_tax_rates` on the subscription do not apply to this item.",
             "type": ["array", "null"],
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerTaxRate"
-                }
-              ]
+              "type": "string"
             }
           },
           "platform_account": {
@@ -36833,6 +36949,24 @@
           "subscription",
           "tax_rates",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "si_z_9Km2pQxR4vL8nHw",
+            "object": "subscription_item",
+            "billed_until": null,
+            "billing_thresholds": null,
+            "created": 1784745601,
+            "current_period_end": 1787424000,
+            "current_period_start": 1784745600,
+            "discounts": [],
+            "metadata": {},
+            "price": "price_z_yXmLn04Bpw9Wbjx2",
+            "quantity": 1,
+            "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",
+            "tax_rates": [],
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "SubscriptionItemBillingThresholds": {

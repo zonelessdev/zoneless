@@ -8,18 +8,21 @@ import { Price } from './Price';
  * @see https://docs.stripe.com/api/invoiceitems/object
  */
 export interface InvoiceItem {
-  /** Unique identifier for the object. */
+  /** Unique identifier for the object. Zoneless invoice item IDs are prefixed with `ii_z_`. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'invoiceitem';
   /**
-   * Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity.
+   * Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`. For USDC, this is cents (e.g., 100 = $1 USDC).
    * @integer
    */
   amount: number;
-  /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
+  /**
+   * Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+   * @remarks **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
+   */
   currency: 'usdc';
-  /** The ID of the customer to bill for this invoice item. Expandable. Null when using customer_account. */
+  /** The ID of the customer to bill for this invoice item. `null` when using `customer_account`. */
   customer: string | Customer | null;
   /** The ID of the account to bill for this invoice item. */
   customer_account: string | null;
@@ -29,8 +32,7 @@ export interface InvoiceItem {
    */
   date: number;
   /**
-   * Creation timestamp used for list ordering and `created` filters.
-   * Mirrors `date`. Stripe’s invoice item object exposes `date` only.
+   * Creation timestamp used for list ordering and `created` filters. Mirrors `date`.
    * @zoneless_extension
    * @timestamp
    */
@@ -40,13 +42,14 @@ export interface InvoiceItem {
   /** If true, discounts will apply to this invoice item. Always false for prorations. */
   discountable: boolean;
   /**
-   * The discounts which apply to the invoice item. Item discounts are applied before invoice discounts.
-   * Use `expand[]=discounts` to expand each discount.
+   * The discounts which apply to the invoice item, as discount IDs. Item discounts are applied before invoice discounts.
    */
-  discounts: (string | CustomerDiscount)[] | null;
-  /** The ID of the invoice this invoice item belongs to. Expandable. */
+  discounts: string[] | null;
+  /** The ID of the invoice this invoice item belongs to. */
   invoice: string | null;
-  /** If the object exists in live mode, the value is true. If the object exists in test mode, the value is false. */
+  /**
+   * Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
+   */
   livemode: boolean;
   /**
    * Set of key-value pairs that you can attach to an object. This can be useful for storing additional
@@ -85,11 +88,10 @@ export interface InvoiceItem {
   /** Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item. */
   quantity_decimal: string;
   /**
-   * The tax rates which apply to the invoice item. When set, the default_tax_rates on the invoice do
-   * not apply to this invoice item. Use `expand[]=tax_rates` to expand each tax rate.
+   * The tax rates which apply to the invoice item, as tax rate IDs. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.
    */
-  tax_rates: (string | CustomerTaxRate)[] | null;
-  /** ID of the test clock this invoice item belongs to. Expandable. */
+  tax_rates: string[] | null;
+  /** ID of the test clock this invoice item belongs to. */
   test_clock: string | null;
   /**
    * The platform account that owns this resource.
@@ -130,20 +132,21 @@ export interface InvoicePeriod {
 
 /** The pricing information of an invoice item or line item. */
 export interface InvoicePricing {
-  /** Additional details about the price this item is associated with. Present when type is price_details. */
+  /**
+   * Additional details about the price this item is associated with. Present only when `type` is `price_details`.
+   */
   price_details: InvoicePriceDetails | null;
   /** The type of the pricing details. */
   type: 'price_details';
   /**
-   * The unit amount (in the currency specified) of the item which contains a decimal value with at most
-   * 12 decimal places.
+   * The unit amount (in the `currency` specified) of the item, as a decimal string with at most 12 decimal places.
    */
   unit_amount_decimal: string | null;
 }
 
 /** Additional details about the price an invoice item or line item is associated with. */
 export interface InvoicePriceDetails {
-  /** The ID of the price this item is associated with. Expandable. */
+  /** The ID of the price this item is associated with. */
   price: string | Price;
   /** The ID of the product this item is associated with. */
   product: string;
@@ -156,7 +159,7 @@ export interface InvoiceDiscountAmount {
    * @integer
    */
   amount: number;
-  /** The discount that was applied to get this discount amount. Expandable. */
+  /** The discount that was applied to get this discount amount. */
   discount: string | CustomerDiscount;
 }
 
@@ -237,9 +240,12 @@ export type InvoiceTaxabilityReason =
 
 /** The parent that generated this invoice item. */
 export interface InvoiceItemParent {
-  /** Details about the subscription that generated this invoice item. Present when type is subscription_details. */
+  /** Details about the subscription that generated this invoice item. */
   subscription_details: InvoiceItemSubscriptionDetails | null;
-  /** The type of parent that generated this invoice item. */
+  /**
+   * The type of parent that generated this invoice item.
+   * @value subscription_details Details of the parent can be found in the `subscription_details` hash.
+   */
   type: 'subscription_details';
 }
 
@@ -272,8 +278,7 @@ export interface InvoiceItemProrationDetails {
 /** Credited debit items for a credit proration. */
 export interface InvoiceItemProrationCreditedItems {
   /**
-   * When type is invoice_item, the invoice item id for the debited invoice item corresponding to
-   * this credit proration.
+   * When `type` is `invoice_item`, the invoice item ID for the debited invoice item corresponding to this credit proration.
    */
   invoice_item: string | null;
   /**
@@ -287,7 +292,7 @@ export interface InvoiceItemProrationCreditedItems {
 
 /** Invoice and debited line items corresponding to a credit proration. */
 export interface InvoiceItemProrationInvoiceLineItemDetails {
-  /** The invoice id for the debited line item(s). */
+  /** The invoice ID for the debited line item(s). */
   invoice: string;
   /** IDs of the debited invoice line item(s) on the invoice that correspond to the credit proration. */
   invoice_line_items: string[];

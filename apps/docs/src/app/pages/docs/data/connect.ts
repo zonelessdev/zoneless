@@ -17,8 +17,8 @@ import { PAYMENT_LINKS_SUBSECTION } from './payment-links';
 import { PRICES_SUBSECTION } from './generated/prices';
 import { PRODUCTS_SUBSECTION } from './generated/products';
 import { SUBSCRIPTIONS_SUBSECTION } from './subscriptions';
-import { SUBSCRIPTION_ITEMS_SUBSECTION } from './subscription-items';
-import { INVOICE_ITEMS_SUBSECTION } from './invoice-items';
+import { SUBSCRIPTIONITEMS_SUBSECTION } from './generated/subscriptionitems';
+import { INVOICEITEMS_SUBSECTION } from './generated/invoiceitems';
 import { INVOICES_SUBSECTION } from './invoices';
 import { BILLING_SUBSECTION } from './billing';
 import { EVENTS_SUBSECTION } from './generated/events';
@@ -70,9 +70,9 @@ export const BILLING_SECTION: DocSection = {
   children: [
     BILLING_SUBSECTION,
     INVOICES_SUBSECTION,
-    INVOICE_ITEMS_SUBSECTION,
+    INVOICEITEMS_SUBSECTION,
     SUBSCRIPTIONS_SUBSECTION,
-    SUBSCRIPTION_ITEMS_SUBSECTION,
+    SUBSCRIPTIONITEMS_SUBSECTION,
   ],
 };
 

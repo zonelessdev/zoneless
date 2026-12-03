@@ -24,7 +24,7 @@ class SubscriptionItem(ZonelessObject):
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the object. Zoneless subscription item IDs are prefixed with `si_z_`.
     """
     object: Literal["subscription_item"]
     """
@@ -32,11 +32,11 @@ class SubscriptionItem(ZonelessObject):
     """
     billed_until: Optional[int]
     """
-    The time period the subscription item has been billed for. Expandable.
+    The time period the subscription item has been billed for. Zoneless bills through the parent subscription, so this stays `null`.
     """
     billing_thresholds: Optional[BillingThresholds]
     """
-    Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period.
+    Define thresholds at which an invoice will be sent for this subscription item.
     """
     created: int
     """
@@ -44,15 +44,15 @@ class SubscriptionItem(ZonelessObject):
     """
     current_period_end: int
     """
-    The end time of this subscription item's current billing period.
+    The end time of this subscription item's current billing period. Follows the parent subscription's billing cycle and the interval on the item's price.
     """
     current_period_start: int
     """
-    The start time of this subscription item's current billing period.
+    The start time of this subscription item's current billing period. Set from the parent subscription's billing cycle anchor.
     """
-    discounts: List[Union[str, ZonelessObject]]
+    discounts: List[str]
     """
-    The discounts applied to the subscription item. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.
+    The discounts applied to the subscription item, as discount IDs. Item discounts are applied before subscription discounts.
     """
     metadata: Dict[str, str]
     """
@@ -60,19 +60,19 @@ class SubscriptionItem(ZonelessObject):
     """
     price: Union[str, "Price"]
     """
-    The price the customer is subscribed to.
+    The price the customer is subscribed to. Use `expand[]=price` to return the full price object.
     """
     quantity: Optional[int]
     """
-    The quantity of the plan to which the customer should be subscribed.
+    The quantity of the plan to which the customer should be subscribed. Defaults to `1` when the item is created.
     """
     subscription: str
     """
     The subscription this subscription_item belongs to.
     """
-    tax_rates: Optional[List[Union[str, ZonelessObject]]]
+    tax_rates: Optional[List[str]]
     """
-    The tax rates which apply to this subscription_item. When set, the default_tax_rates on the subscription do not apply to this subscription_item.
+    The tax rates which apply to this subscription item. When set, the `default_tax_rates` on the subscription do not apply to this item.
     """
     platform_account: str
     """

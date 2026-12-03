@@ -30,7 +30,7 @@ class InvoiceItem(ZonelessObject):
 
         subscription_details: Optional[SubscriptionDetails]
         """
-        Details about the subscription that generated this invoice item. Present when type is subscription_details.
+        Details about the subscription that generated this invoice item.
         """
         type: Literal["subscription_details"]
         """
@@ -52,7 +52,7 @@ class InvoiceItem(ZonelessObject):
         class PriceDetails(ZonelessObject):
             price: Union[str, "Price"]
             """
-            The ID of the price this item is associated with. Expandable.
+            The ID of the price this item is associated with.
             """
             product: str
             """
@@ -61,7 +61,7 @@ class InvoiceItem(ZonelessObject):
 
         price_details: Optional[PriceDetails]
         """
-        Additional details about the price this item is associated with. Present when type is price_details.
+        Additional details about the price this item is associated with. Present only when `type` is `price_details`.
         """
         type: Literal["price_details"]
         """
@@ -69,7 +69,7 @@ class InvoiceItem(ZonelessObject):
         """
         unit_amount_decimal: Optional[str]
         """
-        The unit amount (in the currency specified) of the item which contains a decimal value with at most 12 decimal places.
+        The unit amount (in the `currency` specified) of the item, as a decimal string with at most 12 decimal places.
         """
         _inner_class_types = {"price_details": PriceDetails}
 
@@ -78,7 +78,7 @@ class InvoiceItem(ZonelessObject):
             class InvoiceLineItemDetails(ZonelessObject):
                 invoice: str
                 """
-                The invoice id for the debited line item(s).
+                The invoice ID for the debited line item(s).
                 """
                 invoice_line_items: List[str]
                 """
@@ -87,7 +87,7 @@ class InvoiceItem(ZonelessObject):
 
             invoice_item: Optional[str]
             """
-            When type is invoice_item, the invoice item id for the debited invoice item corresponding to this credit proration.
+            When `type` is `invoice_item`, the invoice item ID for the debited invoice item corresponding to this credit proration.
             """
             invoice_line_item_details: Optional[InvoiceLineItemDetails]
             """
@@ -106,7 +106,7 @@ class InvoiceItem(ZonelessObject):
             """
             discount: Union[str, ZonelessObject]
             """
-            The discount that was applied to get this discount amount. Expandable.
+            The discount that was applied to get this discount amount.
             """
 
         credited_items: Optional[CreditedItems]
@@ -121,7 +121,7 @@ class InvoiceItem(ZonelessObject):
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the object. Zoneless invoice item IDs are prefixed with `ii_z_`.
     """
     object: Literal["invoiceitem"]
     """
@@ -129,15 +129,17 @@ class InvoiceItem(ZonelessObject):
     """
     amount: int
     """
-    Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity.
+    Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`. For USDC, this is cents (e.g., 100 = $1 USDC).
     """
     currency: Literal["usdc"]
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency.
+    Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+    
+    **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
     """
     customer: Optional[Union[str, "Customer"]]
     """
-    The ID of the customer to bill for this invoice item. Expandable. Null when using customer_account.
+    The ID of the customer to bill for this invoice item. `null` when using `customer_account`.
     """
     customer_account: Optional[str]
     """
@@ -149,7 +151,7 @@ class InvoiceItem(ZonelessObject):
     """
     created: int
     """
-    Creation timestamp used for list ordering and `created` filters. Mirrors `date`. Stripe’s invoice item object exposes `date` only.
+    Creation timestamp used for list ordering and `created` filters. Mirrors `date`.
     """
     description: Optional[str]
     """
@@ -159,17 +161,17 @@ class InvoiceItem(ZonelessObject):
     """
     If true, discounts will apply to this invoice item. Always false for prorations.
     """
-    discounts: Optional[List[Union[str, ZonelessObject]]]
+    discounts: Optional[List[str]]
     """
-    The discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.
+    The discounts which apply to the invoice item, as discount IDs. Item discounts are applied before invoice discounts.
     """
     invoice: Optional[str]
     """
-    The ID of the invoice this invoice item belongs to. Expandable.
+    The ID of the invoice this invoice item belongs to.
     """
     livemode: bool
     """
-    If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.
+    Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
     """
     metadata: Optional[Dict[str, str]]
     """
@@ -207,13 +209,13 @@ class InvoiceItem(ZonelessObject):
     """
     Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.
     """
-    tax_rates: Optional[List[Union[str, ZonelessObject]]]
+    tax_rates: Optional[List[str]]
     """
-    The tax rates which apply to the invoice item. When set, the default_tax_rates on the invoice do not apply to this invoice item. Use `expand[]=tax_rates` to expand each tax rate.
+    The tax rates which apply to the invoice item, as tax rate IDs. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.
     """
     test_clock: Optional[str]
     """
-    ID of the test clock this invoice item belongs to. Expandable.
+    ID of the test clock this invoice item belongs to.
     """
     platform_account: str
     """

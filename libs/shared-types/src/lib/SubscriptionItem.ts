@@ -1,4 +1,3 @@
-import { CustomerDiscount, CustomerTaxRate } from './Customer';
 import { Price } from './Price';
 
 /**
@@ -8,16 +7,16 @@ import { Price } from './Price';
  * @see https://docs.stripe.com/api/subscription_items/object
  */
 export interface SubscriptionItem {
-  /** Unique identifier for the object. */
+  /** Unique identifier for the object. Zoneless subscription item IDs are prefixed with `si_z_`. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'subscription_item';
   /**
-   * The time period the subscription item has been billed for. Expandable.
+   * The time period the subscription item has been billed for. Zoneless bills through the parent subscription, so this stays `null`.
    * @timestamp
    */
   billed_until: number | null;
-  /** Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period. */
+  /** Define thresholds at which an invoice will be sent for this subscription item. */
   billing_thresholds: SubscriptionItemBillingThresholds | null;
   /**
    * Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -25,39 +24,39 @@ export interface SubscriptionItem {
    */
   created: number;
   /**
-   * The end time of this subscription item's current billing period.
+   * The end time of this subscription item's current billing period. Follows the parent subscription's billing cycle and the interval on the item's price.
    * @timestamp
    */
   current_period_end: number;
   /**
-   * The start time of this subscription item's current billing period.
+   * The start time of this subscription item's current billing period. Set from the parent subscription's billing cycle anchor.
    * @timestamp
    */
   current_period_start: number;
   /**
-   * The discounts applied to the subscription item. Subscription item discounts are applied before
-   * subscription discounts. Use `expand[]=discounts` to expand each discount.
+   * The discounts applied to the subscription item, as discount IDs. Item discounts are applied before subscription discounts.
    */
-  discounts: (string | CustomerDiscount)[];
+  discounts: string[];
   /**
    * Set of key-value pairs that you can attach to an object. This can be useful for storing
    * additional information about the object in a structured format.
    */
   metadata: Record<string, string>;
-  /** The price the customer is subscribed to. */
+  /**
+   * The price the customer is subscribed to. Use `expand[]=price` to return the full price object.
+   */
   price: string | Price;
   /**
-   * The quantity of the plan to which the customer should be subscribed.
+   * The quantity of the plan to which the customer should be subscribed. Defaults to `1` when the item is created.
    * @integer
    */
   quantity: number | null;
   /** The subscription this subscription_item belongs to. */
   subscription: string;
   /**
-   * The tax rates which apply to this subscription_item. When set, the default_tax_rates on the
-   * subscription do not apply to this subscription_item.
+   * The tax rates which apply to this subscription item. When set, the `default_tax_rates` on the subscription do not apply to this item.
    */
-  tax_rates: (string | CustomerTaxRate)[] | null;
+  tax_rates: string[] | null;
   /**
    * The platform account that owns this resource.
    * @zoneless_extension

@@ -6,9 +6,9 @@ import { MetadataSchema } from './MetadataSchema';
 import { RecurringIntervalSchema } from './PriceSchema';
 
 const PAYMENT_BEHAVIOR_DESCRIPTION =
-  'Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.';
+  'Controls how to handle payment when a subscription update requires payment and `collection_method=charge_automatically`. `allow_incomplete` transitions the subscription to `past_due` if payment fails. `default_incomplete` transitions it to `past_due` without attempting payment. `error_if_incomplete` returns an HTTP 402 error and does not update the subscription. `pending_if_incomplete` creates a pending update that applies only if the payment succeeds.\n\nAn item change takes effect immediately and no payment is attempted for it, so this value is accepted and ignored.';
 const PRORATION_BEHAVIOR_DESCRIPTION =
-  'Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.';
+  'Determines how to handle prorations when the billing cycle changes or when an item quantity changes. Defaults to `create_prorations`.\n\nProration invoice items are not created, so this value is accepted and ignored.';
 const PRORATION_DATE_DESCRIPTION =
   'Only used when `proration_behavior` creates prorations. Prorations are not created for item changes, so this value is accepted and ignored.';
 const PRICE_DATA_DESCRIPTION =
@@ -103,12 +103,11 @@ export const SubscriptionItemPriceDataSchema = z
       .describe(
         'A positive integer in the smallest currency unit representing how much to charge. For USDC this is cents (100 = 1 USDC).'
       ),
-    unit_amount_decimal: z
-      .string()
-      .optional()
-      .describe(
-        'Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.'
-      ),
+    unit_amount_decimal: z.string().optional().meta({
+      description:
+        'Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.',
+      'x-zoneless-required': 'Required unless unit_amount is provided',
+    }),
   })
   .refine(
     (priceData) =>
@@ -158,10 +157,10 @@ export const CreateSubscriptionItemSchema = z
     payment_behavior: SubscriptionPaymentBehaviorSchema.optional().describe(
       PAYMENT_BEHAVIOR_DESCRIPTION
     ),
-    price: z
-      .string()
-      .optional()
-      .describe('The ID of the price object. Pass this or `price_data`.'),
+    price: z.string().optional().meta({
+      description: 'The ID of the price object.',
+      'x-zoneless-required': 'Required unless price_data is provided',
+    }),
     price_data: SubscriptionItemPriceDataSchema.optional().describe(
       PRICE_DATA_DESCRIPTION
     ),

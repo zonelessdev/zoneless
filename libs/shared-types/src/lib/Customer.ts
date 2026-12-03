@@ -400,7 +400,9 @@ export interface CustomerTaxRate {
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'tax_rate';
-  /** Defaults to true. When set to false, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set. */
+  /**
+   * Defaults to `true`. When set to `false`, this tax rate cannot be used with new applications, but will still work for subscriptions and invoices that already have it set.
+   */
   active: boolean;
   /** Two-letter country code (ISO 3166-1 alpha-2). */
   country: string | null;
@@ -413,19 +415,26 @@ export interface CustomerTaxRate {
   description: string | null;
   /** The display name of the tax rate as it will appear to your customer on their receipt email, PDF, and the hosted invoice page. */
   display_name: string;
-  /** This specifies if the tax rate is inclusive or exclusive. */
+  /** Whether this tax rate is inclusive or exclusive. */
   inclusive: boolean;
   /** The jurisdiction for the tax rate. You can use this label field for tax reporting purposes. It also appears on your customer's invoice. */
   jurisdiction: string | null;
-  /** If the object exists in live mode, the value is true. If the object exists in test mode, the value is false. */
+  /**
+   * Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
+   */
   livemode: boolean;
   /** Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. */
   metadata: Record<string, string> | null;
   /** Tax rate percentage out of 100. */
   percentage: number;
-  /** ISO 3166-2 subdivision code, without country prefix. For example, "NY" for New York, United States. */
+  /**
+   * ISO 3166-2 subdivision code, without country prefix. For example, "NY" for New York, United States.
+   */
   state: string | null;
-  /** The high-level tax type, such as vat or sales_tax. See Stripe's tax_type enum for the full list of supported values. */
+  /**
+   * The high-level tax type, such as `vat` or `sales_tax`.
+   * @remarks **Difference from Stripe:** Stripe supports many jurisdiction-specific `tax_type` values. Zoneless keeps this as a plain string for maintainability.
+   */
   tax_type: string | null;
 }
 
