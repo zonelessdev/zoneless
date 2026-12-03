@@ -121,6 +121,8 @@ const HEADER = `// File generated from the OpenAPI spec. Do not edit.
 `;
 const JSON_CONTENT = 'application/json';
 const ACCOUNT_HEADER = 'Zoneless-Account';
+/** The schema of an event. Its resource has a page that lists the types of event. */
+const EVENT_COMPONENT = 'Event';
 const DOCS_URL = 'https://docs.zoneless.com';
 const API_KEY = 'sk_live_z_YOUR_API_KEY';
 const CURL_URL = 'https://api.yourdomain.com';
@@ -665,27 +667,37 @@ function Format(code: string): string {
 class Reference {
   private readonly attributes: Attributes;
   private readonly services: Service[];
+  /** The page of each object that has one, by its schema in the spec. */
+  private readonly objectPages: Map<string, { name: string; href: string }>;
 
   constructor(private readonly spec: Spec) {
     this.services = BuildSdkServices(spec).all;
+    this.objectPages = new Map(
+      this.services.flatMap((service) => {
+        const [tag] = service.methods[0]?.operation.tags ?? [];
+        return service.kind === 'resource' && service.component && tag
+          ? [[service.component, this.ObjectPageOf(tag)] as const]
+          : [];
+      })
+    );
     this.attributes = new Attributes(
       spec.components.schemas,
+      // `See the Subscription object.`, linked to that object's page.
       new Map(
-        this.services.flatMap((service): [string, string][] => {
-          const [tag] = service.methods[0]?.operation.tags ?? [];
-          return service.kind === 'resource' && service.component && tag
-            ? [[service.component, this.SeeObject(tag)]]
-            : [];
-        })
+        [...this.objectPages].map(([component, { name, href }]) => [
+          component,
+          `See the <a href="${href}">${name} object</a>.`,
+        ])
       )
     );
   }
 
-  /** `See the Subscription object.`, linked to that object's page. */
-  private SeeObject(tag: string): string {
+  private ObjectPageOf(tag: string): { name: string; href: string } {
     const described = this.spec.tags.find(({ name }) => name === tag);
-    const name = described?.['x-zoneless-object-name'] ?? Singular(tag);
-    return `See the <a href="/${GroupId(tag)}/object">${name} object</a>.`;
+    return {
+      name: described?.['x-zoneless-object-name'] ?? Singular(tag),
+      href: `/${GroupId(tag)}/object`,
+    };
   }
 
   /** One file of pages for each resource the spec describes. */
@@ -723,6 +735,12 @@ class Reference {
         this.MethodPage(tag, service, method)
       ),
     ];
+    // The events resource also lists the types of event there are.
+    if (component === EVENT_COMPONENT) {
+      const types = this.EventTypesPage();
+      subsection.children?.push({ id: types.id, title: types.title });
+      pages.push(types);
+    }
     const missing = Object.keys(EXTRA_SECTIONS[subsection.id] ?? {}).filter(
       (pageId) => !pages.some((page) => page.id === pageId)
     );
@@ -921,18 +939,45 @@ class Reference {
   /** The events whose payload is this object. */
   private Events(component: string): Attribute[] {
     return Object.entries(this.spec.webhooks ?? {})
-      .filter(([, { post }]) =>
-        post.requestBody?.content[JSON_CONTENT].schema.allOf?.some(
-          (part) =>
-            RefName(part.properties?.['data']?.properties?.['object'] ?? {}) ===
-            component
-        )
-      )
+      .filter(([, { post }]) => EventPayload(post) === component)
       .map(([name, { post }]) => ({
         name,
         type: 'event',
         description: Html(post.description),
       }));
+  }
+
+  /** Every type of event, with the object it carries in `data.object`. */
+  private EventTypesPage(): DocPage {
+    const attributes = Object.entries(this.spec.webhooks ?? {}).map(
+      ([name, { post }]): Attribute => {
+        const payload = EventPayload(post) ?? 'object';
+        const page = this.objectPages.get(payload);
+        const article = /^[AEIOU]/.test(page?.name ?? '') ? 'an' : 'a';
+        const carries = page
+          ? ` <code>data.object</code> is ${article} <a href="${page.href}">${page.name}</a>.`
+          : '';
+        return {
+          name,
+          type: page?.name ?? payload,
+          description: `${Html(post.description)}${carries}`,
+        };
+      }
+    );
+    return {
+      id: 'types',
+      title: 'Types of events',
+      description:
+        'This is a list of all the event types currently supported by Zoneless. Events use the resource.event naming convention.',
+      sections: [
+        {
+          left: [
+            { type: 'heading', level: 2, text: 'Event types' },
+            { type: 'attributes', title: 'Event types', attributes },
+          ],
+        },
+      ],
+    };
   }
 
   /** What the spec says the call returns, or a sentence naming the object. */
@@ -989,6 +1034,16 @@ class Reference {
     }
     return example as Record<string, unknown>;
   }
+}
+
+/** The schema of the object an event carries in `data.object`. */
+function EventPayload(event: Operation): string | undefined {
+  const parts = event.requestBody?.content[JSON_CONTENT].schema.allOf ?? [];
+  return parts
+    .map((part) =>
+      RefName(part.properties?.['data']?.properties?.['object'] ?? {})
+    )
+    .find(Boolean);
 }
 
 function Verb(method: Method): 'GET' | 'POST' | 'DELETE' {

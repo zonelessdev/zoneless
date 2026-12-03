@@ -10,6 +10,7 @@ export const EVENTS_SUBSECTION: DocSubSection = {
     { id: 'object', title: 'The Event object' },
     { id: 'retrieve', title: 'Retrieve an event' },
     { id: 'list', title: 'List all events' },
+    { id: 'types', title: 'Types of events' },
   ],
 };
 
@@ -353,6 +354,504 @@ export const EVENTS_PAGES: DocPage[] = [
             type: 'object',
             title: 'RESPONSE',
             code: '{\n  "object": "list",\n  "url": "/v1/events",\n  "has_more": false,\n  "data": [\n    {\n      "id": "evt_z_1Nv0FGQ9RKHgCVdK",\n      "object": "event",\n      "account": "acct_z_1Nv0FGQ9RKHgCVdK",\n      "api_version": null,\n      "context": null,\n      "created": 1704067200,\n      "data": {\n        "object": {\n          "id": "po_z_1Nv0FGQ9RKHgCVdK",\n          "object": "payout",\n          "account": "acct_z_1Nv0FGQ9RKHgCVdK",\n          "amount": 110000,\n          "arrival_date": 1704067200,\n          "automatic": false,\n          "balance_transaction": "txn_z_1Nv0FGQ9RKHgCVdK",\n          "created": 1704067200,\n          "currency": "usdc",\n          "description": "Weekly seller payout",\n          "destination": "wa_z_1Nv0FGQ9RKHgCVdK",\n          "failure_code": null,\n          "failure_message": null,\n          "livemode": true,\n          "metadata": {\n            "network": "solana-mainnet",\n            "blockchain_tx": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",\n            "viewer_url": "https://solscan.io/tx/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",\n            "gas_fee": 0,\n            "gas_fee_currency": "sol"\n          },\n          "method": "instant",\n          "source_type": "wallet",\n          "statement_descriptor": null,\n          "status": "paid",\n          "type": "wallet",\n          "platform_account": "acct_z_Platform123abc"\n        },\n        "previous_attributes": null\n      },\n      "livemode": true,\n      "pending_webhooks": 1,\n      "request": {\n        "id": "req_z_abc123",\n        "idempotency_key": null\n      },\n      "type": "payout.paid",\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'types',
+    title: 'Types of events',
+    description:
+      'This is a list of all the event types currently supported by Zoneless. Events use the resource.event naming convention.',
+    sections: [
+      {
+        left: [
+          { type: 'heading', level: 2, text: 'Event types' },
+          {
+            type: 'attributes',
+            title: 'Event types',
+            attributes: [
+              {
+                name: 'account.created',
+                type: 'Account',
+                description:
+                  'Occurs whenever a connected account is created. <code>data.object</code> is an <a href="/accounts/object">Account</a>.',
+              },
+              {
+                name: 'account.updated',
+                type: 'Account',
+                description:
+                  'Occurs whenever an account status or property has changed. <code>data.object</code> is an <a href="/accounts/object">Account</a>.',
+              },
+              {
+                name: 'api_key.created',
+                type: 'ApiKey',
+                description:
+                  'Occurs whenever a new API key is created for the platform.',
+              },
+              {
+                name: 'api_key.updated',
+                type: 'ApiKey',
+                description:
+                  'Occurs whenever an API key is updated (e.g., name changed or rolled).',
+              },
+              {
+                name: 'api_key.deleted',
+                type: 'ApiKey',
+                description: 'Occurs whenever an API key is deleted.',
+              },
+              {
+                name: 'balance.available',
+                type: 'Balance',
+                description:
+                  'Occurs whenever your platform balance or a connected account balance has been updated (e.g., when a transfer is created or a payout is processed). <code>data.object</code> is a <a href="/balance/object">Balance</a>.',
+              },
+              {
+                name: 'balance_transaction.created',
+                type: 'Balance Transaction',
+                description:
+                  'Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.). <code>data.object</code> is a <a href="/balance-transactions/object">Balance Transaction</a>.',
+              },
+              {
+                name: 'charge.captured',
+                type: 'Charge',
+                description:
+                  'Occurs whenever a previously uncaptured charge is captured. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'charge.expired',
+                type: 'Charge',
+                description:
+                  'Occurs whenever an uncaptured charge expires. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'charge.failed',
+                type: 'Charge',
+                description:
+                  'Occurs whenever a failed charge attempt occurs. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'charge.pending',
+                type: 'Charge',
+                description:
+                  'Occurs whenever a pending charge is created. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'charge.refunded',
+                type: 'Charge',
+                description:
+                  'Occurs whenever a charge is refunded, including partial refunds. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'charge.succeeded',
+                type: 'Charge',
+                description:
+                  'Occurs whenever a charge is successful. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'charge.updated',
+                type: 'Charge',
+                description:
+                  'Occurs whenever a charge description or metadata is updated, or upon an asynchronous capture. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+              },
+              {
+                name: 'checkout.session.async_payment_failed',
+                type: 'Checkout Session',
+                description:
+                  'Occurs when a Checkout Session\'s payment attempt fails. <code>data.object</code> is a <a href="/checkout-sessions/object">Checkout Session</a>.',
+              },
+              {
+                name: 'checkout.session.async_payment_succeeded',
+                type: 'Checkout Session',
+                description:
+                  'Occurs when a Checkout Session\'s payment attempt succeeds. <code>data.object</code> is a <a href="/checkout-sessions/object">Checkout Session</a>.',
+              },
+              {
+                name: 'checkout.session.completed',
+                type: 'Checkout Session',
+                description:
+                  'Occurs when a Checkout Session has been successfully completed. <code>data.object</code> is a <a href="/checkout-sessions/object">Checkout Session</a>.',
+              },
+              {
+                name: 'checkout.session.expired',
+                type: 'Checkout Session',
+                description:
+                  'Occurs when a Checkout Session is expired. <code>data.object</code> is a <a href="/checkout-sessions/object">Checkout Session</a>.',
+              },
+              {
+                name: 'customer.created',
+                type: 'Customer',
+                description:
+                  'Occurs whenever a new customer is created. <code>data.object</code> is a <a href="/customers/object">Customer</a>.',
+              },
+              {
+                name: 'customer.updated',
+                type: 'Customer',
+                description:
+                  'Occurs whenever any property of a customer changes. <code>data.object</code> is a <a href="/customers/object">Customer</a>.',
+              },
+              {
+                name: 'customer.deleted',
+                type: 'Customer',
+                description:
+                  'Occurs whenever a customer is deleted. <code>data.object</code> is a <a href="/customers/object">Customer</a>.',
+              },
+              {
+                name: 'customer.subscription.created',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a customer is signed up for a new subscription. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.deleted',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a customer\'s subscription ends. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.paused',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a subscription\'s status becomes <code>paused</code> when a trial ends without a payment method. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.pending_update_applied',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a pending update is applied to a subscription after the latest invoice is paid. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.pending_update_expired',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a pending update expires before it can be applied. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.resumed',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a paused subscription is resumed and becomes <code>active</code> again. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.trial_will_end',
+                type: 'Subscription',
+                description:
+                  'Occurs three days before a subscription\'s trial period is scheduled to end, if the subscription has a trial period. <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'customer.subscription.updated',
+                type: 'Subscription',
+                description:
+                  'Occurs whenever a subscription changes (for example, switching from one price to another, or changing the status from trial to active). <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
+              },
+              {
+                name: 'external_account.created',
+                type: 'External Wallet',
+                description:
+                  'Occurs whenever an external wallet is created (a Solana wallet address added to receive USDC payouts). <code>data.object</code> is an <a href="/external-wallets/object">External Wallet</a>.',
+              },
+              {
+                name: 'external_account.updated',
+                type: 'External Wallet',
+                description:
+                  'Occurs whenever an external wallet is updated. <code>data.object</code> is an <a href="/external-wallets/object">External Wallet</a>.',
+              },
+              {
+                name: 'external_account.deleted',
+                type: 'External Wallet',
+                description:
+                  'Occurs whenever an external wallet is deleted. <code>data.object</code> is an <a href="/external-wallets/object">External Wallet</a>.',
+              },
+              {
+                name: 'identity.verification_session.created',
+                type: 'VerificationSession',
+                description:
+                  'Occurs whenever a verification session is created. <code>data.object</code> is a <a href="/identity-verification-sessions/object">VerificationSession</a>.',
+              },
+              {
+                name: 'identity.verification_session.processing',
+                type: 'VerificationSession',
+                description:
+                  'Occurs whenever a verification session transitions to <code>processing</code>, once the seller submits their documents or moves through the flow. <code>data.object</code> is a <a href="/identity-verification-sessions/object">VerificationSession</a>.',
+              },
+              {
+                name: 'identity.verification_session.requires_input',
+                type: 'VerificationSession',
+                description:
+                  'Occurs whenever a verification session transitions to <code>requires_input</code>, when the seller needs to provide more information or try again. <code>data.object</code> is a <a href="/identity-verification-sessions/object">VerificationSession</a>.',
+              },
+              {
+                name: 'identity.verification_session.verified',
+                type: 'VerificationSession',
+                description:
+                  'Occurs whenever a verification session transitions to <code>verified</code>, once the check passes. <code>data.object</code> is a <a href="/identity-verification-sessions/object">VerificationSession</a>.',
+              },
+              {
+                name: 'identity.verification_session.canceled',
+                type: 'VerificationSession',
+                description:
+                  'Occurs whenever a verification session is canceled. <code>data.object</code> is a <a href="/identity-verification-sessions/object">VerificationSession</a>.',
+              },
+              {
+                name: 'identity.verification_session.redacted',
+                type: 'VerificationSession',
+                description:
+                  'Occurs whenever a verification session is redacted. <code>data.object</code> is a <a href="/identity-verification-sessions/object">VerificationSession</a>.',
+              },
+              {
+                name: 'invoice.created',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever a new invoice is created. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.deleted',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever a draft invoice is deleted. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.finalized',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever a draft invoice is finalized and updated to be an open invoice. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.marked_uncollectible',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever an invoice is marked uncollectible. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.paid',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever an invoice payment attempt succeeds or an invoice is marked as paid out-of-band. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.payment_failed',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever an invoice payment attempt fails, for example due to insufficient USDC or a missing payment method. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.payment_succeeded',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever an invoice payment attempt succeeds. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.updated',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever an invoice changes (for example, the invoice amount). <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoice.voided',
+                type: 'Invoice',
+                description:
+                  'Occurs whenever an invoice is voided. <code>data.object</code> is an <a href="/invoices/object">Invoice</a>.',
+              },
+              {
+                name: 'invoiceitem.created',
+                type: 'Invoice Item',
+                description:
+                  'Occurs whenever an invoice item is created. <code>data.object</code> is an <a href="/invoiceitems/object">Invoice Item</a>.',
+              },
+              {
+                name: 'invoiceitem.deleted',
+                type: 'Invoice Item',
+                description:
+                  'Occurs whenever an invoice item is deleted. <code>data.object</code> is an <a href="/invoiceitems/object">Invoice Item</a>.',
+              },
+              {
+                name: 'payment_intent.created',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a new PaymentIntent is created. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_intent.updated',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a PaymentIntent is updated. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_intent.canceled',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a PaymentIntent is canceled. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_intent.payment_failed',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a PaymentIntent has failed the attempt to create a payment. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_intent.processing',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a PaymentIntent has started processing. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_intent.requires_action',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a PaymentIntent transitions to <code>requires_action</code>. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_intent.succeeded',
+                type: 'PaymentIntent',
+                description:
+                  'Occurs when a PaymentIntent has successfully completed payment. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+              },
+              {
+                name: 'payment_link.created',
+                type: 'Payment Link',
+                description:
+                  'Occurs whenever a payment link is created. <code>data.object</code> is a <a href="/payment-links/object">Payment Link</a>.',
+              },
+              {
+                name: 'payment_link.updated',
+                type: 'Payment Link',
+                description:
+                  'Occurs whenever a payment link is updated. <code>data.object</code> is a <a href="/payment-links/object">Payment Link</a>.',
+              },
+              {
+                name: 'payout.created',
+                type: 'Payout',
+                description:
+                  'Occurs whenever a payout is created. <code>data.object</code> is a <a href="/payouts/object">Payout</a>.',
+              },
+              {
+                name: 'payout.updated',
+                type: 'Payout',
+                description:
+                  'Occurs whenever a payout is updated. <code>data.object</code> is a <a href="/payouts/object">Payout</a>.',
+              },
+              {
+                name: 'payout.paid',
+                type: 'Payout',
+                description:
+                  'Occurs whenever a payout is expected to be available in the destination wallet. The USDC has been sent on-chain to the connected account\'s Solana wallet. <code>data.object</code> is a <a href="/payouts/object">Payout</a>.',
+              },
+              {
+                name: 'payout.failed',
+                type: 'Payout',
+                description:
+                  'Occurs whenever a payout attempt fails. This can happen if the destination wallet is invalid or if there\'s an on-chain error. <code>data.object</code> is a <a href="/payouts/object">Payout</a>.',
+              },
+              {
+                name: 'payout.canceled',
+                type: 'Payout',
+                description:
+                  'Occurs whenever a payout is canceled. <code>data.object</code> is a <a href="/payouts/object">Payout</a>.',
+              },
+              {
+                name: 'person.created',
+                type: 'Person',
+                description:
+                  'Occurs whenever a person associated with an account is created. <code>data.object</code> is a <a href="/persons/object">Person</a>.',
+              },
+              {
+                name: 'person.updated',
+                type: 'Person',
+                description:
+                  'Occurs whenever a person associated with an account is updated. <code>data.object</code> is a <a href="/persons/object">Person</a>.',
+              },
+              {
+                name: 'person.deleted',
+                type: 'Person',
+                description:
+                  'Occurs whenever a person associated with an account is deleted. <code>data.object</code> is a <a href="/persons/object">Person</a>.',
+              },
+              {
+                name: 'product.created',
+                type: 'Product',
+                description:
+                  'Occurs whenever a product is created. <code>data.object</code> is a <a href="/products/object">Product</a>.',
+              },
+              {
+                name: 'product.updated',
+                type: 'Product',
+                description:
+                  'Occurs whenever a product is updated. <code>data.object</code> is a <a href="/products/object">Product</a>.',
+              },
+              {
+                name: 'product.deleted',
+                type: 'Product',
+                description:
+                  'Occurs whenever a product is deleted. <code>data.object</code> is a <a href="/products/object">Product</a>.',
+              },
+              {
+                name: 'price.created',
+                type: 'Price',
+                description:
+                  'Occurs whenever a price is created. <code>data.object</code> is a <a href="/prices/object">Price</a>.',
+              },
+              {
+                name: 'price.updated',
+                type: 'Price',
+                description:
+                  'Occurs whenever a price is updated. <code>data.object</code> is a <a href="/prices/object">Price</a>.',
+              },
+              {
+                name: 'price.deleted',
+                type: 'Price',
+                description:
+                  'Occurs whenever a price is deleted. <code>data.object</code> is a <a href="/prices/object">Price</a>.',
+              },
+              {
+                name: 'topup.created',
+                type: 'Top-up',
+                description:
+                  'Occurs whenever a top-up is created. Top-ups add USDC to your platform balance by sending USDC to your platform\'s Solana wallet. <code>data.object</code> is a <a href="/topups/object">Top-up</a>.',
+              },
+              {
+                name: 'topup.canceled',
+                type: 'Top-up',
+                description:
+                  'Occurs whenever a top-up is canceled. <code>data.object</code> is a <a href="/topups/object">Top-up</a>.',
+              },
+              {
+                name: 'topup.failed',
+                type: 'Top-up',
+                description:
+                  'Occurs whenever a top-up fails. <code>data.object</code> is a <a href="/topups/object">Top-up</a>.',
+              },
+              {
+                name: 'topup.reversed',
+                type: 'Top-up',
+                description:
+                  'Occurs whenever a top-up is reversed. <code>data.object</code> is a <a href="/topups/object">Top-up</a>.',
+              },
+              {
+                name: 'topup.succeeded',
+                type: 'Top-up',
+                description:
+                  'Occurs whenever a top-up succeeds and the USDC is available in your platform balance. <code>data.object</code> is a <a href="/topups/object">Top-up</a>.',
+              },
+              {
+                name: 'transfer.created',
+                type: 'Transfer',
+                description:
+                  'Occurs whenever a transfer is created. Transfers move funds from your platform balance to a connected account\'s balance. <code>data.object</code> is a <a href="/transfers/object">Transfer</a>.',
+              },
+              {
+                name: 'transfer.updated',
+                type: 'Transfer',
+                description:
+                  'Occurs whenever a transfer\'s description or metadata is updated. <code>data.object</code> is a <a href="/transfers/object">Transfer</a>.',
+              },
+              {
+                name: 'transfer.reversed',
+                type: 'Transfer',
+                description:
+                  'Occurs whenever a transfer is reversed. <code>data.object</code> is a <a href="/transfers/object">Transfer</a>.',
+              },
+            ],
           },
         ],
       },

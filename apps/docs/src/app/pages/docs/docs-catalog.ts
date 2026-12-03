@@ -18,7 +18,6 @@ import {
   DEPLOYMENT_PAGE,
   ENVIRONMENT_VARIABLES_PAGE,
   ERRORS_PAGE,
-  EVENT_TYPES_PAGE,
   EVENTS_PAGES,
   EXPANDING_RESPONSES_PAGE,
   EXTERNAL_WALLETS_PAGES,
@@ -89,7 +88,7 @@ export const docPageGroups: Record<string, DocPage[]> = {
   invoiceitems: INVOICEITEMS_PAGES,
   invoices: INVOICES_PAGES,
   billing: BILLING_PAGES,
-  events: [...EVENTS_PAGES, EVENT_TYPES_PAGE],
+  events: EVENTS_PAGES,
   'webhook-endpoints': WEBHOOK_ENDPOINTS_PAGES,
   'identity-verification-sessions': IDENTITY_VERIFICATION_SESSIONS_PAGES,
 };

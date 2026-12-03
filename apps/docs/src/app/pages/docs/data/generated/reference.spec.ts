@@ -8,7 +8,7 @@ import type { CodeBlock, DocPage } from '../types';
 const generated = GenerateApiReference();
 const groups = [...generated.keys()].map((file) => file.replace('.ts', ''));
 
-/** The pages of an endpoint. The events resource also has a page that lists the event types. */
+/** The pages of an endpoint. The events resource also has a page that lists the types of event. */
 function MethodPages(): [string, DocPage][] {
   return groups.flatMap((group) =>
     docPageGroups[group]

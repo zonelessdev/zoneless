@@ -27,21 +27,22 @@ Prefer existing patterns in this repo over new ones. Do not add a dependency unl
 
 Document every public endpoint for the resource that exists in [`apps/api/src/routes`](apps/api/src/routes). Open the matching [Stripe API reference](https://docs.stripe.com/api) page and follow its structure (object, endpoints, parameters, examples). The route, Zod schema in [`libs/shared-schemas`](libs/shared-schemas), and type in [`libs/shared-types`](libs/shared-types) decide which fields exist — do not invent card or bank objects.
 
-The reference pages of some resources are generated from the OpenAPI spec into [`data/generated`](apps/docs/src/app/pages/docs/data/generated). Do not edit those files. Change the spec's sources, then run `npx nx run openapi:generate` and `npx nx run docs:generate-reference`. What the spec cannot work out is written beside it: an operation's `notes`, `example`, `returns` and `stripeDocsUrl` in [`operations`](libs/openapi/src/lib/operations), and the resource's description, notes and sample object in [`resources`](libs/openapi/src/lib/resources). The generator writes the cURL, Node and Python examples from the one `example`. A second paragraph in a field's description, or a `@remarks` tag on a shared type, becomes a note under the field. Which attributes a page shows before "More attributes" is set in [`reference-layout.ts`](apps/docs/scripts/reference-layout.ts), which also holds the sections about SDK helpers that are added to a page, and the fields a page shows of an object that has many it leaves out.
+The reference pages are generated from the OpenAPI spec into [`data/generated`](apps/docs/src/app/pages/docs/data/generated). Do not edit those files. Change the spec's sources, then run `npx nx run openapi:generate` and `npx nx run docs:generate-reference`. What the spec cannot work out is written beside it: an operation's `notes`, `example`, `returns` and `stripeDocsUrl` in [`operations`](libs/openapi/src/lib/operations), and the resource's description, notes and sample object in [`resources`](libs/openapi/src/lib/resources). The generator writes the cURL, Node and Python examples from the one `example`. A second paragraph in a field's description, or a `@remarks` tag on a shared type, becomes a note under the field. Which attributes a page shows before "More attributes" is set in [`reference-layout.ts`](apps/docs/scripts/reference-layout.ts), which also holds the sections about SDK helpers that are added to a page, and the fields a page shows of an object that has many it leaves out. The page that lists the types of events comes from [`Webhooks.ts`](libs/openapi/src/lib/Webhooks.ts).
 
-The other resources are still written by hand, in [`data`](apps/docs/src/app/pages/docs/data). Copy a similar one:
+To add the pages of a new resource:
 
-1. Add `apps/docs/src/app/pages/docs/data/<resource>.ts` with a `*_SUBSECTION`, attribute lists, sample JSON, method pages, and a `*_PAGES` array
-2. Re-export from [`data/index.ts`](apps/docs/src/app/pages/docs/data/index.ts)
-3. Add the subsection to the appropriate API section in [`data/connect.ts`](apps/docs/src/app/pages/docs/data/connect.ts)
-4. Map the slug in [`docs-catalog.ts`](apps/docs/src/app/pages/docs/docs-catalog.ts)
-5. Add events in [`event-types.ts`](apps/docs/src/app/pages/docs/data/event-types.ts) if the resource emits them
+1. Declare its operations (see [OpenAPI spec](#openapi-spec)), each with an `example`, `returns` and `stripeDocsUrl`
+2. Add `libs/openapi/src/lib/resources/<resource>.ts` with its description and a sample object typed as the shared type, and list it in [`resources/index.ts`](libs/openapi/src/lib/resources/index.ts). Copy [`customers.ts`](libs/openapi/src/lib/resources/customers.ts)
+3. Run the two generate commands
+4. Re-export the generated file from [`data/index.ts`](apps/docs/src/app/pages/docs/data/index.ts), add its subsection to the appropriate API section in [`data/connect.ts`](apps/docs/src/app/pages/docs/data/connect.ts), and map the slug in [`docs-catalog.ts`](apps/docs/src/app/pages/docs/docs-catalog.ts)
+
+Guides are written by hand, in [`data`](apps/docs/src/app/pages/docs/data). Copy a similar one.
 
 Keep copy close to Stripe, but not identical. Shorten wordy Stripe prose. Write as Zoneless, not as a Stripe comparison. Mention Stripe rarely.
 
-Mark required, expandable, and nullable fields the same way neighbouring pages do (`required`, `requiredText`, `expandable`, `nullable`, `enumValues`, `EXPAND_TOOLTIP`). Prefix fields or endpoints Stripe does not have with `<strong>Zoneless extension:</strong>` on the attribute, or a `Zoneless extension: ` callout on the page.
+A page marks a field required, nullable or expandable where the schema or type says so. A field the API can expand is typed as the ID or the object, as in `string | Customer | null`. A field Stripe does not have is flagged in the spec, and its description is prefixed with "Zoneless extension:" on the page. Give an endpoint Stripe does not have a `Zoneless extension:` note.
 
-Reuse `NODE_INIT` and `BuildEndpointSummaries`. Node examples must use the real SDK names (`zoneless.checkout.sessions.create`). Use different timestamps, names, and IDs than Stripe's samples.
+A Node example calls the method the Node SDK has for the operation, and a test fails if the SDK lacks it. Use different timestamps, names, and IDs than Stripe's samples.
 
 ## Node SDK
 
