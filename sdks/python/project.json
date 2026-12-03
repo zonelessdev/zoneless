@@ -1,0 +1,29 @@
+{
+  "name": "python-sdk",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "sdks/python/zoneless",
+  "projectType": "library",
+  "tags": ["scope:sdk", "type:client"],
+  "implicitDependencies": ["openapi"],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx sdks/python/generator/Generate.ts"
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "npx tsx sdks/python/generator/Generate.ts --check",
+          "sdks/python/.venv/bin/python -m pytest sdks/python -q"
+        ],
+        "parallel": false
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
