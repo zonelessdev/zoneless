@@ -1,0 +1,137 @@
+# File generated from the OpenAPI spec. Do not edit.
+
+from typing import Optional, cast
+
+from typing_extensions import TYPE_CHECKING
+
+from zoneless._service import ZonelessService
+from zoneless._util import sanitize_id
+
+if TYPE_CHECKING:
+    from zoneless._customer import Customer
+    from zoneless._list_object import ListObject
+    from zoneless._request_options import RequestOptions
+    from zoneless.params._customer_create_params import (
+        CustomerCreateParams,
+    )
+    from zoneless.params._customer_list_params import (
+        CustomerListParams,
+    )
+    from zoneless.params._customer_update_params import (
+        CustomerUpdateParams,
+    )
+    from zoneless.params._customer_retrieve_params import (
+        CustomerRetrieveParams,
+    )
+    from zoneless.params._customer_delete_params import (
+        CustomerDeleteParams,
+    )
+
+
+class CustomerService(ZonelessService):
+    def create(
+        self,
+        params: Optional["CustomerCreateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Creates a new customer object.
+        """
+        return cast(
+            "Customer",
+            self._request(
+                "post",
+                "/v1/customers",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def list(
+        self,
+        params: Optional["CustomerListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Customer]":
+        """
+        Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.
+        """
+        return cast(
+            "ListObject[Customer]",
+            self._request(
+                "get",
+                "/v1/customers",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def update(
+        self,
+        customer: str,
+        /,
+        params: Optional["CustomerUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        """
+        return cast(
+            "Customer",
+            self._request(
+                "post",
+                "/v1/customers/{customer}".format(
+                    customer=sanitize_id(customer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def retrieve(
+        self,
+        customer: str,
+        /,
+        params: Optional["CustomerRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Retrieves a Customer object.
+        """
+        return cast(
+            "Customer",
+            self._request(
+                "get",
+                "/v1/customers/{customer}".format(
+                    customer=sanitize_id(customer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def delete(
+        self,
+        customer: str,
+        /,
+        params: Optional["CustomerDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.
+        """
+        return cast(
+            "Customer",
+            self._request(
+                "delete",
+                "/v1/customers/{customer}".format(
+                    customer=sanitize_id(customer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

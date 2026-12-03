@@ -1,0 +1,7 @@
+# File generated from the OpenAPI spec. Do not edit.
+
+from zoneless.params._customer_create_params import CustomerCreateParams as CustomerCreateParams
+from zoneless.params._customer_delete_params import CustomerDeleteParams as CustomerDeleteParams
+from zoneless.params._customer_list_params import CustomerListParams as CustomerListParams
+from zoneless.params._customer_retrieve_params import CustomerRetrieveParams as CustomerRetrieveParams
+from zoneless.params._customer_update_params import CustomerUpdateParams as CustomerUpdateParams
