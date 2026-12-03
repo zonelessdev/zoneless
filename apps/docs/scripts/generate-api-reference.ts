@@ -869,7 +869,10 @@ class Reference {
             ...ParagraphBlocks(paragraphs),
             { type: 'heading', level: 2, text: 'Parameters' },
             parameters.length > 0
-              ? AttributesBlockOf(parameters, GroupId(tag.name), pageId)
+              ? {
+                  ...AttributesBlockOf(parameters, GroupId(tag.name), pageId),
+                  parameters: true,
+                }
               : { type: 'paragraph', text: 'No parameters.' },
             { type: 'heading', level: 2, text: 'Returns' },
             ...ParagraphBlocks(this.Returns(method)),

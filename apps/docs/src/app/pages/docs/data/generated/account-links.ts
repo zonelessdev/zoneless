@@ -143,6 +143,7 @@ export const ACCOUNT_LINKS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

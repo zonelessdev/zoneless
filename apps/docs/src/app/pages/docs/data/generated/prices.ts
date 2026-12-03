@@ -924,6 +924,7 @@ export const PRICES_PAGES: DocPage[] = [
                   'The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if <code>billing_scheme=per_unit</code>.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -1123,6 +1124,7 @@ export const PRICES_PAGES: DocPage[] = [
                   'If set to true, atomically removes the lookup key from the existing price and assigns it to this price.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -1182,6 +1184,7 @@ export const PRICES_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -1344,6 +1347,7 @@ export const PRICES_PAGES: DocPage[] = [
                   'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

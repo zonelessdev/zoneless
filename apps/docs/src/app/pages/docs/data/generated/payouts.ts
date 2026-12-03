@@ -473,6 +473,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
               },
             ],
             moreAttributes: [],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -533,6 +534,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -731,6 +733,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
                   'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -862,6 +865,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
                 required: true,
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -1004,6 +1008,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
                 required: true,
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

@@ -470,6 +470,7 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

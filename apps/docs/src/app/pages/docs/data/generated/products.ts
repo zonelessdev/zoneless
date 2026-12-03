@@ -671,6 +671,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                   'A URL of a publicly-accessible webpage for this product.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -845,6 +846,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                   'A URL of a publicly-accessible webpage for this product.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -905,6 +907,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -1035,6 +1038,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 description: 'Only return products with the given URL.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
