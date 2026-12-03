@@ -174,6 +174,7 @@ function BuildOperation(
     summary: operation.summary,
     description: operation.description,
     tags: [operation.tag],
+    ...(operation.extension && { 'x-zoneless-extension': true }),
     ...(parameters.length > 0 && { parameters }),
     ...(bodySchema && {
       requestBody: {

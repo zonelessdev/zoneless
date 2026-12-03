@@ -60,7 +60,24 @@ export type CaptureChargeInput = {
 };
 
 export type CreateAccountInput = {
-  type?: 'standard' | 'express' | 'custom' | 'none' | undefined;
+  type?: 'custom' | 'standard' | 'express' | 'none' | undefined;
+  country?: string | undefined;
+  controller?:
+    | {
+        fees?:
+          | {
+              payer:
+                | 'account'
+                | 'application'
+                | 'application_custom'
+                | 'application_express';
+            }
+          | undefined;
+        losses?: { payments: 'application' | 'zoneless' } | undefined;
+        requirement_collection?: 'application' | 'zoneless' | undefined;
+        zoneless_dashboard?: { type: 'express' | 'none' | 'full' } | undefined;
+      }
+    | undefined;
   email?: string | undefined;
   business_type?:
     | 'individual'
@@ -68,7 +85,6 @@ export type CreateAccountInput = {
     | 'non_profit'
     | 'government_entity'
     | undefined;
-  country?: string | undefined;
   default_currency?: string | undefined;
   business_profile?:
     | {
@@ -168,22 +184,6 @@ export type CreateAccountInput = {
           | undefined;
         terms_url?: string | null | undefined;
         privacy_url?: string | null | undefined;
-      }
-    | undefined;
-  controller?:
-    | {
-        fees?:
-          | {
-              payer:
-                | 'account'
-                | 'application'
-                | 'application_custom'
-                | 'application_express';
-            }
-          | undefined;
-        losses?: { payments: 'application' | 'zoneless' } | undefined;
-        requirement_collection?: 'application' | 'zoneless' | undefined;
-        zoneless_dashboard?: { type: 'express' | 'none' | 'full' } | undefined;
       }
     | undefined;
   metadata?: Record<string, string> | undefined;
@@ -1807,9 +1807,6 @@ export type FinalizeInvoiceInput = {
 };
 
 export type ListAccountsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   status?: 'restricted' | 'in_review' | 'rejected' | 'enabled' | undefined;
   created?:
     | {
@@ -1819,6 +1816,9 @@ export type ListAccountsInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListBalanceTransactionsInput = {

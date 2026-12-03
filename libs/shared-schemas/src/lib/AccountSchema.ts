@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
+
+const REQUESTED_DESCRIPTION =
+  'Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays.';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reusable enums matching the Account types
@@ -18,13 +23,49 @@ const BusinessTypeEnum = z.enum([
 
 const BusinessProfileSchema = z
   .object({
-    mcc: z.string().max(4).nullable(),
-    name: z.string().max(255).nullable(),
-    product_description: z.string().max(40000).nullable(),
-    support_email: z.string().email().nullable(),
-    support_phone: z.string().max(20).nullable(),
-    support_url: z.string().url().nullable(),
-    url: z.string().url().nullable(),
+    mcc: z
+      .string()
+      .max(4)
+      .nullable()
+      .describe(
+        'The merchant category code for the account. MCCs classify businesses by type. Optional for USDC payout platforms, but available for record-keeping or compliance purposes.'
+      ),
+    name: z
+      .string()
+      .max(255)
+      .nullable()
+      .describe('The customer-facing business name.'),
+    product_description: z
+      .string()
+      .max(40000)
+      .nullable()
+      .describe(
+        "Internal-only description of the product sold by, or service provided by, the business. Useful for the platform's own risk assessment and record-keeping."
+      ),
+    support_email: z
+      .string()
+      .email()
+      .nullable()
+      .describe(
+        'A publicly available email address for sending support issues to.'
+      ),
+    support_phone: z
+      .string()
+      .max(20)
+      .nullable()
+      .describe(
+        'A publicly available phone number to call with support issues.'
+      ),
+    support_url: z
+      .string()
+      .url()
+      .nullable()
+      .describe('A publicly available website for handling support issues.'),
+    url: z
+      .string()
+      .url()
+      .nullable()
+      .describe("The business's publicly available website."),
   })
   .partial();
 
@@ -32,79 +73,190 @@ const CapabilitiesSchema = z
   .object({
     transfers: z
       .object({
-        requested: z.boolean(),
+        requested: z.boolean().describe(REQUESTED_DESCRIPTION),
       })
-      .partial(),
+      .partial()
+      .describe(
+        'The transfers capability allows your platform to send transfers to this account.'
+      ),
     usdc_payouts: z
       .object({
-        requested: z.boolean(),
+        requested: z.boolean().describe(REQUESTED_DESCRIPTION),
       })
-      .partial(),
+      .partial()
+      .meta({
+        description:
+          'The USDC payouts capability allows the account to receive USDC payouts to their Solana wallet.',
+        'x-zoneless-extension': true,
+      }),
   })
   .partial();
 
 const TosAcceptanceSchema = z
   .object({
-    date: z.number().int().positive(),
-    ip: z.string(),
-    service_agreement: z.enum(['full', 'recipient']),
-    user_agent: z.string(),
+    date: z
+      .number()
+      .int()
+      .positive()
+      .describe(
+        'The Unix timestamp marking when the account representative accepted their service agreement. Required if `ip` or `user_agent` is provided.'
+      ),
+    ip: z
+      .string()
+      .describe(
+        'The IP address from which the account representative accepted their service agreement. Required if `date` or `user_agent` is provided.'
+      ),
+    service_agreement: z
+      .enum(['full', 'recipient'])
+      .describe(
+        "The user's service agreement type. `full` is the full Zoneless services agreement; `recipient` is a limited agreement for recipient-only accounts."
+      ),
+    user_agent: z
+      .string()
+      .describe(
+        'The user agent of the browser from which the account representative accepted their service agreement.'
+      ),
   })
   .partial();
 
 const PayoutScheduleSchema = z
   .object({
-    delay_days: z.union([z.number().int().min(0), z.literal('minimum')]),
-    interval: z.enum(['daily', 'weekly', 'monthly', 'manual']),
-    monthly_anchor: z.number().int().min(1).max(31),
-    weekly_anchor: z.enum([
-      'monday',
-      'tuesday',
-      'wednesday',
-      'thursday',
-      'friday',
-      'saturday',
-      'sunday',
-    ]),
+    delay_days: z
+      .union([z.number().int().min(0), z.literal('minimum')])
+      .describe(
+        'The number of days funds are held before being paid out. May also be set to `minimum`, representing the lowest available value for the account country. Default is `minimum`.'
+      ),
+    interval: z
+      .enum(['daily', 'weekly', 'monthly', 'manual'])
+      .describe(
+        'How frequently available funds are paid out. One of `daily`, `manual`, `weekly`, or `monthly`. Default is `daily`.'
+      ),
+    monthly_anchor: z
+      .number()
+      .int()
+      .min(1)
+      .max(31)
+      .describe(
+        'The day of the month when available funds are paid out, specified as a number between 1 and 31. Required and applicable only if `interval` is `monthly`.'
+      ),
+    weekly_anchor: z
+      .enum([
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday',
+      ])
+      .describe(
+        'The day of the week when available funds are paid out. Required and applicable only if `interval` is `weekly`.'
+      ),
   })
   .partial();
 
 const PayoutSettingsSchema = z
   .object({
-    debit_negative_balances: z.boolean(),
-    schedule: PayoutScheduleSchema,
-    statement_descriptor: z.string().max(22).nullable(),
+    debit_negative_balances: z
+      .boolean()
+      .describe(
+        'Whether future payouts are reduced to recover negative balances.'
+      ),
+    schedule: PayoutScheduleSchema.describe(
+      'Details on when funds from transfers are available, and when they are paid out to an external wallet.'
+    ),
+    statement_descriptor: z
+      .string()
+      .max(22)
+      .nullable()
+      .describe(
+        'An internal label for payouts from this account. Stored for reference; it does not appear on blockchain transactions.'
+      ),
   })
   .partial();
 
 const BrandingSettingsSchema = z
   .object({
-    icon: z.string().nullable(),
-    logo: z.string().nullable(),
+    icon: z
+      .string()
+      .nullable()
+      .describe(
+        'An icon for the account. Must be square and at least 128px x 128px.'
+      ),
+    logo: z
+      .string()
+      .nullable()
+      .describe('A logo for the account that will be used in the dashboard.'),
     primary_color: z
       .string()
       .regex(/^#[0-9A-Fa-f]{6}$/)
-      .nullable(),
+      .nullable()
+      .describe(
+        'A CSS hex color value representing the primary branding color for this account, for example `#663399`.'
+      ),
     secondary_color: z
       .string()
       .regex(/^#[0-9A-Fa-f]{6}$/)
-      .nullable(),
+      .nullable()
+      .describe(
+        'A CSS hex color value representing the secondary branding color for this account.'
+      ),
   })
   .partial();
 
 const DashboardSettingsSchema = z
   .object({
-    display_name: z.string().max(255).nullable(),
-    timezone: z.string().max(100).nullable(),
+    display_name: z
+      .string()
+      .max(255)
+      .nullable()
+      .describe(
+        'The display name for this account. Used on the dashboard to differentiate between accounts.'
+      ),
+    timezone: z
+      .string()
+      .max(100)
+      .nullable()
+      .describe(
+        'The timezone used in the dashboard for this account, as an IANA Time Zone Database name.'
+      ),
   })
   .partial();
 
 const IdentityDiditSettingsSchema = z
   .object({
-    api_key: z.string().min(1).max(512).nullable(),
-    workflow_id: z.string().min(1).max(255).nullable(),
-    kyb_workflow_id: z.string().min(1).max(255).nullable(),
-    webhook_secret: z.string().min(1).max(512).nullable(),
+    api_key: z
+      .string()
+      .min(1)
+      .max(512)
+      .nullable()
+      .describe(
+        'Didit application API key. Write-only: it is encrypted at rest and never returned.'
+      ),
+    workflow_id: z
+      .string()
+      .min(1)
+      .max(255)
+      .nullable()
+      .describe(
+        'Didit KYC workflow ID used for individual verification sessions.'
+      ),
+    kyb_workflow_id: z
+      .string()
+      .min(1)
+      .max(255)
+      .nullable()
+      .describe(
+        'Didit KYB workflow ID used for company, non-profit and government accounts. When unset, business accounts fall back to `workflow_id`.'
+      ),
+    webhook_secret: z
+      .string()
+      .min(1)
+      .max(512)
+      .nullable()
+      .describe(
+        'Didit webhook destination shared secret. Write-only: it is encrypted at rest and never returned.'
+      ),
   })
   .partial();
 
@@ -116,14 +268,33 @@ const IdentityCountryThresholdSchema = z.object({
         .length(2, 'Country must be a 2-character ISO 3166-1 alpha-2 code')
         .transform((c) => c.toUpperCase())
     )
-    .min(1, 'At least one country is required'),
-  payout_volume_threshold_cents: z.number().int().nonnegative(),
+    .min(1, 'At least one country is required')
+    .describe('ISO 3166-1 alpha-2 country codes this override applies to.'),
+  payout_volume_threshold_cents: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe(
+      'Lifetime paid payout volume, in cents, after which identity document verification becomes due.'
+    ),
 });
 
 const IdentityRulesSettingsSchema = z
   .object({
-    payout_volume_threshold_cents: z.number().int().nonnegative().nullable(),
-    country_thresholds: z.array(IdentityCountryThresholdSchema).nullable(),
+    payout_volume_threshold_cents: z
+      .number()
+      .int()
+      .nonnegative()
+      .nullable()
+      .describe(
+        'Default lifetime paid payout volume, in cents, after which identity document verification becomes due when no country override matches. Null or omitted means no default threshold.'
+      ),
+    country_thresholds: z
+      .array(IdentityCountryThresholdSchema)
+      .nullable()
+      .describe(
+        "Per-country payout volume thresholds. The first row matching the account's country wins over the default."
+      ),
   })
   .partial()
   .superRefine((rules, ctx) => {
@@ -147,45 +318,122 @@ const IdentityRulesSettingsSchema = z
 
 const IdentitySettingsSchema = z
   .object({
-    provider: z.enum(['didit']).nullable(),
-    didit: IdentityDiditSettingsSchema.nullable(),
-    rules: IdentityRulesSettingsSchema.nullable(),
+    provider: z
+      .enum(['didit'])
+      .nullable()
+      .describe('Active identity verification provider.'),
+    didit: IdentityDiditSettingsSchema.nullable().describe(
+      "Credentials for the platform's own Didit account."
+    ),
+    rules: IdentityRulesSettingsSchema.nullable().describe(
+      'Rules that promote identity verification requirements onto connected accounts.'
+    ),
   })
   .partial();
 
 const SettingsSchema = z
   .object({
-    branding: BrandingSettingsSchema,
-    dashboard: DashboardSettingsSchema,
-    payouts: PayoutSettingsSchema,
-    identity: IdentitySettingsSchema.nullable(),
-    // Platform-specific settings (only used for platform accounts)
-    terms_url: z.string().url().nullable(),
-    privacy_url: z.string().url().nullable(),
+    branding: BrandingSettingsSchema.describe(
+      "Settings used to apply the account's branding to the dashboard and other Zoneless surfaces."
+    ),
+    dashboard: DashboardSettingsSchema.describe(
+      'Settings used to configure the account within the dashboard.'
+    ),
+    payouts: PayoutSettingsSchema.describe(
+      "Settings specific to the account's payouts."
+    ),
+    identity: IdentitySettingsSchema.nullable().meta({
+      description:
+        'Identity verification (KYC) provider configuration. Only applicable for platform accounts.',
+      'x-zoneless-extension': true,
+    }),
+    terms_url: z.string().url().nullable().meta({
+      description:
+        "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+      'x-zoneless-extension': true,
+    }),
+    privacy_url: z.string().url().nullable().meta({
+      description:
+        "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+      'x-zoneless-extension': true,
+    }),
   })
   .partial();
 
 const ControllerSchema = z
   .object({
-    fees: z.object({
-      payer: z.enum([
-        'account',
-        'application',
-        'application_custom',
-        'application_express',
-      ]),
-    }),
-    losses: z.object({
-      payments: z.enum(['application', 'zoneless']),
-    }),
-    requirement_collection: z.enum(['application', 'zoneless']),
-    zoneless_dashboard: z.object({
-      type: z.enum(['express', 'full', 'none']),
-    }),
+    fees: z
+      .object({
+        payer: z
+          .enum([
+            'account',
+            'application',
+            'application_custom',
+            'application_express',
+          ])
+          .describe('The party responsible for paying fees on this account.'),
+      })
+      .describe('Configuration for who pays fees for this account.'),
+    losses: z
+      .object({
+        payments: z
+          .enum(['application', 'zoneless'])
+          .describe(
+            'Who is liable for negative balances. Defaults to `application` (your platform).'
+          ),
+      })
+      .describe('Negative balance liability configuration.'),
+    requirement_collection: z
+      .enum(['application', 'zoneless'])
+      .describe(
+        'Who is responsible for collecting the information this account is required to provide: your platform (`application`) or Zoneless (`zoneless`).'
+      ),
+    zoneless_dashboard: z
+      .object({
+        type: z
+          .enum(['express', 'full', 'none'])
+          .describe('Dashboard access level. Defaults to `express`.'),
+      })
+      .meta({
+        description: 'Dashboard access configuration.',
+        'x-zoneless-extension': true,
+      }),
   })
   .partial();
 
 // ─────────────────────────────────────────────────────────────────────────────
+/** Parameters accepted when both creating and updating an account. */
+const AccountWritableFields = {
+  email: z
+    .string()
+    .email('Email must be a valid email')
+    .describe(
+      'The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts.'
+    ),
+  business_type: BusinessTypeEnum.describe(
+    'The business type. Most connected accounts are `individual`.'
+  ),
+  default_currency: z
+    .string()
+    .min(1, 'Currency must be provided')
+    .describe(
+      'Currency code representing the default currency for the account. This is typically `usdc`.'
+    ),
+  business_profile: BusinessProfileSchema.describe(
+    'Business information about the account.'
+  ),
+  capabilities: CapabilitiesSchema.describe(
+    'The capabilities requested for this account. Capabilities become `active` after the account completes onboarding.'
+  ),
+  tos_acceptance: TosAcceptanceSchema.describe(
+    "Details on the account's acceptance of the Zoneless Services Agreement. This can only be updated for accounts where `controller.requirement_collection` is `application`, which includes Custom accounts. Defaults to a `full` service agreement when empty."
+  ),
+  settings: SettingsSchema.describe(
+    'Options for customizing how the account functions within Zoneless.'
+  ),
+  metadata: MetadataSchema,
+};
+
 // Create Account Schema
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -196,26 +444,19 @@ const ControllerSchema = z
  */
 export const CreateAccountSchema = z
   .object({
-    // Account type
-    type: AccountTypeEnum,
-
-    // Basic info
-    email: z.string().email('Email must be a valid email'),
-    business_type: BusinessTypeEnum,
+    ...AccountWritableFields,
+    type: AccountTypeEnum.describe(
+      'The type of account to create. Defaults to `express` if not specified.'
+    ),
     country: z
       .string()
-      .length(2, 'Country must be a 2-character ISO 3166-1 alpha-2 code'),
-    default_currency: z.string().min(1, 'Currency must be provided'),
-
-    // Nested objects
-    business_profile: BusinessProfileSchema,
-    capabilities: CapabilitiesSchema,
-    tos_acceptance: TosAcceptanceSchema,
-    settings: SettingsSchema,
-    controller: ControllerSchema,
-
-    // Metadata
-    metadata: z.record(z.string(), z.string()),
+      .length(2, 'Country must be a 2-character ISO 3166-1 alpha-2 code')
+      .describe(
+        'The country in which the account holder resides, or in which the business is legally established, as an ISO 3166-1 alpha-2 country code.'
+      ),
+    controller: ControllerSchema.describe(
+      'Configuration for account control. For most Express accounts you can omit this; sensible defaults are applied.'
+    ),
   })
   .partial();
 
@@ -234,19 +475,7 @@ export type CreateAccountInput = z.infer<typeof CreateAccountSchema>;
  */
 export const UpdateAccountSchema = z
   .object({
-    // Basic info (some fields can be updated)
-    email: z.string().email('Email must be a valid email'),
-    business_type: BusinessTypeEnum,
-    default_currency: z.string().min(1, 'Currency must be provided'),
-
-    // Nested objects
-    business_profile: BusinessProfileSchema,
-    capabilities: CapabilitiesSchema,
-    tos_acceptance: TosAcceptanceSchema,
-    settings: SettingsSchema,
-
-    // Metadata
-    metadata: z.record(z.string(), z.string()),
+    ...AccountWritableFields,
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
@@ -264,9 +493,16 @@ export type UpdateAccountInput = z.infer<typeof UpdateAccountSchema>;
  * @see https://docs.stripe.com/api/account/reject
  */
 export const RejectAccountSchema = z.object({
-  reason: z.enum(['fraud', 'terms_of_service', 'other']),
-  /** When true (default), also pause payouts. Payments are always paused on reject. */
-  pause_payouts: z.boolean().optional(),
+  reason: z
+    .enum(['fraud', 'terms_of_service', 'other'])
+    .describe(
+      'The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`.'
+    ),
+  pause_payouts: z.boolean().optional().meta({
+    description:
+      'When `true` (the default), payouts are paused as well. Payments are always paused on reject.',
+    'x-zoneless-extension': true,
+  }),
 });
 
 export type RejectAccountInput = z.infer<typeof RejectAccountSchema>;
@@ -330,19 +566,14 @@ export function IsRejectedAccountReason(
 
 export const ListAccountsSchema = z
   .object({
-    limit: z.number().int().min(1).max(100),
-    starting_after: z.string(),
-    ending_before: z.string(),
-    /** Connected-account overview filter (platform dashboard) */
-    status: z.enum(CONNECTED_ACCOUNT_STATUS_FILTERS),
-    created: z
-      .object({
-        gt: z.number().int(),
-        gte: z.number().int(),
-        lt: z.number().int(),
-        lte: z.number().int(),
-      })
-      .partial(),
+    ...PaginationFields,
+    status: z.enum(CONNECTED_ACCOUNT_STATUS_FILTERS).meta({
+      description: 'Only return connected accounts with this status.',
+      'x-zoneless-extension': true,
+    }),
+    created: CreatedFilterSchema.describe(
+      'Only return connected accounts that were created during the given date interval.'
+    ),
   })
   .partial();
 

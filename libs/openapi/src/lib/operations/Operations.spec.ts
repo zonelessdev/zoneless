@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApiOperation } from '../OpenApi';
+import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
+import { ACCOUNT_OPERATIONS } from './accounts';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
+import { LOGIN_LINK_OPERATIONS } from './loginLinks';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
 import { PRICE_OPERATIONS } from './prices';
@@ -19,7 +22,28 @@ const RESOURCES: {
   routeFile: string;
   mountPath: string;
   operations: ApiOperation[];
+  /** Routes that exist only for the dashboard, so are left out of the spec. */
+  internal?: string[];
 }[] = [
+  {
+    routeFile: 'accountLinks.routes.ts',
+    mountPath: '/v1/account_links',
+    operations: ACCOUNT_LINK_OPERATIONS,
+  },
+  {
+    routeFile: 'accounts.routes.ts',
+    mountPath: '/v1/accounts',
+    operations: ACCOUNT_OPERATIONS,
+    internal: [
+      'get /v1/accounts/search',
+      'post /v1/accounts/{}/agree_terms',
+      'post /v1/accounts/{}/approve_identity',
+      'post /v1/accounts/{}/charges_enabled',
+      'post /v1/accounts/{}/payouts_enabled',
+      'post /v1/accounts/{}/refresh_identity',
+      'post /v1/accounts/{}/unreject',
+    ],
+  },
   {
     routeFile: 'charges.routes.ts',
     mountPath: '/v1/charges',
@@ -29,6 +53,11 @@ const RESOURCES: {
     routeFile: 'checkoutSessions.routes.ts',
     mountPath: '/v1/checkout/sessions',
     operations: CHECKOUT_SESSION_OPERATIONS,
+  },
+  {
+    routeFile: 'loginLinks.routes.ts',
+    mountPath: '/v1/accounts',
+    operations: LOGIN_LINK_OPERATIONS,
   },
   {
     routeFile: 'paymentIntents.routes.ts',
@@ -94,13 +123,15 @@ function RouteEndpoints(routeFile: string, mountPath: string): string[] {
 
 describe('operations', () => {
   it.each(RESOURCES)(
-    'declare exactly the routes in $routeFile',
-    ({ routeFile, mountPath, operations }) => {
-      const declared = operations
-        .map((operation) => Endpoint(operation.method, operation.path))
-        .sort();
+    'declare or exclude every route in $routeFile',
+    ({ routeFile, mountPath, operations, internal = [] }) => {
+      const declared = operations.map((operation) =>
+        Endpoint(operation.method, operation.path)
+      );
 
-      expect(declared).toEqual(RouteEndpoints(routeFile, mountPath));
+      expect([...declared, ...internal].sort()).toEqual(
+        RouteEndpoints(routeFile, mountPath)
+      );
     }
   );
 });
