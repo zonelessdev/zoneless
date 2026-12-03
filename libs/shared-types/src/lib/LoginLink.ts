@@ -11,13 +11,16 @@
  * @see https://docs.stripe.com/api/accounts/login_link
  */
 export interface LoginLink {
-  /** String representing the object's type. Always "login_link" */
+  /** String representing the object's type. Objects of the same type share the same value. Always `login_link`. */
   object: 'login_link';
 
-  /** Time at which the object was created. Measured in seconds since the Unix epoch */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
 
-  /** The URL for the login link - redirect user here for dashboard access */
+  /** The URL for the login link. Redirect the connected account holder to this URL to take them directly to the Express Dashboard. */
   url: string;
 }
 

@@ -5,6 +5,40 @@
     "version": "0.1.0",
     "description": "Stripe-compatible payments API that settles in USDC on Solana."
   },
+  "tags": [
+    {
+      "name": "Account Links",
+      "description": "Account Links are the means by which a platform grants a connected account permission to access Zoneless-hosted applications, such as the onboarding flow.\n\nAfter creating a connected account, create an account link and redirect the user to the `url` to guide them through onboarding. Once they complete onboarding or leave the flow, they will be redirected to your `return_url`.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/account_links"
+      },
+      "x-zoneless-object-name": "Account Link",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Account links are single-use URLs that expire after 1 hour. When the user visits the URL, they are taken through the Connect Onboarding flow to complete their account setup and connect their Solana wallet."
+        }
+      ]
+    },
+    {
+      "name": "Login Links",
+      "description": "Login Links are single-use URLs that take an Express account directly to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard rather than through an onboarding flow.\n\nYou can only create login links for Express accounts that are connected to your platform. The connected account must have already completed onboarding and have access to the Express Dashboard.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/account/login_link"
+      },
+      "x-zoneless-object-name": "Login Link",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Login links are for returning users who have already completed onboarding. For new accounts that need to complete onboarding, use [Account Links](https://docs.zoneless.com/account-links/object) instead."
+        }
+      ]
+    }
+  ],
   "paths": {
     "/v1/account_links": {
       "post": {
@@ -12,6 +46,13 @@
         "summary": "Create an account link",
         "description": "Creates an AccountLink object that includes a single-use URL that the platform can redirect their user to in order to take them through the onboarding flow. Account links expire after 1 hour.",
         "tags": ["Account Links"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Tip:",
+            "text": "Account links are single-use and expire after 1 hour. Always generate a new link when redirecting users to onboarding."
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -42,10 +83,20 @@
                   "type": {
                     "type": "string",
                     "enum": ["account_onboarding", "account_update"],
-                    "description": "The type of account link the user is requesting. `account_onboarding` provides a form for inputting outstanding requirements. `account_update` displays the fields that are already populated and allows them to be edited."
+                    "description": "The type of account link the user is requesting.",
+                    "x-enumDescriptions": {
+                      "account_onboarding": "Provides a form for inputting outstanding requirements. Send the user to the form in this mode to collect the information you need.",
+                      "account_update": "Displays the fields that are already populated on the account object, and allows your user to edit previously provided information."
+                    }
                   }
                 },
                 "required": ["account", "type", "refresh_url", "return_url"]
+              },
+              "example": {
+                "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+                "refresh_url": "https://example.com/reauth",
+                "return_url": "https://example.com/return",
+                "type": "account_onboarding"
               }
             }
           }
@@ -9068,8 +9119,15 @@
       "post": {
         "operationId": "PostAccountsAccountLoginLinks",
         "summary": "Create a login link",
-        "description": "Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.",
+        "description": "Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.\n\nYou can only create login links for accounts that use the Express Dashboard and are connected to your platform.",
         "tags": ["Login Links"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Important:",
+            "text": "Login links are single-use and expire after 5 minutes. Always generate a new link when redirecting users to the dashboard."
+          }
+        ],
         "parameters": [
           {
             "name": "account",
@@ -9077,7 +9135,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -24069,24 +24128,34 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Always \"account_link\"",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `account_link`.",
             "type": "string",
             "enum": ["account_link"]
           },
           "created": {
-            "description": "Unix timestamp in seconds when the link was created",
-            "type": "number"
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "integer",
+            "format": "unix-time"
           },
           "expires_at": {
-            "description": "Unix timestamp in seconds when the link expires",
-            "type": "number"
+            "description": "The timestamp at which this account link will expire. Account links expire after 1 hour.",
+            "type": "integer",
+            "format": "unix-time"
           },
           "url": {
-            "description": "The URL for the account link - redirect user here for onboarding",
+            "description": "The URL for the account link. Redirect the connected account holder to this URL to take them through the onboarding flow.",
             "type": "string"
           }
         },
-        "required": ["object", "created", "expires_at", "url"]
+        "required": ["object", "created", "expires_at", "url"],
+        "examples": [
+          {
+            "object": "account_link",
+            "created": 1704067200,
+            "expires_at": 1704070800,
+            "url": "https://dashboard.yourdomain.com/onboard?token=al_z_abc123..."
+          }
+        ]
       },
       "AccountLinkRecord": {
         "description": "Internal storage record for AccountLink.\n\nThis extends the API response with additional fields needed for internal processing (token validation, tracking consumption, etc.). These fields are NOT returned in the API response.",
@@ -24127,20 +24196,22 @@
             "type": "number"
           },
           "object": {
-            "description": "String representing the object's type. Always \"account_link\"",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `account_link`.",
             "type": "string",
             "enum": ["account_link"]
           },
           "created": {
-            "description": "Unix timestamp in seconds when the link was created",
-            "type": "number"
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "integer",
+            "format": "unix-time"
           },
           "expires_at": {
-            "description": "Unix timestamp in seconds when the link expires",
-            "type": "number"
+            "description": "The timestamp at which this account link will expire. Account links expire after 1 hour.",
+            "type": "integer",
+            "format": "unix-time"
           },
           "url": {
-            "description": "The URL for the account link - redirect user here for onboarding",
+            "description": "The URL for the account link. Redirect the connected account holder to this URL to take them through the onboarding flow.",
             "type": "string"
           }
         },
@@ -31395,20 +31466,28 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Always \"login_link\"",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `login_link`.",
             "type": "string",
             "enum": ["login_link"]
           },
           "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
-            "type": "number"
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "integer",
+            "format": "unix-time"
           },
           "url": {
-            "description": "The URL for the login link - redirect user here for dashboard access",
+            "description": "The URL for the login link. Redirect the connected account holder to this URL to take them directly to the Express Dashboard.",
             "type": "string"
           }
         },
-        "required": ["object", "created", "url"]
+        "required": ["object", "created", "url"],
+        "examples": [
+          {
+            "object": "login_link",
+            "created": 1704067200,
+            "url": "https://dashboard.yourdomain.com/login?token=ll_z_abc123..."
+          }
+        ]
       },
       "MarketingFeature": {
         "title": "MarketingFeature",

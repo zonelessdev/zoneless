@@ -84,6 +84,19 @@ describe('TypeSchemas', () => {
     expect(properties['changes']).toEqual({ type: ['object', 'null'] });
   });
 
+  it('makes a tagged number an integer or a timestamp', () => {
+    expect(properties['payments']).toEqual({
+      description: 'How many payments the wallet has made.',
+      type: 'integer',
+    });
+    expect(properties['last_used']).toEqual({
+      description: 'When the wallet was last used.',
+      type: ['integer', 'null'],
+      format: 'unix-time',
+    });
+    expect(properties['balance']).toEqual({ type: 'number' });
+  });
+
   it('flags Zoneless extensions', () => {
     expect(properties['network']).toEqual({
       description: 'The Solana network the wallet is on.',

@@ -27,6 +27,16 @@ export interface Wallet {
   limits: { daily: number } | null;
   changes: Partial<Owner | Wallet> | null;
   /**
+   * How many payments the wallet has made.
+   * @integer
+   */
+  payments: number;
+  /**
+   * When the wallet was last used.
+   * @timestamp
+   */
+  last_used: number | null;
+  /**
    * The Solana network the wallet is on.
    * @zoneless_extension
    */

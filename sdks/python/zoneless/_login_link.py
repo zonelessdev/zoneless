@@ -19,13 +19,13 @@ class LoginLink(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["login_link"]] = "login_link"
     object: Literal["login_link"]
     """
-    String representing the object's type. Always "login_link"
+    String representing the object's type. Objects of the same type share the same value. Always `login_link`.
     """
-    created: float
+    created: int
     """
-    Time at which the object was created. Measured in seconds since the Unix epoch
+    Time at which the object was created. Measured in seconds since the Unix epoch.
     """
     url: str
     """
-    The URL for the login link - redirect user here for dashboard access
+    The URL for the login link. Redirect the connected account holder to this URL to take them directly to the Express Dashboard.
     """

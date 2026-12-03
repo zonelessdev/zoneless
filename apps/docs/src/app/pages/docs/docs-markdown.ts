@@ -5,6 +5,12 @@ import type {
   RightContentBlock,
 } from './data';
 
+/** The Markdown language of a code tab. Tabs not listed here are JavaScript. */
+const CODE_LANGUAGES: Record<string, string> = {
+  curl: 'bash',
+  python: 'python',
+};
+
 export interface MarkdownOptions {
   includeAllCodeTabs?: boolean;
   preferredCodeTab?: string;
@@ -119,7 +125,7 @@ function RightBlockToMarkdown(
         } else if (block.title) {
           markdown += `### ${block.title}\n\n`;
         }
-        const language = tab.id === 'curl' ? 'bash' : 'javascript';
+        const language = CODE_LANGUAGES[tab.id] ?? 'javascript';
         markdown += `\`\`\`${language}\n${tab.code}\n\`\`\`\n\n`;
       }
       return markdown;

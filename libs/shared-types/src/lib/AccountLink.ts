@@ -10,16 +10,22 @@
  * @see https://docs.stripe.com/api/account_links/object
  */
 export interface AccountLink {
-  /** String representing the object's type. Always "account_link" */
+  /** String representing the object's type. Objects of the same type share the same value. Always `account_link`. */
   object: 'account_link';
 
-  /** Unix timestamp in seconds when the link was created */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
 
-  /** Unix timestamp in seconds when the link expires */
+  /**
+   * The timestamp at which this account link will expire. Account links expire after 1 hour.
+   * @timestamp
+   */
   expires_at: number;
 
-  /** The URL for the account link - redirect user here for onboarding */
+  /** The URL for the account link. Redirect the connected account holder to this URL to take them through the onboarding flow. */
   url: string;
 }
 

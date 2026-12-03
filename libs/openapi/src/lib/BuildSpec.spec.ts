@@ -60,6 +60,52 @@ describe('BuildSpec', () => {
     expect(JSON.parse(JSON.stringify(spec))).toEqual(committed);
   });
 
+  it('describes a resource with a tag and a sample object', () => {
+    const tag = spec.tags?.find(({ name }) => name === 'Account Links');
+    const [example] = (spec.components.schemas['AccountLink']['examples'] ??
+      []) as Record<string, unknown>[];
+
+    expect(tag).toMatchObject({
+      'x-zoneless-object-name': 'Account Link',
+      externalDocs: { url: 'https://docs.stripe.com/api/account_links' },
+    });
+    expect(tag?.['x-zoneless-notes']?.[0].title).toBe('Key concept:');
+    expect(example).toMatchObject({ object: 'account_link' });
+  });
+
+  it('gives every described resource a tag its operations use', () => {
+    const used = new Set(
+      Object.values(spec.paths).flatMap((methods) =>
+        Object.values(methods).flatMap((operation) => operation.tags ?? [])
+      )
+    );
+
+    expect((spec.tags ?? []).filter(({ name }) => !used.has(name))).toEqual([]);
+  });
+
+  it("carries an operation's notes and its example request", () => {
+    const create = spec.paths['/v1/account_links'].post;
+    const login = spec.paths['/v1/accounts/{account}/login_links'].post;
+
+    expect(create?.['x-zoneless-notes']?.[0]).toMatchObject({
+      variant: 'info',
+      title: 'Tip:',
+    });
+    expect(
+      create?.requestBody?.content['application/json'].example
+    ).toMatchObject({ type: 'account_onboarding' });
+    expect(Parameter(login, 'account')?.example).toBe(
+      'acct_z_1Nv0FGQ9RKHgCVdK'
+    );
+  });
+
+  it('keeps the descriptions of enum values', () => {
+    const body = spec.paths['/v1/account_links'].post?.requestBody;
+    const type = body?.content['application/json'].schema.properties?.['type'];
+
+    expect(Object.keys(type?.['x-enumDescriptions'] ?? {})).toEqual(type?.enum);
+  });
+
   it('is a valid OpenAPI 3.1 document', async () => {
     // validate() resolves references in place, so it gets its own copy.
     const document = JSON.parse(JSON.stringify(spec));
@@ -82,6 +128,10 @@ describe('BuildSpec', () => {
     ];
     const types = new Set<string>();
     JSON.stringify(spec, (key, value) => {
+      // An example is data, and its fields can be called anything.
+      if (key === 'example' || key === 'examples') {
+        return undefined;
+      }
       if (
         key === 'type' &&
         (typeof value === 'string' || Array.isArray(value))

@@ -85,6 +85,12 @@
         "tsConfig": "apps/docs/tsconfig.spec.json"
       }
     },
+    "generate-reference": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json apps/docs/scripts/generate-api-reference.ts"
+      }
+    },
     "generate-md": {
       "executor": "nx:run-commands",
       "options": {
