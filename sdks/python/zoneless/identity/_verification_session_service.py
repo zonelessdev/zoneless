@@ -51,6 +51,25 @@ class VerificationSessionService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "VerificationSessionCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "VerificationSession":
+        """
+        Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.
+        """
+        return cast(
+            "VerificationSession",
+            await self._request_async(
+                "post",
+                "/v1/identity/verification_sessions",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["VerificationSessionListParams"] = None,
@@ -62,6 +81,25 @@ class VerificationSessionService(ZonelessService):
         return cast(
             "ListObject[VerificationSession]",
             self._request(
+                "get",
+                "/v1/identity/verification_sessions",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["VerificationSessionListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[VerificationSession]":
+        """
+        Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first.
+        """
+        return cast(
+            "ListObject[VerificationSession]",
+            await self._request_async(
                 "get",
                 "/v1/identity/verification_sessions",
                 base_address="api",
@@ -83,6 +121,29 @@ class VerificationSessionService(ZonelessService):
         return cast(
             "VerificationSession",
             self._request(
+                "get",
+                "/v1/identity/verification_sessions/{session}".format(
+                    session=sanitize_id(session),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        session: str,
+        /,
+        params: Optional["VerificationSessionRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "VerificationSession":
+        """
+        Retrieves a VerificationSession object.
+        """
+        return cast(
+            "VerificationSession",
+            await self._request_async(
                 "get",
                 "/v1/identity/verification_sessions/{session}".format(
                     session=sanitize_id(session),
@@ -116,6 +177,29 @@ class VerificationSessionService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        session: str,
+        /,
+        params: Optional["VerificationSessionUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "VerificationSession":
+        """
+        Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.
+        """
+        return cast(
+            "VerificationSession",
+            await self._request_async(
+                "post",
+                "/v1/identity/verification_sessions/{session}".format(
+                    session=sanitize_id(session),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def cancel(
         self,
         session: str,
@@ -139,6 +223,29 @@ class VerificationSessionService(ZonelessService):
             ),
         )
 
+    async def cancel_async(
+        self,
+        session: str,
+        /,
+        params: Optional["VerificationSessionCancelParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "VerificationSession":
+        """
+        Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled.
+        """
+        return cast(
+            "VerificationSession",
+            await self._request_async(
+                "post",
+                "/v1/identity/verification_sessions/{session}/cancel".format(
+                    session=sanitize_id(session),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def redact(
         self,
         session: str,
@@ -152,6 +259,29 @@ class VerificationSessionService(ZonelessService):
         return cast(
             "VerificationSession",
             self._request(
+                "post",
+                "/v1/identity/verification_sessions/{session}/redact".format(
+                    session=sanitize_id(session),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def redact_async(
+        self,
+        session: str,
+        /,
+        params: Optional["VerificationSessionRedactParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "VerificationSession":
+        """
+        Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.
+        """
+        return cast(
+            "VerificationSession",
+            await self._request_async(
                 "post",
                 "/v1/identity/verification_sessions/{session}/redact".format(
                     session=sanitize_id(session),

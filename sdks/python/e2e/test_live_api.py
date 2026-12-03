@@ -2,6 +2,7 @@
 that the API accepts the requests the SDK sends, and that the SDK reads what
 the API really returns."""
 
+import asyncio
 import uuid
 
 import pytest
@@ -67,6 +68,26 @@ def test_auto_paging_reaches_every_customer(client):
         each.id for each in client.v1.customers.list({"limit": 1}).auto_paging_iter()
     ]
 
+    assert {each.id for each in created} <= set(paged)
+    assert len(paged) == len(set(paged))
+
+
+def test_async_methods_reach_the_api_together(client):
+    async def create_then_page():
+        created = await asyncio.gather(
+            *(
+                client.v1.customers.create_async(
+                    {"email": "async{0}@example.com".format(index)}
+                )
+                for index in range(5)
+            )
+        )
+        first = await client.v1.customers.list_async({"limit": 2})
+        return created, [each.id async for each in first.auto_paging_iter()]
+
+    created, paged = asyncio.run(create_then_page())
+
+    assert all(isinstance(each, zoneless.Customer) for each in created)
     assert {each.id for each in created} <= set(paged)
     assert len(paged) == len(set(paged))
 

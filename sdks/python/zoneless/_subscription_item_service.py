@@ -48,6 +48,25 @@ class SubscriptionItemService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "SubscriptionItemCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "SubscriptionItem":
+        """
+        Adds a new item to an existing subscription. No existing items will be changed or replaced.
+        """
+        return cast(
+            "SubscriptionItem",
+            await self._request_async(
+                "post",
+                "/v1/subscription_items",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: "SubscriptionItemListParams",
@@ -59,6 +78,25 @@ class SubscriptionItemService(ZonelessService):
         return cast(
             "ListObject[SubscriptionItem]",
             self._request(
+                "get",
+                "/v1/subscription_items",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: "SubscriptionItemListParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[SubscriptionItem]":
+        """
+        Returns the items on a subscription. Items are returned sorted by creation date, with the earliest created items appearing first.
+        """
+        return cast(
+            "ListObject[SubscriptionItem]",
+            await self._request_async(
                 "get",
                 "/v1/subscription_items",
                 base_address="api",
@@ -80,6 +118,29 @@ class SubscriptionItemService(ZonelessService):
         return cast(
             "SubscriptionItem",
             self._request(
+                "post",
+                "/v1/subscription_items/{item}".format(
+                    item=sanitize_id(item),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def update_async(
+        self,
+        item: str,
+        /,
+        params: Optional["SubscriptionItemUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "SubscriptionItem":
+        """
+        Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced.
+        """
+        return cast(
+            "SubscriptionItem",
+            await self._request_async(
                 "post",
                 "/v1/subscription_items/{item}".format(
                     item=sanitize_id(item),
@@ -113,6 +174,29 @@ class SubscriptionItemService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        item: str,
+        /,
+        params: Optional["SubscriptionItemRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "SubscriptionItem":
+        """
+        Retrieves the subscription item with the given ID.
+        """
+        return cast(
+            "SubscriptionItem",
+            await self._request_async(
+                "get",
+                "/v1/subscription_items/{item}".format(
+                    item=sanitize_id(item),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def delete(
         self,
         item: str,
@@ -126,6 +210,29 @@ class SubscriptionItemService(ZonelessService):
         return cast(
             "SubscriptionItem",
             self._request(
+                "delete",
+                "/v1/subscription_items/{item}".format(
+                    item=sanitize_id(item),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def delete_async(
+        self,
+        item: str,
+        /,
+        params: Optional["SubscriptionItemDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "SubscriptionItem":
+        """
+        Removes an item from the subscription. Removing an item does not cancel the subscription.
+        """
+        return cast(
+            "SubscriptionItem",
+            await self._request_async(
                 "delete",
                 "/v1/subscription_items/{item}".format(
                     item=sanitize_id(item),

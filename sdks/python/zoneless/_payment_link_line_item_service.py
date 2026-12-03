@@ -39,3 +39,26 @@ class PaymentLinkLineItemService(ZonelessService):
                 options=options,
             ),
         )
+
+    async def list_async(
+        self,
+        payment_link: str,
+        /,
+        params: Optional["PaymentLinkLineItemListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[LineItem]":
+        """
+        Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few.
+        """
+        return cast(
+            "ListObject[LineItem]",
+            await self._request_async(
+                "get",
+                "/v1/payment_links/{payment_link}/line_items".format(
+                    payment_link=sanitize_id(payment_link),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

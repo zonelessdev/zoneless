@@ -1,6 +1,6 @@
 import json
 import uuid
-from typing import Any, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from zoneless import _error as error
 from zoneless._encode import encode_query
@@ -46,6 +46,31 @@ class APIRequestor:
         options: Optional[RequestOptions] = None,
         bracket_arrays: Optional[List[str]] = None,
     ) -> Any:
+        params, arguments = self._prepare(method, path, params, options, bracket_arrays)
+        response = self._http_client.request_with_retries(*arguments)
+        return self._interpret(response, method, params)
+
+    async def request_async(
+        self,
+        method: str,
+        path: str,
+        params: Optional[Mapping[str, Any]] = None,
+        options: Optional[RequestOptions] = None,
+        bracket_arrays: Optional[List[str]] = None,
+    ) -> Any:
+        params, arguments = self._prepare(method, path, params, options, bracket_arrays)
+        response = await self._http_client.request_with_retries_async(*arguments)
+        return self._interpret(response, method, params)
+
+    def _prepare(
+        self,
+        method: str,
+        path: str,
+        params: Optional[Mapping[str, Any]],
+        options: Optional[RequestOptions],
+        bracket_arrays: Optional[List[str]],
+    ) -> Tuple[Dict[str, Any], tuple]:
+        """The parameters that are set, and the HTTP client's arguments."""
         options = options or {}
         params = {key: value for key, value in (params or {}).items() if value is not None}
         url = self._base_url + path
@@ -59,13 +84,17 @@ class APIRequestor:
         # The headers are built once, so every attempt sends the same
         # idempotency key and a request that did get through is not repeated.
         retries = options.get("max_network_retries")
-        content, status, headers = self._http_client.request_with_retries(
+        return params, (
             method,
             url,
             self._headers(method, options),
             body,
             self._max_network_retries if retries is None else retries,
         )
+
+    def _interpret(self, response: tuple, method: str, params: Dict[str, Any]) -> Any:
+        """The object a response describes, or the error it reports."""
+        content, status, headers = response
         decoded = self._decode(content, status, headers)
         if not 200 <= status < 300:
             raise self._error(decoded, content, status, headers)

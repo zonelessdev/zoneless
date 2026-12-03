@@ -56,6 +56,25 @@ class PayoutService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "PayoutCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an "Insufficient Funds" error.
+        """
+        return cast(
+            "Payout",
+            await self._request_async(
+                "post",
+                "/v1/payouts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["PayoutListParams"] = None,
@@ -67,6 +86,25 @@ class PayoutService(ZonelessService):
         return cast(
             "ListObject[Payout]",
             self._request(
+                "get",
+                "/v1/payouts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["PayoutListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Payout]":
+        """
+        Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first.
+        """
+        return cast(
+            "ListObject[Payout]",
+            await self._request_async(
                 "get",
                 "/v1/payouts",
                 base_address="api",
@@ -94,6 +132,25 @@ class PayoutService(ZonelessService):
             ),
         )
 
+    async def build_async(
+        self,
+        params: "PayoutBuildParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "PayoutBatchBuildResponse":
+        """
+        Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint.
+        """
+        return cast(
+            "PayoutBatchBuildResponse",
+            await self._request_async(
+                "post",
+                "/v1/payouts/build",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def broadcast(
         self,
         params: "PayoutBroadcastParams",
@@ -105,6 +162,25 @@ class PayoutService(ZonelessService):
         return cast(
             "PayoutBatchBroadcastResponse",
             self._request(
+                "post",
+                "/v1/payouts/broadcast",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def broadcast_async(
+        self,
+        params: "PayoutBroadcastParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "PayoutBatchBroadcastResponse":
+        """
+        Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+        """
+        return cast(
+            "PayoutBatchBroadcastResponse",
+            await self._request_async(
                 "post",
                 "/v1/payouts/broadcast",
                 base_address="api",
@@ -126,6 +202,29 @@ class PayoutService(ZonelessService):
         return cast(
             "Payout",
             self._request(
+                "post",
+                "/v1/payouts/{payout}".format(
+                    payout=sanitize_id(payout),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def update_async(
+        self,
+        payout: str,
+        /,
+        params: Optional["PayoutUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Updates the specified payout. This request only accepts `metadata`.
+        """
+        return cast(
+            "Payout",
+            await self._request_async(
                 "post",
                 "/v1/payouts/{payout}".format(
                     payout=sanitize_id(payout),
@@ -159,6 +258,29 @@ class PayoutService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        payout: str,
+        /,
+        params: Optional["PayoutRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Retrieves the details of an existing payout.
+        """
+        return cast(
+            "Payout",
+            await self._request_async(
+                "get",
+                "/v1/payouts/{payout}".format(
+                    payout=sanitize_id(payout),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def cancel(
         self,
         payout: str,
@@ -172,6 +294,29 @@ class PayoutService(ZonelessService):
         return cast(
             "Payout",
             self._request(
+                "post",
+                "/v1/payouts/{payout}/cancel".format(
+                    payout=sanitize_id(payout),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def cancel_async(
+        self,
+        payout: str,
+        /,
+        params: Optional["PayoutCancelParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Payout":
+        """
+        Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled.
+        """
+        return cast(
+            "Payout",
+            await self._request_async(
                 "post",
                 "/v1/payouts/{payout}/cancel".format(
                     payout=sanitize_id(payout),

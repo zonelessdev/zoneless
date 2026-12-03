@@ -39,6 +39,25 @@ class BalanceTransactionService(ZonelessService):
             ),
         )
 
+    async def list_async(
+        self,
+        params: Optional["BalanceTransactionListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[BalanceTransaction]":
+        """
+        Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.
+        """
+        return cast(
+            "ListObject[BalanceTransaction]",
+            await self._request_async(
+                "get",
+                "/v1/balance_transactions",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def retrieve(
         self,
         id: str,
@@ -52,6 +71,29 @@ class BalanceTransactionService(ZonelessService):
         return cast(
             "BalanceTransaction",
             self._request(
+                "get",
+                "/v1/balance_transactions/{id}".format(
+                    id=sanitize_id(id),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        id: str,
+        /,
+        params: Optional["BalanceTransactionRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "BalanceTransaction":
+        """
+        Retrieves the balance transaction with the given ID.
+        """
+        return cast(
+            "BalanceTransaction",
+            await self._request_async(
                 "get",
                 "/v1/balance_transactions/{id}".format(
                     id=sanitize_id(id),

@@ -40,6 +40,25 @@ class BillingService(ZonelessService):
             ),
         )
 
+    async def run_for_platform_async(
+        self,
+        params: Optional["BillingRunForPlatformParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "BillingRun":
+        """
+        Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron.
+        """
+        return cast(
+            "BillingRun",
+            await self._request_async(
+                "post",
+                "/v1/billing/run_for_platform",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def monitor_status(
         self,
         params: Optional["BillingMonitorStatusParams"] = None,
@@ -51,6 +70,25 @@ class BillingService(ZonelessService):
         return cast(
             "ZonelessObject",
             self._request(
+                "get",
+                "/v1/billing/monitor/status",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def monitor_status_async(
+        self,
+        params: Optional["BillingMonitorStatusParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ZonelessObject":
+        """
+        Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.
+        """
+        return cast(
+            "ZonelessObject",
+            await self._request_async(
                 "get",
                 "/v1/billing/monitor/status",
                 base_address="api",

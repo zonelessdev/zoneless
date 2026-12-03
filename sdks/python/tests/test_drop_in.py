@@ -1,5 +1,7 @@
 """Runs one piece of integration code, unchanged, against both SDKs."""
 
+import asyncio
+import inspect
 import json
 from typing import Any, List
 
@@ -97,6 +99,9 @@ class FakeStripeHTTPClient(stripe.HTTPClient):
         self.calls.append("{0} {1}".format(method, url.split("/v1")[1]))
         return self._responses.pop(0), 200, {}
 
+    async def request_async(self, method, url, headers, post_data=None):
+        return self.request(method, url, headers, post_data)
+
 
 def customers(client: Any) -> List[Any]:
     created = client.v1.customers.create({"email": "ana@example.com"})
@@ -117,6 +122,26 @@ def customers(client: Any) -> List[Any]:
         deleted.deleted,
         type(created).__name__,
         type(fetched.address).__name__,
+    ]
+
+
+async def customers_async(client: Any) -> List[Any]:
+    created = await client.v1.customers.create_async({"email": "ana@example.com"})
+    fetched = await client.v1.customers.retrieve_async(created.id)
+    updated = await client.v1.customers.update_async(
+        created.id, {"email": "new@example.com"}
+    )
+    listed = await client.v1.customers.list_async({"limit": 2})
+    everyone = [each.id async for each in listed.auto_paging_iter()]
+    deleted = await client.v1.customers.delete_async(created.id)
+    return [
+        created.email,
+        fetched.address.city,
+        updated.email,
+        listed.has_more,
+        everyone,
+        deleted.deleted,
+        type(created).__name__,
     ]
 
 
@@ -221,6 +246,7 @@ def connect_and_checkout(client: Any) -> List[Any]:
     "integration, responses",
     [
         (customers, CUSTOMER_RESPONSES),
+        (customers_async, CUSTOMER_RESPONSES),
         (billing, BILLING_RESPONSES),
         (connect_and_checkout, CONNECT_RESPONSES),
     ],
@@ -232,8 +258,12 @@ def test_the_same_code_gives_the_same_results_on_both_sdks(integration, response
     for body in responses:
         zoneless_http.respond(body)
 
-    with_stripe = integration(stripe.StripeClient("sk_test", http_client=stripe_http))
-    with_zoneless = integration(
+    def run(client: Any) -> List[Any]:
+        result = integration(client)
+        return asyncio.run(result) if inspect.iscoroutine(result) else result
+
+    with_stripe = run(stripe.StripeClient("sk_test", http_client=stripe_http))
+    with_zoneless = run(
         zoneless.ZonelessClient(
             "sk_z_test", base_url="https://api.example.com", http_client=zoneless_http
         )

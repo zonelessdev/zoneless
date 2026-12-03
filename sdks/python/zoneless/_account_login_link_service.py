@@ -39,3 +39,26 @@ class AccountLoginLinkService(ZonelessService):
                 options=options,
             ),
         )
+
+    async def create_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountLoginLinkCreateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "LoginLink":
+        """
+        Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.
+        """
+        return cast(
+            "LoginLink",
+            await self._request_async(
+                "post",
+                "/v1/accounts/{account}/login_links".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

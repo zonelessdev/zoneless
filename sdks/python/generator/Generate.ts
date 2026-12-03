@@ -603,7 +603,8 @@ const SUBSERVICE_LOOKUP = [
   '        return getattr(self, name)',
 ];
 
-function MethodSource(method: Method): string {
+/** A method, or its `_async` twin, which awaits the same request. */
+function MethodSource(method: Method, isAsync: boolean): string {
   const ids = method.pathParams.map((name) => `        ${name}: str,\n`);
   const url =
     method.pathParams.length > 0
@@ -620,7 +621,9 @@ function MethodSource(method: Method): string {
     )
     .map((parameter) => `"${parameter.name}"`);
   return [
-    `    def ${method.name}(\n        self,\n${ids.join('')}${
+    `    ${isAsync ? 'async ' : ''}def ${method.name}${
+      isAsync ? '_async' : ''
+    }(\n        self,\n${ids.join('')}${
       ids.length > 0 ? '        /,\n' : ''
     }        params: ${
       ParamsSchema(method.operation).required?.length
@@ -630,9 +633,9 @@ function MethodSource(method: Method): string {
       method.returns
     }":\n`,
     Docstring(method.operation.description, '        '),
-    `        return cast(\n            "${
-      method.returns
-    }",\n            self._request(\n                "${
+    `        return cast(\n            "${method.returns}",\n            ${
+      isAsync ? 'await self._request_async' : 'self._request'
+    }(\n                "${
       method.httpMethod
     }",\n                ${url},\n                base_address="api",\n                params=params,\n                options=options,\n${
       brackets.length > 0
@@ -684,7 +687,12 @@ function ServiceFile(service: Service): string {
     ...(children.length > 0
       ? [...subservices.annotations, '', ...SUBSERVICE_LOOKUP, '']
       : []),
-    methods.map(MethodSource).join('\n'),
+    methods
+      .flatMap((method) => [
+        MethodSource(method, false),
+        MethodSource(method, true),
+      ])
+      .join('\n'),
   ].join('\n');
 }
 

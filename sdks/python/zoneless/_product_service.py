@@ -48,6 +48,25 @@ class ProductService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "ProductCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Product":
+        """
+        Creates a new product object.
+        """
+        return cast(
+            "Product",
+            await self._request_async(
+                "post",
+                "/v1/products",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["ProductListParams"] = None,
@@ -59,6 +78,25 @@ class ProductService(ZonelessService):
         return cast(
             "ListObject[Product]",
             self._request(
+                "get",
+                "/v1/products",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["ProductListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Product]":
+        """
+        Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first.
+        """
+        return cast(
+            "ListObject[Product]",
+            await self._request_async(
                 "get",
                 "/v1/products",
                 base_address="api",
@@ -80,6 +118,29 @@ class ProductService(ZonelessService):
         return cast(
             "Product",
             self._request(
+                "post",
+                "/v1/products/{id}".format(
+                    id=sanitize_id(id),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def update_async(
+        self,
+        id: str,
+        /,
+        params: Optional["ProductUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Product":
+        """
+        Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        """
+        return cast(
+            "Product",
+            await self._request_async(
                 "post",
                 "/v1/products/{id}".format(
                     id=sanitize_id(id),
@@ -113,6 +174,29 @@ class ProductService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        id: str,
+        /,
+        params: Optional["ProductRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Product":
+        """
+        Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list.
+        """
+        return cast(
+            "Product",
+            await self._request_async(
+                "get",
+                "/v1/products/{id}".format(
+                    id=sanitize_id(id),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def delete(
         self,
         id: str,
@@ -126,6 +210,29 @@ class ProductService(ZonelessService):
         return cast(
             "Product",
             self._request(
+                "delete",
+                "/v1/products/{id}".format(
+                    id=sanitize_id(id),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def delete_async(
+        self,
+        id: str,
+        /,
+        params: Optional["ProductDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Product":
+        """
+        Deletes an existing product.
+        """
+        return cast(
+            "Product",
+            await self._request_async(
                 "delete",
                 "/v1/products/{id}".format(
                     id=sanitize_id(id),

@@ -45,6 +45,25 @@ class PriceService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "PriceCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Price":
+        """
+        Creates a new price for an existing product.
+        """
+        return cast(
+            "Price",
+            await self._request_async(
+                "post",
+                "/v1/prices",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["PriceListParams"] = None,
@@ -56,6 +75,25 @@ class PriceService(ZonelessService):
         return cast(
             "ListObject[Price]",
             self._request(
+                "get",
+                "/v1/prices",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["PriceListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Price]":
+        """
+        Returns a list of your prices. The prices are returned sorted by creation date, with the most recently created prices appearing first.
+        """
+        return cast(
+            "ListObject[Price]",
+            await self._request_async(
                 "get",
                 "/v1/prices",
                 base_address="api",
@@ -87,6 +125,29 @@ class PriceService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        price: str,
+        /,
+        params: Optional["PriceUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Price":
+        """
+        Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        """
+        return cast(
+            "Price",
+            await self._request_async(
+                "post",
+                "/v1/prices/{price}".format(
+                    price=sanitize_id(price),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def retrieve(
         self,
         price: str,
@@ -100,6 +161,29 @@ class PriceService(ZonelessService):
         return cast(
             "Price",
             self._request(
+                "get",
+                "/v1/prices/{price}".format(
+                    price=sanitize_id(price),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        price: str,
+        /,
+        params: Optional["PriceRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Price":
+        """
+        Retrieves the price with the given ID.
+        """
+        return cast(
+            "Price",
+            await self._request_async(
                 "get",
                 "/v1/prices/{price}".format(
                     price=sanitize_id(price),

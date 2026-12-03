@@ -39,3 +39,26 @@ class SessionLineItemService(ZonelessService):
                 options=options,
             ),
         )
+
+    async def list_async(
+        self,
+        session: str,
+        /,
+        params: Optional["SessionLineItemListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[LineItem]":
+        """
+        Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session.
+        """
+        return cast(
+            "ListObject[LineItem]",
+            await self._request_async(
+                "get",
+                "/v1/checkout/sessions/{session}/line_items".format(
+                    session=sanitize_id(session),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

@@ -14,6 +14,19 @@ for customer in client.v1.customers.list({"limit": 50}).auto_paging_iter():
     print(customer.id, customer.email)
 ```
 
+## Async
+
+Every method has an `_async` twin, and a list's `auto_paging_iter()` also works in an `async for`:
+
+```python
+customer = await client.v1.customers.create_async({"email": "ana@example.com"})
+customers = await client.v1.customers.list_async({"limit": 50})
+async for customer in customers.auto_paging_iter():
+    print(customer.id)
+```
+
+The SDK has no dependencies beyond `typing_extensions`, so by default an async method sends its request on another thread. To use an asynchronous HTTP library, pass an `http_client` whose `request_async` calls it.
+
 ## Retries
 
 A request is sent once unless you ask for more. With `max_network_retries`, a request that fails to connect, or that the API answers with a `409` or a `5xx`, is sent again after a pause that doubles each time:

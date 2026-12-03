@@ -45,6 +45,25 @@ class TransferService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "TransferCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Transfer":
+        """
+        Sends funds from your platform account to a connected account. Your platform balance must have sufficient funds to cover the transfer amount, or you receive an "Insufficient Funds" error.
+        """
+        return cast(
+            "Transfer",
+            await self._request_async(
+                "post",
+                "/v1/transfers",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["TransferListParams"] = None,
@@ -56,6 +75,25 @@ class TransferService(ZonelessService):
         return cast(
             "ListObject[Transfer]",
             self._request(
+                "get",
+                "/v1/transfers",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["TransferListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Transfer]":
+        """
+        Returns a list of existing transfers sent to connected accounts. The transfers are returned in sorted order, with the most recently created transfers appearing first.
+        """
+        return cast(
+            "ListObject[Transfer]",
+            await self._request_async(
                 "get",
                 "/v1/transfers",
                 base_address="api",
@@ -87,6 +125,29 @@ class TransferService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        transfer: str,
+        /,
+        params: Optional["TransferUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Transfer":
+        """
+        Updates the specified transfer by setting the values of the parameters passed. Only `description` and `metadata` can be updated after a transfer is created.
+        """
+        return cast(
+            "Transfer",
+            await self._request_async(
+                "post",
+                "/v1/transfers/{transfer}".format(
+                    transfer=sanitize_id(transfer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def retrieve(
         self,
         transfer: str,
@@ -100,6 +161,29 @@ class TransferService(ZonelessService):
         return cast(
             "Transfer",
             self._request(
+                "get",
+                "/v1/transfers/{transfer}".format(
+                    transfer=sanitize_id(transfer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        transfer: str,
+        /,
+        params: Optional["TransferRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Transfer":
+        """
+        Retrieves the details of an existing transfer.
+        """
+        return cast(
+            "Transfer",
+            await self._request_async(
                 "get",
                 "/v1/transfers/{transfer}".format(
                     transfer=sanitize_id(transfer),

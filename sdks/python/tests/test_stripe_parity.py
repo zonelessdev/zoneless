@@ -13,9 +13,11 @@ from typing import Dict, List, Optional, Set, Tuple
 import pytest
 import stripe
 import stripe.params
+from stripe._any_iterator import AnyIterator as StripeAnyIterator
 
 import zoneless
 import zoneless.params
+from zoneless._any_iterator import AnyIterator
 from zoneless._object_classes import _OBJECT_CLASSES
 
 from .conftest import resolve, service_methods, services
@@ -53,6 +55,10 @@ PARAMS = sorted(
     for name in vars(module)
     if "Params" in name
 )
+
+
+def is_async(method: str) -> bool:
+    return method.endswith("_async")
 
 
 def signature(function) -> List[Tuple[str, str, bool]]:
@@ -101,16 +107,31 @@ def test_each_service_exists_on_stripes_client(service):
 
 @pytest.mark.parametrize("service, method", sorted(service_methods()))
 def test_each_method_has_stripes_signature(service, method):
-    if (service, method) in ZONELESS_ONLY_METHODS:
+    # A method and its `_async` twin differ from Stripe's in the same ways.
+    known_as = (service, method[: -len("_async")] if is_async(method) else method)
+    if known_as in ZONELESS_ONLY_METHODS:
         assert not hasattr(resolve(STRIPE.v1, service), method)
         return
-    ours = signature(getattr(resolve(ZONELESS.v1, service), method))
-    theirs = signature(getattr(resolve(STRIPE.v1, service), method))
+    our_method = getattr(resolve(ZONELESS.v1, service), method)
+    their_method = getattr(resolve(STRIPE.v1, service), method)
+    ours, theirs = signature(our_method), signature(their_method)
 
-    if (service, method) in PARAMS_REQUIRED:
+    assert inspect.iscoroutinefunction(our_method) == is_async(method)
+    assert inspect.iscoroutinefunction(their_method) == is_async(method)
+    if known_as in PARAMS_REQUIRED:
         assert ours != theirs
         ours = [(name, kind, False) for name, kind, _ in ours]
     assert ours == theirs
+
+
+def test_every_method_has_an_async_twin():
+    methods = set(service_methods())
+
+    assert {
+        (service, method + "_async")
+        for service, method in methods
+        if not is_async(method)
+    } == {(service, method) for service, method in methods if is_async(method)}
 
 
 @pytest.mark.parametrize("name", PARAMS)
@@ -152,6 +173,7 @@ def test_the_known_differences_name_things_that_exist():
     [
         (zoneless.ZonelessClient, stripe.StripeClient),
         (zoneless.HTTPClient, stripe.HTTPClient),
+        (AnyIterator, StripeAnyIterator),
         (zoneless.ListObject, stripe.ListObject),
         (zoneless.ZonelessObject, stripe.StripeObject),
         (zoneless.Webhook, stripe.Webhook),
@@ -171,7 +193,13 @@ def test_core_classes_only_expose_methods_stripe_has(ours, theirs):
 
 @pytest.mark.parametrize(
     "method",
-    ["auto_paging_iter", "next_page", "previous_page"],
+    [
+        "auto_paging_iter",
+        "next_page",
+        "next_page_async",
+        "previous_page",
+        "previous_page_async",
+    ],
 )
 def test_list_helpers_have_stripes_signature(method):
     assert [name for name, _, _ in signature(getattr(zoneless.ListObject, method))] == [
