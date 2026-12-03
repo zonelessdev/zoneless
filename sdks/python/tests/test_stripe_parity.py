@@ -151,6 +151,7 @@ def test_the_known_differences_name_things_that_exist():
     "ours, theirs",
     [
         (zoneless.ZonelessClient, stripe.StripeClient),
+        (zoneless.HTTPClient, stripe.HTTPClient),
         (zoneless.ListObject, stripe.ListObject),
         (zoneless.ZonelessObject, stripe.StripeObject),
         (zoneless.Webhook, stripe.Webhook),

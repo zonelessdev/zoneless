@@ -30,11 +30,13 @@ class APIRequestor:
         base_url: str,
         http_client: HTTPClient,
         zoneless_account: Optional[str] = None,
+        max_network_retries: Optional[int] = None,
     ):
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._http_client = http_client
         self._zoneless_account = zoneless_account
+        self._max_network_retries = max_network_retries
 
     def request(
         self,
@@ -54,8 +56,15 @@ class APIRequestor:
         elif params:
             body = json.dumps(params).encode("utf-8")
 
-        content, status, headers = self._http_client.request(
-            method, url, self._headers(method, options), body
+        # The headers are built once, so every attempt sends the same
+        # idempotency key and a request that did get through is not repeated.
+        retries = options.get("max_network_retries")
+        content, status, headers = self._http_client.request_with_retries(
+            method,
+            url,
+            self._headers(method, options),
+            body,
+            self._max_network_retries if retries is None else retries,
         )
         decoded = self._decode(content, status, headers)
         if not 200 <= status < 300:

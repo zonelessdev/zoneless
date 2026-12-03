@@ -19,6 +19,7 @@ class ZonelessClient:
         base_addresses: Optional[Mapping[str, str]] = None,
         zoneless_account: Optional[str] = None,
         stripe_account: Optional[str] = None,
+        max_network_retries: Optional[int] = None,
         http_client: Optional[HTTPClient] = None,
     ):
         if api_key is None:
@@ -38,6 +39,7 @@ class ZonelessClient:
             base_url=base_url,
             http_client=http_client or UrllibClient(),
             zoneless_account=zoneless_account or stripe_account,
+            max_network_retries=max_network_retries,
         )
         self.v1 = V1Services(self._requestor)
 

@@ -15,10 +15,14 @@ class FakeHTTPClient(HTTPClient):
 
     def __init__(self) -> None:
         self.requests: List[Dict[str, Any]] = []
-        self._responses: List[tuple] = []
+        self._responses: List[Any] = []
 
     def respond(self, body: Any, status: int = 200, headers: Optional[dict] = None):
         self._responses.append((json.dumps(body).encode(), status, headers or {}))
+
+    def fail(self, error: Exception):
+        """Queues an error to raise in place of a response."""
+        self._responses.append(error)
 
     def request(self, method, url, headers, body=None):
         self.requests.append(
@@ -29,7 +33,10 @@ class FakeHTTPClient(HTTPClient):
                 "body": json.loads(body) if body else None,
             }
         )
-        return self._responses.pop(0)
+        response = self._responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
 
 _V1 = ZonelessClient("sk_z_test", base_url="https://api.example.com").v1

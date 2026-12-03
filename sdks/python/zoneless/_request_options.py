@@ -12,4 +12,6 @@ class RequestOptions(TypedDict):
     stripe_account: NotRequired[Optional[str]]
     """Accepted as an alias of `zoneless_account`, for code written against Stripe's SDK."""
     idempotency_key: NotRequired[Optional[str]]
+    max_network_retries: NotRequired[Optional[int]]
+    """How many times to send the request again if it fails. Overrides the client's setting."""
     headers: NotRequired[Optional[Mapping[str, str]]]
