@@ -1,0 +1,85 @@
+import { Database } from '../modules/Database';
+import { ListHelper } from '../utils/ListHelper';
+
+jest.mock('../modules/Database');
+
+interface Item {
+  id: string;
+  created: number;
+}
+
+const ITEMS: Item[] = [
+  { id: 'cus_c', created: 30 },
+  { id: 'cus_b', created: 20 },
+  { id: 'cus_a', created: 20 },
+];
+
+describe('ListHelper', () => {
+  const db = new Database() as jest.Mocked<Database>;
+  const helper = new ListHelper<Item>(db, {
+    collection: 'Customers',
+    urlPath: '/v1/customers',
+  });
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    db.Get.mockResolvedValue(ITEMS[1]);
+    db.Query.mockResolvedValue(ITEMS);
+  });
+
+  it('orders items that share a timestamp by their document ID', async () => {
+    await helper.List({ account: 'acct_1' });
+
+    expect(db.Query).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy: [
+          { key: 'created', direction: 'desc' },
+          { key: '_id', direction: 'desc' },
+        ],
+      })
+    );
+  });
+
+  it('starts after the cursor item itself, not after its timestamp', async () => {
+    await helper.List({ startingAfter: 'cus_b' });
+
+    expect(db.Query).toHaveBeenCalledWith(
+      expect.objectContaining({ startAfter: 'cus_b' })
+    );
+  });
+
+  it('reads backwards from ending_before and returns the page in list order', async () => {
+    db.Query.mockResolvedValue([ITEMS[1], ITEMS[0]]);
+
+    const result = await helper.List({ endingBefore: 'cus_a' });
+
+    expect(db.Query).toHaveBeenCalledWith(
+      expect.objectContaining({
+        startAfter: 'cus_a',
+        orderBy: [
+          { key: 'created', direction: 'asc' },
+          { key: '_id', direction: 'asc' },
+        ],
+      })
+    );
+    expect(result.data).toEqual([ITEMS[0], ITEMS[1]]);
+  });
+
+  it('reports more items when the query finds one beyond the limit', async () => {
+    const result = await helper.List({ limit: 2 });
+
+    expect(db.Query).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 3 })
+    );
+    expect(result).toMatchObject({ has_more: true, data: ITEMS.slice(0, 2) });
+  });
+
+  it.each([
+    [{ startingAfter: 'cus_missing' }, 'Invalid starting_after ID'],
+    [{ endingBefore: 'cus_missing' }, 'Invalid ending_before ID'],
+  ])('rejects a cursor that does not exist', async (options, message) => {
+    db.Get.mockResolvedValue(null);
+
+    await expect(helper.List(options)).rejects.toThrow(message);
+  });
+});

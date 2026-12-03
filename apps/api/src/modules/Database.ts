@@ -272,94 +272,17 @@ export class Database {
       }
     }
 
-    // Build query
-    let query = model.find(filter);
-
-    // Add sorting
-    if (options.orderBy && options.orderBy.length > 0) {
-      const sort: Record<string, 1 | -1> = {};
-      for (const order of options.orderBy) {
-        sort[order.key] = order.direction === 'desc' ? -1 : 1;
-      }
-      query = query.sort(sort);
-    }
-
-    // Handle cursor-based pagination
     if (options.startAfter !== undefined) {
-      const orderKey = options.orderBy?.[0]?.key || 'created';
-      const direction = options.orderBy?.[0]?.direction || 'desc';
-      if (direction === 'desc') {
-        filter[orderKey] = {
-          ...(filter[orderKey] as object),
-          $lt: options.startAfter,
-        };
-      } else {
-        filter[orderKey] = {
-          ...(filter[orderKey] as object),
-          $gt: options.startAfter,
-        };
-      }
-      query = model.find(filter);
-      if (options.orderBy) {
-        const sort: Record<string, 1 | -1> = {};
-        for (const order of options.orderBy) {
-          sort[order.key] = order.direction === 'desc' ? -1 : 1;
-        }
-        query = query.sort(sort);
-      }
+      filter = { $and: [filter, await this.AfterCursor(options)] };
     }
 
-    if (options.startAt !== undefined) {
-      const orderKey = options.orderBy?.[0]?.key || 'created';
-      const direction = options.orderBy?.[0]?.direction || 'desc';
-      if (direction === 'desc') {
-        filter[orderKey] = {
-          ...(filter[orderKey] as object),
-          $lte: options.startAt,
-        };
-      } else {
-        filter[orderKey] = {
-          ...(filter[orderKey] as object),
-          $gte: options.startAt,
-        };
-      }
-      query = model.find(filter);
-      if (options.orderBy) {
-        const sort: Record<string, 1 | -1> = {};
-        for (const order of options.orderBy) {
-          sort[order.key] = order.direction === 'desc' ? -1 : 1;
-        }
-        query = query.sort(sort);
-      }
+    const sort: Record<string, 1 | -1> = {};
+    for (const order of options.orderBy ?? []) {
+      sort[order.key] = order.direction === 'desc' ? -1 : 1;
     }
-
-    if (options.endAt !== undefined) {
-      const orderKey = options.orderBy?.[0]?.key || 'created';
-      const direction = options.orderBy?.[0]?.direction || 'desc';
-      if (direction === 'desc') {
-        filter[orderKey] = {
-          ...(filter[orderKey] as object),
-          $gte: options.endAt,
-        };
-      } else {
-        filter[orderKey] = {
-          ...(filter[orderKey] as object),
-          $lte: options.endAt,
-        };
-      }
-      query = model.find(filter);
-      if (options.orderBy) {
-        const sort: Record<string, 1 | -1> = {};
-        for (const order of options.orderBy) {
-          sort[order.key] = order.direction === 'desc' ? -1 : 1;
-        }
-        query = query.sort(sort);
-      }
-    }
-
-    // Add limit
+    const query = model.find(filter).sort(sort);
     if (options.limit) {
-      query = query.limit(options.limit);
+      query.limit(options.limit);
     }
 
     // Execute based on method
@@ -395,6 +318,42 @@ export class Database {
   async Aggregate<T>(collection: string, pipeline: any[]): Promise<T[]> {
     const model = this.GetModel(collection);
     return model.aggregate(pipeline).exec();
+  }
+
+  /**
+   * Filter for the documents that follow the cursor document in the query's
+   * order. It compares each `orderBy` key in turn, so documents that share
+   * the cursor's value for the first key are kept or left out by the next.
+   */
+  private async AfterCursor(
+    options: QueryParameters
+  ): Promise<Record<string, unknown>> {
+    const orderBy = options.orderBy ?? [];
+    const cursor = await this.GetModel(options.collection)
+      .findOne({ id: options.startAfter })
+      .lean<Record<string, unknown>>()
+      .exec();
+    if (!cursor || orderBy.length === 0) {
+      throw new Error(
+        `Cannot start after ${options.startAfter} in ${options.collection}`
+      );
+    }
+
+    const [first] = orderBy;
+    return {
+      // Implied by the `$or`. Stated on its own, it bounds an index scan.
+      [first.key]: {
+        [first.direction === 'desc' ? '$lte' : '$gte']: cursor[first.key],
+      },
+      $or: orderBy.map(({ key, direction }, index) => ({
+        ...Object.fromEntries(
+          orderBy
+            .slice(0, index)
+            .map((earlier) => [earlier.key, cursor[earlier.key]])
+        ),
+        [key]: { [direction === 'desc' ? '$lt' : '$gt']: cursor[key] },
+      })),
+    };
   }
 
   /**
@@ -508,12 +467,13 @@ export class Database {
       flexibleSchema.index({ status: 1, next_attempt_at: 1 });
     }
 
-    // Per-platform lists filter by platform and sort newest first.
+    // Per-platform lists filter by platform and sort newest first, with `_id`
+    // ordering the documents created in the same second.
     if (
       collectionName === 'Events' ||
       collectionName === 'BalanceTransactions'
     ) {
-      flexibleSchema.index({ platform_account: 1, created: -1 });
+      flexibleSchema.index({ platform_account: 1, created: -1, _id: -1 });
     }
 
     return mongoose.model(collectionName, flexibleSchema);

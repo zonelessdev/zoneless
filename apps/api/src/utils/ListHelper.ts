@@ -98,15 +98,20 @@ export class ListHelper<T extends { id: string; created: number }> {
     // Cap limit at 100
     const effectiveLimit = Math.min(limit, 100);
 
+    // Paging backwards reads the list in reverse from the cursor. The page
+    // is put back into the list's order before it is returned.
+    const isReversed = Boolean(endingBefore);
+    const isAscending = (this.config.orderDirection === 'asc') !== isReversed;
+    const direction = isAscending ? 'asc' : 'desc';
+
     // Build query parameters
     const queryParams: QueryParameters = {
       collection: this.config.collection,
       method: 'READ',
       orderBy: [
-        {
-          key: this.config.orderByField!,
-          direction: this.config.orderDirection,
-        },
+        { key: this.config.orderByField!, direction },
+        // Orders the items that share a timestamp, so a cursor skips none.
+        { key: '_id', direction },
       ],
       parameters: account
         ? [
@@ -122,29 +127,14 @@ export class ListHelper<T extends { id: string; created: number }> {
     };
 
     // Handle cursor pagination
-    if (startingAfter) {
-      const cursorItem = await this.db.Get<T>(
-        this.config.collection,
-        startingAfter
-      );
-      if (!cursorItem) {
-        throw new Error('Invalid starting_after ID');
+    const cursor = startingAfter ?? endingBefore;
+    if (cursor) {
+      if (!(await this.db.Get<T>(this.config.collection, cursor))) {
+        throw new Error(
+          `Invalid ${startingAfter ? 'starting_after' : 'ending_before'} ID`
+        );
       }
-      queryParams.startAfter = cursorItem[
-        this.config.orderByField! as keyof T
-      ] as number;
-    }
-
-    if (endingBefore) {
-      const cursorItem = await this.db.Get<T>(
-        this.config.collection,
-        endingBefore
-      );
-      if (!cursorItem) {
-        throw new Error('Invalid ending_before ID');
-      }
-      queryParams.endAt =
-        (cursorItem[this.config.orderByField! as keyof T] as number) + 1;
+      queryParams.startAfter = cursor;
     }
 
     // Add created timestamp filters
@@ -211,11 +201,11 @@ export class ListHelper<T extends { id: string; created: number }> {
 
     // Determine has_more and trim results
     const hasMore = results.length > effectiveLimit;
-    const data = hasMore ? results.slice(0, effectiveLimit) : results;
+    const page = results.slice(0, effectiveLimit);
 
     return {
       object: 'list',
-      data,
+      data: isReversed ? page.reverse() : page,
       has_more: hasMore,
       url: this.config.urlPath,
     };

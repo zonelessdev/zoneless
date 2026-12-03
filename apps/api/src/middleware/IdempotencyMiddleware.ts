@@ -20,7 +20,10 @@ async function AcquireIdempotencyLock(
   key: string,
   req: Request
 ): Promise<IdempotencyKey | null> {
-  const model =
+  // One model type for both branches. Left as a union of the two, whether
+  // the calls below type-check depends on the order files are checked in.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const model: mongoose.Model<any> =
     mongoose.models[IDEMPOTENCY_COLLECTION] ||
     mongoose.model(
       IDEMPOTENCY_COLLECTION,

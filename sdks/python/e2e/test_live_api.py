@@ -53,11 +53,6 @@ def test_customers_are_created_read_updated_listed_and_deleted(client):
     assert deleted.id == first.id and deleted.deleted is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="The API's cursor is the `created` second, so a page that ends on one "
-    "object skips the others created in that second.",
-)
 def test_auto_paging_reaches_every_customer(client):
     created = [
         client.v1.customers.create({"email": "page{0}@example.com".format(index)})
