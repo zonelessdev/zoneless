@@ -1957,9 +1957,6 @@ export type ListExternalWalletsInput = {
 };
 
 export type ListIdentityVerificationSessionsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   related_account?: string | undefined;
   status?:
     | 'verified'
@@ -1976,6 +1973,9 @@ export type ListIdentityVerificationSessionsInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListInvoiceItemsInput = {

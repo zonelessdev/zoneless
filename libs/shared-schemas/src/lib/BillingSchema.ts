@@ -8,11 +8,14 @@ import { z } from 'zod';
  * @see https://zoneless.com/docs/billing/run_for_platform
  */
 export const RunBillingForPlatformSchema = z.object({
-  /**
-   * Maximum number of subscriptions to process in this pass.
-   * Defaults to the API's configured batch size when omitted.
-   */
-  batch_size: z.number().int().positive().optional(),
+  batch_size: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      "Maximum number of subscriptions to process in this pass. Defaults to the API's configured batch size when omitted."
+    ),
 });
 
 export type RunBillingForPlatformInput = z.infer<

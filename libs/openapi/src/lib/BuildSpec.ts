@@ -182,7 +182,9 @@ function BuildOperation(
     ...(operation.connectedAccount
       ? [ConnectedAccountHeader(operation.connectedAccount === 'required')]
       : []),
-    ...(method === 'post' ? [{ $ref: IDEMPOTENCY_KEY_REF }] : []),
+    ...(method === 'post' && operation.idempotent !== false
+      ? [{ $ref: IDEMPOTENCY_KEY_REF }]
+      : []),
   ];
   const bodySchema = body && RequestSchema(body);
   const responseSchema =

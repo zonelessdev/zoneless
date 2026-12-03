@@ -1809,6 +1809,85 @@
         }
       }
     },
+    "/v1/billing/run_for_platform": {
+      "post": {
+        "operationId": "PostBillingRunForPlatform",
+        "summary": "Run billing for your platform",
+        "description": "Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron.",
+        "tags": ["Billing"],
+        "x-zoneless-extension": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "batch_size": {
+                    "description": "Maximum number of subscriptions to process in this pass. Defaults to the API's configured batch size when omitted.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRun"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/monitor/status": {
+      "get": {
+        "operationId": "GetBillingMonitorStatus",
+        "summary": "Retrieve monitor status",
+        "description": "Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.",
+        "tags": ["Billing"],
+        "x-zoneless-extension": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingMonitorStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/charges": {
       "post": {
         "operationId": "PostCharges",
@@ -6164,6 +6243,527 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExternalWalletDeletedResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/identity/verification_sessions": {
+      "post": {
+        "operationId": "PostIdentityVerificationSessions",
+        "summary": "Create a VerificationSession",
+        "description": "Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.",
+        "tags": ["Identity Verification Sessions"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "options": {
+                    "description": "A set of options for the verification session.",
+                    "type": "object",
+                    "properties": {
+                      "document": {
+                        "type": "object",
+                        "properties": {
+                          "allowed_types": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["driving_license", "id_card", "passport"]
+                            },
+                            "description": "The document types the seller may present. Defaults to all supported types."
+                          },
+                          "require_live_capture": {
+                            "type": "boolean",
+                            "description": "Whether the seller must capture the document with a camera instead of uploading a file."
+                          },
+                          "require_matching_selfie": {
+                            "type": "boolean",
+                            "description": "Whether the seller must take a selfie that matches the photo on the document."
+                          }
+                        },
+                        "description": "Options for a document verification session."
+                      }
+                    }
+                  },
+                  "provided_details": {
+                    "description": "Details about the seller, so the provider does not ask for them again.",
+                    "type": "object",
+                    "properties": {
+                      "email": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "email"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Email address the seller can be reached at. The provider emails the seller here when the flow needs attention."
+                      },
+                      "phone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 32
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Phone number the seller can be reached at. Must be 32 characters or fewer."
+                      }
+                    }
+                  },
+                  "related_account": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The connected account to verify. A platform can verify any account it owns; a connected account can only verify itself.",
+                    "x-zoneless-extension": true
+                  },
+                  "related_person": {
+                    "description": "The person on the account to verify. Defaults to the account's individual.",
+                    "x-zoneless-extension": true,
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "return_url": {
+                    "description": "The URL the seller is redirected to when they finish or leave the verification flow.",
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "type": {
+                    "default": "document",
+                    "description": "The type of verification check. Defaults to `document`.",
+                    "type": "string",
+                    "enum": [
+                      "document",
+                      "id_number",
+                      "address",
+                      "verification_flow"
+                    ]
+                  }
+                },
+                "required": ["related_account"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetIdentityVerificationSessions",
+        "summary": "List VerificationSessions",
+        "description": "Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first.",
+        "tags": ["Identity Verification Sessions"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return sessions that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "related_account",
+            "in": "query",
+            "required": false,
+            "description": "Only return sessions that verify this connected account.",
+            "schema": {
+              "type": "string",
+              "x-zoneless-extension": true
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only return sessions with the given status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "requires_input",
+                "processing",
+                "verified",
+                "canceled",
+                "requires_action"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IdentityVerificationSession"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/identity/verification_sessions/{session}": {
+      "get": {
+        "operationId": "GetIdentityVerificationSessionsSession",
+        "summary": "Retrieve a VerificationSession",
+        "description": "Retrieves a VerificationSession object.",
+        "tags": ["Identity Verification Sessions"],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostIdentityVerificationSessionsSession",
+        "summary": "Update a VerificationSession",
+        "description": "Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.",
+        "tags": ["Identity Verification Sessions"],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "document": {
+                        "type": "object",
+                        "properties": {
+                          "allowed_types": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["driving_license", "id_card", "passport"]
+                            },
+                            "description": "The document types the seller may present. Defaults to all supported types."
+                          },
+                          "require_live_capture": {
+                            "type": "boolean",
+                            "description": "Whether the seller must capture the document with a camera instead of uploading a file."
+                          },
+                          "require_matching_selfie": {
+                            "type": "boolean",
+                            "description": "Whether the seller must take a selfie that matches the photo on the document."
+                          }
+                        },
+                        "description": "Options for a document verification session."
+                      }
+                    },
+                    "description": "A set of updated options for the verification session."
+                  },
+                  "provided_details": {
+                    "type": "object",
+                    "properties": {
+                      "email": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "email"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Email address the seller can be reached at. The provider emails the seller here when the flow needs attention."
+                      },
+                      "phone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 32
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Phone number the seller can be reached at. Must be 32 characters or fewer."
+                      }
+                    },
+                    "description": "Updated details about the seller."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/identity/verification_sessions/{session}/cancel": {
+      "post": {
+        "operationId": "PostIdentityVerificationSessionsSessionCancel",
+        "summary": "Cancel a VerificationSession",
+        "description": "Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled.",
+        "tags": ["Identity Verification Sessions"],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/identity/verification_sessions/{session}/redact": {
+      "post": {
+        "operationId": "PostIdentityVerificationSessionsSessionRedact",
+        "summary": "Redact a VerificationSession",
+        "description": "Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.",
+        "tags": ["Identity Verification Sessions"],
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationSession"
                 }
               }
             }
@@ -20203,6 +20803,93 @@
           }
         },
         "required": ["amount", "application", "currency", "description", "type"]
+      },
+      "BillingMonitorStatus": {
+        "description": "Response from GET /v1/billing/monitor/status. Reports whether the in-process billing monitor is enabled and running.",
+        "title": "BillingMonitorStatus",
+        "type": "object",
+        "properties": {
+          "running": {
+            "description": "True when the in-process monitor loop is active on this API instance.",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "True when BILLING_MONITOR_ENABLED is set on the API instance.",
+            "type": "boolean"
+          },
+          "poll_interval_ms": {
+            "description": "Configured poll interval in milliseconds.",
+            "type": "number"
+          },
+          "platform_account": {
+            "description": "Platform account the request was authenticated as.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "running",
+          "enabled",
+          "poll_interval_ms",
+          "platform_account"
+        ]
+      },
+      "BillingRun": {
+        "description": "Response from POST /v1/billing/run_for_platform. Summarizes one billing pass for the authenticated platform.",
+        "title": "BillingRun",
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": ["billing.run"]
+          },
+          "processed": {
+            "description": "Total subscriptions considered in this pass.",
+            "type": "number"
+          },
+          "succeeded": {
+            "description": "Subscriptions successfully invoiced / collected.",
+            "type": "number"
+          },
+          "failed": {
+            "description": "Subscriptions that failed during processing.",
+            "type": "number"
+          },
+          "skipped": {
+            "description": "Subscriptions skipped (e.g. locked or not due).",
+            "type": "number"
+          },
+          "errors": {
+            "description": "Per-subscription failure details.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingRunError"
+            }
+          }
+        },
+        "required": [
+          "object",
+          "processed",
+          "succeeded",
+          "failed",
+          "skipped",
+          "errors"
+        ]
+      },
+      "BillingRunError": {
+        "description": "A per-subscription error from a billing run.",
+        "title": "BillingRunError",
+        "type": "object",
+        "properties": {
+          "subscription": {
+            "description": "Subscription ID that failed.",
+            "type": "string"
+          },
+          "error": {
+            "description": "Error message.",
+            "type": "string"
+          }
+        },
+        "required": ["subscription", "error"]
       },
       "Charge": {
         "description": "Stripe-compatible Charge object for Zoneless. Represents a charge against a payment method / wallet.",
