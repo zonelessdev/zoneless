@@ -17,19 +17,19 @@ class WebhookEndpoint(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["webhook_endpoint"]] = "webhook_endpoint"
     id: str
     """
-    Unique identifier for the webhook endpoint
+    Unique identifier for the object. Zoneless webhook endpoint IDs are prefixed with `we_z_`.
     """
     object: Literal["webhook_endpoint"]
     """
-    String representing the object's type. Objects of the same type share the same value.
+    String representing the object's type. Objects of the same type share the same value. Always `webhook_endpoint`.
     """
     api_version: Optional[str]
     """
-    The API version events are rendered as for this webhook endpoint
+    The API version events are rendered as for this webhook endpoint.
     """
     application: Optional[str]
     """
-    The ID of the associated Connect application
+    The ID of the associated Connect application. Currently always `null` as OAuth applications are not yet supported.
     """
     created: int
     """
@@ -37,11 +37,11 @@ class WebhookEndpoint(ZonelessObject):
     """
     description: Optional[str]
     """
-    An optional description of what the webhook is used for
+    An optional description of what the webhook is used for.
     """
     enabled_events: List[str]
     """
-    The list of events to enable for this endpoint. `['*']` indicates that all events are enabled, except those that require explicit selection.
+    The list of events to enable for this endpoint. `['*']` indicates that all events are enabled.
     """
     livemode: bool
     """
@@ -53,15 +53,19 @@ class WebhookEndpoint(ZonelessObject):
     """
     secret: str
     """
-    The endpoint's secret, used to generate webhook signatures. Only returned at creation.
+    The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** In every later response it is an empty string. See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.
     """
     status: Literal["disabled", "enabled"]
     """
-    The status of the webhook. It can be `enabled` or `disabled`.
+    The status of the webhook.
     """
     url: str
     """
-    The URL of the webhook endpoint.
+    The URL of the webhook endpoint. Must use HTTPS in production.
+    """
+    platform_account: str
+    """
+    The platform account that owns this resource.
     """
     deleted: Optional[Literal[True]]
     """

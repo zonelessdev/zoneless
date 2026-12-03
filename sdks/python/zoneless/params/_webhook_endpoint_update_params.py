@@ -16,7 +16,7 @@ class WebhookEndpointUpdateParams(TypedDict):
     """
     enabled_events: NotRequired[List[str]]
     """
-    The list of events to enable for this endpoint. Specify `['*']` to enable all events.
+    The list of events to enable for this endpoint. Specify `['*']` to enable all events. See the [types of events](https://docs.zoneless.com/events/types).
     """
     metadata: NotRequired[Dict[str, str]]
     """

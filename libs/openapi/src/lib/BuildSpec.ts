@@ -49,6 +49,8 @@ const ERROR_SCHEMA: JsonSchema = {
 
 const IDEMPOTENCY_KEY_REF = '#/components/parameters/IdempotencyKey';
 
+const CONNECTED_ACCOUNT_HEADER = 'Zoneless-Account';
+
 const IDEMPOTENCY_KEY: OpenApiParameter = {
   name: 'Idempotency-Key',
   in: 'header',
@@ -58,14 +60,18 @@ const IDEMPOTENCY_KEY: OpenApiParameter = {
   schema: { type: 'string' },
 };
 
-function ConnectedAccountHeader(required: boolean): OpenApiParameter {
+function ConnectedAccountHeader(
+  required: boolean,
+  example?: string
+): OpenApiParameter {
   return {
-    name: 'Zoneless-Account',
+    name: CONNECTED_ACCOUNT_HEADER,
     in: 'header',
     required,
     description:
       'The ID of a connected account. The request is made on behalf of that account.',
     schema: { type: 'string' },
+    ...(example && { example }),
   };
 }
 
@@ -197,7 +203,12 @@ function BuildOperation(
       ? QueryParameters(query, operation.bracketArrays, example?.params)
       : []),
     ...(operation.connectedAccount
-      ? [ConnectedAccountHeader(operation.connectedAccount === 'required')]
+      ? [
+          ConnectedAccountHeader(
+            operation.connectedAccount === 'required',
+            example?.account
+          ),
+        ]
       : []),
     ...(method === 'post' && operation.idempotent !== false
       ? [{ $ref: IDEMPOTENCY_KEY_REF }]

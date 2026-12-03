@@ -1,10 +1,13 @@
+import { NODE_INIT } from '../src/app/pages/docs/data/shared';
+import type { DocPageSection } from '../src/app/pages/docs/data/types';
+
 /**
- * The attributes a generated reference page shows first, in this order. The
- * rest sit under "More attributes", in the spec's order. A page that is not
- * listed shows every attribute.
+ * What a generated reference page takes from here and not from the spec,
+ * because it is a choice about the page and not about the API.
  *
- * This is the one thing about a generated page that is decided here and not
- * in the spec, because it is a choice about the page and not about the API.
+ * The attributes a page shows first, in this order. The rest sit under "More
+ * attributes", in the spec's order. A page that is not listed shows every
+ * attribute.
  */
 export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
   balance: {
@@ -28,6 +31,75 @@ export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
       'status',
       'type',
     ],
+    list: [],
+  },
+  events: {
+    object: [
+      'id',
+      'object',
+      'account',
+      'api_version',
+      'context',
+      'created',
+      'data',
+      'livemode',
+      'pending_webhooks',
+      'request',
+      'type',
+    ],
+    list: [],
+  },
+  payouts: {
+    object: [
+      'id',
+      'object',
+      'account',
+      'amount',
+      'arrival_date',
+      'automatic',
+      'balance_transaction',
+      'created',
+      'currency',
+      'description',
+      'destination',
+      'failure_code',
+      'failure_message',
+      'livemode',
+      'metadata',
+      'method',
+      'source_type',
+      'statement_descriptor',
+      'status',
+      'type',
+    ],
+    create: [
+      'amount',
+      'currency',
+      'description',
+      'destination',
+      'metadata',
+      'method',
+      'statement_descriptor',
+    ],
+    list: ['arrival_date', 'destination', 'status'],
+  },
+  'webhook-endpoints': {
+    object: [
+      'id',
+      'object',
+      'api_version',
+      'application',
+      'created',
+      'description',
+      'enabled_events',
+      'livemode',
+      'metadata',
+      'secret',
+      'status',
+      'url',
+    ],
+    create: ['enabled_events', 'url'],
+    update: ['description', 'disabled', 'enabled_events', 'metadata', 'url'],
     list: [],
   },
   products: {
@@ -198,4 +270,81 @@ export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
  */
 export const PAGE_IDS: Record<string, Record<string, string>> = {
   topups: { check_deposits: 'check-deposits' },
+};
+
+/**
+ * Sections added to the end of a generated page. They describe helpers of an
+ * SDK that wrap several endpoints, which the spec has no place for.
+ */
+export const EXTRA_SECTIONS: Record<
+  string,
+  Record<string, DocPageSection[]>
+> = {
+  payouts: {
+    broadcast: [
+      {
+        left: [
+          { type: 'heading', level: 2, text: 'Using SDK helper functions' },
+          {
+            type: 'paragraph',
+            text: 'The Node SDK has helper functions that build, sign and broadcast in a single call. For most platforms they are the simplest way to process payouts.',
+          },
+          { type: 'heading', level: 3, text: 'processBatch()' },
+          {
+            type: 'paragraph',
+            text: 'Process up to 10 pending payouts in a single batch. Returns a <code>has_more</code> flag indicating if more payouts remain.',
+            html: true,
+          },
+          { type: 'heading', level: 3, text: 'processAll()' },
+          {
+            type: 'paragraph',
+            text: 'Process all pending payouts automatically, handling multiple batches until none remain. Returns an array of results, one per batch.',
+          },
+        ],
+        right: [
+          {
+            type: 'code',
+            title: 'SDK HELPER FUNCTIONS',
+            tabs: [
+              {
+                id: 'processBatch',
+                label: 'processBatch()',
+                code: `${NODE_INIT}
+
+// Process up to 10 pending payouts
+const result = await zoneless.payouts.processBatch(
+  process.env.SOLANA_SECRET_KEY
+);
+
+console.log(\`Processed \${result.payouts.length} payouts\`);
+console.log(\`Transaction: \${result.signature}\`);
+
+if (result.has_more) {
+  console.log('More payouts pending...');
+}`,
+              },
+              {
+                id: 'processAll',
+                label: 'processAll()',
+                code: `${NODE_INIT}
+
+// Process ALL pending payouts (multiple batches)
+const results = await zoneless.payouts.processAll(
+  process.env.SOLANA_SECRET_KEY
+);
+
+const totalProcessed = results.reduce(
+  (sum, r) => sum + r.payouts.length, 0
+);
+
+console.log(
+  \`Processed \${totalProcessed} payouts in \${results.length} batches\`
+);`,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };

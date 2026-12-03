@@ -243,7 +243,7 @@ class PayoutService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "Payout":
         """
-        Retrieves the details of an existing payout.
+        Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list.
         """
         return cast(
             "Payout",
@@ -266,7 +266,7 @@ class PayoutService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "Payout":
         """
-        Retrieves the details of an existing payout.
+        Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list.
         """
         return cast(
             "Payout",

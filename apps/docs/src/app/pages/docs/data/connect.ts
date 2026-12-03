@@ -11,7 +11,7 @@ import { CHECKOUT_SESSIONS_SUBSECTION } from './checkout-sessions';
 import { CUSTOMERS_SUBSECTION } from './generated/customers';
 import { TRANSFERS_SUBSECTION } from './generated/transfers';
 import { TOPUPS_SUBSECTION } from './generated/topups';
-import { PAYOUTS_SUBSECTION } from './payouts';
+import { PAYOUTS_SUBSECTION } from './generated/payouts';
 import { PAYMENT_INTENTS_SUBSECTION } from './payment-intents';
 import { PAYMENT_LINKS_SUBSECTION } from './payment-links';
 import { PRICES_SUBSECTION } from './generated/prices';
@@ -21,9 +21,10 @@ import { SUBSCRIPTION_ITEMS_SUBSECTION } from './subscription-items';
 import { INVOICE_ITEMS_SUBSECTION } from './invoice-items';
 import { INVOICES_SUBSECTION } from './invoices';
 import { BILLING_SUBSECTION } from './billing';
-import { EVENTS_SUBSECTION } from './events';
+import { EVENTS_SUBSECTION } from './generated/events';
+import { EVENT_TYPES_PAGE } from './event-types';
 import { IDENTITY_VERIFICATION_SESSIONS_SUBSECTION } from './identity-verification-sessions';
-import { WEBHOOK_ENDPOINTS_SUBSECTION } from './webhook-endpoints';
+import { WEBHOOK_ENDPOINTS_SUBSECTION } from './generated/webhook-endpoints';
 
 export const CORE_RESOURCES_SECTION: DocSection = {
   id: 'core-resources',
@@ -33,7 +34,13 @@ export const CORE_RESOURCES_SECTION: DocSection = {
     BALANCE_TRANSACTIONS_SUBSECTION,
     CHARGES_SUBSECTION,
     CUSTOMERS_SUBSECTION,
-    EVENTS_SUBSECTION,
+    {
+      ...EVENTS_SUBSECTION,
+      children: [
+        ...(EVENTS_SUBSECTION.children ?? []),
+        { id: EVENT_TYPES_PAGE.id, title: EVENT_TYPES_PAGE.title },
+      ],
+    },
     PAYMENT_INTENTS_SUBSECTION,
     PAYOUTS_SUBSECTION,
   ],

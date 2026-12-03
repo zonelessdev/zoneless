@@ -16,7 +16,11 @@ import type {
   EnumValue,
   LeftContentBlock,
 } from '../src/app/pages/docs/data/types';
-import { PAGE_IDS, PRIMARY_ATTRIBUTES } from './reference-layout';
+import {
+  EXTRA_SECTIONS,
+  PAGE_IDS,
+  PRIMARY_ATTRIBUTES,
+} from './reference-layout';
 
 /**
  * Generates the API reference pages from the OpenAPI spec, as the page data
@@ -115,12 +119,15 @@ const HEADER = `// File generated from the OpenAPI spec. Do not edit.
 // Run \`npx nx run docs:generate-reference\` after the spec changes.
 `;
 const JSON_CONTENT = 'application/json';
+const ACCOUNT_HEADER = 'Zoneless-Account';
 const DOCS_URL = 'https://docs.zoneless.com';
 const API_KEY = 'sk_live_z_YOUR_API_KEY';
 const CURL_URL = 'https://api.yourdomain.com';
 const SDK_URL = 'https://api.zoneless.com';
 /** The response description the spec gives an operation that does not say what it returns. */
 const NO_RETURNS = 'Successful response.';
+/** A longer enum, such as the type of an event, is a string whose description says where its values are listed. */
+const MAX_ENUM_VALUES = 40;
 /** Shown beside a field that holds an ID and can hold the object instead. */
 const EXPAND_TOOLTIP = {
   label: 'Expandable',
@@ -256,7 +263,14 @@ class Attributes {
     const isExpandable =
       values.some((option) => option.type === 'string') &&
       values.some((option) => this.IsApiObject(option));
-    const value: Schema = isExpandable ? { type: 'string' } : values[0] ?? {};
+    // A field that holds any one of several objects has no fields of its own.
+    const isAnyObject =
+      values.filter((option) => this.IsApiObject(option)).length > 1;
+    const value: Schema = isExpandable
+      ? { type: 'string' }
+      : isAnyObject
+      ? { type: 'object' }
+      : values[0] ?? {};
     const resolved = this.Resolve(value);
     // An array's items, a map's values, or the value itself.
     const mapValues = resolved.additionalProperties;
@@ -294,9 +308,13 @@ class Attributes {
       }),
       ...(isExpandable && { tooltip: EXPAND_TOOLTIP }),
       // A field that can only hold one value says so in its description.
-      ...(enumValues.length > 1 && {
-        enumValues: this.EnumValues(enumValues, property['x-enumDescriptions']),
-      }),
+      ...(enumValues.length > 1 &&
+        enumValues.length <= MAX_ENUM_VALUES && {
+          enumValues: this.EnumValues(
+            enumValues,
+            property['x-enumDescriptions']
+          ),
+        }),
       ...(notes.length > 0 && { enumNote: notes.join('<br/><br/>') }),
       ...(children.length > 0 && { children }),
     };
@@ -345,7 +363,9 @@ class Attributes {
       return 'timestamp';
     }
     if (schema.enum) {
-      return schema.enum.length > 1 ? 'enum' : 'string';
+      return schema.enum.length > 1 && schema.enum.length <= MAX_ENUM_VALUES
+        ? 'enum'
+        : 'string';
     }
     if (schema.type === 'array') {
       const item = this.TypeLabel(this.Resolve(schema.items ?? {}));
@@ -412,7 +432,15 @@ function MainRequest(method: Method): Request {
   );
   const body = method.operation.requestBody?.content[JSON_CONTENT].example;
   const params = (body ?? query) as object;
-  return { ids, ...(Object.keys(params).length > 0 && { params }) };
+  const account = parameters.find(
+    (parameter) =>
+      parameter.in === 'header' && parameter.name === ACCOUNT_HEADER
+  )?.example;
+  return {
+    ids,
+    ...(Object.keys(params).length > 0 && { params }),
+    ...(typeof account === 'string' && { account }),
+  };
 }
 
 function RequestOf(method: Method, example: TitledExample): Request {
@@ -479,7 +507,7 @@ function CurlExample(
   const lines = [
     `curl ${needsVerb ? `-X ${verb} ` : ''}${query ? `"${url}"` : url}`,
     `  -H "x-api-key: ${API_KEY}"`,
-    ...(account ? [`  -H "Zoneless-Account: ${account}"`] : []),
+    ...(account ? [`  -H "${ACCOUNT_HEADER}: ${account}"`] : []),
   ];
   if (!isGet && params) {
     const body = JSON.stringify(params, null, 2).replace(/\n/g, '\n  ');
@@ -672,6 +700,16 @@ class Reference {
         this.MethodPage(tag, service, method)
       ),
     ];
+    const missing = Object.keys(EXTRA_SECTIONS[subsection.id] ?? {}).filter(
+      (pageId) => !pages.some((page) => page.id === pageId)
+    );
+    if (missing.length > 0) {
+      throw new Error(
+        `reference-layout.ts has sections for ${subsection.id}/${missing.join(
+          ', '
+        )}, which is not a page`
+      );
+    }
     const constant = GroupId(tag.name).replace(/-/g, '_').toUpperCase();
     return Format(
       [
@@ -823,6 +861,7 @@ class Reference {
           ],
         },
         ...more,
+        ...(EXTRA_SECTIONS[GroupId(tag.name)]?.[pageId] ?? []),
       ],
     };
   }

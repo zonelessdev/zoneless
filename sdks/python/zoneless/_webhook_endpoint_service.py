@@ -113,7 +113,7 @@ class WebhookEndpointService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "WebhookEndpoint":
         """
-        Retrieves the webhook endpoint with the given ID. The `secret` is not included.
+        Retrieves the webhook endpoint with the given ID.
         """
         return cast(
             "WebhookEndpoint",
@@ -136,7 +136,7 @@ class WebhookEndpointService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "WebhookEndpoint":
         """
-        Retrieves the webhook endpoint with the given ID. The `secret` is not included.
+        Retrieves the webhook endpoint with the given ID.
         """
         return cast(
             "WebhookEndpoint",
@@ -159,7 +159,7 @@ class WebhookEndpointService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "WebhookEndpoint":
         """
-        Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint.
+        Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided.
         """
         return cast(
             "WebhookEndpoint",
@@ -182,7 +182,7 @@ class WebhookEndpointService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "WebhookEndpoint":
         """
-        Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint.
+        Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided.
         """
         return cast(
             "WebhookEndpoint",

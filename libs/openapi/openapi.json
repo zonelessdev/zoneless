@@ -71,6 +71,22 @@
       ]
     },
     {
+      "name": "Events",
+      "description": "Events allow you to track and react to activity in your Zoneless integration. When the state of another API resource changes, Zoneless creates an Event object that contains all the relevant information associated with that action, including the affected API resource.\n\nFor example, a successful payout triggers a `payout.paid` event, which contains the [Payout](https://docs.zoneless.com/payouts/object) in the event's `data` property. Some actions trigger multiple events.\n\nConfigure a [webhook endpoint](https://docs.zoneless.com/webhook-endpoints/object) in your platform to listen for events that represent actions your integration needs to respond to. You can also retrieve individual events or a list of events from the API.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/events"
+      },
+      "x-zoneless-object-name": "Event",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Event retention:",
+          "text": "You can access events through the API for 30 days."
+        }
+      ]
+    },
+    {
       "name": "Login Links",
       "description": "Login Links are single-use URLs that take an Express account directly to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard rather than through an onboarding flow.\n\nYou can only create login links for Express accounts that are connected to your platform. The connected account must have already completed onboarding and have access to the Express Dashboard.",
       "externalDocs": {
@@ -83,6 +99,32 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "Login links are for returning users who have already completed onboarding. For new accounts that need to complete onboarding, use [Account Links](https://docs.zoneless.com/account-links/object) instead."
+        }
+      ]
+    },
+    {
+      "name": "Payouts",
+      "description": "A Payout object is created when you send funds from a connected account's Zoneless balance to their external Solana wallet. A payout stays `pending` until you process it, and then typically completes within seconds.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/payouts"
+      },
+      "x-zoneless-object-name": "Payout",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Payouts track sending USDC from a connected account's balance to their Solana wallet. In live mode, processing a payout signs and broadcasts a Solana transaction from the platform wallet, which needs enough USDC to cover it and SOL for network fees."
+        },
+        {
+          "variant": "warning",
+          "title": "Processing payouts:",
+          "text": "Creating a payout does not send it. Process pending payouts with the [build](https://docs.zoneless.com/payouts/build) and [broadcast](https://docs.zoneless.com/payouts/broadcast) endpoints, or with the SDK helpers that wrap them. Live mode needs your platform wallet to sign the transaction. Simulated test mode uses the same endpoints without a real signature: pass the unsigned transaction through to broadcast."
+        },
+        {
+          "variant": "warning",
+          "title": "Important:",
+          "text": "Unlike bank transfers, blockchain transactions cannot be reversed. There is no `/reverse` endpoint. Ensure payouts are correct before creating them."
         }
       ]
     },
@@ -133,6 +175,22 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "Transfers move USDC from your platform's balance to a connected account's balance. The connected account can then receive payouts to their Solana wallet."
+        }
+      ]
+    },
+    {
+      "name": "Webhook Endpoints",
+      "description": "You can configure webhook endpoints via the API to be notified about events that happen in your Zoneless platform. When an event occurs (such as a payout completing or an account being updated), Zoneless sends a signed POST request to your configured URL with the event data.\n\nEach webhook endpoint can subscribe to specific event types, or use `['*']` to receive all events. The webhook payload contains the full [Event object](https://docs.zoneless.com/events/object) including the affected resource.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/webhook_endpoints"
+      },
+      "x-zoneless-object-name": "Webhook Endpoint",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Delivery status:",
+          "text": "A delivery that does not receive a `2xx` response is recorded as failed. Use `event.id` for idempotent processing and the Events API when reconciling application state."
         }
       ]
     }
@@ -5901,6 +5959,10 @@
         "summary": "Retrieve an event",
         "description": "Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.",
         "tags": ["Events"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/events/retrieve"
+        },
         "parameters": [
           {
             "name": "id",
@@ -5908,12 +5970,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "evt_z_1Nv0FGQ9RKHgCVdK"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an `Event` object if a valid identifier was provided. All events share a common structure. The only property that differs is `data`.\n\nIn each case, `data` has an attribute called `object`, and its value is the same as retrieving that object directly from the API. For example, a `payout.paid` event has the same information as retrieving the payout would.\n\nWhere the attributes of an object have changed, `data` also contains a dictionary called `previous_attributes` with the values they had before.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5941,6 +6004,10 @@
         "summary": "List all events",
         "description": "Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts.",
         "tags": ["Events"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/events/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -5989,7 +6056,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "related_object",
@@ -6037,7 +6105,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` events, starting after event `starting_after`. Each entry in the array is a separate `Event` object. If no more events are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12813,6 +12881,17 @@
         "summary": "Create a payout",
         "description": "Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an \"Insufficient Funds\" error.",
         "tags": ["Payouts"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Platform requirements:",
+            "text": "Your platform's wallet must have sufficient USDC to cover the payout amount, plus SOL for network fees. Zoneless transfers USDC from the platform wallet to the connected account's wallet."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payouts/create"
+        },
         "parameters": [
           {
             "name": "Zoneless-Account",
@@ -12821,7 +12900,8 @@
             "description": "The ID of a connected account. The request is made on behalf of that account.",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -12841,7 +12921,7 @@
                   },
                   "currency": {
                     "default": "usdc",
-                    "description": "Currency code, in lowercase. Defaults to `usdc`.",
+                    "description": "Currency code, in lowercase. Defaults to `usdc`.\n\n**Difference from Stripe:** Zoneless uses `usdc` for USDC stablecoin payouts.",
                     "type": "string"
                   },
                   "description": {
@@ -12849,7 +12929,7 @@
                     "type": "string"
                   },
                   "destination": {
-                    "description": "The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used.",
+                    "description": "The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used.\n\n**Difference from Stripe:** Stripe uses bank account or card IDs. Zoneless uses external wallet IDs (`wa_z_` prefix).",
                     "type": "string",
                     "minLength": 1
                   },
@@ -12862,6 +12942,10 @@
                   },
                   "method": {
                     "description": "The method used to send this payout. Defaults to `instant`.",
+                    "x-enumDescriptions": {
+                      "standard": "Standard transfer timing.",
+                      "instant": "Immediate transfer to the destination wallet."
+                    },
                     "default": "instant",
                     "type": "string",
                     "enum": ["standard", "instant"]
@@ -12873,13 +12957,17 @@
                   }
                 },
                 "required": ["amount"]
+              },
+              "example": {
+                "amount": 110000,
+                "currency": "usdc"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `Payout` object if the call succeeds. The payout is created in `pending` status in both test and live mode. Process it with the [build](https://docs.zoneless.com/payouts/build) and [broadcast](https://docs.zoneless.com/payouts/broadcast) endpoints, or with the SDK helpers that wrap them. Simulated test mode still requires this step; broadcast the unsigned transaction instead of a signed one.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12905,6 +12993,10 @@
         "summary": "List all payouts",
         "description": "Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first.",
         "tags": ["Payouts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payouts/list"
+        },
         "parameters": [
           {
             "name": "arrival_date",
@@ -12991,7 +13083,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -13024,7 +13117,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` payouts, starting after payout `starting_after`. Each entry in the array is a separate `Payout` object. If no other payouts are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13076,6 +13169,18 @@
         "description": "Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint.",
         "tags": ["Payouts"],
         "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Zoneless extension:",
+            "text": "This endpoint is specific to Zoneless. Together, the build and broadcast endpoints let your platform sign payout transactions with its own wallet, so its secret key never leaves your servers."
+          },
+          {
+            "variant": "info",
+            "title": "Self-custodial signing:",
+            "text": "This endpoint returns an unsigned Solana transaction. Sign it locally with your platform's secret key, then use the [broadcast endpoint](https://docs.zoneless.com/payouts/broadcast) to submit it to the blockchain."
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -13100,17 +13205,77 @@
                   }
                 },
                 "required": ["payouts"]
+              },
+              "example": {
+                "payouts": ["po_z_1Nv0FGQ9RKHgCVdK", "po_z_2Xw1GHR0SKIiDWeL"]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `payout_batch_build` object containing the unsigned transaction (base64-encoded), the blockhash, estimated fees, and the payout objects included in the batch. In live mode, this call raises an error and leaves the payouts `pending` if the platform wallet lacks the USDC for the batch or the SOL for network fees, or if a destination is the platform wallet itself.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PayoutBatchBuildResponse"
+                },
+                "example": {
+                  "object": "payout_batch_build",
+                  "unsigned_transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAHDw...",
+                  "estimated_fee_lamports": 5000,
+                  "blockhash": "GHtXQBsoZHVnNFa9YevAzFr17DJjgHXk3ycTKD5xD3Zi",
+                  "last_valid_block_height": 158436852,
+                  "payouts": [
+                    {
+                      "id": "po_z_1Nv0FGQ9RKHgCVdK",
+                      "object": "payout",
+                      "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+                      "amount": 110000,
+                      "arrival_date": 1704067200,
+                      "automatic": false,
+                      "balance_transaction": "txn_z_1Nv0FGQ9RKHgCVdK",
+                      "created": 1704067200,
+                      "currency": "usdc",
+                      "description": "Weekly seller payout",
+                      "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+                      "failure_code": null,
+                      "failure_message": null,
+                      "livemode": true,
+                      "metadata": {},
+                      "method": "instant",
+                      "source_type": "wallet",
+                      "statement_descriptor": null,
+                      "status": "pending",
+                      "type": "wallet",
+                      "platform_account": "acct_z_Platform123abc"
+                    },
+                    {
+                      "id": "po_z_2Xw1GHR0SKIiDWeL",
+                      "object": "payout",
+                      "account": "acct_z_2Xw1GHR0SKIiDWeL",
+                      "amount": 50000,
+                      "arrival_date": 1704067200,
+                      "automatic": false,
+                      "balance_transaction": "txn_z_2Xw1GHR0SKIiDWeL",
+                      "created": 1704067200,
+                      "currency": "usdc",
+                      "description": null,
+                      "destination": "wa_z_2Xw1GHR0SKIiDWeL",
+                      "failure_code": null,
+                      "failure_message": null,
+                      "livemode": true,
+                      "metadata": {},
+                      "method": "instant",
+                      "source_type": "wallet",
+                      "statement_descriptor": null,
+                      "status": "pending",
+                      "type": "wallet",
+                      "platform_account": "acct_z_Platform123abc"
+                    }
+                  ],
+                  "total_amount": 160000,
+                  "recipients_count": 2
                 }
               }
             }
@@ -13135,6 +13300,18 @@
         "description": "Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.",
         "tags": ["Payouts"],
         "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Zoneless extension:",
+            "text": "This endpoint is specific to Zoneless. Together, the build and broadcast endpoints let your platform sign payout transactions with its own wallet, so its secret key never leaves your servers."
+          },
+          {
+            "variant": "warning",
+            "title": "Important:",
+            "text": "The transaction must be signed before calling this endpoint. Use your Solana wallet to sign the `unsigned_transaction` returned by the [build endpoint](https://docs.zoneless.com/payouts/build)."
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -13173,17 +13350,89 @@
                   }
                 },
                 "required": ["signed_transaction", "payouts"]
+              },
+              "example": {
+                "signed_transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAHDw...",
+                "payouts": ["po_z_1Nv0FGQ9RKHgCVdK", "po_z_2Xw1GHR0SKIiDWeL"],
+                "blockhash": "GHtXQBsoZHVnNFa9YevAzFr17DJjgHXk3ycTKD5xD3Zi",
+                "last_valid_block_height": 158436852
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `payout_batch_broadcast` object containing the transaction signature, status, viewer URL, and the updated payout objects. Every payout has its status set to `paid` on success, or `failed` if the transaction failed.\n\nAfter broadcasting, Zoneless sends a `payout.paid` or `payout.failed` event for each payout in the batch.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PayoutBatchBroadcastResponse"
+                },
+                "example": {
+                  "object": "payout_batch_broadcast",
+                  "signature": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                  "status": "paid",
+                  "viewer_url": "https://solscan.io/tx/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                  "payouts": [
+                    {
+                      "id": "po_z_1Nv0FGQ9RKHgCVdK",
+                      "object": "payout",
+                      "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+                      "amount": 110000,
+                      "arrival_date": 1704067200,
+                      "automatic": false,
+                      "balance_transaction": "txn_z_1Nv0FGQ9RKHgCVdK",
+                      "created": 1704067200,
+                      "currency": "usdc",
+                      "description": "Weekly seller payout",
+                      "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+                      "failure_code": null,
+                      "failure_message": null,
+                      "livemode": true,
+                      "metadata": {
+                        "network": "solana-mainnet",
+                        "blockchain_tx": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                        "viewer_url": "https://solscan.io/tx/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                        "gas_fee": 0,
+                        "gas_fee_currency": "sol"
+                      },
+                      "method": "instant",
+                      "source_type": "wallet",
+                      "statement_descriptor": null,
+                      "status": "paid",
+                      "type": "wallet",
+                      "platform_account": "acct_z_Platform123abc"
+                    },
+                    {
+                      "id": "po_z_2Xw1GHR0SKIiDWeL",
+                      "object": "payout",
+                      "account": "acct_z_2Xw1GHR0SKIiDWeL",
+                      "amount": 50000,
+                      "arrival_date": 1704067200,
+                      "automatic": false,
+                      "balance_transaction": "txn_z_2Xw1GHR0SKIiDWeL",
+                      "created": 1704067200,
+                      "currency": "usdc",
+                      "description": null,
+                      "destination": "wa_z_2Xw1GHR0SKIiDWeL",
+                      "failure_code": null,
+                      "failure_message": null,
+                      "livemode": true,
+                      "metadata": {
+                        "network": "solana-mainnet",
+                        "blockchain_tx": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                        "viewer_url": "https://solscan.io/tx/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                        "gas_fee": 0,
+                        "gas_fee_currency": "sol"
+                      },
+                      "method": "instant",
+                      "source_type": "wallet",
+                      "statement_descriptor": null,
+                      "status": "paid",
+                      "type": "wallet",
+                      "platform_account": "acct_z_Platform123abc"
+                    }
+                  ]
                 }
               }
             }
@@ -13207,6 +13456,10 @@
         "summary": "Update a payout",
         "description": "Updates the specified payout. This request only accepts `metadata`.",
         "tags": ["Payouts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payouts/update"
+        },
         "parameters": [
           {
             "name": "payout",
@@ -13214,7 +13467,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "po_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -13235,13 +13489,18 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Payout` object if the update succeeds. This call raises an error if update parameters are invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13265,8 +13524,12 @@
       "get": {
         "operationId": "GetPayoutsPayout",
         "summary": "Retrieve a payout",
-        "description": "Retrieves the details of an existing payout.",
+        "description": "Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list.",
         "tags": ["Payouts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payouts/retrieve"
+        },
         "parameters": [
           {
             "name": "payout",
@@ -13274,12 +13537,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "po_z_1Nv0FGQ9RKHgCVdK"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Payout` object if you provide a valid identifier. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13307,6 +13571,17 @@
         "summary": "Cancel a payout",
         "description": "Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled.",
         "tags": ["Payouts"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Important:",
+            "text": "Payouts can only be canceled while in `pending` status. Once a payout transitions to `in_transit` or `paid`, it cannot be canceled or reversed. Blockchain transactions are final."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payouts/cancel"
+        },
         "parameters": [
           {
             "name": "payout",
@@ -13314,7 +13589,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "po_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -13322,7 +13598,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Payout` object with `status` set to `canceled` if the cancellation succeeds. Returns an error if the payout has already been sent or is not in `pending` status.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19653,6 +19929,17 @@
         "summary": "Create a webhook endpoint",
         "description": "Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures.",
         "tags": ["Webhook Endpoints"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Save your secret:",
+            "text": "The `secret` field is only returned when the webhook endpoint is created. Store it securely. You need it to verify webhook signatures."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/webhook_endpoints/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -19670,7 +19957,7 @@
                     "type": "string"
                   },
                   "connect": {
-                    "description": "Whether this endpoint receives events from connected accounts (`true`) or only from your account (`false`). Defaults to `false`.",
+                    "description": "Accepted for compatibility and ignored. Every webhook endpoint receives the events of your platform and of its connected accounts.",
                     "type": "boolean"
                   },
                   "description": {
@@ -19684,7 +19971,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "The list of events to enable for this endpoint. Specify `['*']` to enable all events."
+                    "description": "The list of events to enable for this endpoint. Specify `['*']` to enable all events. See the [types of events](https://docs.zoneless.com/events/types)."
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -19700,13 +19987,17 @@
                   }
                 },
                 "required": ["enabled_events", "url"]
+              },
+              "example": {
+                "enabled_events": ["payout.paid", "payout.failed"],
+                "url": "https://example.com/my/webhook/endpoint"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the webhook endpoint object with the `secret` field populated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19732,6 +20023,10 @@
         "summary": "List all webhook endpoints",
         "description": "Returns a list of your webhook endpoints.",
         "tags": ["Webhook Endpoints"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/webhook_endpoints/list"
+        },
         "parameters": [
           {
             "name": "ending_before",
@@ -19751,7 +20046,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -19765,7 +20061,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` webhook endpoints, starting after webhook endpoint `starting_after`. Each entry in the array is a separate `Webhook Endpoint` object. If no more webhook endpoints are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19793,6 +20089,28 @@
                     }
                   },
                   "required": ["object", "data", "has_more", "url"]
+                },
+                "example": {
+                  "object": "list",
+                  "url": "/v1/webhook_endpoints",
+                  "has_more": false,
+                  "data": [
+                    {
+                      "id": "we_z_1Mr5jULkdIwHu7ix",
+                      "object": "webhook_endpoint",
+                      "api_version": null,
+                      "application": null,
+                      "created": 1704067200,
+                      "description": "Webhook for payout notifications",
+                      "enabled_events": ["payout.paid", "payout.failed"],
+                      "livemode": true,
+                      "metadata": {},
+                      "secret": "",
+                      "status": "enabled",
+                      "url": "https://example.com/my/webhook/endpoint",
+                      "platform_account": "acct_z_Platform123abc"
+                    }
+                  ]
                 }
               }
             }
@@ -19814,8 +20132,19 @@
       "get": {
         "operationId": "GetWebhookEndpointsWebhookEndpoint",
         "summary": "Retrieve a webhook endpoint",
-        "description": "Retrieves the webhook endpoint with the given ID. The `secret` is not included.",
+        "description": "Retrieves the webhook endpoint with the given ID.",
         "tags": ["Webhook Endpoints"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Note:",
+            "text": "The `secret` is only returned once, when the webhook endpoint is created. In every later response it is an empty string."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/webhook_endpoints/retrieve"
+        },
         "parameters": [
           {
             "name": "webhook_endpoint",
@@ -19823,16 +20152,32 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "we_z_1Mr5jULkdIwHu7ix"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a webhook endpoint if a valid webhook endpoint ID was provided. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WebhookEndpoint"
+                },
+                "example": {
+                  "id": "we_z_1Mr5jULkdIwHu7ix",
+                  "object": "webhook_endpoint",
+                  "api_version": null,
+                  "application": null,
+                  "created": 1704067200,
+                  "description": "Webhook for payout notifications",
+                  "enabled_events": ["payout.paid", "payout.failed"],
+                  "livemode": true,
+                  "metadata": {},
+                  "secret": "",
+                  "status": "enabled",
+                  "url": "https://example.com/my/webhook/endpoint",
+                  "platform_account": "acct_z_Platform123abc"
                 }
               }
             }
@@ -19852,8 +20197,12 @@
       "post": {
         "operationId": "PostWebhookEndpointsWebhookEndpoint",
         "summary": "Update a webhook endpoint",
-        "description": "Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint.",
+        "description": "Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided.",
         "tags": ["Webhook Endpoints"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/webhook_endpoints/update"
+        },
         "parameters": [
           {
             "name": "webhook_endpoint",
@@ -19861,7 +20210,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "we_z_1Mr5jULkdIwHu7ix"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -19896,7 +20246,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "The list of events to enable for this endpoint. Specify `['*']` to enable all events."
+                    "description": "The list of events to enable for this endpoint. Specify `['*']` to enable all events. See the [types of events](https://docs.zoneless.com/events/types)."
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -19911,17 +20261,44 @@
                     "description": "The URL of the webhook endpoint."
                   }
                 }
+              },
+              "example": {
+                "enabled_events": [
+                  "payout.paid",
+                  "payout.failed",
+                  "payout.created"
+                ],
+                "url": "https://example.com/new_endpoint"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated webhook endpoint object if successful. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WebhookEndpoint"
+                },
+                "example": {
+                  "id": "we_z_1Mr5jULkdIwHu7ix",
+                  "object": "webhook_endpoint",
+                  "api_version": null,
+                  "application": null,
+                  "created": 1704067200,
+                  "description": "Webhook for payout notifications",
+                  "enabled_events": [
+                    "payout.paid",
+                    "payout.failed",
+                    "payout.created"
+                  ],
+                  "livemode": true,
+                  "metadata": {},
+                  "secret": "",
+                  "status": "enabled",
+                  "url": "https://example.com/new_endpoint",
+                  "platform_account": "acct_z_Platform123abc"
                 }
               }
             }
@@ -19943,6 +20320,10 @@
         "summary": "Delete a webhook endpoint",
         "description": "Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events.",
         "tags": ["Webhook Endpoints"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/webhook_endpoints/delete"
+        },
         "parameters": [
           {
             "name": "webhook_endpoint",
@@ -19950,12 +20331,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "we_z_1Mr5jULkdIwHu7ix"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "An object with the deleted webhook endpoint's ID. Otherwise, this call raises an error, such as if the webhook endpoint has already been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29075,41 +29457,41 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless event IDs are prefixed with `evt_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `event`.",
             "type": "string",
             "enum": ["event"]
           },
           "account": {
-            "description": "The connected account that originates the event",
+            "description": "The connected account that originates the event.",
             "type": ["string", "null"]
           },
           "api_version": {
-            "description": "The API version used to render `data` when the event was created",
+            "description": "The API version used to render `data` when the event was created.",
             "type": ["string", "null"]
           },
           "context": {
-            "description": "Authentication context needed to fetch the event or related object",
+            "description": "Authentication context needed to fetch the event or related object.",
             "type": ["string", "null"]
           },
           "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "livemode": {
-            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "data": {
-            "description": "Object containing data associated with the event",
+            "description": "Object containing data associated with the event.",
             "type": "object",
             "properties": {
               "object": {
-                "description": "Object containing the API resource relevant to the event",
+                "description": "Object containing the API resource relevant to the event. For example, an `account.updated` event contains a full [Account object](https://docs.zoneless.com/accounts/object).",
                 "anyOf": [
                   {
                     "$ref": "#/components/schemas/Account"
@@ -29187,33 +29569,33 @@
                 ]
               },
               "previous_attributes": {
-                "description": "Object containing the names of the updated attributes and their values prior to the event (only included in events of type `*.updated`)",
+                "description": "Object containing the names of the updated attributes and their values prior to the event. Only included in events of type `*.updated`. If an array attribute has any updated elements, this object contains the entire array.",
                 "type": ["object", "null"]
               }
             },
             "required": ["object", "previous_attributes"]
           },
           "pending_webhooks": {
-            "description": "Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify",
+            "description": "Number of webhooks that haven't been successfully delivered (for example, to return a 2xx response) to the URLs you specify.",
             "type": "integer"
           },
           "request": {
-            "description": "Information on the API request that triggers the event",
+            "description": "Information on the API request that triggers the event.",
             "type": ["object", "null"],
             "properties": {
               "id": {
-                "description": "ID of the API request that caused the event. If null, the event was automatic",
+                "description": "ID of the API request that caused the event. If null, the event was automatic (e.g., a scheduled payout).",
                 "type": ["string", "null"]
               },
               "idempotency_key": {
-                "description": "The idempotency key transmitted during the request, if any",
+                "description": "The idempotency key transmitted during the request, if any.",
                 "type": ["string", "null"]
               }
             },
             "required": ["id", "idempotency_key"]
           },
           "type": {
-            "description": "Description of the event (for example, `invoice.created` or `charge.refunded`)",
+            "description": "Description of the event (for example, `account.updated` or `payout.paid`). See the [types of events](https://docs.zoneless.com/events/types).",
             "type": "string",
             "enum": [
               "*",
@@ -29300,7 +29682,7 @@
             ]
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource.",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -29318,6 +29700,56 @@
           "request",
           "type",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "evt_z_1Nv0FGQ9RKHgCVdK",
+            "object": "event",
+            "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+            "api_version": null,
+            "context": null,
+            "created": 1704067200,
+            "data": {
+              "object": {
+                "id": "po_z_1Nv0FGQ9RKHgCVdK",
+                "object": "payout",
+                "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+                "amount": 110000,
+                "arrival_date": 1704067200,
+                "automatic": false,
+                "balance_transaction": "txn_z_1Nv0FGQ9RKHgCVdK",
+                "created": 1704067200,
+                "currency": "usdc",
+                "description": "Weekly seller payout",
+                "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+                "failure_code": null,
+                "failure_message": null,
+                "livemode": true,
+                "metadata": {
+                  "network": "solana-mainnet",
+                  "blockchain_tx": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                  "viewer_url": "https://solscan.io/tx/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+                  "gas_fee": 0,
+                  "gas_fee_currency": "sol"
+                },
+                "method": "instant",
+                "source_type": "wallet",
+                "statement_descriptor": null,
+                "status": "paid",
+                "type": "wallet",
+                "platform_account": "acct_z_Platform123abc"
+              },
+              "previous_attributes": null
+            },
+            "livemode": true,
+            "pending_webhooks": 1,
+            "request": {
+              "id": "req_z_abc123",
+              "idempotency_key": null
+            },
+            "type": "payout.paid",
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "ExternalWallet": {
@@ -33497,54 +33929,54 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless payout IDs are prefixed with `po_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["payout"]
           },
           "account": {
-            "description": "The connected account ID this payout belongs to",
+            "description": "The connected account ID this payout belongs to.",
             "type": "string"
           },
           "amount": {
-            "description": "The amount (in cents) that transfers to the external wallet",
+            "description": "The amount (in cents) that transfers to the connected account's wallet.",
             "type": "integer"
           },
           "arrival_date": {
-            "description": "Unix timestamp in seconds when the payout is expected to arrive",
+            "description": "Date when the payout arrived at the destination wallet. Until the payout is paid, this is the time it was created.\n\n**Difference from Stripe:** Stripe payouts can take days to arrive at a bank account. Zoneless payouts on Solana typically complete within seconds.",
             "type": "integer",
             "format": "unix-time"
           },
           "automatic": {
-            "description": "Returns true if the payout is created by an automated payout schedule",
+            "description": "Returns `true` if the payout is created by an automated payout schedule and `false` if it's requested manually via the API.",
             "type": "boolean"
           },
           "balance_transaction": {
-            "description": "ID of the balance transaction that describes the impact of this payout",
+            "description": "ID of the balance transaction that describes the impact of this payout on the connected account's balance.",
             "type": ["string", "null"]
           },
           "created": {
-            "description": "Unix timestamp in seconds when the payout was created",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.\n\n**Difference from Stripe:** Stripe uses ISO currency codes like `usd`. Zoneless uses `usdc` for USDC stablecoin payouts.",
             "type": "string"
           },
           "description": {
-            "description": "An arbitrary string attached to the object",
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "destination": {
-            "description": "ID of the external wallet the payout is sent to",
+            "description": "ID of the external wallet the payout is sent to.\n\n**Difference from Stripe:** Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (`wa_z_` prefix) representing a Solana wallet address.",
             "type": "string"
           },
           "failure_code": {
-            "description": "Error code that provides a reason for a payout failure, if available",
+            "description": "Error code that provides a reason for a payout failure, if available.",
             "type": ["string", "null"],
             "enum": [
               "insufficient_funds",
@@ -33558,18 +33990,27 @@
               "sanctioned_address",
               "blockchain_error",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "insufficient_funds": "The connected account has insufficient funds in their balance.",
+              "wallet_not_found": "The destination wallet could not be found or is invalid.",
+              "sanctioned_address": "The destination wallet is on a sanctions list.",
+              "blockchain_error": "The Solana blockchain returned an error during transfer.",
+              "could_not_process": "The payout could not be processed.",
+              "declined": "The payout was declined.",
+              "invalid_currency": "The currency is not supported."
+            }
           },
           "failure_message": {
-            "description": "Message that provides the reason for a payout failure, if available",
+            "description": "Message that provides the reason for a payout failure, if available.",
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "Has the value true if the object exists in live mode or false if in test mode",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
-            "description": "Set of key-value pairs for storing additional information",
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nAfter a successful payout, this object also holds the details of the blockchain transaction: `network`, `blockchain_tx`, `viewer_url`, `gas_fee` and `gas_fee_currency`.",
             "type": "object",
             "properties": {
               "blockchain_tx": {
@@ -33605,21 +34046,25 @@
             }
           },
           "method": {
-            "description": "The method used to send this payout: standard or instant",
+            "description": "The method used to send this payout.\n\n**Difference from Stripe:** Zoneless defaults to `instant` since Solana transactions settle in seconds. Stripe defaults to `standard` for bank transfers.",
             "type": "string",
-            "enum": ["instant", "standard"]
+            "enum": ["instant", "standard"],
+            "x-enumDescriptions": {
+              "instant": "Immediate transfer to the destination wallet. Default for Zoneless.",
+              "standard": "Standard transfer timing."
+            }
           },
           "source_type": {
-            "description": "The source balance this payout came from",
+            "description": "The source balance this payout came from. Always `wallet` for Zoneless.\n\n**Difference from Stripe:** Stripe uses `card`, `bank_account`, or `fpx`. Zoneless uses `wallet` representing the USDC balance.",
             "type": "string",
             "enum": ["wallet"]
           },
           "statement_descriptor": {
-            "description": "Extra information about a payout that displays on the user's statement",
+            "description": "Extra information about the payout for internal reference. This is stored for record-keeping but does not appear on blockchain transactions.\n\n**Difference from Stripe:** Bank statement descriptors don't apply to blockchain transactions. This field is retained for API compatibility.",
             "type": ["string", "null"]
           },
           "status": {
-            "description": "Current status of the payout",
+            "description": "Current status of the payout.",
             "type": "string",
             "enum": [
               "pending",
@@ -33628,15 +34073,23 @@
               "canceled",
               "paid",
               "in_transit"
-            ]
+            ],
+            "x-enumDescriptions": {
+              "pending": "The payout has been created and is waiting to be sent.",
+              "processing": "The payout is being prepared for blockchain submission.",
+              "in_transit": "The payout has been submitted to the Solana blockchain and is awaiting confirmation.",
+              "paid": "The payout has been confirmed on the blockchain.",
+              "failed": "The payout failed. Check `failure_code` and `failure_message` for details.",
+              "canceled": "The payout was canceled before it was sent."
+            }
           },
           "type": {
-            "description": "Can be 'wallet' for crypto payouts (equivalent to Stripe's 'bank_account' or 'card')",
+            "description": "The destination type. Always `wallet` for Zoneless USDC payouts.\n\n**Difference from Stripe:** Stripe uses `bank_account` or `card`. Zoneless uses `wallet` for Solana wallets.",
             "type": "string",
             "enum": ["wallet"]
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -33660,6 +34113,37 @@
           "status",
           "type",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "po_z_1Nv0FGQ9RKHgCVdK",
+            "object": "payout",
+            "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+            "amount": 110000,
+            "arrival_date": 1704067200,
+            "automatic": false,
+            "balance_transaction": "txn_z_1Nv0FGQ9RKHgCVdK",
+            "created": 1704067200,
+            "currency": "usdc",
+            "description": "Weekly seller payout",
+            "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+            "failure_code": null,
+            "failure_message": null,
+            "livemode": true,
+            "metadata": {
+              "network": "solana-mainnet",
+              "blockchain_tx": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+              "viewer_url": "https://solscan.io/tx/5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+              "gas_fee": 0,
+              "gas_fee_currency": "sol"
+            },
+            "method": "instant",
+            "source_type": "wallet",
+            "statement_descriptor": null,
+            "status": "paid",
+            "type": "wallet",
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "PayoutBatchBroadcastResponse": {
@@ -36257,20 +36741,20 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the webhook endpoint",
+            "description": "Unique identifier for the object. Zoneless webhook endpoint IDs are prefixed with `we_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `webhook_endpoint`.",
             "type": "string",
             "enum": ["webhook_endpoint"]
           },
           "api_version": {
-            "description": "The API version events are rendered as for this webhook endpoint",
+            "description": "The API version events are rendered as for this webhook endpoint.",
             "type": ["string", "null"]
           },
           "application": {
-            "description": "The ID of the associated Connect application",
+            "description": "The ID of the associated Connect application. Currently always `null` as OAuth applications are not yet supported.",
             "type": ["string", "null"]
           },
           "created": {
@@ -36279,11 +36763,11 @@
             "format": "unix-time"
           },
           "description": {
-            "description": "An optional description of what the webhook is used for",
+            "description": "An optional description of what the webhook is used for.",
             "type": ["string", "null"]
           },
           "enabled_events": {
-            "description": "The list of events to enable for this endpoint. `['*']` indicates that all events are enabled, except those that require explicit selection.",
+            "description": "The list of events to enable for this endpoint. `['*']` indicates that all events are enabled.",
             "type": "array",
             "items": {
               "type": "string"
@@ -36301,17 +36785,26 @@
             }
           },
           "secret": {
-            "description": "The endpoint's secret, used to generate webhook signatures. Only returned at creation.",
+            "description": "The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** In every later response it is an empty string. See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.",
             "type": "string"
           },
           "status": {
-            "description": "The status of the webhook. It can be `enabled` or `disabled`.",
+            "description": "The status of the webhook.",
             "type": "string",
-            "enum": ["disabled", "enabled"]
+            "enum": ["disabled", "enabled"],
+            "x-enumDescriptions": {
+              "enabled": "The webhook endpoint is active and will receive events.",
+              "disabled": "The webhook endpoint is disabled and will not receive events."
+            }
           },
           "url": {
-            "description": "The URL of the webhook endpoint.",
+            "description": "The URL of the webhook endpoint. Must use HTTPS in production.",
             "type": "string"
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource.",
+            "type": "string",
+            "x-zoneless-extension": true
           }
         },
         "required": [
@@ -36326,7 +36819,25 @@
           "metadata",
           "secret",
           "status",
-          "url"
+          "url",
+          "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "we_z_1Mr5jULkdIwHu7ix",
+            "object": "webhook_endpoint",
+            "api_version": null,
+            "application": null,
+            "created": 1704067200,
+            "description": "Webhook for payout notifications",
+            "enabled_events": ["payout.paid", "payout.failed"],
+            "livemode": true,
+            "metadata": {},
+            "secret": "whsec_z_wRNftLajMZNeslQOP6vEPm4iVx5NlZ6z",
+            "status": "enabled",
+            "url": "https://example.com/my/webhook/endpoint",
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "WebhookEndpointDeletedResponse": {

@@ -4,7 +4,7 @@ import { PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 
 const ENABLED_EVENTS_DESCRIPTION =
-  "The list of events to enable for this endpoint. Specify `['*']` to enable all events.";
+  "The list of events to enable for this endpoint. Specify `['*']` to enable all events. See the [types of events](https://docs.zoneless.com/events/types).";
 
 /**
  * Schema for creating a webhook endpoint.
@@ -39,7 +39,7 @@ export const CreateWebhookEndpointSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      'Whether this endpoint receives events from connected accounts (`true`) or only from your account (`false`). Defaults to `false`.'
+      'Accepted for compatibility and ignored. Every webhook endpoint receives the events of your platform and of its connected accounts.'
     ),
   description: z
     .string()

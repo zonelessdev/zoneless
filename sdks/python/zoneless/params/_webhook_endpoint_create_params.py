@@ -12,7 +12,7 @@ class WebhookEndpointCreateParams(TypedDict):
     """
     connect: NotRequired[bool]
     """
-    Whether this endpoint receives events from connected accounts (`true`) or only from your account (`false`). Defaults to `false`.
+    Accepted for compatibility and ignored. Every webhook endpoint receives the events of your platform and of its connected accounts.
     """
     description: NotRequired[str]
     """
@@ -20,7 +20,7 @@ class WebhookEndpointCreateParams(TypedDict):
     """
     enabled_events: List[str]
     """
-    The list of events to enable for this endpoint. Specify `['*']` to enable all events.
+    The list of events to enable for this endpoint. Specify `['*']` to enable all events. See the [types of events](https://docs.zoneless.com/events/types).
     """
     metadata: NotRequired[Dict[str, str]]
     """
