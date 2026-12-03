@@ -20,13 +20,13 @@ class PaymentLink(ZonelessObject):
         class HostedConfirmation(ZonelessObject):
             custom_message: Optional[str]
             """
-            Custom message shown on the confirmation page.
+            The custom message displayed to the customer after the purchase is complete.
             """
 
         class Redirect(ZonelessObject):
             url: str
             """
-            URL to send the customer to after the purchase completes.
+            The URL the customer is redirected to after the purchase is complete.
             """
 
         hosted_confirmation: Optional[HostedConfirmation]
@@ -56,11 +56,11 @@ class PaymentLink(ZonelessObject):
 
         enabled: bool
         """
-        If true, tax will be calculated automatically using the customer's location.
+        If `true`, tax is calculated automatically using the customer's location.
         """
         liability: Optional[Liability]
         """
-        The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.
+        The account that's liable for tax.
         """
         _inner_class_types = {"liability": Liability}
 
@@ -77,11 +77,11 @@ class PaymentLink(ZonelessObject):
         """
         promotions: Optional[Literal["none", "auto"]]
         """
-        If set to auto, enables the collection of customer consent for promotional communications.
+        If set to `auto`, enables collection of customer consent for promotional communications.
         """
         terms_of_service: Optional[Literal["none", "required"]]
         """
-        If set to required, it requires customers to accept the terms of service before being able to pay.
+        If set to `required`, customers must accept the terms of service before paying. If set to `none`, no checkbox is shown.
         """
         _inner_class_types = {"payment_method_reuse_agreement": PaymentMethodReuseAgreement}
 
@@ -202,19 +202,19 @@ class PaymentLink(ZonelessObject):
 
         after_submit: Optional[AfterSubmit]
         """
-        Custom text that should be displayed after the payment confirmation button.
+        Custom text displayed after the payment confirmation button.
         """
         shipping_address: Optional[ShippingAddress]
         """
-        Custom text that should be displayed alongside shipping address collection.
+        Custom text displayed alongside shipping address collection.
         """
         submit: Optional[Submit]
         """
-        Custom text that should be displayed alongside the payment confirmation button.
+        Custom text displayed alongside the payment confirmation button.
         """
         terms_of_service_acceptance: Optional[TermsOfServiceAcceptance]
         """
-        Custom text that should be displayed in place of the default terms of service agreement text.
+        Custom text displayed in place of the default terms of service agreement text.
         """
         _inner_class_types = {"after_submit": AfterSubmit, "shipping_address": ShippingAddress, "submit": Submit, "terms_of_service_acceptance": TermsOfServiceAcceptance}
 
@@ -256,15 +256,15 @@ class PaymentLink(ZonelessObject):
             """
             custom_fields: Optional[List[CustomField]]
             """
-            A list of up to 4 custom fields to be displayed on the invoice.
+            Custom fields displayed on the invoice.
             """
             description: Optional[str]
             """
-            An arbitrary string attached to the object. Often useful for displaying to users.
+            An arbitrary string attached to the object.
             """
             footer: Optional[str]
             """
-            Footer to be displayed on the invoice.
+            Footer displayed on the invoice.
             """
             issuer: Optional[Issuer]
             """
@@ -286,7 +286,7 @@ class PaymentLink(ZonelessObject):
         """
         invoice_data: Optional[InvoiceData]
         """
-        Configuration for the invoice. Default invoice values will be used if unspecified.
+        Configuration for the invoice. Default invoice values are used if unspecified.
         """
         _inner_class_types = {"invoice_data": InvoiceData}
 
@@ -300,7 +300,7 @@ class PaymentLink(ZonelessObject):
         class Business(ZonelessObject):
             enabled: bool
             """
-            Indicates whether business name collection is enabled for the payment link.
+            Indicates whether business name collection is enabled.
             """
             optional: bool
             """
@@ -310,7 +310,7 @@ class PaymentLink(ZonelessObject):
         class Individual(ZonelessObject):
             enabled: bool
             """
-            Indicates whether individual name collection is enabled for the payment link.
+            Indicates whether individual name collection is enabled.
             """
             optional: bool
             """
@@ -330,11 +330,11 @@ class PaymentLink(ZonelessObject):
     class PaymentIntentData(ZonelessObject):
         capture_method: Optional[Literal["manual", "automatic", "automatic_async"]]
         """
-        Indicates when the funds will be captured from the customer's account.
+        Indicates when funds will be captured from the customer's account.
         """
         description: Optional[str]
         """
-        An arbitrary string attached to the object. Often useful for displaying to users.
+        An arbitrary string attached to the object.
         """
         metadata: Dict[str, str]
         """
@@ -346,11 +346,11 @@ class PaymentLink(ZonelessObject):
         """
         statement_descriptor: Optional[str]
         """
-        For a non-card payment, information about the charge that appears on the customer's statement when this payment succeeds in creating a charge.
+        Text retained for API compatibility as a statement descriptor.
         """
         statement_descriptor_suffix: Optional[str]
         """
-        For a card payment, information about the charge that appears on the customer's statement when this payment succeeds in creating a charge.
+        Suffix retained for API compatibility with statement descriptors.
         """
         transfer_group: Optional[str]
         """
@@ -373,25 +373,25 @@ class PaymentLink(ZonelessObject):
 
         card: Optional[Card]
         """
-        Configuration for card payment methods.
+        Configuration for `card` payment methods, retained for API parity.
         """
         _inner_class_types = {"card": Card}
 
     class PhoneNumberCollection(ZonelessObject):
         enabled: bool
         """
-        If true, a phone number will be collected during checkout.
+        If `true`, a phone number is collected during checkout.
         """
 
     class Restrictions(ZonelessObject):
         class CompletedSessions(ZonelessObject):
             count: int
             """
-            The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met.
+            The current number of checkout sessions that have been completed on the payment link toward the restriction limit.
             """
             limit: int
             """
-            The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met.
+            The maximum number of checkout sessions that can be completed for this restriction.
             """
 
         completed_sessions: CompletedSessions
@@ -403,7 +403,7 @@ class PaymentLink(ZonelessObject):
     class ShippingAddressCollection(ZonelessObject):
         allowed_countries: List[str]
         """
-        An array of two-letter ISO country codes representing which countries Checkout should provide as options for shipping locations.
+        Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.
         
         Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.
         """
@@ -411,7 +411,7 @@ class PaymentLink(ZonelessObject):
     class ShippingOption(ZonelessObject):
         shipping_amount: int
         """
-        A non-negative integer in cents representing how much to charge.
+        A non-negative integer in the smallest currency unit representing how much to charge.
         """
         shipping_rate: str
         """
@@ -445,7 +445,7 @@ class PaymentLink(ZonelessObject):
 
             end_behavior: EndBehavior
             """
-            Defines how the subscription should behave when the user's free trial ends.
+            Defines how the subscription should behave when the free trial ends.
             """
             _inner_class_types = {"end_behavior": EndBehavior}
 
@@ -455,7 +455,7 @@ class PaymentLink(ZonelessObject):
         """
         invoice_settings: InvoiceSettings
         """
-        All invoices will be billed using the specified settings.
+        All invoices are billed using the specified settings.
         """
         metadata: Dict[str, str]
         """
@@ -480,7 +480,7 @@ class PaymentLink(ZonelessObject):
     class TransferData(ZonelessObject):
         amount: Optional[int]
         """
-        The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination.
+        The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred.
         """
         destination: str
         """
@@ -489,7 +489,7 @@ class PaymentLink(ZonelessObject):
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the object. Zoneless Payment Link IDs are prefixed with `plink_z_`.
     """
     object: Literal["payment_link"]
     """
@@ -497,7 +497,7 @@ class PaymentLink(ZonelessObject):
     """
     active: bool
     """
-    Whether the payment link's url is active. If false, customers visiting the URL will be shown a page saying that the link has been deactivated.
+    Whether the payment link's `url` is active. If `false`, customers visiting the URL see a page saying that the link has been deactivated.
     """
     created: int
     """
@@ -519,11 +519,11 @@ class PaymentLink(ZonelessObject):
     """
     application_fee_amount: Optional[int]
     """
-    The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.
+    The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's account.
     """
     application_fee_percent: Optional[float]
     """
-    This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account.
+    The percentage of the subscription invoice total that will be transferred to the application owner's account.
     """
     automatic_tax: AutomaticTax
     """
@@ -531,7 +531,7 @@ class PaymentLink(ZonelessObject):
     """
     billing_address_collection: Literal["auto", "required"]
     """
-    Configuration for collecting the customer's billing address. Defaults to auto.
+    Configuration for collecting the customer's billing address. Defaults to `auto`.
     """
     consent_collection: Optional[ConsentCollection]
     """
@@ -539,11 +539,13 @@ class PaymentLink(ZonelessObject):
     """
     currency: str
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency.
+    Three-letter ISO currency code, in lowercase. For Zoneless, this is `usdc`.
+    
+    **Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.
     """
     custom_fields: List[CustomField]
     """
-    Collect additional information from your customer using custom fields. Up to 3 fields are supported. Reuses the Checkout Session custom field shape; collected `value` fields are null on Payment Links.
+    Collect additional information from your customer using custom fields. Up to 3 fields are supported.
     """
     custom_text: CustomText
     """
@@ -555,15 +557,15 @@ class PaymentLink(ZonelessObject):
     """
     inactive_message: Optional[str]
     """
-    The custom message to be displayed to a customer when a payment link is no longer active.
+    The custom message displayed to a customer when a payment link is no longer active.
     """
     invoice_creation: Optional[InvoiceCreation]
     """
-    Configuration for creating invoice for payment mode payment links.
+    Configuration for creating an invoice for payment-mode payment links.
     """
     line_items: Optional[ListObject["LineItem"]]
     """
-    The line items representing what is being sold.
+    The line items representing what is being sold. To page through all of them, use the line items endpoint.
     """
     livemode: bool
     """
@@ -575,7 +577,7 @@ class PaymentLink(ZonelessObject):
     """
     metadata: Dict[str, str]
     """
-    Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
     """
     name_collection: Optional[NameCollection]
     """
@@ -593,11 +595,11 @@ class PaymentLink(ZonelessObject):
     """
     payment_intent_data: Optional[PaymentIntentData]
     """
-    Indicates the parameters to be passed to PaymentIntent creation during checkout.
+    Parameters passed to PaymentIntent creation during checkout.
     """
     payment_method_collection: Literal["always", "if_required"]
     """
-    Configuration for collecting a payment method during checkout. Defaults to always.
+    Configuration for collecting a payment method during checkout. Defaults to `always`.
     """
     payment_method_options: Optional[PaymentMethodOptions]
     """
@@ -607,7 +609,9 @@ class PaymentLink(ZonelessObject):
     """
     payment_method_types: Optional[List[str]]
     """
-    The list of payment method types that customers can use. When null, relevant payment methods enabled in payment method settings are shown dynamically.
+    The list of payment method types that customers can use. When `null`, relevant payment methods enabled in your payment method settings are shown dynamically.
+    
+    **Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.
     """
     phone_number_collection: PhoneNumberCollection
     """
@@ -623,15 +627,15 @@ class PaymentLink(ZonelessObject):
     """
     shipping_options: List[ShippingOption]
     """
-    The shipping rate options applied to the session.
+    The shipping rate options applied to sessions created by this payment link.
     """
     submit_type: Literal["auto", "book", "donate", "pay", "subscribe"]
     """
-    Indicates the type of transaction being performed which customizes relevant text on the page, such as the submit button.
+    Indicates the type of transaction being performed, which customizes relevant text on the page such as the submit button.
     """
     subscription_data: Optional[SubscriptionData]
     """
-    When creating a subscription, the specified configuration data will be used. There must be at least one line item with a recurring price to use subscription_data.
+    When creating a subscription, the specified configuration data is used. There must be at least one line item with a recurring price to use `subscription_data`.
     """
     tax_id_collection: TaxIdCollection
     """
@@ -639,7 +643,7 @@ class PaymentLink(ZonelessObject):
     """
     transfer_data: Optional[TransferData]
     """
-    The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to.
+    The account (if any) the payments are attributed to for tax reporting, and where funds from each payment are transferred.
     """
     url: str
     """
@@ -651,6 +655,6 @@ class PaymentLink(ZonelessObject):
     """
     url_slug: str
     """
-    Opaque slug used in the public payment link URL (`/b/{url_slug}`). Distinct from `id` so shareable links do not expose the API object id.
+    Opaque slug used in the public payment link URL (`/b/{url_slug}`). Distinct from `id` so shareable links do not expose the API object ID.
     """
     _inner_class_types = {"after_completion": AfterCompletion, "automatic_tax": AutomaticTax, "consent_collection": ConsentCollection, "custom_fields": CustomField, "custom_text": CustomText, "invoice_creation": InvoiceCreation, "managed_payments": ManagedPayments, "name_collection": NameCollection, "payment_intent_data": PaymentIntentData, "payment_method_options": PaymentMethodOptions, "phone_number_collection": PhoneNumberCollection, "restrictions": Restrictions, "shipping_address_collection": ShippingAddressCollection, "shipping_options": ShippingOption, "subscription_data": SubscriptionData, "tax_id_collection": TaxIdCollection, "transfer_data": TransferData}

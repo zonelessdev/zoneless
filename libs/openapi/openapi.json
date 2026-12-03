@@ -104,6 +104,22 @@
       ]
     },
     {
+      "name": "Checkout Sessions",
+      "description": "A Checkout Session represents your customer's session as they pay for one-time purchases or subscriptions through Checkout or Payment Links. Create a new Session each time your customer attempts to pay.\n\nOnce payment succeeds, the Session references the Customer and either the successful PaymentIntent or an active Subscription. Create a Session on your server and redirect to its `url` to begin Checkout.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/checkout/sessions"
+      },
+      "x-zoneless-object-name": "Checkout Session",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "A Checkout Session powers a hosted payment page where customers pay in USDC. In live mode they connect a Solana wallet. In test mode they approve a simulated wallet. Redirect your customer to the Session's `url` to begin, and they land back on your `success_url` once payment completes."
+        }
+      ]
+    },
+    {
       "name": "Customers",
       "description": "This object represents a customer of your business. Use it to create recurring subscriptions, save wallet and contact information, and track USDC payments that belong to the same customer.",
       "externalDocs": {
@@ -148,6 +164,22 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "An external wallet takes the place of a bank account. Instead of routing numbers and account numbers, you provide a Solana wallet address to receive USDC payouts."
+        }
+      ]
+    },
+    {
+      "name": "Identity Verification Sessions",
+      "description": "A VerificationSession guides a connected account through an identity check and reports the result. It records the type of verification and the provider-hosted link the seller completes the check on.\n\nZoneless runs the check through [the identity provider configured for your platform](https://docs.zoneless.com/identity-verification). The session holds the provider session ID and a link the seller completes the check on, and reports the outcome back on `status`.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/identity/verification_sessions"
+      },
+      "x-zoneless-object-name": "VerificationSession",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "A session moves between `requires_input`, `processing`, `verified` and `canceled`. Create one, redirect the seller to its `url`, then follow the result through the session webhook events rather than polling."
         }
       ]
     },
@@ -198,6 +230,22 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "A PaymentIntent transitions through multiple statuses as the customer authorizes a USDC wallet payment on Solana. Successful confirmation creates at most one Charge."
+        }
+      ]
+    },
+    {
+      "name": "Payment Links",
+      "description": "A payment link is a shareable URL that takes your customers to a hosted payment page. A payment link can be shared and used multiple times.\n\nWhen a customer opens a payment link, Zoneless creates a new [Checkout Session](https://docs.zoneless.com/checkout-sessions/object) to render the payment page. Use Checkout Session events such as `checkout.session.completed` to track payments made through payment links.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/payment-link"
+      },
+      "x-zoneless-object-name": "Payment Link",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Share a Payment Link URL with customers so they can pay in USDC through a hosted Checkout page. Each visit creates a new Checkout Session. Listen for session events to fulfill orders."
         }
       ]
     },
@@ -3082,6 +3130,17 @@
         "summary": "Create a Checkout Session",
         "description": "Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout.",
         "tags": ["Checkout Sessions"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Recommended flow:",
+            "text": "Create a [Price](https://docs.zoneless.com/prices/object) for each item you sell, then reference its ID from `line_items`. After creating the Session, redirect your customer to its `url` to begin Checkout."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/checkout/sessions/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -3667,7 +3726,8 @@
                     "required": ["enabled"]
                   },
                   "line_items": {
-                    "description": "A list of items the customer is purchasing. Required in `payment` and `subscription` mode. Maximum of 100 line items.",
+                    "description": "A list of items the customer is purchasing. Maximum of 100 line items.",
+                    "x-zoneless-required": "Required in payment and subscription mode",
                     "maxItems": 100,
                     "type": "array",
                     "items": {
@@ -3710,11 +3770,13 @@
                           }
                         },
                         "price": {
-                          "description": "The ID of the price object. One of `price` or `price_data` is required.",
+                          "description": "The ID of the price object.",
+                          "x-zoneless-required": "Required unless price_data is provided",
                           "type": "string"
                         },
                         "price_data": {
                           "description": "Data used to generate a new Price object inline for this line item.",
+                          "x-zoneless-required": "Required unless price is provided",
                           "type": "object",
                           "properties": {
                             "currency": {
@@ -4453,7 +4515,8 @@
                     }
                   },
                   "success_url": {
-                    "description": "The URL to redirect your customer to after they complete payment successfully. Required unless `ui_mode` is `embedded_page` or `elements`.",
+                    "description": "The URL to redirect your customer to after they complete payment successfully.",
+                    "x-zoneless-required": "Required unless ui_mode is embedded_page or elements",
                     "type": "string",
                     "format": "uri"
                   },
@@ -4497,13 +4560,23 @@
                   }
                 },
                 "required": ["mode"]
+              },
+              "example": {
+                "success_url": "https://shop.example.com/order/complete",
+                "line_items": [
+                  {
+                    "price": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl",
+                    "quantity": 2
+                  }
+                ],
+                "mode": "payment"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a Checkout Session object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4529,6 +4602,10 @@
         "summary": "List all Checkout Sessions",
         "description": "Returns a list of Checkout Sessions.",
         "tags": ["Checkout Sessions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/checkout/sessions/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -4629,7 +4706,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "payment_intent",
@@ -4680,7 +4758,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` Checkout Sessions, starting after Checkout Session `starting_after`. Each entry in the array is a separate `Checkout Session` object. If no more Checkout Sessions are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4731,6 +4809,17 @@
         "summary": "Update a Checkout Session",
         "description": "Updates a Checkout Session object. You can only update Sessions that are in an `open` state.",
         "tags": ["Checkout Sessions"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Note:",
+            "text": "A Checkout Session can only be updated while its status is `open`. Use this to attach order metadata, update shipping details after collection, or adjust line items before the customer pays."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/checkout/sessions/update"
+        },
         "parameters": [
           {
             "name": "session",
@@ -4738,7 +4827,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -5129,13 +5219,18 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "8841"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a Checkout Session object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5161,6 +5256,10 @@
         "summary": "Retrieve a Checkout Session",
         "description": "Retrieves a Checkout Session object.",
         "tags": ["Checkout Sessions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/checkout/sessions/retrieve"
+        },
         "parameters": [
           {
             "name": "session",
@@ -5168,7 +5267,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY"
           },
           {
             "name": "expand",
@@ -5187,7 +5287,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a Checkout Session if a valid identifier was provided.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5215,6 +5315,17 @@
         "summary": "Expire a Checkout Session",
         "description": "Expires a Checkout Session that is in `open` status. Once a Session is expired, it can no longer be used to complete a payment and customers can no longer access its Checkout page.",
         "tags": ["Checkout Sessions"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Note:",
+            "text": "Only Checkout Sessions in `open` status can be expired. Attempting to expire an already-completed or already-expired Session returns an error."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/checkout/sessions/expire"
+        },
         "parameters": [
           {
             "name": "session",
@@ -5222,7 +5333,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -5230,7 +5342,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a Checkout Session object if the expiration succeeds. Returns an error if the Session has already expired or isn't in an expirable state.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5258,6 +5370,10 @@
         "summary": "Retrieve a Checkout Session's line items",
         "description": "Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session.",
         "tags": ["Checkout Sessions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/checkout/sessions/line_items"
+        },
         "parameters": [
           {
             "name": "session",
@@ -5265,7 +5381,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY"
           },
           {
             "name": "ending_before",
@@ -5313,7 +5430,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` line items for the given Checkout Session, starting after line item `starting_after`. Each entry in the array is a separate line item object. If no more line items are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5341,6 +5458,50 @@
                     }
                   },
                   "required": ["object", "data", "has_more", "url"]
+                },
+                "example": {
+                  "object": "list",
+                  "url": "/v1/checkout/sessions/cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY/line_items",
+                  "has_more": false,
+                  "data": [
+                    {
+                      "id": "li_z_1RqBEoLkdIwHu7ixWtXug1yk",
+                      "object": "item",
+                      "amount_discount": 0,
+                      "amount_subtotal": 4598,
+                      "amount_tax": 0,
+                      "amount_total": 4598,
+                      "currency": "usdc",
+                      "description": "Canvas Tote",
+                      "discounts": [],
+                      "metadata": {},
+                      "quantity": 2,
+                      "taxes": [],
+                      "price": {
+                        "id": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl",
+                        "object": "price",
+                        "active": true,
+                        "billing_scheme": "per_unit",
+                        "created": 1723910400,
+                        "currency": "usdc",
+                        "custom_unit_amount": null,
+                        "livemode": false,
+                        "lookup_key": null,
+                        "metadata": {},
+                        "nickname": null,
+                        "product": "prod_z_9K2mLpQ8vRxWnJc4",
+                        "recurring": null,
+                        "tax_behavior": "unspecified",
+                        "tiers_mode": null,
+                        "transform_quantity": null,
+                        "type": "one_time",
+                        "unit_amount": 2299,
+                        "unit_amount_decimal": "2299",
+                        "platform_account": "acct_z_Platform123abc",
+                        "subscription_plan_pda": null
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -6893,8 +7054,19 @@
       "post": {
         "operationId": "PostIdentityVerificationSessions",
         "summary": "Create a VerificationSession",
-        "description": "Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.",
+        "description": "Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.\n\nPlatforms create sessions for their connected accounts. A connected account can create a session for itself only, and must pass its own ID as `related_account`.",
         "tags": ["Identity Verification Sessions"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Provider credentials:",
+            "text": "Zoneless starts the check with the API key and workflow ID saved in your platform identity settings. Without them the request is rejected."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/identity/verification_sessions/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -7002,13 +7174,18 @@
                   }
                 },
                 "required": ["related_account"]
+              },
+              "example": {
+                "type": "document",
+                "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",
+                "return_url": "https://example.com/identity/return"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `VerificationSession` object with the status the provider reports for the new session, typically `requires_input`. Raises [an error](https://docs.zoneless.com/errors) if the account is not owned by your platform or identity verification is not configured.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7034,6 +7211,17 @@
         "summary": "List VerificationSessions",
         "description": "Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first.",
         "tags": ["Identity Verification Sessions"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Platform only:",
+            "text": "Listing sessions requires your secret key. Connected accounts can create a session for themselves but cannot list sessions."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/identity/verification_sessions/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -7082,7 +7270,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "related_account",
@@ -7117,12 +7306,13 @@
                 "canceled",
                 "requires_action"
               ]
-            }
+            },
+            "example": "verified"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` verification sessions, starting after session `starting_after`. Each entry in the array is a separate `VerificationSession` object. If no more sessions are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7173,6 +7363,10 @@
         "summary": "Retrieve a VerificationSession",
         "description": "Retrieves a VerificationSession object.",
         "tags": ["Identity Verification Sessions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/identity/verification_sessions/retrieve"
+        },
         "parameters": [
           {
             "name": "session",
@@ -7180,12 +7374,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "vs_z_7Kd2mQxT4Rb9LpVn"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `VerificationSession` object for a session your platform owns. Raises [an error](https://docs.zoneless.com/errors) if the session does not exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7209,8 +7404,12 @@
       "post": {
         "operationId": "PostIdentityVerificationSessionsSession",
         "summary": "Update a VerificationSession",
-        "description": "Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.",
+        "description": "Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.\n\nThe session `type` cannot be changed once it is created, and a request with no parameters is rejected.",
         "tags": ["Identity Verification Sessions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/identity/verification_sessions/update"
+        },
         "parameters": [
           {
             "name": "session",
@@ -7218,7 +7417,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "vs_z_7Kd2mQxT4Rb9LpVn"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -7297,13 +7497,18 @@
                     "description": "Updated details about the seller."
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated `VerificationSession` object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7331,6 +7536,10 @@
         "summary": "Cancel a VerificationSession",
         "description": "Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled.",
         "tags": ["Identity Verification Sessions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/identity/verification_sessions/cancel"
+        },
         "parameters": [
           {
             "name": "session",
@@ -7338,7 +7547,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "vs_z_7Kd2mQxT4Rb9LpVn"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -7346,7 +7556,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `VerificationSession` object with `status` set to `canceled`. The `url` and `client_secret` are cleared, and the person on the account goes back to unverified so a new session can be created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7372,8 +7582,19 @@
       "post": {
         "operationId": "PostIdentityVerificationSessionsSessionRedact",
         "summary": "Redact a VerificationSession",
-        "description": "Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.",
+        "description": "Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.\n\nThe session is marked `redacted` as soon as the request succeeds, rather than reporting a redaction in progress.",
         "tags": ["Identity Verification Sessions"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Redaction is irreversible:",
+            "text": "The session cannot be used again once it is redacted. Redact sessions when you no longer need the check, for example after your retention period ends."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/identity/verification_sessions/redact"
+        },
         "parameters": [
           {
             "name": "session",
@@ -7381,7 +7602,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "vs_z_7Kd2mQxT4Rb9LpVn"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -7389,7 +7611,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the redacted `VerificationSession` object with empty `metadata`, a `null` `url`, `client_secret` and `provided_details`, and `redaction.status` set to `redacted`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11391,6 +11613,17 @@
         "summary": "Create a payment link",
         "description": "Creates a payment link.",
         "tags": ["Payment Links"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Recommended flow:",
+            "text": "Create a [Price](https://docs.zoneless.com/prices/object) for each item you sell, then reference its ID from `line_items`. Share the returned `url` with customers to begin checkout."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment-link/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -12319,13 +12552,21 @@
                   }
                 },
                 "required": ["line_items"]
+              },
+              "example": {
+                "line_items": [
+                  {
+                    "price": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl",
+                    "quantity": 1
+                  }
+                ]
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the payment link.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12351,6 +12592,10 @@
         "summary": "List all payment links",
         "description": "Returns a list of your payment links.",
         "tags": ["Payment Links"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment-link/list"
+        },
         "parameters": [
           {
             "name": "active",
@@ -12393,7 +12638,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -12407,7 +12653,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` payment links, starting after payment link `starting_after`. Each entry in the array is a separate payment link object. If no more payment links are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12458,6 +12704,10 @@
         "summary": "Retrieve a payment link's line items",
         "description": "Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few.",
         "tags": ["Payment Links"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment-link/retrieve-line-items"
+        },
         "parameters": [
           {
             "name": "payment_link",
@@ -12465,7 +12715,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA"
           },
           {
             "name": "ending_before",
@@ -12513,7 +12764,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` payment link line items, starting after line item `starting_after`. Each entry in the array is a separate line item object. If no more line items are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12541,6 +12792,50 @@
                     }
                   },
                   "required": ["object", "data", "has_more", "url"]
+                },
+                "example": {
+                  "object": "list",
+                  "url": "/v1/payment_links/plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA/line_items",
+                  "has_more": false,
+                  "data": [
+                    {
+                      "id": "li_z_1RqBEoLkdIwHu7ixWtXug1yk",
+                      "object": "item",
+                      "amount_discount": 0,
+                      "amount_subtotal": 4598,
+                      "amount_tax": 0,
+                      "amount_total": 4598,
+                      "currency": "usdc",
+                      "description": "Canvas Tote",
+                      "discounts": [],
+                      "metadata": {},
+                      "quantity": 2,
+                      "taxes": [],
+                      "price": {
+                        "id": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl",
+                        "object": "price",
+                        "active": true,
+                        "billing_scheme": "per_unit",
+                        "created": 1723910400,
+                        "currency": "usdc",
+                        "custom_unit_amount": null,
+                        "livemode": false,
+                        "lookup_key": null,
+                        "metadata": {},
+                        "nickname": null,
+                        "product": "prod_z_9K2mLpQ8vRxWnJc4",
+                        "recurring": null,
+                        "tax_behavior": "unspecified",
+                        "tiers_mode": null,
+                        "transform_quantity": null,
+                        "type": "one_time",
+                        "unit_amount": 2299,
+                        "unit_amount_decimal": "2299",
+                        "platform_account": "acct_z_Platform123abc",
+                        "subscription_plan_pda": null
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -12564,6 +12859,10 @@
         "summary": "Update a payment link",
         "description": "Updates a payment link.",
         "tags": ["Payment Links"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment-link/update"
+        },
         "parameters": [
           {
             "name": "payment_link",
@@ -12571,7 +12870,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -13290,13 +13590,18 @@
                     "required": ["enabled"]
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "8492"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated payment link.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13322,6 +13627,10 @@
         "summary": "Retrieve a payment link",
         "description": "Retrieves a payment link.",
         "tags": ["Payment Links"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment-link/retrieve"
+        },
         "parameters": [
           {
             "name": "payment_link",
@@ -13329,7 +13638,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA"
           },
           {
             "name": "expand",
@@ -13348,7 +13658,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the payment link.",
             "content": {
               "application/json": {
                 "schema": {
@@ -27747,7 +28057,7 @@
             "type": ["object", "null"],
             "properties": {
               "custom_message": {
-                "description": "Custom message shown on the confirmation page.",
+                "description": "The custom message displayed to the customer after the purchase is complete.",
                 "type": ["string", "null"]
               }
             },
@@ -27758,7 +28068,7 @@
             "type": ["object", "null"],
             "properties": {
               "url": {
-                "description": "URL to send the customer to after the purchase completes.",
+                "description": "The URL the customer is redirected to after the purchase is complete.",
                 "type": "string"
               }
             },
@@ -27767,7 +28077,11 @@
           "type": {
             "description": "The specified behavior after the purchase is complete.",
             "type": "string",
-            "enum": ["hosted_confirmation", "redirect"]
+            "enum": ["hosted_confirmation", "redirect"],
+            "x-enumDescriptions": {
+              "hosted_confirmation": "Displays a message on the hosted surface after the purchase is complete.",
+              "redirect": "Redirects the customer to the specified `url` after the purchase is complete."
+            }
           }
         },
         "required": ["hosted_confirmation", "redirect", "type"]
@@ -27890,7 +28204,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless Checkout Session IDs are prefixed with `cs_z_`.",
             "type": "string"
           },
           "object": {
@@ -27914,24 +28228,24 @@
             "type": ["object", "null"],
             "properties": {
               "recovery": {
-                "description": "When set, configuration used to recover the Checkout Session on expiry.",
+                "description": "Configuration used to recover the Checkout Session on expiry.",
                 "type": ["object", "null"],
                 "properties": {
                   "allow_promotion_codes": {
-                    "description": "Enables user redeemable promotion codes on the recovered Checkout Sessions. Defaults to false.",
+                    "description": "Enables user redeemable promotion codes on the recovered Session. Defaults to false.",
                     "type": "boolean"
                   },
                   "enabled": {
-                    "description": "If true, a recovery url will be generated to recover this Checkout Session if it expires before a transaction is completed.",
+                    "description": "If true, a recovery URL is generated to recover this Session if it expires before a transaction completes.",
                     "type": "boolean"
                   },
                   "expires_at": {
-                    "description": "The timestamp at which the recovery URL will expire.",
+                    "description": "The timestamp at which the recovery URL expires.",
                     "type": ["integer", "null"],
                     "format": "unix-time"
                   },
                   "url": {
-                    "description": "URL that creates a new Checkout Session when clicked that is a copy of this expired Checkout Session.",
+                    "description": "URL that creates a new Checkout Session, a copy of this expired one, when clicked.",
                     "type": ["string", "null"]
                   }
                 },
@@ -27950,11 +28264,11 @@
             "type": ["boolean", "null"]
           },
           "amount_subtotal": {
-            "description": "Total of all items before discounts or taxes are applied.",
+            "description": "Total of all items before discounts or taxes are applied, in the smallest currency unit.",
             "type": ["integer", "null"]
           },
           "amount_total": {
-            "description": "Total of all items after discounts and taxes are applied.",
+            "description": "Total of all items after discounts and taxes are applied, in the smallest currency unit.",
             "type": ["integer", "null"]
           },
           "automatic_tax": {
@@ -27966,7 +28280,7 @@
                 "type": "boolean"
               },
               "liability": {
-                "description": "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.",
+                "description": "The account liable for tax. If set, the business address and tax registrations used for calculation are loaded from this account.",
                 "type": ["object", "null"],
                 "properties": {
                   "account": {
@@ -28003,7 +28317,7 @@
             "type": ["object", "null"],
             "properties": {
               "background_color": {
-                "description": "A hex color value starting with # representing the background color for the Checkout Session.",
+                "description": "A hex color value representing the background color for the Checkout Session.",
                 "type": "string"
               },
               "border_style": {
@@ -28012,7 +28326,7 @@
                 "enum": ["pill", "rectangular", "rounded"]
               },
               "button_color": {
-                "description": "A hex color value starting with # representing the button color for the Checkout Session.",
+                "description": "A hex color value representing the button color for the Checkout Session.",
                 "type": "string"
               },
               "display_name": {
@@ -28024,7 +28338,7 @@
                 "type": "string"
               },
               "icon": {
-                "description": "The icon for the Checkout Session. You cannot set both logo and icon.",
+                "description": "The icon shown on the Checkout Session. You cannot set both a logo and an icon.",
                 "type": ["object", "null"],
                 "properties": {
                   "file": {
@@ -28044,7 +28358,7 @@
                 "required": ["file", "type", "url"]
               },
               "logo": {
-                "description": "The logo for the Checkout Session. You cannot set both logo and icon.",
+                "description": "The logo shown on the Checkout Session. You cannot set both a logo and an icon.",
                 "type": ["object", "null"],
                 "properties": {
                   "file": {
@@ -28075,7 +28389,7 @@
             ]
           },
           "cancel_url": {
-            "description": "If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment.",
+            "description": "If set, Checkout displays a back button and customers are directed to this URL if they decide to cancel payment.",
             "type": ["string", "null"]
           },
           "client_reference_id": {
@@ -28083,7 +28397,7 @@
             "type": ["string", "null"]
           },
           "client_secret": {
-            "description": "The client secret of your Checkout Session. Applies to Checkout Sessions with ui_mode: embedded_page or ui_mode: elements.",
+            "description": "The client secret of your Checkout Session. Applies to Sessions with `ui_mode: embedded_page` or `ui_mode: elements`.",
             "type": ["string", "null"]
           },
           "collected_information": {
@@ -28121,12 +28435,12 @@
             "type": ["object", "null"],
             "properties": {
               "promotions": {
-                "description": "If opt_in, the customer consents to receiving promotional communications from the merchant about this Checkout Session.",
+                "description": "If `opt_in`, the customer consents to receiving promotional communications from the merchant about this session.",
                 "type": ["string", "null"],
                 "enum": ["opt_in", "opt_out", null]
               },
               "terms_of_service": {
-                "description": "If accepted, the customer in this Checkout Session has agreed to the merchant's terms of service.",
+                "description": "If `accepted`, the customer has agreed to the merchant's terms of service.",
                 "type": ["string", "null"],
                 "enum": ["accepted", null]
               }
@@ -28138,7 +28452,7 @@
             "type": ["object", "null"],
             "properties": {
               "payment_method_reuse_agreement": {
-                "description": "If set to hidden, it will hide legal text related to the reuse of a payment method.",
+                "description": "If set to `hidden`, hides legal text related to the reuse of a payment method.",
                 "type": ["object", "null"],
                 "properties": {
                   "position": {
@@ -28150,12 +28464,12 @@
                 "required": ["position"]
               },
               "promotions": {
-                "description": "If set to auto, enables the collection of customer consent for promotional communications. Only available to US merchants and US customers.",
+                "description": "If set to `auto`, enables collection of customer consent for promotional communications.",
                 "type": ["string", "null"],
                 "enum": ["none", "auto", null]
               },
               "terms_of_service": {
-                "description": "If set to required, it requires customers to accept the terms of service before being able to pay.",
+                "description": "If set to `required`, customers must accept the terms of service before paying.",
                 "type": ["string", "null"],
                 "enum": ["none", "required", null]
               }
@@ -28172,11 +28486,11 @@
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter ISO currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.",
             "type": ["string", "null"]
           },
           "currency_conversion": {
-            "description": "Currency conversion details for Adaptive Pricing sessions created before 2025-03-31.",
+            "description": "Currency conversion details for Adaptive Pricing sessions.",
             "type": ["object", "null"],
             "properties": {
               "amount_subtotal": {
@@ -28192,7 +28506,7 @@
                 "type": "string"
               },
               "source_currency": {
-                "description": "Creation currency of the CheckoutSession before localization.",
+                "description": "Creation currency of the Checkout Session before localization.",
                 "type": "string"
               }
             },
@@ -28215,7 +28529,7 @@
             "type": "object",
             "properties": {
               "after_submit": {
-                "description": "Custom text that should be displayed after the payment confirmation button.",
+                "description": "Custom text displayed after the payment confirmation button.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -28226,7 +28540,7 @@
                 "required": ["message"]
               },
               "shipping_address": {
-                "description": "Custom text that should be displayed alongside shipping address collection.",
+                "description": "Custom text displayed alongside shipping address collection.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -28237,7 +28551,7 @@
                 "required": ["message"]
               },
               "submit": {
-                "description": "Custom text that should be displayed alongside the payment confirmation button.",
+                "description": "Custom text displayed alongside the payment confirmation button.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -28248,7 +28562,7 @@
                 "required": ["message"]
               },
               "terms_of_service_acceptance": {
-                "description": "Custom text that should be displayed in place of the default terms of service agreement text.",
+                "description": "Custom text displayed in place of the default terms of service agreement text.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -28267,20 +28581,23 @@
             ]
           },
           "customer": {
-            "description": "The ID of the customer for this Session. For Checkout Sessions in subscription mode or payment mode with customer_creation set to always, Checkout will create a new customer object unless an existing customer was provided when the Session was created.",
+            "description": "The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.\n\nThis can be expanded into an object with the `expand` request parameter.",
             "type": ["string", "null"]
           },
           "customer_account": {
-            "description": "The ID of the account for this Session.",
+            "description": "The ID of the Account for this Session.",
             "type": ["string", "null"]
           },
           "customer_creation": {
-            "description": "Configure whether a Checkout Session creates a Customer when the Checkout Session completes.",
+            "description": "Configures whether a Checkout Session creates a Customer when it completes.",
             "type": ["string", "null"],
-            "enum": ["always", "if_required", null]
+            "enum": ["always", "if_required", null],
+            "x-enumDescriptions": {
+              "if_required": "(Default) Only create a Customer when required."
+            }
           },
           "customer_details": {
-            "description": "The customer details including the customer's tax exempt status and tax IDs. Not present on Sessions in setup mode.",
+            "description": "The customer details, including tax exempt status and tax IDs. Not present on Sessions in `setup` mode.",
             "type": ["object", "null"],
             "properties": {
               "address": {
@@ -28295,7 +28612,7 @@
                 ]
               },
               "business_name": {
-                "description": "The customer's business name after a completed Checkout Session. The maximum length is 150 characters.",
+                "description": "The customer's business name after a completed Checkout Session.",
                 "type": ["string", "null"]
               },
               "email": {
@@ -28303,7 +28620,7 @@
                 "type": ["string", "null"]
               },
               "individual_name": {
-                "description": "The customer's individual name after a completed Checkout Session. The maximum length is 150 characters.",
+                "description": "The customer's individual name after a completed Checkout Session.",
                 "type": ["string", "null"]
               },
               "name": {
@@ -28350,7 +28667,7 @@
             ]
           },
           "customer_email": {
-            "description": "If provided, this value will be used when the Customer object is created. Use this to prefill customer data if you already have an email on file.",
+            "description": "If provided, this value is used to prefill the customer's email at Checkout. Use this if you already have an email on file.",
             "type": ["string", "null"]
           },
           "discounts": {
@@ -28372,19 +28689,19 @@
             }
           },
           "excluded_payment_method_types": {
-            "description": "A list of the types of payment methods that should be excluded from this Checkout Session. Should only be used when payment methods are managed through the Zoneless Dashboard.",
+            "description": "The list of payment method types to exclude from use with this payment.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
             }
           },
           "expires_at": {
-            "description": "The timestamp at which the Checkout Session will expire.",
+            "description": "The timestamp at which the Checkout Session expires.",
             "type": "integer",
             "format": "unix-time"
           },
           "integration_identifier": {
-            "description": "The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier.",
+            "description": "The integration identifier for this Checkout Session. Multiple sessions can share the same integration identifier.",
             "type": ["string", "null"]
           },
           "invoice": {
@@ -28400,7 +28717,7 @@
                 "type": "boolean"
               },
               "invoice_data": {
-                "description": "Parameters passed when creating invoices for payment-mode Checkout Sessions.",
+                "description": "Parameters passed when creating invoices for `payment` mode Checkout Sessions.",
                 "type": "object",
                 "properties": {
                   "account_tax_ids": {
@@ -28429,7 +28746,7 @@
                     }
                   },
                   "description": {
-                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "description": "An arbitrary string attached to the object.",
                     "type": ["string", "null"]
                   },
                   "footer": {
@@ -28508,7 +28825,7 @@
             "type": ["string", "null"]
           },
           "managed_payments": {
-            "description": "Settings for Managed Payments for this Checkout Session and resulting PaymentIntents, Invoices, and Subscriptions.",
+            "description": "Settings for Managed Payments for this Checkout Session and the resulting PaymentIntents, Invoices, and Subscriptions.",
             "type": ["object", "null"],
             "properties": {
               "enabled": {
@@ -28519,7 +28836,7 @@
             "required": ["enabled"]
           },
           "metadata": {
-            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "description": "Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.",
             "type": ["object", "null"],
             "additionalProperties": {
               "type": "string"
@@ -28528,7 +28845,12 @@
           "mode": {
             "description": "The mode of the Checkout Session.",
             "type": "string",
-            "enum": ["payment", "subscription", "setup"]
+            "enum": ["payment", "subscription", "setup"],
+            "x-enumDescriptions": {
+              "payment": "Accept a one-time USDC payment for goods or services.",
+              "setup": "Save a customer's Solana wallet to charge them later, without collecting payment now.",
+              "subscription": "Use Checkout to set up a recurring USDC subscription."
+            }
           },
           "name_collection": {
             "description": "Details on the state of name collection for the session.",
@@ -28543,7 +28865,7 @@
                     "type": "boolean"
                   },
                   "optional": {
-                    "description": "Whether the customer is required to complete the field before completing the Checkout Session. Defaults to false.",
+                    "description": "Whether the customer is required to complete the field. Defaults to false.",
                     "type": "boolean"
                   }
                 },
@@ -28558,7 +28880,7 @@
                     "type": "boolean"
                   },
                   "optional": {
-                    "description": "Whether the customer is required to complete the field before completing the Checkout Session. Defaults to false.",
+                    "description": "Whether the customer is required to complete the field. Defaults to false.",
                     "type": "boolean"
                   }
                 },
@@ -28580,7 +28902,7 @@
             "enum": ["mobile_app", "web", null]
           },
           "payment_intent": {
-            "description": "The ID of the PaymentIntent for Checkout Sessions in payment mode. You can't confirm or cancel the PaymentIntent for a Checkout Session; to cancel, expire the Checkout Session instead.",
+            "description": "The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.\n\nThis can be expanded into an object with the `expand` request parameter.",
             "type": ["string", "null"]
           },
           "payment_link": {
@@ -28588,12 +28910,12 @@
             "type": ["string", "null"]
           },
           "payment_method_collection": {
-            "description": "Configure whether a Checkout Session should collect a payment method. Defaults to always.",
+            "description": "Configures whether a Checkout Session should collect a payment method. Defaults to `always`.",
             "type": ["string", "null"],
             "enum": ["always", "if_required", null]
           },
           "payment_method_configuration_details": {
-            "description": "Information about the payment method configuration used for this Checkout session if using dynamic payment methods.",
+            "description": "Information about the payment method configuration used for this Checkout Session, if using dynamic payment methods.",
             "type": ["object", "null"],
             "properties": {
               "id": {
@@ -28608,11 +28930,11 @@
             "required": ["id", "parent"]
           },
           "payment_method_options": {
-            "description": "Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession.\n\nStripe defines 40+ per-payment-method-type option bags here (acss_debit, card, klarna, wechat_pay, etc.) that are specific to fiat payment rails. Zoneless only accepts USDC wallet payments, so this is kept as an untyped placeholder rather than reproducing Stripe's full fiat payment method matrix.",
+            "description": "Payment-method-specific configuration for the PaymentIntent or SetupIntent generated by this Session.\n\n**Difference from Stripe:** Zoneless exposes only the `crypto` options bag for USDC wallet payments.",
             "type": "object"
           },
           "payment_method_types": {
-            "description": "A list of the types of payment methods this Checkout Session is allowed to accept.",
+            "description": "The list of payment method types this Checkout Session is allowed to accept.\n\n**Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.",
             "type": "array",
             "items": {
               "type": "string"
@@ -28621,10 +28943,15 @@
           "payment_status": {
             "description": "The payment status of the Checkout Session. Use this value to decide when to fulfill your customer's order.",
             "type": "string",
-            "enum": ["paid", "unpaid", "no_payment_required"]
+            "enum": ["paid", "unpaid", "no_payment_required"],
+            "x-enumDescriptions": {
+              "no_payment_required": "The Session does not require payment, such as a fully-discounted subscription.",
+              "paid": "Payment for the Session has completed.",
+              "unpaid": "Payment for the Session has not yet completed."
+            }
           },
           "permissions": {
-            "description": "Used to set up permissions for various actions (e.g., update) on the CheckoutSession object.",
+            "description": "Used to set up permissions for various actions (for example, `update`) on the Checkout Session object.",
             "type": ["object", "null"],
             "properties": {
               "update_shipping_details": {
@@ -28651,7 +28978,7 @@
             "type": ["object", "null"],
             "properties": {
               "presentment_amount": {
-                "description": "Amount intended to be collected by this payment, denominated in presentment_currency.",
+                "description": "Amount intended to be collected, denominated in `presentment_currency`.",
                 "type": "integer"
               },
               "presentment_currency": {
@@ -28671,7 +28998,7 @@
             "enum": ["never", "always", "if_required", null]
           },
           "return_url": {
-            "description": "Applies to Checkout Sessions with ui_mode: embedded_page or ui_mode: elements. The URL to redirect your customer back to after they authenticate or cancel their payment.",
+            "description": "Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer to after they authenticate or cancel their payment.",
             "type": ["string", "null"]
           },
           "saved_payment_method_options": {
@@ -28679,7 +29006,7 @@
             "type": ["object", "null"],
             "properties": {
               "allow_redisplay_filters": {
-                "description": "Uses the allow_redisplay value of each saved payment method to filter the set presented to a returning customer.",
+                "description": "Filters the saved payment methods presented to a returning customer by their `allow_redisplay` value.",
                 "type": ["array", "null"],
                 "items": {
                   "type": "string",
@@ -28687,12 +29014,12 @@
                 }
               },
               "payment_method_remove": {
-                "description": "Enable customers to choose if they wish to remove their saved payment methods. Disabled by default.",
+                "description": "Enables customers to choose whether to remove their saved payment methods. Disabled by default.",
                 "type": ["string", "null"],
                 "enum": ["disabled", "enabled", null]
               },
               "payment_method_save": {
-                "description": "Enable customers to choose if they wish to save their payment method for future use. Disabled by default.",
+                "description": "Enables customers to choose whether to save their payment method for future use. Disabled by default.",
                 "type": ["string", "null"],
                 "enum": ["disabled", "enabled", null]
               }
@@ -28704,7 +29031,7 @@
             ]
           },
           "setup_intent": {
-            "description": "The ID of the SetupIntent for Checkout Sessions in setup mode. You can't confirm or cancel the SetupIntent for a Checkout Session; to cancel, expire the Checkout Session instead.",
+            "description": "The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session directly; expire the Checkout Session instead.",
             "type": ["string", "null"]
           },
           "shipping_address_collection": {
@@ -28712,7 +29039,7 @@
             "type": ["object", "null"],
             "properties": {
               "allowed_countries": {
-                "description": "An array of two-letter ISO country codes representing which countries Checkout should provide as options for shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
+                "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -28722,7 +29049,7 @@
             "required": ["allowed_countries"]
           },
           "shipping_cost": {
-            "description": "The details of the customer cost of shipping, including the customer chosen ShippingRate.",
+            "description": "The details of the customer cost of shipping, including the customer chosen shipping rate.",
             "type": ["object", "null"],
             "properties": {
               "amount_subtotal": {
@@ -28764,7 +29091,7 @@
               "type": "object",
               "properties": {
                 "shipping_amount": {
-                  "description": "A non-negative integer in cents representing how much to charge.",
+                  "description": "A non-negative integer in the smallest currency unit representing how much to charge.",
                   "type": "integer"
                 },
                 "shipping_rate": {
@@ -28778,19 +29105,24 @@
           "status": {
             "description": "The status of the Checkout Session.",
             "type": ["string", "null"],
-            "enum": ["complete", "expired", "open", null]
+            "enum": ["complete", "expired", "open", null],
+            "x-enumDescriptions": {
+              "complete": "The checkout was completed. Payment processing may still be in progress.",
+              "expired": "The checkout expired before the customer completed payment.",
+              "open": "The checkout is still in progress. Customer information is being collected."
+            }
           },
           "submit_type": {
-            "description": "Describes the type of transaction being performed by Checkout in order to customize relevant text on the page.",
+            "description": "Describes the type of transaction being performed by Checkout, used to customize relevant text on the page.",
             "type": ["string", "null"],
             "enum": ["auto", "book", "donate", "pay", "subscribe", null]
           },
           "subscription": {
-            "description": "The ID of the Subscription for Checkout Sessions in subscription mode.",
+            "description": "The ID of the Subscription for Checkout Sessions in `subscription` mode. You can't confirm or cancel the Subscription for a Checkout Session directly; expire the Checkout Session instead.",
             "type": ["string", "null"]
           },
           "success_url": {
-            "description": "The URL the customer will be directed to after the payment or subscription creation is successful.",
+            "description": "The URL the customer is directed to after the payment or subscription creation is successful.",
             "type": ["string", "null"]
           },
           "after_completion": {
@@ -28878,12 +29210,15 @@
             ]
           },
           "ui_mode": {
-            "description": "The UI mode of the Session. Defaults to hosted_page.",
+            "description": "The UI mode of the Session. Defaults to `hosted_page`.",
             "type": ["string", "null"],
-            "enum": ["elements", "embedded_page", "hosted_page", null]
+            "enum": ["elements", "embedded_page", "hosted_page", null],
+            "x-enumDescriptions": {
+              "hosted_page": "(Default) A full-page hosted Checkout experience at `url`."
+            }
           },
           "url": {
-            "description": "The URL to the Checkout Session. Applies to Checkout Sessions with ui_mode: hosted_page. Redirect customers to this URL to take them to Checkout. This value is only present when the session is active.",
+            "description": "The URL to the Checkout Session. Applies to Sessions with `ui_mode: hosted_page`. Redirect customers to this URL to take them to Checkout. Only present while the session is `open`.",
             "type": ["string", "null"]
           },
           "wallet_options": {
@@ -28891,7 +29226,7 @@
             "type": ["object", "null"],
             "properties": {
               "link": {
-                "description": "This hash contains the configurations that will be applied to the wallet of this type.",
+                "description": "Configuration applied to Link, retained for API parity.",
                 "type": ["object", "null"],
                 "properties": {
                   "display": {
@@ -28911,7 +29246,7 @@
             "x-zoneless-extension": true
           },
           "url_slug": {
-            "description": "Opaque slug used in the hosted checkout URL (`/c/{url_slug}`). Distinct from `id` so shareable links do not expose the API object id.",
+            "description": "Opaque slug used in the hosted checkout URL (`/c/{url_slug}`). Distinct from `id` so shareable links do not expose the API object ID.",
             "type": "string",
             "x-zoneless-extension": true
           },
@@ -28920,11 +29255,11 @@
             "type": ["object", "null"],
             "properties": {
               "transaction_signature": {
-                "description": "The Solana transaction signature of the payment. Null after prepare, before confirm.",
+                "description": "The Solana transaction signature of the payment. `null` until the customer confirms payment.",
                 "type": ["string", "null"]
               },
               "payer_wallet": {
-                "description": "The customer wallet that paid / subscribed.",
+                "description": "The customer wallet address that paid or subscribed.",
                 "type": ["string", "null"]
               }
             },
@@ -28932,7 +29267,7 @@
             "x-zoneless-extension": true
           },
           "merchant_wallet": {
-            "description": "The merchant wallet that receives the payment. Only populated on the public payment_pages response so the hosted checkout can build the payment transaction.",
+            "description": "The merchant wallet that receives the payment, used to build the on-chain payment transaction.\n\nOnly populated on the public response that renders the hosted checkout page.",
             "type": ["object", "null"],
             "properties": {
               "wallet_address": {
@@ -28956,23 +29291,23 @@
             "x-zoneless-extension": true
           },
           "merchant": {
-            "description": "Merchant display details for the hosted checkout page. Resolved from the platform account that owns the session (with branding_settings overrides).",
+            "description": "Merchant display details for the hosted checkout page, resolved from the platform account that owns the session.\n\nOnly populated on the public response that renders the hosted checkout page.",
             "type": ["object", "null"],
             "properties": {
               "display_name": {
-                "description": "The merchant name shown on the hosted checkout page.",
+                "description": "The merchant's display name.",
                 "type": "string"
               },
               "terms_url": {
-                "description": "URL of the merchant's terms of service.",
+                "description": "The merchant's terms of service URL.",
                 "type": ["string", "null"]
               },
               "privacy_url": {
-                "description": "URL of the merchant's privacy policy.",
+                "description": "The merchant's privacy policy URL.",
                 "type": ["string", "null"]
               },
               "icon_url": {
-                "description": "URL of the merchant's icon.",
+                "description": "The merchant's icon URL.",
                 "type": ["string", "null"]
               }
             },
@@ -29057,6 +29392,155 @@
           "wallet_options",
           "platform_account",
           "url_slug"
+        ],
+        "examples": [
+          {
+            "id": "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY",
+            "object": "checkout.session",
+            "after_expiration": null,
+            "allow_promotion_codes": null,
+            "amount_subtotal": 4598,
+            "amount_total": 4598,
+            "automatic_tax": {
+              "enabled": false,
+              "liability": null,
+              "provider": null,
+              "status": null
+            },
+            "billing_address_collection": null,
+            "branding_settings": null,
+            "cancel_url": null,
+            "client_reference_id": null,
+            "client_secret": null,
+            "collected_information": null,
+            "consent": null,
+            "consent_collection": null,
+            "created": 1723910400,
+            "currency": "usdc",
+            "custom_fields": [],
+            "custom_text": {
+              "after_submit": null,
+              "shipping_address": null,
+              "submit": null,
+              "terms_of_service_acceptance": null
+            },
+            "customer": null,
+            "customer_account": null,
+            "customer_creation": "if_required",
+            "customer_details": null,
+            "customer_email": null,
+            "discounts": null,
+            "expires_at": 1723996800,
+            "invoice": null,
+            "invoice_creation": {
+              "enabled": false,
+              "invoice_data": {
+                "account_tax_ids": null,
+                "custom_fields": null,
+                "description": null,
+                "footer": null,
+                "issuer": null,
+                "metadata": {},
+                "rendering_options": null
+              }
+            },
+            "livemode": false,
+            "locale": null,
+            "metadata": {},
+            "mode": "payment",
+            "payment_intent": null,
+            "payment_link": null,
+            "payment_method_collection": "always",
+            "payment_method_options": {
+              "crypto": {}
+            },
+            "payment_method_types": ["crypto"],
+            "payment_status": "unpaid",
+            "phone_number_collection": {
+              "enabled": false
+            },
+            "recovered_from": null,
+            "setup_intent": null,
+            "shipping_address_collection": null,
+            "shipping_cost": null,
+            "shipping_options": [],
+            "status": "open",
+            "submit_type": null,
+            "subscription": null,
+            "success_url": "https://shop.example.com/order/complete",
+            "total_details": {
+              "amount_discount": 0,
+              "amount_shipping": 0,
+              "amount_tax": 0,
+              "breakdown": null
+            },
+            "ui_mode": "hosted_page",
+            "url": "https://checkout.yourdomain.com/c/x7k9m2p4q8",
+            "return_url": null,
+            "platform_account": "acct_z_Platform123abc",
+            "url_slug": "x7k9m2p4q8",
+            "payment_details": null,
+            "adaptive_pricing": null,
+            "currency_conversion": null,
+            "excluded_payment_method_types": null,
+            "integration_identifier": null,
+            "line_items": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "li_z_1RqBEoLkdIwHu7ixWtXug1yk",
+                  "object": "item",
+                  "amount_discount": 0,
+                  "amount_subtotal": 4598,
+                  "amount_tax": 0,
+                  "amount_total": 4598,
+                  "currency": "usdc",
+                  "description": "Canvas Tote",
+                  "discounts": [],
+                  "metadata": {},
+                  "quantity": 2,
+                  "taxes": [],
+                  "price": {
+                    "id": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl",
+                    "object": "price",
+                    "active": true,
+                    "billing_scheme": "per_unit",
+                    "created": 1723910400,
+                    "currency": "usdc",
+                    "custom_unit_amount": null,
+                    "livemode": false,
+                    "lookup_key": null,
+                    "metadata": {},
+                    "nickname": null,
+                    "product": "prod_z_9K2mLpQ8vRxWnJc4",
+                    "recurring": null,
+                    "tax_behavior": "unspecified",
+                    "tiers_mode": null,
+                    "transform_quantity": null,
+                    "type": "one_time",
+                    "unit_amount": 2299,
+                    "unit_amount_decimal": "2299",
+                    "platform_account": "acct_z_Platform123abc",
+                    "subscription_plan_pda": null
+                  }
+                }
+              ],
+              "has_more": false,
+              "url": "/v1/checkout/sessions/cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY/line_items"
+            },
+            "managed_payments": null,
+            "name_collection": null,
+            "optional_items": null,
+            "origin_context": null,
+            "payment_method_configuration_details": null,
+            "permissions": null,
+            "presentment_details": null,
+            "redirect_on_completion": null,
+            "saved_payment_method_options": null,
+            "after_completion": null,
+            "tax_id_collection": null,
+            "wallet_options": null
+          }
         ]
       },
       "CheckoutSessionCustomField": {
@@ -29215,11 +29699,11 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the line item.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "description": "String representing the object's type. Always `item`.",
             "type": "string",
             "enum": ["item"]
           },
@@ -29240,11 +29724,11 @@
             "type": "integer"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter ISO currency code, in lowercase.",
             "type": "string"
           },
           "description": {
-            "description": "An arbitrary string attached to the object. Defaults to product name.",
+            "description": "An arbitrary string attached to the object. Defaults to the product name.",
             "type": ["string", "null"]
           },
           "discounts": {
@@ -29262,7 +29746,7 @@
             }
           },
           "price": {
-            "description": "The price used to generate the line item.",
+            "description": "The [Price](https://docs.zoneless.com/prices/object) object used to generate the line item.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Price"
@@ -29306,12 +29790,12 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value. Always has the value list.",
+            "description": "String representing the object's type. Always `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
-            "description": "Details about each object.",
+            "description": "Details about each line item.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CheckoutSessionLineItem"
@@ -31029,25 +31513,25 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier (e.g. \"vs_z...\")",
+            "description": "Unique identifier for the object. Zoneless verification session IDs are prefixed with `vs_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "Always \"identity.verification_session\"",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `identity.verification_session`.",
             "type": "string",
             "enum": ["identity.verification_session"]
           },
           "client_secret": {
-            "description": "Client secret for modal/SDK flows; may be null for redirect-only",
+            "description": "A short-lived secret that lets your client open the verification flow without your secret key. Zoneless returns the provider session token, or `null` once the session is canceled or redacted.",
             "type": ["string", "null"]
           },
           "created": {
-            "description": "Unix timestamp when the session was created",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "last_error": {
-            "description": "Most recent error, if any",
+            "description": "The most recent error that occurred during the verification.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/IdentityVerificationSessionLastError"
@@ -31058,22 +31542,22 @@
             ]
           },
           "last_verification_report": {
-            "description": "ID of the last verification report, if any",
+            "description": "ID of the most recent verification report. Zoneless returns `null`: the outcome of the check is reported through `status` and the session webhook events.",
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "Whether the object exists in live mode",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
-            "description": "Key-value pairs for storing additional information",
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "options": {
-            "description": "Verification options",
+            "description": "A set of options for the verification session.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/IdentityVerificationSessionOptions"
@@ -31084,7 +31568,7 @@
             ]
           },
           "provided_details": {
-            "description": "Details collected before verification starts",
+            "description": "Details about the seller that the provider already has, so the seller is not asked for them again.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/IdentityVerificationSessionProvidedDetails"
@@ -31095,7 +31579,7 @@
             ]
           },
           "redaction": {
-            "description": "Redaction status, if redacted",
+            "description": "Redaction status of the session. Zoneless sets `redacted` as soon as the request succeeds, and never reports a redaction in progress.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/IdentityVerificationSessionRedaction"
@@ -31106,7 +31590,7 @@
             ]
           },
           "status": {
-            "description": "Current status of the verification",
+            "description": "The status of the verification session. Zoneless never sets `requires_action`.",
             "type": "string",
             "enum": [
               "verified",
@@ -31114,40 +31598,55 @@
               "processing",
               "requires_action",
               "requires_input"
-            ]
+            ],
+            "x-enumDescriptions": {
+              "requires_input": "The verification has not been completed. Either the seller has not yet finished the flow, or the provider asked for another attempt.",
+              "processing": "The provider is reviewing the submitted documents or the seller is midway through the flow.",
+              "verified": "The verification check passed and the seller is verified.",
+              "canceled": "The session was canceled and can no longer be used."
+            }
           },
           "type": {
-            "description": "Type of verification check",
+            "description": "The type of verification check. Defaults to `document`. The check the seller completes follows the workflow configured for your platform, which is the KYB workflow when the account is a business and a KYB workflow is set.",
             "type": "string",
-            "enum": ["document", "id_number", "address", "verification_flow"]
+            "enum": ["document", "id_number", "address", "verification_flow"],
+            "x-enumDescriptions": {
+              "document": "The seller presents a government-issued document such as a passport or driving license.",
+              "id_number": "The seller is verified against an ID number.",
+              "address": "The seller is verified against an address.",
+              "verification_flow": "The checks are picked by the provider workflow."
+            }
           },
           "url": {
-            "description": "Short-lived URL to redirect the user to the hosted verification flow. For Didit this is the Didit session URL.",
+            "description": "The URL for the hosted verification flow. Redirect the seller to this URL to start the check. Zoneless returns `null` once the session is canceled or redacted.",
             "type": ["string", "null"]
           },
           "related_account": {
-            "description": "Connected account this session verifies.",
+            "description": "The connected account this session verifies.",
             "type": "string",
             "x-zoneless-extension": true
           },
           "related_person": {
-            "description": "Person on the connected account this session verifies.",
+            "description": "The person on the connected account this session verifies. Defaults to the account's individual.",
             "type": "string",
             "x-zoneless-extension": true
           },
           "platform_account": {
-            "description": "Platform that owns this session.",
+            "description": "The platform account that owns this session.",
             "type": "string",
             "x-zoneless-extension": true
           },
           "provider": {
-            "description": "Identity provider that fulfills this session.",
+            "description": "The identity provider that fulfils this session.",
             "type": "string",
             "enum": ["didit"],
+            "x-enumDescriptions": {
+              "didit": "The session is fulfilled by Didit."
+            },
             "x-zoneless-extension": true
           },
           "provider_session_id": {
-            "description": "Provider's session ID (e.g. Didit session_id). Used for webhook correlation; not part of Stripe's public shape.",
+            "description": "The provider's own ID for this session. Use it to match a session against the provider's dashboard or webhook payloads.",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -31172,6 +31671,29 @@
           "platform_account",
           "provider",
           "provider_session_id"
+        ],
+        "examples": [
+          {
+            "id": "vs_z_7Kd2mQxT4Rb9LpVn",
+            "object": "identity.verification_session",
+            "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",
+            "created": 1784572800,
+            "last_error": null,
+            "last_verification_report": null,
+            "livemode": false,
+            "metadata": {},
+            "options": null,
+            "provided_details": null,
+            "redaction": null,
+            "status": "requires_input",
+            "type": "document",
+            "url": "https://verify.didit.me/session/9f2c7a1d4e6b",
+            "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",
+            "related_person": "person_z_1Nv0FGQ9RKHgCVdK",
+            "platform_account": "acct_z_Platform123abc",
+            "provider": "didit",
+            "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"
+          }
         ]
       },
       "IdentityVerificationSessionLastError": {
@@ -31179,11 +31701,11 @@
         "type": "object",
         "properties": {
           "code": {
-            "description": "A short machine-readable code",
+            "description": "A short machine-readable string giving the reason for the error.",
             "type": ["string", "null"]
           },
           "reason": {
-            "description": "A human-readable message",
+            "description": "A human-readable message giving the reason for the error. These messages can be shown to the seller.",
             "type": ["string", "null"]
           }
         },
@@ -31206,7 +31728,7 @@
                 "type": "boolean"
               },
               "allowed_types": {
-                "description": "The document types the seller may present.",
+                "description": "The document types the seller may present. Defaults to all supported types.",
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -31222,11 +31744,11 @@
         "type": "object",
         "properties": {
           "email": {
-            "description": "Email address the seller can be reached at.",
+            "description": "Email address the seller can be reached at. The provider emails the seller here when the flow needs attention.",
             "type": ["string", "null"]
           },
           "phone": {
-            "description": "Phone number the seller can be reached at.",
+            "description": "Phone number the seller can be reached at. Must be 32 characters or fewer.",
             "type": ["string", "null"]
           }
         }
@@ -31236,9 +31758,12 @@
         "type": "object",
         "properties": {
           "status": {
-            "description": "Whether redaction is still in progress or has finished.",
+            "description": "Whether the session has been redacted.",
             "type": "string",
-            "enum": ["processing", "redacted"]
+            "enum": ["processing", "redacted"],
+            "x-enumDescriptions": {
+              "redacted": "The session has been redacted."
+            }
           }
         },
         "required": ["status"]
@@ -34443,7 +34968,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless Payment Link IDs are prefixed with `plink_z_`.",
             "type": "string"
           },
           "object": {
@@ -34452,7 +34977,7 @@
             "enum": ["payment_link"]
           },
           "active": {
-            "description": "Whether the payment link's url is active. If false, customers visiting the URL will be shown a page saying that the link has been deactivated.",
+            "description": "Whether the payment link's `url` is active. If `false`, customers visiting the URL see a page saying that the link has been deactivated.",
             "type": "boolean"
           },
           "created": {
@@ -34473,11 +34998,11 @@
             "type": ["string", "null"]
           },
           "application_fee_amount": {
-            "description": "The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.",
+            "description": "The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's account.",
             "type": ["integer", "null"]
           },
           "application_fee_percent": {
-            "description": "This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account.",
+            "description": "The percentage of the subscription invoice total that will be transferred to the application owner's account.",
             "type": ["number", "null"]
           },
           "automatic_tax": {
@@ -34485,11 +35010,11 @@
             "type": "object",
             "properties": {
               "enabled": {
-                "description": "If true, tax will be calculated automatically using the customer's location.",
+                "description": "If `true`, tax is calculated automatically using the customer's location.",
                 "type": "boolean"
               },
               "liability": {
-                "description": "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.",
+                "description": "The account that's liable for tax.",
                 "type": ["object", "null"],
                 "properties": {
                   "account": {
@@ -34508,9 +35033,13 @@
             "required": ["enabled", "liability"]
           },
           "billing_address_collection": {
-            "description": "Configuration for collecting the customer's billing address. Defaults to auto.",
+            "description": "Configuration for collecting the customer's billing address. Defaults to `auto`.",
             "type": "string",
-            "enum": ["auto", "required"]
+            "enum": ["auto", "required"],
+            "x-enumDescriptions": {
+              "auto": "Checkout only collects the billing address when necessary.",
+              "required": "Checkout always collects the customer's billing address."
+            }
           },
           "consent_collection": {
             "description": "When set, provides configuration to gather active consent from customers.",
@@ -34529,12 +35058,12 @@
                 "required": ["position"]
               },
               "promotions": {
-                "description": "If set to auto, enables the collection of customer consent for promotional communications.",
+                "description": "If set to `auto`, enables collection of customer consent for promotional communications.",
                 "type": ["string", "null"],
                 "enum": ["none", "auto", null]
               },
               "terms_of_service": {
-                "description": "If set to required, it requires customers to accept the terms of service before being able to pay.",
+                "description": "If set to `required`, customers must accept the terms of service before paying. If set to `none`, no checkbox is shown.",
                 "type": ["string", "null"],
                 "enum": ["none", "required", null]
               }
@@ -34546,11 +35075,11 @@
             ]
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter ISO currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.",
             "type": "string"
           },
           "custom_fields": {
-            "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported. Reuses the Checkout Session custom field shape; collected `value` fields are null on Payment Links.",
+            "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CheckoutCustomField"
@@ -34561,7 +35090,7 @@
             "type": "object",
             "properties": {
               "after_submit": {
-                "description": "Custom text that should be displayed after the payment confirmation button.",
+                "description": "Custom text displayed after the payment confirmation button.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -34572,7 +35101,7 @@
                 "required": ["message"]
               },
               "shipping_address": {
-                "description": "Custom text that should be displayed alongside shipping address collection.",
+                "description": "Custom text displayed alongside shipping address collection.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -34583,7 +35112,7 @@
                 "required": ["message"]
               },
               "submit": {
-                "description": "Custom text that should be displayed alongside the payment confirmation button.",
+                "description": "Custom text displayed alongside the payment confirmation button.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -34594,7 +35123,7 @@
                 "required": ["message"]
               },
               "terms_of_service_acceptance": {
-                "description": "Custom text that should be displayed in place of the default terms of service agreement text.",
+                "description": "Custom text displayed in place of the default terms of service agreement text.",
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
@@ -34615,14 +35144,18 @@
           "customer_creation": {
             "description": "Configuration for Customer creation during checkout.",
             "type": "string",
-            "enum": ["always", "if_required"]
+            "enum": ["always", "if_required"],
+            "x-enumDescriptions": {
+              "always": "The Checkout Session always creates a Customer when confirmation is attempted.",
+              "if_required": "(Default) The Checkout Session only creates a Customer if one is required for confirmation."
+            }
           },
           "inactive_message": {
-            "description": "The custom message to be displayed to a customer when a payment link is no longer active.",
+            "description": "The custom message displayed to a customer when a payment link is no longer active.",
             "type": ["string", "null"]
           },
           "invoice_creation": {
-            "description": "Configuration for creating invoice for payment mode payment links.",
+            "description": "Configuration for creating an invoice for payment-mode payment links.",
             "type": ["object", "null"],
             "properties": {
               "enabled": {
@@ -34630,7 +35163,7 @@
                 "type": "boolean"
               },
               "invoice_data": {
-                "description": "Configuration for the invoice. Default invoice values will be used if unspecified.",
+                "description": "Configuration for the invoice. Default invoice values are used if unspecified.",
                 "type": ["object", "null"],
                 "properties": {
                   "account_tax_ids": {
@@ -34641,7 +35174,7 @@
                     }
                   },
                   "custom_fields": {
-                    "description": "A list of up to 4 custom fields to be displayed on the invoice.",
+                    "description": "Custom fields displayed on the invoice.",
                     "type": ["array", "null"],
                     "items": {
                       "type": "object",
@@ -34659,11 +35192,11 @@
                     }
                   },
                   "description": {
-                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "description": "An arbitrary string attached to the object.",
                     "type": ["string", "null"]
                   },
                   "footer": {
-                    "description": "Footer to be displayed on the invoice.",
+                    "description": "Footer displayed on the invoice.",
                     "type": ["string", "null"]
                   },
                   "issuer": {
@@ -34719,7 +35252,7 @@
             "required": ["enabled", "invoice_data"]
           },
           "line_items": {
-            "description": "The line items representing what is being sold.",
+            "description": "The line items representing what is being sold. To page through all of them, use the line items endpoint.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CheckoutSessionLineItemList"
@@ -34745,7 +35278,7 @@
             "required": ["enabled"]
           },
           "metadata": {
-            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "description": "Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -34760,7 +35293,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "enabled": {
-                    "description": "Indicates whether business name collection is enabled for the payment link.",
+                    "description": "Indicates whether business name collection is enabled.",
                     "type": "boolean"
                   },
                   "optional": {
@@ -34775,7 +35308,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "enabled": {
-                    "description": "Indicates whether individual name collection is enabled for the payment link.",
+                    "description": "Indicates whether individual name collection is enabled.",
                     "type": "boolean"
                   },
                   "optional": {
@@ -34800,7 +35333,7 @@
             }
           },
           "payment_intent_data": {
-            "description": "Indicates the parameters to be passed to PaymentIntent creation during checkout.",
+            "description": "Parameters passed to PaymentIntent creation during checkout.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PaymentLinkPaymentIntentData"
@@ -34811,16 +35344,20 @@
             ]
           },
           "payment_method_collection": {
-            "description": "Configuration for collecting a payment method during checkout. Defaults to always.",
+            "description": "Configuration for collecting a payment method during checkout. Defaults to `always`.",
             "type": "string",
-            "enum": ["always", "if_required"]
+            "enum": ["always", "if_required"],
+            "x-enumDescriptions": {
+              "always": "The Checkout Session always collects a PaymentMethod.",
+              "if_required": "The Checkout Session only collects a PaymentMethod if there is an amount due."
+            }
           },
           "payment_method_options": {
             "description": "Payment-method-specific configuration.\n\nStripe defines many per-payment-method-type option bags here that are specific to fiat payment rails. Zoneless only accepts USDC wallet payments; the documented `card` restrictions shape is retained for API parity.",
             "type": ["object", "null"],
             "properties": {
               "card": {
-                "description": "Configuration for card payment methods.",
+                "description": "Configuration for `card` payment methods, retained for API parity.",
                 "type": ["object", "null"],
                 "properties": {
                   "restrictions": {
@@ -34850,7 +35387,7 @@
             "required": ["card"]
           },
           "payment_method_types": {
-            "description": "The list of payment method types that customers can use. When null, relevant payment methods enabled in payment method settings are shown dynamically.",
+            "description": "The list of payment method types that customers can use. When `null`, relevant payment methods enabled in your payment method settings are shown dynamically.\n\n**Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
@@ -34861,7 +35398,7 @@
             "type": "object",
             "properties": {
               "enabled": {
-                "description": "If true, a phone number will be collected during checkout.",
+                "description": "If `true`, a phone number is collected during checkout.",
                 "type": "boolean"
               }
             },
@@ -34876,11 +35413,11 @@
                 "type": "object",
                 "properties": {
                   "count": {
-                    "description": "The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met.",
+                    "description": "The current number of checkout sessions that have been completed on the payment link toward the restriction limit.",
                     "type": "integer"
                   },
                   "limit": {
-                    "description": "The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met.",
+                    "description": "The maximum number of checkout sessions that can be completed for this restriction.",
                     "type": "integer"
                   }
                 },
@@ -34894,7 +35431,7 @@
             "type": ["object", "null"],
             "properties": {
               "allowed_countries": {
-                "description": "An array of two-letter ISO country codes representing which countries Checkout should provide as options for shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
+                "description": "Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -34904,13 +35441,13 @@
             "required": ["allowed_countries"]
           },
           "shipping_options": {
-            "description": "The shipping rate options applied to the session.",
+            "description": "The shipping rate options applied to sessions created by this payment link.",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "shipping_amount": {
-                  "description": "A non-negative integer in cents representing how much to charge.",
+                  "description": "A non-negative integer in the smallest currency unit representing how much to charge.",
                   "type": "integer"
                 },
                 "shipping_rate": {
@@ -34922,12 +35459,19 @@
             }
           },
           "submit_type": {
-            "description": "Indicates the type of transaction being performed which customizes relevant text on the page, such as the submit button.",
+            "description": "Indicates the type of transaction being performed, which customizes relevant text on the page such as the submit button.",
             "type": "string",
-            "enum": ["auto", "book", "donate", "pay", "subscribe"]
+            "enum": ["auto", "book", "donate", "pay", "subscribe"],
+            "x-enumDescriptions": {
+              "auto": "Default value. `pay` is used in all scenarios.",
+              "book": "Recommended when offering bookings.",
+              "donate": "Recommended when accepting donations.",
+              "pay": "Submit button uses a buy-style label.",
+              "subscribe": "Submit button uses a subscribe-style label."
+            }
           },
           "subscription_data": {
-            "description": "When creating a subscription, the specified configuration data will be used. There must be at least one line item with a recurring price to use subscription_data.",
+            "description": "When creating a subscription, the specified configuration data is used. There must be at least one line item with a recurring price to use `subscription_data`.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PaymentLinkSubscriptionData"
@@ -34949,11 +35493,11 @@
             "required": ["enabled"]
           },
           "transfer_data": {
-            "description": "The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to.",
+            "description": "The account (if any) the payments are attributed to for tax reporting, and where funds from each payment are transferred.",
             "type": ["object", "null"],
             "properties": {
               "amount": {
-                "description": "The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination.",
+                "description": "The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred.",
                 "type": ["integer", "null"]
               },
               "destination": {
@@ -34973,7 +35517,7 @@
             "x-zoneless-extension": true
           },
           "url_slug": {
-            "description": "Opaque slug used in the public payment link URL (`/b/{url_slug}`). Distinct from `id` so shareable links do not expose the API object id.",
+            "description": "Opaque slug used in the public payment link URL (`/b/{url_slug}`). Distinct from `id` so shareable links do not expose the API object ID.",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -35019,6 +35563,122 @@
           "url",
           "platform_account",
           "url_slug"
+        ],
+        "examples": [
+          {
+            "id": "plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA",
+            "object": "payment_link",
+            "active": true,
+            "created": 1725123600,
+            "after_completion": {
+              "hosted_confirmation": {
+                "custom_message": null
+              },
+              "redirect": null,
+              "type": "hosted_confirmation"
+            },
+            "allow_promotion_codes": false,
+            "application": null,
+            "application_fee_amount": null,
+            "application_fee_percent": null,
+            "automatic_tax": {
+              "enabled": false,
+              "liability": null
+            },
+            "billing_address_collection": "auto",
+            "consent_collection": null,
+            "currency": "usdc",
+            "custom_fields": [],
+            "custom_text": {
+              "after_submit": null,
+              "shipping_address": null,
+              "submit": null,
+              "terms_of_service_acceptance": null
+            },
+            "customer_creation": "if_required",
+            "inactive_message": null,
+            "invoice_creation": {
+              "enabled": false,
+              "invoice_data": {
+                "account_tax_ids": null,
+                "custom_fields": null,
+                "description": null,
+                "footer": null,
+                "issuer": null,
+                "metadata": {},
+                "rendering_options": null
+              }
+            },
+            "livemode": false,
+            "managed_payments": null,
+            "metadata": {},
+            "name_collection": null,
+            "on_behalf_of": null,
+            "optional_items": null,
+            "payment_intent_data": null,
+            "payment_method_collection": "always",
+            "payment_method_options": null,
+            "payment_method_types": ["crypto"],
+            "phone_number_collection": {
+              "enabled": false
+            },
+            "restrictions": null,
+            "shipping_address_collection": null,
+            "shipping_options": [],
+            "submit_type": "auto",
+            "subscription_data": null,
+            "tax_id_collection": {
+              "enabled": false
+            },
+            "transfer_data": null,
+            "url": "https://pay.yourdomain.com/b/n4k8m2p7q1",
+            "url_slug": "n4k8m2p7q1",
+            "platform_account": "acct_z_Platform123abc",
+            "line_items": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "li_z_1RqBEoLkdIwHu7ixWtXug1yk",
+                  "object": "item",
+                  "amount_discount": 0,
+                  "amount_subtotal": 4598,
+                  "amount_tax": 0,
+                  "amount_total": 4598,
+                  "currency": "usdc",
+                  "description": "Canvas Tote",
+                  "discounts": [],
+                  "metadata": {},
+                  "quantity": 2,
+                  "taxes": [],
+                  "price": {
+                    "id": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl",
+                    "object": "price",
+                    "active": true,
+                    "billing_scheme": "per_unit",
+                    "created": 1723910400,
+                    "currency": "usdc",
+                    "custom_unit_amount": null,
+                    "livemode": false,
+                    "lookup_key": null,
+                    "metadata": {},
+                    "nickname": null,
+                    "product": "prod_z_9K2mLpQ8vRxWnJc4",
+                    "recurring": null,
+                    "tax_behavior": "unspecified",
+                    "tiers_mode": null,
+                    "transform_quantity": null,
+                    "type": "one_time",
+                    "unit_amount": 2299,
+                    "unit_amount_decimal": "2299",
+                    "platform_account": "acct_z_Platform123abc",
+                    "subscription_plan_pda": null
+                  }
+                }
+              ],
+              "has_more": false,
+              "url": "/v1/payment_links/plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA/line_items"
+            }
+          }
         ]
       },
       "PaymentLinkPaymentIntentData": {
@@ -35027,12 +35687,12 @@
         "type": "object",
         "properties": {
           "capture_method": {
-            "description": "Indicates when the funds will be captured from the customer's account.",
+            "description": "Indicates when funds will be captured from the customer's account.",
             "type": ["string", "null"],
             "enum": ["manual", "automatic", "automatic_async", null]
           },
           "description": {
-            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+            "description": "An arbitrary string attached to the object.",
             "type": ["string", "null"]
           },
           "metadata": {
@@ -35048,11 +35708,11 @@
             "enum": ["off_session", "on_session", null]
           },
           "statement_descriptor": {
-            "description": "For a non-card payment, information about the charge that appears on the customer's statement when this payment succeeds in creating a charge.",
+            "description": "Text retained for API compatibility as a statement descriptor.",
             "type": ["string", "null"]
           },
           "statement_descriptor_suffix": {
-            "description": "For a card payment, information about the charge that appears on the customer's statement when this payment succeeds in creating a charge.",
+            "description": "Suffix retained for API compatibility with statement descriptors.",
             "type": ["string", "null"]
           },
           "transfer_group": {
@@ -35080,7 +35740,7 @@
             "type": ["string", "null"]
           },
           "invoice_settings": {
-            "description": "All invoices will be billed using the specified settings.",
+            "description": "All invoices are billed using the specified settings.",
             "type": "object",
             "properties": {
               "issuer": {
@@ -35118,7 +35778,7 @@
             "type": ["object", "null"],
             "properties": {
               "end_behavior": {
-                "description": "Defines how the subscription should behave when the user's free trial ends.",
+                "description": "Defines how the subscription should behave when the free trial ends.",
                 "type": "object",
                 "properties": {
                   "missing_payment_method": {

@@ -7,13 +7,13 @@ import { EXTERNAL_WALLETS_SUBSECTION } from './generated/external-wallets';
 import { BALANCE_SUBSECTION } from './generated/balance';
 import { BALANCE_TRANSACTIONS_SUBSECTION } from './generated/balance-transactions';
 import { CHARGES_SUBSECTION } from './generated/charges';
-import { CHECKOUT_SESSIONS_SUBSECTION } from './checkout-sessions';
+import { CHECKOUT_SESSIONS_SUBSECTION } from './generated/checkout-sessions';
 import { CUSTOMERS_SUBSECTION } from './generated/customers';
 import { TRANSFERS_SUBSECTION } from './generated/transfers';
 import { TOPUPS_SUBSECTION } from './generated/topups';
 import { PAYOUTS_SUBSECTION } from './generated/payouts';
 import { PAYMENT_INTENTS_SUBSECTION } from './generated/payment-intents';
-import { PAYMENT_LINKS_SUBSECTION } from './payment-links';
+import { PAYMENT_LINKS_SUBSECTION } from './generated/payment-links';
 import { PRICES_SUBSECTION } from './generated/prices';
 import { PRODUCTS_SUBSECTION } from './generated/products';
 import { SUBSCRIPTIONS_SUBSECTION } from './generated/subscriptions';
@@ -23,7 +23,7 @@ import { INVOICES_SUBSECTION } from './generated/invoices';
 import { BILLING_SUBSECTION } from './generated/billing';
 import { EVENTS_SUBSECTION } from './generated/events';
 import { EVENT_TYPES_PAGE } from './event-types';
-import { IDENTITY_VERIFICATION_SESSIONS_SUBSECTION } from './identity-verification-sessions';
+import { IDENTITY_VERIFICATION_SESSIONS_SUBSECTION } from './generated/identity-verification-sessions';
 import { WEBHOOK_ENDPOINTS_SUBSECTION } from './generated/webhook-endpoints';
 
 export const CORE_RESOURCES_SECTION: DocSection = {

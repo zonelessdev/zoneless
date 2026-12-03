@@ -546,15 +546,14 @@ const CheckoutSessionLineItemSchema = z
       .optional()
       .describe('The dynamic tax rate IDs that apply to this line item.'),
     metadata: MetadataSchema,
-    price: z
-      .string()
-      .optional()
-      .describe(
-        'The ID of the price object. One of `price` or `price_data` is required.'
-      ),
-    price_data: CheckoutSessionPriceDataSchema.optional().describe(
-      LINE_ITEM_PRICE_DATA_DESCRIPTION
-    ),
+    price: z.string().optional().meta({
+      description: 'The ID of the price object.',
+      'x-zoneless-required': 'Required unless price_data is provided',
+    }),
+    price_data: CheckoutSessionPriceDataSchema.optional().meta({
+      description: LINE_ITEM_PRICE_DATA_DESCRIPTION,
+      'x-zoneless-required': 'Required unless price is provided',
+    }),
     quantity: z
       .number()
       .int()
@@ -1205,9 +1204,11 @@ const CreateCheckoutSessionBaseSchema = z
       .array(CheckoutSessionLineItemSchema)
       .max(100)
       .optional()
-      .describe(
-        'A list of items the customer is purchasing. Required in `payment` and `subscription` mode. Maximum of 100 line items.'
-      ),
+      .meta({
+        description:
+          'A list of items the customer is purchasing. Maximum of 100 line items.',
+        'x-zoneless-required': 'Required in payment and subscription mode',
+      }),
     locale: z
       .string()
       .optional()
@@ -1306,13 +1307,12 @@ const CreateCheckoutSessionBaseSchema = z
       CheckoutSessionSubscriptionDataSchema.optional().describe(
         'A subset of parameters passed to Subscription creation for Checkout Sessions in `subscription` mode.'
       ),
-    success_url: z
-      .string()
-      .url()
-      .optional()
-      .describe(
-        'The URL to redirect your customer to after they complete payment successfully. Required unless `ui_mode` is `embedded_page` or `elements`.'
-      ),
+    success_url: z.string().url().optional().meta({
+      description:
+        'The URL to redirect your customer to after they complete payment successfully.',
+      'x-zoneless-required':
+        'Required unless ui_mode is embedded_page or elements',
+    }),
     tax_id_collection: CheckoutSessionTaxIdCollectionSchema.optional().describe(
       'Controls tax ID collection settings for the session.'
     ),

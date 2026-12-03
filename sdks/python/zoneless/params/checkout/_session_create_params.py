@@ -104,7 +104,7 @@ class SessionCreateParams(TypedDict):
     """
     line_items: NotRequired[List["SessionCreateParamsLineItem"]]
     """
-    A list of items the customer is purchasing. Required in `payment` and `subscription` mode. Maximum of 100 line items.
+    A list of items the customer is purchasing. Maximum of 100 line items.
     """
     locale: NotRequired[str]
     """
@@ -192,7 +192,7 @@ class SessionCreateParams(TypedDict):
     """
     success_url: NotRequired[str]
     """
-    The URL to redirect your customer to after they complete payment successfully. Required unless `ui_mode` is `embedded_page` or `elements`.
+    The URL to redirect your customer to after they complete payment successfully.
     """
     tax_id_collection: NotRequired["SessionCreateParamsTaxIdCollection"]
     """
@@ -624,7 +624,7 @@ class SessionCreateParamsLineItem(TypedDict):
     """
     price: NotRequired[str]
     """
-    The ID of the price object. One of `price` or `price_data` is required.
+    The ID of the price object.
     """
     price_data: NotRequired["SessionCreateParamsLineItemPriceData"]
     """
