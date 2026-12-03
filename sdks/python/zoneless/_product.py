@@ -42,7 +42,7 @@ class Product(ZonelessObject):
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the object. Zoneless product IDs are prefixed with `prod_z_`.
     """
     object: Literal["product"]
     """
@@ -62,7 +62,7 @@ class Product(ZonelessObject):
     """
     description: Optional[str]
     """
-    The product’s description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.
+    The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.
     """
     images: List[str]
     """
@@ -82,7 +82,7 @@ class Product(ZonelessObject):
     """
     name: str
     """
-    The product’s name, meant to be displayable to the customer.
+    The product's name, meant to be displayable to the customer.
     """
     package_dimensions: Optional[PackageDimensions]
     """
@@ -94,7 +94,7 @@ class Product(ZonelessObject):
     """
     statement_descriptor: Optional[str]
     """
-    Extra information about a product which will appear on your customer’s statement. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.
+    Extra information about a product which will appear on your customer's statements. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.
     """
     tax_code: Optional[str]
     """
@@ -102,7 +102,7 @@ class Product(ZonelessObject):
     """
     unit_label: Optional[str]
     """
-    A label that represents units of this product. When set, this will be included in customers’ receipts, invoices, Checkout, and the customer portal.
+    A label that represents units of this product. When set, this will be included in customers' receipts, invoices, Checkout, and the customer portal.
     """
     updated: int
     """

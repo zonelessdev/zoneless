@@ -87,6 +87,24 @@
       ]
     },
     {
+      "name": "Prices",
+      "description": "Prices define the unit cost, currency, and (optional) billing cycle for both recurring and one-time purchases of products. Products help you track inventory or provisioning, and prices help you track payment terms. Different physical goods or levels of service should be represented by products, and pricing options should be represented by prices. This approach lets you change prices without having to change your provisioning scheme. For example, you might have a single \"Pro pass\" product that has prices for $10 USDC/month, $100 USDC/year, and $9 USDC once-off.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/prices"
+      },
+      "x-zoneless-object-name": "Price"
+    },
+    {
+      "name": "Products",
+      "description": "Products describe the specific goods or services you offer to your customers. For example, you might offer a Standard and Premium version of your goods or service; each version would be a separate Product. They can be used in conjunction with Prices to configure pricing in Payment Links, Checkout, and Subscriptions.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/products"
+      },
+      "x-zoneless-object-name": "Product"
+    },
+    {
       "name": "Top-ups",
       "description": "To top up your Zoneless balance in live mode, send USDC to your platform's Solana wallet. Once the funds are detected, a top-up object is created and your balance is increased. In test mode, add simulated USDC from the dashboard instead. You can retrieve individual top-ups, as well as list all top-ups. Top-ups are identified by a unique, random ID.",
       "externalDocs": {
@@ -14283,6 +14301,10 @@
         "summary": "Create a price",
         "description": "Creates a new price for an existing product.",
         "tags": ["Prices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/prices/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -14446,13 +14468,15 @@
                     "maxLength": 22
                   },
                   "product": {
-                    "description": "The ID of the product this price is associated with. Pass this or `product_data`.",
+                    "description": "The ID of the product this price is associated with.",
+                    "x-zoneless-required": "Required unless product_data is provided",
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 32
                   },
                   "product_data": {
                     "description": "These fields can be used to create a new product that this price will belong to.",
+                    "x-zoneless-required": "Required unless product is provided",
                     "type": "object",
                     "properties": {
                       "active": {
@@ -14610,13 +14634,23 @@
                   }
                 },
                 "required": ["currency", "unit_amount"]
+              },
+              "example": {
+                "currency": "usdc",
+                "unit_amount": 1000,
+                "recurring": {
+                  "interval": "month"
+                },
+                "product_data": {
+                  "name": "Pro Plan Price"
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `Price` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14724,7 +14758,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "lookup_keys",
@@ -14800,7 +14835,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` prices. If no more prices are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14851,6 +14886,10 @@
         "summary": "Update a price",
         "description": "Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
         "tags": ["Prices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/prices/update"
+        },
         "parameters": [
           {
             "name": "price",
@@ -14858,7 +14897,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "price_z_yXmLn04Bpw9Wbjx2"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -14993,13 +15033,18 @@
                     "type": "boolean"
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "1234"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Price` object if the update succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15025,6 +15070,10 @@
         "summary": "Retrieve a price",
         "description": "Retrieves the price with the given ID.",
         "tags": ["Prices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/prices/retrieve"
+        },
         "parameters": [
           {
             "name": "price",
@@ -15032,7 +15081,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "price_z_yXmLn04Bpw9Wbjx2"
           },
           {
             "name": "expand",
@@ -15051,7 +15101,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Price` object if you provide a valid identifier. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15079,6 +15129,10 @@
         "summary": "Create a product",
         "description": "Creates a new product object.",
         "tags": ["Products"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/products/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -15449,13 +15503,16 @@
                   }
                 },
                 "required": ["name"]
+              },
+              "example": {
+                "name": "Pro Plan"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `Product` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15566,7 +15623,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "shippable",
@@ -15599,7 +15657,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` products. If no more products are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15650,6 +15708,10 @@
         "summary": "Update a product",
         "description": "Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
         "tags": ["Products"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/products/update"
+        },
         "parameters": [
           {
             "name": "id",
@@ -15657,7 +15719,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "prod_z_r3CvnB12vYj7exHh"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -15788,13 +15851,16 @@
                     "format": "uri"
                   }
                 }
+              },
+              "example": {
+                "name": "Pro Plan"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Product` object if the update succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15820,6 +15886,10 @@
         "summary": "Retrieve a product",
         "description": "Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list.",
         "tags": ["Products"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/products/retrieve"
+        },
         "parameters": [
           {
             "name": "id",
@@ -15827,7 +15897,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "prod_z_r3CvnB12vYj7exHh"
           },
           {
             "name": "expand",
@@ -15846,7 +15917,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Product` object if you provide a valid identifier. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15879,12 +15950,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "prod_z_r3CvnB12vYj7exHh"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the deleted `Product` object with a `deleted` property set to `true`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34103,7 +34175,7 @@
             "type": "boolean"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "ISO currency code, in lowercase. Should always be `usdc`.",
             "type": "string",
             "enum": ["usdc"]
           },
@@ -34137,13 +34209,19 @@
             "type": ["object", "null"],
             "properties": {
               "interval": {
-                "description": "The frequency at which a subscription is billed. One of hour, day, week, month or year.\n\n`hour` is supported for Solana subscription periods.",
+                "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`.",
                 "type": "string",
                 "enum": ["hour", "day", "week", "month", "year"],
-                "x-zoneless-extension": true
+                "x-enumDescriptions": {
+                  "hour": "Billed hourly. A Zoneless extension, for subscription periods on Solana.",
+                  "day": "Billed daily.",
+                  "week": "Billed weekly.",
+                  "month": "Billed monthly.",
+                  "year": "Billed yearly."
+                }
               },
               "interval_count": {
-                "description": "The number of intervals (specified in the interval attribute) between subscription billings. For example, interval=month and interval_count=3 bills every 3 months.",
+                "description": "The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.",
                 "type": "integer"
               },
               "trial_period_days": {
@@ -34151,9 +34229,13 @@
                 "type": ["integer", "null"]
               },
               "usage_type": {
-                "description": "Configures how the quantity per period should be determined. Can be either metered or licensed. licensed automatically bills the quantity set when adding it to a subscription. metered aggregates the total usage based on usage records. Defaults to licensed.",
+                "description": "Configures how the quantity per period should be determined. Can be either `metered` or `licensed`. `licensed` automatically bills the quantity set when adding it to a subscription. `metered` aggregates the total usage based on usage records. Defaults to `licensed`.",
                 "type": "string",
-                "enum": ["metered", "licensed"]
+                "enum": ["metered", "licensed"],
+                "x-enumDescriptions": {
+                  "metered": "Usage is aggregated from usage records.",
+                  "licensed": "Bills the configured quantity automatically."
+                }
               },
               "meter": {
                 "description": "The meter tracking the usage of a metered price",
@@ -34169,28 +34251,41 @@
             ]
           },
           "tax_behavior": {
-            "description": "Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.",
+            "description": "Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
             "type": ["string", "null"],
-            "enum": ["exclusive", "inclusive", "unspecified", null]
+            "enum": ["exclusive", "inclusive", "unspecified", null],
+            "x-enumDescriptions": {
+              "inclusive": "Tax is included in the price.",
+              "exclusive": "Tax is added on top of the price.",
+              "unspecified": "No explicit tax behavior is set."
+            }
           },
           "type": {
-            "description": "One of one_time or recurring depending on whether the price is for a one-time purchase or a recurring (subscription) purchase.",
+            "description": "One of `one_time` or `recurring` depending on whether the price is for a one-time purchase or a recurring (subscription) purchase.",
             "type": "string",
-            "enum": ["one_time", "recurring"]
+            "enum": ["one_time", "recurring"],
+            "x-enumDescriptions": {
+              "one_time": "A one-time purchase price.",
+              "recurring": "A subscription (recurring) price."
+            }
           },
           "unit_amount": {
             "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.",
             "type": ["integer", "null"]
           },
           "object": {
-            "description": "String representing the object’s type. Objects of the same type share the same value.",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["price"]
           },
           "billing_scheme": {
-            "description": "Describes how to compute the price per period. Either per_unit or tiered. per_unit indicates that the fixed amount (specified in unit_amount or unit_amount_decimal) will be charged per unit in quantity (for prices with usage_type=licensed), or per unit of total usage (for prices with usage_type=metered). tiered indicates that the unit pricing will be computed using a tiering strategy as defined using the tiers and tiers_mode attributes.",
+            "description": "Describes how to compute the price per period. Either `per_unit` or `tiered`. `per_unit` indicates that the fixed amount (specified in `unit_amount` or `unit_amount_decimal`) will be charged per unit in `quantity` (for prices with `usage_type=licensed`), or per unit of total usage (for prices with `usage_type=metered`). `tiered` indicates that the unit pricing will be computed using a tiering strategy as defined using the `tiers` and `tiers_mode` attributes.",
             "type": "string",
-            "enum": ["per_unit", "tiered"]
+            "enum": ["per_unit", "tiered"],
+            "x-enumDescriptions": {
+              "per_unit": "A fixed amount is charged per unit.",
+              "tiered": "Pricing is computed using configured tiers."
+            }
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
@@ -34264,9 +34359,13 @@
             }
           },
           "tiers_mode": {
-            "description": "Defines if the tiering price should be graduated or volume based. In volume-based tiering, the maximum quantity within a period determines the per unit price. In graduated tiering, pricing can change as the quantity grows.",
+            "description": "Defines if the tiering price should be `graduated` or `volume` based. In volume-based tiering, the maximum quantity within a period determines the per unit price. In graduated tiering, pricing can change as the quantity grows.",
             "type": ["string", "null"],
-            "enum": ["graduated", "volume", null]
+            "enum": ["graduated", "volume", null],
+            "x-enumDescriptions": {
+              "graduated": "Pricing changes progressively as quantity increases.",
+              "volume": "One unit price is applied based on the maximum quantity tier reached."
+            }
           },
           "transform_quantity": {
             "description": "Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with tiers.",
@@ -34277,9 +34376,13 @@
                 "type": "integer"
               },
               "round": {
-                "description": "After division, either round the result up or down",
+                "description": "After division, either round the result `up` or `down`",
                 "type": "string",
-                "enum": ["up", "down"]
+                "enum": ["up", "down"],
+                "x-enumDescriptions": {
+                  "up": "Round up after division.",
+                  "down": "Round down after division."
+                }
               }
             },
             "required": ["divide_by", "round"]
@@ -34320,6 +34423,37 @@
           "unit_amount_decimal",
           "platform_account",
           "subscription_plan_pda"
+        ],
+        "examples": [
+          {
+            "id": "price_z_yXmLn04Bpw9Wbjx2",
+            "object": "price",
+            "active": true,
+            "billing_scheme": "per_unit",
+            "created": 1778605292,
+            "currency": "usdc",
+            "custom_unit_amount": null,
+            "livemode": false,
+            "lookup_key": null,
+            "metadata": {},
+            "nickname": "Pro Plan Price",
+            "product": "prod_z_oJaYlHpf6YmRzCMm",
+            "recurring": {
+              "interval": "month",
+              "interval_count": 1,
+              "meter": null,
+              "trial_period_days": null,
+              "usage_type": "licensed"
+            },
+            "tax_behavior": "unspecified",
+            "tiers_mode": null,
+            "transform_quantity": null,
+            "type": "recurring",
+            "unit_amount": 1000,
+            "unit_amount_decimal": "1000",
+            "platform_account": "acct_z_Platform123abc",
+            "subscription_plan_pda": null
+          }
         ]
       },
       "PriceCustomUnitAmount": {
@@ -34378,7 +34512,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless product IDs are prefixed with `prod_z_`.",
             "type": "string"
           },
           "object": {
@@ -34410,7 +34544,7 @@
             ]
           },
           "description": {
-            "description": "The product’s description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
+            "description": "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
             "type": ["string", "null"]
           },
           "images": {
@@ -34439,7 +34573,7 @@
             }
           },
           "name": {
-            "description": "The product’s name, meant to be displayable to the customer.",
+            "description": "The product's name, meant to be displayable to the customer.",
             "type": "string"
           },
           "package_dimensions": {
@@ -34458,7 +34592,7 @@
             "type": ["boolean", "null"]
           },
           "statement_descriptor": {
-            "description": "Extra information about a product which will appear on your customer’s statement. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.",
+            "description": "Extra information about a product which will appear on your customer's statements. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.",
             "type": ["string", "null"]
           },
           "tax_code": {
@@ -34466,7 +34600,7 @@
             "type": ["string", "null"]
           },
           "unit_label": {
-            "description": "A label that represents units of this product. When set, this will be included in customers’ receipts, invoices, Checkout, and the customer portal.",
+            "description": "A label that represents units of this product. When set, this will be included in customers' receipts, invoices, Checkout, and the customer portal.",
             "type": ["string", "null"]
           },
           "updated": {
@@ -34504,6 +34638,29 @@
           "updated",
           "url",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "prod_z_r3CvnB12vYj7exHh",
+            "object": "product",
+            "active": true,
+            "created": 1778510761,
+            "default_price": null,
+            "description": null,
+            "images": [],
+            "marketing_features": [],
+            "livemode": false,
+            "metadata": {},
+            "name": "Pro Plan",
+            "package_dimensions": null,
+            "shippable": null,
+            "statement_descriptor": null,
+            "tax_code": null,
+            "unit_label": null,
+            "updated": 1778510761,
+            "url": null,
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "ProductDeleted": {

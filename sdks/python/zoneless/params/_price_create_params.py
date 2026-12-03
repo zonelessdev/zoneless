@@ -44,7 +44,7 @@ class PriceCreateParams(TypedDict):
     """
     product: NotRequired[str]
     """
-    The ID of the product this price is associated with. Pass this or `product_data`.
+    The ID of the product this price is associated with.
     """
     product_data: NotRequired["PriceCreateParamsProductData"]
     """

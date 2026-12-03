@@ -19,13 +19,11 @@ class Price(ZonelessObject):
     class Recurring(ZonelessObject):
         interval: Literal["hour", "day", "week", "month", "year"]
         """
-        The frequency at which a subscription is billed. One of hour, day, week, month or year.
-        
-        `hour` is supported for Solana subscription periods.
+        The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`.
         """
         interval_count: int
         """
-        The number of intervals (specified in the interval attribute) between subscription billings. For example, interval=month and interval_count=3 bills every 3 months.
+        The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.
         """
         trial_period_days: Optional[int]
         """
@@ -33,7 +31,7 @@ class Price(ZonelessObject):
         """
         usage_type: Literal["metered", "licensed"]
         """
-        Configures how the quantity per period should be determined. Can be either metered or licensed. licensed automatically bills the quantity set when adding it to a subscription. metered aggregates the total usage based on usage records. Defaults to licensed.
+        Configures how the quantity per period should be determined. Can be either `metered` or `licensed`. `licensed` automatically bills the quantity set when adding it to a subscription. `metered` aggregates the total usage based on usage records. Defaults to `licensed`.
         """
         meter: Optional[str]
         """
@@ -150,7 +148,7 @@ class Price(ZonelessObject):
         """
         round: Literal["up", "down"]
         """
-        After division, either round the result up or down
+        After division, either round the result `up` or `down`
         """
 
     id: str
@@ -163,7 +161,7 @@ class Price(ZonelessObject):
     """
     currency: Literal["usdc"]
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency.
+    ISO currency code, in lowercase. Should always be `usdc`.
     """
     metadata: Dict[str, str]
     """
@@ -183,11 +181,11 @@ class Price(ZonelessObject):
     """
     tax_behavior: Optional[Literal["exclusive", "inclusive", "unspecified"]]
     """
-    Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.
+    Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
     """
     type: Literal["one_time", "recurring"]
     """
-    One of one_time or recurring depending on whether the price is for a one-time purchase or a recurring (subscription) purchase.
+    One of `one_time` or `recurring` depending on whether the price is for a one-time purchase or a recurring (subscription) purchase.
     """
     unit_amount: Optional[int]
     """
@@ -195,11 +193,11 @@ class Price(ZonelessObject):
     """
     object: Literal["price"]
     """
-    String representing the object’s type. Objects of the same type share the same value.
+    String representing the object's type. Objects of the same type share the same value.
     """
     billing_scheme: Literal["per_unit", "tiered"]
     """
-    Describes how to compute the price per period. Either per_unit or tiered. per_unit indicates that the fixed amount (specified in unit_amount or unit_amount_decimal) will be charged per unit in quantity (for prices with usage_type=licensed), or per unit of total usage (for prices with usage_type=metered). tiered indicates that the unit pricing will be computed using a tiering strategy as defined using the tiers and tiers_mode attributes.
+    Describes how to compute the price per period. Either `per_unit` or `tiered`. `per_unit` indicates that the fixed amount (specified in `unit_amount` or `unit_amount_decimal`) will be charged per unit in `quantity` (for prices with `usage_type=licensed`), or per unit of total usage (for prices with `usage_type=metered`). `tiered` indicates that the unit pricing will be computed using a tiering strategy as defined using the `tiers` and `tiers_mode` attributes.
     """
     created: int
     """
@@ -227,7 +225,7 @@ class Price(ZonelessObject):
     """
     tiers_mode: Optional[Literal["graduated", "volume"]]
     """
-    Defines if the tiering price should be graduated or volume based. In volume-based tiering, the maximum quantity within a period determines the per unit price. In graduated tiering, pricing can change as the quantity grows.
+    Defines if the tiering price should be `graduated` or `volume` based. In volume-based tiering, the maximum quantity within a period determines the per unit price. In graduated tiering, pricing can change as the quantity grows.
     """
     transform_quantity: Optional[TransformQuantity]
     """
