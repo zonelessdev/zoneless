@@ -17,7 +17,7 @@ class SubscriptionItem(ZonelessObject):
     """
     OBJECT_NAME: ClassVar[Literal["subscription_item"]] = "subscription_item"
     class BillingThresholds(ZonelessObject):
-        usage_gte: Optional[float]
+        usage_gte: Optional[int]
         """
         Usage threshold that triggers the subscription to create an invoice.
         """
@@ -30,7 +30,7 @@ class SubscriptionItem(ZonelessObject):
     """
     String representing the object's type. Objects of the same type share the same value.
     """
-    billed_until: Optional[float]
+    billed_until: Optional[int]
     """
     The time period the subscription item has been billed for. Expandable.
     """
@@ -38,15 +38,15 @@ class SubscriptionItem(ZonelessObject):
     """
     Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
-    current_period_end: float
+    current_period_end: int
     """
     The end time of this subscription item's current billing period.
     """
-    current_period_start: float
+    current_period_start: int
     """
     The start time of this subscription item's current billing period.
     """
@@ -62,7 +62,7 @@ class SubscriptionItem(ZonelessObject):
     """
     The price the customer is subscribed to.
     """
-    quantity: Optional[float]
+    quantity: Optional[int]
     """
     The quantity of the plan to which the customer should be subscribed.
     """

@@ -12,15 +12,27 @@ export interface SubscriptionItem {
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'subscription_item';
-  /** The time period the subscription item has been billed for. Expandable. */
+  /**
+   * The time period the subscription item has been billed for. Expandable.
+   * @timestamp
+   */
   billed_until: number | null;
   /** Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period. */
   billing_thresholds: SubscriptionItemBillingThresholds | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
-  /** The end time of this subscription item's current billing period. */
+  /**
+   * The end time of this subscription item's current billing period.
+   * @timestamp
+   */
   current_period_end: number;
-  /** The start time of this subscription item's current billing period. */
+  /**
+   * The start time of this subscription item's current billing period.
+   * @timestamp
+   */
   current_period_start: number;
   /**
    * The discounts applied to the subscription item. Subscription item discounts are applied before
@@ -34,7 +46,10 @@ export interface SubscriptionItem {
   metadata: Record<string, string>;
   /** The price the customer is subscribed to. */
   price: string | Price;
-  /** The quantity of the plan to which the customer should be subscribed. */
+  /**
+   * The quantity of the plan to which the customer should be subscribed.
+   * @integer
+   */
   quantity: number | null;
   /** The subscription this subscription_item belongs to. */
   subscription: string;
@@ -76,6 +91,9 @@ export interface SubscriptionItemList {
 
 /** Define thresholds at which an invoice will be sent for a subscription item. */
 export interface SubscriptionItemBillingThresholds {
-  /** Usage threshold that triggers the subscription to create an invoice. */
+  /**
+   * Usage threshold that triggers the subscription to create an invoice.
+   * @integer
+   */
   usage_gte: number | null;
 }

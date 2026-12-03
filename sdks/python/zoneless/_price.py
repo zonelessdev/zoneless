@@ -23,11 +23,11 @@ class Price(ZonelessObject):
         
         `hour` is supported for Solana subscription periods.
         """
-        interval_count: float
+        interval_count: int
         """
         The number of intervals (specified in the interval attribute) between subscription billings. For example, interval=month and interval_count=3 bills every 3 months.
         """
-        trial_period_days: Optional[float]
+        trial_period_days: Optional[int]
         """
         The number of trial days before the customer is charged for the first time.
         """
@@ -46,21 +46,21 @@ class Price(ZonelessObject):
             """
             Whether the custom unit amount is enabled.
             """
-            maximum: float
+            maximum: int
             """
             The maximum unit amount the customer can specify for this item.
             """
-            minimum: float
+            minimum: int
             """
             The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
             """
-            preset: float
+            preset: int
             """
             The starting unit amount which can be updated by the customer.
             """
 
         class Tier(ZonelessObject):
-            flat_amount: Optional[float]
+            flat_amount: Optional[int]
             """
             Price for the entire tier.
             """
@@ -68,7 +68,7 @@ class Price(ZonelessObject):
             """
             Same as flat_amount, but contains a decimal value with at most 12 decimal places.
             """
-            unit_amount: Optional[float]
+            unit_amount: Optional[int]
             """
             Per unit price for units relevant to the tier.
             """
@@ -76,7 +76,7 @@ class Price(ZonelessObject):
             """
             Same as unit_amount, but contains a decimal value with at most 12 decimal places.
             """
-            up_to: float
+            up_to: int
             """
             Up to and including to this quantity will be contained in the tier.
             """
@@ -93,7 +93,7 @@ class Price(ZonelessObject):
         """
         Each element represents a pricing tier. This parameter requires billing_scheme to be set to tiered. See also the documentation for billing_scheme.
         """
-        unit_amount: Optional[float]
+        unit_amount: Optional[int]
         """
         The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.
         """
@@ -108,21 +108,21 @@ class Price(ZonelessObject):
         """
         Whether the custom unit amount is enabled.
         """
-        maximum: float
+        maximum: int
         """
         The maximum unit amount the customer can specify for this item.
         """
-        minimum: float
+        minimum: int
         """
         The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
         """
-        preset: float
+        preset: int
         """
         The starting unit amount which can be updated by the customer.
         """
 
     class Tier(ZonelessObject):
-        flat_amount: Optional[float]
+        flat_amount: Optional[int]
         """
         Price for the entire tier.
         """
@@ -130,7 +130,7 @@ class Price(ZonelessObject):
         """
         Same as flat_amount, but contains a decimal value with at most 12 decimal places.
         """
-        unit_amount: Optional[float]
+        unit_amount: Optional[int]
         """
         Per unit price for units relevant to the tier.
         """
@@ -138,13 +138,13 @@ class Price(ZonelessObject):
         """
         Same as unit_amount, but contains a decimal value with at most 12 decimal places.
         """
-        up_to: float
+        up_to: int
         """
         Up to and including to this quantity will be contained in the tier.
         """
 
     class TransformQuantity(ZonelessObject):
-        divide_by: float
+        divide_by: int
         """
         Divide usage by this number.
         """
@@ -189,7 +189,7 @@ class Price(ZonelessObject):
     """
     One of one_time or recurring depending on whether the price is for a one-time purchase or a recurring (subscription) purchase.
     """
-    unit_amount: Optional[float]
+    unit_amount: Optional[int]
     """
     The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.
     """
@@ -201,7 +201,7 @@ class Price(ZonelessObject):
     """
     Describes how to compute the price per period. Either per_unit or tiered. per_unit indicates that the fixed amount (specified in unit_amount or unit_amount_decimal) will be charged per unit in quantity (for prices with usage_type=licensed), or per unit of total usage (for prices with usage_type=metered). tiered indicates that the unit pricing will be computed using a tiering strategy as defined using the tiers and tiers_mode attributes.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """

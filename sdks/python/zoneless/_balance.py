@@ -17,12 +17,12 @@ class Balance(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["balance"]] = "balance"
     class Available(ZonelessObject):
         class SourceTypes(ZonelessObject):
-            wallet: float
+            wallet: int
             """
             Amount from wallet-based payments (USDC transfers). Equivalent to Stripe's `card` source type.
             """
 
-        amount: float
+        amount: int
         """
         Balance amount in smallest currency unit (e.g., cents for USDC)
         """
@@ -38,12 +38,12 @@ class Balance(ZonelessObject):
 
     class Pending(ZonelessObject):
         class SourceTypes(ZonelessObject):
-            wallet: float
+            wallet: int
             """
             Amount from wallet-based payments (USDC transfers). Equivalent to Stripe's `card` source type.
             """
 
-        amount: float
+        amount: int
         """
         Balance amount in smallest currency unit (e.g., cents for USDC)
         """

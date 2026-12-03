@@ -167,7 +167,7 @@ class Customer(ZonelessObject):
     """
     The customer's address.
     """
-    balance: float
+    balance: int
     """
     The current balance, if any, that's stored on the customer in their default currency. If negative, the customer has credit to apply to their next invoice. If positive, the customer has an amount owed that's added to their next invoice. The balance only considers amounts that Zoneless hasn't successfully applied to any invoice. It doesn't reflect unpaid invoices. This balance is only taken into account after invoices finalize. For multi-currency balances, see `invoice_credit_balance`.
     """
@@ -179,7 +179,7 @@ class Customer(ZonelessObject):
     """
     The current funds being held on behalf of the customer. You can apply these funds towards payment intents when the source is "cash_balance". The `settings.reconciliation_mode` field describes if these funds apply to these payment intents manually or automatically.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
@@ -219,7 +219,7 @@ class Customer(ZonelessObject):
     """
     The customer's individual name. The maximum length is 150 characters.
     """
-    invoice_credit_balance: Dict[str, float]
+    invoice_credit_balance: Dict[str, int]
     """
     The current multi-currency balances, if any, that's stored on the customer. If positive in a currency, the customer has a credit to apply to their next invoice denominated in that currency. If negative, the customer has an amount owed that's added to their next invoice denominated in that currency. Keyed by three-letter currency code.
     """
@@ -243,7 +243,7 @@ class Customer(ZonelessObject):
     """
     The customer's full name or business name.
     """
-    next_invoice_sequence: Optional[float]
+    next_invoice_sequence: Optional[int]
     """
     The suffix of the customer's next invoice number (for example, 0001). When the account uses account level sequencing, this parameter is ignored in API requests and the field omitted in API responses.
     """

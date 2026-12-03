@@ -25,7 +25,10 @@ export interface CheckoutSession {
       allow_promotion_codes: boolean;
       /** If true, a recovery url will be generated to recover this Checkout Session if it expires before a transaction is completed. */
       enabled: boolean;
-      /** The timestamp at which the recovery URL will expire. */
+      /**
+       * The timestamp at which the recovery URL will expire.
+       * @timestamp
+       */
       expires_at: number | null;
       /** URL that creates a new Checkout Session when clicked that is a copy of this expired Checkout Session. */
       url: string | null;
@@ -33,9 +36,15 @@ export interface CheckoutSession {
   } | null;
   /** Enables user redeemable promotion codes. */
   allow_promotion_codes: boolean | null;
-  /** Total of all items before discounts or taxes are applied. */
+  /**
+   * Total of all items before discounts or taxes are applied.
+   * @integer
+   */
   amount_subtotal: number | null;
-  /** Total of all items after discounts and taxes are applied. */
+  /**
+   * Total of all items after discounts and taxes are applied.
+   * @integer
+   */
   amount_total: number | null;
   /** Details on the state of automatic tax for the session, including the status of the latest tax calculation. */
   automatic_tax: {
@@ -125,15 +134,24 @@ export interface CheckoutSession {
     /** If set to required, it requires customers to accept the terms of service before being able to pay. */
     terms_of_service: 'none' | 'required' | null;
   } | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: string | null;
   /** Currency conversion details for Adaptive Pricing sessions created before 2025-03-31. */
   currency_conversion: {
-    /** Total of all items in source currency before discounts or taxes are applied. */
+    /**
+     * Total of all items in source currency before discounts or taxes are applied.
+     * @integer
+     */
     amount_subtotal: number;
-    /** Total of all items in source currency after discounts and taxes are applied. */
+    /**
+     * Total of all items in source currency after discounts and taxes are applied.
+     * @integer
+     */
     amount_total: number;
     /** Exchange rate used to convert source currency amounts to customer currency amounts. */
     fx_rate: string;
@@ -224,7 +242,10 @@ export interface CheckoutSession {
    * Should only be used when payment methods are managed through the Zoneless Dashboard.
    */
   excluded_payment_method_types: string[] | null;
-  /** The timestamp at which the Checkout Session will expire. */
+  /**
+   * The timestamp at which the Checkout Session will expire.
+   * @timestamp
+   */
   expires_at: number;
   /** The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier. */
   integration_identifier: string | null;
@@ -351,7 +372,10 @@ export interface CheckoutSession {
   } | null;
   /** A hash containing information about the currency presentation to the customer. */
   presentment_details: {
-    /** Amount intended to be collected by this payment, denominated in presentment_currency. */
+    /**
+     * Amount intended to be collected by this payment, denominated in presentment_currency.
+     * @integer
+     */
     presentment_amount: number;
     /** Currency presented to the customer during payment. */
     presentment_currency: string;
@@ -391,11 +415,20 @@ export interface CheckoutSession {
   } | null;
   /** The details of the customer cost of shipping, including the customer chosen ShippingRate. */
   shipping_cost: {
-    /** Total shipping cost before any discounts or taxes are applied. */
+    /**
+     * Total shipping cost before any discounts or taxes are applied.
+     * @integer
+     */
     amount_subtotal: number;
-    /** Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0. */
+    /**
+     * Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.
+     * @integer
+     */
     amount_tax: number;
-    /** Total shipping cost after discounts and taxes are applied. */
+    /**
+     * Total shipping cost after discounts and taxes are applied.
+     * @integer
+     */
     amount_total: number;
     /** The ID of the ShippingRate for this order. */
     shipping_rate: string | null;
@@ -404,7 +437,10 @@ export interface CheckoutSession {
   } | null;
   /** The shipping rate options applied to this Session. */
   shipping_options: {
-    /** A non-negative integer in cents representing how much to charge. */
+    /**
+     * A non-negative integer in cents representing how much to charge.
+     * @integer
+     */
     shipping_amount: number;
     /** The shipping rate. */
     shipping_rate: string;
@@ -431,11 +467,20 @@ export interface CheckoutSession {
   } | null;
   /** Tax and discount details for the computed total amount. */
   total_details: {
-    /** This is the sum of all the discounts. */
+    /**
+     * This is the sum of all the discounts.
+     * @integer
+     */
     amount_discount: number;
-    /** This is the sum of all the shipping amounts. */
+    /**
+     * This is the sum of all the shipping amounts.
+     * @integer
+     */
     amount_shipping: number | null;
-    /** This is the sum of all the tax amounts. */
+    /**
+     * This is the sum of all the tax amounts.
+     * @integer
+     */
     amount_tax: number;
     /** Breakdown of individual tax and discount amounts that add up to the totals. */
     breakdown: {
@@ -443,7 +488,10 @@ export interface CheckoutSession {
       discounts: CheckoutSessionDiscountAmount[];
       /** The aggregated tax amounts by rate. */
       taxes: {
-        /** Amount of tax applied for this rate. */
+        /**
+         * Amount of tax applied for this rate.
+         * @integer
+         */
         amount: number;
         /** The tax rate applied. */
         rate: CustomerTaxRate;
@@ -584,9 +632,15 @@ export interface CheckoutCustomField {
   numeric: {
     /** The value that pre-fills the field on the payment page. */
     default_value: string | null;
-    /** The maximum character length constraint for the customer's input. */
+    /**
+     * The maximum character length constraint for the customer's input.
+     * @integer
+     */
     maximum_length: number | null;
-    /** The minimum character length requirement for the customer's input. */
+    /**
+     * The minimum character length requirement for the customer's input.
+     * @integer
+     */
     minimum_length: number | null;
   } | null;
   /** Whether the customer is required to complete the field before completing the Checkout Session. Defaults to false. */
@@ -595,9 +649,15 @@ export interface CheckoutCustomField {
   text: {
     /** The value that pre-fills the field on the payment page. */
     default_value: string | null;
-    /** The maximum character length constraint for the customer's input. */
+    /**
+     * The maximum character length constraint for the customer's input.
+     * @integer
+     */
     maximum_length: number | null;
-    /** The minimum character length requirement for the customer's input. */
+    /**
+     * The minimum character length requirement for the customer's input.
+     * @integer
+     */
     minimum_length: number | null;
   } | null;
   /** The type of the field. */
@@ -627,9 +687,15 @@ export interface CheckoutSessionCustomField extends CheckoutCustomField {
   numeric: {
     /** The value that pre-fills the field on the payment page. */
     default_value: string | null;
-    /** The maximum character length constraint for the customer's input. */
+    /**
+     * The maximum character length constraint for the customer's input.
+     * @integer
+     */
     maximum_length: number | null;
-    /** The minimum character length requirement for the customer's input. */
+    /**
+     * The minimum character length requirement for the customer's input.
+     * @integer
+     */
     minimum_length: number | null;
     /** The value entered by the customer, containing only digits. */
     value: string | null;
@@ -638,9 +704,15 @@ export interface CheckoutSessionCustomField extends CheckoutCustomField {
   text: {
     /** The value that pre-fills the field on the payment page. */
     default_value: string | null;
-    /** The maximum character length constraint for the customer's input. */
+    /**
+     * The maximum character length constraint for the customer's input.
+     * @integer
+     */
     maximum_length: number | null;
-    /** The minimum character length requirement for the customer's input. */
+    /**
+     * The minimum character length requirement for the customer's input.
+     * @integer
+     */
     minimum_length: number | null;
     /** The value entered by the customer. */
     value: string | null;
@@ -669,13 +741,25 @@ export interface CheckoutSessionLineItem {
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'item';
-  /** Total discount amount applied. If no discounts were applied, defaults to 0. */
+  /**
+   * Total discount amount applied. If no discounts were applied, defaults to 0.
+   * @integer
+   */
   amount_discount: number;
-  /** Total before any discounts or taxes are applied. */
+  /**
+   * Total before any discounts or taxes are applied.
+   * @integer
+   */
   amount_subtotal: number;
-  /** Total tax amount applied. If no tax was applied, defaults to 0. */
+  /**
+   * Total tax amount applied. If no tax was applied, defaults to 0.
+   * @integer
+   */
   amount_tax: number;
-  /** Total after discounts and taxes. */
+  /**
+   * Total after discounts and taxes.
+   * @integer
+   */
   amount_total: number;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: string;
@@ -687,7 +771,10 @@ export interface CheckoutSessionLineItem {
   metadata: Record<string, string>;
   /** The price used to generate the line item. */
   price: Price | null;
-  /** The quantity of products being purchased. */
+  /**
+   * The quantity of products being purchased.
+   * @integer
+   */
   quantity: number | null;
   /** The taxes applied to the line item. */
   taxes: CheckoutSessionTaxAmount[] | null;
@@ -702,7 +789,10 @@ export interface CheckoutSessionLineItem {
  * Shared shape reused across `line_items.data.discounts` and `total_details.breakdown.discounts`.
  */
 export interface CheckoutSessionDiscountAmount {
-  /** The amount discounted. */
+  /**
+   * The amount discounted.
+   * @integer
+   */
   amount: number;
   /** The discount applied. */
   discount: CustomerDiscount;
@@ -713,7 +803,10 @@ export interface CheckoutSessionDiscountAmount {
  * Shared shape reused across `line_items.data.taxes` and `shipping_cost.taxes`.
  */
 export interface CheckoutSessionTaxAmount {
-  /** Amount of tax applied for this rate. */
+  /**
+   * Amount of tax applied for this rate.
+   * @integer
+   */
   amount: number;
   /** The tax rate applied. */
   rate: CustomerTaxRate;
@@ -735,7 +828,10 @@ export interface CheckoutSessionTaxAmount {
     | 'taxable_basis_reduced'
     | 'zero_rated'
     | null;
-  /** The amount on which tax is calculated, in the smallest currency unit. */
+  /**
+   * The amount on which tax is calculated, in the smallest currency unit.
+   * @integer
+   */
   taxable_amount: number | null;
 }
 

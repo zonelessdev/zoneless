@@ -13,7 +13,10 @@ export interface WebhookEndpoint {
   api_version: string | null;
   /** The ID of the associated Connect application */
   application: string | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** An optional description of what the webhook is used for */
   description: string | null;

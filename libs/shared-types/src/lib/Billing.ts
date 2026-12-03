@@ -22,13 +22,25 @@ export interface BillingRunError {
 export interface BillingRun {
   /** String representing the object's type. */
   object: 'billing.run';
-  /** Total subscriptions considered in this pass. */
+  /**
+   * Total subscriptions considered in this pass.
+   * @integer
+   */
   processed: number;
-  /** Subscriptions successfully invoiced / collected. */
+  /**
+   * Subscriptions successfully invoiced / collected.
+   * @integer
+   */
   succeeded: number;
-  /** Subscriptions that failed during processing. */
+  /**
+   * Subscriptions that failed during processing.
+   * @integer
+   */
   failed: number;
-  /** Subscriptions skipped (e.g. locked or not due). */
+  /**
+   * Subscriptions skipped (e.g. locked or not due).
+   * @integer
+   */
   skipped: number;
   /** Per-subscription failure details. */
   errors: BillingRunError[];
@@ -43,7 +55,10 @@ export interface BillingMonitorStatus {
   running: boolean;
   /** True when BILLING_MONITOR_ENABLED is set on the API instance. */
   enabled: boolean;
-  /** Configured poll interval in milliseconds. */
+  /**
+   * Configured poll interval in milliseconds.
+   * @integer
+   */
   poll_interval_ms: number;
   /** Platform account the request was authenticated as. */
   platform_account: string;

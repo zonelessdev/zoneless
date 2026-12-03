@@ -44,23 +44,23 @@ class Subscription(ZonelessObject):
         _inner_class_types = {"liability": Liability}
 
     class BillingCycleAnchorConfig(ZonelessObject):
-        day_of_month: float
+        day_of_month: int
         """
         The day of the month of the billing_cycle_anchor.
         """
-        hour: Optional[float]
+        hour: Optional[int]
         """
         The hour of the day of the billing_cycle_anchor.
         """
-        minute: Optional[float]
+        minute: Optional[int]
         """
         The minute of the hour of the billing_cycle_anchor.
         """
-        month: Optional[float]
+        month: Optional[int]
         """
         The month to start full cycle billing periods.
         """
-        second: Optional[float]
+        second: Optional[int]
         """
         The second of the minute of the billing_cycle_anchor.
         """
@@ -80,7 +80,7 @@ class Subscription(ZonelessObject):
         """
         Controls how prorations and invoices for subscriptions are calculated and orchestrated.
         """
-        updated_at: Optional[float]
+        updated_at: Optional[int]
         """
         Details on when the current billing_mode was adopted.
         """
@@ -105,12 +105,12 @@ class Subscription(ZonelessObject):
                 
                 `hour` is supported for Solana subscription periods.
                 """
-                interval_count: Optional[float]
+                interval_count: Optional[int]
                 """
                 The multiplier applied to the interval.
                 """
 
-            computed_timestamp: float
+            computed_timestamp: int
             """
             The timestamp the billing schedule will apply until.
             """
@@ -118,7 +118,7 @@ class Subscription(ZonelessObject):
             """
             Specifies the billing period.
             """
-            timestamp: Optional[float]
+            timestamp: Optional[int]
             """
             If specified, the billing schedule will apply until the specified timestamp.
             """
@@ -143,7 +143,7 @@ class Subscription(ZonelessObject):
         _inner_class_types = {"applies_to": AppliesTo, "bill_until": BillUntil}
 
     class BillingThresholds(ZonelessObject):
-        amount_gte: Optional[float]
+        amount_gte: Optional[int]
         """
         Monetary threshold that triggers the subscription to create an invoice.
         """
@@ -220,7 +220,7 @@ class Subscription(ZonelessObject):
         """
         The payment collection behavior for this subscription while paused.
         """
-        resumes_at: Optional[float]
+        resumes_at: Optional[int]
         """
         The time after which the subscription will resume collecting payments.
         """
@@ -246,13 +246,13 @@ class Subscription(ZonelessObject):
         
         `hour` is supported for Solana subscription periods.
         """
-        interval_count: float
+        interval_count: int
         """
         The number of intervals between invoices. For example, interval=month and interval_count=3 bills every 3 months. Maximum of one year interval allowed (1 year, 12 months, or 52 weeks).
         """
 
     class PendingUpdate(ZonelessObject):
-        billing_cycle_anchor: Optional[float]
+        billing_cycle_anchor: Optional[int]
         """
         If the update is applied, determines the date of the first full invoice, and, for plans with month or year intervals, the day of the month for subsequent invoices. The timestamp is in UTC format.
         """
@@ -264,7 +264,7 @@ class Subscription(ZonelessObject):
         """
         The discounts that will be applied to the subscription when the pending update is applied. Use `expand[]=discounts` to expand each discount.
         """
-        expires_at: float
+        expires_at: int
         """
         The point after which the changes reflected by this update will be discarded and no longer applied.
         """
@@ -276,7 +276,7 @@ class Subscription(ZonelessObject):
         """
         List of subscription items, each with an attached plan, that will be set if the update is applied.
         """
-        trial_end: Optional[float]
+        trial_end: Optional[int]
         """
         Unix timestamp representing the end of the trial period the customer will get before being charged for the first time, if the update is applied.
         """
@@ -334,7 +334,7 @@ class Subscription(ZonelessObject):
     """
     Automatic tax settings for this subscription.
     """
-    billing_cycle_anchor: float
+    billing_cycle_anchor: int
     """
     The reference point that aligns future billing cycle dates. It sets the day of week for week intervals, the day of month for month and year intervals, and the month of year for year intervals. The timestamp is in UTC format.
     """
@@ -354,7 +354,7 @@ class Subscription(ZonelessObject):
     """
     Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period.
     """
-    cancel_at: Optional[float]
+    cancel_at: Optional[int]
     """
     A date in the future at which the subscription will automatically get canceled.
     """
@@ -362,7 +362,7 @@ class Subscription(ZonelessObject):
     """
     Whether this subscription will (if status=active) or did (if status=canceled) cancel at the end of the current billing period.
     """
-    canceled_at: Optional[float]
+    canceled_at: Optional[int]
     """
     If the subscription has been canceled, the date of that cancellation. If the subscription was canceled with cancel_at_period_end, canceled_at will reflect the time of the most recent update request, not the end of the subscription period when the subscription is automatically moved to a canceled state.
     """
@@ -374,7 +374,7 @@ class Subscription(ZonelessObject):
     """
     Either charge_automatically, or send_invoice. When charging automatically, Zoneless will attempt to pay this subscription at the end of the cycle using the default source attached to the customer. When sending an invoice, Zoneless will email your customer an invoice with payment instructions and mark the subscription as active.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
@@ -390,7 +390,7 @@ class Subscription(ZonelessObject):
     """
     ID of the account representing the customer who owns the subscription.
     """
-    days_until_due: Optional[float]
+    days_until_due: Optional[int]
     """
     Number of days a customer has to pay invoices generated by this subscription. This value will be null for subscriptions where collection_method=charge_automatically.
     """
@@ -414,7 +414,7 @@ class Subscription(ZonelessObject):
     """
     The discounts applied to the subscription. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.
     """
-    ended_at: Optional[float]
+    ended_at: Optional[int]
     """
     If the subscription has ended, the date the subscription ended.
     """
@@ -442,7 +442,7 @@ class Subscription(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
-    next_pending_invoice_item_invoice: Optional[float]
+    next_pending_invoice_item_invoice: Optional[int]
     """
     Specifies the approximate timestamp on which any pending invoice items will be billed according to the schedule provided at pending_invoice_item_interval.
     """
@@ -478,7 +478,7 @@ class Subscription(ZonelessObject):
     """
     The schedule attached to the subscription. Expandable.
     """
-    start_date: float
+    start_date: int
     """
     Date when the subscription was first created. The date might differ from the created date due to backdating.
     """
@@ -504,7 +504,7 @@ class Subscription(ZonelessObject):
     """
     The account (if any) the subscription's payments will be attributed to for tax reporting, and where funds from each payment will be transferred to for each of the subscription's invoices.
     """
-    trial_end: Optional[float]
+    trial_end: Optional[int]
     """
     If the subscription has a trial, the end of that trial.
     """
@@ -512,7 +512,7 @@ class Subscription(ZonelessObject):
     """
     Settings related to subscription trials.
     """
-    trial_start: Optional[float]
+    trial_start: Optional[int]
     """
     If the subscription has a trial, the beginning of that trial.
     """
@@ -524,7 +524,7 @@ class Subscription(ZonelessObject):
     """
     Solana subscriptions program delegation PDA for this subscription. Set when the customer completes hosted checkout subscribe.
     """
-    billing_lock_until: Optional[float]
+    billing_lock_until: Optional[int]
     """
     Unix timestamp until which this subscription is claimed by a billing runner. Used to prevent duplicate cycle invoices across multiple API instances.
     """

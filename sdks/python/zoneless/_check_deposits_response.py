@@ -20,11 +20,11 @@ class CheckDepositsResponse(ZonelessObject):
     """
     The object type
     """
-    processed: float
+    processed: int
     """
     Number of new deposits successfully processed
     """
-    errors: float
+    errors: int
     """
     Number of errors encountered during processing
     """

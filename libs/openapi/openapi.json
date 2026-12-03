@@ -23641,7 +23641,8 @@
           },
           "created": {
             "description": "Unix timestamp in seconds when the account was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "default_currency": {
             "description": "Three-letter currency code, in lowercase (e.g., \"usdc\")",
@@ -23956,7 +23957,7 @@
           },
           "total_count": {
             "description": "The total count of external accounts",
-            "type": "number"
+            "type": "integer"
           },
           "url": {
             "description": "The URL where this list can be accessed",
@@ -23978,7 +23979,8 @@
           },
           "current_deadline": {
             "description": "This is set when there's a deadline for collecting requirements. Unix timestamp in seconds.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "currently_due": {
             "description": "Fields that are required and must be collected by the specified date.",
@@ -24034,7 +24036,7 @@
           },
           "payout_volume_threshold_cents": {
             "description": "Lifetime paid payout volume (cents) that promotes document IDV",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": ["countries", "payout_volume_threshold_cents"]
@@ -24077,7 +24079,7 @@
         "properties": {
           "payout_volume_threshold_cents": {
             "description": "Default lifetime paid payout volume (cents) that promotes `individual.verification.document` to currently_due when no country override matches. null / omitted = no default threshold.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "country_thresholds": {
             "description": "Per-country payout volume thresholds. First matching row for `account.country` wins over the default.",
@@ -24193,7 +24195,8 @@
           },
           "consumed_at": {
             "description": "Unix timestamp in seconds when the link was consumed",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "object": {
             "description": "String representing the object's type. Objects of the same type share the same value. Always `account_link`.",
@@ -24251,7 +24254,7 @@
           },
           "total_count": {
             "description": "The total count of login links",
-            "type": "number"
+            "type": "integer"
           },
           "url": {
             "description": "The URL where this list can be accessed",
@@ -24284,7 +24287,7 @@
                 "enum": ["minimum"]
               },
               {
-                "type": "number"
+                "type": "integer"
               }
             ]
           },
@@ -24295,7 +24298,7 @@
           },
           "monthly_anchor": {
             "description": "The day of the month funds are paid out. Only shown if `interval` is monthly. Ranges from 1-31.",
-            "type": "number"
+            "type": "integer"
           },
           "weekly_anchor": {
             "description": "The day of the week funds are paid out. Only shown if `interval` is weekly.",
@@ -24384,7 +24387,8 @@
           },
           "current_deadline": {
             "description": "Date by which the fields in `currently_due` must be collected to keep the account enabled. Unix timestamp in seconds.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "currently_due": {
             "description": "Fields that are required and currently missing. These must be provided before charges can be processed.",
@@ -24473,7 +24477,8 @@
         "properties": {
           "date": {
             "description": "Unix timestamp in seconds when TOS was accepted",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "ip": {
             "description": "The IP address from which the TOS was accepted",
@@ -24505,7 +24510,8 @@
           },
           "created": {
             "description": "Unix timestamp in seconds when the API key was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "livemode": {
             "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
@@ -24529,7 +24535,8 @@
           },
           "last_used": {
             "description": "Unix timestamp in seconds when the API key was last used, or null if never used",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "metadata": {
             "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -24625,7 +24632,7 @@
         "properties": {
           "amount": {
             "description": "Balance amount in smallest currency unit (e.g., cents for USDC)",
-            "type": "number"
+            "type": "integer"
           },
           "currency": {
             "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically 'usdc'.",
@@ -24645,7 +24652,7 @@
         "properties": {
           "wallet": {
             "description": "Amount from wallet-based payments (USDC transfers). Equivalent to Stripe's `card` source type.",
-            "type": "number"
+            "type": "integer"
           }
         }
       },
@@ -24664,11 +24671,12 @@
           },
           "amount": {
             "description": "Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party",
-            "type": "number"
+            "type": "integer"
           },
           "available_on": {
             "description": "The date that the transaction's net funds become available in the balance",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "balance_type": {
             "description": "The balance that this transaction impacts",
@@ -24677,7 +24685,8 @@
           },
           "created": {
             "description": "Unix timestamp in seconds when the transaction was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase",
@@ -24689,7 +24698,7 @@
           },
           "fee": {
             "description": "Fees (in cents) paid for this transaction. Represented as a positive integer when assessed",
-            "type": "number"
+            "type": "integer"
           },
           "fee_details": {
             "description": "Detailed breakdown of fees (in cents) paid for this transaction",
@@ -24700,7 +24709,7 @@
           },
           "net": {
             "description": "Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee",
-            "type": "number"
+            "type": "integer"
           },
           "reporting_category": {
             "description": "Learn more about how reporting categories can help you understand balance transactions from an accounting perspective",
@@ -24796,7 +24805,7 @@
         "properties": {
           "amount": {
             "description": "Amount of the fee, in cents",
-            "type": "number"
+            "type": "integer"
           },
           "application": {
             "description": "ID of the Connect application that earned the fee (nullable)",
@@ -24838,7 +24847,7 @@
           },
           "poll_interval_ms": {
             "description": "Configured poll interval in milliseconds.",
-            "type": "number"
+            "type": "integer"
           },
           "platform_account": {
             "description": "Platform account the request was authenticated as.",
@@ -24864,19 +24873,19 @@
           },
           "processed": {
             "description": "Total subscriptions considered in this pass.",
-            "type": "number"
+            "type": "integer"
           },
           "succeeded": {
             "description": "Subscriptions successfully invoiced / collected.",
-            "type": "number"
+            "type": "integer"
           },
           "failed": {
             "description": "Subscriptions that failed during processing.",
-            "type": "number"
+            "type": "integer"
           },
           "skipped": {
             "description": "Subscriptions skipped (e.g. locked or not due).",
-            "type": "number"
+            "type": "integer"
           },
           "errors": {
             "description": "Per-subscription failure details.",
@@ -24927,15 +24936,15 @@
           },
           "amount": {
             "description": "Amount intended to be collected by this payment. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). The amount value supports up to eight digits.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_captured": {
             "description": "Amount in the smallest currency unit captured (can be less than `amount` if a partial capture was made).",
-            "type": "number"
+            "type": "integer"
           },
           "amount_refunded": {
             "description": "Amount in the smallest currency unit refunded (can be less than `amount` if a partial refund was issued).",
-            "type": "number"
+            "type": "integer"
           },
           "application": {
             "description": "ID of the Connect application that created the charge.",
@@ -24947,7 +24956,7 @@
           },
           "application_fee_amount": {
             "description": "The amount of the application fee (if any) requested for the charge, in the smallest currency unit.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "balance_transaction": {
             "description": "ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).",
@@ -24967,7 +24976,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.",
@@ -25068,7 +25078,7 @@
             "properties": {
               "presentment_amount": {
                 "description": "Amount intended to be collected, denominated in `presentment_currency`.",
-                "type": "number"
+                "type": "integer"
               },
               "presentment_currency": {
                 "description": "Currency presented to the customer during payment.",
@@ -25213,7 +25223,7 @@
             "properties": {
               "amount": {
                 "description": "The amount transferred to the destination account, if specified. By default, the entire charge amount is transferred.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "destination": {
                 "description": "ID of an existing connected account to transfer funds to.",
@@ -25395,7 +25405,7 @@
           },
           "risk_score": {
             "description": "Numeric risk score between 0 and 100, when available.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "rule": {
             "description": "The ID of the risk rule that matched the payment, if applicable.",
@@ -25762,7 +25772,7 @@
           },
           "amount": {
             "description": "Amount refunded, in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "balance_transaction": {
             "description": "Balance transaction that describes the impact on your account balance.",
@@ -25774,7 +25784,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter currency code, in lowercase. Typically `usdc`.",
@@ -25854,7 +25865,8 @@
                     "properties": {
                       "email_sent_at": {
                         "description": "The time the email was sent.",
-                        "type": "number"
+                        "type": "integer",
+                        "format": "unix-time"
                       },
                       "email_sent_to": {
                         "description": "The email address the email was sent to.",
@@ -25865,7 +25877,8 @@
                   },
                   "expires_at": {
                     "description": "The time by which the customer must complete the action.",
-                    "type": "number"
+                    "type": "integer",
+                    "format": "unix-time"
                   }
                 },
                 "required": ["email_sent", "expires_at"]
@@ -25983,11 +25996,11 @@
           },
           "processed": {
             "description": "Number of new deposits successfully processed",
-            "type": "number"
+            "type": "integer"
           },
           "errors": {
             "description": "Number of errors encountered during processing",
-            "type": "number"
+            "type": "integer"
           },
           "topups": {
             "description": "Array of newly created TopUp objects",
@@ -26102,11 +26115,11 @@
               },
               "maximum_length": {
                 "description": "The maximum character length constraint for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "minimum_length": {
                 "description": "The minimum character length requirement for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               }
             },
             "required": ["default_value", "maximum_length", "minimum_length"]
@@ -26125,11 +26138,11 @@
               },
               "maximum_length": {
                 "description": "The maximum character length constraint for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "minimum_length": {
                 "description": "The minimum character length requirement for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               }
             },
             "required": ["default_value", "maximum_length", "minimum_length"]
@@ -26193,7 +26206,8 @@
                   },
                   "expires_at": {
                     "description": "The timestamp at which the recovery URL will expire.",
-                    "type": ["number", "null"]
+                    "type": ["integer", "null"],
+                    "format": "unix-time"
                   },
                   "url": {
                     "description": "URL that creates a new Checkout Session when clicked that is a copy of this expired Checkout Session.",
@@ -26216,11 +26230,11 @@
           },
           "amount_subtotal": {
             "description": "Total of all items before discounts or taxes are applied.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "amount_total": {
             "description": "Total of all items after discounts and taxes are applied.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "automatic_tax": {
             "description": "Details on the state of automatic tax for the session, including the status of the latest tax calculation.",
@@ -26433,7 +26447,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -26445,11 +26460,11 @@
             "properties": {
               "amount_subtotal": {
                 "description": "Total of all items in source currency before discounts or taxes are applied.",
-                "type": "number"
+                "type": "integer"
               },
               "amount_total": {
                 "description": "Total of all items in source currency after discounts and taxes are applied.",
-                "type": "number"
+                "type": "integer"
               },
               "fx_rate": {
                 "description": "Exchange rate used to convert source currency amounts to customer currency amounts.",
@@ -26644,7 +26659,8 @@
           },
           "expires_at": {
             "description": "The timestamp at which the Checkout Session will expire.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "integration_identifier": {
             "description": "The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier.",
@@ -26915,7 +26931,7 @@
             "properties": {
               "presentment_amount": {
                 "description": "Amount intended to be collected by this payment, denominated in presentment_currency.",
-                "type": "number"
+                "type": "integer"
               },
               "presentment_currency": {
                 "description": "Currency presented to the customer during payment.",
@@ -26990,15 +27006,15 @@
             "properties": {
               "amount_subtotal": {
                 "description": "Total shipping cost before any discounts or taxes are applied.",
-                "type": "number"
+                "type": "integer"
               },
               "amount_tax": {
                 "description": "Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.",
-                "type": "number"
+                "type": "integer"
               },
               "amount_total": {
                 "description": "Total shipping cost after discounts and taxes are applied.",
-                "type": "number"
+                "type": "integer"
               },
               "shipping_rate": {
                 "description": "The ID of the ShippingRate for this order.",
@@ -27028,7 +27044,7 @@
               "properties": {
                 "shipping_amount": {
                   "description": "A non-negative integer in cents representing how much to charge.",
-                  "type": "number"
+                  "type": "integer"
                 },
                 "shipping_rate": {
                   "description": "The shipping rate.",
@@ -27090,15 +27106,15 @@
             "properties": {
               "amount_discount": {
                 "description": "This is the sum of all the discounts.",
-                "type": "number"
+                "type": "integer"
               },
               "amount_shipping": {
                 "description": "This is the sum of all the shipping amounts.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "amount_tax": {
                 "description": "This is the sum of all the tax amounts.",
-                "type": "number"
+                "type": "integer"
               },
               "breakdown": {
                 "description": "Breakdown of individual tax and discount amounts that add up to the totals.",
@@ -27119,7 +27135,7 @@
                       "properties": {
                         "amount": {
                           "description": "Amount of tax applied for this rate.",
-                          "type": "number"
+                          "type": "integer"
                         },
                         "rate": {
                           "description": "The tax rate applied.",
@@ -27370,11 +27386,11 @@
               },
               "maximum_length": {
                 "description": "The maximum character length constraint for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "minimum_length": {
                 "description": "The minimum character length requirement for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "value": {
                 "description": "The value entered by the customer, containing only digits.",
@@ -27398,11 +27414,11 @@
               },
               "maximum_length": {
                 "description": "The maximum character length constraint for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "minimum_length": {
                 "description": "The minimum character length requirement for the customer's input.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "value": {
                 "description": "The value entered by the customer.",
@@ -27463,7 +27479,7 @@
         "properties": {
           "amount": {
             "description": "The amount discounted.",
-            "type": "number"
+            "type": "integer"
           },
           "discount": {
             "description": "The discount applied.",
@@ -27488,19 +27504,19 @@
           },
           "amount_discount": {
             "description": "Total discount amount applied. If no discounts were applied, defaults to 0.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_subtotal": {
             "description": "Total before any discounts or taxes are applied.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_tax": {
             "description": "Total tax amount applied. If no tax was applied, defaults to 0.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_total": {
             "description": "Total after discounts and taxes.",
-            "type": "number"
+            "type": "integer"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -27537,7 +27553,7 @@
           },
           "quantity": {
             "description": "The quantity of products being purchased.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "taxes": {
             "description": "The taxes applied to the line item.",
@@ -27598,7 +27614,7 @@
         "properties": {
           "amount": {
             "description": "Amount of tax applied for this rate.",
-            "type": "number"
+            "type": "integer"
           },
           "rate": {
             "description": "The tax rate applied.",
@@ -27628,7 +27644,7 @@
           },
           "taxable_amount": {
             "description": "The amount on which tax is calculated, in the smallest currency unit.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": ["amount", "rate", "taxability_reason", "taxable_amount"]
@@ -27660,7 +27676,7 @@
           },
           "balance": {
             "description": "The current balance, if any, that's stored on the customer in their default currency. If negative, the customer has credit to apply to their next invoice. If positive, the customer has an amount owed that's added to their next invoice. The balance only considers amounts that Zoneless hasn't successfully applied to any invoice. It doesn't reflect unpaid invoices. This balance is only taken into account after invoices finalize. For multi-currency balances, see `invoice_credit_balance`.",
-            "type": "number"
+            "type": "integer"
           },
           "business_name": {
             "description": "The customer's business name. The maximum length is 150 characters.",
@@ -27679,7 +27695,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes.",
@@ -27724,7 +27741,7 @@
             "description": "The current multi-currency balances, if any, that's stored on the customer. If positive in a currency, the customer has a credit to apply to their next invoice denominated in that currency. If negative, the customer has an amount owed that's added to their next invoice denominated in that currency. Keyed by three-letter currency code.",
             "type": "object",
             "additionalProperties": {
-              "type": "number"
+              "type": "integer"
             }
           },
           "invoice_prefix": {
@@ -27752,7 +27769,7 @@
           },
           "next_invoice_sequence": {
             "description": "The suffix of the customer's next invoice number (for example, 0001). When the account uses account level sequencing, this parameter is ignored in API requests and the field omitted in API responses.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "phone": {
             "description": "The customer's phone number.",
@@ -27916,7 +27933,7 @@
             "description": "A hash of all cash balances available to this customer, keyed by three-letter currency code. You cannot delete a customer with any cash balances, even if the balance is 0. Amounts are represented in the smallest currency unit.",
             "type": ["object", "null"],
             "additionalProperties": {
-              "type": "number"
+              "type": "integer"
             }
           },
           "customer": {
@@ -28007,7 +28024,8 @@
           },
           "end": {
             "description": "If the coupon has a duration of repeating, the date that this discount will end. If the coupon has a duration of once or forever, this attribute will be null.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "invoice": {
             "description": "The invoice that the discount's coupon was applied to, if it was applied directly to a particular invoice.",
@@ -28039,7 +28057,8 @@
           },
           "start": {
             "description": "Date that the coupon was applied.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "subscription": {
             "description": "The subscription that this coupon is applied to, if it is applied to a particular subscription.",
@@ -28346,7 +28365,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "customer": {
             "description": "ID of the customer.",
@@ -28489,7 +28509,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "description": {
             "description": "An arbitrary string attached to the tax rate for your internal use only. It will not be visible to your customers.",
@@ -28601,7 +28622,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "livemode": {
             "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode",
@@ -28698,7 +28720,7 @@
           },
           "pending_webhooks": {
             "description": "Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify",
-            "type": "number"
+            "type": "integer"
           },
           "request": {
             "description": "Information on the API request that triggers the event",
@@ -28859,7 +28881,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "country": {
             "description": "Two-letter ISO code representing the country the wallet holder is in",
@@ -29059,7 +29082,7 @@
           },
           "statusCode": {
             "description": "HTTP status code of the saved response.",
-            "type": "number"
+            "type": "integer"
           },
           "headers": {
             "description": "Headers of the saved response.",
@@ -29071,11 +29094,13 @@
           },
           "createdAt": {
             "description": "Unix timestamp in seconds when the idempotency key was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "completedAt": {
             "description": "Unix timestamp in seconds when processing completed",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "path": {
             "description": "Path of the request the key was used with.",
@@ -29116,7 +29141,8 @@
           },
           "created": {
             "description": "Unix timestamp when the session was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "last_error": {
             "description": "Most recent error, if any",
@@ -29353,27 +29379,27 @@
           },
           "amount_due": {
             "description": "Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, amount_due may be 0. The charge generated for the invoice is for this amount.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_overpaid": {
             "description": "Amount that was overpaid on the invoice. The amount overpaid is credited to the customer's credit balance.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_paid": {
             "description": "The amount, in the smallest currency unit, that was paid.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_paid_off_stripe": {
             "description": "Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_remaining": {
             "description": "The difference between amount_due and amount_paid, in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_shipping": {
             "description": "This is the sum of all the shipping amounts.",
-            "type": "number"
+            "type": "integer"
           },
           "application": {
             "description": "ID of the Connect Application that created the invoice. Expandable.",
@@ -29381,7 +29407,7 @@
           },
           "attempt_count": {
             "description": "Number of payment attempts made for this invoice, from the perspective of the payment retry schedule. Any payment attempt counts as the first attempt, and subsequently only automatic retries increment the attempt count.",
-            "type": "number"
+            "type": "integer"
           },
           "attempted": {
             "description": "Whether an attempt has been made to pay the invoice. An invoice is not attempted until 1 hour after the invoice.created webhook, for example.",
@@ -29397,7 +29423,8 @@
           },
           "automatically_finalizes_at": {
             "description": "The time when this invoice is currently scheduled to be automatically finalized. Null if the invoice is not scheduled to finalize, or if it is no longer in draft.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "billing_reason": {
             "description": "Indicates the reason why the invoice was created.",
@@ -29433,7 +29460,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -29543,15 +29571,17 @@
           },
           "due_date": {
             "description": "The date on which payment for this invoice is due. Null for invoices where collection_method=charge_automatically.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "effective_at": {
             "description": "The date when this invoice is in effect. Same as finalized_at unless overwritten. When defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF and receipt.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "ending_balance": {
             "description": "Ending customer balance after the invoice is finalized. Null if the invoice has not been finalized yet.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "footer": {
             "description": "Footer displayed on the invoice.",
@@ -29622,7 +29652,8 @@
           },
           "next_payment_attempt": {
             "description": "The time at which payment will next be attempted. Null for invoices where collection_method=send_invoice.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "number": {
             "description": "A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique invoice_prefix if it is specified.",
@@ -29653,19 +29684,21 @@
           },
           "period_end": {
             "description": "The latest timestamp at which invoice items can be associated with this invoice. Use the line item period to get the service period for each price.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "period_start": {
             "description": "The earliest timestamp at which invoice items can be associated with this invoice. Use the line item period to get the service period for each price.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "post_payment_credit_notes_amount": {
             "description": "Total amount of all post-payment credit notes issued for this invoice.",
-            "type": "number"
+            "type": "integer"
           },
           "pre_payment_credit_notes_amount": {
             "description": "Total amount of all pre-payment credit notes issued for this invoice.",
-            "type": "number"
+            "type": "integer"
           },
           "receipt_number": {
             "description": "The transaction number that appears on email receipts sent for this invoice.",
@@ -29706,7 +29739,7 @@
           },
           "starting_balance": {
             "description": "Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this will be the current customer balance. For revision invoices, this also includes any customer balance that was applied to the original invoice.",
-            "type": "number"
+            "type": "integer"
           },
           "statement_descriptor": {
             "description": "Extra information about an invoice for the customer's credit card statement.",
@@ -29723,11 +29756,11 @@
           },
           "subtotal": {
             "description": "Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or exclusive tax is applied. Item discounts are already incorporated.",
-            "type": "number"
+            "type": "integer"
           },
           "subtotal_excluding_tax": {
             "description": "The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice level discount or tax is applied. Item discounts are already incorporated.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "test_clock": {
             "description": "ID of the test clock this invoice belongs to. Expandable.",
@@ -29746,7 +29779,7 @@
           },
           "total": {
             "description": "Total after discounts and taxes.",
-            "type": "number"
+            "type": "integer"
           },
           "total_discount_amounts": {
             "description": "The aggregate amounts calculated per discount across all line items.",
@@ -29757,7 +29790,7 @@
           },
           "total_excluding_tax": {
             "description": "The integer amount in the smallest currency unit representing the total amount of the invoice including all discounts but excluding all tax.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "total_pretax_credit_amounts": {
             "description": "Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this invoice. This is a combined list of pretax credit amounts across all invoice line items.",
@@ -29786,7 +29819,8 @@
           },
           "webhooks_delivered_at": {
             "description": "Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all webhook delivery attempts have been exhausted. Tracks the time when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "platform_account": {
             "description": "The platform account that owns this resource.",
@@ -29986,7 +30020,7 @@
         "properties": {
           "amount": {
             "description": "The amount, in the smallest currency unit, of the discount.",
-            "type": "number"
+            "type": "integer"
           },
           "discount": {
             "description": "The discount that was applied to get this discount amount. Expandable.",
@@ -30058,7 +30092,7 @@
           },
           "amount": {
             "description": "Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity.",
-            "type": "number"
+            "type": "integer"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -30085,11 +30119,13 @@
           },
           "date": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "created": {
             "description": "Creation timestamp used for list ordering and `created` filters. Mirrors `date`. Stripe’s invoice item object exposes `date` only.",
-            "type": "number",
+            "type": "integer",
+            "format": "unix-time",
             "x-zoneless-extension": true
           },
           "description": {
@@ -30131,7 +30167,7 @@
           },
           "net_amount": {
             "description": "The amount after discounts, but before credits and taxes. This field is null for discountable=true items.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "parent": {
             "description": "The parent that generated this invoice item.",
@@ -30176,7 +30212,7 @@
           },
           "quantity": {
             "description": "Quantity of units for the invoice item in integer format, with any decimal precision truncated. For the item's full-precision decimal quantity, use quantity_decimal. This field will be deprecated in favor of quantity_decimal in a future version. If the invoice item is a proration, the quantity of the subscription that the proration was computed for.",
-            "type": "number"
+            "type": "integer"
           },
           "quantity_decimal": {
             "description": "Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.",
@@ -30445,7 +30481,7 @@
           },
           "amount": {
             "description": "The amount, in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -30531,7 +30567,7 @@
           },
           "quantity": {
             "description": "Quantity of units for the invoice line item in integer format, with any decimal precision truncated. For the line item's full-precision decimal quantity, use quantity_decimal. This field will be deprecated in favor of quantity_decimal in a future version. If the line item is a proration or subscription, the quantity of the subscription that the proration was computed for.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "quantity_decimal": {
             "description": "Non-negative decimal with at most 12 decimal places. The quantity of units for the line item.",
@@ -30539,7 +30575,7 @@
           },
           "subtotal": {
             "description": "The subtotal of the line item, in the smallest currency unit, before any discounts or taxes.",
-            "type": "number"
+            "type": "integer"
           },
           "taxes": {
             "description": "The tax information of the line item.",
@@ -30765,7 +30801,7 @@
           },
           "total_count": {
             "description": "Total number of line items on the invoice.",
-            "type": "number"
+            "type": "integer"
           },
           "url": {
             "description": "The URL where this list can be accessed.",
@@ -30825,15 +30861,16 @@
           },
           "amount_paid": {
             "description": "Amount that was actually paid for this invoice, in the smallest currency unit. This field is null until the payment is paid. This amount can be less than amount_requested if the PaymentIntent's amount_received is not sufficient to pay all of the invoices that it is attached to.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "amount_requested": {
             "description": "Amount intended to be paid toward this invoice, in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -30989,7 +31026,7 @@
           },
           "total_count": {
             "description": "Total number of payments on the invoice.",
-            "type": "number"
+            "type": "integer"
           },
           "url": {
             "description": "The URL where this list can be accessed.",
@@ -31005,11 +31042,13 @@
         "properties": {
           "canceled_at": {
             "description": "The time that the payment was canceled.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "paid_at": {
             "description": "The time that the payment succeeded.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           }
         },
         "required": ["canceled_at", "paid_at"]
@@ -31021,11 +31060,13 @@
         "properties": {
           "end": {
             "description": "The end of the period, which must be greater than or equal to the start. This value is inclusive.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "start": {
             "description": "The start of the period. This value is inclusive.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           }
         },
         "required": ["end", "start"]
@@ -31037,7 +31078,7 @@
         "properties": {
           "amount": {
             "description": "The amount, in the smallest currency unit, of the pretax credit amount.",
-            "type": "number"
+            "type": "integer"
           },
           "credit_balance_transaction": {
             "description": "The credit balance transaction that was applied to get this pretax credit amount. Present when type is credit_balance_transaction. Expandable.",
@@ -31155,7 +31196,7 @@
           },
           "template_version": {
             "description": "Version of the rendering template that the invoice is using.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": [
@@ -31172,15 +31213,15 @@
         "properties": {
           "amount_subtotal": {
             "description": "Total shipping cost before any taxes are applied.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_tax": {
             "description": "Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_total": {
             "description": "Total shipping cost after taxes are applied.",
-            "type": "number"
+            "type": "integer"
           },
           "shipping_rate": {
             "description": "The ID of the ShippingRate for this invoice. Expandable.",
@@ -31209,7 +31250,7 @@
         "properties": {
           "amount": {
             "description": "Amount of tax applied for this rate.",
-            "type": "number"
+            "type": "integer"
           },
           "rate": {
             "description": "The tax rate applied.",
@@ -31240,7 +31281,7 @@
           },
           "taxable_amount": {
             "description": "The amount on which tax is calculated, in the smallest currency unit.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": ["amount", "rate", "taxability_reason", "taxable_amount"]
@@ -31252,19 +31293,23 @@
         "properties": {
           "finalized_at": {
             "description": "The time that the invoice draft was finalized.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "marked_uncollectible_at": {
             "description": "The time that the invoice was marked uncollectible.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "paid_at": {
             "description": "The time that the invoice was paid.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "voided_at": {
             "description": "The time that the invoice was voided.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           }
         },
         "required": [
@@ -31299,7 +31344,8 @@
           },
           "subscription_proration_date": {
             "description": "Only set for upcoming invoices that preview prorations. The time used to calculate prorations.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           }
         },
         "required": ["metadata", "subscription", "subscription_proration_date"]
@@ -31311,7 +31357,7 @@
         "properties": {
           "amount": {
             "description": "The amount of the tax, in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "tax_behavior": {
             "description": "Whether this tax is inclusive or exclusive.",
@@ -31353,7 +31399,7 @@
           },
           "taxable_amount": {
             "description": "The amount on which tax is calculated, in the smallest currency unit.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "type": {
             "description": "The type of tax information.",
@@ -31420,7 +31466,7 @@
           },
           "usage_gte": {
             "description": "The quantity threshold boundary that applied to the given line item.",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": ["line_item_ids", "usage_gte"]
@@ -31432,7 +31478,7 @@
         "properties": {
           "amount_gte": {
             "description": "The total invoice amount threshold boundary if it triggered the threshold invoice.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "item_reasons": {
             "description": "Indicates which line items triggered a threshold invoice.",
@@ -31451,7 +31497,7 @@
         "properties": {
           "amount": {
             "description": "The amount that will be transferred automatically when the invoice is paid. If no amount is set, the full amount is transferred.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "destination": {
             "description": "The account where funds from the payment will be transferred to upon payment success.",
@@ -31534,7 +31580,7 @@
           },
           "amount": {
             "description": "Amount intended to be collected by this PaymentIntent. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). Supports up to eight digits.",
-            "type": "number"
+            "type": "integer"
           },
           "automatic_payment_methods": {
             "description": "Settings that automatically enable compatible payment methods for this PaymentIntent.",
@@ -31811,7 +31857,7 @@
           },
           "amount_capturable": {
             "description": "Amount that can be captured from this PaymentIntent.",
-            "type": "number"
+            "type": "integer"
           },
           "amount_details": {
             "description": "Provides industry-specific information about the amount.",
@@ -31826,7 +31872,7 @@
           },
           "amount_received": {
             "description": "Amount that this PaymentIntent has collected.",
-            "type": "number"
+            "type": "integer"
           },
           "application": {
             "description": "ID of the Connect application that created the PaymentIntent.",
@@ -31834,11 +31880,12 @@
           },
           "application_fee_amount": {
             "description": "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "canceled_at": {
             "description": "Populated when `status` is `canceled`. Measured in seconds since the Unix epoch.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "cancellation_reason": {
             "description": "Reason for cancellation of this PaymentIntent, either user-provided or generated internally.",
@@ -31867,7 +31914,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "excluded_payment_method_types": {
             "description": "The list of payment method types to exclude from use with this payment.",
@@ -31981,7 +32029,7 @@
             "properties": {
               "presentment_amount": {
                 "description": "Amount intended to be collected, denominated in `presentment_currency`.",
-                "type": "number"
+                "type": "integer"
               },
               "presentment_currency": {
                 "description": "Currency presented to the customer during payment.",
@@ -32008,7 +32056,8 @@
                       },
                       "completes_at": {
                         "description": "If customer approval is required, the time by which the customer must approve.",
-                        "type": ["number", "null"]
+                        "type": ["integer", "null"],
+                        "format": "unix-time"
                       }
                     },
                     "required": ["approval_requested", "completes_at"]
@@ -32038,7 +32087,7 @@
             "properties": {
               "amount": {
                 "description": "The amount transferred to the destination account. Defaults to the entire payment amount when omitted.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "description": {
                 "description": "An arbitrary string attached to the transfer.",
@@ -32152,7 +32201,7 @@
           },
           "discount_amount": {
             "description": "The total discount applied on the transaction in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "enforce_arithmetic_validation": {
             "description": "Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it.",
@@ -32171,7 +32220,7 @@
             "properties": {
               "amount": {
                 "description": "The cost of shipping in the smallest currency unit.",
-                "type": "number"
+                "type": "integer"
               },
               "from_postal_code": {
                 "description": "Postal code of where the good is being shipped from.",
@@ -32189,7 +32238,7 @@
             "properties": {
               "total_tax_amount": {
                 "description": "The total amount of tax on the transaction in the smallest currency unit.",
-                "type": "number"
+                "type": "integer"
               }
             },
             "required": ["total_tax_amount"]
@@ -32213,7 +32262,7 @@
           },
           "discount_amount": {
             "description": "The discount applied on this line item in the smallest currency unit.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "payment_method_options": {
             "description": "Payment method-specific information for the line item.",
@@ -32229,7 +32278,7 @@
           },
           "quantity": {
             "description": "The quantity of items.",
-            "type": "number"
+            "type": "integer"
           },
           "tax": {
             "description": "Contains information about the tax on the item.",
@@ -32237,14 +32286,14 @@
             "properties": {
               "total_tax_amount": {
                 "description": "The total amount of tax on the line item in the smallest currency unit.",
-                "type": "number"
+                "type": "integer"
               }
             },
             "required": ["total_tax_amount"]
           },
           "unit_cost": {
             "description": "The unit cost of the line item in the smallest currency unit.",
-            "type": "number"
+            "type": "integer"
           },
           "unit_of_measure": {
             "description": "A unit of measure for the line item.",
@@ -32284,7 +32333,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.\n\nNot documented on Stripe's Payment Link object; stored for list pagination.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "after_completion": {
             "description": "Behavior after the purchase is complete.",
@@ -32300,7 +32350,7 @@
           },
           "application_fee_amount": {
             "description": "The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "application_fee_percent": {
             "description": "This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account.",
@@ -32703,11 +32753,11 @@
                 "properties": {
                   "count": {
                     "description": "The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met.",
-                    "type": "number"
+                    "type": "integer"
                   },
                   "limit": {
                     "description": "The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met.",
-                    "type": "number"
+                    "type": "integer"
                   }
                 },
                 "required": ["count", "limit"]
@@ -32737,7 +32787,7 @@
               "properties": {
                 "shipping_amount": {
                   "description": "A non-negative integer in cents representing how much to charge.",
-                  "type": "number"
+                  "type": "integer"
                 },
                 "shipping_rate": {
                   "description": "The ID of the Shipping Rate to use for this shipping option.",
@@ -32780,7 +32830,7 @@
             "properties": {
               "amount": {
                 "description": "The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "destination": {
                 "description": "The connected account receiving the transfer.",
@@ -32937,7 +32987,7 @@
           },
           "trial_period_days": {
             "description": "Integer representing the number of trial period days before the customer is charged for the first time.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "trial_settings": {
             "description": "Settings related to subscription trials.",
@@ -32986,11 +33036,12 @@
           },
           "amount": {
             "description": "The amount (in cents) that transfers to the external wallet",
-            "type": "number"
+            "type": "integer"
           },
           "arrival_date": {
             "description": "Unix timestamp in seconds when the payout is expected to arrive",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "automatic": {
             "description": "Returns true if the payout is created by an automated payout schedule",
@@ -33002,7 +33053,8 @@
           },
           "created": {
             "description": "Unix timestamp in seconds when the payout was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase",
@@ -33188,7 +33240,7 @@
           },
           "estimated_fee_lamports": {
             "description": "Estimated transaction fee in lamports",
-            "type": "number"
+            "type": "integer"
           },
           "blockhash": {
             "description": "Blockhash used for the transaction",
@@ -33196,7 +33248,7 @@
           },
           "last_valid_block_height": {
             "description": "Block height after which the transaction expires",
-            "type": "number"
+            "type": "integer"
           },
           "payouts": {
             "description": "Array of payout objects included in the transaction",
@@ -33207,11 +33259,11 @@
           },
           "total_amount": {
             "description": "Total amount in cents being paid out",
-            "type": "number"
+            "type": "integer"
           },
           "recipients_count": {
             "description": "Number of recipients in the transaction",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": [
@@ -33245,7 +33297,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "dob": {
             "description": "The person's date of birth",
@@ -33416,15 +33469,15 @@
         "properties": {
           "day": {
             "description": "The day of birth, between 1 and 31",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "month": {
             "description": "The month of birth, between 1 and 12",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "year": {
             "description": "The four-digit year of birth",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": ["day", "month", "year"]
@@ -33688,11 +33741,11 @@
               },
               "interval_count": {
                 "description": "The number of intervals (specified in the interval attribute) between subscription billings. For example, interval=month and interval_count=3 bills every 3 months.",
-                "type": "number"
+                "type": "integer"
               },
               "trial_period_days": {
                 "description": "The number of trial days before the customer is charged for the first time.",
-                "type": ["number", "null"]
+                "type": ["integer", "null"]
               },
               "usage_type": {
                 "description": "Configures how the quantity per period should be determined. Can be either metered or licensed. licensed automatically bills the quantity set when adding it to a subscription. metered aggregates the total usage based on usage records. Defaults to licensed.",
@@ -33724,7 +33777,7 @@
           },
           "unit_amount": {
             "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "object": {
             "description": "String representing the object’s type. Objects of the same type share the same value.",
@@ -33738,7 +33791,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency_options": {
             "description": "Prices defined in each available currency option. Each key must be a three-letter ISO currency code and a supported currency.",
@@ -33771,7 +33825,7 @@
                 },
                 "unit_amount": {
                   "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.",
-                  "type": ["number", "null"]
+                  "type": ["integer", "null"]
                 },
                 "unit_amount_decimal": {
                   "description": "The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if billing_scheme=per_unit.",
@@ -33817,7 +33871,7 @@
             "properties": {
               "divide_by": {
                 "description": "Divide usage by this number.",
-                "type": "number"
+                "type": "integer"
               },
               "round": {
                 "description": "After division, either round the result up or down",
@@ -33875,15 +33929,15 @@
           },
           "maximum": {
             "description": "The maximum unit amount the customer can specify for this item.",
-            "type": "number"
+            "type": "integer"
           },
           "minimum": {
             "description": "The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.",
-            "type": "number"
+            "type": "integer"
           },
           "preset": {
             "description": "The starting unit amount which can be updated by the customer.",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": ["enabled", "maximum", "minimum", "preset"]
@@ -33894,7 +33948,7 @@
         "properties": {
           "flat_amount": {
             "description": "Price for the entire tier.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "flat_amount_decimal": {
             "description": "Same as flat_amount, but contains a decimal value with at most 12 decimal places.",
@@ -33902,7 +33956,7 @@
           },
           "unit_amount": {
             "description": "Per unit price for units relevant to the tier.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "unit_amount_decimal": {
             "description": "Same as unit_amount, but contains a decimal value with at most 12 decimal places.",
@@ -33910,7 +33964,7 @@
           },
           "up_to": {
             "description": "Up to and including to this quantity will be contained in the tier.",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": ["flat_amount", "up_to"]
@@ -33935,7 +33989,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "default_price": {
             "description": "The ID of the Price object that is the default price for this product.",
@@ -34013,7 +34068,8 @@
           },
           "updated": {
             "description": "Time at which the object was last updated. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "url": {
             "description": "A URL of a publicly-accessible webpage for this product.",
@@ -34097,7 +34153,8 @@
           },
           "billing_cycle_anchor": {
             "description": "The reference point that aligns future billing cycle dates. It sets the day of week for week intervals, the day of month for month and year intervals, and the month of year for year intervals. The timestamp is in UTC format.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "billing_cycle_anchor_config": {
             "description": "The fixed values used to calculate the billing_cycle_anchor.",
@@ -34134,7 +34191,8 @@
           },
           "cancel_at": {
             "description": "A date in the future at which the subscription will automatically get canceled.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "cancel_at_period_end": {
             "description": "Whether this subscription will (if status=active) or did (if status=canceled) cancel at the end of the current billing period.",
@@ -34142,7 +34200,8 @@
           },
           "canceled_at": {
             "description": "If the subscription has been canceled, the date of that cancellation. If the subscription was canceled with cancel_at_period_end, canceled_at will reflect the time of the most recent update request, not the end of the subscription period when the subscription is automatically moved to a canceled state.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "cancellation_details": {
             "description": "Details about why this subscription was cancelled.",
@@ -34162,7 +34221,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
@@ -34186,7 +34246,7 @@
           },
           "days_until_due": {
             "description": "Number of days a customer has to pay invoices generated by this subscription. This value will be null for subscriptions where collection_method=charge_automatically.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "default_payment_method": {
             "description": "ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over default_source. If neither are set, invoices will use the customer's invoice_settings.default_payment_method or default_source. Expandable.",
@@ -34223,7 +34283,8 @@
           },
           "ended_at": {
             "description": "If the subscription has ended, the date the subscription ended.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "invoice_settings": {
             "description": "All invoices will be billed using the specified settings.",
@@ -34271,7 +34332,8 @@
           },
           "next_pending_invoice_item_invoice": {
             "description": "Specifies the approximate timestamp on which any pending invoice items will be billed according to the schedule provided at pending_invoice_item_interval.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "on_behalf_of": {
             "description": "The account (if any) the charge was made on behalf of for charges associated with this subscription. Expandable.",
@@ -34342,7 +34404,8 @@
           },
           "start_date": {
             "description": "Date when the subscription was first created. The date might differ from the created date due to backdating.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "status": {
             "description": "Possible values are incomplete, incomplete_expired, trialing, active, past_due, canceled, unpaid, or paused.\n\nFor collection_method=charge_automatically a subscription moves into incomplete if the initial payment attempt fails. A subscription in this status can only have metadata and default_source updated. Once the first invoice is paid, the subscription moves into an active status. If the first invoice is not paid within 23 hours, the subscription transitions to incomplete_expired. This is a terminal status, the open invoice will be voided and no further invoices will be generated.\n\nA subscription that is currently in a trial period is trialing and moves to active when the trial period is over.\n\nA subscription can only enter a paused status when a trial ends without a payment method. A paused subscription doesn't generate invoices and can be resumed after your customer adds their payment method. The paused status is different from pausing collection, which still generates invoices and leaves the subscription's status unchanged.\n\nIf subscription collection_method=charge_automatically, it becomes past_due when payment is required but cannot be paid. Once Zoneless has exhausted all payment retry attempts, the subscription will become canceled or unpaid (depending on your subscriptions settings).\n\nIf subscription collection_method=send_invoice it becomes past_due when its invoice is not paid by the due date, and canceled or unpaid if it is still not paid by an additional deadline after that.",
@@ -34375,7 +34438,8 @@
           },
           "trial_end": {
             "description": "If the subscription has a trial, the end of that trial.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "trial_settings": {
             "description": "Settings related to subscription trials.",
@@ -34390,7 +34454,8 @@
           },
           "trial_start": {
             "description": "If the subscription has a trial, the beginning of that trial.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "platform_account": {
             "description": "The platform account that owns this resource.",
@@ -34404,7 +34469,8 @@
           },
           "billing_lock_until": {
             "description": "Unix timestamp until which this subscription is claimed by a billing runner. Used to prevent duplicate cycle invoices across multiple API instances.",
-            "type": ["number", "null"],
+            "type": ["integer", "null"],
+            "format": "unix-time",
             "x-zoneless-extension": true
           }
         },
@@ -34497,23 +34563,23 @@
         "properties": {
           "day_of_month": {
             "description": "The day of the month of the billing_cycle_anchor.",
-            "type": "number"
+            "type": "integer"
           },
           "hour": {
             "description": "The hour of the day of the billing_cycle_anchor.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "minute": {
             "description": "The minute of the hour of the billing_cycle_anchor.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "month": {
             "description": "The month to start full cycle billing periods.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "second": {
             "description": "The second of the minute of the billing_cycle_anchor.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": ["day_of_month", "hour", "minute", "month", "second"]
@@ -34541,7 +34607,8 @@
           },
           "updated_at": {
             "description": "Details on when the current billing_mode was adopted.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           }
         },
         "required": ["flexible", "type", "updated_at"]
@@ -34606,7 +34673,8 @@
         "properties": {
           "computed_timestamp": {
             "description": "The timestamp the billing schedule will apply until.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "duration": {
             "description": "Specifies the billing period.",
@@ -34621,7 +34689,8 @@
           },
           "timestamp": {
             "description": "If specified, the billing schedule will apply until the specified timestamp.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "type": {
             "description": "Describes how the billing schedule will determine the end date. Either duration or timestamp.",
@@ -34644,7 +34713,7 @@
           },
           "interval_count": {
             "description": "The multiplier applied to the interval.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": ["interval", "interval_count"]
@@ -34656,7 +34725,7 @@
         "properties": {
           "amount_gte": {
             "description": "Monetary threshold that triggers the subscription to create an invoice.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "reset_billing_cycle_anchor": {
             "description": "Indicates if the billing_cycle_anchor should be reset when a threshold is reached. If true, billing_cycle_anchor will be updated to the date/time the threshold was last reached; otherwise, the value will remain unchanged. This value may not be true if the subscription contains items with plans that have aggregate_usage=last_ever.",
@@ -34783,7 +34852,8 @@
           },
           "billed_until": {
             "description": "The time period the subscription item has been billed for. Expandable.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "billing_thresholds": {
             "description": "Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period.",
@@ -34798,15 +34868,18 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "current_period_end": {
             "description": "The end time of this subscription item's current billing period.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "current_period_start": {
             "description": "The start time of this subscription item's current billing period.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "discounts": {
             "description": "The discounts applied to the subscription item. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.",
@@ -34842,7 +34915,7 @@
           },
           "quantity": {
             "description": "The quantity of the plan to which the customer should be subscribed.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "subscription": {
             "description": "The subscription this subscription_item belongs to.",
@@ -34892,7 +34965,7 @@
         "properties": {
           "usage_gte": {
             "description": "Usage threshold that triggers the subscription to create an invoice.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           }
         },
         "required": ["usage_gte"]
@@ -34999,7 +35072,8 @@
           },
           "resumes_at": {
             "description": "The time after which the subscription will resume collecting payments.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           }
         },
         "required": ["behavior", "resumes_at"]
@@ -35045,7 +35119,7 @@
           },
           "interval_count": {
             "description": "The number of intervals between invoices. For example, interval=month and interval_count=3 bills every 3 months. Maximum of one year interval allowed (1 year, 12 months, or 52 weeks).",
-            "type": "number"
+            "type": "integer"
           }
         },
         "required": ["interval", "interval_count"]
@@ -35057,7 +35131,8 @@
         "properties": {
           "billing_cycle_anchor": {
             "description": "If the update is applied, determines the date of the first full invoice, and, for plans with month or year intervals, the day of the month for subsequent invoices. The timestamp is in UTC format.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "discount": {
             "description": "The pending subscription-level discount that will be applied when the pending update is applied.",
@@ -35086,7 +35161,8 @@
           },
           "expires_at": {
             "description": "The point after which the changes reflected by this update will be discarded and no longer applied.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "metadata": {
             "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -35104,7 +35180,8 @@
           },
           "trial_end": {
             "description": "Unix timestamp representing the end of the trial period the customer will get before being charged for the first time, if the update is applied.",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "trial_from_plan": {
             "description": "Indicates if a plan's trial_period_days should be applied to the subscription. Setting trial_end per subscription is preferred, and this defaults to false. Setting this flag to true together with trial_end is not allowed.",
@@ -35208,7 +35285,7 @@
           },
           "amount": {
             "description": "Amount transferred in the smallest currency unit (e.g., cents)",
-            "type": "number"
+            "type": "integer"
           },
           "balance_transaction": {
             "description": "ID of the balance transaction that describes the impact of this top-up on your account balance",
@@ -35216,7 +35293,8 @@
           },
           "created": {
             "description": "Unix timestamp in seconds when the top-up was created",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase",
@@ -35228,7 +35306,7 @@
           },
           "expected_availability_date": {
             "description": "Unix timestamp in seconds when funds are expected to arrive",
-            "type": ["number", "null"]
+            "type": ["integer", "null"]
           },
           "failure_code": {
             "description": "Error code explaining reason for top-up failure if available",
@@ -35279,7 +35357,8 @@
           },
           "arrival_date": {
             "description": "Unix timestamp in seconds when funds actually arrived (null if pending)",
-            "type": ["number", "null"]
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "platform_account": {
             "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
@@ -35353,11 +35432,11 @@
           },
           "amount": {
             "description": "Amount in cents to be transferred",
-            "type": "number"
+            "type": "integer"
           },
           "amount_reversed": {
             "description": "Amount in cents reversed (can be less than the amount if partial reversal was issued)",
-            "type": "number"
+            "type": "integer"
           },
           "balance_transaction": {
             "description": "Balance transaction that describes the impact of this transfer on your account balance",
@@ -35365,7 +35444,8 @@
           },
           "created": {
             "description": "Time that this record of the transfer was first created. Unix timestamp in seconds",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency",
@@ -35464,7 +35544,7 @@
           },
           "amount": {
             "description": "Amount reversed, in cents",
-            "type": "number"
+            "type": "integer"
           },
           "balance_transaction": {
             "description": "Balance transaction that describes the impact on your account balance",
@@ -35472,7 +35552,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "currency": {
             "description": "Three-letter ISO currency code, in lowercase",
@@ -35563,7 +35644,8 @@
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "number"
+            "type": "integer",
+            "format": "unix-time"
           },
           "description": {
             "description": "An optional description of what the webhook is used for",

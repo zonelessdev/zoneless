@@ -27,19 +27,19 @@ class BillingRun(ZonelessObject):
     """
     String representing the object's type.
     """
-    processed: float
+    processed: int
     """
     Total subscriptions considered in this pass.
     """
-    succeeded: float
+    succeeded: int
     """
     Subscriptions successfully invoiced / collected.
     """
-    failed: float
+    failed: int
     """
     Subscriptions that failed during processing.
     """
-    skipped: float
+    skipped: int
     """
     Subscriptions skipped (e.g. locked or not due).
     """

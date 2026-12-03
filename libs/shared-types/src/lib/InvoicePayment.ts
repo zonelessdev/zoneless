@@ -18,11 +18,18 @@ export interface InvoicePayment {
    * null until the payment is paid. This amount can be less than amount_requested if the
    * PaymentIntent's amount_received is not sufficient to pay all of the invoices that it is
    * attached to.
+   * @integer
    */
   amount_paid: number | null;
-  /** Amount intended to be paid toward this invoice, in the smallest currency unit. */
+  /**
+   * Amount intended to be paid toward this invoice, in the smallest currency unit.
+   * @integer
+   */
   amount_requested: number;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: 'usdc';
@@ -61,7 +68,10 @@ export interface InvoicePaymentsList {
   data: InvoicePayment[];
   /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
-  /** Total number of payments on the invoice. */
+  /**
+   * Total number of payments on the invoice.
+   * @integer
+   */
   total_count: number;
   /** The URL where this list can be accessed. */
   url: string;
@@ -95,8 +105,14 @@ export interface InvoicePaymentDetails {
 
 /** The timestamps when the payment's status was updated. */
 export interface InvoicePaymentStatusTransitions {
-  /** The time that the payment was canceled. */
+  /**
+   * The time that the payment was canceled.
+   * @timestamp
+   */
   canceled_at: number | null;
-  /** The time that the payment succeeded. */
+  /**
+   * The time that the payment succeeded.
+   * @timestamp
+   */
   paid_at: number | null;
 }

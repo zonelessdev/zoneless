@@ -14,7 +14,7 @@ class PaymentIntentAmountDetailsLineItem(ZonelessObject):
     """
     OBJECT_NAME: ClassVar[Literal["payment_intent_amount_details_line_item"]] = "payment_intent_amount_details_line_item"
     class Tax(ZonelessObject):
-        total_tax_amount: float
+        total_tax_amount: int
         """
         The total amount of tax on the line item in the smallest currency unit.
         """
@@ -27,7 +27,7 @@ class PaymentIntentAmountDetailsLineItem(ZonelessObject):
     """
     String representing the object's type. Always `payment_intent_amount_details_line_item`.
     """
-    discount_amount: Optional[float]
+    discount_amount: Optional[int]
     """
     The discount applied on this line item in the smallest currency unit.
     """
@@ -43,7 +43,7 @@ class PaymentIntentAmountDetailsLineItem(ZonelessObject):
     """
     The product name of the line item.
     """
-    quantity: float
+    quantity: int
     """
     The quantity of items.
     """
@@ -51,7 +51,7 @@ class PaymentIntentAmountDetailsLineItem(ZonelessObject):
     """
     Contains information about the tax on the item.
     """
-    unit_cost: float
+    unit_cost: int
     """
     The unit cost of the line item in the smallest currency unit.
     """

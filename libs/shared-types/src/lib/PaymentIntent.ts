@@ -9,7 +9,10 @@ export interface PaymentIntentAmountDetailsLineItem {
   id: string;
   /** String representing the object's type. Always `payment_intent_amount_details_line_item`. */
   object: 'payment_intent_amount_details_line_item';
-  /** The discount applied on this line item in the smallest currency unit. */
+  /**
+   * The discount applied on this line item in the smallest currency unit.
+   * @integer
+   */
   discount_amount: number | null;
   /** Payment method-specific information for the line item. */
   payment_method_options: object | null;
@@ -17,14 +20,23 @@ export interface PaymentIntentAmountDetailsLineItem {
   product_code: string | null;
   /** The product name of the line item. */
   product_name: string;
-  /** The quantity of items. */
+  /**
+   * The quantity of items.
+   * @integer
+   */
   quantity: number;
   /** Contains information about the tax on the item. */
   tax: {
-    /** The total amount of tax on the line item in the smallest currency unit. */
+    /**
+     * The total amount of tax on the line item in the smallest currency unit.
+     * @integer
+     */
     total_tax_amount: number;
   } | null;
-  /** The unit cost of the line item in the smallest currency unit. */
+  /**
+   * The unit cost of the line item in the smallest currency unit.
+   * @integer
+   */
   unit_cost: number;
   /** A unit of measure for the line item. */
   unit_of_measure: string | null;
@@ -36,7 +48,10 @@ export interface PaymentIntentAmountDetailsLineItem {
 export interface PaymentIntentAmountDetails {
   /** Portion of the amount that corresponds to a tip. */
   tip?: object;
-  /** The total discount applied on the transaction in the smallest currency unit. */
+  /**
+   * The total discount applied on the transaction in the smallest currency unit.
+   * @integer
+   */
   discount_amount?: number;
   /** Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it. */
   enforce_arithmetic_validation?: boolean;
@@ -44,7 +59,10 @@ export interface PaymentIntentAmountDetails {
   line_items?: PaymentIntentAmountDetailsLineItem[];
   /** Contains information about the shipping portion of the amount. */
   shipping?: {
-    /** The cost of shipping in the smallest currency unit. */
+    /**
+     * The cost of shipping in the smallest currency unit.
+     * @integer
+     */
     amount?: number;
     /** Postal code of where the good is being shipped from. */
     from_postal_code?: string;
@@ -53,7 +71,10 @@ export interface PaymentIntentAmountDetails {
   };
   /** Contains information about the tax portion of the amount. */
   tax?: {
-    /** The total amount of tax on the transaction in the smallest currency unit. */
+    /**
+     * The total amount of tax on the transaction in the smallest currency unit.
+     * @integer
+     */
     total_tax_amount: number;
   };
   [key: string]: unknown;
@@ -109,6 +130,7 @@ export interface PaymentIntent {
   /**
    * Amount intended to be collected by this PaymentIntent. A positive integer in the smallest
    * currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). Supports up to eight digits.
+   * @integer
    */
   amount: number;
   /** Settings that automatically enable compatible payment methods for this PaymentIntent. */
@@ -266,20 +288,30 @@ export interface PaymentIntent {
   status: PaymentIntentStatus;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'payment_intent';
-  /** Amount that can be captured from this PaymentIntent. */
+  /**
+   * Amount that can be captured from this PaymentIntent.
+   * @integer
+   */
   amount_capturable: number;
   /** Provides industry-specific information about the amount. */
   amount_details: PaymentIntentAmountDetails | null;
-  /** Amount that this PaymentIntent has collected. */
+  /**
+   * Amount that this PaymentIntent has collected.
+   * @integer
+   */
   amount_received: number;
   /** ID of the Connect application that created the PaymentIntent. */
   application: string | null;
   /**
    * The amount of the application fee (if any) that will be applied to the payment and
    * transferred to the application owner's account. Capped at the total amount captured.
+   * @integer
    */
   application_fee_amount: number | null;
-  /** Populated when `status` is `canceled`. Measured in seconds since the Unix epoch. */
+  /**
+   * Populated when `status` is `canceled`. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   canceled_at: number | null;
   /**
    * Reason for cancellation of this PaymentIntent, either user-provided or generated internally.
@@ -301,7 +333,10 @@ export interface PaymentIntent {
    * confirmation.
    */
   confirmation_method: 'automatic' | 'manual';
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** The list of payment method types to exclude from use with this payment. */
   excluded_payment_method_types: string[] | null;
@@ -364,7 +399,10 @@ export interface PaymentIntent {
    * and amount.
    */
   presentment_details: {
-    /** Amount intended to be collected, denominated in `presentment_currency`. */
+    /**
+     * Amount intended to be collected, denominated in `presentment_currency`.
+     * @integer
+     */
     presentment_amount: number;
     /** Currency presented to the customer during payment. */
     presentment_currency: string;
@@ -377,7 +415,10 @@ export interface PaymentIntent {
       customer_notification: {
         /** Whether customer approval has been requested for this payment. */
         approval_requested: boolean | null;
-        /** If customer approval is required, the time by which the customer must approve. */
+        /**
+         * If customer approval is required, the time by which the customer must approve.
+         * @timestamp
+         */
         completes_at: number | null;
       } | null;
     } | null;
@@ -396,6 +437,7 @@ export interface PaymentIntent {
     /**
      * The amount transferred to the destination account. Defaults to the entire payment amount
      * when omitted.
+     * @integer
      */
     amount: number | null;
     /** An arbitrary string attached to the transfer. */

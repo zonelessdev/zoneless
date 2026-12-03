@@ -43,6 +43,7 @@ export interface BalanceSourceTypes {
   /**
    * Amount from wallet-based payments (USDC transfers).
    * Equivalent to Stripe's `card` source type.
+   * @integer
    */
   wallet?: number;
 }
@@ -55,7 +56,10 @@ export interface BalanceSourceTypes {
  * Balance amount for a specific currency.
  */
 export interface BalanceAmount {
-  /** Balance amount in smallest currency unit (e.g., cents for USDC) */
+  /**
+   * Balance amount in smallest currency unit (e.g., cents for USDC)
+   * @integer
+   */
   amount: number;
 
   /**

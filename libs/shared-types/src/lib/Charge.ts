@@ -64,7 +64,10 @@ export interface ChargeOutcome {
     | 'not_assessed'
     | 'unknown'
     | null;
-  /** Numeric risk score between 0 and 100, when available. */
+  /**
+   * Numeric risk score between 0 and 100, when available.
+   * @integer
+   */
   risk_score: number | null;
   /** The ID of the risk rule that matched the payment, if applicable. */
   rule: string | null;
@@ -251,13 +254,19 @@ export interface ChargeRefund {
   id: string;
   /** String representing the object's type. Always `refund`. */
   object: 'refund';
-  /** Amount refunded, in the smallest currency unit. */
+  /**
+   * Amount refunded, in the smallest currency unit.
+   * @integer
+   */
   amount: number;
   /** Balance transaction that describes the impact on your account balance. */
   balance_transaction: string | null;
   /** ID of the charge that's refunded. */
   charge: string | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Three-letter currency code, in lowercase. Typically `usdc`. */
   currency: string;
@@ -307,12 +316,18 @@ export interface ChargeRefund {
     display_details?: {
       /** Details of the email sent to the customer. */
       email_sent: {
-        /** The time the email was sent. */
+        /**
+         * The time the email was sent.
+         * @timestamp
+         */
         email_sent_at: number;
         /** The email address the email was sent to. */
         email_sent_to: string;
       };
-      /** The time by which the customer must complete the action. */
+      /**
+       * The time by which the customer must complete the action.
+       * @timestamp
+       */
       expires_at: number;
     } | null;
     [key: string]: unknown;
@@ -373,16 +388,19 @@ export interface Charge {
    * Amount intended to be collected by this payment. A positive integer in the smallest currency
    * unit. For USDC, this is cents (e.g., 100 = $1 USDC). The amount value supports up to eight
    * digits.
+   * @integer
    */
   amount: number;
   /**
    * Amount in the smallest currency unit captured (can be less than `amount` if a partial capture
    * was made).
+   * @integer
    */
   amount_captured: number;
   /**
    * Amount in the smallest currency unit refunded (can be less than `amount` if a partial refund
    * was issued).
+   * @integer
    */
   amount_refunded: number;
   /** ID of the Connect application that created the charge. */
@@ -392,6 +410,7 @@ export interface Charge {
   /**
    * The amount of the application fee (if any) requested for the charge, in the smallest currency
    * unit.
+   * @integer
    */
   application_fee_amount: number | null;
   /**
@@ -411,7 +430,10 @@ export interface Charge {
    * uncaptured or has since been captured.
    */
   captured: boolean;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`. */
   currency: string;
@@ -467,7 +489,10 @@ export interface Charge {
    * and amount used for conversion.
    */
   presentment_details: {
-    /** Amount intended to be collected, denominated in `presentment_currency`. */
+    /**
+     * Amount intended to be collected, denominated in `presentment_currency`.
+     * @integer
+     */
     presentment_amount: number;
     /** Currency presented to the customer during payment. */
     presentment_currency: string;
@@ -554,6 +579,7 @@ export interface Charge {
     /**
      * The amount transferred to the destination account, if specified. By default, the entire
      * charge amount is transferred.
+     * @integer
      */
     amount: number | null;
     /** ID of an existing connected account to transfer funds to. */

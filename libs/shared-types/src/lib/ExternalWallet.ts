@@ -11,7 +11,10 @@ export interface ExternalWallet {
   account_holder_type: 'individual' | 'company' | null;
   /** A set of available payout methods for this wallet. Only values from this set should be passed as the method when creating a payout */
   available_payout_methods: ('instant' | 'standard')[] | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch
+   * @timestamp
+   */
   created: number;
   /** Two-letter ISO code representing the country the wallet holder is in */
   country: string;

@@ -41,7 +41,10 @@ export interface Account {
   /** The account's country (ISO 3166-1 alpha-2) */
   country: string;
 
-  /** Unix timestamp in seconds when the account was created */
+  /**
+   * Unix timestamp in seconds when the account was created
+   * @timestamp
+   */
   created: number;
 
   /** Three-letter currency code, in lowercase (e.g., "usdc") */
@@ -282,6 +285,7 @@ export interface AccountRequirements {
   /**
    * Date by which the fields in `currently_due` must be collected to keep the account enabled.
    * Unix timestamp in seconds.
+   * @timestamp
    */
   current_deadline?: number | null;
 
@@ -339,6 +343,7 @@ export interface AccountFutureRequirements {
   /**
    * This is set when there's a deadline for collecting requirements.
    * Unix timestamp in seconds.
+   * @timestamp
    */
   current_deadline?: number | null;
 
@@ -470,6 +475,7 @@ export interface AccountIdentityRulesSettings {
    * Default lifetime paid payout volume (cents) that promotes
    * `individual.verification.document` to currently_due when no country
    * override matches. null / omitted = no default threshold.
+   * @integer
    */
   payout_volume_threshold_cents?: number | null;
 
@@ -484,7 +490,10 @@ export interface AccountIdentityCountryThreshold {
   /** ISO 3166-1 alpha-2 country codes this override applies to */
   countries: string[];
 
-  /** Lifetime paid payout volume (cents) that promotes document IDV */
+  /**
+   * Lifetime paid payout volume (cents) that promotes document IDV
+   * @integer
+   */
   payout_volume_threshold_cents: number;
 }
 
@@ -537,6 +546,7 @@ export interface AccountPayoutSettings {
 export interface AccountPayoutSchedule {
   /**
    * The number of days charges for the account are held before being paid out.
+   * @integer
    */
   delay_days?: number | 'minimum';
 
@@ -549,6 +559,7 @@ export interface AccountPayoutSchedule {
   /**
    * The day of the month funds are paid out.
    * Only shown if `interval` is monthly. Ranges from 1-31.
+   * @integer
    */
   monthly_anchor?: number;
 
@@ -580,7 +591,10 @@ export interface AccountExternalAccounts {
   /** True if there are more external accounts than returned */
   has_more: boolean;
 
-  /** The total count of external accounts */
+  /**
+   * The total count of external accounts
+   * @integer
+   */
   total_count: number;
 
   /** The URL where this list can be accessed */
@@ -601,7 +615,10 @@ export interface AccountLoginLinks {
   /** True if there are more login links than returned */
   has_more: boolean;
 
-  /** The total count of login links */
+  /**
+   * The total count of login links
+   * @integer
+   */
   total_count: number;
 
   /** The URL where this list can be accessed */
@@ -613,7 +630,10 @@ export interface AccountLoginLinks {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountTosAcceptance {
-  /** Unix timestamp in seconds when TOS was accepted */
+  /**
+   * Unix timestamp in seconds when TOS was accepted
+   * @timestamp
+   */
   date?: number | null;
 
   /** The IP address from which the TOS was accepted */

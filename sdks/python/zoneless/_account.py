@@ -134,7 +134,7 @@ class Account(ZonelessObject):
         """
         Fields that are due and can be resolved by providing alternative fields instead.
         """
-        current_deadline: Optional[float]
+        current_deadline: Optional[int]
         """
         This is set when there's a deadline for collecting requirements. Unix timestamp in seconds.
         """
@@ -193,7 +193,7 @@ class Account(ZonelessObject):
         """
         Fields that are due and can be resolved by providing alternative fields instead.
         """
-        current_deadline: Optional[float]
+        current_deadline: Optional[int]
         """
         Date by which the fields in `currently_due` must be collected to keep the account enabled. Unix timestamp in seconds.
         """
@@ -254,7 +254,7 @@ class Account(ZonelessObject):
 
         class Payouts(ZonelessObject):
             class Schedule(ZonelessObject):
-                delay_days: Union[Literal["minimum"], float]
+                delay_days: Union[Literal["minimum"], int]
                 """
                 The number of days charges for the account are held before being paid out.
                 """
@@ -262,7 +262,7 @@ class Account(ZonelessObject):
                 """
                 How frequently available funds are paid out. Can be `daily`, `weekly`, `monthly`, or `manual`.
                 """
-                monthly_anchor: float
+                monthly_anchor: int
                 """
                 The day of the month funds are paid out. Only shown if `interval` is monthly. Ranges from 1-31.
                 """
@@ -318,12 +318,12 @@ class Account(ZonelessObject):
                     """
                     ISO 3166-1 alpha-2 country codes this override applies to
                     """
-                    payout_volume_threshold_cents: float
+                    payout_volume_threshold_cents: int
                     """
                     Lifetime paid payout volume (cents) that promotes document IDV
                     """
 
-                payout_volume_threshold_cents: Optional[float]
+                payout_volume_threshold_cents: Optional[int]
                 """
                 Default lifetime paid payout volume (cents) that promotes `individual.verification.document` to currently_due when no country override matches. null / omitted = no default threshold.
                 """
@@ -374,7 +374,7 @@ class Account(ZonelessObject):
         _inner_class_types = {"branding": Branding, "dashboard": Dashboard, "payouts": Payouts, "identity": Identity}
 
     class TosAcceptance(ZonelessObject):
-        date: Optional[float]
+        date: Optional[int]
         """
         Unix timestamp in seconds when TOS was accepted
         """
@@ -429,7 +429,7 @@ class Account(ZonelessObject):
     """
     The account's country (ISO 3166-1 alpha-2)
     """
-    created: float
+    created: int
     """
     Unix timestamp in seconds when the account was created
     """

@@ -3,7 +3,10 @@ export interface ApiKey {
   id: string;
   /** String representing the object's type. */
   object: 'api_key';
-  /** Unix timestamp in seconds when the API key was created */
+  /**
+   * Unix timestamp in seconds when the API key was created
+   * @timestamp
+   */
   created: number;
   /**
    * Has the value `true` if the object exists in live mode or the value
@@ -28,7 +31,10 @@ export interface ApiKey {
    * The ID of the account this API key belongs to.
    */
   account: string;
-  /** Unix timestamp in seconds when the API key was last used, or null if never used */
+  /**
+   * Unix timestamp in seconds when the API key was last used, or null if never used
+   * @timestamp
+   */
   last_used: number | null;
   /**
    * Set of key-value pairs that you can attach to an object.

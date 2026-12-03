@@ -17,7 +17,7 @@ class LineItem(ZonelessObject):
     """
     OBJECT_NAME: ClassVar[Literal["item"]] = "item"
     class Discount(ZonelessObject):
-        amount: float
+        amount: int
         """
         The amount discounted.
         """
@@ -27,7 +27,7 @@ class LineItem(ZonelessObject):
         """
 
     class Tax(ZonelessObject):
-        amount: float
+        amount: int
         """
         Amount of tax applied for this rate.
         """
@@ -39,7 +39,7 @@ class LineItem(ZonelessObject):
         """
         The reasoning behind this tax, for example, if the product is tax exempt.
         """
-        taxable_amount: Optional[float]
+        taxable_amount: Optional[int]
         """
         The amount on which tax is calculated, in the smallest currency unit.
         """
@@ -52,19 +52,19 @@ class LineItem(ZonelessObject):
     """
     String representing the object's type. Objects of the same type share the same value.
     """
-    amount_discount: float
+    amount_discount: int
     """
     Total discount amount applied. If no discounts were applied, defaults to 0.
     """
-    amount_subtotal: float
+    amount_subtotal: int
     """
     Total before any discounts or taxes are applied.
     """
-    amount_tax: float
+    amount_tax: int
     """
     Total tax amount applied. If no tax was applied, defaults to 0.
     """
-    amount_total: float
+    amount_total: int
     """
     Total after discounts and taxes.
     """
@@ -88,7 +88,7 @@ class LineItem(ZonelessObject):
     """
     The price used to generate the line item.
     """
-    quantity: Optional[float]
+    quantity: Optional[int]
     """
     The quantity of products being purchased.
     """

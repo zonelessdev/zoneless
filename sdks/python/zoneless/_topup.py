@@ -21,7 +21,7 @@ class Topup(ZonelessObject):
     """
     String representing the object's type
     """
-    amount: float
+    amount: int
     """
     Amount transferred in the smallest currency unit (e.g., cents)
     """
@@ -29,7 +29,7 @@ class Topup(ZonelessObject):
     """
     ID of the balance transaction that describes the impact of this top-up on your account balance
     """
-    created: float
+    created: int
     """
     Unix timestamp in seconds when the top-up was created
     """
@@ -41,7 +41,7 @@ class Topup(ZonelessObject):
     """
     An arbitrary string attached to the object. Often useful for displaying to users
     """
-    expected_availability_date: Optional[float]
+    expected_availability_date: Optional[int]
     """
     Unix timestamp in seconds when funds are expected to arrive
     """
@@ -81,7 +81,7 @@ class Topup(ZonelessObject):
     """
     The account this top-up belongs to
     """
-    arrival_date: Optional[float]
+    arrival_date: Optional[int]
     """
     Unix timestamp in seconds when funds actually arrived (null if pending)
     """

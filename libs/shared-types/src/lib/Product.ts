@@ -13,7 +13,10 @@ export interface Product {
   object: 'product';
   /** Whether the product is currently available for purchase. */
   active: boolean;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch.*/
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** The ID of the Price object that is the default price for this product.*/
   default_price: string | Price | null;
@@ -39,7 +42,10 @@ export interface Product {
   tax_code: string | null;
   /** A label that represents units of this product. When set, this will be included in customers’ receipts, invoices, Checkout, and the customer portal.*/
   unit_label: string | null;
-  /** Time at which the object was last updated. Measured in seconds since the Unix epoch.*/
+  /**
+   * Time at which the object was last updated. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   updated: number;
   /** A URL of a publicly-accessible webpage for this product.*/
   url: string | null;

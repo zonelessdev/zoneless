@@ -39,11 +39,11 @@ class InvoiceItem(ZonelessObject):
         _inner_class_types = {"subscription_details": SubscriptionDetails}
 
     class Period(ZonelessObject):
-        end: float
+        end: int
         """
         The end of the period, which must be greater than or equal to the start. This value is inclusive.
         """
-        start: float
+        start: int
         """
         The start of the period. This value is inclusive.
         """
@@ -100,7 +100,7 @@ class InvoiceItem(ZonelessObject):
             _inner_class_types = {"invoice_line_item_details": InvoiceLineItemDetails}
 
         class DiscountAmount(ZonelessObject):
-            amount: float
+            amount: int
             """
             The amount, in the smallest currency unit, of the discount.
             """
@@ -127,7 +127,7 @@ class InvoiceItem(ZonelessObject):
     """
     String representing the object's type. Objects of the same type share the same value.
     """
-    amount: float
+    amount: int
     """
     Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity.
     """
@@ -143,11 +143,11 @@ class InvoiceItem(ZonelessObject):
     """
     The ID of the account to bill for this invoice item.
     """
-    date: float
+    date: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
-    created: float
+    created: int
     """
     Creation timestamp used for list ordering and `created` filters. Mirrors `date`. Stripe’s invoice item object exposes `date` only.
     """
@@ -175,7 +175,7 @@ class InvoiceItem(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
-    net_amount: Optional[float]
+    net_amount: Optional[int]
     """
     The amount after discounts, but before credits and taxes. This field is null for discountable=true items.
     """
@@ -199,7 +199,7 @@ class InvoiceItem(ZonelessObject):
     """
     Contains information about proration items. This field is only populated for prorations created from subscriptions with billing_mode=flexible.
     """
-    quantity: float
+    quantity: int
     """
     Quantity of units for the invoice item in integer format, with any decimal precision truncated. For the item's full-precision decimal quantity, use quantity_decimal. This field will be deprecated in favor of quantity_decimal in a future version. If the invoice item is a proration, the quantity of the subscription that the proration was computed for.
     """
