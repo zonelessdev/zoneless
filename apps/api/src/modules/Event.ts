@@ -8,7 +8,13 @@
 import { Database } from './Database';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
-import { Event, EventDataObject, EventType } from '@zoneless/shared-types';
+import {
+  Event,
+  EventDataObject,
+  EventType,
+  EVENT_TYPES,
+  QueryOperators,
+} from '@zoneless/shared-types';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { GetAppConfig } from './AppConfig';
 import { GetPlatformAccountId } from './PlatformAccess';
@@ -209,13 +215,15 @@ export class EventModule {
 
     this.ValidateTypeOptions(type, types);
 
-    // Use ListHelper for base pagination and created filtering
-    const result = await this.listHelper.List({
+    return this.listHelper.List({
       ...listOptions,
-      filters: this.BuildListFilters(type, relatedObject, listOptions.filters),
+      filters: this.BuildListFilters(
+        type,
+        types,
+        relatedObject,
+        listOptions.filters
+      ),
     });
-
-    return this.ApplyTypePostFilters(result, type, types);
   }
 
   /**
@@ -240,13 +248,16 @@ export class EventModule {
     this.ValidateTypeOptions(type, types);
 
     // Use the platform list helper which queries by platform_account
-    const result = await this.platformListHelper.List({
+    return this.platformListHelper.List({
       ...listOptions,
       account: platformAccount, // This will query platform_account field
-      filters: this.BuildListFilters(type, relatedObject, listOptions.filters),
+      filters: this.BuildListFilters(
+        type,
+        types,
+        relatedObject,
+        listOptions.filters
+      ),
     });
-
-    return this.ApplyTypePostFilters(result, type, types);
   }
 
   /**
@@ -263,44 +274,25 @@ export class EventModule {
   }
 
   /**
-   * Post-filter for wildcard or multiple types (can't be done via database query).
-   */
-  private ApplyTypePostFilters(
-    result: ListResult<Event>,
-    type?: string,
-    types?: string[]
-  ): ListResult<Event> {
-    if (type && type.includes('*')) {
-      // Wildcard matching: convert 'account.*' to prefix match
-      const prefix = type.replace('*', '');
-      return {
-        ...result,
-        data: result.data.filter((event) => event.type.startsWith(prefix)),
-      };
-    }
-
-    if (types && types.length > 0) {
-      return {
-        ...result,
-        data: result.data.filter((event) => types.includes(event.type)),
-      };
-    }
-
-    return result;
-  }
-
-  /**
-   * Filters that can be matched exactly in the database query.
-   * Wildcard and multi-type filters are post-filtered instead.
+   * The filters of a list, all matched in the database query. Filtering a
+   * page after it is fetched would return fewer events than asked for, or
+   * none, while older events still match.
    */
   private BuildListFilters(
     type: string | undefined,
+    types: string[] | undefined,
     relatedObject: string | undefined,
     base?: ListOptions['filters']
   ): Record<string, unknown> {
     const filters: Record<string, unknown> = { ...base };
 
-    if (type && !type.includes('*')) {
+    // `charge.*` is every event type that starts with `charge.`
+    const matching = type?.includes('*')
+      ? EVENT_TYPES.filter((known) => known.startsWith(type.replace('*', '')))
+      : types;
+    if (matching) {
+      filters.type = { operator: QueryOperators.in, value: matching };
+    } else if (type) {
       filters.type = type;
     }
 

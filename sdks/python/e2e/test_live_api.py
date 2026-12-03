@@ -116,7 +116,7 @@ def test_a_checkout_payment_reaches_the_balance(client):
     intent = client.v1.payment_intents.retrieve(completed.payment_intent)
     charge = client.v1.charges.retrieve(intent.latest_charge)
     events = client.v1.events.list(
-        {"types": ["checkout.session.completed", "charge.succeeded"], "limit": 100}
+        {"types": ["checkout.session.completed", "charge.succeeded"], "limit": 2}
     )
     transactions = client.v1.balance_transactions.list({"limit": 100})
 

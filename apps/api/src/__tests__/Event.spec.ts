@@ -166,31 +166,45 @@ describe('EventModule', () => {
       listSpy.mockRestore();
     });
 
-    it('should drop wildcard types from the database filter and post-filter them', async () => {
-      const events = [
-        { type: 'product.created' },
-        { type: 'product.updated' },
-        { type: 'price.created' },
-      ] as Event[];
+    it('should match several types in the database query', async () => {
       const listSpy = jest
         .spyOn(ListHelper.prototype, 'List')
-        .mockResolvedValue({ ...listResult, data: events });
+        .mockResolvedValue(listResult);
 
-      const result = await module.ListEvents({
-        relatedObject: 'prod_z_1',
-        type: 'product.*',
-      });
+      await module.ListEvents({ types: ['product.created', 'price.created'] });
 
-      // The wildcard must not reach the database query as an equality filter
       expect(listSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          filters: { 'data.object.id': 'prod_z_1' },
+          filters: {
+            type: {
+              operator: 'in',
+              value: ['product.created', 'price.created'],
+            },
+          },
         })
       );
-      expect(result.data.map((event) => event.type)).toEqual([
-        'product.created',
-        'product.updated',
-      ]);
+
+      listSpy.mockRestore();
+    });
+
+    it('should match a wildcard as the event types that start with it', async () => {
+      const listSpy = jest
+        .spyOn(ListHelper.prototype, 'List')
+        .mockResolvedValue(listResult);
+
+      await module.ListEvents({ relatedObject: 'prod_z_1', type: 'product.*' });
+
+      expect(listSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          filters: {
+            type: {
+              operator: 'in',
+              value: ['product.created', 'product.updated', 'product.deleted'],
+            },
+            'data.object.id': 'prod_z_1',
+          },
+        })
+      );
 
       listSpy.mockRestore();
     });
