@@ -12,11 +12,13 @@ import { INVOICE_OPERATIONS } from './invoices';
 import { LOGIN_LINK_OPERATIONS } from './loginLinks';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
+import { PAYOUT_OPERATIONS } from './payouts';
 import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
+import { TRANSFER_OPERATIONS } from './transfers';
 
 const ROUTES_DIR = join(__dirname, '../../../../../apps/api/src/routes');
 
@@ -60,6 +62,11 @@ const RESOURCES: {
     routeFile: 'externalAccounts.routes.ts',
     mountPath: '/v1/accounts',
     operations: EXTERNAL_ACCOUNT_OPERATIONS,
+  },
+  {
+    routeFile: 'payouts.routes.ts',
+    mountPath: '/v1/payouts',
+    operations: PAYOUT_OPERATIONS,
   },
   {
     routeFile: 'persons.routes.ts',
@@ -115,6 +122,11 @@ const RESOURCES: {
     routeFile: 'subscriptions.routes.ts',
     mountPath: '/v1/subscriptions',
     operations: SUBSCRIPTION_OPERATIONS,
+  },
+  {
+    routeFile: 'transfers.routes.ts',
+    mountPath: '/v1/transfers',
+    operations: TRANSFER_OPERATIONS,
   },
 ];
 
