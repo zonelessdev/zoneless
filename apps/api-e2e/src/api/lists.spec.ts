@@ -33,7 +33,7 @@ async function ListAll(api: AxiosInstance, path: string): Promise<string[]> {
 
 // The customers are created within a second or two, so most of them share a
 // `created` timestamp. A cursor has to tell them apart.
-describe('Paging through objects created in the same second', () => {
+describe('Paging and filtering a list', () => {
   let platform: Platform;
   let created: string[];
 
@@ -88,6 +88,23 @@ describe('Paging through objects created in the same second', () => {
 
     expect(all).toHaveLength(CUSTOMERS);
     expect(await PageForwards(platform.api, '/events', 2)).toEqual(all);
+  });
+
+  it.each([
+    ['a range that holds them all', -60, 60, CUSTOMERS],
+    ['a range that starts after them', 60, 120, 0],
+    ['a range that ends before them', -120, -60, 0],
+  ])('applies both ends of %s', async (_, from, to, expected) => {
+    const { data: newest } = await platform.api.get(`/customers/${created[0]}`);
+
+    const { data } = await platform.api.get<Page>('/customers', {
+      params: {
+        limit: 100,
+        created: { gte: newest.created + from, lte: newest.created + to },
+      },
+    });
+
+    expect(data.data).toHaveLength(expected);
   });
 
   it('keeps a filter while paging', async () => {

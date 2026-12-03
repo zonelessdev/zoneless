@@ -40,6 +40,9 @@ def test_customers_are_created_read_updated_listed_and_deleted(client):
     )
     by_email = client.v1.customers.list({"email": emails[1]})
     since = client.v1.customers.list({"created": {"gte": first.created}, "limit": 100})
+    later = client.v1.customers.list(
+        {"created": {"gte": first.created + 60, "lte": first.created + 120}}
+    )
     deleted = client.v1.customers.delete(first.id)
 
     assert isinstance(fetched, zoneless.Customer)
@@ -50,6 +53,7 @@ def test_customers_are_created_read_updated_listed_and_deleted(client):
     assert updated.address.city == "Porto"
     assert [each.id for each in by_email.data] == [created[1].id]
     assert {each.id for each in created} <= {each.id for each in since.data}
+    assert later.data == []
     assert deleted.id == first.id and deleted.deleted is True
 
 
