@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApiOperation } from '../OpenApi';
 import { CUSTOMER_OPERATIONS } from './customers';
+import { PRICE_OPERATIONS } from './prices';
+import { PRODUCT_OPERATIONS } from './products';
 
 const ROUTES_DIR = join(__dirname, '../../../../../apps/api/src/routes');
 
@@ -14,6 +16,16 @@ const RESOURCES: {
     routeFile: 'customers.routes.ts',
     mountPath: '/v1/customers',
     operations: CUSTOMER_OPERATIONS,
+  },
+  {
+    routeFile: 'prices.routes.ts',
+    mountPath: '/v1/prices',
+    operations: PRICE_OPERATIONS,
+  },
+  {
+    routeFile: 'products.routes.ts',
+    mountPath: '/v1/products',
+    operations: PRODUCT_OPERATIONS,
   },
 ];
 

@@ -12,6 +12,11 @@
         "summary": "Create a customer",
         "description": "Creates a new customer object.",
         "tags": ["Customers"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
         "requestBody": {
           "required": false,
           "content": {
@@ -158,9 +163,6 @@
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
                     "type": "object",
-                    "propertyNames": {
-                      "type": "string"
-                    },
                     "additionalProperties": {
                       "type": "string"
                     }
@@ -363,7 +365,7 @@
             "name": "ending_before",
             "in": "query",
             "required": false,
-            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `cus_z_bar`, pass `ending_before=cus_z_bar` to fetch the previous page.",
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
             "schema": {
               "type": "string"
             }
@@ -379,8 +381,8 @@
                 "type": "string"
               }
             },
-            "style": "deepObject",
-            "explode": true
+            "style": "form",
+            "explode": false
           },
           {
             "name": "limit",
@@ -397,7 +399,7 @@
             "name": "starting_after",
             "in": "query",
             "required": false,
-            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `cus_z_foo`, pass `starting_after=cus_z_foo` to fetch the next page.",
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
             "schema": {
               "type": "string"
             }
@@ -472,6 +474,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "requestBody": {
@@ -625,9 +630,6 @@
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
                     "type": "object",
-                    "propertyNames": {
-                      "type": "string"
-                    },
                     "additionalProperties": {
                       "type": "string"
                     }
@@ -777,8 +779,8 @@
                 "type": "string"
               }
             },
-            "style": "deepObject",
-            "explode": true
+            "style": "form",
+            "explode": false
           }
         ],
         "responses": {
@@ -826,6 +828,1633 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CustomerDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prices": {
+      "post": {
+        "operationId": "PostPrices",
+        "summary": "Create a price",
+        "description": "Creates a new price for an existing product.",
+        "tags": ["Prices"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the price can be used for new purchases.",
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "billing_scheme": {
+                    "description": "Describes how to compute the price per period. `per_unit` charges the fixed amount in `unit_amount` or `unit_amount_decimal` per unit of `quantity` (for `usage_type=licensed`) or per unit of total usage (for `usage_type=metered`). `tiered` computes the unit pricing with a tiering strategy defined by `tiers` and `tiers_mode`.",
+                    "type": "string",
+                    "enum": ["per_unit", "tiered"]
+                  },
+                  "currency": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4,
+                    "description": "ISO currency code, in lowercase. Should always be `usdc`."
+                  },
+                  "currency_options": {
+                    "description": "Prices defined in each available currency option. Each key must be a three-letter ISO currency code and a supported currency.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "custom_unit_amount": {
+                          "description": "When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "default": true,
+                              "description": "Whether the custom unit amount is enabled.",
+                              "type": "boolean"
+                            },
+                            "maximum": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The maximum unit amount the customer can specify for this item."
+                            },
+                            "minimum": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount."
+                            },
+                            "preset": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The starting unit amount which can be updated by the customer."
+                            }
+                          },
+                          "required": ["maximum", "minimum", "preset"]
+                        },
+                        "tax_behavior": {
+                          "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                          "type": "string",
+                          "enum": ["exclusive", "inclusive", "unspecified"]
+                        },
+                        "tiers": {
+                          "description": "Each element represents a pricing tier. This parameter requires `billing_scheme` to be set to `tiered`.",
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "flat_amount": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Price for the entire tier."
+                              },
+                              "flat_amount_decimal": {
+                                "description": "Same as `flat_amount`, but contains a decimal value with at most 12 decimal places.",
+                                "type": "string"
+                              },
+                              "unit_amount": {
+                                "description": "Per unit price for units relevant to the tier.",
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "unit_amount_decimal": {
+                                "description": "Same as `unit_amount`, but contains a decimal value with at most 12 decimal places.",
+                                "type": "string"
+                              },
+                              "up_to": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Up to and including to this quantity will be contained in the tier."
+                              }
+                            },
+                            "required": ["flat_amount", "up_to"]
+                          }
+                        },
+                        "unit_amount": {
+                          "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if `billing_scheme=per_unit`.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "unit_amount_decimal": {
+                          "description": "The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if `billing_scheme=per_unit`.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "custom_unit_amount": {
+                    "description": "When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "default": true,
+                        "description": "Whether the custom unit amount is enabled.",
+                        "type": "boolean"
+                      },
+                      "maximum": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "The maximum unit amount the customer can specify for this item."
+                      },
+                      "minimum": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount."
+                      },
+                      "preset": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "The starting unit amount which can be updated by the customer."
+                      }
+                    },
+                    "required": ["maximum", "minimum", "preset"]
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lookup_key": {
+                    "description": "A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.",
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "nickname": {
+                    "description": "A brief description of the price, hidden from customers.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "product": {
+                    "description": "The ID of the product this price is associated with. Pass this or `product_data`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "product_data": {
+                    "description": "These fields can be used to create a new product that this price will belong to.",
+                    "type": "object",
+                    "properties": {
+                      "active": {
+                        "description": "Whether the product is currently available for purchase. Defaults to `true`.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "The product's name, meant to be displayable to the customer."
+                      },
+                      "statement_descriptor": {
+                        "description": "An arbitrary string to appear on your customer's statements.",
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      "tax_code": {
+                        "description": "A tax code ID.",
+                        "type": "string"
+                      },
+                      "tax_details": {
+                        "description": "Tax details for this product, including the tax code and an optional performance location.",
+                        "type": "object",
+                        "properties": {
+                          "performance_locations": {
+                            "description": "A tax location ID. Depending on the tax code, this is required, optional, or not supported.",
+                            "type": "string"
+                          },
+                          "tax_code": {
+                            "description": "A tax code ID.",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "unit_label": {
+                        "description": "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal. The maximum length is 12 characters.",
+                        "type": "string",
+                        "maxLength": 12
+                      }
+                    },
+                    "required": ["name"]
+                  },
+                  "recurring": {
+                    "description": "The recurring components of a price such as `interval` and `usage_type`.",
+                    "type": "object",
+                    "properties": {
+                      "interval": {
+                        "type": "string",
+                        "enum": ["hour", "day", "week", "month", "year"],
+                        "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`."
+                      },
+                      "interval_count": {
+                        "description": "The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "meter": {
+                        "description": "The meter tracking the usage of a metered price.",
+                        "type": "string"
+                      },
+                      "trial_period_days": {
+                        "description": "The number of trial days before the customer is charged for the first time.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "usage_type": {
+                        "description": "Configures how the quantity per period should be determined. `licensed` automatically bills the quantity set when adding it to a subscription. `metered` aggregates the total usage based on usage records. Defaults to `licensed`.",
+                        "type": "string",
+                        "enum": ["metered", "licensed"]
+                      }
+                    },
+                    "required": ["interval"]
+                  },
+                  "tax_behavior": {
+                    "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                    "type": "string",
+                    "enum": ["exclusive", "inclusive", "unspecified"]
+                  },
+                  "tiers": {
+                    "description": "Each element represents a pricing tier. This parameter requires `billing_scheme` to be set to `tiered`.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "flat_amount": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "description": "Price for the entire tier."
+                        },
+                        "flat_amount_decimal": {
+                          "description": "Same as `flat_amount`, but contains a decimal value with at most 12 decimal places.",
+                          "type": "string"
+                        },
+                        "unit_amount": {
+                          "description": "Per unit price for units relevant to the tier.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "unit_amount_decimal": {
+                          "description": "Same as `unit_amount`, but contains a decimal value with at most 12 decimal places.",
+                          "type": "string"
+                        },
+                        "up_to": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "description": "Up to and including to this quantity will be contained in the tier."
+                        }
+                      },
+                      "required": ["flat_amount", "up_to"]
+                    }
+                  },
+                  "tiers_mode": {
+                    "description": "Defines if the tiering price should be `graduated` or `volume` based. In volume-based tiering, the maximum quantity within a period determines the per unit price. In graduated tiering, pricing can change as the quantity grows.",
+                    "type": "string",
+                    "enum": ["graduated", "volume"]
+                  },
+                  "transfer_lookup_key": {
+                    "description": "If set to true, atomically removes the lookup key from the existing price and assigns it to this price.",
+                    "type": "boolean"
+                  },
+                  "transform_quantity": {
+                    "description": "Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with `tiers`.",
+                    "type": "object",
+                    "properties": {
+                      "divide_by": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "Divide usage by this number."
+                      },
+                      "round": {
+                        "type": "string",
+                        "enum": ["up", "down"],
+                        "description": "After division, either round the result `up` or `down`."
+                      }
+                    },
+                    "required": ["divide_by", "round"]
+                  },
+                  "unit_amount": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if `billing_scheme=per_unit`."
+                  },
+                  "unit_amount_decimal": {
+                    "description": "The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if `billing_scheme=per_unit`.",
+                    "type": "string"
+                  }
+                },
+                "required": ["currency", "unit_amount"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Price"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetPrices",
+        "summary": "List all prices",
+        "description": "Returns a list of your prices. The prices are returned sorted by creation date, with the most recently created prices appearing first.",
+        "tags": ["Prices"],
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "description": "Only return prices that are active or inactive (for example, pass `false` to list all inactive prices).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return prices that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "Only return prices for the given currency.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "lookup_keys",
+            "in": "query",
+            "required": false,
+            "description": "Only return the prices with these lookup keys, if any exist. You can specify up to 10 lookup keys.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "description": "Only return prices for the given product.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            }
+          },
+          {
+            "name": "recurring",
+            "in": "query",
+            "required": false,
+            "description": "Only return prices with these recurring fields.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "interval": {
+                  "description": "Filter by billing frequency. One of `hour`, `day`, `week`, `month` or `year`.",
+                  "type": "string",
+                  "enum": ["hour", "day", "week", "month", "year"]
+                },
+                "meter": {
+                  "description": "Filter by the price's meter.",
+                  "type": "string"
+                },
+                "usage_type": {
+                  "description": "Filter by the usage type for this price. Can be either `metered` or `licensed`.",
+                  "type": "string",
+                  "enum": ["metered", "licensed"]
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only return prices of type `recurring` or `one_time`.",
+            "schema": {
+              "type": "string",
+              "enum": ["one_time", "recurring"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Price"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/prices/{price}": {
+      "post": {
+        "operationId": "PostPricesPrice",
+        "summary": "Update a price",
+        "description": "Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
+        "tags": ["Prices"],
+        "parameters": [
+          {
+            "name": "price",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the price can be used for new purchases.",
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "currency_options": {
+                    "description": "Prices defined in each available currency option. Each key must be a three-letter ISO currency code and a supported currency.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "custom_unit_amount": {
+                          "description": "When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "default": true,
+                              "description": "Whether the custom unit amount is enabled.",
+                              "type": "boolean"
+                            },
+                            "maximum": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The maximum unit amount the customer can specify for this item."
+                            },
+                            "minimum": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount."
+                            },
+                            "preset": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The starting unit amount which can be updated by the customer."
+                            }
+                          },
+                          "required": ["maximum", "minimum", "preset"]
+                        },
+                        "tax_behavior": {
+                          "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                          "type": "string",
+                          "enum": ["exclusive", "inclusive", "unspecified"]
+                        },
+                        "tiers": {
+                          "description": "Each element represents a pricing tier. This parameter requires `billing_scheme` to be set to `tiered`.",
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "flat_amount": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Price for the entire tier."
+                              },
+                              "flat_amount_decimal": {
+                                "description": "Same as `flat_amount`, but contains a decimal value with at most 12 decimal places.",
+                                "type": "string"
+                              },
+                              "unit_amount": {
+                                "description": "Per unit price for units relevant to the tier.",
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "unit_amount_decimal": {
+                                "description": "Same as `unit_amount`, but contains a decimal value with at most 12 decimal places.",
+                                "type": "string"
+                              },
+                              "up_to": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "Up to and including to this quantity will be contained in the tier."
+                              }
+                            },
+                            "required": ["flat_amount", "up_to"]
+                          }
+                        },
+                        "unit_amount": {
+                          "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if `billing_scheme=per_unit`.",
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "unit_amount_decimal": {
+                          "description": "The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if `billing_scheme=per_unit`.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lookup_key": {
+                    "description": "A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.",
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "nickname": {
+                    "description": "A brief description of the price, hidden from customers.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "tax_behavior": {
+                    "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                    "type": "string",
+                    "enum": ["exclusive", "inclusive", "unspecified"]
+                  },
+                  "transfer_lookup_key": {
+                    "description": "If set to true, atomically removes the lookup key from the existing price and assigns it to this price.",
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Price"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetPricesPrice",
+        "summary": "Retrieve a price",
+        "description": "Retrieves the price with the given ID.",
+        "tags": ["Prices"],
+        "parameters": [
+          {
+            "name": "price",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Price"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products": {
+      "post": {
+        "operationId": "PostProducts",
+        "summary": "Create a product",
+        "description": "Creates a new product object.",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the product is currently available for purchase. Defaults to `true`.",
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "default_price_data": {
+                    "description": "Data used to generate a new Price object. This Price will be set as the default price for this product.",
+                    "type": "object",
+                    "properties": {
+                      "currency": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4,
+                        "description": "ISO currency code, in lowercase. Should always be `usdc`."
+                      },
+                      "currency_options": {
+                        "description": "Prices defined in each available currency option. Each key must be a three-letter ISO currency code and a supported currency.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "custom_unit_amount": {
+                              "description": "When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.",
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "default": true,
+                                  "description": "Whether the custom unit amount is enabled.",
+                                  "type": "boolean"
+                                },
+                                "maximum": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "description": "The maximum unit amount the customer can specify for this item."
+                                },
+                                "minimum": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "description": "The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount."
+                                },
+                                "preset": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "description": "The starting unit amount which can be updated by the customer."
+                                }
+                              },
+                              "required": ["maximum", "minimum", "preset"]
+                            },
+                            "tax_behavior": {
+                              "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                              "type": "string",
+                              "enum": ["exclusive", "inclusive", "unspecified"]
+                            },
+                            "tiers": {
+                              "description": "Each element represents a pricing tier. This parameter requires `billing_scheme` to be set to `tiered`.",
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "flat_amount": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Price for the entire tier."
+                                  },
+                                  "flat_amount_decimal": {
+                                    "description": "Same as `flat_amount`, but contains a decimal value with at most 12 decimal places.",
+                                    "type": "string"
+                                  },
+                                  "unit_amount": {
+                                    "description": "Per unit price for units relevant to the tier.",
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "unit_amount_decimal": {
+                                    "description": "Same as `unit_amount`, but contains a decimal value with at most 12 decimal places.",
+                                    "type": "string"
+                                  },
+                                  "up_to": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Up to and including to this quantity will be contained in the tier."
+                                  }
+                                },
+                                "required": ["flat_amount", "up_to"]
+                              }
+                            },
+                            "unit_amount": {
+                              "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if `billing_scheme=per_unit`.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "unit_amount_decimal": {
+                              "description": "The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if `billing_scheme=per_unit`.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "custom_unit_amount": {
+                        "description": "When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.",
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "default": true,
+                            "description": "Whether the custom unit amount is enabled.",
+                            "type": "boolean"
+                          },
+                          "maximum": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "description": "The maximum unit amount the customer can specify for this item."
+                          },
+                          "minimum": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "description": "The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount."
+                          },
+                          "preset": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "description": "The starting unit amount which can be updated by the customer."
+                          }
+                        },
+                        "required": ["maximum", "minimum", "preset"]
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "product": {
+                        "description": "The ID of the product this price is associated with.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      },
+                      "recurring": {
+                        "description": "The recurring components of a price such as `interval` and `usage_type`.",
+                        "type": "object",
+                        "properties": {
+                          "interval": {
+                            "type": "string",
+                            "enum": ["hour", "day", "week", "month", "year"],
+                            "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`."
+                          },
+                          "interval_count": {
+                            "description": "The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.",
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "meter": {
+                            "description": "The meter tracking the usage of a metered price.",
+                            "type": "string"
+                          },
+                          "trial_period_days": {
+                            "description": "The number of trial days before the customer is charged for the first time.",
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "usage_type": {
+                            "description": "Configures how the quantity per period should be determined. `licensed` automatically bills the quantity set when adding it to a subscription. `metered` aggregates the total usage based on usage records. Defaults to `licensed`.",
+                            "type": "string",
+                            "enum": ["metered", "licensed"]
+                          }
+                        },
+                        "required": ["interval"]
+                      },
+                      "tax_behavior": {
+                        "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                        "type": "string",
+                        "enum": ["exclusive", "inclusive", "unspecified"]
+                      },
+                      "unit_amount": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer."
+                      },
+                      "unit_amount_decimal": {
+                        "description": "The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["currency", "unit_amount"]
+                  },
+                  "description": {
+                    "description": "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
+                    "type": "string",
+                    "maxLength": 40000
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "id": {
+                    "description": "An identifier is randomly generated by default. You can override it, but the ID must be unique across all products in your account.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "identifiers": {
+                    "description": "Standard identifiers for this product.",
+                    "type": "object",
+                    "properties": {
+                      "ean": {
+                        "description": "European Article Number (EAN).",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "gtin": {
+                        "description": "Global Trade Item Number (GTIN).",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "isbn": {
+                        "description": "International Standard Book Number (ISBN).",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "jan": {
+                        "description": "Japanese Article Number (JAN).",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "mpn": {
+                        "description": "Manufacturer Part Number (MPN).",
+                        "type": "string",
+                        "maxLength": 70
+                      },
+                      "nsn": {
+                        "description": "National Stock Number (NSN).",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "upc": {
+                        "description": "Universal Product Code (UPC).",
+                        "type": "string",
+                        "maxLength": 500
+                      }
+                    }
+                  },
+                  "images": {
+                    "description": "A list of up to 8 URLs of images for this product, meant to be displayable to the customer.",
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "marketing_features": {
+                    "description": "A list of up to 15 marketing features for this product. These are displayed in pricing tables.",
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "description": "The marketing feature name. Up to 80 characters long.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The product's name, meant to be displayable to the customer."
+                  },
+                  "package_dimensions": {
+                    "description": "The dimensions of this product for shipping purposes.",
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Height, in inches."
+                      },
+                      "length": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Length, in inches."
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Weight, in ounces."
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Width, in inches."
+                      }
+                    },
+                    "required": ["height", "length", "weight", "width"]
+                  },
+                  "shippable": {
+                    "description": "Whether this product is shipped (i.e., physical goods).",
+                    "type": "boolean"
+                  },
+                  "statement_descriptor": {
+                    "description": "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "tax_code": {
+                    "description": "A tax code ID.",
+                    "type": "string"
+                  },
+                  "tax_details": {
+                    "description": "Tax details for this product, including the tax code and an optional performance location.",
+                    "type": "object",
+                    "properties": {
+                      "performance_locations": {
+                        "description": "A tax location ID. Depending on the tax code, this is required, optional, or not supported.",
+                        "type": "string"
+                      },
+                      "tax_code": {
+                        "description": "A tax code ID.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "unit_label": {
+                    "description": "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "A URL of a publicly-accessible webpage for this product.",
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetProducts",
+        "summary": "List all products",
+        "description": "Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first.",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "description": "Only return products that are active or inactive (for example, pass `false` to list all inactive products).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return products that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "description": "Only return products with the given IDs. Cannot be used with `starting_after` or `ending_before`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "shippable",
+            "in": "query",
+            "required": false,
+            "description": "Only return products that can be shipped (i.e., physical, not digital products).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "Only return products with the given URL.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{id}": {
+      "post": {
+        "operationId": "PostProductsId",
+        "summary": "Update a product",
+        "description": "Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the product is currently available for purchase.",
+                    "type": "boolean"
+                  },
+                  "default_price": {
+                    "description": "The ID of the Price object that is the default price for this product.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
+                    "type": "string",
+                    "maxLength": 40000
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "images": {
+                    "description": "A list of up to 8 URLs of images for this product, meant to be displayable to the customer.",
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "marketing_features": {
+                    "description": "A list of up to 15 marketing features for this product. These are displayed in pricing tables.",
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "description": "The marketing feature name. Up to 80 characters long.",
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "name": {
+                    "description": "The product's name, meant to be displayable to the customer.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "package_dimensions": {
+                    "description": "The dimensions of this product for shipping purposes.",
+                    "type": "object",
+                    "properties": {
+                      "height": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Height, in inches."
+                      },
+                      "length": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Length, in inches."
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Weight, in ounces."
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100000,
+                        "description": "Width, in inches."
+                      }
+                    },
+                    "required": ["height", "length", "weight", "width"]
+                  },
+                  "shippable": {
+                    "description": "Whether this product is shipped (i.e., physical goods).",
+                    "type": "boolean"
+                  },
+                  "statement_descriptor": {
+                    "description": "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "tax_code": {
+                    "description": "A tax code ID.",
+                    "type": "string"
+                  },
+                  "unit_label": {
+                    "description": "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal.",
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "A URL of a publicly-accessible webpage for this product.",
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetProductsId",
+        "summary": "Retrieve a product",
+        "description": "Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list.",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteProductsId",
+        "summary": "Delete a product",
+        "description": "Deletes an existing product.",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDeleted"
                 }
               }
             }
@@ -5511,7 +7140,7 @@
             "enum": ["one_time", "recurring"]
           },
           "unit_amount": {
-            "description": "he unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.",
+            "description": "The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.",
             "type": ["number", "null"]
           },
           "object": {
@@ -5704,7 +7333,7 @@
         "required": ["flat_amount", "up_to"]
       },
       "Product": {
-        "description": "Stripe-compatible Balance Product object for Zoneless. Represents a product that can be sold.",
+        "description": "Stripe-compatible Product object for Zoneless. Represents a product that can be sold.",
         "title": "Product",
         "type": "object",
         "properties": {
@@ -5714,7 +7343,8 @@
           },
           "object": {
             "description": "String representing the object's type. Objects of the same type share the same value.",
-            "type": "string"
+            "type": "string",
+            "enum": ["product"]
           },
           "active": {
             "description": "Whether the product is currently available for purchase.",
@@ -5833,6 +7463,28 @@
           "url",
           "platform_account"
         ]
+      },
+      "ProductDeleted": {
+        "description": "Deleted product response object.",
+        "title": "ProductDeleted",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type",
+            "type": "string",
+            "enum": ["product"]
+          },
+          "deleted": {
+            "description": "Always true for a deleted object",
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["id", "object", "deleted"]
       },
       "Subscription": {
         "description": "Stripe-compatible Subscription object for Zoneless. Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.",
@@ -6934,6 +8586,17 @@
           }
         },
         "required": ["end_behavior"]
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "A unique key, such as a V4 UUID, that lets you safely retry the request. Repeating a request with the same key returns the result of the first one.",
+        "schema": {
+          "type": "string"
+        }
       }
     },
     "securitySchemes": {

@@ -42,6 +42,17 @@ const ERROR_SCHEMA: JsonSchema = {
   required: ['error'],
 };
 
+const IDEMPOTENCY_KEY_REF = '#/components/parameters/IdempotencyKey';
+
+const IDEMPOTENCY_KEY: OpenApiParameter = {
+  name: 'Idempotency-Key',
+  in: 'header',
+  required: false,
+  description:
+    'A unique key, such as a V4 UUID, that lets you safely retry the request. Repeating a request with the same key returns the result of the first one.',
+  schema: { type: 'string' },
+};
+
 /** `PostCustomersCustomer` for `POST /v1/customers/{customer}`, as Stripe names them. */
 export function OperationId(method: string, path: string): string {
   return [method, ...path.replace(/^\/v1\//, '').split(/[/_.]/)]
@@ -65,7 +76,14 @@ function CleanSchema(value: unknown): unknown {
       (key === 'minimum' && child === Number.MIN_SAFE_INTEGER) ||
       (key === 'maximum' && child === Number.MAX_SAFE_INTEGER);
     const isFormatPattern = key === 'pattern' && schema['format'] === 'email';
-    if (key === '$schema' || isSafeIntegerBound || isFormatPattern) {
+    // Object keys are always strings.
+    const isKeyType = key === 'propertyNames';
+    if (
+      key === '$schema' ||
+      isSafeIntegerBound ||
+      isFormatPattern ||
+      isKeyType
+    ) {
       continue;
     }
     cleaned[key] =
@@ -96,15 +114,16 @@ function QueryParameters(query: ZodObject): OpenApiParameter[] {
   const { properties = {}, required = [] } = RequestSchema(query);
   return Object.entries(properties).map(([name, property]) => {
     const { description, ...schema } = property;
-    const isNested = schema.type === 'object' || schema.type === 'array';
     return {
       name,
       in: 'query',
       required: required.includes(name),
       ...(description && { description }),
       schema,
-      // `created[gte]=1` and `expand[]=subscriptions`
-      ...(isNested && { style: 'deepObject', explode: true }),
+      // `created[gte]=1`
+      ...(schema.type === 'object' && { style: 'deepObject', explode: true }),
+      // `ids=prod_1,prod_2`
+      ...(schema.type === 'array' && { style: 'form', explode: false }),
     };
   });
 }
@@ -142,6 +161,7 @@ function BuildOperation(
   const parameters = [
     ...PathParameters(path),
     ...(query ? QueryParameters(query) : []),
+    ...(method === 'post' ? [{ $ref: IDEMPOTENCY_KEY_REF }] : []),
   ];
   const bodySchema = body && RequestSchema(body);
   const responseSchema =
@@ -201,6 +221,7 @@ export function BuildSpec(
         ...types.components,
         Error: ERROR_SCHEMA,
       }) as Record<string, JsonSchema>,
+      parameters: { IdempotencyKey: IDEMPOTENCY_KEY },
       securitySchemes: {
         apiKey: {
           type: 'apiKey',

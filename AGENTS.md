@@ -55,7 +55,7 @@ Do not wrap internal routes (`/operator`, `/setup`, `/auth`, `/telemetry`, `/pay
 
 [`libs/openapi/openapi.json`](libs/openapi/openapi.json) is generated. Do not edit it by hand. Requests come from the Zod schemas in [`libs/shared-schemas`](libs/shared-schemas), responses from the types in [`libs/shared-types`](libs/shared-types), and endpoints from [`libs/openapi/src/lib/operations`](libs/openapi/src/lib/operations).
 
-Field descriptions live in the source: `.describe()` on Zod fields and JSDoc on shared types. Mark fields Stripe does not have with a `@zoneless_extension` JSDoc tag.
+Field descriptions live in the source: `.describe()` on Zod fields and JSDoc on shared types. List schemas take their paging and `created` parameters from [`ListSchema.ts`](libs/shared-schemas/src/lib/ListSchema.ts). Mark fields Stripe does not have with a `@zoneless_extension` JSDoc tag.
 
 When you change a route, schema, or type for a resource declared in `operations`, update its operations and run `npx nx run openapi:generate`. Not every resource is declared yet; copy [`customers.ts`](libs/openapi/src/lib/operations/customers.ts) to add one, and list it in [`Operations.spec.ts`](libs/openapi/src/lib/operations/Operations.spec.ts).
 

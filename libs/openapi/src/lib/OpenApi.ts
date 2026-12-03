@@ -39,7 +39,7 @@ export interface JsonSchema {
 
 export interface OpenApiParameter {
   name: string;
-  in: 'path' | 'query';
+  in: 'path' | 'query' | 'header';
   required: boolean;
   description?: string;
   schema: JsonSchema;
@@ -54,7 +54,7 @@ export interface OpenApiOperation {
   summary: string;
   description: string;
   tags?: string[];
-  parameters?: OpenApiParameter[];
+  parameters?: (OpenApiParameter | { $ref: string })[];
   requestBody?: { required?: boolean; content: OpenApiContent };
   responses: Record<string, { description: string; content?: OpenApiContent }>;
 }
@@ -65,6 +65,7 @@ export interface OpenApiDocument {
   paths: Record<string, Partial<Record<HttpMethod, OpenApiOperation>>>;
   components: {
     schemas: Record<string, JsonSchema>;
+    parameters?: Record<string, OpenApiParameter>;
     securitySchemes?: Record<string, Record<string, string>>;
   };
   security?: Record<string, string[]>[];

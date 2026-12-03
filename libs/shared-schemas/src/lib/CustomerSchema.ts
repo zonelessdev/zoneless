@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ExpandableSchema } from './ExpandableSchema';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reusable nested object schemas
@@ -308,33 +309,10 @@ export type UpdateCustomerInput = z.infer<typeof UpdateCustomerSchema>;
  */
 export const ListCustomersSchema = z
   .object({
-    created: z
-      .object({
-        gt: z
-          .number()
-          .int()
-          .optional()
-          .describe('Minimum value to filter by (exclusive).'),
-        gte: z
-          .number()
-          .int()
-          .optional()
-          .describe('Minimum value to filter by (inclusive).'),
-        lt: z
-          .number()
-          .int()
-          .optional()
-          .describe('Maximum value to filter by (exclusive).'),
-        lte: z
-          .number()
-          .int()
-          .optional()
-          .describe('Maximum value to filter by (inclusive).'),
-      })
-      .optional()
-      .describe(
-        'Only return customers that were created during the given date interval.'
-      ),
+    ...PaginationFields,
+    created: CreatedFilterSchema.optional().describe(
+      'Only return customers that were created during the given date interval.'
+    ),
     email: z
       .string()
       .email()
@@ -342,27 +320,6 @@ export const ListCustomersSchema = z
       .optional()
       .describe(
         "A case-sensitive filter on the list based on the customer's `email` field. The maximum length is 512 characters."
-      ),
-    ending_before: z
-      .string()
-      .optional()
-      .describe(
-        'A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `cus_z_bar`, pass `ending_before=cus_z_bar` to fetch the previous page.'
-      ),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(100)
-      .optional()
-      .describe(
-        'A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.'
-      ),
-    starting_after: z
-      .string()
-      .optional()
-      .describe(
-        'A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `cus_z_foo`, pass `starting_after=cus_z_foo` to fetch the next page.'
       ),
     test_clock: z
       .string()

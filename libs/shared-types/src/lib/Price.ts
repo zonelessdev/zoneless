@@ -46,7 +46,7 @@ export interface Price {
   tax_behavior: PriceTaxBehaviour;
   /** One of one_time or recurring depending on whether the price is for a one-time purchase or a recurring (subscription) purchase. */
   type: 'one_time' | 'recurring';
-  /** he unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit. */
+  /** The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit. */
   unit_amount: number | null;
   /** String representing the object’s type. Objects of the same type share the same value. */
   object: 'price';
