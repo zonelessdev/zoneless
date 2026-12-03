@@ -40,6 +40,8 @@ class TopupService(ZonelessService):
     ) -> "CheckDepositsResponse":
         """
         Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
+        
+        This is the recommended way to detect live deposits after a user sends funds. The top-ups it creates have status `succeeded`. Simulated test mode does not watch the blockchain; use **Add test USDC** on the dashboard, or `POST /v1/test_helpers/treasury/topups`, instead.
         """
         return cast(
             "CheckDepositsResponse",
@@ -59,6 +61,8 @@ class TopupService(ZonelessService):
     ) -> "CheckDepositsResponse":
         """
         Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
+        
+        This is the recommended way to detect live deposits after a user sends funds. The top-ups it creates have status `succeeded`. Simulated test mode does not watch the blockchain; use **Add test USDC** on the dashboard, or `POST /v1/test_helpers/treasury/topups`, instead.
         """
         return cast(
             "CheckDepositsResponse",

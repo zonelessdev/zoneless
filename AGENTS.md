@@ -29,7 +29,7 @@ Document every public endpoint for the resource that exists in [`apps/api/src/ro
 
 The reference pages of some resources are generated from the OpenAPI spec into [`data/generated`](apps/docs/src/app/pages/docs/data/generated). Do not edit those files. Change the spec's sources, then run `npx nx run openapi:generate` and `npx nx run docs:generate-reference`. What the spec cannot work out is written beside it: an operation's `notes`, `example`, `returns` and `stripeDocsUrl` in [`operations`](libs/openapi/src/lib/operations), and the resource's description, notes and sample object in [`resources`](libs/openapi/src/lib/resources). The generator writes the cURL, Node and Python examples from the one `example`. A second paragraph in a field's description, or a `@remarks` tag on a shared type, becomes a note under the field. Which attributes a page shows before "More attributes" is set in [`reference-layout.ts`](apps/docs/scripts/reference-layout.ts).
 
-The other resources are still written by hand. Copy a similar existing resource. For small resources, use [`balance.ts`](apps/docs/src/app/pages/docs/data/balance.ts) or [`transfers.ts`](apps/docs/src/app/pages/docs/data/transfers.ts):
+The other resources are still written by hand, in [`data`](apps/docs/src/app/pages/docs/data). Copy a similar one:
 
 1. Add `apps/docs/src/app/pages/docs/data/<resource>.ts` with a `*_SUBSECTION`, attribute lists, sample JSON, method pages, and a `*_PAGES` array
 2. Re-export from [`data/index.ts`](apps/docs/src/app/pages/docs/data/index.ts)

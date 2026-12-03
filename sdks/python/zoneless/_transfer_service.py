@@ -156,7 +156,7 @@ class TransferService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "Transfer":
         """
-        Retrieves the details of an existing transfer.
+        Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list.
         """
         return cast(
             "Transfer",
@@ -179,7 +179,7 @@ class TransferService(ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "Transfer":
         """
-        Retrieves the details of an existing transfer.
+        Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list.
         """
         return cast(
             "Transfer",

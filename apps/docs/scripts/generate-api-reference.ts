@@ -9,12 +9,14 @@ import {
 import type {
   Attribute,
   AttributesBlock,
+  CodeBlock,
   DocPage,
+  DocPageSection,
   DocSubSection,
   EnumValue,
   LeftContentBlock,
 } from '../src/app/pages/docs/data/types';
-import { PRIMARY_ATTRIBUTES } from './reference-layout';
+import { PAGE_IDS, PRIMARY_ATTRIBUTES } from './reference-layout';
 
 /**
  * Generates the API reference pages from the OpenAPI spec, as the page data
@@ -59,12 +61,29 @@ interface Parameter {
 
 type Content = Record<string, { schema: Schema; example?: unknown }>;
 
+/** A request to show: its IDs in path order, its parameters, and who it acts as. */
+interface Request {
+  ids: string[];
+  params?: object;
+  account?: string;
+}
+
+interface TitledExample {
+  title: string;
+  description: string;
+  path?: Record<string, string>;
+  params?: object;
+  account?: string;
+}
+
 interface Operation {
   summary: string;
   description: string;
   tags: string[];
   externalDocs?: { url: string };
+  'x-zoneless-extension'?: boolean;
   'x-zoneless-notes'?: Note[];
+  'x-zoneless-examples'?: TitledExample[];
   parameters?: Parameter[];
   requestBody?: { content: Content };
   responses: Record<string, { description?: string; content?: Content }>;
@@ -362,8 +381,8 @@ function AttributesBlockOf(
 // Code examples
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The example request of an operation: its IDs in path order, and its parameters. */
-function Example(method: Method): { ids: string[]; params?: object } {
+/** The request an operation's own example describes. */
+function MainRequest(method: Method): Request {
   const parameters = method.operation.parameters ?? [];
   const ids = method.pathParams.map((name) => {
     const example = parameters.find(
@@ -382,6 +401,20 @@ function Example(method: Method): { ids: string[]; params?: object } {
   const body = method.operation.requestBody?.content[JSON_CONTENT].example;
   const params = (body ?? query) as object;
   return { ids, ...(Object.keys(params).length > 0 && { params }) };
+}
+
+function RequestOf(method: Method, example: TitledExample): Request {
+  return {
+    ids: method.pathParams.map((name) => {
+      const id = example.path?.[name];
+      if (!id) {
+        throw new Error(`"${example.title}" has no value for {${name}}`);
+      }
+      return id;
+    }),
+    ...(example.params && { params: example.params }),
+    ...(example.account && { account: example.account }),
+  };
 }
 
 function Chain(service: Service): Service[] {
@@ -417,9 +450,16 @@ export function PythonCall(service: Service, method: Method): string {
   ].join('.');
 }
 
-function CurlExample(method: Method, path: string, params?: object): string {
+function CurlExample(
+  method: Method,
+  { ids, params, account }: Request
+): string {
   const verb = method.httpMethod.toUpperCase();
   const isGet = method.httpMethod === 'get';
+  const path = method.pathParams.reduce(
+    (filled, name, index) => filled.replace(`{${name}}`, ids[index]),
+    method.path
+  );
   const query = isGet && params ? `?${Query(params)}` : '';
   const url = `${CURL_URL}${path}${query}`;
   // curl sends a GET unless told otherwise, and a POST when it has a body.
@@ -427,6 +467,7 @@ function CurlExample(method: Method, path: string, params?: object): string {
   const lines = [
     `curl ${needsVerb ? `-X ${verb} ` : ''}${query ? `"${url}"` : url}`,
     `  -H "x-api-key: ${API_KEY}"`,
+    ...(account ? [`  -H "Zoneless-Account: ${account}"`] : []),
   ];
   if (!isGet && params) {
     const body = JSON.stringify(params, null, 2).replace(/\n/g, '\n  ');
@@ -450,15 +491,27 @@ function Query(params: object, prefix = ''): string {
     .join('&');
 }
 
+/**
+ * The Node SDK takes the IDs, then the parameters where the method has any,
+ * then the options. A method that takes parameters needs them, even empty,
+ * before it can be given options.
+ */
 function NodeExample(
   call: string,
   variable: string,
-  ids: string[],
-  params?: object
+  method: Method,
+  { ids, params, account }: Request
 ): string {
+  const takesParams =
+    method.httpMethod === 'post'
+      ? Boolean(method.operation.requestBody)
+      : method.isList;
   const args = [
     ...ids.map((id) => JSON.stringify(id)),
-    ...(params ? [JSON.stringify(params)] : []),
+    ...(params || (account && takesParams)
+      ? [JSON.stringify(params ?? {})]
+      : []),
+    ...(account ? [JSON.stringify({ zonelessAccount: account })] : []),
   ];
   const statement = `const ${LowerCamel(
     variable
@@ -503,14 +556,16 @@ function PythonLiteral(value: unknown, indent?: string): string {
 function PythonExample(
   call: string,
   variable: string,
-  ids: string[],
-  params?: object
+  { ids, params, account }: Request
 ): string {
   const lineLength = 88;
   const start = `${variable} = client.v1.${call}(`;
+  const options = account && PythonLiteral({ zoneless_account: account });
   const Arguments = (indent?: string): string[] => [
     ...ids.map((id) => JSON.stringify(id)),
     ...(params ? [PythonLiteral(params, indent)] : []),
+    // Options follow the parameters, or are passed by name when there are none.
+    ...(options ? [params ? options : `options=${options}`] : []),
   ];
   const Stacked = (args: string[]): string =>
     [
@@ -578,11 +633,13 @@ class Reference {
   }
 
   private File(tag: Tag): string {
-    const methods = this.services.flatMap((service) =>
-      service.methods
-        .filter((method) => method.operation.tags[0] === tag.name)
-        .map((method) => ({ service, method }))
-    );
+    const methods = this.services
+      .flatMap((service) =>
+        service.methods
+          .filter((method) => method.operation.tags[0] === tag.name)
+          .map((method) => ({ service, method }))
+      )
+      .sort((a, b) => PageOrder(a.method) - PageOrder(b.method));
     const component =
       methods[0].service.component ?? methods[0].method.component;
     const objectTitle = `The ${tag['x-zoneless-object-name']} object`;
@@ -592,7 +649,7 @@ class Reference {
       children: [
         { id: 'object', title: objectTitle },
         ...methods.map(({ method }) => ({
-          id: method.name,
+          id: PageId(tag, method),
           title: method.operation.summary,
         })),
       ],
@@ -603,7 +660,7 @@ class Reference {
         this.MethodPage(tag, service, method)
       ),
     ];
-    const constant = Snake(Camel(tag.name)).toUpperCase();
+    const constant = GroupId(tag.name).replace(/-/g, '_').toUpperCase();
     return Format(
       [
         HEADER,
@@ -634,7 +691,7 @@ class Reference {
       endpoints: methods.map(({ method }) => ({
         method: Verb(method),
         path: DocsPath(method.path),
-        pageId: method.name,
+        pageId: PageId(tag, method),
         title: method.operation.summary,
       })),
       ...(events.length > 0 && { events }),
@@ -666,18 +723,50 @@ class Reference {
     const { operation } = method;
     const [description, ...paragraphs] = Paragraphs(operation.description);
     const parameters = this.Parameters(operation);
-    const { ids, params } = Example(method);
-    const path = method.pathParams.reduce(
-      (filled, name, index) => filled.replace(`{${name}}`, ids[index]),
-      method.path
-    );
+    const pageId = PageId(tag, method);
+    // An endpoint Stripe does not have can return an object of its own.
+    const returnsOwnObject =
+      !this.spec.components.schemas[method.component].examples;
     const variable = this.ReturnsDeleted(method)
       ? 'deleted'
+      : returnsOwnObject
+      ? 'result'
       : Snake(Camel(method.isList ? tag.name : tag['x-zoneless-object-name']));
     const endpoint = { method: Verb(method), path: DocsPath(method.path) };
+    const Code = (request: Request): CodeBlock => ({
+      type: 'code',
+      endpoint,
+      tabs: [
+        { id: 'curl', label: 'cURL', code: CurlExample(method, request) },
+        {
+          id: 'node',
+          label: 'Node.js',
+          code: NodeExample(
+            NodeCall(service, method),
+            variable,
+            method,
+            request
+          ),
+        },
+        {
+          id: 'python',
+          label: 'Python',
+          code: PythonExample(PythonCall(service, method), variable, request),
+        },
+      ],
+    });
+    const more = (operation['x-zoneless-examples'] ?? []).map(
+      (example): DocPageSection => ({
+        left: [
+          { type: 'heading', level: 3, text: example.title },
+          ...ParagraphBlocks(Paragraphs(example.description)),
+        ],
+        right: [Code(RequestOf(method, example))],
+      })
+    );
 
     return {
-      id: method.name,
+      id: pageId,
       title: operation.summary,
       description,
       ...(operation.externalDocs && {
@@ -691,43 +780,29 @@ class Reference {
             ...ParagraphBlocks(paragraphs),
             { type: 'heading', level: 2, text: 'Parameters' },
             parameters.length > 0
-              ? AttributesBlockOf(parameters, GroupId(tag.name), method.name)
+              ? AttributesBlockOf(parameters, GroupId(tag.name), pageId)
               : { type: 'paragraph', text: 'No parameters.' },
             { type: 'heading', level: 2, text: 'Returns' },
             ...ParagraphBlocks(this.Returns(method)),
+            ...(returnsOwnObject
+              ? [
+                  {
+                    type: 'heading',
+                    level: 3,
+                    text: 'Response attributes',
+                  } as const,
+                  AttributesBlockOf(
+                    this.attributes.Of({ $ref: method.component }, false, [
+                      method.component,
+                    ]),
+                    GroupId(tag.name),
+                    `${pageId}:response`
+                  ),
+                ]
+              : []),
           ],
           right: [
-            {
-              type: 'code',
-              endpoint,
-              tabs: [
-                {
-                  id: 'curl',
-                  label: 'cURL',
-                  code: CurlExample(method, path, params),
-                },
-                {
-                  id: 'node',
-                  label: 'Node.js',
-                  code: NodeExample(
-                    NodeCall(service, method),
-                    variable,
-                    ids,
-                    params
-                  ),
-                },
-                {
-                  id: 'python',
-                  label: 'Python',
-                  code: PythonExample(
-                    PythonCall(service, method),
-                    variable,
-                    ids,
-                    params
-                  ),
-                },
-              ],
-            },
+            Code(MainRequest(method)),
             {
               type: 'object',
               title: 'RESPONSE',
@@ -735,6 +810,7 @@ class Reference {
             },
           ],
         },
+        ...more,
       ],
     };
   }
@@ -810,6 +886,10 @@ class Reference {
   }
 
   private Response(method: Method): object {
+    const own = this.SuccessResponse(method).content?.[JSON_CONTENT].example;
+    if (own) {
+      return own as object;
+    }
     const sample = this.Sample(method.component);
     if (method.isList) {
       return {
@@ -835,6 +915,25 @@ class Reference {
 
 function Verb(method: Method): 'GET' | 'POST' | 'DELETE' {
   return method.httpMethod.toUpperCase() as 'GET' | 'POST' | 'DELETE';
+}
+
+const PAGE_ORDER = ['create', 'update', 'retrieve', 'list', 'delete'];
+
+/**
+ * Where a method's page comes among its resource's pages: the usual five
+ * first, then the resource's other actions, then what only Zoneless has.
+ */
+function PageOrder(method: Method): number {
+  const usual = PAGE_ORDER.indexOf(method.name);
+  if (usual >= 0) {
+    return usual;
+  }
+  return PAGE_ORDER.length + (method.operation['x-zoneless-extension'] ? 1 : 0);
+}
+
+/** The page of a method: its name, unless the page has long had another address. */
+function PageId(tag: Tag, method: Method): string {
+  return PAGE_IDS[GroupId(tag.name)]?.[method.name] ?? method.name;
 }
 
 /** `/v1/accounts/:account/login_links`, the way the docs write a path. */

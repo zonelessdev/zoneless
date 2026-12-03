@@ -24,6 +24,14 @@ export interface ApiExample {
   path?: Record<string, string>;
   /** The query or body parameters to send. */
   params?: Record<string, unknown>;
+  /** The connected account to act as, sent in the `Zoneless-Account` header. */
+  account?: string;
+}
+
+/** A further example of an operation, shown under a heading of its own. */
+export interface ApiTitledExample extends ApiExample {
+  title: string;
+  description: string;
 }
 
 /**
@@ -71,8 +79,11 @@ export interface ApiOperation {
   connectedAccount?: 'required' | 'optional';
   notes?: ApiNote[];
   example?: ApiExample;
+  moreExamples?: ApiTitledExample[];
   /** What a successful call returns, in a sentence or two. */
   returns?: string;
+  /** A sample response, for an operation that does not return a resource. */
+  responseExample?: object;
   /** The page of Stripe's API reference for the same endpoint. */
   stripeDocsUrl?: string;
 }
@@ -123,6 +134,7 @@ export interface OpenApiOperation {
   tags?: string[];
   'x-zoneless-extension'?: boolean;
   'x-zoneless-notes'?: ApiNote[];
+  'x-zoneless-examples'?: ApiTitledExample[];
   externalDocs?: { description: string; url: string };
   parameters?: (OpenApiParameter | { $ref: string })[];
   requestBody?: { required?: boolean; content: OpenApiContent };

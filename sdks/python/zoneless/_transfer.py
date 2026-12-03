@@ -12,79 +12,83 @@ class Transfer(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["transfer"]] = "transfer"
     id: str
     """
-    Unique identifier for the object
+    Unique identifier for the object. Zoneless transfer IDs are prefixed with `tr_z_`.
     """
     object: Literal["transfer"]
     """
-    String representing the object's type
+    String representing the object's type. Objects of the same type share the same value.
     """
     amount: int
     """
-    Amount in cents to be transferred
+    Amount in cents to be transferred.
     """
     amount_reversed: int
     """
-    Amount in cents reversed (can be less than the amount if partial reversal was issued)
+    Amount in cents reversed (can be less than the amount attribute on the transfer if a partial reversal was issued).
     """
     balance_transaction: Optional[str]
     """
-    Balance transaction that describes the impact of this transfer on your account balance
+    Balance transaction that describes the impact of this transfer on your account balance.
     """
     created: int
     """
-    Time that this record of the transfer was first created. Unix timestamp in seconds
+    Time that this record of the transfer was first created. Measured in seconds since the Unix epoch.
     """
     currency: str
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency
+    Three-letter ISO currency code, in lowercase. For Zoneless, this is typically `usdc`.
+    
+    **Difference from Stripe:** Zoneless uses `usdc` instead of fiat currencies like `usd`. The amount is still specified in cents (1/100 of a USDC).
     """
     description: Optional[str]
     """
-    An arbitrary string attached to the object. Often useful for displaying to users
+    An arbitrary string attached to the object. Often useful for displaying to users.
     """
     destination: str
     """
-    ID of the connected account the transfer was sent to
+    ID of the connected account the transfer was sent to.
     """
     destination_payment: Optional[str]
     """
-    The ID of the payment that the destination account received for the transfer
+    The ID of the payment that the destination account received for the transfer.
     """
     livemode: bool
     """
-    Has the value true if the object exists in live mode or the value false if the object exists in test mode
+    Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
     """
     metadata: Dict[str, str]
     """
-    Set of key-value pairs for storing additional information about the object
+    Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
     reversals: ListObject[ZonelessObject]
     """
-    A list of reversals that have been applied to the transfer
+    A list of reversals that have been applied to the transfer.
+    
+    **Note:** Transfer reversals are not currently implemented in Zoneless. This field is included for API compatibility.
     """
     reversed: bool
     """
-    Whether the transfer has been fully reversed. If only partially reversed, this will still be false
+    Whether the transfer has been fully reversed. If the transfer is only partially reversed, this attribute will still be `false`.
     """
     source_transaction: Optional[str]
     """
-    ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance
+    ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.
     """
     source_type: Literal["wallet", "card", "fpx", "bank_account"]
     """
-    The source balance this transfer came from. One of card, fpx, bank_account, or wallet
+    The source balance this transfer came from.
+    
+    **Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx` source types. Zoneless only uses `wallet` for USDC transfers. The other values are accepted by the API for migration compatibility but should not be used.
     """
     transfer_group: Optional[str]
     """
-    A string that identifies this transaction as part of a group
+    A string that identifies this transaction as part of a group. Useful for grouping transfers related to the same order or transaction.
     """
     account: str
     """
     The account ID that created/owns this transfer.
-    
-    - Not in Stripe API, used for internal storage.
     """
     platform_account: str
     """
-    The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).
+    The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).
     """
