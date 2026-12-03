@@ -138,6 +138,22 @@ describe('BuildSpec', () => {
     expect(undescribed).toEqual([]);
   });
 
+  it('describes every response field', () => {
+    const inline = Object.entries(spec.paths).flatMap(([path, methods]) =>
+      Object.entries(methods).flatMap(([method, operation]) =>
+        Object.values(operation.responses).flatMap((response) => {
+          const schema = response.content?.['application/json'].schema;
+          return schema ? Undescribed(schema, `${method} ${path}`) : [];
+        })
+      )
+    );
+    const components = Object.entries(spec.components.schemas).flatMap(
+      ([name, schema]) => Undescribed(schema, name)
+    );
+
+    expect([...inline, ...components]).toEqual([]);
+  });
+
   it('builds the request body from the Zod schema', () => {
     const body = customers.post?.requestBody;
     const schema = body?.content['application/json'].schema;
@@ -255,6 +271,7 @@ describe('BuildSpec', () => {
       $ref: '#/components/schemas/CustomerDeleted',
     });
     expect(Schema(customers.get, '200')?.properties?.['data']).toEqual({
+      description: 'Details about each object.',
       type: 'array',
       items: { $ref: '#/components/schemas/Customer' },
     });

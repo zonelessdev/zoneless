@@ -24,19 +24,26 @@ export interface IdentityVerificationSessionLastError {
 }
 
 export interface IdentityVerificationSessionProvidedDetails {
+  /** Email address the seller can be reached at. */
   email?: string | null;
+  /** Phone number the seller can be reached at. */
   phone?: string | null;
 }
 
 export interface IdentityVerificationSessionOptions {
+  /** Options for a document verification session. */
   document?: {
+    /** Whether the seller must capture the document with a camera instead of uploading a file. */
     require_live_capture?: boolean;
+    /** Whether the seller must take a selfie that matches the photo on the document. */
     require_matching_selfie?: boolean;
+    /** The document types the seller may present. */
     allowed_types?: Array<'driving_license' | 'id_card' | 'passport'>;
   };
 }
 
 export interface IdentityVerificationSessionRedaction {
+  /** Whether redaction is still in progress or has finished. */
   status: 'processing' | 'redacted';
 }
 

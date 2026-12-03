@@ -1,15 +1,24 @@
 export interface IdempotencyKey {
+  /** The idempotency key sent with the request. */
   id: string;
+  /** Whether the first request with this key is still running, completed, or failed. */
   status: 'processing' | 'completed' | 'error';
+  /** HTTP status code of the saved response. */
   statusCode?: number;
+  /** Headers of the saved response. */
   headers?: Record<string, any>;
+  /** Body of the saved response. */
   responseBody?: any;
   /** Unix timestamp in seconds when the idempotency key was created */
   createdAt: number;
   /** Unix timestamp in seconds when processing completed */
   completedAt?: number;
+  /** Path of the request the key was used with. */
   path: string;
+  /** HTTP method of the request the key was used with. */
   method: string;
+  /** The account that made the request. */
   account?: string;
+  /** The error message, when the request failed. */
   error?: string;
 }

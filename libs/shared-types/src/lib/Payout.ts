@@ -89,10 +89,15 @@ export interface Payout {
 
   /** Set of key-value pairs for storing additional information */
   metadata: {
+    /** Signature of the on-chain transaction that paid the payout. */
     blockchain_tx?: string;
+    /** The blockchain network the payout was sent on. */
     network?: string;
+    /** URL of the transaction in a block explorer. */
     viewer_url?: string;
+    /** The network fee paid for the transaction. */
     gas_fee?: number;
+    /** The currency the network fee was paid in. */
     gas_fee_currency?: string;
     [key: string]: string | number | undefined;
   };
@@ -137,6 +142,7 @@ export interface PayoutResponse {
  * Contains an unsigned transaction ready for local signing.
  */
 export interface PayoutBatchBuildResponse {
+  /** String representing the object's type. */
   object: 'payout_batch_build';
   /** Base64-encoded unsigned Solana transaction */
   unsigned_transaction: string;
@@ -159,6 +165,7 @@ export interface PayoutBatchBuildResponse {
  * Contains the result of broadcasting the signed transaction.
  */
 export interface PayoutBatchBroadcastResponse {
+  /** String representing the object's type. */
   object: 'payout_batch_broadcast';
   /** Transaction signature on Solana */
   signature: string;

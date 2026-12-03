@@ -1,5 +1,7 @@
 export interface ApiKey {
+  /** Unique identifier for the object. */
   id: string;
+  /** String representing the object's type. */
   object: 'api_key';
   /** Unix timestamp in seconds when the API key was created */
   created: number;

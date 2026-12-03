@@ -777,6 +777,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Account"
@@ -1737,6 +1738,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/BalanceTransaction"
@@ -2212,6 +2214,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Charge"
@@ -4169,6 +4172,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/CheckoutSession"
@@ -4801,6 +4805,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/CheckoutSessionLineItem"
@@ -5255,6 +5260,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Customer"
@@ -5826,6 +5832,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Event"
@@ -6032,6 +6039,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/ExternalWallet"
@@ -6505,6 +6513,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/IdentityVerificationSession"
@@ -7112,6 +7121,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/InvoiceItem"
@@ -8118,6 +8128,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Invoice"
@@ -9828,6 +9839,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PaymentIntent"
@@ -10552,6 +10564,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PaymentIntentAmountDetailsLineItem"
@@ -11618,6 +11631,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PaymentLink"
@@ -11723,6 +11737,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/CheckoutSessionLineItem"
@@ -12796,6 +12811,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Payout"
@@ -13559,6 +13575,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Person"
@@ -14588,6 +14605,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Price"
@@ -15386,6 +15404,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Product"
@@ -15944,6 +15963,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/SubscriptionItem"
@@ -17339,6 +17359,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Subscription"
@@ -18742,6 +18763,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/TopUp"
@@ -19114,6 +19136,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/Transfer"
@@ -19380,6 +19403,7 @@
                       "enum": ["list"]
                     },
                     "data": {
+                      "description": "Details about each object.",
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/WebhookEndpoint"
@@ -20478,9 +20502,11 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Unique identifier for the object.",
             "type": "string"
           },
           "object": {
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["api_key"]
           },
@@ -20839,6 +20865,7 @@
         "type": "object",
         "properties": {
           "object": {
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["billing.run"]
           },
@@ -20897,92 +20924,119 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Unique identifier for the object. Zoneless charge IDs are prefixed with `ch_z_`.",
             "type": "string"
           },
           "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["charge"]
           },
           "amount": {
+            "description": "Amount intended to be collected by this payment. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). The amount value supports up to eight digits.",
             "type": "number"
           },
           "amount_captured": {
+            "description": "Amount in the smallest currency unit captured (can be less than `amount` if a partial capture was made).",
             "type": "number"
           },
           "amount_refunded": {
+            "description": "Amount in the smallest currency unit refunded (can be less than `amount` if a partial refund was issued).",
             "type": "number"
           },
           "application": {
+            "description": "ID of the Connect application that created the charge.",
             "type": ["string", "null"]
           },
           "application_fee": {
+            "description": "The application fee (if any) for the charge.",
             "type": ["string", "null"]
           },
           "application_fee_amount": {
+            "description": "The amount of the application fee (if any) requested for the charge, in the smallest currency unit.",
             "type": ["number", "null"]
           },
           "balance_transaction": {
+            "description": "ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).",
             "type": ["string", "null"]
           },
           "billing_details": {
+            "description": "Billing information associated with the payment method at the time of the transaction.",
             "$ref": "#/components/schemas/ChargeBillingDetails"
           },
           "calculated_statement_descriptor": {
+            "description": "The full statement descriptor after static and dynamic portions are combined. Retained for API compatibility; USDC transfers on Solana do not display bank statement descriptors.",
             "type": ["string", "null"]
           },
           "captured": {
+            "description": "If the charge was created without capturing, this Boolean represents whether it is still uncaptured or has since been captured.",
             "type": "boolean"
           },
           "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "number"
           },
           "currency": {
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.",
             "type": "string"
           },
           "customer": {
+            "description": "ID of the customer this charge is for, if one exists.",
             "type": ["string", "null"]
           },
           "description": {
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "disputed": {
+            "description": "Whether the charge has been disputed.",
             "type": "boolean"
           },
           "failure_balance_transaction": {
+            "description": "ID of the balance transaction that describes the reversal of the balance on your account due to payment failure.",
             "type": ["string", "null"]
           },
           "failure_code": {
+            "description": "Error code explaining the reason for charge failure, if available.",
             "type": ["string", "null"]
           },
           "failure_message": {
+            "description": "Message further explaining the reason for charge failure, if available.",
             "type": ["string", "null"]
           },
           "fraud_details": {
+            "description": "Information on fraud assessments for the charge.",
             "type": ["object", "null"],
             "properties": {
               "stripe_report": {
+                "description": "Automated fraud assessment value. If set, the value is `fraudulent`.",
                 "type": ["string", "null"],
                 "enum": ["fraudulent", null]
               },
               "user_report": {
+                "description": "Assessment reported by you. Possible values are `safe` and `fraudulent`.",
                 "type": ["string", "null"],
                 "enum": ["fraudulent", "safe", null]
               }
             }
           },
           "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "on_behalf_of": {
+            "description": "The connected account (if any) the charge was made on behalf of without triggering an automatic transfer.",
             "type": ["string", "null"]
           },
           "outcome": {
+            "description": "Details about whether the payment was accepted, and why.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChargeOutcome"
@@ -20993,15 +21047,19 @@
             ]
           },
           "paid": {
+            "description": "`true` if the charge succeeded, or was successfully authorized for later capture.",
             "type": "boolean"
           },
           "payment_intent": {
+            "description": "ID of the PaymentIntent associated with this charge, if one exists.",
             "type": ["string", "null"]
           },
           "payment_method": {
+            "description": "ID of the payment method used in this charge.",
             "type": ["string", "null"]
           },
           "payment_method_details": {
+            "description": "Details about the payment method at the time of the transaction.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChargePaymentMethodDetails"
@@ -21012,39 +21070,49 @@
             ]
           },
           "presentment_details": {
+            "description": "Information about the currency presentation to the customer, including the displayed currency and amount used for conversion.",
             "type": ["object", "null"],
             "properties": {
               "presentment_amount": {
+                "description": "Amount intended to be collected, denominated in `presentment_currency`.",
                 "type": "number"
               },
               "presentment_currency": {
+                "description": "Currency presented to the customer during payment.",
                 "type": "string"
               }
             },
             "required": ["presentment_amount", "presentment_currency"]
           },
           "radar_options": {
+            "description": "Options used for fraud/risk assessment, when provided.",
             "type": ["object", "null"],
             "properties": {
               "session": {
+                "description": "A session snapshot of browser and device details used for risk assessment.",
                 "type": ["string", "null"]
               }
             },
             "required": ["session"]
           },
           "receipt_email": {
+            "description": "The email address that the receipt for this charge was sent to.",
             "type": ["string", "null"]
           },
           "receipt_number": {
+            "description": "The transaction number that appears on email receipts sent for this charge. This attribute is `null` until a receipt has been sent.",
             "type": ["string", "null"]
           },
           "receipt_url": {
+            "description": "URL to view the receipt for this charge, when available.",
             "type": ["string", "null"]
           },
           "refunded": {
+            "description": "Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute remains `false`.",
             "type": "boolean"
           },
           "refunds": {
+            "description": "A list of refunds that have been applied to the charge.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChargeRefundsList"
@@ -21055,30 +21123,39 @@
             ]
           },
           "review": {
+            "description": "ID of the review associated with this charge, if one exists.",
             "type": ["string", "null"]
           },
           "shipping": {
+            "description": "Shipping information for the charge.",
             "type": ["object", "null"],
             "properties": {
               "address": {
+                "description": "Shipping address.",
                 "type": "object",
                 "properties": {
                   "city": {
+                    "description": "City, district, suburb, town, or village.",
                     "type": ["string", "null"]
                   },
                   "country": {
+                    "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                     "type": ["string", "null"]
                   },
                   "line1": {
+                    "description": "Address line 1, such as the street, PO Box, or company name.",
                     "type": ["string", "null"]
                   },
                   "line2": {
+                    "description": "Address line 2, such as the apartment, suite, unit, or building.",
                     "type": ["string", "null"]
                   },
                   "postal_code": {
+                    "description": "ZIP or postal code.",
                     "type": ["string", "null"]
                   },
                   "state": {
+                    "description": "State, county, province, or region (ISO 3166-2).",
                     "type": ["string", "null"]
                   }
                 },
@@ -21092,15 +21169,19 @@
                 ]
               },
               "carrier": {
+                "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
                 "type": ["string", "null"]
               },
               "name": {
+                "description": "Recipient name.",
                 "type": "string"
               },
               "phone": {
+                "description": "Recipient phone (including extension).",
                 "type": ["string", "null"]
               },
               "tracking_number": {
+                "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
                 "type": ["string", "null"]
               }
             },
@@ -21113,34 +21194,43 @@
             ]
           },
           "source_transfer": {
+            "description": "The transfer ID which created this charge. Only present if the charge came from another Zoneless account.",
             "type": ["string", "null"]
           },
           "statement_descriptor": {
+            "description": "Text that appears as the statement descriptor for non-card charges. Retained for API compatibility; Solana USDC transfers do not display bank statement descriptors.",
             "type": ["string", "null"]
           },
           "statement_descriptor_suffix": {
+            "description": "Suffix concatenated with the account statement descriptor prefix. Retained for API compatibility.",
             "type": ["string", "null"]
           },
           "status": {
+            "description": "The status of the payment.",
             "type": "string",
             "enum": ["pending", "succeeded", "failed"]
           },
           "transfer": {
+            "description": "ID of the transfer to the destination account (only applicable if the charge was created using destination / transfer data).",
             "type": ["string", "null"]
           },
           "transfer_data": {
+            "description": "An optional dictionary including the account to automatically transfer to as part of a destination charge.",
             "type": ["object", "null"],
             "properties": {
               "amount": {
+                "description": "The amount transferred to the destination account, if specified. By default, the entire charge amount is transferred.",
                 "type": ["number", "null"]
               },
               "destination": {
+                "description": "ID of an existing connected account to transfer funds to.",
                 "type": "string"
               }
             },
             "required": ["amount", "destination"]
           },
           "transfer_group": {
+            "description": "A string that identifies this transaction as part of a group.",
             "type": ["string", "null"]
           },
           "platform_account": {
@@ -21204,24 +21294,31 @@
         "type": "object",
         "properties": {
           "address": {
+            "description": "Billing address.",
             "type": ["object", "null"],
             "properties": {
               "city": {
+                "description": "City, district, suburb, town, or village.",
                 "type": ["string", "null"]
               },
               "country": {
+                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                 "type": ["string", "null"]
               },
               "line1": {
+                "description": "Address line 1, such as the street, PO Box, or company name.",
                 "type": ["string", "null"]
               },
               "line2": {
+                "description": "Address line 2, such as the apartment, suite, unit, or building.",
                 "type": ["string", "null"]
               },
               "postal_code": {
+                "description": "ZIP or postal code.",
                 "type": ["string", "null"]
               },
               "state": {
+                "description": "State, county, province, or region (ISO 3166-2).",
                 "type": ["string", "null"]
               }
             },
@@ -21235,15 +21332,19 @@
             ]
           },
           "email": {
+            "description": "Email address.",
             "type": ["string", "null"]
           },
           "name": {
+            "description": "Full name.",
             "type": ["string", "null"]
           },
           "phone": {
+            "description": "Billing phone number (including extension).",
             "type": ["string", "null"]
           },
           "tax_id": {
+            "description": "Taxpayer identification number, when provided.",
             "type": ["string", "null"]
           }
         },
@@ -21255,6 +21356,7 @@
         "type": "object",
         "properties": {
           "advice_code": {
+            "description": "A more detailed explanation of how to proceed after a declined payment.",
             "type": ["string", "null"],
             "enum": [
               "confirm_card_data",
@@ -21264,12 +21366,15 @@
             ]
           },
           "network_advice_code": {
+            "description": "For declined charges, a code indicating advice returned by the network.",
             "type": ["string", "null"]
           },
           "network_decline_code": {
+            "description": "For declined charges, a code indicating why the charge failed.",
             "type": ["string", "null"]
           },
           "network_status": {
+            "description": "Possible values are `approved_by_network`, `declined_by_network`, `not_sent_to_network`, and `reversed_after_approval`.",
             "type": ["string", "null"],
             "enum": [
               "approved_by_network",
@@ -21280,9 +21385,11 @@
             ]
           },
           "reason": {
+            "description": "A more detailed explanation of the outcome's `type`.",
             "type": ["string", "null"]
           },
           "risk_level": {
+            "description": "Risk evaluation for the payment. Possible values are `normal`, `elevated`, `highest`, `not_assessed`, or `unknown`.",
             "type": ["string", "null"],
             "enum": [
               "normal",
@@ -21294,15 +21401,19 @@
             ]
           },
           "risk_score": {
+            "description": "Numeric risk score between 0 and 100, when available.",
             "type": ["number", "null"]
           },
           "rule": {
+            "description": "The ID of the risk rule that matched the payment, if applicable.",
             "type": ["string", "null"]
           },
           "seller_message": {
+            "description": "A human-readable description of the outcome, intended for you (the recipient of the payment), not your customer.",
             "type": ["string", "null"]
           },
           "type": {
+            "description": "Outcome type for the charge.",
             "type": "string",
             "enum": [
               "authorized",
@@ -21332,9 +21443,11 @@
         "type": "object",
         "properties": {
           "type": {
+            "description": "The type of transaction-specific details. For Zoneless, this is typically `crypto`. An additional hash is included with a name matching this value.",
             "type": "string"
           },
           "crypto": {
+            "description": "Snapshot of the crypto payment method used for this charge.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChargePaymentMethodDetailsCrypto"
@@ -21349,180 +21462,239 @@
             "type": ["object", "null"]
           },
           "card_present": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "ach_credit_transfer": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "ach_debit": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "acss_debit": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "affirm": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "afterpay_clearpay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "alipay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "alma": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "amazon_pay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "au_becs_debit": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "bacs_debit": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "bancontact": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "billie": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "bizum": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "blik": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "boleto": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "cashapp": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "customer_balance": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "eps": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "fpx": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "giropay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "grabpay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "ideal": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "interac_present": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "kakao_pay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "klarna": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "konbini": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "kr_card": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "link": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "mb_way": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "mobilepay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "multibanco": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "naver_pay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "nz_bank_account": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "oxxo": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "p24": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "pay_by_bank": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "payco": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "paynow": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "paypal": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "paypay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "payto": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "pix": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "promptpay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "revolut_pay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "samsung_pay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "satispay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "scalapay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "sepa_debit": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "sofort": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "stripe_account": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "sunbit": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "swish": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "twint": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "upi": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "us_bank_account": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "wechat": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "wechat_pay": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           },
           "zip": {
+            "description": "Opaque stub retained for API parity.",
             "type": ["object", "null"]
           }
         },
@@ -21535,12 +21707,15 @@
         "type": "object",
         "properties": {
           "buyer_address": {
+            "description": "The wallet address of the customer.",
             "type": ["string", "null"]
           },
           "fingerprint": {
+            "description": "A unique fingerprint of the crypto wallet used for this payment.",
             "type": ["string", "null"]
           },
           "network": {
+            "description": "The blockchain network that the transaction was sent on.",
             "type": ["string", "null"],
             "enum": [
               "base",
@@ -21553,6 +21728,7 @@
             ]
           },
           "token_currency": {
+            "description": "The token currency that the transaction was sent with.",
             "type": ["string", "null"],
             "enum": [
               "phantom_cash",
@@ -21565,6 +21741,7 @@
             ]
           },
           "transaction_hash": {
+            "description": "The blockchain transaction hash of the crypto payment.",
             "type": ["string", "null"]
           }
         },
@@ -21582,28 +21759,36 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Unique identifier for the refund.",
             "type": "string"
           },
           "object": {
+            "description": "String representing the object's type. Always `refund`.",
             "type": "string",
             "enum": ["refund"]
           },
           "amount": {
+            "description": "Amount refunded, in the smallest currency unit.",
             "type": "number"
           },
           "balance_transaction": {
+            "description": "Balance transaction that describes the impact on your account balance.",
             "type": ["string", "null"]
           },
           "charge": {
+            "description": "ID of the charge that's refunded.",
             "type": ["string", "null"]
           },
           "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "number"
           },
           "currency": {
+            "description": "Three-letter currency code, in lowercase. Typically `usdc`.",
             "type": "string"
           },
           "description": {
+            "description": "An arbitrary string attached to the refund.",
             "type": ["string", "null"]
           },
           "destination_details": {
@@ -21611,12 +21796,15 @@
             "type": ["object", "null"],
             "properties": {
               "type": {
+                "description": "The type of refund destination details. For Zoneless, this is typically `crypto`.",
                 "type": "string"
               },
               "crypto": {
+                "description": "Crypto-specific refund details.",
                 "type": ["object", "null"],
                 "properties": {
                   "reference": {
+                    "description": "The blockchain transaction hash of the refund.",
                     "type": ["string", "null"]
                   }
                 },
@@ -21627,9 +21815,11 @@
             "additionalProperties": {}
           },
           "failure_balance_transaction": {
+            "description": "After the refund fails, this balance transaction describes the adjustment that reverses the initial balance transaction.",
             "type": ["string", "null"]
           },
           "failure_reason": {
+            "description": "Reason for the refund failure, when available (for example, `insufficient_funds` or `declined`).",
             "type": ["string", "null"],
             "enum": [
               "unknown",
@@ -21643,36 +21833,45 @@
             ]
           },
           "instructions_email": {
+            "description": "Email address for refund instructions when native refund support is unavailable.",
             "type": ["string", "null"]
           },
           "metadata": {
+            "description": "Set of key-value pairs attached to the refund.",
             "type": ["object", "null"],
             "additionalProperties": {
               "type": "string"
             }
           },
           "next_action": {
+            "description": "The next action required to complete the refund, when its status is `requires_action`.",
             "type": ["object", "null"],
             "properties": {
               "type": {
+                "description": "The type of next action to perform.",
                 "type": "string"
               },
               "display_details": {
+                "description": "Details to display to the customer about the action.",
                 "type": ["object", "null"],
                 "properties": {
                   "email_sent": {
+                    "description": "Details of the email sent to the customer.",
                     "type": "object",
                     "properties": {
                       "email_sent_at": {
+                        "description": "The time the email was sent.",
                         "type": "number"
                       },
                       "email_sent_to": {
+                        "description": "The email address the email was sent to.",
                         "type": "string"
                       }
                     },
                     "required": ["email_sent_at", "email_sent_to"]
                   },
                   "expires_at": {
+                    "description": "The time by which the customer must complete the action.",
                     "type": "number"
                   }
                 },
@@ -21683,13 +21882,16 @@
             "additionalProperties": {}
           },
           "payment_intent": {
+            "description": "ID of the PaymentIntent that's refunded.",
             "type": ["string", "null"]
           },
           "pending_reason": {
+            "description": "Reason the refund is pending.",
             "type": ["string", "null"],
             "enum": ["insufficient_funds", "processing", "charge_pending", null]
           },
           "reason": {
+            "description": "Reason for the refund.",
             "type": ["string", "null"],
             "enum": [
               "fraudulent",
@@ -21700,12 +21902,15 @@
             ]
           },
           "receipt_number": {
+            "description": "Transaction number that appears on email receipts for this refund.",
             "type": ["string", "null"]
           },
           "source_transfer_reversal": {
+            "description": "ID of the transfer reversal associated with the refund, when the charge came from another account.",
             "type": ["string", "null"]
           },
           "status": {
+            "description": "Status of the refund.",
             "type": ["string", "null"],
             "enum": [
               "pending",
@@ -21717,6 +21922,7 @@
             ]
           },
           "transfer_reversal": {
+            "description": "ID of the transfer reversal created when the refund reverses the charge's destination transfer.",
             "type": ["string", "null"]
           }
         },
@@ -21750,19 +21956,23 @@
         "type": "object",
         "properties": {
           "object": {
+            "description": "String representing the object's type. Always has the value `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
+            "description": "Details about each refund.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ChargeRefund"
             }
           },
           "has_more": {
+            "description": "True if this list has another page of items after this one that can be fetched.",
             "type": "boolean"
           },
           "url": {
+            "description": "The URL where this list can be accessed.",
             "type": "string"
           }
         },
@@ -22280,6 +22490,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -22290,6 +22501,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -22300,6 +22512,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -22310,6 +22523,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -22383,9 +22597,11 @@
                   "type": "object",
                   "properties": {
                     "type": {
+                      "description": "The type of the tax ID.",
                       "type": "string"
                     },
                     "value": {
+                      "description": "The value of the tax ID.",
                       "type": "string"
                     }
                   },
@@ -22471,9 +22687,11 @@
                       "type": "object",
                       "properties": {
                         "name": {
+                          "description": "The name of the custom field.",
                           "type": "string"
                         },
                         "value": {
+                          "description": "The value of the custom field.",
                           "type": "string"
                         }
                       },
@@ -23012,15 +23230,19 @@
             "type": ["object", "null"],
             "properties": {
               "display_name": {
+                "description": "The merchant name shown on the hosted checkout page.",
                 "type": "string"
               },
               "terms_url": {
+                "description": "URL of the merchant's terms of service.",
                 "type": ["string", "null"]
               },
               "privacy_url": {
+                "description": "URL of the merchant's privacy policy.",
                 "type": ["string", "null"]
               },
               "icon_url": {
+                "description": "URL of the merchant's icon.",
                 "type": ["string", "null"]
               }
             },
@@ -24337,6 +24559,7 @@
         "type": "object",
         "properties": {
           "error": {
+            "description": "Details of the error.",
             "type": "object",
             "properties": {
               "message": {
@@ -24832,20 +25055,26 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "The idempotency key sent with the request.",
             "type": "string"
           },
           "status": {
+            "description": "Whether the first request with this key is still running, completed, or failed.",
             "type": "string",
             "enum": ["processing", "completed", "error"]
           },
           "statusCode": {
+            "description": "HTTP status code of the saved response.",
             "type": "number"
           },
           "headers": {
+            "description": "Headers of the saved response.",
             "type": "object",
             "additionalProperties": {}
           },
-          "responseBody": {},
+          "responseBody": {
+            "description": "Body of the saved response."
+          },
           "createdAt": {
             "description": "Unix timestamp in seconds when the idempotency key was created",
             "type": "number"
@@ -24855,15 +25084,19 @@
             "type": "number"
           },
           "path": {
+            "description": "Path of the request the key was used with.",
             "type": "string"
           },
           "method": {
+            "description": "HTTP method of the request the key was used with.",
             "type": "string"
           },
           "account": {
+            "description": "The account that made the request.",
             "type": "string"
           },
           "error": {
+            "description": "The error message, when the request failed.",
             "type": "string"
           }
         },
@@ -25039,15 +25272,19 @@
         "type": "object",
         "properties": {
           "document": {
+            "description": "Options for a document verification session.",
             "type": "object",
             "properties": {
               "require_live_capture": {
+                "description": "Whether the seller must capture the document with a camera instead of uploading a file.",
                 "type": "boolean"
               },
               "require_matching_selfie": {
+                "description": "Whether the seller must take a selfie that matches the photo on the document.",
                 "type": "boolean"
               },
               "allowed_types": {
+                "description": "The document types the seller may present.",
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -25063,9 +25300,11 @@
         "type": "object",
         "properties": {
           "email": {
+            "description": "Email address the seller can be reached at.",
             "type": ["string", "null"]
           },
           "phone": {
+            "description": "Phone number the seller can be reached at.",
             "type": ["string", "null"]
           }
         }
@@ -25075,6 +25314,7 @@
         "type": "object",
         "properties": {
           "status": {
+            "description": "Whether redaction is still in progress or has finished.",
             "type": "string",
             "enum": ["processing", "redacted"]
           }
@@ -27287,31 +27527,39 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Unique identifier for the object. Zoneless PaymentIntent IDs are prefixed with `pi_z_`.",
             "type": "string"
           },
           "amount": {
+            "description": "Amount intended to be collected by this PaymentIntent. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). Supports up to eight digits.",
             "type": "number"
           },
           "automatic_payment_methods": {
+            "description": "Settings that automatically enable compatible payment methods for this PaymentIntent.",
             "type": ["object", "null"],
             "properties": {
               "allow_redirects": {
+                "description": "Controls whether this PaymentIntent accepts redirect-based payment methods. Redirect methods may require a `return_url` when confirming.",
                 "type": ["string", "null"],
                 "enum": ["always", "never", null]
               },
               "enabled": {
+                "description": "Whether compatible payment methods are calculated automatically.",
                 "type": "boolean"
               }
             },
             "required": ["allow_redirects", "enabled"]
           },
           "client_secret": {
+            "description": "The client secret of this PaymentIntent. Used for client-side retrieval with a publishable key. Do not store, log, or expose it to anyone other than the customer. Use TLS on any page that includes the client secret.",
             "type": ["string", "null"]
           },
           "currency": {
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.",
             "type": "string"
           },
           "customer": {
+            "description": "ID of the Customer this PaymentIntent belongs to, if one exists. Payment methods attached to other Customers cannot be used with this PaymentIntent.",
             "anyOf": [
               {
                 "type": "string"
@@ -27325,39 +27573,51 @@
             ]
           },
           "customer_account": {
+            "description": "ID of the Account representing the customer that this PaymentIntent belongs to, if one exists.",
             "type": ["string", "null"]
           },
           "description": {
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "last_payment_error": {
+            "description": "The payment error encountered in the previous confirmation attempt. Cleared if the PaymentIntent is later updated.",
             "type": ["object", "null"],
             "properties": {
               "advice_code": {
+                "description": "A short string indicating how to proceed with the error, when one is available.",
                 "type": ["string", "null"]
               },
               "charge": {
+                "description": "The ID of the failed charge, when applicable.",
                 "type": ["string", "null"]
               },
               "code": {
+                "description": "For some errors that can be handled programmatically, a short error code.",
                 "type": ["string", "null"]
               },
               "decline_code": {
+                "description": "A short string indicating why the payment was declined, when available.",
                 "type": ["string", "null"]
               },
               "doc_url": {
+                "description": "A URL with more information about the reported error code.",
                 "type": ["string", "null"]
               },
               "message": {
+                "description": "A human-readable message providing more details about the error.",
                 "type": ["string", "null"]
               },
               "network_advice_code": {
+                "description": "An advice code from the payment network, when one is available.",
                 "type": ["string", "null"]
               },
               "network_decline_code": {
+                "description": "A decline code from the payment network, when one is available.",
                 "type": ["string", "null"]
               },
               "param": {
+                "description": "If the error is parameter-specific, the parameter related to the error.",
                 "type": ["string", "null"]
               },
               "payment_method": {
@@ -27365,6 +27625,7 @@
                 "type": ["object", "null"]
               },
               "payment_method_type": {
+                "description": "If the error is specific to a payment method type, the type that had a problem.",
                 "type": ["string", "null"]
               },
               "source": {
@@ -27372,6 +27633,7 @@
                 "type": ["object", "null"]
               },
               "type": {
+                "description": "The type of error returned.",
                 "type": "string",
                 "enum": [
                   "api_error",
@@ -27398,9 +27660,11 @@
             ]
           },
           "latest_charge": {
+            "description": "ID of the latest Charge created by this PaymentIntent. `null` until confirmation is attempted.",
             "type": ["string", "null"]
           },
           "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -27411,21 +27675,26 @@
             "type": ["object", "null"],
             "properties": {
               "type": {
+                "description": "Type of the next action to perform. Refer to the other child attributes under `next_action` for available values (for example, `redirect_to_url`).",
                 "type": "string"
               },
               "redirect_to_url": {
+                "description": "Contains instructions for authenticating a payment by redirecting your customer to another page or application.",
                 "type": ["object", "null"],
                 "properties": {
                   "return_url": {
+                    "description": "If the customer does not exit their browser while authenticating, they are redirected here after completion.",
                     "type": ["string", "null"]
                   },
                   "url": {
+                    "description": "The URL you must redirect your customer to in order to authenticate the payment.",
                     "type": ["string", "null"]
                   }
                 },
                 "required": ["return_url", "url"]
               },
               "use_stripe_sdk": {
+                "description": "Opaque stub retained for API parity.",
                 "type": ["object", "null"]
               }
             },
@@ -27433,37 +27702,48 @@
             "additionalProperties": {}
           },
           "payment_method": {
+            "description": "ID of the payment method used in this PaymentIntent.",
             "type": ["string", "null"]
           },
           "receipt_email": {
+            "description": "Email address that the receipt for the resulting payment will be sent to.",
             "type": ["string", "null"]
           },
           "setup_future_usage": {
+            "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method. If you provide a Customer, the payment method can attach after confirmation.",
             "type": ["string", "null"],
             "enum": ["off_session", "on_session", null]
           },
           "shipping": {
+            "description": "Shipping information for this PaymentIntent.",
             "type": ["object", "null"],
             "properties": {
               "address": {
+                "description": "Shipping address.",
                 "type": "object",
                 "properties": {
                   "city": {
+                    "description": "City, district, suburb, town, or village.",
                     "type": ["string", "null"]
                   },
                   "country": {
+                    "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                     "type": ["string", "null"]
                   },
                   "line1": {
+                    "description": "Address line 1, such as the street, PO Box, or company name.",
                     "type": ["string", "null"]
                   },
                   "line2": {
+                    "description": "Address line 2, such as the apartment, suite, unit, or building.",
                     "type": ["string", "null"]
                   },
                   "postal_code": {
+                    "description": "ZIP or postal code.",
                     "type": ["string", "null"]
                   },
                   "state": {
+                    "description": "State, county, province, or region (ISO 3166-2).",
                     "type": ["string", "null"]
                   }
                 },
@@ -27477,15 +27757,19 @@
                 ]
               },
               "carrier": {
+                "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
                 "type": ["string", "null"]
               },
               "name": {
+                "description": "Recipient name.",
                 "type": "string"
               },
               "phone": {
+                "description": "Recipient phone (including extension).",
                 "type": ["string", "null"]
               },
               "tracking_number": {
+                "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
                 "type": ["string", "null"]
               }
             },
@@ -27498,12 +27782,15 @@
             ]
           },
           "statement_descriptor": {
+            "description": "Text retained for API compatibility as a statement descriptor. Solana USDC transfers do not display bank statement descriptors.",
             "type": ["string", "null"]
           },
           "statement_descriptor_suffix": {
+            "description": "Suffix retained for API compatibility with statement descriptors. Blockchain transfers do not display bank statement descriptors.",
             "type": ["string", "null"]
           },
           "status": {
+            "description": "Status of this PaymentIntent.",
             "type": "string",
             "enum": [
               "processing",
@@ -27516,13 +27803,16 @@
             ]
           },
           "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["payment_intent"]
           },
           "amount_capturable": {
+            "description": "Amount that can be captured from this PaymentIntent.",
             "type": "number"
           },
           "amount_details": {
+            "description": "Provides industry-specific information about the amount.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PaymentIntentAmountDetails"
@@ -27533,18 +27823,23 @@
             ]
           },
           "amount_received": {
+            "description": "Amount that this PaymentIntent has collected.",
             "type": "number"
           },
           "application": {
+            "description": "ID of the Connect application that created the PaymentIntent.",
             "type": ["string", "null"]
           },
           "application_fee_amount": {
+            "description": "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
             "type": ["number", "null"]
           },
           "canceled_at": {
+            "description": "Populated when `status` is `canceled`. Measured in seconds since the Unix epoch.",
             "type": ["number", "null"]
           },
           "cancellation_reason": {
+            "description": "Reason for cancellation of this PaymentIntent, either user-provided or generated internally.",
             "type": ["string", "null"],
             "enum": [
               "fraudulent",
@@ -27559,32 +27854,40 @@
             ]
           },
           "capture_method": {
+            "description": "Controls when funds are captured from the customer's account.",
             "type": "string",
             "enum": ["manual", "automatic", "automatic_async"]
           },
           "confirmation_method": {
+            "description": "Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.",
             "type": "string",
             "enum": ["manual", "automatic"]
           },
           "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "number"
           },
           "excluded_payment_method_types": {
+            "description": "The list of payment method types to exclude from use with this payment.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
             }
           },
           "hooks": {
+            "description": "Automations to run during the PaymentIntent lifecycle.",
             "type": ["object", "null"],
             "properties": {
               "inputs": {
+                "description": "Arguments passed into automations.",
                 "type": ["object", "null"],
                 "properties": {
                   "tax": {
+                    "description": "Tax arguments.",
                     "type": ["object", "null"],
                     "properties": {
                       "calculation": {
+                        "description": "The TaxCalculation ID.",
                         "type": "string"
                       }
                     },
@@ -27597,51 +27900,64 @@
             "required": ["inputs"]
           },
           "livemode": {
+            "description": "If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.",
             "type": "boolean"
           },
           "managed_payments": {
+            "description": "Settings for managed payments.",
             "type": ["object", "null"],
             "properties": {
               "enabled": {
+                "description": "Whether managed payments is enabled for this transaction.",
                 "type": "boolean"
               }
             },
             "required": ["enabled"]
           },
           "on_behalf_of": {
+            "description": "The connected account that is the settlement merchant for this payment, when using Connect.",
             "type": ["string", "null"]
           },
           "payment_details": {
+            "description": "Payment details for this PaymentIntent.",
             "type": ["object", "null"],
             "properties": {
               "customer_reference": {
+                "description": "A unique value to identify the customer.",
                 "type": ["string", "null"]
               },
               "order_reference": {
+                "description": "A unique value assigned by the business to identify the transaction.",
                 "type": ["string", "null"]
               }
             },
             "required": ["customer_reference", "order_reference"]
           },
           "payment_method_configuration_details": {
+            "description": "Information about the payment method configuration used for this PaymentIntent.",
             "type": ["object", "null"],
             "properties": {
               "id": {
+                "description": "ID of the payment method configuration used.",
                 "type": "string"
               },
               "parent": {
+                "description": "ID of the parent payment method configuration used.",
                 "type": ["string", "null"]
               }
             },
             "required": ["id", "parent"]
           },
           "payment_method_options": {
+            "description": "Payment-method-specific configuration for this PaymentIntent.",
             "type": ["object", "null"],
             "properties": {
               "crypto": {
+                "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
                 "type": ["object", "null"],
                 "properties": {
                   "setup_future_usage": {
+                    "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
                     "type": ["string", "null"],
                     "enum": ["none", null]
                   }
@@ -27651,36 +27967,45 @@
             "additionalProperties": {}
           },
           "payment_method_types": {
+            "description": "The list of payment method types that this PaymentIntent is allowed to use. For Zoneless, this is typically `crypto`.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "presentment_details": {
+            "description": "Information about the currency presentation to the customer, including the displayed currency and amount.",
             "type": ["object", "null"],
             "properties": {
               "presentment_amount": {
+                "description": "Amount intended to be collected, denominated in `presentment_currency`.",
                 "type": "number"
               },
               "presentment_currency": {
+                "description": "Currency presented to the customer during payment.",
                 "type": "string"
               }
             },
             "required": ["presentment_amount", "presentment_currency"]
           },
           "processing": {
+            "description": "If present, describes the processing state of the payment.",
             "type": ["object", "null"],
             "properties": {
               "card": {
+                "description": "Card-specific processing details. Retained for API parity.",
                 "type": ["object", "null"],
                 "properties": {
                   "customer_notification": {
+                    "description": "Details of a notification asking the customer to approve the payment.",
                     "type": ["object", "null"],
                     "properties": {
                       "approval_requested": {
+                        "description": "Whether customer approval has been requested for this payment.",
                         "type": ["boolean", "null"]
                       },
                       "completes_at": {
+                        "description": "If customer approval is required, the time by which the customer must approve.",
                         "type": ["number", "null"]
                       }
                     },
@@ -27690,6 +28015,7 @@
                 "required": ["customer_notification"]
               },
               "type": {
+                "description": "The type of the payment method for which payment is in the `processing` state.",
                 "type": "string",
                 "enum": ["card"]
               }
@@ -27697,36 +28023,46 @@
             "required": ["card", "type"]
           },
           "review": {
+            "description": "ID of the review associated with this PaymentIntent, if any.",
             "type": ["string", "null"]
           },
           "shared_payment_granted_token": {
+            "description": "ID of the shared payment token granted for use with this PaymentIntent.",
             "type": ["string", "null"]
           },
           "transfer_data": {
+            "description": "The data that automatically creates a Transfer after the payment finalizes. Used with connected accounts.",
             "type": ["object", "null"],
             "properties": {
               "amount": {
+                "description": "The amount transferred to the destination account. Defaults to the entire payment amount when omitted.",
                 "type": ["number", "null"]
               },
               "description": {
+                "description": "An arbitrary string attached to the transfer.",
                 "type": ["string", "null"]
               },
               "destination": {
+                "description": "The account the payment is attributed to for tax reporting, and where funds are transferred after payment success.",
                 "type": "string"
               },
               "metadata": {
+                "description": "Set of key-value pairs attached to the transfer.",
                 "type": ["object", "null"],
                 "additionalProperties": {
                   "type": "string"
                 }
               },
               "payment_data": {
+                "description": "Data used to populate the destination payment.",
                 "type": ["object", "null"],
                 "properties": {
                   "description": {
+                    "description": "An arbitrary string attached to the destination payment.",
                     "type": ["string", "null"]
                   },
                   "metadata": {
+                    "description": "Set of key-value pairs attached to the destination payment.",
                     "type": ["object", "null"],
                     "additionalProperties": {
                       "type": "string"
@@ -27745,6 +28081,7 @@
             ]
           },
           "transfer_group": {
+            "description": "A string that identifies the resulting payment as part of a group.",
             "type": ["string", "null"]
           },
           "platform_account": {
@@ -27808,38 +28145,48 @@
         "type": "object",
         "properties": {
           "tip": {
+            "description": "Portion of the amount that corresponds to a tip.",
             "type": "object"
           },
           "discount_amount": {
+            "description": "The total discount applied on the transaction in the smallest currency unit.",
             "type": "number"
           },
           "enforce_arithmetic_validation": {
+            "description": "Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it.",
             "type": "boolean"
           },
           "line_items": {
+            "description": "A list of line items for products in the PaymentIntent. Maximum of 200 line items.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PaymentIntentAmountDetailsLineItem"
             }
           },
           "shipping": {
+            "description": "Contains information about the shipping portion of the amount.",
             "type": "object",
             "properties": {
               "amount": {
+                "description": "The cost of shipping in the smallest currency unit.",
                 "type": "number"
               },
               "from_postal_code": {
+                "description": "Postal code of where the good is being shipped from.",
                 "type": "string"
               },
               "to_postal_code": {
+                "description": "Postal code of where the good is being shipped to.",
                 "type": "string"
               }
             }
           },
           "tax": {
+            "description": "Contains information about the tax portion of the amount.",
             "type": "object",
             "properties": {
               "total_tax_amount": {
+                "description": "The total amount of tax on the transaction in the smallest currency unit.",
                 "type": "number"
               }
             },
@@ -27854,40 +28201,51 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Unique identifier for the line item.",
             "type": "string"
           },
           "object": {
+            "description": "String representing the object's type. Always `payment_intent_amount_details_line_item`.",
             "type": "string",
             "enum": ["payment_intent_amount_details_line_item"]
           },
           "discount_amount": {
+            "description": "The discount applied on this line item in the smallest currency unit.",
             "type": ["number", "null"]
           },
           "payment_method_options": {
+            "description": "Payment method-specific information for the line item.",
             "type": ["object", "null"]
           },
           "product_code": {
+            "description": "The product code of the line item, such as an SKU.",
             "type": ["string", "null"]
           },
           "product_name": {
+            "description": "The product name of the line item.",
             "type": "string"
           },
           "quantity": {
+            "description": "The quantity of items.",
             "type": "number"
           },
           "tax": {
+            "description": "Contains information about the tax on the item.",
             "type": ["object", "null"],
             "properties": {
               "total_tax_amount": {
+                "description": "The total amount of tax on the line item in the smallest currency unit.",
                 "type": "number"
               }
             },
             "required": ["total_tax_amount"]
           },
           "unit_cost": {
+            "description": "The unit cost of the line item in the smallest currency unit.",
             "type": "number"
           },
           "unit_of_measure": {
+            "description": "A unit of measure for the line item.",
             "type": ["string", "null"]
           }
         },
@@ -28031,6 +28389,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -28041,6 +28400,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -28051,6 +28411,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -28061,6 +28422,7 @@
                 "type": ["object", "null"],
                 "properties": {
                   "message": {
+                    "description": "Text to display.",
                     "type": "string"
                   }
                 },
@@ -28109,9 +28471,11 @@
                       "type": "object",
                       "properties": {
                         "name": {
+                          "description": "The name of the custom field.",
                           "type": "string"
                         },
                         "value": {
+                          "description": "The value of the custom field.",
                           "type": "string"
                         }
                       },
@@ -28680,18 +29044,23 @@
             "type": "object",
             "properties": {
               "blockchain_tx": {
+                "description": "Signature of the on-chain transaction that paid the payout.",
                 "type": "string"
               },
               "network": {
+                "description": "The blockchain network the payout was sent on.",
                 "type": "string"
               },
               "viewer_url": {
+                "description": "URL of the transaction in a block explorer.",
                 "type": "string"
               },
               "gas_fee": {
+                "description": "The network fee paid for the transaction.",
                 "type": "number"
               },
               "gas_fee_currency": {
+                "description": "The currency the network fee was paid in.",
                 "type": "string"
               }
             },
@@ -28770,6 +29139,7 @@
         "type": "object",
         "properties": {
           "object": {
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["payout_batch_broadcast"]
           },
@@ -28806,6 +29176,7 @@
         "type": "object",
         "properties": {
           "object": {
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["payout_batch_build"]
           },

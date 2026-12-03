@@ -20,6 +20,7 @@ const ERROR_SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
     error: {
+      description: 'Details of the error.',
       type: 'object',
       properties: {
         message: {
@@ -156,7 +157,11 @@ function ListSchema(item: JsonSchema): JsonSchema {
         type: 'string',
         enum: ['list'],
       },
-      data: { type: 'array', items: item },
+      data: {
+        description: 'Details about each object.',
+        type: 'array',
+        items: item,
+      },
       has_more: {
         description:
           'True if this list has another page of items after this one that can be fetched.',
