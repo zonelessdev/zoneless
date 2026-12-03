@@ -26,24 +26,24 @@ class Session(ZonelessObject):
         class Recovery(ZonelessObject):
             allow_promotion_codes: bool
             """
-            Enables user redeemable promotion codes on the recovered Checkout Sessions. Defaults to false.
+            Enables user redeemable promotion codes on the recovered Session. Defaults to false.
             """
             enabled: bool
             """
-            If true, a recovery url will be generated to recover this Checkout Session if it expires before a transaction is completed.
+            If true, a recovery URL is generated to recover this Session if it expires before a transaction completes.
             """
             expires_at: Optional[int]
             """
-            The timestamp at which the recovery URL will expire.
+            The timestamp at which the recovery URL expires.
             """
             url: Optional[str]
             """
-            URL that creates a new Checkout Session when clicked that is a copy of this expired Checkout Session.
+            URL that creates a new Checkout Session, a copy of this expired one, when clicked.
             """
 
         recovery: Optional[Recovery]
         """
-        When set, configuration used to recover the Checkout Session on expiry.
+        Configuration used to recover the Checkout Session on expiry.
         """
         _inner_class_types = {"recovery": Recovery}
 
@@ -64,7 +64,7 @@ class Session(ZonelessObject):
         """
         liability: Optional[Liability]
         """
-        The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.
+        The account liable for tax. If set, the business address and tax registrations used for calculation are loaded from this account.
         """
         provider: Optional[str]
         """
@@ -107,7 +107,7 @@ class Session(ZonelessObject):
 
         background_color: str
         """
-        A hex color value starting with # representing the background color for the Checkout Session.
+        A hex color value representing the background color for the Checkout Session.
         """
         border_style: Literal["pill", "rectangular", "rounded"]
         """
@@ -115,7 +115,7 @@ class Session(ZonelessObject):
         """
         button_color: str
         """
-        A hex color value starting with # representing the button color for the Checkout Session.
+        A hex color value representing the button color for the Checkout Session.
         """
         display_name: str
         """
@@ -127,11 +127,11 @@ class Session(ZonelessObject):
         """
         icon: Optional[Icon]
         """
-        The icon for the Checkout Session. You cannot set both logo and icon.
+        The icon shown on the Checkout Session. You cannot set both a logo and an icon.
         """
         logo: Optional[Logo]
         """
-        The logo for the Checkout Session. You cannot set both logo and icon.
+        The logo shown on the Checkout Session. You cannot set both a logo and an icon.
         """
         _inner_class_types = {"icon": Icon, "logo": Logo}
 
@@ -190,11 +190,11 @@ class Session(ZonelessObject):
     class Consent(ZonelessObject):
         promotions: Optional[Literal["opt_in", "opt_out"]]
         """
-        If opt_in, the customer consents to receiving promotional communications from the merchant about this Checkout Session.
+        If `opt_in`, the customer consents to receiving promotional communications from the merchant about this session.
         """
         terms_of_service: Optional[Literal["accepted"]]
         """
-        If accepted, the customer in this Checkout Session has agreed to the merchant's terms of service.
+        If `accepted`, the customer has agreed to the merchant's terms of service.
         """
 
     class ConsentCollection(ZonelessObject):
@@ -206,15 +206,15 @@ class Session(ZonelessObject):
 
         payment_method_reuse_agreement: Optional[PaymentMethodReuseAgreement]
         """
-        If set to hidden, it will hide legal text related to the reuse of a payment method.
+        If set to `hidden`, hides legal text related to the reuse of a payment method.
         """
         promotions: Optional[Literal["none", "auto"]]
         """
-        If set to auto, enables the collection of customer consent for promotional communications. Only available to US merchants and US customers.
+        If set to `auto`, enables collection of customer consent for promotional communications.
         """
         terms_of_service: Optional[Literal["none", "required"]]
         """
-        If set to required, it requires customers to accept the terms of service before being able to pay.
+        If set to `required`, customers must accept the terms of service before paying.
         """
         _inner_class_types = {"payment_method_reuse_agreement": PaymentMethodReuseAgreement}
 
@@ -233,7 +233,7 @@ class Session(ZonelessObject):
         """
         source_currency: str
         """
-        Creation currency of the CheckoutSession before localization.
+        Creation currency of the Checkout Session before localization.
         """
 
     class CustomField(ZonelessObject):
@@ -365,19 +365,19 @@ class Session(ZonelessObject):
 
         after_submit: Optional[AfterSubmit]
         """
-        Custom text that should be displayed after the payment confirmation button.
+        Custom text displayed after the payment confirmation button.
         """
         shipping_address: Optional[ShippingAddress]
         """
-        Custom text that should be displayed alongside shipping address collection.
+        Custom text displayed alongside shipping address collection.
         """
         submit: Optional[Submit]
         """
-        Custom text that should be displayed alongside the payment confirmation button.
+        Custom text displayed alongside the payment confirmation button.
         """
         terms_of_service_acceptance: Optional[TermsOfServiceAcceptance]
         """
-        Custom text that should be displayed in place of the default terms of service agreement text.
+        Custom text displayed in place of the default terms of service agreement text.
         """
         _inner_class_types = {"after_submit": AfterSubmit, "shipping_address": ShippingAddress, "submit": Submit, "terms_of_service_acceptance": TermsOfServiceAcceptance}
 
@@ -424,7 +424,7 @@ class Session(ZonelessObject):
         """
         business_name: Optional[str]
         """
-        The customer's business name after a completed Checkout Session. The maximum length is 150 characters.
+        The customer's business name after a completed Checkout Session.
         """
         email: Optional[str]
         """
@@ -432,7 +432,7 @@ class Session(ZonelessObject):
         """
         individual_name: Optional[str]
         """
-        The customer's individual name after a completed Checkout Session. The maximum length is 150 characters.
+        The customer's individual name after a completed Checkout Session.
         """
         name: Optional[str]
         """
@@ -506,7 +506,7 @@ class Session(ZonelessObject):
             """
             description: Optional[str]
             """
-            An arbitrary string attached to the object. Often useful for displaying to users.
+            An arbitrary string attached to the object.
             """
             footer: Optional[str]
             """
@@ -532,7 +532,7 @@ class Session(ZonelessObject):
         """
         invoice_data: InvoiceData
         """
-        Parameters passed when creating invoices for payment-mode Checkout Sessions.
+        Parameters passed when creating invoices for `payment` mode Checkout Sessions.
         """
         _inner_class_types = {"invoice_data": InvoiceData}
 
@@ -550,7 +550,7 @@ class Session(ZonelessObject):
             """
             optional: bool
             """
-            Whether the customer is required to complete the field before completing the Checkout Session. Defaults to false.
+            Whether the customer is required to complete the field. Defaults to false.
             """
 
         class Individual(ZonelessObject):
@@ -560,7 +560,7 @@ class Session(ZonelessObject):
             """
             optional: bool
             """
-            Whether the customer is required to complete the field before completing the Checkout Session. Defaults to false.
+            Whether the customer is required to complete the field. Defaults to false.
             """
 
         business: Optional[Business]
@@ -598,7 +598,7 @@ class Session(ZonelessObject):
     class PresentmentDetails(ZonelessObject):
         presentment_amount: int
         """
-        Amount intended to be collected by this payment, denominated in presentment_currency.
+        Amount intended to be collected, denominated in `presentment_currency`.
         """
         presentment_currency: str
         """
@@ -608,21 +608,21 @@ class Session(ZonelessObject):
     class SavedPaymentMethodOptions(ZonelessObject):
         allow_redisplay_filters: Optional[List[Literal["unspecified", "always", "limited"]]]
         """
-        Uses the allow_redisplay value of each saved payment method to filter the set presented to a returning customer.
+        Filters the saved payment methods presented to a returning customer by their `allow_redisplay` value.
         """
         payment_method_remove: Optional[Literal["disabled", "enabled"]]
         """
-        Enable customers to choose if they wish to remove their saved payment methods. Disabled by default.
+        Enables customers to choose whether to remove their saved payment methods. Disabled by default.
         """
         payment_method_save: Optional[Literal["disabled", "enabled"]]
         """
-        Enable customers to choose if they wish to save their payment method for future use. Disabled by default.
+        Enables customers to choose whether to save their payment method for future use. Disabled by default.
         """
 
     class ShippingAddressCollection(ZonelessObject):
         allowed_countries: List[str]
         """
-        An array of two-letter ISO country codes representing which countries Checkout should provide as options for shipping locations.
+        Two-letter country codes representing which countries Checkout should offer as shipping locations.
         
         Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.
         """
@@ -671,7 +671,7 @@ class Session(ZonelessObject):
     class ShippingOption(ZonelessObject):
         shipping_amount: int
         """
-        A non-negative integer in cents representing how much to charge.
+        A non-negative integer in the smallest currency unit representing how much to charge.
         """
         shipping_rate: str
         """
@@ -682,13 +682,13 @@ class Session(ZonelessObject):
         class HostedConfirmation(ZonelessObject):
             custom_message: Optional[str]
             """
-            Custom message shown on the confirmation page.
+            The custom message displayed to the customer after the purchase is complete.
             """
 
         class Redirect(ZonelessObject):
             url: str
             """
-            URL to send the customer to after the purchase completes.
+            The URL the customer is redirected to after the purchase is complete.
             """
 
         hosted_confirmation: Optional[HostedConfirmation]
@@ -774,18 +774,18 @@ class Session(ZonelessObject):
 
         link: Optional[Link]
         """
-        This hash contains the configurations that will be applied to the wallet of this type.
+        Configuration applied to Link, retained for API parity.
         """
         _inner_class_types = {"link": Link}
 
     class PaymentDetails(ZonelessObject):
         transaction_signature: Optional[str]
         """
-        The Solana transaction signature of the payment. Null after prepare, before confirm.
+        The Solana transaction signature of the payment. `null` until the customer confirms payment.
         """
         payer_wallet: Optional[str]
         """
-        The customer wallet that paid / subscribed.
+        The customer wallet address that paid or subscribed.
         """
 
     class MerchantWallet(ZonelessObject):
@@ -809,24 +809,24 @@ class Session(ZonelessObject):
     class Merchant(ZonelessObject):
         display_name: str
         """
-        The merchant name shown on the hosted checkout page.
+        The merchant's display name.
         """
         terms_url: Optional[str]
         """
-        URL of the merchant's terms of service.
+        The merchant's terms of service URL.
         """
         privacy_url: Optional[str]
         """
-        URL of the merchant's privacy policy.
+        The merchant's privacy policy URL.
         """
         icon_url: Optional[str]
         """
-        URL of the merchant's icon.
+        The merchant's icon URL.
         """
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the object. Zoneless Checkout Session IDs are prefixed with `cs_z_`.
     """
     object: Literal["checkout.session"]
     """
@@ -846,11 +846,11 @@ class Session(ZonelessObject):
     """
     amount_subtotal: Optional[int]
     """
-    Total of all items before discounts or taxes are applied.
+    Total of all items before discounts or taxes are applied, in the smallest currency unit.
     """
     amount_total: Optional[int]
     """
-    Total of all items after discounts and taxes are applied.
+    Total of all items after discounts and taxes are applied, in the smallest currency unit.
     """
     automatic_tax: AutomaticTax
     """
@@ -866,7 +866,7 @@ class Session(ZonelessObject):
     """
     cancel_url: Optional[str]
     """
-    If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment.
+    If set, Checkout displays a back button and customers are directed to this URL if they decide to cancel payment.
     """
     client_reference_id: Optional[str]
     """
@@ -874,7 +874,7 @@ class Session(ZonelessObject):
     """
     client_secret: Optional[str]
     """
-    The client secret of your Checkout Session. Applies to Checkout Sessions with ui_mode: embedded_page or ui_mode: elements.
+    The client secret of your Checkout Session. Applies to Sessions with `ui_mode: embedded_page` or `ui_mode: elements`.
     """
     collected_information: Optional[CollectedInformation]
     """
@@ -894,11 +894,13 @@ class Session(ZonelessObject):
     """
     currency: Optional[str]
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency.
+    Three-letter ISO currency code, in lowercase. For Zoneless, this is `usdc`.
+    
+    **Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.
     """
     currency_conversion: Optional[CurrencyConversion]
     """
-    Currency conversion details for Adaptive Pricing sessions created before 2025-03-31.
+    Currency conversion details for Adaptive Pricing sessions.
     """
     custom_fields: List[CustomField]
     """
@@ -910,23 +912,25 @@ class Session(ZonelessObject):
     """
     customer: Optional[str]
     """
-    The ID of the customer for this Session. For Checkout Sessions in subscription mode or payment mode with customer_creation set to always, Checkout will create a new customer object unless an existing customer was provided when the Session was created.
+    The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.
+    
+    This can be expanded into an object with the `expand` request parameter.
     """
     customer_account: Optional[str]
     """
-    The ID of the account for this Session.
+    The ID of the Account for this Session.
     """
     customer_creation: Optional[Literal["always", "if_required"]]
     """
-    Configure whether a Checkout Session creates a Customer when the Checkout Session completes.
+    Configures whether a Checkout Session creates a Customer when it completes.
     """
     customer_details: Optional[CustomerDetails]
     """
-    The customer details including the customer's tax exempt status and tax IDs. Not present on Sessions in setup mode.
+    The customer details, including tax exempt status and tax IDs. Not present on Sessions in `setup` mode.
     """
     customer_email: Optional[str]
     """
-    If provided, this value will be used when the Customer object is created. Use this to prefill customer data if you already have an email on file.
+    If provided, this value is used to prefill the customer's email at Checkout. Use this if you already have an email on file.
     """
     discounts: Optional[List[Discount]]
     """
@@ -934,15 +938,15 @@ class Session(ZonelessObject):
     """
     excluded_payment_method_types: Optional[List[str]]
     """
-    A list of the types of payment methods that should be excluded from this Checkout Session. Should only be used when payment methods are managed through the Zoneless Dashboard.
+    The list of payment method types to exclude from use with this payment.
     """
     expires_at: int
     """
-    The timestamp at which the Checkout Session will expire.
+    The timestamp at which the Checkout Session expires.
     """
     integration_identifier: Optional[str]
     """
-    The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier.
+    The integration identifier for this Checkout Session. Multiple sessions can share the same integration identifier.
     """
     invoice: Optional[str]
     """
@@ -968,11 +972,11 @@ class Session(ZonelessObject):
     """
     managed_payments: Optional[ManagedPayments]
     """
-    Settings for Managed Payments for this Checkout Session and resulting PaymentIntents, Invoices, and Subscriptions.
+    Settings for Managed Payments for this Checkout Session and the resulting PaymentIntents, Invoices, and Subscriptions.
     """
     metadata: Optional[Dict[str, str]]
     """
-    Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
     """
     mode: Literal["payment", "subscription", "setup"]
     """
@@ -994,7 +998,9 @@ class Session(ZonelessObject):
     """
     payment_intent: Optional[str]
     """
-    The ID of the PaymentIntent for Checkout Sessions in payment mode. You can't confirm or cancel the PaymentIntent for a Checkout Session; to cancel, expire the Checkout Session instead.
+    The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.
+    
+    This can be expanded into an object with the `expand` request parameter.
     """
     payment_link: Optional[str]
     """
@@ -1002,21 +1008,23 @@ class Session(ZonelessObject):
     """
     payment_method_collection: Optional[Literal["always", "if_required"]]
     """
-    Configure whether a Checkout Session should collect a payment method. Defaults to always.
+    Configures whether a Checkout Session should collect a payment method. Defaults to `always`.
     """
     payment_method_configuration_details: Optional[PaymentMethodConfigurationDetails]
     """
-    Information about the payment method configuration used for this Checkout session if using dynamic payment methods.
+    Information about the payment method configuration used for this Checkout Session, if using dynamic payment methods.
     """
     payment_method_options: Dict[str, object]
     """
-    Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession.
+    Payment-method-specific configuration for the PaymentIntent or SetupIntent generated by this Session.
     
-    Stripe defines 40+ per-payment-method-type option bags here (acss_debit, card, klarna, wechat_pay, etc.) that are specific to fiat payment rails. Zoneless only accepts USDC wallet payments, so this is kept as an untyped placeholder rather than reproducing Stripe's full fiat payment method matrix.
+    **Difference from Stripe:** Zoneless exposes only the `crypto` options bag for USDC wallet payments.
     """
     payment_method_types: List[str]
     """
-    A list of the types of payment methods this Checkout Session is allowed to accept.
+    The list of payment method types this Checkout Session is allowed to accept.
+    
+    **Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.
     """
     payment_status: Literal["paid", "unpaid", "no_payment_required"]
     """
@@ -1024,7 +1032,7 @@ class Session(ZonelessObject):
     """
     permissions: Optional[Permissions]
     """
-    Used to set up permissions for various actions (e.g., update) on the CheckoutSession object.
+    Used to set up permissions for various actions (for example, `update`) on the Checkout Session object.
     """
     phone_number_collection: Optional[PhoneNumberCollection]
     """
@@ -1044,7 +1052,7 @@ class Session(ZonelessObject):
     """
     return_url: Optional[str]
     """
-    Applies to Checkout Sessions with ui_mode: embedded_page or ui_mode: elements. The URL to redirect your customer back to after they authenticate or cancel their payment.
+    Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer to after they authenticate or cancel their payment.
     """
     saved_payment_method_options: Optional[SavedPaymentMethodOptions]
     """
@@ -1052,7 +1060,7 @@ class Session(ZonelessObject):
     """
     setup_intent: Optional[str]
     """
-    The ID of the SetupIntent for Checkout Sessions in setup mode. You can't confirm or cancel the SetupIntent for a Checkout Session; to cancel, expire the Checkout Session instead.
+    The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session directly; expire the Checkout Session instead.
     """
     shipping_address_collection: Optional[ShippingAddressCollection]
     """
@@ -1060,7 +1068,7 @@ class Session(ZonelessObject):
     """
     shipping_cost: Optional[ShippingCost]
     """
-    The details of the customer cost of shipping, including the customer chosen ShippingRate.
+    The details of the customer cost of shipping, including the customer chosen shipping rate.
     """
     shipping_options: List[ShippingOption]
     """
@@ -1072,15 +1080,15 @@ class Session(ZonelessObject):
     """
     submit_type: Optional[Literal["auto", "book", "donate", "pay", "subscribe"]]
     """
-    Describes the type of transaction being performed by Checkout in order to customize relevant text on the page.
+    Describes the type of transaction being performed by Checkout, used to customize relevant text on the page.
     """
     subscription: Optional[str]
     """
-    The ID of the Subscription for Checkout Sessions in subscription mode.
+    The ID of the Subscription for Checkout Sessions in `subscription` mode. You can't confirm or cancel the Subscription for a Checkout Session directly; expire the Checkout Session instead.
     """
     success_url: Optional[str]
     """
-    The URL the customer will be directed to after the payment or subscription creation is successful.
+    The URL the customer is directed to after the payment or subscription creation is successful.
     """
     after_completion: Optional[AfterCompletion]
     """
@@ -1096,11 +1104,11 @@ class Session(ZonelessObject):
     """
     ui_mode: Optional[Literal["elements", "embedded_page", "hosted_page"]]
     """
-    The UI mode of the Session. Defaults to hosted_page.
+    The UI mode of the Session. Defaults to `hosted_page`.
     """
     url: Optional[str]
     """
-    The URL to the Checkout Session. Applies to Checkout Sessions with ui_mode: hosted_page. Redirect customers to this URL to take them to Checkout. This value is only present when the session is active.
+    The URL to the Checkout Session. Applies to Sessions with `ui_mode: hosted_page`. Redirect customers to this URL to take them to Checkout. Only present while the session is `open`.
     """
     wallet_options: Optional[WalletOptions]
     """
@@ -1114,7 +1122,7 @@ class Session(ZonelessObject):
     """
     url_slug: str
     """
-    Opaque slug used in the hosted checkout URL (`/c/{url_slug}`). Distinct from `id` so shareable links do not expose the API object id.
+    Opaque slug used in the hosted checkout URL (`/c/{url_slug}`). Distinct from `id` so shareable links do not expose the API object ID.
     """
     payment_details: Optional[PaymentDetails]
     """
@@ -1122,10 +1130,14 @@ class Session(ZonelessObject):
     """
     merchant_wallet: Optional[MerchantWallet]
     """
-    The merchant wallet that receives the payment. Only populated on the public payment_pages response so the hosted checkout can build the payment transaction.
+    The merchant wallet that receives the payment, used to build the on-chain payment transaction.
+    
+    Only populated on the public response that renders the hosted checkout page.
     """
     merchant: Optional[Merchant]
     """
-    Merchant display details for the hosted checkout page. Resolved from the platform account that owns the session (with branding_settings overrides).
+    Merchant display details for the hosted checkout page, resolved from the platform account that owns the session.
+    
+    Only populated on the public response that renders the hosted checkout page.
     """
     _inner_class_types = {"adaptive_pricing": AdaptivePricing, "after_expiration": AfterExpiration, "automatic_tax": AutomaticTax, "branding_settings": BrandingSettings, "collected_information": CollectedInformation, "consent": Consent, "consent_collection": ConsentCollection, "currency_conversion": CurrencyConversion, "custom_fields": CustomField, "custom_text": CustomText, "customer_details": CustomerDetails, "discounts": Discount, "invoice_creation": InvoiceCreation, "managed_payments": ManagedPayments, "name_collection": NameCollection, "payment_method_configuration_details": PaymentMethodConfigurationDetails, "permissions": Permissions, "phone_number_collection": PhoneNumberCollection, "presentment_details": PresentmentDetails, "saved_payment_method_options": SavedPaymentMethodOptions, "shipping_address_collection": ShippingAddressCollection, "shipping_cost": ShippingCost, "shipping_options": ShippingOption, "after_completion": AfterCompletion, "tax_id_collection": TaxIdCollection, "total_details": TotalDetails, "wallet_options": WalletOptions, "payment_details": PaymentDetails, "merchant_wallet": MerchantWallet, "merchant": Merchant}

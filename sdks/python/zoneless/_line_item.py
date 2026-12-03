@@ -46,11 +46,11 @@ class LineItem(ZonelessObject):
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the line item.
     """
     object: Literal["item"]
     """
-    String representing the object's type. Objects of the same type share the same value.
+    String representing the object's type. Always `item`.
     """
     amount_discount: int
     """
@@ -70,11 +70,11 @@ class LineItem(ZonelessObject):
     """
     currency: str
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency.
+    Three-letter ISO currency code, in lowercase.
     """
     description: Optional[str]
     """
-    An arbitrary string attached to the object. Defaults to product name.
+    An arbitrary string attached to the object. Defaults to the product name.
     """
     discounts: Optional[List[Discount]]
     """
@@ -86,7 +86,7 @@ class LineItem(ZonelessObject):
     """
     price: Optional["Price"]
     """
-    The price used to generate the line item.
+    The [Price](https://docs.zoneless.com/prices/object) object used to generate the line item.
     """
     quantity: Optional[int]
     """

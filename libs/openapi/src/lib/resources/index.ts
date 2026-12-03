@@ -5,13 +5,16 @@ import { BALANCE_RESOURCE } from './balance';
 import { BALANCE_TRANSACTION_RESOURCE } from './balanceTransactions';
 import { BILLING_RESOURCE } from './billing';
 import { CHARGE_RESOURCE } from './charges';
+import { CHECKOUT_SESSION_RESOURCE } from './checkoutSessions';
 import { CUSTOMER_RESOURCE } from './customers';
 import { EVENT_RESOURCE } from './events';
 import { EXTERNAL_ACCOUNT_RESOURCE } from './externalAccounts';
+import { IDENTITY_VERIFICATION_SESSION_RESOURCE } from './identityVerificationSessions';
 import { INVOICE_ITEM_RESOURCE } from './invoiceItems';
 import { INVOICE_RESOURCE } from './invoices';
 import { LOGIN_LINK_RESOURCE } from './loginLinks';
 import { PAYMENT_INTENT_RESOURCE } from './paymentIntents';
+import { PAYMENT_LINK_RESOURCE } from './paymentLinks';
 import { PAYOUT_RESOURCE } from './payouts';
 import { PERSON_RESOURCE } from './persons';
 import { PRICE_RESOURCE } from './prices';
@@ -29,13 +32,16 @@ export const RESOURCES: ApiResource[] = [
   BALANCE_TRANSACTION_RESOURCE,
   BILLING_RESOURCE,
   CHARGE_RESOURCE,
+  CHECKOUT_SESSION_RESOURCE,
   CUSTOMER_RESOURCE,
   EVENT_RESOURCE,
   EXTERNAL_ACCOUNT_RESOURCE,
+  IDENTITY_VERIFICATION_SESSION_RESOURCE,
   INVOICE_ITEM_RESOURCE,
   INVOICE_RESOURCE,
   LOGIN_LINK_RESOURCE,
   PAYMENT_INTENT_RESOURCE,
+  PAYMENT_LINK_RESOURCE,
   PAYOUT_RESOURCE,
   PERSON_RESOURCE,
   PRICE_RESOURCE,

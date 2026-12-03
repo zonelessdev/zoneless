@@ -39,6 +39,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.
+        
+        Platforms create sessions for their connected accounts. A connected account can create a session for itself only, and must pass its own ID as `related_account`.
         """
         return cast(
             "VerificationSession",
@@ -58,6 +60,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.
+        
+        Platforms create sessions for their connected accounts. A connected account can create a session for itself only, and must pass its own ID as `related_account`.
         """
         return cast(
             "VerificationSession",
@@ -163,6 +167,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.
+        
+        The session `type` cannot be changed once it is created, and a request with no parameters is rejected.
         """
         return cast(
             "VerificationSession",
@@ -186,6 +192,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.
+        
+        The session `type` cannot be changed once it is created, and a request with no parameters is rejected.
         """
         return cast(
             "VerificationSession",
@@ -255,6 +263,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.
+        
+        The session is marked `redacted` as soon as the request succeeds, rather than reporting a redaction in progress.
         """
         return cast(
             "VerificationSession",
@@ -278,6 +288,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.
+        
+        The session is marked `redacted` as soon as the request succeeds, rather than reporting a redaction in progress.
         """
         return cast(
             "VerificationSession",
