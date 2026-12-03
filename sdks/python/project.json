@@ -9,14 +9,14 @@
     "generate": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx tsx sdks/python/generator/Generate.ts"
+        "command": "npx tsx --tsconfig tsconfig.base.json sdks/python/generator/Generate.ts"
       }
     },
     "check": {
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "npx tsx sdks/python/generator/Generate.ts --check",
+          "npx tsx --tsconfig tsconfig.base.json sdks/python/generator/Generate.ts --check",
           "sdks/python/.venv/bin/python -m pytest sdks/python/tests -q"
         ],
         "parallel": false

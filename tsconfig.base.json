@@ -16,6 +16,7 @@
     "baseUrl": ".",
     "paths": {
       "@zoneless/node": ["sdks/node/src/index.ts"],
+      "@zoneless/openapi": ["libs/openapi/src/index.ts"],
       "@zoneless/shared-types": ["libs/shared-types/src/index.ts"],
       "@zoneless/shared-schemas": ["libs/shared-schemas/src/index.ts"]
     }
