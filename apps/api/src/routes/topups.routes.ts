@@ -167,7 +167,7 @@ router.get(
         endingBefore,
         created,
         status,
-        filters: amount ? { amount } : undefined,
+        ranges: { amount },
       });
 
       res.json(result);

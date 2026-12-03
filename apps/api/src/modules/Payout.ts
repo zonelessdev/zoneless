@@ -27,7 +27,12 @@ import {
   PayoutBatchBuildResponse,
   PayoutBatchBroadcastResponse,
 } from '@zoneless/shared-types';
-import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
+import {
+  ListHelper,
+  ListOptions,
+  ListResult,
+  TimestampFilter,
+} from '../utils/ListHelper';
 import { ValidateUpdate } from './Util';
 import {
   CreatePayoutSchema,
@@ -43,17 +48,11 @@ import { IdentityLiteModule } from './identity/IdentityLite';
 /**
  * Extended list options for payouts with additional filters
  */
-export interface PayoutListOptions extends Omit<ListOptions, 'filters'> {
+export interface PayoutListOptions
+  extends Omit<ListOptions, 'filters' | 'ranges'> {
   status?: PayoutType['status'];
   destination?: string;
-  arrivalDate?:
-    | {
-        gt?: number;
-        gte?: number;
-        lt?: number;
-        lte?: number;
-      }
-    | number;
+  arrivalDate?: TimestampFilter;
 }
 
 /**
@@ -400,21 +399,11 @@ export class PayoutModule {
     if (status) filters.status = status;
     if (destination) filters.destination = destination;
 
-    // Use the list helper for basic pagination
-    let result = await this.listHelper.List({
+    return this.listHelper.List({
       ...listOptions,
       filters,
+      ranges: { arrival_date: arrivalDate },
     });
-
-    // Apply arrival_date filter (post-filter since it's not in the standard ListHelper)
-    if (arrivalDate) {
-      result = {
-        ...result,
-        data: this.FilterByArrivalDate(result.data, arrivalDate),
-      };
-    }
-
-    return result;
   }
 
   /**
@@ -442,43 +431,11 @@ export class PayoutModule {
     if (destination) filters.destination = destination;
 
     // Use the platform list helper which queries by platform_account
-    let result = await this.platformListHelper.List({
+    return this.platformListHelper.List({
       ...listOptions,
       account: platformAccount, // This will query platform_account field
       filters,
-    });
-
-    // Apply arrival_date filter (post-filter since it's not in the standard ListHelper)
-    if (arrivalDate) {
-      result = {
-        ...result,
-        data: this.FilterByArrivalDate(result.data, arrivalDate),
-      };
-    }
-
-    return result;
-  }
-
-  /**
-   * Filter payouts by arrival_date
-   */
-  private FilterByArrivalDate(
-    payouts: PayoutType[],
-    arrivalDate:
-      | { gt?: number; gte?: number; lt?: number; lte?: number }
-      | number
-  ): PayoutType[] {
-    if (typeof arrivalDate === 'number') {
-      return payouts.filter((p) => p.arrival_date === arrivalDate);
-    }
-
-    return payouts.filter((payout) => {
-      const date = payout.arrival_date;
-      if (arrivalDate.gt !== undefined && date <= arrivalDate.gt) return false;
-      if (arrivalDate.gte !== undefined && date < arrivalDate.gte) return false;
-      if (arrivalDate.lt !== undefined && date >= arrivalDate.lt) return false;
-      if (arrivalDate.lte !== undefined && date > arrivalDate.lte) return false;
-      return true;
+      ranges: { arrival_date: arrivalDate },
     });
   }
 

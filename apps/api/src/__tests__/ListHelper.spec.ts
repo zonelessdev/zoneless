@@ -74,6 +74,23 @@ describe('ListHelper', () => {
     expect(result).toMatchObject({ has_more: true, data: ITEMS.slice(0, 2) });
   });
 
+  it('turns a range into one condition for each of its ends', async () => {
+    await helper.List({
+      created: { gte: 10, lt: 20 },
+      ranges: { amount: 500, arrival_date: undefined },
+    });
+
+    expect(db.Query).toHaveBeenCalledWith(
+      expect.objectContaining({
+        parameters: [
+          { key: 'created', operator: '>=', value: 10 },
+          { key: 'created', operator: '<', value: 20 },
+          { key: 'amount', operator: '==', value: 500 },
+        ],
+      })
+    );
+  });
+
   it.each([
     [{ startingAfter: 'cus_missing' }, 'Invalid starting_after ID'],
     [{ endingBefore: 'cus_missing' }, 'Invalid ending_before ID'],
