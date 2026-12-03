@@ -1,3 +1,4 @@
+import * as SwaggerParser from '@apidevtools/swagger-parser';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BuildSpec, OperationId } from './BuildSpec';
@@ -56,6 +57,50 @@ describe('BuildSpec', () => {
     );
     // Run `npx nx run openapi:generate` if this fails.
     expect(JSON.parse(JSON.stringify(spec))).toEqual(committed);
+  });
+
+  it('is a valid OpenAPI 3.1 document', async () => {
+    // validate() resolves references in place, so it gets its own copy.
+    const document = JSON.parse(JSON.stringify(spec));
+
+    await expect(SwaggerParser.validate(document)).resolves.toMatchObject({
+      openapi: '3.1.0',
+    });
+  });
+
+  it('uses only JSON Schema types', () => {
+    // The validator checks document structure but does not look inside schemas.
+    const allowed = [
+      'array',
+      'boolean',
+      'integer',
+      'null',
+      'number',
+      'object',
+      'string',
+    ];
+    const types = new Set<string>();
+    JSON.stringify(spec, (key, value) => {
+      if (
+        key === 'type' &&
+        (typeof value === 'string' || Array.isArray(value))
+      ) {
+        [value].flat().forEach((type) => types.add(type));
+      }
+      return value;
+    });
+
+    // Security schemes also have a `type`.
+    types.delete('apiKey');
+    expect(allowed).toEqual(expect.arrayContaining([...types]));
+  });
+
+  it('gives every operation a unique operationId', () => {
+    const operationIds = Object.values(spec.paths).flatMap((methods) =>
+      Object.values(methods).map((operation) => operation.operationId)
+    );
+
+    expect(new Set(operationIds).size).toBe(operationIds.length);
   });
 
   it('describes every declared operation', () => {
