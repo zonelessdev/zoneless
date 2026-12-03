@@ -69,6 +69,8 @@ class PaymentIntentUpdateParams(TypedDict):
     payment_method_data: NotRequired["PaymentIntentUpdateParamsPaymentMethodData"]
     """
     If provided, this hash is used to create a PaymentMethod, which is set as the `payment_method` of this PaymentIntent.
+    
+    Creating a PaymentMethod this way is not yet supported, and a request that includes this hash is rejected. Pass the ID of an existing PaymentMethod in `payment_method` instead.
     """
     payment_method_options: NotRequired["PaymentIntentUpdateParamsPaymentMethodOptions"]
     """
