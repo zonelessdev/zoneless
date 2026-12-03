@@ -2,6 +2,8 @@ import type { ZodObject } from 'zod';
 
 export type HttpMethod = 'get' | 'post' | 'delete';
 
+export const HTTP_METHODS: HttpMethod[] = ['get', 'post', 'delete'];
+
 /** A response body: a named type from `@zoneless/shared-types`, or a list of one. */
 export type OperationResponse = { type: string } | { list: string };
 
@@ -43,6 +45,8 @@ export interface JsonSchema {
   anyOf?: JsonSchema[];
   allOf?: JsonSchema[];
   additionalProperties?: boolean | JsonSchema;
+  /** OpenAPI 3.0 only; 3.1 uses a `null` type instead. */
+  nullable?: boolean;
   [keyword: string]: unknown;
 }
 
