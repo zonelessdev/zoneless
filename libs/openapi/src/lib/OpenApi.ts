@@ -21,6 +21,8 @@ export interface ApiOperation {
   response: OperationResponse;
   /** Success status code. Defaults to 200. */
   status?: number;
+  /** True for an endpoint Stripe does not have. */
+  extension?: boolean;
 }
 
 export interface JsonSchema {
@@ -54,6 +56,7 @@ export interface OpenApiOperation {
   summary: string;
   description: string;
   tags?: string[];
+  'x-zoneless-extension'?: boolean;
   parameters?: (OpenApiParameter | { $ref: string })[];
   requestBody?: { required?: boolean; content: OpenApiContent };
   responses: Record<string, { description: string; content?: OpenApiContent }>;

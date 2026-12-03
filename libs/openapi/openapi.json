@@ -6,6 +6,1540 @@
     "description": "Stripe-compatible payments API that settles in USDC on Solana."
   },
   "paths": {
+    "/v1/account_links": {
+      "post": {
+        "operationId": "PostAccountLinks",
+        "summary": "Create an account link",
+        "description": "Creates an AccountLink object that includes a single-use URL that the platform can redirect their user to in order to take them through the onboarding flow. Account links expire after 1 hour.",
+        "tags": ["Account Links"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The identifier of the account to create an account link for."
+                  },
+                  "refresh_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The URL the user will be redirected to if the account link is expired, has been previously visited, or is otherwise invalid. It should generate a new account link with the same parameters and redirect the user to that link's URL."
+                  },
+                  "return_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The URL that the user will be redirected to upon leaving or completing the linked flow."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["account_onboarding", "account_update"],
+                    "description": "The type of account link the user is requesting. `account_onboarding` provides a form for inputting outstanding requirements. `account_update` displays the fields that are already populated and allows them to be edited."
+                  }
+                },
+                "required": ["account", "type", "refresh_url", "return_url"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts": {
+      "post": {
+        "operationId": "PostAccounts",
+        "summary": "Create an account",
+        "description": "Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.",
+        "tags": ["Accounts"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "business_profile": {
+                    "type": "object",
+                    "properties": {
+                      "mcc": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 4
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The merchant category code for the account. MCCs classify businesses by type. Optional for USDC payout platforms, but available for record-keeping or compliance purposes."
+                      },
+                      "name": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 255
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The customer-facing business name."
+                      },
+                      "product_description": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 40000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Internal-only description of the product sold by, or service provided by, the business. Useful for the platform's own risk assessment and record-keeping."
+                      },
+                      "support_email": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "email"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A publicly available email address for sending support issues to."
+                      },
+                      "support_phone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A publicly available phone number to call with support issues."
+                      },
+                      "support_url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A publicly available website for handling support issues."
+                      },
+                      "url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The business's publicly available website."
+                      }
+                    },
+                    "description": "Business information about the account."
+                  },
+                  "business_type": {
+                    "type": "string",
+                    "enum": [
+                      "individual",
+                      "company",
+                      "non_profit",
+                      "government_entity"
+                    ],
+                    "description": "The business type. Most connected accounts are `individual`."
+                  },
+                  "capabilities": {
+                    "type": "object",
+                    "properties": {
+                      "transfers": {
+                        "type": "object",
+                        "properties": {
+                          "requested": {
+                            "type": "boolean",
+                            "description": "Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays."
+                          }
+                        },
+                        "description": "The transfers capability allows your platform to send transfers to this account."
+                      },
+                      "usdc_payouts": {
+                        "type": "object",
+                        "properties": {
+                          "requested": {
+                            "type": "boolean",
+                            "description": "Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays."
+                          }
+                        },
+                        "description": "The USDC payouts capability allows the account to receive USDC payouts to their Solana wallet.",
+                        "x-zoneless-extension": true
+                      }
+                    },
+                    "description": "The capabilities requested for this account. Capabilities become `active` after the account completes onboarding."
+                  },
+                  "controller": {
+                    "type": "object",
+                    "properties": {
+                      "fees": {
+                        "type": "object",
+                        "properties": {
+                          "payer": {
+                            "type": "string",
+                            "enum": [
+                              "account",
+                              "application",
+                              "application_custom",
+                              "application_express"
+                            ],
+                            "description": "The party responsible for paying fees on this account."
+                          }
+                        },
+                        "required": ["payer"],
+                        "description": "Configuration for who pays fees for this account."
+                      },
+                      "losses": {
+                        "type": "object",
+                        "properties": {
+                          "payments": {
+                            "type": "string",
+                            "enum": ["application", "zoneless"],
+                            "description": "Who is liable for negative balances. Defaults to `application` (your platform)."
+                          }
+                        },
+                        "required": ["payments"],
+                        "description": "Negative balance liability configuration."
+                      },
+                      "requirement_collection": {
+                        "type": "string",
+                        "enum": ["application", "zoneless"],
+                        "description": "Who is responsible for collecting the information this account is required to provide: your platform (`application`) or Zoneless (`zoneless`)."
+                      },
+                      "zoneless_dashboard": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": ["express", "full", "none"],
+                            "description": "Dashboard access level. Defaults to `express`."
+                          }
+                        },
+                        "required": ["type"],
+                        "description": "Dashboard access configuration.",
+                        "x-zoneless-extension": true
+                      }
+                    },
+                    "description": "Configuration for account control. For most Express accounts you can omit this; sensible defaults are applied."
+                  },
+                  "country": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 2,
+                    "description": "The country in which the account holder resides, or in which the business is legally established, as an ISO 3166-1 alpha-2 country code."
+                  },
+                  "default_currency": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Currency code representing the default currency for the account. This is typically `usdc`."
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts."
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "branding": {
+                        "type": "object",
+                        "properties": {
+                          "icon": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "An icon for the account. Must be square and at least 128px x 128px."
+                          },
+                          "logo": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A logo for the account that will be used in the dashboard."
+                          },
+                          "primary_color": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^#[0-9A-Fa-f]{6}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A CSS hex color value representing the primary branding color for this account, for example `#663399`."
+                          },
+                          "secondary_color": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^#[0-9A-Fa-f]{6}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A CSS hex color value representing the secondary branding color for this account."
+                          }
+                        },
+                        "description": "Settings used to apply the account's branding to the dashboard and other Zoneless surfaces."
+                      },
+                      "dashboard": {
+                        "type": "object",
+                        "properties": {
+                          "display_name": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 255
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The display name for this account. Used on the dashboard to differentiate between accounts."
+                          },
+                          "timezone": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The timezone used in the dashboard for this account, as an IANA Time Zone Database name."
+                          }
+                        },
+                        "description": "Settings used to configure the account within the dashboard."
+                      },
+                      "identity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "didit": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "api_key": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 512
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit application API key. Write-only: it is encrypted at rest and never returned."
+                                      },
+                                      "kyb_workflow_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 255
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit KYB workflow ID used for company, non-profit and government accounts. When unset, business accounts fall back to `workflow_id`."
+                                      },
+                                      "webhook_secret": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 512
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit webhook destination shared secret. Write-only: it is encrypted at rest and never returned."
+                                      },
+                                      "workflow_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 255
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit KYC workflow ID used for individual verification sessions."
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Credentials for the platform's own Didit account."
+                              },
+                              "provider": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": ["didit"]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Active identity verification provider."
+                              },
+                              "rules": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "country_thresholds": {
+                                        "anyOf": [
+                                          {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "countries": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 2,
+                                                    "maxLength": 2
+                                                  },
+                                                  "description": "ISO 3166-1 alpha-2 country codes this override applies to."
+                                                },
+                                                "payout_volume_threshold_cents": {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "description": "Lifetime paid payout volume, in cents, after which identity document verification becomes due."
+                                                }
+                                              },
+                                              "required": [
+                                                "countries",
+                                                "payout_volume_threshold_cents"
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Per-country payout volume thresholds. The first row matching the account's country wins over the default."
+                                      },
+                                      "payout_volume_threshold_cents": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 0
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Default lifetime paid payout volume, in cents, after which identity document verification becomes due when no country override matches. Null or omitted means no default threshold."
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Rules that promote identity verification requirements onto connected accounts."
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Identity verification (KYC) provider configuration. Only applicable for platform accounts.",
+                        "x-zoneless-extension": true
+                      },
+                      "payouts": {
+                        "type": "object",
+                        "properties": {
+                          "debit_negative_balances": {
+                            "type": "boolean",
+                            "description": "Whether future payouts are reduced to recover negative balances."
+                          },
+                          "schedule": {
+                            "type": "object",
+                            "properties": {
+                              "delay_days": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "minimum"
+                                  }
+                                ],
+                                "description": "The number of days funds are held before being paid out. May also be set to `minimum`, representing the lowest available value for the account country. Default is `minimum`."
+                              },
+                              "interval": {
+                                "type": "string",
+                                "enum": [
+                                  "daily",
+                                  "weekly",
+                                  "monthly",
+                                  "manual"
+                                ],
+                                "description": "How frequently available funds are paid out. One of `daily`, `manual`, `weekly`, or `monthly`. Default is `daily`."
+                              },
+                              "monthly_anchor": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31,
+                                "description": "The day of the month when available funds are paid out, specified as a number between 1 and 31. Required and applicable only if `interval` is `monthly`."
+                              },
+                              "weekly_anchor": {
+                                "type": "string",
+                                "enum": [
+                                  "monday",
+                                  "tuesday",
+                                  "wednesday",
+                                  "thursday",
+                                  "friday",
+                                  "saturday",
+                                  "sunday"
+                                ],
+                                "description": "The day of the week when available funds are paid out. Required and applicable only if `interval` is `weekly`."
+                              }
+                            },
+                            "description": "Details on when funds from transfers are available, and when they are paid out to an external wallet."
+                          },
+                          "statement_descriptor": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 22
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "An internal label for payouts from this account. Stored for reference; it does not appear on blockchain transactions."
+                          }
+                        },
+                        "description": "Settings specific to the account's payouts."
+                      },
+                      "privacy_url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+                        "x-zoneless-extension": true
+                      },
+                      "terms_url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+                        "x-zoneless-extension": true
+                      }
+                    },
+                    "description": "Options for customizing how the account functions within Zoneless."
+                  },
+                  "tos_acceptance": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "The Unix timestamp marking when the account representative accepted their service agreement. Required if `ip` or `user_agent` is provided."
+                      },
+                      "ip": {
+                        "type": "string",
+                        "description": "The IP address from which the account representative accepted their service agreement. Required if `date` or `user_agent` is provided."
+                      },
+                      "service_agreement": {
+                        "type": "string",
+                        "enum": ["full", "recipient"],
+                        "description": "The user's service agreement type. `full` is the full Zoneless services agreement; `recipient` is a limited agreement for recipient-only accounts."
+                      },
+                      "user_agent": {
+                        "type": "string",
+                        "description": "The user agent of the browser from which the account representative accepted their service agreement."
+                      }
+                    },
+                    "description": "Details on the account's acceptance of the Zoneless Services Agreement. This can only be updated for accounts where `controller.requirement_collection` is `application`, which includes Custom accounts. Defaults to a `full` service agreement when empty."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["standard", "express", "custom", "none"],
+                    "description": "The type of account to create. Defaults to `express` if not specified."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetAccounts",
+        "summary": "List all connected accounts",
+        "description": "Returns a list of accounts connected to your platform. This endpoint requires a platform API key.",
+        "tags": ["Accounts"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return connected accounts that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only return connected accounts with this status.",
+            "schema": {
+              "type": "string",
+              "enum": ["restricted", "in_review", "rejected", "enabled"],
+              "x-zoneless-extension": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Account"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/me": {
+      "get": {
+        "operationId": "GetAccountsMe",
+        "summary": "Retrieve your own account",
+        "description": "Retrieves the account that the API key belongs to.",
+        "tags": ["Accounts"],
+        "x-zoneless-extension": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account}": {
+      "get": {
+        "operationId": "GetAccountsAccount",
+        "summary": "Retrieve an account",
+        "description": "Retrieves the details of an account.",
+        "tags": ["Accounts"],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostAccountsAccount",
+        "summary": "Update an account",
+        "description": "Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
+        "tags": ["Accounts"],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "business_profile": {
+                    "type": "object",
+                    "properties": {
+                      "mcc": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 4
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The merchant category code for the account. MCCs classify businesses by type. Optional for USDC payout platforms, but available for record-keeping or compliance purposes."
+                      },
+                      "name": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 255
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The customer-facing business name."
+                      },
+                      "product_description": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 40000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Internal-only description of the product sold by, or service provided by, the business. Useful for the platform's own risk assessment and record-keeping."
+                      },
+                      "support_email": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "email"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A publicly available email address for sending support issues to."
+                      },
+                      "support_phone": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A publicly available phone number to call with support issues."
+                      },
+                      "support_url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A publicly available website for handling support issues."
+                      },
+                      "url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "The business's publicly available website."
+                      }
+                    },
+                    "description": "Business information about the account."
+                  },
+                  "business_type": {
+                    "type": "string",
+                    "enum": [
+                      "individual",
+                      "company",
+                      "non_profit",
+                      "government_entity"
+                    ],
+                    "description": "The business type. Most connected accounts are `individual`."
+                  },
+                  "capabilities": {
+                    "type": "object",
+                    "properties": {
+                      "transfers": {
+                        "type": "object",
+                        "properties": {
+                          "requested": {
+                            "type": "boolean",
+                            "description": "Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays."
+                          }
+                        },
+                        "description": "The transfers capability allows your platform to send transfers to this account."
+                      },
+                      "usdc_payouts": {
+                        "type": "object",
+                        "properties": {
+                          "requested": {
+                            "type": "boolean",
+                            "description": "Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays."
+                          }
+                        },
+                        "description": "The USDC payouts capability allows the account to receive USDC payouts to their Solana wallet.",
+                        "x-zoneless-extension": true
+                      }
+                    },
+                    "description": "The capabilities requested for this account. Capabilities become `active` after the account completes onboarding."
+                  },
+                  "default_currency": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Currency code representing the default currency for the account. This is typically `usdc`."
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts."
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "branding": {
+                        "type": "object",
+                        "properties": {
+                          "icon": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "An icon for the account. Must be square and at least 128px x 128px."
+                          },
+                          "logo": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A logo for the account that will be used in the dashboard."
+                          },
+                          "primary_color": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^#[0-9A-Fa-f]{6}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A CSS hex color value representing the primary branding color for this account, for example `#663399`."
+                          },
+                          "secondary_color": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^#[0-9A-Fa-f]{6}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A CSS hex color value representing the secondary branding color for this account."
+                          }
+                        },
+                        "description": "Settings used to apply the account's branding to the dashboard and other Zoneless surfaces."
+                      },
+                      "dashboard": {
+                        "type": "object",
+                        "properties": {
+                          "display_name": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 255
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The display name for this account. Used on the dashboard to differentiate between accounts."
+                          },
+                          "timezone": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The timezone used in the dashboard for this account, as an IANA Time Zone Database name."
+                          }
+                        },
+                        "description": "Settings used to configure the account within the dashboard."
+                      },
+                      "identity": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "didit": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "api_key": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 512
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit application API key. Write-only: it is encrypted at rest and never returned."
+                                      },
+                                      "kyb_workflow_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 255
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit KYB workflow ID used for company, non-profit and government accounts. When unset, business accounts fall back to `workflow_id`."
+                                      },
+                                      "webhook_secret": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 512
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit webhook destination shared secret. Write-only: it is encrypted at rest and never returned."
+                                      },
+                                      "workflow_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 255
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Didit KYC workflow ID used for individual verification sessions."
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Credentials for the platform's own Didit account."
+                              },
+                              "provider": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": ["didit"]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Active identity verification provider."
+                              },
+                              "rules": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "country_thresholds": {
+                                        "anyOf": [
+                                          {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "countries": {
+                                                  "minItems": 1,
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "minLength": 2,
+                                                    "maxLength": 2
+                                                  },
+                                                  "description": "ISO 3166-1 alpha-2 country codes this override applies to."
+                                                },
+                                                "payout_volume_threshold_cents": {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "description": "Lifetime paid payout volume, in cents, after which identity document verification becomes due."
+                                                }
+                                              },
+                                              "required": [
+                                                "countries",
+                                                "payout_volume_threshold_cents"
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Per-country payout volume thresholds. The first row matching the account's country wins over the default."
+                                      },
+                                      "payout_volume_threshold_cents": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": 0
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Default lifetime paid payout volume, in cents, after which identity document verification becomes due when no country override matches. Null or omitted means no default threshold."
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Rules that promote identity verification requirements onto connected accounts."
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Identity verification (KYC) provider configuration. Only applicable for platform accounts.",
+                        "x-zoneless-extension": true
+                      },
+                      "payouts": {
+                        "type": "object",
+                        "properties": {
+                          "debit_negative_balances": {
+                            "type": "boolean",
+                            "description": "Whether future payouts are reduced to recover negative balances."
+                          },
+                          "schedule": {
+                            "type": "object",
+                            "properties": {
+                              "delay_days": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "minimum"
+                                  }
+                                ],
+                                "description": "The number of days funds are held before being paid out. May also be set to `minimum`, representing the lowest available value for the account country. Default is `minimum`."
+                              },
+                              "interval": {
+                                "type": "string",
+                                "enum": [
+                                  "daily",
+                                  "weekly",
+                                  "monthly",
+                                  "manual"
+                                ],
+                                "description": "How frequently available funds are paid out. One of `daily`, `manual`, `weekly`, or `monthly`. Default is `daily`."
+                              },
+                              "monthly_anchor": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31,
+                                "description": "The day of the month when available funds are paid out, specified as a number between 1 and 31. Required and applicable only if `interval` is `monthly`."
+                              },
+                              "weekly_anchor": {
+                                "type": "string",
+                                "enum": [
+                                  "monday",
+                                  "tuesday",
+                                  "wednesday",
+                                  "thursday",
+                                  "friday",
+                                  "saturday",
+                                  "sunday"
+                                ],
+                                "description": "The day of the week when available funds are paid out. Required and applicable only if `interval` is `weekly`."
+                              }
+                            },
+                            "description": "Details on when funds from transfers are available, and when they are paid out to an external wallet."
+                          },
+                          "statement_descriptor": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 22
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "An internal label for payouts from this account. Stored for reference; it does not appear on blockchain transactions."
+                          }
+                        },
+                        "description": "Settings specific to the account's payouts."
+                      },
+                      "privacy_url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+                        "x-zoneless-extension": true
+                      },
+                      "terms_url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+                        "x-zoneless-extension": true
+                      }
+                    },
+                    "description": "Options for customizing how the account functions within Zoneless."
+                  },
+                  "tos_acceptance": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "description": "The Unix timestamp marking when the account representative accepted their service agreement. Required if `ip` or `user_agent` is provided."
+                      },
+                      "ip": {
+                        "type": "string",
+                        "description": "The IP address from which the account representative accepted their service agreement. Required if `date` or `user_agent` is provided."
+                      },
+                      "service_agreement": {
+                        "type": "string",
+                        "enum": ["full", "recipient"],
+                        "description": "The user's service agreement type. `full` is the full Zoneless services agreement; `recipient` is a limited agreement for recipient-only accounts."
+                      },
+                      "user_agent": {
+                        "type": "string",
+                        "description": "The user agent of the browser from which the account representative accepted their service agreement."
+                      }
+                    },
+                    "description": "Details on the account's acceptance of the Zoneless Services Agreement. This can only be updated for accounts where `controller.requirement_collection` is `application`, which includes Custom accounts. Defaults to a `full` service agreement when empty."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteAccountsAccount",
+        "summary": "Delete an account",
+        "description": "Deletes a connected account that you manage.",
+        "tags": ["Accounts"],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletedResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account}/reject": {
+      "post": {
+        "operationId": "PostAccountsAccountReject",
+        "summary": "Reject an account",
+        "description": "Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero.",
+        "tags": ["Accounts"],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pause_payouts": {
+                    "description": "When `true` (the default), payouts are paused as well. Payments are always paused on reject.",
+                    "x-zoneless-extension": true,
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": ["fraud", "terms_of_service", "other"],
+                    "description": "The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`."
+                  }
+                },
+                "required": ["reason"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/charges": {
       "post": {
         "operationId": "PostCharges",
@@ -6045,6 +7579,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvoiceDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account}/login_links": {
+      "post": {
+        "operationId": "PostAccountsAccountLoginLinks",
+        "summary": "Create a login link",
+        "description": "Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.",
+        "tags": ["Login Links"],
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginLink"
                 }
               }
             }
@@ -13986,6 +15563,824 @@
   },
   "components": {
     "schemas": {
+      "Account": {
+        "description": "Stripe-compatible Account object for Zoneless Connect.",
+        "title": "Account",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object (e.g., \"acct_z1234...\")",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Always \"account\"",
+            "type": "string",
+            "enum": ["account"]
+          },
+          "business_profile": {
+            "description": "Business information about the account.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountBusinessProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business_type": {
+            "description": "The business type. Individual, company, non-profit, or government entity.",
+            "type": ["string", "null"],
+            "enum": [
+              "individual",
+              "company",
+              "non_profit",
+              "government_entity",
+              null
+            ]
+          },
+          "capabilities": {
+            "description": "A hash containing the set of capabilities that was requested for this account and their associated states.",
+            "$ref": "#/components/schemas/AccountCapabilities"
+          },
+          "charges_enabled": {
+            "description": "Whether the account can accept charges/payments",
+            "type": "boolean"
+          },
+          "controller": {
+            "description": "Information about the controller of this account.",
+            "$ref": "#/components/schemas/AccountController"
+          },
+          "country": {
+            "description": "The account's country (ISO 3166-1 alpha-2)",
+            "type": "string"
+          },
+          "created": {
+            "description": "Unix timestamp in seconds when the account was created",
+            "type": "number"
+          },
+          "default_currency": {
+            "description": "Three-letter currency code, in lowercase (e.g., \"usdc\")",
+            "type": "string"
+          },
+          "details_submitted": {
+            "description": "Whether account details have been submitted",
+            "type": "boolean"
+          },
+          "email": {
+            "description": "An email address associated with the account",
+            "type": ["string", "null"]
+          },
+          "external_accounts": {
+            "description": "External accounts (wallets) attached to this account. Only returned for requests where controller.is_controller is true.",
+            "$ref": "#/components/schemas/AccountExternalAccounts"
+          },
+          "future_requirements": {
+            "description": "Information about future requirements for the account. Shows requirements that will be needed in the future.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountFutureRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "individual": {
+            "description": "Information about the person represented by the account. Only present when business_type is \"individual\".",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "login_links": {
+            "description": "Login links for the Express dashboard. Only returned for Express accounts.",
+            "$ref": "#/components/schemas/AccountLoginLinks"
+          },
+          "metadata": {
+            "description": "Set of key-value pairs for storing additional information",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "payouts_enabled": {
+            "description": "Whether payouts can be sent to the external wallet",
+            "type": "boolean"
+          },
+          "requirements": {
+            "description": "Information about the requirements for the account. Shows what information is needed to enable capabilities.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "description": "Account settings for various features.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tos_acceptance": {
+            "description": "Details on the acceptance of the Terms of Service",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountTosAcceptance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "description": "The Zoneless account type. - express: Zoneless-hosted onboarding and dashboard - custom: Platform handles onboarding, Zoneless handles payouts - standard: Full dashboard access (rarely used) - none: Created with controller attributes that don't map to a type",
+            "type": "string",
+            "enum": ["express", "none", "standard", "custom"]
+          },
+          "platform_account": {
+            "description": "The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own id). This enables multi-tenant operation where multiple platforms can each have their own connected accounts.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "managed": {
+            "description": "Managed-hosting metadata, set by the instance operator (operator mode only). When `disabled` is true, all API access for the platform and its connected accounts is rejected.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountManaged"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "charges_enabled",
+          "country",
+          "created",
+          "default_currency",
+          "details_submitted",
+          "metadata",
+          "payouts_enabled",
+          "platform_account"
+        ]
+      },
+      "AccountBrandingSettings": {
+        "title": "AccountBrandingSettings",
+        "type": "object",
+        "properties": {
+          "icon": {
+            "description": "An icon for the account (file upload ID or URL)",
+            "type": ["string", "null"]
+          },
+          "logo": {
+            "description": "A logo for the account (file upload ID or URL)",
+            "type": ["string", "null"]
+          },
+          "primary_color": {
+            "description": "A CSS hex color value for the primary branding color",
+            "type": ["string", "null"]
+          },
+          "secondary_color": {
+            "description": "A CSS hex color value for the secondary branding color",
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "AccountBusinessProfile": {
+        "title": "AccountBusinessProfile",
+        "type": "object",
+        "properties": {
+          "mcc": {
+            "description": "The merchant category code for the account. MCCs classify businesses by the type of goods or services they provide.",
+            "type": ["string", "null"]
+          },
+          "name": {
+            "description": "The customer-facing business name",
+            "type": ["string", "null"]
+          },
+          "product_description": {
+            "description": "Internal-only description of the product sold or service provided. Used for risk assessment and won't be shown to customers.",
+            "type": ["string", "null"]
+          },
+          "support_email": {
+            "description": "A publicly available email for support",
+            "type": ["string", "null"]
+          },
+          "support_phone": {
+            "description": "A publicly available phone number for support",
+            "type": ["string", "null"]
+          },
+          "support_url": {
+            "description": "A publicly available website for the business",
+            "type": ["string", "null"]
+          },
+          "url": {
+            "description": "The business's public-facing URL",
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "AccountCapabilities": {
+        "title": "AccountCapabilities",
+        "type": "object",
+        "properties": {
+          "transfers": {
+            "description": "The status of the transfers capability",
+            "type": "string",
+            "enum": ["active", "inactive", "pending"]
+          },
+          "usdc_payouts": {
+            "description": "The status of the USDC payouts capability.\n\n- Stripe uses card_payments, we use usdc_payouts",
+            "type": "string",
+            "enum": ["active", "inactive", "pending"],
+            "x-zoneless-extension": true
+          }
+        }
+      },
+      "AccountController": {
+        "title": "AccountController",
+        "type": "object",
+        "properties": {
+          "is_controller": {
+            "description": "`true` if the Connect application retrieving the resource controls the account and can therefore exercise platform controls. Otherwise, this field is null.",
+            "type": "boolean"
+          },
+          "type": {
+            "description": "The controller type. Can be `application` or `account`. For Express accounts, this is typically `application`.",
+            "type": "string",
+            "enum": ["account", "application"]
+          },
+          "fees": {
+            "description": "A hash of configuration for who pays Zoneless fees for product usage on this account.",
+            "type": "object",
+            "properties": {
+              "payer": {
+                "description": "A value indicating the responsible payer of fees. - account: The account is responsible for paying Zoneless fees - application: The Connect application is responsible for Zoneless fees - application_custom: The application is responsible for fees matching Custom account behavior - application_express: The application is responsible for fees matching Express account behavior",
+                "type": "string",
+                "enum": [
+                  "account",
+                  "application",
+                  "application_custom",
+                  "application_express"
+                ]
+              }
+            },
+            "required": ["payer"]
+          },
+          "losses": {
+            "description": "A hash of configuration for products that have negative balance liability.",
+            "type": "object",
+            "properties": {
+              "payments": {
+                "description": "A value indicating who is liable for losses",
+                "type": "string",
+                "enum": ["application", "zoneless"]
+              }
+            },
+            "required": ["payments"]
+          },
+          "requirement_collection": {
+            "description": "A value indicating responsibility for collecting requirements on this account. For Express, this is `zoneless`. For Custom, this is `application`.",
+            "type": "string",
+            "enum": ["application", "zoneless"]
+          },
+          "zoneless_dashboard": {
+            "description": "A hash of configuration for Zoneless-hosted dashboards.",
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "Whether this account has access to the full Zoneless dashboard",
+                "type": "string",
+                "enum": ["express", "full", "none"]
+              }
+            },
+            "required": ["type"]
+          }
+        }
+      },
+      "AccountDashboardSettings": {
+        "title": "AccountDashboardSettings",
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "description": "The display name for this account. This is used on the Zoneless Dashboard to differentiate between accounts.",
+            "type": ["string", "null"]
+          },
+          "timezone": {
+            "description": "The timezone used in the Zoneless Dashboard for this account. A list of possible time zone values is maintained at the IANA Time Zone Database.",
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "AccountDeletedResponse": {
+        "title": "AccountDeletedResponse",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "enum": ["account"]
+          },
+          "deleted": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["id", "object", "deleted"]
+      },
+      "AccountExternalAccounts": {
+        "title": "AccountExternalAccounts",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "String representing the object's type. Always \"list\"",
+            "type": "string",
+            "enum": ["list"]
+          },
+          "data": {
+            "description": "The list of external accounts (wallets)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalWallet"
+            }
+          },
+          "has_more": {
+            "description": "True if there are more external accounts than returned",
+            "type": "boolean"
+          },
+          "total_count": {
+            "description": "The total count of external accounts",
+            "type": "number"
+          },
+          "url": {
+            "description": "The URL where this list can be accessed",
+            "type": "string"
+          }
+        },
+        "required": ["object", "data", "has_more", "total_count", "url"]
+      },
+      "AccountFutureRequirements": {
+        "title": "AccountFutureRequirements",
+        "type": "object",
+        "properties": {
+          "alternatives": {
+            "description": "Fields that are due and can be resolved by providing alternative fields instead.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountRequirementAlternative"
+            }
+          },
+          "current_deadline": {
+            "description": "This is set when there's a deadline for collecting requirements. Unix timestamp in seconds.",
+            "type": ["number", "null"]
+          },
+          "currently_due": {
+            "description": "Fields that are required and must be collected by the specified date.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disabled_reason": {
+            "description": "If the capability is disabled, this explains why.",
+            "type": ["string", "null"]
+          },
+          "errors": {
+            "description": "Fields that are errored and require user intervention.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountRequirementError"
+            }
+          },
+          "eventually_due": {
+            "description": "Fields that need to be collected assuming all volume thresholds are reached.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "past_due": {
+            "description": "Fields that weren't collected by the deadline.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_verification": {
+            "description": "Fields that might become required depending on verification results.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AccountIdentityCountryThreshold": {
+        "title": "AccountIdentityCountryThreshold",
+        "type": "object",
+        "properties": {
+          "countries": {
+            "description": "ISO 3166-1 alpha-2 country codes this override applies to",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "payout_volume_threshold_cents": {
+            "description": "Lifetime paid payout volume (cents) that promotes document IDV",
+            "type": "number"
+          }
+        },
+        "required": ["countries", "payout_volume_threshold_cents"]
+      },
+      "AccountIdentityDiditSettings": {
+        "title": "AccountIdentityDiditSettings",
+        "type": "object",
+        "properties": {
+          "api_key": {
+            "description": "Didit application API key. Write-only: encrypted at rest; redacted (null) on retrieve.",
+            "type": ["string", "null"]
+          },
+          "workflow_id": {
+            "description": "Didit KYC workflow ID used for individual verification sessions",
+            "type": ["string", "null"]
+          },
+          "kyb_workflow_id": {
+            "description": "Didit KYB workflow ID used for company / non-profit / government accounts. When unset, business accounts fall back to workflow_id.",
+            "type": ["string", "null"]
+          },
+          "webhook_secret": {
+            "description": "Didit webhook destination shared secret. Write-only: encrypted at rest; redacted (null) on retrieve.",
+            "type": ["string", "null"]
+          },
+          "api_key_set": {
+            "description": "True when an API key is stored (secrets are never returned).",
+            "type": "boolean",
+            "x-zoneless-extension": true
+          },
+          "webhook_secret_set": {
+            "description": "True when a webhook secret is stored (secrets are never returned).",
+            "type": "boolean",
+            "x-zoneless-extension": true
+          }
+        }
+      },
+      "AccountIdentityRulesSettings": {
+        "title": "AccountIdentityRulesSettings",
+        "type": "object",
+        "properties": {
+          "payout_volume_threshold_cents": {
+            "description": "Default lifetime paid payout volume (cents) that promotes `individual.verification.document` to currently_due when no country override matches. null / omitted = no default threshold.",
+            "type": ["number", "null"]
+          },
+          "country_thresholds": {
+            "description": "Per-country payout volume thresholds. First matching row for `account.country` wins over the default.",
+            "type": ["array", "null"],
+            "items": {
+              "$ref": "#/components/schemas/AccountIdentityCountryThreshold"
+            }
+          }
+        }
+      },
+      "AccountIdentitySettings": {
+        "description": "Platform identity / KYC provider configuration.",
+        "title": "AccountIdentitySettings",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Active identity verification provider",
+            "type": ["string", "null"],
+            "enum": ["didit", null]
+          },
+          "didit": {
+            "description": "Didit BYO credentials (api_key / webhook_secret are write-only)",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountIdentityDiditSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules": {
+            "description": "Rules that promote IDV requirements onto connected accounts",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountIdentityRulesSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "AccountLink": {
+        "description": "Stripe-compatible AccountLink API response object for Zoneless Connect.\n\nAccount Links are the means by which a Connect platform grants a connected account permission to access Zoneless-hosted applications, such as Connect Onboarding.\n\nThis represents the response returned from POST /v1/account_links. The response is minimal - only the essential fields needed to redirect the user.",
+        "title": "AccountLink",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "String representing the object's type. Always \"account_link\"",
+            "type": "string",
+            "enum": ["account_link"]
+          },
+          "created": {
+            "description": "Unix timestamp in seconds when the link was created",
+            "type": "number"
+          },
+          "expires_at": {
+            "description": "Unix timestamp in seconds when the link expires",
+            "type": "number"
+          },
+          "url": {
+            "description": "The URL for the account link - redirect user here for onboarding",
+            "type": "string"
+          }
+        },
+        "required": ["object", "created", "expires_at", "url"]
+      },
+      "AccountLoginLinks": {
+        "title": "AccountLoginLinks",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "String representing the object's type. Always \"list\"",
+            "type": "string",
+            "enum": ["list"]
+          },
+          "data": {
+            "description": "The list of login links",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoginLink"
+            }
+          },
+          "has_more": {
+            "description": "True if there are more login links than returned",
+            "type": "boolean"
+          },
+          "total_count": {
+            "description": "The total count of login links",
+            "type": "number"
+          },
+          "url": {
+            "description": "The URL where this list can be accessed",
+            "type": "string"
+          }
+        },
+        "required": ["object", "data", "has_more", "total_count", "url"]
+      },
+      "AccountManaged": {
+        "description": "Managed-hosting metadata set via the operator API.",
+        "title": "AccountManaged",
+        "type": "object",
+        "properties": {
+          "disabled": {
+            "description": "True if the instance operator has disabled this platform",
+            "type": "boolean"
+          }
+        },
+        "required": ["disabled"]
+      },
+      "AccountPayoutSchedule": {
+        "title": "AccountPayoutSchedule",
+        "type": "object",
+        "properties": {
+          "delay_days": {
+            "description": "The number of days charges for the account are held before being paid out.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["minimum"]
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "interval": {
+            "description": "How frequently available funds are paid out. Can be `daily`, `weekly`, `monthly`, or `manual`.",
+            "type": "string",
+            "enum": ["daily", "weekly", "monthly", "manual"]
+          },
+          "monthly_anchor": {
+            "description": "The day of the month funds are paid out. Only shown if `interval` is monthly. Ranges from 1-31.",
+            "type": "number"
+          },
+          "weekly_anchor": {
+            "description": "The day of the week funds are paid out. Only shown if `interval` is weekly.",
+            "type": "string",
+            "enum": [
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
+            ]
+          }
+        }
+      },
+      "AccountPayoutSettings": {
+        "title": "AccountPayoutSettings",
+        "type": "object",
+        "properties": {
+          "debit_negative_balances": {
+            "description": "A Boolean indicating if Zoneless should attempt to reclaim negative balances from an attached wallet.",
+            "type": "boolean"
+          },
+          "schedule": {
+            "description": "Details on when funds from charges are available.",
+            "$ref": "#/components/schemas/AccountPayoutSchedule"
+          },
+          "statement_descriptor": {
+            "description": "The text that appears on the bank statement for payouts.",
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "AccountRequirementAlternative": {
+        "description": "Alternative fields that can be provided to resolve requirements.",
+        "title": "AccountRequirementAlternative",
+        "type": "object",
+        "properties": {
+          "alternative_fields_due": {
+            "description": "Fields that can be provided to resolve all fields in original_fields_due",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "original_fields_due": {
+            "description": "Fields that are due and can be resolved by providing all fields in alternative_fields_due",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["alternative_fields_due", "original_fields_due"]
+      },
+      "AccountRequirementError": {
+        "title": "AccountRequirementError",
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "The code for the type of error",
+            "type": "string"
+          },
+          "reason": {
+            "description": "An informative message that indicates the error type and provides additional details",
+            "type": "string"
+          },
+          "requirement": {
+            "description": "The specific field that caused the error",
+            "type": "string"
+          }
+        },
+        "required": ["code", "reason", "requirement"]
+      },
+      "AccountRequirements": {
+        "title": "AccountRequirements",
+        "type": "object",
+        "properties": {
+          "alternatives": {
+            "description": "Fields that are due and can be resolved by providing alternative fields instead.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountRequirementAlternative"
+            }
+          },
+          "current_deadline": {
+            "description": "Date by which the fields in `currently_due` must be collected to keep the account enabled. Unix timestamp in seconds.",
+            "type": ["number", "null"]
+          },
+          "currently_due": {
+            "description": "Fields that are required and currently missing. These must be provided before charges can be processed.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disabled_reason": {
+            "description": "If the account is disabled, this explains why.",
+            "type": ["string", "null"]
+          },
+          "errors": {
+            "description": "Fields that are currently errored and require user intervention.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountRequirementError"
+            }
+          },
+          "eventually_due": {
+            "description": "Fields that need to be collected assuming all volume thresholds are reached.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "past_due": {
+            "description": "Fields that weren't collected yet but are required before the deadline. These fields need to be collected to keep the capability enabled.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_verification": {
+            "description": "Fields that might become required depending on the results of verification. Will be an empty array unless a verification check fails.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AccountSettings": {
+        "title": "AccountSettings",
+        "type": "object",
+        "properties": {
+          "branding": {
+            "description": "Settings related to the account's branding.",
+            "$ref": "#/components/schemas/AccountBrandingSettings"
+          },
+          "dashboard": {
+            "description": "Settings used to configure the account within the Zoneless dashboard.",
+            "$ref": "#/components/schemas/AccountDashboardSettings"
+          },
+          "payouts": {
+            "description": "Settings specific to the account's payouts.",
+            "$ref": "#/components/schemas/AccountPayoutSettings"
+          },
+          "identity": {
+            "description": "Identity verification provider credentials and threshold rules. Only applicable for platform accounts. Secrets are write-only.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountIdentitySettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-zoneless-extension": true
+          },
+          "terms_url": {
+            "description": "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+            "type": ["string", "null"],
+            "x-zoneless-extension": true
+          },
+          "privacy_url": {
+            "description": "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+            "type": ["string", "null"],
+            "x-zoneless-extension": true
+          }
+        }
+      },
+      "AccountTosAcceptance": {
+        "title": "AccountTosAcceptance",
+        "type": "object",
+        "properties": {
+          "date": {
+            "description": "Unix timestamp in seconds when TOS was accepted",
+            "type": ["number", "null"]
+          },
+          "ip": {
+            "description": "The IP address from which the TOS was accepted",
+            "type": ["string", "null"]
+          },
+          "service_agreement": {
+            "description": "The user's service agreement type. Either `full` or `recipient`. Express accounts must accept the full agreement.",
+            "type": ["string", "null"],
+            "enum": ["full", "recipient", null]
+          },
+          "user_agent": {
+            "description": "The user agent of the browser from which the TOS was accepted",
+            "type": ["string", "null"]
+          }
+        }
+      },
       "Charge": {
         "description": "Stripe-compatible Charge object for Zoneless. Represents a charge against a payment method / wallet.",
         "title": "Charge",
@@ -15277,12 +17672,12 @@
               "promotions": {
                 "description": "If set to auto, enables the collection of customer consent for promotional communications. Only available to US merchants and US customers.",
                 "type": ["string", "null"],
-                "enum": ["auto", "none", null]
+                "enum": ["none", "auto", null]
               },
               "terms_of_service": {
                 "description": "If set to required, it requires customers to accept the terms of service before being able to pay.",
                 "type": ["string", "null"],
-                "enum": ["required", "none", null]
+                "enum": ["none", "required", null]
               }
             },
             "required": [
@@ -16785,7 +19180,7 @@
               "reconciliation_mode": {
                 "description": "The configuration for how funds that land in the customer cash balance are reconciled.",
                 "type": "string",
-                "enum": ["automatic", "manual"]
+                "enum": ["manual", "automatic"]
               },
               "using_merchant_default": {
                 "description": "A flag to indicate if reconciliation mode returned is the user's default or is specific to this customer cash balance.",
@@ -17027,7 +19422,7 @@
             "type": ["array", "null"],
             "items": {
               "type": "string",
-              "enum": ["standard", "instant"]
+              "enum": ["instant", "standard"]
             }
           },
           "bank_name": {
@@ -17076,8 +19471,8 @@
               "validated",
               "verified",
               "verification_failed",
-              "tokenized_account_number_deactivated",
-              "errored"
+              "errored",
+              "tokenized_account_number_deactivated"
             ]
           }
         },
@@ -17230,7 +19625,7 @@
               "type": {
                 "description": "Type of owner referenced.",
                 "type": "string",
-                "enum": ["account", "self", "customer", "application"]
+                "enum": ["account", "application", "self", "customer"]
               }
             },
             "required": [
@@ -17256,7 +19651,7 @@
               "status": {
                 "description": "Verification status, one of pending, verified, unverified, or unavailable.",
                 "type": "string",
-                "enum": ["pending", "verified", "unavailable", "unverified"]
+                "enum": ["pending", "verified", "unverified", "unavailable"]
               },
               "verified_address": {
                 "description": "Verified address.",
@@ -17420,6 +19815,198 @@
         },
         "required": ["error"]
       },
+      "ExternalWallet": {
+        "title": "ExternalWallet",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["wallet"]
+          },
+          "account": {
+            "description": "The account this wallet belongs to",
+            "type": ["string", "null"]
+          },
+          "account_holder_name": {
+            "description": "The name of the person or business that owns the wallet",
+            "type": ["string", "null"]
+          },
+          "account_holder_type": {
+            "description": "The type of entity that holds the account. Can be `individual` or `company`",
+            "type": ["string", "null"],
+            "enum": ["individual", "company", null]
+          },
+          "available_payout_methods": {
+            "description": "A set of available payout methods for this wallet. Only values from this set should be passed as the method when creating a payout",
+            "type": ["array", "null"],
+            "items": {
+              "type": "string",
+              "enum": ["instant", "standard"]
+            }
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "type": "number"
+          },
+          "country": {
+            "description": "Two-letter ISO code representing the country the wallet holder is in",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Three-letter ISO code for the currency (e.g., 'usdc')",
+            "type": "string"
+          },
+          "customer": {
+            "description": "The ID of the customer that the wallet is associated with (if applicable)",
+            "type": ["string", "null"]
+          },
+          "default_for_currency": {
+            "description": "Whether this wallet is the default external account for its currency",
+            "type": ["boolean", "null"]
+          },
+          "fingerprint": {
+            "description": "Uniquely identifies this particular wallet. You can use this attribute to check whether two wallets are the same",
+            "type": ["string", "null"]
+          },
+          "future_requirements": {
+            "description": "Information about upcoming new requirements for the wallet",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExternalWalletRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last4": {
+            "description": "The last four characters of the wallet address",
+            "type": "string"
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object",
+            "type": ["object", "null"],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "network": {
+            "description": "The blockchain network this wallet is on (e.g., 'solana')",
+            "type": "string"
+          },
+          "requirements": {
+            "description": "Information about the requirements for the wallet",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExternalWalletRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "The status of the wallet",
+            "type": "string",
+            "enum": [
+              "new",
+              "validated",
+              "verified",
+              "verification_failed",
+              "errored",
+              "archived"
+            ]
+          },
+          "wallet_address": {
+            "description": "The full wallet address",
+            "type": "string"
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account",
+          "account_holder_name",
+          "account_holder_type",
+          "available_payout_methods",
+          "created",
+          "country",
+          "currency",
+          "customer",
+          "default_for_currency",
+          "fingerprint",
+          "future_requirements",
+          "last4",
+          "metadata",
+          "network",
+          "requirements",
+          "status",
+          "wallet_address",
+          "platform_account"
+        ]
+      },
+      "ExternalWalletRequirementError": {
+        "title": "ExternalWalletRequirementError",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "reason", "requirement"]
+      },
+      "ExternalWalletRequirements": {
+        "title": "ExternalWalletRequirements",
+        "type": "object",
+        "properties": {
+          "currently_due": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": ["array", "null"],
+            "items": {
+              "$ref": "#/components/schemas/ExternalWalletRequirementError"
+            }
+          },
+          "past_due": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_verification": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "currently_due",
+          "errors",
+          "past_due",
+          "pending_verification"
+        ]
+      },
       "Invoice": {
         "description": "Stripe-compatible Invoice object for Zoneless. Represents a statement of amounts owed by a customer, covering one-off charges and subscription billing cycles. Settled in USDC on Solana.",
         "title": "Invoice",
@@ -17508,8 +20095,8 @@
             "description": "Indicates the reason why the invoice was created.",
             "type": ["string", "null"],
             "enum": [
-              "subscription",
               "manual",
+              "subscription",
               "automatic_pending_invoice_item_invoice",
               "quote_accept",
               "subscription_create",
@@ -19565,6 +22152,27 @@
         },
         "required": ["amount", "destination"]
       },
+      "LoginLink": {
+        "description": "Stripe-compatible LoginLink API response object for Zoneless Connect.\n\nLogin Links are single-use URLs that take an Express account to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard for the specified account.\n\nThis represents the response returned from POST /v1/accounts/:id/login_links. The response is minimal - only the essential fields needed to redirect the user.",
+        "title": "LoginLink",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "String representing the object's type. Always \"login_link\"",
+            "type": "string",
+            "enum": ["login_link"]
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "type": "number"
+          },
+          "url": {
+            "description": "The URL for the login link - redirect user here for dashboard access",
+            "type": "string"
+          }
+        },
+        "required": ["object", "created", "url"]
+      },
       "MarketingFeature": {
         "title": "MarketingFeature",
         "type": "object",
@@ -19878,11 +22486,11 @@
           },
           "capture_method": {
             "type": "string",
-            "enum": ["automatic", "manual", "automatic_async"]
+            "enum": ["manual", "automatic", "automatic_async"]
           },
           "confirmation_method": {
             "type": "string",
-            "enum": ["automatic", "manual"]
+            "enum": ["manual", "automatic"]
           },
           "created": {
             "type": "number"
@@ -20315,12 +22923,12 @@
               "promotions": {
                 "description": "If set to auto, enables the collection of customer consent for promotional communications.",
                 "type": ["string", "null"],
-                "enum": ["auto", "none", null]
+                "enum": ["none", "auto", null]
               },
               "terms_of_service": {
                 "description": "If set to required, it requires customers to accept the terms of service before being able to pay.",
                 "type": ["string", "null"],
-                "enum": ["required", "none", null]
+                "enum": ["none", "required", null]
               }
             },
             "required": [
@@ -20807,7 +23415,7 @@
           "capture_method": {
             "description": "Indicates when the funds will be captured from the customer's account.",
             "type": ["string", "null"],
-            "enum": ["automatic", "manual", "automatic_async", null]
+            "enum": ["manual", "automatic", "automatic_async", null]
           },
           "description": {
             "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
@@ -20918,6 +23526,392 @@
           "trial_period_days",
           "trial_settings"
         ]
+      },
+      "Person": {
+        "description": "Person object representing an individual associated with an account.",
+        "title": "Person",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value",
+            "type": "string",
+            "enum": ["person"]
+          },
+          "account": {
+            "description": "The account the person is associated with",
+            "type": "string"
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "type": "number"
+          },
+          "dob": {
+            "description": "The person's date of birth",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonDob"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "description": "The person's email address",
+            "type": ["string", "null"]
+          },
+          "first_name": {
+            "description": "The person's first name",
+            "type": ["string", "null"]
+          },
+          "future_requirements": {
+            "description": "Information about the upcoming new requirements for this person",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id_number_provided": {
+            "description": "Whether the person's id_number was provided",
+            "type": "boolean"
+          },
+          "last_name": {
+            "description": "The person's last name",
+            "type": ["string", "null"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs for storing additional information",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "phone": {
+            "description": "The person's phone number",
+            "type": ["string", "null"]
+          },
+          "relationship": {
+            "description": "Describes the person's relationship to the account",
+            "$ref": "#/components/schemas/PersonRelationship"
+          },
+          "requirements": {
+            "description": "Information about the requirements for this person",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ssn_last_4_provided": {
+            "description": "Whether the last four digits of the person's SSN have been provided (U.S. only)",
+            "type": "boolean"
+          },
+          "verification": {
+            "description": "The person's verification status",
+            "$ref": "#/components/schemas/PersonVerification"
+          },
+          "address": {
+            "description": "The person's address",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonAddress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account",
+          "created",
+          "dob",
+          "email",
+          "first_name",
+          "future_requirements",
+          "id_number_provided",
+          "last_name",
+          "metadata",
+          "relationship",
+          "requirements",
+          "ssn_last_4_provided",
+          "verification",
+          "platform_account"
+        ]
+      },
+      "PersonAddress": {
+        "description": "Address object for a person.",
+        "title": "PersonAddress",
+        "type": "object",
+        "properties": {
+          "city": {
+            "description": "City, district, suburb, town, or village",
+            "type": ["string", "null"]
+          },
+          "country": {
+            "description": "Two-letter country code (ISO 3166-1 alpha-2)",
+            "type": ["string", "null"]
+          },
+          "line1": {
+            "description": "Address line 1, such as the street, PO Box, or company name",
+            "type": ["string", "null"]
+          },
+          "line2": {
+            "description": "Address line 2, such as the apartment, suite, unit, or building",
+            "type": ["string", "null"]
+          },
+          "postal_code": {
+            "description": "ZIP or postal code",
+            "type": ["string", "null"]
+          },
+          "state": {
+            "description": "State, county, province, or region (ISO 3166-2)",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["city", "country", "line1", "postal_code"]
+      },
+      "PersonDob": {
+        "description": "Date of birth object.",
+        "title": "PersonDob",
+        "type": "object",
+        "properties": {
+          "day": {
+            "description": "The day of birth, between 1 and 31",
+            "type": ["number", "null"]
+          },
+          "month": {
+            "description": "The month of birth, between 1 and 12",
+            "type": ["number", "null"]
+          },
+          "year": {
+            "description": "The four-digit year of birth",
+            "type": ["number", "null"]
+          }
+        },
+        "required": ["day", "month", "year"]
+      },
+      "PersonRelationship": {
+        "description": "Describes the person's relationship to the account's legal entity.",
+        "title": "PersonRelationship",
+        "type": "object",
+        "properties": {
+          "authorizer": {
+            "description": "Whether the person is the authorizer of the account's representative",
+            "type": ["boolean", "null"]
+          },
+          "director": {
+            "description": "Whether the person is a director of the account's legal entity",
+            "type": ["boolean", "null"]
+          },
+          "executive": {
+            "description": "Whether the person has significant responsibility to control, manage, or direct the organization",
+            "type": ["boolean", "null"]
+          },
+          "legal_guardian": {
+            "description": "Whether the person is the legal guardian of the account's representative",
+            "type": ["boolean", "null"]
+          },
+          "owner": {
+            "description": "Whether the person is an owner of the account's legal entity",
+            "type": ["boolean", "null"]
+          },
+          "percent_ownership": {
+            "description": "The percent owned by the person of the account's legal entity",
+            "type": ["number", "null"]
+          },
+          "representative": {
+            "description": "Whether the person is authorized as the primary representative of the account",
+            "type": ["boolean", "null"]
+          },
+          "title": {
+            "description": "The person's title (e.g., CEO, Support Engineer)",
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "PersonRequirementAlternative": {
+        "description": "Alternative fields for requirements.",
+        "title": "PersonRequirementAlternative",
+        "type": "object",
+        "properties": {
+          "alternative_fields_due": {
+            "description": "Fields that can be provided to resolve all fields in original_fields_due",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "original_fields_due": {
+            "description": "Fields that are due and can be resolved by providing all fields in alternative_fields_due",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["alternative_fields_due", "original_fields_due"]
+      },
+      "PersonRequirementError": {
+        "description": "Requirement error details.",
+        "title": "PersonRequirementError",
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "The code for the type of error",
+            "type": "string"
+          },
+          "reason": {
+            "description": "An informative message that indicates the error type and provides additional details",
+            "type": "string"
+          },
+          "requirement": {
+            "description": "The specific user onboarding requirement field that needs to be resolved",
+            "type": "string"
+          }
+        },
+        "required": ["code", "reason", "requirement"]
+      },
+      "PersonRequirements": {
+        "description": "Requirements information for a person.",
+        "title": "PersonRequirements",
+        "type": "object",
+        "properties": {
+          "alternatives": {
+            "description": "Fields that are due and can be resolved by providing alternative fields",
+            "type": ["array", "null"],
+            "items": {
+              "$ref": "#/components/schemas/PersonRequirementAlternative"
+            }
+          },
+          "currently_due": {
+            "description": "Fields that need to be resolved to keep the person's account enabled",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "description": "Details about validation and verification failures",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRequirementError"
+            }
+          },
+          "eventually_due": {
+            "description": "Fields you must collect when all thresholds are reached",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "past_due": {
+            "description": "Fields that haven't been resolved by the account's current_deadline",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_verification": {
+            "description": "Fields that are being reviewed or might become required",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "alternatives",
+          "currently_due",
+          "errors",
+          "eventually_due",
+          "past_due",
+          "pending_verification"
+        ]
+      },
+      "PersonVerification": {
+        "description": "Verification information for a person.",
+        "title": "PersonVerification",
+        "type": "object",
+        "properties": {
+          "additional_document": {
+            "description": "A document showing address, either a passport, local ID card, or utility bill",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonVerificationDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "description": "A user-displayable string describing the verification state for the person",
+            "type": ["string", "null"]
+          },
+          "details_code": {
+            "description": "A machine-readable code specifying the verification state for the person",
+            "type": ["string", "null"]
+          },
+          "document": {
+            "description": "An identifying document, either a passport or local ID card",
+            "$ref": "#/components/schemas/PersonVerificationDocument"
+          },
+          "status": {
+            "description": "The state of verification for the person: unverified, pending, or verified",
+            "type": "string",
+            "enum": ["pending", "verified", "unverified"]
+          }
+        },
+        "required": [
+          "additional_document",
+          "details",
+          "details_code",
+          "document",
+          "status"
+        ]
+      },
+      "PersonVerificationDocument": {
+        "description": "Document verification information.",
+        "title": "PersonVerificationDocument",
+        "type": "object",
+        "properties": {
+          "back": {
+            "description": "The back of an ID returned by a file upload with a purpose value of identity_document",
+            "type": ["string", "null"]
+          },
+          "details": {
+            "description": "A user-displayable string describing the verification state of this document",
+            "type": ["string", "null"]
+          },
+          "details_code": {
+            "description": "A machine-readable code specifying the verification state for this document",
+            "type": ["string", "null"]
+          },
+          "front": {
+            "description": "The front of an ID returned by a file upload with a purpose value of identity_document",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["back", "details", "details_code", "front"]
       },
       "Price": {
         "description": "Stripe-compatible Price object for Zoneless. Represents the price of a product.",
@@ -21634,12 +24628,12 @@
             "description": "Possible values are incomplete, incomplete_expired, trialing, active, past_due, canceled, unpaid, or paused.\n\nFor collection_method=charge_automatically a subscription moves into incomplete if the initial payment attempt fails. A subscription in this status can only have metadata and default_source updated. Once the first invoice is paid, the subscription moves into an active status. If the first invoice is not paid within 23 hours, the subscription transitions to incomplete_expired. This is a terminal status, the open invoice will be voided and no further invoices will be generated.\n\nA subscription that is currently in a trial period is trialing and moves to active when the trial period is over.\n\nA subscription can only enter a paused status when a trial ends without a payment method. A paused subscription doesn't generate invoices and can be resumed after your customer adds their payment method. The paused status is different from pausing collection, which still generates invoices and leaves the subscription's status unchanged.\n\nIf subscription collection_method=charge_automatically, it becomes past_due when payment is required but cannot be paid. Once Zoneless has exhausted all payment retry attempts, the subscription will become canceled or unpaid (depending on your subscriptions settings).\n\nIf subscription collection_method=send_invoice it becomes past_due when its invoice is not paid by the due date, and canceled or unpaid if it is still not paid by an additional deadline after that.",
             "type": "string",
             "enum": [
+              "active",
               "canceled",
               "unpaid",
               "incomplete",
               "incomplete_expired",
               "trialing",
-              "active",
               "past_due",
               "paused"
             ]

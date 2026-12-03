@@ -56,6 +56,11 @@ describe('BuildSpec', () => {
 
   it('describes every declared endpoint', () => {
     expect(Object.keys(spec.paths)).toEqual([
+      '/v1/account_links',
+      '/v1/accounts',
+      '/v1/accounts/me',
+      '/v1/accounts/{account}',
+      '/v1/accounts/{account}/reject',
       '/v1/charges',
       '/v1/charges/{charge}/capture',
       '/v1/charges/{charge}',
@@ -73,6 +78,7 @@ describe('BuildSpec', () => {
       '/v1/invoices/{invoice}/pay',
       '/v1/invoices/{invoice}/void',
       '/v1/invoices/{invoice}',
+      '/v1/accounts/{account}/login_links',
       '/v1/payment_intents',
       '/v1/payment_intents/{intent}',
       '/v1/payment_intents/{intent}/cancel',
@@ -178,6 +184,13 @@ describe('BuildSpec', () => {
       in: 'header',
       required: false,
     });
+  });
+
+  it('flags an endpoint Stripe does not have', () => {
+    const me = spec.paths['/v1/accounts/me'].get;
+
+    expect(me?.['x-zoneless-extension']).toBe(true);
+    expect(customer.get?.['x-zoneless-extension']).toBeUndefined();
   });
 
   it('adds a path parameter for each placeholder', () => {

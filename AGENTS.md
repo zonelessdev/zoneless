@@ -57,7 +57,7 @@ Do not wrap internal routes (`/operator`, `/setup`, `/auth`, `/telemetry`, `/pay
 
 Field descriptions live in the source: `.describe()` on Zod fields and JSDoc on shared types. List schemas take their paging and `created` parameters from [`ListSchema.ts`](libs/shared-schemas/src/lib/ListSchema.ts). Use [`MetadataSchema`](libs/shared-schemas/src/lib/MetadataSchema.ts) for `metadata` and [`AddressSchema.ts`](libs/shared-schemas/src/lib/AddressSchema.ts) for addresses and shipping details. Mark fields Stripe does not have with a `@zoneless_extension` JSDoc tag on shared types, or `'x-zoneless-extension': true` in `.meta()` on Zod fields.
 
-When you change a route, schema, or type for a resource declared in `operations`, update its operations and run `npx nx run openapi:generate`. Not every resource is declared yet; copy [`customers.ts`](libs/openapi/src/lib/operations/customers.ts) to add one, and list it in [`Operations.spec.ts`](libs/openapi/src/lib/operations/Operations.spec.ts).
+When you change a route, schema, or type for a resource declared in `operations`, update its operations and run `npx nx run openapi:generate`. Not every resource is declared yet; copy [`customers.ts`](libs/openapi/src/lib/operations/customers.ts) to add one, and list it in [`Operations.spec.ts`](libs/openapi/src/lib/operations/Operations.spec.ts). Routes that exist only for the dashboard go in that file's `internal` list instead of the spec. Set `extension: true` on an operation Stripe does not have.
 
 ## Changes
 

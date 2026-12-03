@@ -1,9 +1,12 @@
 import type { ApiOperation } from '../OpenApi';
+import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
+import { ACCOUNT_OPERATIONS } from './accounts';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
+import { LOGIN_LINK_OPERATIONS } from './loginLinks';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
 import { PRICE_OPERATIONS } from './prices';
@@ -12,11 +15,14 @@ import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 
 export const OPERATIONS: ApiOperation[] = [
+  ...ACCOUNT_LINK_OPERATIONS,
+  ...ACCOUNT_OPERATIONS,
   ...CHARGE_OPERATIONS,
   ...CHECKOUT_SESSION_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
   ...INVOICE_ITEM_OPERATIONS,
   ...INVOICE_OPERATIONS,
+  ...LOGIN_LINK_OPERATIONS,
   ...PAYMENT_INTENT_OPERATIONS,
   ...PAYMENT_LINK_OPERATIONS,
   ...PRICE_OPERATIONS,
