@@ -61,7 +61,10 @@ export interface IdentityVerificationSession {
   /** Client secret for modal/SDK flows; may be null for redirect-only */
   client_secret: string | null;
 
-  /** Unix timestamp when the session was created */
+  /**
+   * Unix timestamp when the session was created
+   * @timestamp
+   */
   created: number;
 
   /** Most recent error, if any */

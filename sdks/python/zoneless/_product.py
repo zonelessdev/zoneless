@@ -52,7 +52,7 @@ class Product(ZonelessObject):
     """
     Whether the product is currently available for purchase.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
@@ -104,7 +104,7 @@ class Product(ZonelessObject):
     """
     A label that represents units of this product. When set, this will be included in customers’ receipts, invoices, Checkout, and the customer portal.
     """
-    updated: float
+    updated: int
     """
     Time at which the object was last updated. Measured in seconds since the Unix epoch.
     """

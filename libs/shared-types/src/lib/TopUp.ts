@@ -8,17 +8,26 @@ export interface TopUp {
   id: string;
   /** String representing the object's type */
   object: 'topup';
-  /** Amount transferred in the smallest currency unit (e.g., cents) */
+  /**
+   * Amount transferred in the smallest currency unit (e.g., cents)
+   * @integer
+   */
   amount: number;
   /** ID of the balance transaction that describes the impact of this top-up on your account balance */
   balance_transaction: string | null;
-  /** Unix timestamp in seconds when the top-up was created */
+  /**
+   * Unix timestamp in seconds when the top-up was created
+   * @timestamp
+   */
   created: number;
   /** Three-letter ISO currency code, in lowercase */
   currency: string;
   /** An arbitrary string attached to the object. Often useful for displaying to users */
   description: string | null;
-  /** Unix timestamp in seconds when funds are expected to arrive */
+  /**
+   * Unix timestamp in seconds when funds are expected to arrive
+   * @integer
+   */
   expected_availability_date: number | null;
   /** Error code explaining reason for top-up failure if available */
   failure_code: string | null;
@@ -40,7 +49,10 @@ export interface TopUp {
   // Zoneless extensions (not in Stripe)
   /** The account this top-up belongs to */
   account: string;
-  /** Unix timestamp in seconds when funds actually arrived (null if pending) */
+  /**
+   * Unix timestamp in seconds when funds actually arrived (null if pending)
+   * @timestamp
+   */
   arrival_date: number | null;
 
   /**
@@ -84,9 +96,15 @@ export interface TopUpSource {
 export interface CheckDepositsResponse {
   /** The object type */
   object: 'check_deposits_result';
-  /** Number of new deposits successfully processed */
+  /**
+   * Number of new deposits successfully processed
+   * @integer
+   */
   processed: number;
-  /** Number of errors encountered during processing */
+  /**
+   * Number of errors encountered during processing
+   * @integer
+   */
   errors: number;
   /** Array of newly created TopUp objects */
   topups: TopUp[];

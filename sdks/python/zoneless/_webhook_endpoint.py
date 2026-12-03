@@ -31,7 +31,7 @@ class WebhookEndpoint(ZonelessObject):
     """
     The ID of the associated Connect application
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """

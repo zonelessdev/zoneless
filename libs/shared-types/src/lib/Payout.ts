@@ -54,10 +54,16 @@ export interface Payout {
   /** The connected account ID this payout belongs to */
   account: string;
 
-  /** The amount (in cents) that transfers to the external wallet */
+  /**
+   * The amount (in cents) that transfers to the external wallet
+   * @integer
+   */
   amount: number;
 
-  /** Unix timestamp in seconds when the payout is expected to arrive */
+  /**
+   * Unix timestamp in seconds when the payout is expected to arrive
+   * @timestamp
+   */
   arrival_date: number;
 
   /** Returns true if the payout is created by an automated payout schedule */
@@ -66,7 +72,10 @@ export interface Payout {
   /** ID of the balance transaction that describes the impact of this payout */
   balance_transaction: string | null;
 
-  /** Unix timestamp in seconds when the payout was created */
+  /**
+   * Unix timestamp in seconds when the payout was created
+   * @timestamp
+   */
   created: number;
 
   /** Three-letter ISO currency code, in lowercase */
@@ -146,17 +155,29 @@ export interface PayoutBatchBuildResponse {
   object: 'payout_batch_build';
   /** Base64-encoded unsigned Solana transaction */
   unsigned_transaction: string;
-  /** Estimated transaction fee in lamports */
+  /**
+   * Estimated transaction fee in lamports
+   * @integer
+   */
   estimated_fee_lamports: number;
   /** Blockhash used for the transaction */
   blockhash: string;
-  /** Block height after which the transaction expires */
+  /**
+   * Block height after which the transaction expires
+   * @integer
+   */
   last_valid_block_height: number;
   /** Array of payout objects included in the transaction */
   payouts: Payout[];
-  /** Total amount in cents being paid out */
+  /**
+   * Total amount in cents being paid out
+   * @integer
+   */
   total_amount: number;
-  /** Number of recipients in the transaction */
+  /**
+   * Number of recipients in the transaction
+   * @integer
+   */
   recipients_count: number;
 }
 

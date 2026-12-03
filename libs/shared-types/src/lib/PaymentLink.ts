@@ -20,6 +20,7 @@ export interface PaymentLink {
   /**
    * Time at which the object was created. Measured in seconds since the Unix epoch.
    * @remarks Not documented on Stripe's Payment Link object; stored for list pagination.
+   * @timestamp
    */
   created: number;
   /** Behavior after the purchase is complete. */
@@ -28,7 +29,10 @@ export interface PaymentLink {
   allow_promotion_codes: boolean;
   /** The ID of the Connect application that created the Payment Link. */
   application: string | null;
-  /** The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account. */
+  /**
+   * The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.
+   * @integer
+   */
   application_fee_amount: number | null;
   /** This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. */
   application_fee_percent: number | null;
@@ -205,9 +209,15 @@ export interface PaymentLink {
   restrictions: {
     /** Configuration for the completed_sessions restriction type. */
     completed_sessions: {
-      /** The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met. */
+      /**
+       * The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met.
+       * @integer
+       */
       count: number;
-      /** The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met. */
+      /**
+       * The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met.
+       * @integer
+       */
       limit: number;
     };
   } | null;
@@ -223,7 +233,10 @@ export interface PaymentLink {
   } | null;
   /** The shipping rate options applied to the session. */
   shipping_options: {
-    /** A non-negative integer in cents representing how much to charge. */
+    /**
+     * A non-negative integer in cents representing how much to charge.
+     * @integer
+     */
     shipping_amount: number;
     /** The ID of the Shipping Rate to use for this shipping option. */
     shipping_rate: string;
@@ -239,7 +252,10 @@ export interface PaymentLink {
   };
   /** The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to. */
   transfer_data: {
-    /** The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination. */
+    /**
+     * The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination.
+     * @integer
+     */
     amount: number | null;
     /** The connected account receiving the transfer. */
     destination: string;
@@ -303,7 +319,10 @@ export interface PaymentLinkSubscriptionData {
   };
   /** Set of key-value pairs that will set metadata on Subscriptions generated from this payment link. */
   metadata: Record<string, string>;
-  /** Integer representing the number of trial period days before the customer is charged for the first time. */
+  /**
+   * Integer representing the number of trial period days before the customer is charged for the first time.
+   * @integer
+   */
   trial_period_days: number | null;
   /** Settings related to subscription trials. */
   trial_settings: {

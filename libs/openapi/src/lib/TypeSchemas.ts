@@ -261,16 +261,34 @@ export class TypeSchemas {
     if (!isTimestamp && !tags.includes(INTEGER_TAG)) {
       return schema;
     }
-    const types = [schema.type ?? []].flat();
-    if (!types.includes('number')) {
+    let isNumber = false;
+    const Tagged = (option: JsonSchema): JsonSchema => {
+      const types = [option.type ?? []].flat();
+      if (!types.includes('number')) {
+        return option;
+      }
+      isNumber = true;
+      const integer = types.map((type) =>
+        type === 'number' ? 'integer' : type
+      );
+      return {
+        ...option,
+        type: integer.length === 1 ? integer[0] : integer,
+        ...(isTimestamp && { format: 'unix-time' }),
+      };
+    };
+    const values = schema.additionalProperties;
+    // A number that can also be a keyword, such as `up_to: number | 'inf'`,
+    // or a map whose values are numbers, such as an amount for each currency.
+    const tagged = schema.anyOf
+      ? { ...schema, anyOf: schema.anyOf.map(Tagged) }
+      : typeof values === 'object'
+      ? { ...schema, additionalProperties: Tagged(values) }
+      : Tagged(schema);
+    if (!isNumber) {
       throw new Error(`${symbol.name} is tagged as a number and is not one`);
     }
-    const integer = types.map((type) => (type === 'number' ? 'integer' : type));
-    return {
-      ...schema,
-      type: integer.length === 1 ? integer[0] : integer,
-      ...(isTimestamp && { format: 'unix-time' }),
-    };
+    return tagged;
   }
 
   private IsExtension(symbol: ts.Symbol): boolean {

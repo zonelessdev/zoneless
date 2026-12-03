@@ -32,7 +32,7 @@ class Session(ZonelessObject):
             """
             If true, a recovery url will be generated to recover this Checkout Session if it expires before a transaction is completed.
             """
-            expires_at: Optional[float]
+            expires_at: Optional[int]
             """
             The timestamp at which the recovery URL will expire.
             """
@@ -219,11 +219,11 @@ class Session(ZonelessObject):
         _inner_class_types = {"payment_method_reuse_agreement": PaymentMethodReuseAgreement}
 
     class CurrencyConversion(ZonelessObject):
-        amount_subtotal: float
+        amount_subtotal: int
         """
         Total of all items in source currency before discounts or taxes are applied.
         """
-        amount_total: float
+        amount_total: int
         """
         Total of all items in source currency after discounts and taxes are applied.
         """
@@ -267,11 +267,11 @@ class Session(ZonelessObject):
             """
             The value that pre-fills the field on the payment page.
             """
-            maximum_length: Optional[float]
+            maximum_length: Optional[int]
             """
             The maximum character length constraint for the customer's input.
             """
-            minimum_length: Optional[float]
+            minimum_length: Optional[int]
             """
             The minimum character length requirement for the customer's input.
             """
@@ -285,11 +285,11 @@ class Session(ZonelessObject):
             """
             The value that pre-fills the field on the payment page.
             """
-            maximum_length: Optional[float]
+            maximum_length: Optional[int]
             """
             The maximum character length constraint for the customer's input.
             """
-            minimum_length: Optional[float]
+            minimum_length: Optional[int]
             """
             The minimum character length requirement for the customer's input.
             """
@@ -596,7 +596,7 @@ class Session(ZonelessObject):
         """
 
     class PresentmentDetails(ZonelessObject):
-        presentment_amount: float
+        presentment_amount: int
         """
         Amount intended to be collected by this payment, denominated in presentment_currency.
         """
@@ -629,7 +629,7 @@ class Session(ZonelessObject):
 
     class ShippingCost(ZonelessObject):
         class Tax(ZonelessObject):
-            amount: float
+            amount: int
             """
             Amount of tax applied for this rate.
             """
@@ -641,20 +641,20 @@ class Session(ZonelessObject):
             """
             The reasoning behind this tax, for example, if the product is tax exempt.
             """
-            taxable_amount: Optional[float]
+            taxable_amount: Optional[int]
             """
             The amount on which tax is calculated, in the smallest currency unit.
             """
 
-        amount_subtotal: float
+        amount_subtotal: int
         """
         Total shipping cost before any discounts or taxes are applied.
         """
-        amount_tax: float
+        amount_tax: int
         """
         Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.
         """
-        amount_total: float
+        amount_total: int
         """
         Total shipping cost after discounts and taxes are applied.
         """
@@ -669,7 +669,7 @@ class Session(ZonelessObject):
         _inner_class_types = {"taxes": Tax}
 
     class ShippingOption(ZonelessObject):
-        shipping_amount: float
+        shipping_amount: int
         """
         A non-negative integer in cents representing how much to charge.
         """
@@ -718,7 +718,7 @@ class Session(ZonelessObject):
     class TotalDetails(ZonelessObject):
         class Breakdown(ZonelessObject):
             class Discount(ZonelessObject):
-                amount: float
+                amount: int
                 """
                 The amount discounted.
                 """
@@ -728,7 +728,7 @@ class Session(ZonelessObject):
                 """
 
             class Tax(ZonelessObject):
-                amount: float
+                amount: int
                 """
                 Amount of tax applied for this rate.
                 """
@@ -747,15 +747,15 @@ class Session(ZonelessObject):
             """
             _inner_class_types = {"discounts": Discount, "taxes": Tax}
 
-        amount_discount: float
+        amount_discount: int
         """
         This is the sum of all the discounts.
         """
-        amount_shipping: Optional[float]
+        amount_shipping: Optional[int]
         """
         This is the sum of all the shipping amounts.
         """
-        amount_tax: float
+        amount_tax: int
         """
         This is the sum of all the tax amounts.
         """
@@ -844,11 +844,11 @@ class Session(ZonelessObject):
     """
     Enables user redeemable promotion codes.
     """
-    amount_subtotal: Optional[float]
+    amount_subtotal: Optional[int]
     """
     Total of all items before discounts or taxes are applied.
     """
-    amount_total: Optional[float]
+    amount_total: Optional[int]
     """
     Total of all items after discounts and taxes are applied.
     """
@@ -888,7 +888,7 @@ class Session(ZonelessObject):
     """
     When set, provides configuration for the Checkout Session to gather active consent from customers.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
@@ -936,7 +936,7 @@ class Session(ZonelessObject):
     """
     A list of the types of payment methods that should be excluded from this Checkout Session. Should only be used when payment methods are managed through the Zoneless Dashboard.
     """
-    expires_at: float
+    expires_at: int
     """
     The timestamp at which the Checkout Session will expire.
     """

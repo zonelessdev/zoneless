@@ -30,11 +30,20 @@ export interface PersonAddress {
  * Date of birth object.
  */
 export interface PersonDob {
-  /** The day of birth, between 1 and 31 */
+  /**
+   * The day of birth, between 1 and 31
+   * @integer
+   */
   day: number | null;
-  /** The month of birth, between 1 and 12 */
+  /**
+   * The month of birth, between 1 and 12
+   * @integer
+   */
   month: number | null;
-  /** The four-digit year of birth */
+  /**
+   * The four-digit year of birth
+   * @integer
+   */
   year: number | null;
 }
 
@@ -140,7 +149,10 @@ export interface Person {
   object: 'person';
   /** The account the person is associated with */
   account: string;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch
+   * @timestamp
+   */
   created: number;
   /** The person's date of birth */
   dob: PersonDob | null;

@@ -122,11 +122,11 @@ class PaymentLink(ZonelessObject):
             """
             The value that pre-fills the field on the payment page.
             """
-            maximum_length: Optional[float]
+            maximum_length: Optional[int]
             """
             The maximum character length constraint for the customer's input.
             """
-            minimum_length: Optional[float]
+            minimum_length: Optional[int]
             """
             The minimum character length requirement for the customer's input.
             """
@@ -136,11 +136,11 @@ class PaymentLink(ZonelessObject):
             """
             The value that pre-fills the field on the payment page.
             """
-            maximum_length: Optional[float]
+            maximum_length: Optional[int]
             """
             The maximum character length constraint for the customer's input.
             """
-            minimum_length: Optional[float]
+            minimum_length: Optional[int]
             """
             The minimum character length requirement for the customer's input.
             """
@@ -385,11 +385,11 @@ class PaymentLink(ZonelessObject):
 
     class Restrictions(ZonelessObject):
         class CompletedSessions(ZonelessObject):
-            count: float
+            count: int
             """
             The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met.
             """
-            limit: float
+            limit: int
             """
             The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met.
             """
@@ -409,7 +409,7 @@ class PaymentLink(ZonelessObject):
         """
 
     class ShippingOption(ZonelessObject):
-        shipping_amount: float
+        shipping_amount: int
         """
         A non-negative integer in cents representing how much to charge.
         """
@@ -461,7 +461,7 @@ class PaymentLink(ZonelessObject):
         """
         Set of key-value pairs that will set metadata on Subscriptions generated from this payment link.
         """
-        trial_period_days: Optional[float]
+        trial_period_days: Optional[int]
         """
         Integer representing the number of trial period days before the customer is charged for the first time.
         """
@@ -478,7 +478,7 @@ class PaymentLink(ZonelessObject):
         """
 
     class TransferData(ZonelessObject):
-        amount: Optional[float]
+        amount: Optional[int]
         """
         The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination.
         """
@@ -499,7 +499,7 @@ class PaymentLink(ZonelessObject):
     """
     Whether the payment link's url is active. If false, customers visiting the URL will be shown a page saying that the link has been deactivated.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     
@@ -517,7 +517,7 @@ class PaymentLink(ZonelessObject):
     """
     The ID of the Connect application that created the Payment Link.
     """
-    application_fee_amount: Optional[float]
+    application_fee_amount: Optional[int]
     """
     The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.
     """

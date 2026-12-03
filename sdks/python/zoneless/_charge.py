@@ -97,7 +97,7 @@ class Charge(ZonelessObject):
         """
         Risk evaluation for the payment. Possible values are `normal`, `elevated`, `highest`, `not_assessed`, or `unknown`.
         """
-        risk_score: Optional[float]
+        risk_score: Optional[int]
         """
         Numeric risk score between 0 and 100, when available.
         """
@@ -388,7 +388,7 @@ class Charge(ZonelessObject):
         _inner_class_types = {"crypto": Crypto}
 
     class PresentmentDetails(ZonelessObject):
-        presentment_amount: float
+        presentment_amount: int
         """
         Amount intended to be collected, denominated in `presentment_currency`.
         """
@@ -453,7 +453,7 @@ class Charge(ZonelessObject):
         _inner_class_types = {"address": Address}
 
     class TransferData(ZonelessObject):
-        amount: Optional[float]
+        amount: Optional[int]
         """
         The amount transferred to the destination account, if specified. By default, the entire charge amount is transferred.
         """
@@ -470,15 +470,15 @@ class Charge(ZonelessObject):
     """
     String representing the object's type. Objects of the same type share the same value.
     """
-    amount: float
+    amount: int
     """
     Amount intended to be collected by this payment. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). The amount value supports up to eight digits.
     """
-    amount_captured: float
+    amount_captured: int
     """
     Amount in the smallest currency unit captured (can be less than `amount` if a partial capture was made).
     """
-    amount_refunded: float
+    amount_refunded: int
     """
     Amount in the smallest currency unit refunded (can be less than `amount` if a partial refund was issued).
     """
@@ -490,7 +490,7 @@ class Charge(ZonelessObject):
     """
     The application fee (if any) for the charge.
     """
-    application_fee_amount: Optional[float]
+    application_fee_amount: Optional[int]
     """
     The amount of the application fee (if any) requested for the charge, in the smallest currency unit.
     """
@@ -510,7 +510,7 @@ class Charge(ZonelessObject):
     """
     If the charge was created without capturing, this Boolean represents whether it is still uncaptured or has since been captured.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """

@@ -221,7 +221,7 @@ class Invoice(ZonelessObject):
             """
             The subscription that generated this invoice. Expandable.
             """
-            subscription_proration_date: Optional[float]
+            subscription_proration_date: Optional[int]
             """
             Only set for upcoming invoices that preview prorations. The time used to calculate prorations.
             """
@@ -273,7 +273,7 @@ class Invoice(ZonelessObject):
         """
         ID of the rendering template that the invoice is formatted by.
         """
-        template_version: Optional[float]
+        template_version: Optional[int]
         """
         Version of the rendering template that the invoice is using.
         """
@@ -281,7 +281,7 @@ class Invoice(ZonelessObject):
 
     class ShippingCost(ZonelessObject):
         class Tax(ZonelessObject):
-            amount: float
+            amount: int
             """
             Amount of tax applied for this rate.
             """
@@ -293,20 +293,20 @@ class Invoice(ZonelessObject):
             """
             The reasoning behind this tax, for example, if the product is tax exempt. The possible values for this field may be extended as new tax rules are supported.
             """
-            taxable_amount: Optional[float]
+            taxable_amount: Optional[int]
             """
             The amount on which tax is calculated, in the smallest currency unit.
             """
 
-        amount_subtotal: float
+        amount_subtotal: int
         """
         Total shipping cost before any taxes are applied.
         """
-        amount_tax: float
+        amount_tax: int
         """
         Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.
         """
-        amount_total: float
+        amount_total: int
         """
         Total shipping cost after taxes are applied.
         """
@@ -362,19 +362,19 @@ class Invoice(ZonelessObject):
         _inner_class_types = {"address": Address}
 
     class StatusTransitions(ZonelessObject):
-        finalized_at: Optional[float]
+        finalized_at: Optional[int]
         """
         The time that the invoice draft was finalized.
         """
-        marked_uncollectible_at: Optional[float]
+        marked_uncollectible_at: Optional[int]
         """
         The time that the invoice was marked uncollectible.
         """
-        paid_at: Optional[float]
+        paid_at: Optional[int]
         """
         The time that the invoice was paid.
         """
-        voided_at: Optional[float]
+        voided_at: Optional[int]
         """
         The time that the invoice was voided.
         """
@@ -385,12 +385,12 @@ class Invoice(ZonelessObject):
             """
             The IDs of the line items that triggered the threshold invoice.
             """
-            usage_gte: float
+            usage_gte: int
             """
             The quantity threshold boundary that applied to the given line item.
             """
 
-        amount_gte: Optional[float]
+        amount_gte: Optional[int]
         """
         The total invoice amount threshold boundary if it triggered the threshold invoice.
         """
@@ -401,7 +401,7 @@ class Invoice(ZonelessObject):
         _inner_class_types = {"item_reasons": ItemReason}
 
     class TotalDiscountAmount(ZonelessObject):
-        amount: float
+        amount: int
         """
         The amount, in the smallest currency unit, of the discount.
         """
@@ -411,7 +411,7 @@ class Invoice(ZonelessObject):
         """
 
     class TotalPretaxCreditAmount(ZonelessObject):
-        amount: float
+        amount: int
         """
         The amount, in the smallest currency unit, of the pretax credit amount.
         """
@@ -435,7 +435,7 @@ class Invoice(ZonelessObject):
             ID of the tax rate. Expandable.
             """
 
-        amount: float
+        amount: int
         """
         The amount of the tax, in the smallest currency unit.
         """
@@ -451,7 +451,7 @@ class Invoice(ZonelessObject):
         """
         The reasoning behind this tax, for example, if the product is tax exempt. The possible values for this field may be extended as new tax rules are supported.
         """
-        taxable_amount: Optional[float]
+        taxable_amount: Optional[int]
         """
         The amount on which tax is calculated, in the smallest currency unit.
         """
@@ -462,7 +462,7 @@ class Invoice(ZonelessObject):
         _inner_class_types = {"tax_rate_details": TaxRateDetails}
 
     class TransferData(ZonelessObject):
-        amount: Optional[float]
+        amount: Optional[int]
         """
         The amount that will be transferred automatically when the invoice is paid. If no amount is set, the full amount is transferred.
         """
@@ -491,27 +491,27 @@ class Invoice(ZonelessObject):
     """
     The account tax IDs associated with the invoice. Only editable when the invoice is a draft. Expandable.
     """
-    amount_due: float
+    amount_due: int
     """
     Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, amount_due may be 0. The charge generated for the invoice is for this amount.
     """
-    amount_overpaid: float
+    amount_overpaid: int
     """
     Amount that was overpaid on the invoice. The amount overpaid is credited to the customer's credit balance.
     """
-    amount_paid: float
+    amount_paid: int
     """
     The amount, in the smallest currency unit, that was paid.
     """
-    amount_paid_off_stripe: float
+    amount_paid_off_stripe: int
     """
     Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.
     """
-    amount_remaining: float
+    amount_remaining: int
     """
     The difference between amount_due and amount_paid, in the smallest currency unit.
     """
-    amount_shipping: float
+    amount_shipping: int
     """
     This is the sum of all the shipping amounts.
     """
@@ -519,7 +519,7 @@ class Invoice(ZonelessObject):
     """
     ID of the Connect Application that created the invoice. Expandable.
     """
-    attempt_count: float
+    attempt_count: int
     """
     Number of payment attempts made for this invoice, from the perspective of the payment retry schedule. Any payment attempt counts as the first attempt, and subsequently only automatic retries increment the attempt count.
     """
@@ -535,7 +535,7 @@ class Invoice(ZonelessObject):
     """
     Settings and latest results for automatic tax lookup for this invoice.
     """
-    automatically_finalizes_at: Optional[float]
+    automatically_finalizes_at: Optional[int]
     """
     The time when this invoice is currently scheduled to be automatically finalized. Null if the invoice is not scheduled to finalize, or if it is no longer in draft.
     """
@@ -551,7 +551,7 @@ class Invoice(ZonelessObject):
     """
     The confirmation secret associated with this invoice. Contains the client_secret of the PaymentIntent that Zoneless creates during invoice finalization. Expandable.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """
@@ -621,15 +621,15 @@ class Invoice(ZonelessObject):
     """
     The discounts applied to the invoice. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.
     """
-    due_date: Optional[float]
+    due_date: Optional[int]
     """
     The date on which payment for this invoice is due. Null for invoices where collection_method=charge_automatically.
     """
-    effective_at: Optional[float]
+    effective_at: Optional[int]
     """
     The date when this invoice is in effect. Same as finalized_at unless overwritten. When defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF and receipt.
     """
-    ending_balance: Optional[float]
+    ending_balance: Optional[int]
     """
     Ending customer balance after the invoice is finalized. Null if the invoice has not been finalized yet.
     """
@@ -673,7 +673,7 @@ class Invoice(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
-    next_payment_attempt: Optional[float]
+    next_payment_attempt: Optional[int]
     """
     The time at which payment will next be attempted. Null for invoices where collection_method=send_invoice.
     """
@@ -697,19 +697,19 @@ class Invoice(ZonelessObject):
     """
     Payments for this invoice. Expandable.
     """
-    period_end: float
+    period_end: int
     """
     The latest timestamp at which invoice items can be associated with this invoice. Use the line item period to get the service period for each price.
     """
-    period_start: float
+    period_start: int
     """
     The earliest timestamp at which invoice items can be associated with this invoice. Use the line item period to get the service period for each price.
     """
-    post_payment_credit_notes_amount: float
+    post_payment_credit_notes_amount: int
     """
     Total amount of all post-payment credit notes issued for this invoice.
     """
-    pre_payment_credit_notes_amount: float
+    pre_payment_credit_notes_amount: int
     """
     Total amount of all pre-payment credit notes issued for this invoice.
     """
@@ -729,7 +729,7 @@ class Invoice(ZonelessObject):
     """
     Shipping details for the invoice. The Invoice PDF will use shipping_details if set, otherwise the PDF will render the shipping address from the customer.
     """
-    starting_balance: float
+    starting_balance: int
     """
     Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this will be the current customer balance. For revision invoices, this also includes any customer balance that was applied to the original invoice.
     """
@@ -745,11 +745,11 @@ class Invoice(ZonelessObject):
     """
     The timestamps at which the invoice status was updated.
     """
-    subtotal: float
+    subtotal: int
     """
     Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or exclusive tax is applied. Item discounts are already incorporated.
     """
-    subtotal_excluding_tax: Optional[float]
+    subtotal_excluding_tax: Optional[int]
     """
     The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice level discount or tax is applied. Item discounts are already incorporated.
     """
@@ -761,7 +761,7 @@ class Invoice(ZonelessObject):
     """
     If billing_reason is set to subscription_threshold, this returns more information on which threshold rules triggered the invoice.
     """
-    total: float
+    total: int
     """
     Total after discounts and taxes.
     """
@@ -769,7 +769,7 @@ class Invoice(ZonelessObject):
     """
     The aggregate amounts calculated per discount across all line items.
     """
-    total_excluding_tax: Optional[float]
+    total_excluding_tax: Optional[int]
     """
     The integer amount in the smallest currency unit representing the total amount of the invoice including all discounts but excluding all tax.
     """
@@ -785,7 +785,7 @@ class Invoice(ZonelessObject):
     """
     The account (if any) the payment will be attributed to for tax reporting, and where funds from the payment will be transferred to.
     """
-    webhooks_delivered_at: Optional[float]
+    webhooks_delivered_at: Optional[int]
     """
     Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all webhook delivery attempts have been exhausted. Tracks the time when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.
     """

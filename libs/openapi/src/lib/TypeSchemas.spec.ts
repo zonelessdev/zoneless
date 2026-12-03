@@ -97,6 +97,16 @@ describe('TypeSchemas', () => {
     expect(properties['balance']).toEqual({ type: 'number' });
   });
 
+  it('tags a number inside a union and the values of a map', () => {
+    expect(properties['ceiling'].anyOf).toEqual(
+      expect.arrayContaining([{ type: 'integer' }])
+    );
+    expect(properties['holdings']).toMatchObject({
+      type: ['object', 'null'],
+      additionalProperties: { type: 'integer' },
+    });
+  });
+
   it('flags Zoneless extensions', () => {
     expect(properties['network']).toEqual({
       description: 'The Solana network the wallet is on.',

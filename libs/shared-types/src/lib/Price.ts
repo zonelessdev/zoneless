@@ -33,9 +33,15 @@ export interface Price {
      * @zoneless_extension `hour` is supported for Solana subscription periods.
      */
     interval: RecurringInterval;
-    /** The number of intervals (specified in the interval attribute) between subscription billings. For example, interval=month and interval_count=3 bills every 3 months. */
+    /**
+     * The number of intervals (specified in the interval attribute) between subscription billings. For example, interval=month and interval_count=3 bills every 3 months.
+     * @integer
+     */
     interval_count: number;
-    /** The number of trial days before the customer is charged for the first time. */
+    /**
+     * The number of trial days before the customer is charged for the first time.
+     * @integer
+     */
     trial_period_days: number | null;
     /** Configures how the quantity per period should be determined. Can be either metered or licensed. licensed automatically bills the quantity set when adding it to a subscription. metered aggregates the total usage based on usage records. Defaults to licensed. */
     usage_type: 'metered' | 'licensed';
@@ -46,13 +52,19 @@ export interface Price {
   tax_behavior: PriceTaxBehaviour;
   /** One of one_time or recurring depending on whether the price is for a one-time purchase or a recurring (subscription) purchase. */
   type: 'one_time' | 'recurring';
-  /** The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit. */
+  /**
+   * The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.
+   * @integer
+   */
   unit_amount: number | null;
   /** String representing the object’s type. Objects of the same type share the same value. */
   object: 'price';
   /** Describes how to compute the price per period. Either per_unit or tiered. per_unit indicates that the fixed amount (specified in unit_amount or unit_amount_decimal) will be charged per unit in quantity (for prices with usage_type=licensed), or per unit of total usage (for prices with usage_type=metered). tiered indicates that the unit pricing will be computed using a tiering strategy as defined using the tiers and tiers_mode attributes. */
   billing_scheme: 'per_unit' | 'tiered';
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Prices defined in each available currency option. Each key must be a three-letter ISO currency code and a supported currency. */
   currency_options?: {
@@ -63,7 +75,10 @@ export interface Price {
       tax_behavior?: PriceTaxBehaviour;
       /** Each element represents a pricing tier. This parameter requires billing_scheme to be set to tiered. See also the documentation for billing_scheme. */
       tiers?: PriceTier[] | null;
-      /** The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit. */
+      /**
+       * The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if billing_scheme=per_unit.
+       * @integer
+       */
       unit_amount?: number | null;
       /** The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if billing_scheme=per_unit. */
       unit_amount_decimal?: string | null;
@@ -81,7 +96,10 @@ export interface Price {
   tiers_mode: 'graduated' | 'volume' | null;
   /** Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with tiers. */
   transform_quantity?: {
-    /** Divide usage by this number. */
+    /**
+     * Divide usage by this number.
+     * @integer
+     */
     divide_by: number;
     /** After division, either round the result up or down */
     round: 'up' | 'down';
@@ -101,26 +119,44 @@ export interface Price {
 }
 
 export interface PriceTier {
-  /** Price for the entire tier. */
+  /**
+   * Price for the entire tier.
+   * @integer
+   */
   flat_amount: number | null;
   /** Same as flat_amount, but contains a decimal value with at most 12 decimal places. */
   flat_amount_decimal?: string | null;
-  /** Per unit price for units relevant to the tier. */
+  /**
+   * Per unit price for units relevant to the tier.
+   * @integer
+   */
   unit_amount?: number | null;
   /** Same as unit_amount, but contains a decimal value with at most 12 decimal places. */
   unit_amount_decimal?: string | null;
-  /** Up to and including to this quantity will be contained in the tier. */
+  /**
+   * Up to and including to this quantity will be contained in the tier.
+   * @integer
+   */
   up_to: number;
 }
 
 export interface PriceCustomUnitAmount {
   /** Whether the custom unit amount is enabled. */
   enabled: boolean;
-  /** The maximum unit amount the customer can specify for this item. */
+  /**
+   * The maximum unit amount the customer can specify for this item.
+   * @integer
+   */
   maximum: number;
-  /** The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount. */
+  /**
+   * The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
+   * @integer
+   */
   minimum: number;
-  /** The starting unit amount which can be updated by the customer. */
+  /**
+   * The starting unit amount which can be updated by the customer.
+   * @integer
+   */
   preset: number;
 }
 

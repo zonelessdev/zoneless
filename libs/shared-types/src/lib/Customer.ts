@@ -20,6 +20,7 @@ export interface Customer {
    * that Zoneless hasn't successfully applied to any invoice. It doesn't reflect unpaid
    * invoices. This balance is only taken into account after invoices finalize. For
    * multi-currency balances, see `invoice_credit_balance`.
+   * @integer
    */
   balance: number;
   /** The customer's business name. The maximum length is 150 characters. */
@@ -30,7 +31,10 @@ export interface Customer {
    * field describes if these funds apply to these payment intents manually or automatically.
    */
   cash_balance: CustomerCashBalance | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes. */
   currency: string | null;
@@ -66,6 +70,7 @@ export interface Customer {
    * a currency, the customer has a credit to apply to their next invoice denominated in that
    * currency. If negative, the customer has an amount owed that's added to their next invoice
    * denominated in that currency. Keyed by three-letter currency code.
+   * @integer
    */
   invoice_credit_balance: Record<string, number>;
   /** The prefix for the customer used to generate unique invoice numbers. */
@@ -82,6 +87,7 @@ export interface Customer {
    * The suffix of the customer's next invoice number (for example, 0001). When the account uses
    * account level sequencing, this parameter is ignored in API requests and the field omitted
    * in API responses.
+   * @integer
    */
   next_invoice_sequence: number | null;
   /** The customer's phone number. */
@@ -170,6 +176,7 @@ export interface CustomerCashBalance {
    * A hash of all cash balances available to this customer, keyed by three-letter currency
    * code. You cannot delete a customer with any cash balances, even if the balance is 0.
    * Amounts are represented in the smallest currency unit.
+   * @integer
    */
   available: Record<string, number> | null;
   /** The ID of the customer whose cash balance this object represents. */
@@ -203,7 +210,10 @@ export interface CustomerDiscount {
   customer: string | null;
   /** The ID of the account representing the customer associated with this discount. */
   customer_account: string | null;
-  /** If the coupon has a duration of repeating, the date that this discount will end. If the coupon has a duration of once or forever, this attribute will be null. */
+  /**
+   * If the coupon has a duration of repeating, the date that this discount will end. If the coupon has a duration of once or forever, this attribute will be null.
+   * @timestamp
+   */
   end: number | null;
   /** The invoice that the discount's coupon was applied to, if it was applied directly to a particular invoice. */
   invoice: string | null;
@@ -218,7 +228,10 @@ export interface CustomerDiscount {
     /** The source type of the discount. */
     type: 'coupon';
   };
-  /** Date that the coupon was applied. */
+  /**
+   * Date that the coupon was applied.
+   * @timestamp
+   */
   start: number;
   /** The subscription that this coupon is applied to, if it is applied to a particular subscription. */
   subscription: string | null;
@@ -365,7 +378,10 @@ export interface CustomerTaxRate {
   active: boolean;
   /** Two-letter country code (ISO 3166-1 alpha-2). */
   country: string | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** An arbitrary string attached to the tax rate for your internal use only. It will not be visible to your customers. */
   description: string | null;
@@ -406,7 +422,10 @@ export interface CustomerTaxId {
   object: 'tax_id';
   /** Two-letter ISO code representing the country of the tax ID. */
   country: string | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** ID of the customer. */
   customer: string | null;

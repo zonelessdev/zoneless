@@ -100,7 +100,7 @@ class ExternalWallet(ZonelessObject):
     """
     A set of available payout methods for this wallet. Only values from this set should be passed as the method when creating a payout
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch
     """

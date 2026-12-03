@@ -69,6 +69,9 @@ export interface AccountLinkRecord extends AccountLink {
   /** Whether this link has been used */
   consumed: boolean;
 
-  /** Unix timestamp in seconds when the link was consumed */
+  /**
+   * Unix timestamp in seconds when the link was consumed
+   * @timestamp
+   */
   consumed_at?: number;
 }

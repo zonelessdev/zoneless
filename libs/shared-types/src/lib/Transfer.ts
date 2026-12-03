@@ -23,13 +23,19 @@ export interface TransferReversal {
   /** String representing the object's type */
   object: 'transfer_reversal';
 
-  /** Amount reversed, in cents */
+  /**
+   * Amount reversed, in cents
+   * @integer
+   */
   amount: number;
 
   /** Balance transaction that describes the impact on your account balance */
   balance_transaction: string | null;
 
-  /** Time at which the object was created. Measured in seconds since the Unix epoch */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch
+   * @timestamp
+   */
   created: number;
 
   /** Three-letter ISO currency code, in lowercase */
@@ -72,16 +78,25 @@ export interface Transfer {
   /** String representing the object's type */
   object: 'transfer';
 
-  /** Amount in cents to be transferred */
+  /**
+   * Amount in cents to be transferred
+   * @integer
+   */
   amount: number;
 
-  /** Amount in cents reversed (can be less than the amount if partial reversal was issued) */
+  /**
+   * Amount in cents reversed (can be less than the amount if partial reversal was issued)
+   * @integer
+   */
   amount_reversed: number;
 
   /** Balance transaction that describes the impact of this transfer on your account balance */
   balance_transaction: string | null;
 
-  /** Time that this record of the transfer was first created. Unix timestamp in seconds */
+  /**
+   * Time that this record of the transfer was first created. Unix timestamp in seconds
+   * @timestamp
+   */
   created: number;
 
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency */

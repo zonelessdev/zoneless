@@ -42,17 +42,33 @@ export interface Invoice {
    * Final amount due at this time for this invoice. If the invoice's total is smaller than the
    * minimum charge amount, or if there is account credit that can be applied, amount_due may be 0.
    * The charge generated for the invoice is for this amount.
+   * @integer
    */
   amount_due: number;
-  /** Amount that was overpaid on the invoice. The amount overpaid is credited to the customer's credit balance. */
+  /**
+   * Amount that was overpaid on the invoice. The amount overpaid is credited to the customer's credit balance.
+   * @integer
+   */
   amount_overpaid: number;
-  /** The amount, in the smallest currency unit, that was paid. */
+  /**
+   * The amount, in the smallest currency unit, that was paid.
+   * @integer
+   */
   amount_paid: number;
-  /** Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless. */
+  /**
+   * Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.
+   * @integer
+   */
   amount_paid_off_stripe: number;
-  /** The difference between amount_due and amount_paid, in the smallest currency unit. */
+  /**
+   * The difference between amount_due and amount_paid, in the smallest currency unit.
+   * @integer
+   */
   amount_remaining: number;
-  /** This is the sum of all the shipping amounts. */
+  /**
+   * This is the sum of all the shipping amounts.
+   * @integer
+   */
   amount_shipping: number;
   /** ID of the Connect Application that created the invoice. Expandable. */
   application: string | null;
@@ -60,6 +76,7 @@ export interface Invoice {
    * Number of payment attempts made for this invoice, from the perspective of the payment retry
    * schedule. Any payment attempt counts as the first attempt, and subsequently only automatic
    * retries increment the attempt count.
+   * @integer
    */
   attempt_count: number;
   /**
@@ -77,6 +94,7 @@ export interface Invoice {
   /**
    * The time when this invoice is currently scheduled to be automatically finalized. Null if the
    * invoice is not scheduled to finalize, or if it is no longer in draft.
+   * @timestamp
    */
   automatically_finalizes_at: number | null;
   /** Indicates the reason why the invoice was created. */
@@ -92,7 +110,10 @@ export interface Invoice {
    * PaymentIntent that Zoneless creates during invoice finalization. Expandable.
    */
   confirmation_secret: InvoiceConfirmationSecret | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   created: number;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: 'usdc';
@@ -161,17 +182,20 @@ export interface Invoice {
   /**
    * The date on which payment for this invoice is due. Null for invoices where
    * collection_method=charge_automatically.
+   * @timestamp
    */
   due_date: number | null;
   /**
    * The date when this invoice is in effect. Same as finalized_at unless overwritten. When
    * defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF
    * and receipt.
+   * @timestamp
    */
   effective_at: number | null;
   /**
    * Ending customer balance after the invoice is finalized. Null if the invoice has not been
    * finalized yet.
+   * @integer
    */
   ending_balance: number | null;
   /** Footer displayed on the invoice. */
@@ -215,6 +239,7 @@ export interface Invoice {
   /**
    * The time at which payment will next be attempted. Null for invoices where
    * collection_method=send_invoice.
+   * @timestamp
    */
   next_payment_attempt: number | null;
   /**
@@ -237,16 +262,24 @@ export interface Invoice {
   /**
    * The latest timestamp at which invoice items can be associated with this invoice. Use the
    * line item period to get the service period for each price.
+   * @timestamp
    */
   period_end: number;
   /**
    * The earliest timestamp at which invoice items can be associated with this invoice. Use the
    * line item period to get the service period for each price.
+   * @timestamp
    */
   period_start: number;
-  /** Total amount of all post-payment credit notes issued for this invoice. */
+  /**
+   * Total amount of all post-payment credit notes issued for this invoice.
+   * @integer
+   */
   post_payment_credit_notes_amount: number;
-  /** Total amount of all pre-payment credit notes issued for this invoice. */
+  /**
+   * Total amount of all pre-payment credit notes issued for this invoice.
+   * @integer
+   */
   pre_payment_credit_notes_amount: number;
   /** The transaction number that appears on email receipts sent for this invoice. */
   receipt_number: string | null;
@@ -266,6 +299,7 @@ export interface Invoice {
    * Starting customer balance before the invoice is finalized. If the invoice has not been
    * finalized yet, this will be the current customer balance. For revision invoices, this also
    * includes any customer balance that was applied to the original invoice.
+   * @integer
    */
   starting_balance: number;
   /** Extra information about an invoice for the customer's credit card statement. */
@@ -277,11 +311,13 @@ export interface Invoice {
   /**
    * Total of all subscriptions, invoice items, and prorations on the invoice before any invoice
    * level discount or exclusive tax is applied. Item discounts are already incorporated.
+   * @integer
    */
   subtotal: number;
   /**
    * The integer amount in the smallest currency unit representing the subtotal of the invoice
    * before any invoice level discount or tax is applied. Item discounts are already incorporated.
+   * @integer
    */
   subtotal_excluding_tax: number | null;
   /** ID of the test clock this invoice belongs to. Expandable. */
@@ -291,13 +327,17 @@ export interface Invoice {
    * threshold rules triggered the invoice.
    */
   threshold_reason: InvoiceThresholdReason | null;
-  /** Total after discounts and taxes. */
+  /**
+   * Total after discounts and taxes.
+   * @integer
+   */
   total: number;
   /** The aggregate amounts calculated per discount across all line items. */
   total_discount_amounts: InvoiceDiscountAmount[] | null;
   /**
    * The integer amount in the smallest currency unit representing the total amount of the invoice
    * including all discounts but excluding all tax.
+   * @integer
    */
   total_excluding_tax: number | null;
   /**
@@ -317,6 +357,7 @@ export interface Invoice {
    * webhook delivery attempts have been exhausted. Tracks the time when webhooks for this invoice
    * were successfully delivered. If the invoice had no webhooks to deliver, this is set while
    * the invoice is being created.
+   * @timestamp
    */
   webhooks_delivered_at: number | null;
 
@@ -500,7 +541,10 @@ export interface InvoiceLinesList {
   data: InvoiceLineItem[];
   /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
-  /** Total number of line items on the invoice. */
+  /**
+   * Total number of line items on the invoice.
+   * @integer
+   */
   total_count: number;
   /** The URL where this list can be accessed. */
   url: string;
@@ -538,6 +582,7 @@ export interface InvoiceSubscriptionDetails {
   /**
    * Only set for upcoming invoices that preview prorations. The time used to calculate
    * prorations.
+   * @timestamp
    */
   subscription_proration_date: number | null;
 }
@@ -591,7 +636,10 @@ export interface InvoiceRendering {
   } | null;
   /** ID of the rendering template that the invoice is formatted by. */
   template: string | null;
-  /** Version of the rendering template that the invoice is using. */
+  /**
+   * Version of the rendering template that the invoice is using.
+   * @integer
+   */
   template_version: number | null;
 }
 
@@ -601,11 +649,20 @@ export interface InvoiceRendering {
 
 /** The details of the cost of shipping, including the ShippingRate applied on the invoice. */
 export interface InvoiceShippingCost {
-  /** Total shipping cost before any taxes are applied. */
+  /**
+   * Total shipping cost before any taxes are applied.
+   * @integer
+   */
   amount_subtotal: number;
-  /** Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0. */
+  /**
+   * Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.
+   * @integer
+   */
   amount_tax: number;
-  /** Total shipping cost after taxes are applied. */
+  /**
+   * Total shipping cost after taxes are applied.
+   * @integer
+   */
   amount_total: number;
   /** The ID of the ShippingRate for this invoice. Expandable. */
   shipping_rate: string | null;
@@ -615,7 +672,10 @@ export interface InvoiceShippingCost {
 
 /** A tax amount applied to shipping on an invoice. */
 export interface InvoiceShippingCostTax {
-  /** Amount of tax applied for this rate. */
+  /**
+   * Amount of tax applied for this rate.
+   * @integer
+   */
   amount: number;
   /** The tax rate applied. */
   rate: CustomerTaxRate;
@@ -624,7 +684,10 @@ export interface InvoiceShippingCostTax {
    * values for this field may be extended as new tax rules are supported.
    */
   taxability_reason: InvoiceTaxabilityReason | null;
-  /** The amount on which tax is calculated, in the smallest currency unit. */
+  /**
+   * The amount on which tax is calculated, in the smallest currency unit.
+   * @integer
+   */
   taxable_amount: number | null;
 }
 
@@ -634,13 +697,25 @@ export interface InvoiceShippingCostTax {
 
 /** The timestamps at which the invoice status was updated. */
 export interface InvoiceStatusTransitions {
-  /** The time that the invoice draft was finalized. */
+  /**
+   * The time that the invoice draft was finalized.
+   * @timestamp
+   */
   finalized_at: number | null;
-  /** The time that the invoice was marked uncollectible. */
+  /**
+   * The time that the invoice was marked uncollectible.
+   * @timestamp
+   */
   marked_uncollectible_at: number | null;
-  /** The time that the invoice was paid. */
+  /**
+   * The time that the invoice was paid.
+   * @timestamp
+   */
   paid_at: number | null;
-  /** The time that the invoice was voided. */
+  /**
+   * The time that the invoice was voided.
+   * @timestamp
+   */
   voided_at: number | null;
 }
 
@@ -653,7 +728,10 @@ export interface InvoiceStatusTransitions {
  * triggered the invoice.
  */
 export interface InvoiceThresholdReason {
-  /** The total invoice amount threshold boundary if it triggered the threshold invoice. */
+  /**
+   * The total invoice amount threshold boundary if it triggered the threshold invoice.
+   * @integer
+   */
   amount_gte: number | null;
   /** Indicates which line items triggered a threshold invoice. */
   item_reasons: InvoiceThresholdItemReason[];
@@ -663,7 +741,10 @@ export interface InvoiceThresholdReason {
 export interface InvoiceThresholdItemReason {
   /** The IDs of the line items that triggered the threshold invoice. */
   line_item_ids: string[];
-  /** The quantity threshold boundary that applied to the given line item. */
+  /**
+   * The quantity threshold boundary that applied to the given line item.
+   * @integer
+   */
   usage_gte: number;
 }
 
@@ -676,7 +757,10 @@ export interface InvoiceThresholdItemReason {
  * the payment will be transferred to.
  */
 export interface InvoiceTransferData {
-  /** The amount that will be transferred automatically when the invoice is paid. If no amount is set, the full amount is transferred. */
+  /**
+   * The amount that will be transferred automatically when the invoice is paid. If no amount is set, the full amount is transferred.
+   * @integer
+   */
   amount: number | null;
   /** The account where funds from the payment will be transferred to upon payment success. */
   destination: string;

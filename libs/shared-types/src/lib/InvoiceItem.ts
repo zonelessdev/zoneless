@@ -12,7 +12,10 @@ export interface InvoiceItem {
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'invoiceitem';
-  /** Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity. */
+  /**
+   * Amount (in the currency specified) of the invoice item. This should always be equal to unit_amount * quantity.
+   * @integer
+   */
   amount: number;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: 'usdc';
@@ -20,12 +23,16 @@ export interface InvoiceItem {
   customer: string | Customer | null;
   /** The ID of the account to bill for this invoice item. */
   customer_account: string | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch. */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
+   * @timestamp
+   */
   date: number;
   /**
    * Creation timestamp used for list ordering and `created` filters.
    * Mirrors `date`. Stripe’s invoice item object exposes `date` only.
    * @zoneless_extension
+   * @timestamp
    */
   created: number;
   /** An arbitrary string attached to the object. Often useful for displaying to users. */
@@ -46,7 +53,10 @@ export interface InvoiceItem {
    * information about the object in a structured format.
    */
   metadata: Record<string, string> | null;
-  /** The amount after discounts, but before credits and taxes. This field is null for discountable=true items. */
+  /**
+   * The amount after discounts, but before credits and taxes. This field is null for discountable=true items.
+   * @integer
+   */
   net_amount: number | null;
   /** The parent that generated this invoice item. */
   parent: InvoiceItemParent | null;
@@ -69,6 +79,7 @@ export interface InvoiceItem {
    * For the item's full-precision decimal quantity, use quantity_decimal. This field will be
    * deprecated in favor of quantity_decimal in a future version. If the invoice item is a proration,
    * the quantity of the subscription that the proration was computed for.
+   * @integer
    */
   quantity: number;
   /** Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item. */
@@ -105,9 +116,15 @@ export interface InvoiceItemDeleted {
 
 /** The period associated with an invoice item or line item. */
 export interface InvoicePeriod {
-  /** The end of the period, which must be greater than or equal to the start. This value is inclusive. */
+  /**
+   * The end of the period, which must be greater than or equal to the start. This value is inclusive.
+   * @timestamp
+   */
   end: number;
-  /** The start of the period. This value is inclusive. */
+  /**
+   * The start of the period. This value is inclusive.
+   * @timestamp
+   */
   start: number;
 }
 
@@ -134,7 +151,10 @@ export interface InvoicePriceDetails {
 
 /** The amount of discount calculated for a single discount. */
 export interface InvoiceDiscountAmount {
-  /** The amount, in the smallest currency unit, of the discount. */
+  /**
+   * The amount, in the smallest currency unit, of the discount.
+   * @integer
+   */
   amount: number;
   /** The discount that was applied to get this discount amount. Expandable. */
   discount: string | CustomerDiscount;
@@ -142,7 +162,10 @@ export interface InvoiceDiscountAmount {
 
 /** A pretax credit amount (ex: discount, credit grants, etc) on an invoice or line item. */
 export interface InvoicePretaxCreditAmount {
-  /** The amount, in the smallest currency unit, of the pretax credit amount. */
+  /**
+   * The amount, in the smallest currency unit, of the pretax credit amount.
+   * @integer
+   */
   amount: number;
   /**
    * The credit balance transaction that was applied to get this pretax credit amount.
@@ -160,7 +183,10 @@ export interface InvoicePretaxCreditAmount {
 
 /** Tax information for an invoice or line item. */
 export interface InvoiceTax {
-  /** The amount of the tax, in the smallest currency unit. */
+  /**
+   * The amount of the tax, in the smallest currency unit.
+   * @integer
+   */
   amount: number;
   /** Whether this tax is inclusive or exclusive. */
   tax_behavior: 'exclusive' | 'inclusive';
@@ -171,7 +197,10 @@ export interface InvoiceTax {
    * this field may be extended as new tax rules are supported.
    */
   taxability_reason: InvoiceTaxabilityReason;
-  /** The amount on which tax is calculated, in the smallest currency unit. */
+  /**
+   * The amount on which tax is calculated, in the smallest currency unit.
+   * @integer
+   */
   taxable_amount: number | null;
   /** The type of tax information. */
   type: 'tax_rate_details';

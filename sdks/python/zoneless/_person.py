@@ -14,15 +14,15 @@ class Person(ZonelessObject):
     """
     OBJECT_NAME: ClassVar[Literal["person"]] = "person"
     class Dob(ZonelessObject):
-        day: Optional[float]
+        day: Optional[int]
         """
         The day of birth, between 1 and 31
         """
-        month: Optional[float]
+        month: Optional[int]
         """
         The month of birth, between 1 and 12
         """
-        year: Optional[float]
+        year: Optional[int]
         """
         The four-digit year of birth
         """
@@ -260,7 +260,7 @@ class Person(ZonelessObject):
     """
     The account the person is associated with
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch
     """

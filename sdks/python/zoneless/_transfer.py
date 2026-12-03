@@ -18,11 +18,11 @@ class Transfer(ZonelessObject):
     """
     String representing the object's type
     """
-    amount: float
+    amount: int
     """
     Amount in cents to be transferred
     """
-    amount_reversed: float
+    amount_reversed: int
     """
     Amount in cents reversed (can be less than the amount if partial reversal was issued)
     """
@@ -30,7 +30,7 @@ class Transfer(ZonelessObject):
     """
     Balance transaction that describes the impact of this transfer on your account balance
     """
-    created: float
+    created: int
     """
     Time that this record of the transfer was first created. Unix timestamp in seconds
     """

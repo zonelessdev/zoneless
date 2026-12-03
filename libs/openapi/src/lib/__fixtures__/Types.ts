@@ -37,6 +37,16 @@ export interface Wallet {
    */
   last_used: number | null;
   /**
+   * The most the wallet can hold, or `none`.
+   * @integer
+   */
+  ceiling: number | 'none';
+  /**
+   * What the wallet holds of each currency.
+   * @integer
+   */
+  holdings: Record<string, number> | null;
+  /**
    * The Solana network the wallet is on.
    * @zoneless_extension
    */

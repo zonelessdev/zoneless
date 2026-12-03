@@ -72,7 +72,7 @@ class VerificationSession(ZonelessObject):
     """
     Client secret for modal/SDK flows; may be null for redirect-only
     """
-    created: float
+    created: int
     """
     Unix timestamp when the session was created
     """

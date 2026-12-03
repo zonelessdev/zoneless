@@ -157,7 +157,7 @@ class PaymentIntent(ZonelessObject):
 
     class AmountDetails(ZonelessObject):
         class Shipping(ZonelessObject):
-            amount: float
+            amount: int
             """
             The cost of shipping in the smallest currency unit.
             """
@@ -171,7 +171,7 @@ class PaymentIntent(ZonelessObject):
             """
 
         class Tax(ZonelessObject):
-            total_tax_amount: float
+            total_tax_amount: int
             """
             The total amount of tax on the transaction in the smallest currency unit.
             """
@@ -180,7 +180,7 @@ class PaymentIntent(ZonelessObject):
         """
         Portion of the amount that corresponds to a tip.
         """
-        discount_amount: float
+        discount_amount: int
         """
         The total discount applied on the transaction in the smallest currency unit.
         """
@@ -262,7 +262,7 @@ class PaymentIntent(ZonelessObject):
         _inner_class_types = {"crypto": Crypto}
 
     class PresentmentDetails(ZonelessObject):
-        presentment_amount: float
+        presentment_amount: int
         """
         Amount intended to be collected, denominated in `presentment_currency`.
         """
@@ -278,7 +278,7 @@ class PaymentIntent(ZonelessObject):
                 """
                 Whether customer approval has been requested for this payment.
                 """
-                completes_at: Optional[float]
+                completes_at: Optional[int]
                 """
                 If customer approval is required, the time by which the customer must approve.
                 """
@@ -310,7 +310,7 @@ class PaymentIntent(ZonelessObject):
             Set of key-value pairs attached to the destination payment.
             """
 
-        amount: Optional[float]
+        amount: Optional[int]
         """
         The amount transferred to the destination account. Defaults to the entire payment amount when omitted.
         """
@@ -336,7 +336,7 @@ class PaymentIntent(ZonelessObject):
     """
     Unique identifier for the object. Zoneless PaymentIntent IDs are prefixed with `pi_z_`.
     """
-    amount: float
+    amount: int
     """
     Amount intended to be collected by this PaymentIntent. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). Supports up to eight digits.
     """
@@ -412,7 +412,7 @@ class PaymentIntent(ZonelessObject):
     """
     String representing the object's type. Objects of the same type share the same value.
     """
-    amount_capturable: float
+    amount_capturable: int
     """
     Amount that can be captured from this PaymentIntent.
     """
@@ -420,7 +420,7 @@ class PaymentIntent(ZonelessObject):
     """
     Provides industry-specific information about the amount.
     """
-    amount_received: float
+    amount_received: int
     """
     Amount that this PaymentIntent has collected.
     """
@@ -428,11 +428,11 @@ class PaymentIntent(ZonelessObject):
     """
     ID of the Connect application that created the PaymentIntent.
     """
-    application_fee_amount: Optional[float]
+    application_fee_amount: Optional[int]
     """
     The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.
     """
-    canceled_at: Optional[float]
+    canceled_at: Optional[int]
     """
     Populated when `status` is `canceled`. Measured in seconds since the Unix epoch.
     """
@@ -448,7 +448,7 @@ class PaymentIntent(ZonelessObject):
     """
     Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
     """

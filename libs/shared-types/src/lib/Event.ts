@@ -193,7 +193,10 @@ export interface Event {
   api_version: string | null;
   /** Authentication context needed to fetch the event or related object */
   context: string | null;
-  /** Time at which the object was created. Measured in seconds since the Unix epoch */
+  /**
+   * Time at which the object was created. Measured in seconds since the Unix epoch
+   * @timestamp
+   */
   created: number;
   /** Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode */
   livemode: boolean;
@@ -204,7 +207,10 @@ export interface Event {
     /** Object containing the names of the updated attributes and their values prior to the event (only included in events of type `*.updated`) */
     previous_attributes: Partial<EventDataObject> | null;
   };
-  /** Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify */
+  /**
+   * Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify
+   * @integer
+   */
   pending_webhooks: number;
   /** Information on the API request that triggers the event */
   request: {

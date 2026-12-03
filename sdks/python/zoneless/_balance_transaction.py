@@ -11,7 +11,7 @@ from zoneless._zoneless_object import ZonelessObject
 class BalanceTransaction(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["balance_transaction"]] = "balance_transaction"
     class FeeDetail(ZonelessObject):
-        amount: float
+        amount: int
         """
         Amount of the fee, in cents
         """
@@ -40,11 +40,11 @@ class BalanceTransaction(ZonelessObject):
     """
     String representing the object's type. Always "balance_transaction"
     """
-    amount: float
+    amount: int
     """
     Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party
     """
-    available_on: float
+    available_on: int
     """
     The date that the transaction's net funds become available in the balance
     """
@@ -52,7 +52,7 @@ class BalanceTransaction(ZonelessObject):
     """
     The balance that this transaction impacts
     """
-    created: float
+    created: int
     """
     Unix timestamp in seconds when the transaction was created
     """
@@ -64,7 +64,7 @@ class BalanceTransaction(ZonelessObject):
     """
     An arbitrary string attached to the object. Often useful for displaying to users (nullable)
     """
-    fee: float
+    fee: int
     """
     Fees (in cents) paid for this transaction. Represented as a positive integer when assessed
     """
@@ -72,7 +72,7 @@ class BalanceTransaction(ZonelessObject):
     """
     Detailed breakdown of fees (in cents) paid for this transaction
     """
-    net: float
+    net: int
     """
     Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee
     """

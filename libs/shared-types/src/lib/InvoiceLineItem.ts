@@ -19,7 +19,10 @@ export interface InvoiceLineItem {
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'line_item';
-  /** The amount, in the smallest currency unit. */
+  /**
+   * The amount, in the smallest currency unit.
+   * @integer
+   */
   amount: number;
   /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
   currency: 'usdc';
@@ -63,11 +66,15 @@ export interface InvoiceLineItem {
    * For the line item's full-precision decimal quantity, use quantity_decimal. This field will be
    * deprecated in favor of quantity_decimal in a future version. If the line item is a proration or
    * subscription, the quantity of the subscription that the proration was computed for.
+   * @integer
    */
   quantity: number | null;
   /** Non-negative decimal with at most 12 decimal places. The quantity of units for the line item. */
   quantity_decimal: string | null;
-  /** The subtotal of the line item, in the smallest currency unit, before any discounts or taxes. */
+  /**
+   * The subtotal of the line item, in the smallest currency unit, before any discounts or taxes.
+   * @integer
+   */
   subtotal: number;
   /** The tax information of the line item. */
   taxes: InvoiceTax[] | null;

@@ -71,7 +71,7 @@ class Event(ZonelessObject):
     """
     Authentication context needed to fetch the event or related object
     """
-    created: float
+    created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch
     """
@@ -83,7 +83,7 @@ class Event(ZonelessObject):
     """
     Object containing data associated with the event
     """
-    pending_webhooks: float
+    pending_webhooks: int
     """
     Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify
     """

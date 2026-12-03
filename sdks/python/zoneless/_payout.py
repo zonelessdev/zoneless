@@ -44,11 +44,11 @@ class Payout(ZonelessObject):
     """
     The connected account ID this payout belongs to
     """
-    amount: float
+    amount: int
     """
     The amount (in cents) that transfers to the external wallet
     """
-    arrival_date: float
+    arrival_date: int
     """
     Unix timestamp in seconds when the payout is expected to arrive
     """
@@ -60,7 +60,7 @@ class Payout(ZonelessObject):
     """
     ID of the balance transaction that describes the impact of this payout
     """
-    created: float
+    created: int
     """
     Unix timestamp in seconds when the payout was created
     """

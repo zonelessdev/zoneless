@@ -9,7 +9,10 @@
  * Fee detail breakdown for a balance transaction.
  */
 export interface BalanceTransactionFeeDetail {
-  /** Amount of the fee, in cents */
+  /**
+   * Amount of the fee, in cents
+   * @integer
+   */
   amount: number;
   /** ID of the Connect application that earned the fee (nullable) */
   application: string | null;
@@ -77,23 +80,38 @@ export interface BalanceTransaction {
   id: string;
   /** String representing the object's type. Always "balance_transaction" */
   object: 'balance_transaction';
-  /** Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party */
+  /**
+   * Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party
+   * @integer
+   */
   amount: number;
-  /** The date that the transaction's net funds become available in the balance */
+  /**
+   * The date that the transaction's net funds become available in the balance
+   * @timestamp
+   */
   available_on: number;
   /** The balance that this transaction impacts */
   balance_type: BalanceTransactionBalanceType;
-  /** Unix timestamp in seconds when the transaction was created */
+  /**
+   * Unix timestamp in seconds when the transaction was created
+   * @timestamp
+   */
   created: number;
   /** Three-letter ISO currency code, in lowercase */
   currency: string;
   /** An arbitrary string attached to the object. Often useful for displaying to users (nullable) */
   description: string | null;
-  /** Fees (in cents) paid for this transaction. Represented as a positive integer when assessed */
+  /**
+   * Fees (in cents) paid for this transaction. Represented as a positive integer when assessed
+   * @integer
+   */
   fee: number;
   /** Detailed breakdown of fees (in cents) paid for this transaction */
   fee_details: BalanceTransactionFeeDetail[];
-  /** Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee */
+  /**
+   * Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee
+   * @integer
+   */
   net: number;
   /** Learn more about how reporting categories can help you understand balance transactions from an accounting perspective */
   reporting_category: string;
