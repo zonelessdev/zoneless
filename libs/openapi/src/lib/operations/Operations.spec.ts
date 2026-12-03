@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApiOperation } from '../OpenApi';
 import { CHARGE_OPERATIONS } from './charges';
+import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
@@ -22,6 +23,11 @@ const RESOURCES: {
     routeFile: 'charges.routes.ts',
     mountPath: '/v1/charges',
     operations: CHARGE_OPERATIONS,
+  },
+  {
+    routeFile: 'checkoutSessions.routes.ts',
+    mountPath: '/v1/checkout/sessions',
+    operations: CHECKOUT_SESSION_OPERATIONS,
   },
   {
     routeFile: 'paymentIntents.routes.ts',
