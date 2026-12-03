@@ -6,7 +6,22 @@ from typing import Optional
 # Which class to build for each value of an object's `object` field.
 _OBJECT_CLASSES = {
     "list": ("zoneless._list_object", "ListObject"),
+    "balance": ("zoneless._balance", "Balance"),
+    "balance_transaction": ("zoneless._balance_transaction", "BalanceTransaction"),
+    "charge": ("zoneless._charge", "Charge"),
     "customer": ("zoneless._customer", "Customer"),
+    "event": ("zoneless._event", "Event"),
+    "invoiceitem": ("zoneless._invoice_item", "InvoiceItem"),
+    "invoice": ("zoneless._invoice", "Invoice"),
+    "payment_intent": ("zoneless._payment_intent", "PaymentIntent"),
+    "payout": ("zoneless._payout", "Payout"),
+    "price": ("zoneless._price", "Price"),
+    "product": ("zoneless._product", "Product"),
+    "subscription_item": ("zoneless._subscription_item", "SubscriptionItem"),
+    "subscription": ("zoneless._subscription", "Subscription"),
+    "topup": ("zoneless._topup", "Topup"),
+    "transfer": ("zoneless._transfer", "Transfer"),
+    "webhook_endpoint": ("zoneless._webhook_endpoint", "WebhookEndpoint"),
 }
 
 

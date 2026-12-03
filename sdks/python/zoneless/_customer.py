@@ -2,10 +2,13 @@
 
 from typing import ClassVar, Dict, List, Optional, Union
 
-from typing_extensions import Literal
+from typing_extensions import TYPE_CHECKING, Literal
 
 from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
+
+if TYPE_CHECKING:
+    from zoneless._subscription import Subscription
 
 
 class Customer(ZonelessObject):
@@ -262,7 +265,7 @@ class Customer(ZonelessObject):
     
     For Zoneless these represent linked wallets, equivalent to Stripe's bank account sources.
     """
-    subscriptions: Optional[ListObject[ZonelessObject]]
+    subscriptions: Optional[ListObject["Subscription"]]
     """
     The customer's current subscriptions, if any.
     """

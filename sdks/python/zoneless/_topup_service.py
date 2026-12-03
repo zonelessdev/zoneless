@@ -1,0 +1,137 @@
+# File generated from the OpenAPI spec. Do not edit.
+
+from typing import Optional, cast
+
+from typing_extensions import TYPE_CHECKING
+
+from zoneless._service import ZonelessService
+from zoneless._util import sanitize_id
+
+if TYPE_CHECKING:
+    from zoneless._topup import Topup
+    from zoneless._list_object import ListObject
+    from zoneless._request_options import RequestOptions
+    from zoneless.params._topup_create_params import (
+        TopupCreateParams,
+    )
+    from zoneless.params._topup_list_params import (
+        TopupListParams,
+    )
+    from zoneless.params._topup_retrieve_params import (
+        TopupRetrieveParams,
+    )
+    from zoneless.params._topup_update_params import (
+        TopupUpdateParams,
+    )
+    from zoneless.params._topup_cancel_params import (
+        TopupCancelParams,
+    )
+
+
+class TopupService(ZonelessService):
+    def create(
+        self,
+        params: "TopupCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.
+        """
+        return cast(
+            "Topup",
+            self._request(
+                "post",
+                "/v1/topups",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def list(
+        self,
+        params: Optional["TopupListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Topup]":
+        """
+        Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first.
+        """
+        return cast(
+            "ListObject[Topup]",
+            self._request(
+                "get",
+                "/v1/topups",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def retrieve(
+        self,
+        topup: str,
+        /,
+        params: Optional["TopupRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Retrieves the details of a top-up that has previously been created.
+        """
+        return cast(
+            "Topup",
+            self._request(
+                "get",
+                "/v1/topups/{topup}".format(
+                    topup=sanitize_id(topup),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def update(
+        self,
+        topup: str,
+        /,
+        params: Optional["TopupUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Updates the description and metadata of a top-up. Other top-up details are not editable by design.
+        """
+        return cast(
+            "Topup",
+            self._request(
+                "post",
+                "/v1/topups/{topup}".format(
+                    topup=sanitize_id(topup),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def cancel(
+        self,
+        topup: str,
+        /,
+        params: Optional["TopupCancelParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Cancels a top-up. Only pending top-ups can be canceled.
+        """
+        return cast(
+            "Topup",
+            self._request(
+                "post",
+                "/v1/topups/{topup}/cancel".format(
+                    topup=sanitize_id(topup),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
