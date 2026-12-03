@@ -10,11 +10,13 @@ import { INVOICE_OPERATIONS } from './invoices';
 import { LOGIN_LINK_OPERATIONS } from './loginLinks';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
+import { PAYOUT_OPERATIONS } from './payouts';
 import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
+import { TRANSFER_OPERATIONS } from './transfers';
 
 export const OPERATIONS: ApiOperation[] = [
   ...ACCOUNT_LINK_OPERATIONS,
@@ -28,9 +30,11 @@ export const OPERATIONS: ApiOperation[] = [
   ...LOGIN_LINK_OPERATIONS,
   ...PAYMENT_INTENT_OPERATIONS,
   ...PAYMENT_LINK_OPERATIONS,
+  ...PAYOUT_OPERATIONS,
   ...PERSON_OPERATIONS,
   ...PRICE_OPERATIONS,
   ...PRODUCT_OPERATIONS,
   ...SUBSCRIPTION_ITEM_OPERATIONS,
   ...SUBSCRIPTION_OPERATIONS,
+  ...TRANSFER_OPERATIONS,
 ];

@@ -2067,9 +2067,6 @@ export type ListPaymentLinksInput = {
 };
 
 export type ListPayoutsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   destination?: string | undefined;
   status?:
     | 'pending'
@@ -2094,6 +2091,9 @@ export type ListPayoutsInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListPersonsInput = {
@@ -2233,9 +2233,6 @@ export type ListTopUpsInput = {
 };
 
 export type ListTransfersInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   destination?: string | undefined;
   transfer_group?: string | undefined;
   created?:
@@ -2246,6 +2243,9 @@ export type ListTransfersInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListWebhookEndpointsInput = {

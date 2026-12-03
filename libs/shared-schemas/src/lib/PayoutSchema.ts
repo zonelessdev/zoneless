@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
 
 /**
  * Schema for creating a payout.
@@ -8,38 +10,41 @@ import { z } from 'zod';
  * @see https://docs.stripe.com/api/payouts/create
  */
 export const CreatePayoutSchema = z.object({
-  /** A positive integer in cents representing how much to payout */
   amount: z
     .number()
     .int('Amount must be an integer (cents)')
-    .positive('Amount must be positive'),
-
-  /** Three-letter ISO currency code. Defaults to 'usdc' */
-  currency: z.string().default('usdc'),
-
-  /** The ID of an external wallet to send the payout to */
+    .positive('Amount must be positive')
+    .describe('A positive integer in cents representing how much to payout.'),
+  currency: z
+    .string()
+    .default('usdc')
+    .describe('Currency code, in lowercase. Defaults to `usdc`.'),
   destination: z
     .string()
     .min(1, 'Destination wallet ID is required')
-    .optional(),
-
-  /** An arbitrary string attached to the object */
-  description: z.string().optional(),
-
-  /** The method used to send this payout: 'standard' or 'instant' */
-  method: z.enum(['standard', 'instant']).default('instant').optional(),
-
-  /** Set of key-value pairs to store with the payout */
-  metadata: z.record(z.string(), z.string()).optional(),
-
-  /**
-   * A string that displays on the recipient's statement (up to 22 characters).
-   * For crypto, this may be included in transaction metadata where supported.
-   */
+    .optional()
+    .describe(
+      "The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used."
+    ),
+  description: z
+    .string()
+    .optional()
+    .describe(
+      'An arbitrary string attached to the object. Often useful for displaying to users.'
+    ),
+  method: z
+    .enum(['standard', 'instant'])
+    .default('instant')
+    .optional()
+    .describe('The method used to send this payout. Defaults to `instant`.'),
+  metadata: MetadataSchema,
   statement_descriptor: z
     .string()
     .max(22, 'Statement descriptor must be 22 characters or less')
-    .optional(),
+    .optional()
+    .describe(
+      'A string for internal reference, up to 22 characters. It is stored for record-keeping but does not appear on blockchain transactions.'
+    ),
 });
 
 export type CreatePayoutInput = z.infer<typeof CreatePayoutSchema>;
@@ -52,8 +57,7 @@ export type CreatePayoutInput = z.infer<typeof CreatePayoutSchema>;
  */
 export const UpdatePayoutSchema = z
   .object({
-    /** Set of key-value pairs to update on the payout */
-    metadata: z.record(z.string(), z.string()),
+    metadata: MetadataSchema,
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
@@ -67,56 +71,40 @@ export type UpdatePayoutInput = z.infer<typeof UpdatePayoutSchema>;
  * @see https://docs.stripe.com/api/payouts/list
  */
 export const ListPayoutsSchema = z.object({
-  /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10 */
-  limit: z.number().int().min(1).max(100).optional(),
-
-  /** A cursor for use in pagination. starting_after is an object ID that defines your place in the list */
-  starting_after: z.string().optional(),
-
-  /** A cursor for use in pagination. ending_before is an object ID that defines your place in the list */
-  ending_before: z.string().optional(),
-
-  /** The ID of an external wallet—only return payouts sent to this wallet */
-  destination: z.string().optional(),
-
-  /** Only return payouts that have the given status */
+  ...PaginationFields,
+  destination: z
+    .string()
+    .optional()
+    .describe(
+      'The ID of an external wallet. Only return payouts sent to this wallet.'
+    ),
   status: z
     .enum(['pending', 'in_transit', 'paid', 'failed', 'canceled'])
-    .optional(),
-
-  /** Only return payouts that arrived during the given date interval */
-  arrival_date: z
-    .object({
-      gt: z.number().optional(),
-      gte: z.number().optional(),
-      lt: z.number().optional(),
-      lte: z.number().optional(),
-    })
-    .optional(),
-
-  /** Only return payouts that were created during the given date interval */
-  created: z
-    .object({
-      gt: z.number().optional(),
-      gte: z.number().optional(),
-      lt: z.number().optional(),
-      lte: z.number().optional(),
-    })
-    .optional(),
+    .optional()
+    .describe('Only return payouts that have the given status.'),
+  arrival_date: CreatedFilterSchema.optional().describe(
+    'Only return payouts that arrived during the given date interval.'
+  ),
+  created: CreatedFilterSchema.optional().describe(
+    'Only return payouts that were created during the given date interval.'
+  ),
 });
 
 export type ListPayoutsInput = z.infer<typeof ListPayoutsSchema>;
+
+const PayoutIdsSchema = z
+  .array(z.string().min(1, 'Payout ID cannot be empty'))
+  .min(1, 'At least one payout ID is required')
+  .max(10, 'Maximum 10 payouts per batch transaction');
 
 /**
  * Schema for building a batch payout transaction.
  * Takes an array of pending payout IDs and returns an unsigned transaction.
  */
 export const BuildPayoutsBatchSchema = z.object({
-  /** Array of payout IDs to include in the batch transaction */
-  payouts: z
-    .array(z.string().min(1, 'Payout ID cannot be empty'))
-    .min(1, 'At least one payout ID is required')
-    .max(10, 'Maximum 10 payouts per batch transaction'),
+  payouts: PayoutIdsSchema.describe(
+    'The IDs of the pending payouts to include in the batch transaction. Maximum 10 payouts per batch.'
+  ),
 });
 
 export type BuildPayoutsBatchInput = z.infer<typeof BuildPayoutsBatchSchema>;
@@ -127,20 +115,29 @@ export type BuildPayoutsBatchInput = z.infer<typeof BuildPayoutsBatchSchema>;
  * Optionally accepts blockhash info from the build step to avoid a redundant RPC call.
  */
 export const BroadcastPayoutsBatchSchema = z.object({
-  /** The signed transaction as a base64-encoded string */
-  signed_transaction: z.string().min(1, 'Signed transaction is required'),
-
-  /** Array of payout IDs included in this transaction (for verification and status updates) */
-  payouts: z
-    .array(z.string().min(1, 'Payout ID cannot be empty'))
-    .min(1, 'At least one payout ID is required')
-    .max(10, 'Maximum 10 payouts per batch transaction'),
-
-  /** The blockhash used when building the transaction (avoids redundant RPC call) */
-  blockhash: z.string().optional(),
-
-  /** The last valid block height from the build step (avoids redundant RPC call) */
-  last_valid_block_height: z.number().int().positive().optional(),
+  signed_transaction: z
+    .string()
+    .min(1, 'Signed transaction is required')
+    .describe(
+      "The signed Solana transaction as a base64-encoded string. Sign the unsigned transaction from the build endpoint using your platform's Solana wallet."
+    ),
+  payouts: PayoutIdsSchema.describe(
+    'The IDs of the payouts included in the transaction. Must match the payouts used in the build request.'
+  ),
+  blockhash: z
+    .string()
+    .optional()
+    .describe(
+      'The blockhash used when building the transaction. Pass the `blockhash` value returned by the build endpoint to avoid a redundant lookup.'
+    ),
+  last_valid_block_height: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      'The last valid block height for the transaction. Pass the `last_valid_block_height` value returned by the build endpoint.'
+    ),
 });
 
 export type BroadcastPayoutsBatchInput = z.infer<

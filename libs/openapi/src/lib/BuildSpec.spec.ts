@@ -159,6 +159,21 @@ describe('BuildSpec', () => {
     expect(customer.get?.['x-zoneless-extension']).toBeUndefined();
   });
 
+  it('documents the connected-account header where a route reads it', () => {
+    const Header = (operation: OpenApiOperation | undefined) =>
+      Parameter(operation, 'Zoneless-Account');
+
+    expect(Header(spec.paths['/v1/payouts'].post)).toMatchObject({
+      in: 'header',
+      required: true,
+    });
+    expect(Header(spec.paths['/v1/transfers'].post)).toMatchObject({
+      in: 'header',
+      required: false,
+    });
+    expect(Header(customers.post)).toBeUndefined();
+  });
+
   it('adds a path parameter for each placeholder', () => {
     expect(customer.delete?.parameters).toEqual([
       {

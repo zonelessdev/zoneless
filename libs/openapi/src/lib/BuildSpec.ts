@@ -53,6 +53,17 @@ const IDEMPOTENCY_KEY: OpenApiParameter = {
   schema: { type: 'string' },
 };
 
+function ConnectedAccountHeader(required: boolean): OpenApiParameter {
+  return {
+    name: 'Zoneless-Account',
+    in: 'header',
+    required,
+    description:
+      'The ID of a connected account. The request is made on behalf of that account.',
+    schema: { type: 'string' },
+  };
+}
+
 /** `PostCustomersCustomer` for `POST /v1/customers/{customer}`, as Stripe names them. */
 export function OperationId(method: string, path: string): string {
   return [method, ...path.replace(/^\/v1\//, '').split(/[/_.]/)]
@@ -161,6 +172,9 @@ function BuildOperation(
   const parameters = [
     ...PathParameters(path),
     ...(query ? QueryParameters(query) : []),
+    ...(operation.connectedAccount
+      ? [ConnectedAccountHeader(operation.connectedAccount === 'required')]
+      : []),
     ...(method === 'post' ? [{ $ref: IDEMPOTENCY_KEY_REF }] : []),
   ];
   const bodySchema = body && RequestSchema(body);

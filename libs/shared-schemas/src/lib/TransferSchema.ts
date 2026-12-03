@@ -1,36 +1,51 @@
 import { z } from 'zod';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
+
+const DESCRIPTION_DESCRIPTION =
+  'An arbitrary string attached to the object. Often useful for displaying to users.';
 
 /**
  * Schema for creating a transfer.
  * @see https://docs.stripe.com/api/transfers/create
  */
 export const CreateTransferSchema = z.object({
-  /** A positive integer in cents representing how much to transfer (required) */
   amount: z
     .number()
     .int('Amount must be an integer (cents)')
-    .positive('Amount must be positive'),
-
-  /** Three-letter ISO code for currency in lowercase (required) */
-  currency: z.string().min(1, 'Currency is required').toLowerCase(),
-
-  /** The ID of a connected account (required) */
-  destination: z.string().min(1, 'Destination account is required'),
-
-  /** An arbitrary string attached to the object */
-  description: z.string().optional(),
-
-  /** Set of key-value pairs for storing additional information */
-  metadata: z.record(z.string(), z.string()).optional(),
-
-  /** You can use this parameter to transfer funds from a charge before they are added to your available balance */
-  source_transaction: z.string().optional(),
-
-  /** The source balance to use for this transfer. One of bank_account, card, fpx, or wallet */
-  source_type: z.enum(['bank_account', 'card', 'fpx', 'wallet']).optional(),
-
-  /** A string that identifies this transaction as part of a group */
-  transfer_group: z.string().optional(),
+    .positive('Amount must be positive')
+    .describe('A positive integer in cents representing how much to transfer.'),
+  currency: z
+    .string()
+    .min(1, 'Currency is required')
+    .toLowerCase()
+    .describe('Currency code, in lowercase. Use `usdc`.'),
+  destination: z
+    .string()
+    .min(1, 'Destination account is required')
+    .describe(
+      'The ID of a connected account. The destination account must belong to your platform.'
+    ),
+  description: z.string().optional().describe(DESCRIPTION_DESCRIPTION),
+  metadata: MetadataSchema,
+  source_transaction: z
+    .string()
+    .optional()
+    .describe(
+      'Transfers funds from a charge before they are added to your available balance. A pending balance transfers immediately, but the funds do not become available until the original charge becomes available.'
+    ),
+  source_type: z
+    .enum(['bank_account', 'card', 'fpx', 'wallet'])
+    .optional()
+    .describe(
+      "The source balance to use for this transfer. Defaults to `wallet`, the platform's USDC wallet balance."
+    ),
+  transfer_group: z
+    .string()
+    .optional()
+    .describe(
+      'A string that identifies this transaction as part of a group. Useful for tracking transfers related to the same order.'
+    ),
 });
 
 export type CreateTransferInput = z.infer<typeof CreateTransferSchema>;
@@ -41,11 +56,8 @@ export type CreateTransferInput = z.infer<typeof CreateTransferSchema>;
  * @see https://docs.stripe.com/api/transfers/update
  */
 export const UpdateTransferSchema = z.object({
-  /** An arbitrary string attached to the object */
-  description: z.string().optional(),
-
-  /** Set of key-value pairs for storing additional information */
-  metadata: z.record(z.string(), z.string()).optional(),
+  description: z.string().optional().describe(DESCRIPTION_DESCRIPTION),
+  metadata: MetadataSchema,
 });
 
 export type UpdateTransferInput = z.infer<typeof UpdateTransferSchema>;
@@ -55,30 +67,20 @@ export type UpdateTransferInput = z.infer<typeof UpdateTransferSchema>;
  * @see https://docs.stripe.com/api/transfers/list
  */
 export const ListTransfersSchema = z.object({
-  /** A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10 */
-  limit: z.number().int().min(1).max(100).optional(),
-
-  /** A cursor for use in pagination. starting_after is an object ID that defines your place in the list */
-  starting_after: z.string().optional(),
-
-  /** A cursor for use in pagination. ending_before is an object ID that defines your place in the list */
-  ending_before: z.string().optional(),
-
-  /** Only return transfers for the destination specified by this account ID */
-  destination: z.string().optional(),
-
-  /** Only return transfers with the specified transfer group */
-  transfer_group: z.string().optional(),
-
-  /** Only return transfers that were created during the given date interval */
-  created: z
-    .object({
-      gt: z.number().optional(),
-      gte: z.number().optional(),
-      lt: z.number().optional(),
-      lte: z.number().optional(),
-    })
-    .optional(),
+  ...PaginationFields,
+  destination: z
+    .string()
+    .optional()
+    .describe(
+      'Only return transfers for the destination specified by this account ID.'
+    ),
+  transfer_group: z
+    .string()
+    .optional()
+    .describe('Only return transfers with the specified transfer group.'),
+  created: CreatedFilterSchema.optional().describe(
+    'Only return transfers that were created during the given date interval.'
+  ),
 });
 
 export type ListTransfersInput = z.infer<typeof ListTransfersSchema>;

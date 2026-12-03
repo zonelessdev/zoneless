@@ -23,6 +23,8 @@ export interface ApiOperation {
   status?: number;
   /** True for an endpoint Stripe does not have. */
   extension?: boolean;
+  /** Whether the `Zoneless-Account` header is accepted, and if so whether it is required. */
+  connectedAccount?: 'required' | 'optional';
 }
 
 export interface JsonSchema {
