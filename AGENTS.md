@@ -67,7 +67,7 @@ To see where the API differs from Stripe, run `npx nx run openapi:compare-stripe
 
 [`sdks/python`](sdks/python) has the same shape as Stripe's Python SDK, so that a Stripe integration switches by changing its import and client constructor. Its services, parameter types and resource classes are generated from the OpenAPI spec; do not edit files that start with `# File generated from the OpenAPI spec`. It covers every operation in the spec.
 
-After changing the spec, run `npx nx run python-sdk:generate`, then `npx nx run python-sdk:check`. The tests compare the SDK against Stripe's own, so a name or signature Stripe does not have fails them. If the API is meant to differ from Stripe's there, flag the field as an extension in the spec, or add it to [`known_differences.py`](sdks/python/tests/known_differences.py). Setup is in the [README](sdks/python/README.md).
+After changing the spec, run `npx nx run python-sdk:generate`, then `npx nx run python-sdk:check`. `npx nx e2e api-e2e` also runs [`sdks/python/e2e`](sdks/python/e2e) against the API. The tests compare the SDK against Stripe's own, so a name or signature Stripe does not have fails them. If the API is meant to differ from Stripe's there, flag the field as an extension in the spec, or add it to [`known_differences.py`](sdks/python/tests/known_differences.py). Setup is in the [README](sdks/python/README.md).
 
 ## Changes
 

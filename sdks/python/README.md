@@ -29,4 +29,6 @@ npx nx run python-sdk:generate   # regenerate after the spec changes
 npx nx run python-sdk:check      # generated files are current, and the tests pass
 ```
 
+[`e2e/`](e2e) holds the tests that call a running API through the SDK. `npx nx e2e api-e2e` starts the API in test mode and runs them; without the virtual environment above it skips them.
+
 The tests install Stripe's own SDK and compare this one against it: every service, method signature, parameter type and field must exist in Stripe's SDK under the same name. Where the API itself differs from Stripe's, the difference is listed in [`tests/known_differences.py`](tests/known_differences.py). A difference that is not listed fails the tests, and so does a listed one that no longer exists.

@@ -17,7 +17,7 @@
       "options": {
         "commands": [
           "npx tsx sdks/python/generator/Generate.ts --check",
-          "sdks/python/.venv/bin/python -m pytest sdks/python -q"
+          "sdks/python/.venv/bin/python -m pytest sdks/python/tests -q"
         ],
         "parallel": false
       }

@@ -5,6 +5,7 @@ import { API_URL } from './Config';
 
 export interface Platform {
   id: string;
+  apiKey: string;
   api: AxiosInstance;
 }
 
@@ -48,6 +49,7 @@ export async function CreatePlatform(name: string): Promise<Platform> {
 
   return {
     id: data.platform_account_id,
+    apiKey: data.api_key,
     api: CreateClient(baseURL, { 'x-api-key': data.api_key }),
   };
 }
