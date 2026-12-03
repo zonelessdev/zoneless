@@ -38,6 +38,7 @@ export class Products extends BaseResource {
   /** @see https://docs.zoneless.com/products/list */
   async list(params: ListProductsInput = {}): Promise<ListResponse<Product>> {
     const query: ListQuery = {
+      expand: params.expand?.join(','),
       limit: params.limit,
       starting_after: params.starting_after,
       ending_before: params.ending_before,

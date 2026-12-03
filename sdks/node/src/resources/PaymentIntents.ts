@@ -81,6 +81,7 @@ export class PaymentIntents extends BaseResource {
     params: ListPaymentIntentsInput
   ): Record<string, string | number | boolean | undefined> {
     const query: Record<string, string | number | boolean | undefined> = {
+      expand: params.expand?.join(','),
       limit: params.limit,
       starting_after: params.starting_after,
       ending_before: params.ending_before,

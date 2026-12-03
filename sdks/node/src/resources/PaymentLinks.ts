@@ -66,6 +66,7 @@ export class PaymentLinks extends BaseResource {
     params: ListPaymentLinksInput
   ): Record<string, string | number | boolean | undefined> {
     return {
+      expand: params.expand?.join(','),
       limit: params.limit,
       starting_after: params.starting_after,
       ending_before: params.ending_before,

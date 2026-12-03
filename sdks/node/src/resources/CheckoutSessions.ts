@@ -70,6 +70,7 @@ export class CheckoutSessions extends BaseResource {
     params: ListCheckoutSessionsInput = {}
   ): Promise<ListResponse<CheckoutSession>> {
     const query: ListQuery = {
+      expand: params.expand?.join(','),
       limit: params.limit,
       starting_after: params.starting_after,
       ending_before: params.ending_before,

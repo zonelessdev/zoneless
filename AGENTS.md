@@ -54,6 +54,8 @@ Wire the class in [`sdks/node/src/index.ts`](sdks/node/src/index.ts) and [`sdks/
 
 Do not wrap internal routes (`/operator`, `/setup`, `/auth`, `/telemetry`, `/payment_pages`, inbound webhooks). Docs Node snippets must match the methods you add.
 
+A test calls the SDK method of every operation in the OpenAPI spec and checks the request it sends, so a method that is missing, or that drops a parameter, fails it. `npx nx e2e api-e2e` also runs the SDK against the API in [`node-sdk.spec.ts`](apps/api-e2e/src/api/node-sdk.spec.ts).
+
 ## OpenAPI spec
 
 [`libs/openapi/openapi.json`](libs/openapi/openapi.json) is generated. Do not edit it by hand. Requests come from the Zod schemas in [`libs/shared-schemas`](libs/shared-schemas), responses from the types in [`libs/shared-types`](libs/shared-types), and endpoints from [`libs/openapi/src/lib/operations`](libs/openapi/src/lib/operations).
