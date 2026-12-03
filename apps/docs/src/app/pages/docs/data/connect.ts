@@ -1,9 +1,9 @@
 import { DocSection } from './types';
-import { ACCOUNTS_SUBSECTION } from './accounts';
+import { ACCOUNTS_SUBSECTION } from './generated/accounts';
 import { ACCOUNT_LINKS_SUBSECTION } from './generated/account-links';
 import { LOGIN_LINKS_SUBSECTION } from './generated/login-links';
-import { PERSONS_SUBSECTION } from './persons';
-import { EXTERNAL_WALLETS_SUBSECTION } from './external-wallets';
+import { PERSONS_SUBSECTION } from './generated/persons';
+import { EXTERNAL_WALLETS_SUBSECTION } from './generated/external-wallets';
 import { BALANCE_SUBSECTION } from './generated/balance';
 import { BALANCE_TRANSACTIONS_SUBSECTION } from './generated/balance-transactions';
 import { CHARGES_SUBSECTION } from './generated/charges';

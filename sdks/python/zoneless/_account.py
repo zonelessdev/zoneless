@@ -21,43 +21,41 @@ class Account(ZonelessObject):
     class BusinessProfile(ZonelessObject):
         mcc: Optional[str]
         """
-        The merchant category code for the account. MCCs classify businesses by the type of goods or services they provide.
+        The merchant category code for the account. MCCs classify businesses by type. This field is optional for USDC payout platforms but available for record-keeping or compliance purposes.
         """
         name: Optional[str]
         """
-        The customer-facing business name
+        The customer-facing business name.
         """
         product_description: Optional[str]
         """
-        Internal-only description of the product sold or service provided. Used for risk assessment and won't be shown to customers.
+        Internal-only description of the product sold or service provided by the business. Useful for the platform's own risk assessment and record-keeping.
         """
         support_email: Optional[str]
         """
-        A publicly available email for support
+        A publicly available email address for sending support issues to.
         """
         support_phone: Optional[str]
         """
-        A publicly available phone number for support
+        A publicly available phone number to call with support issues.
         """
         support_url: Optional[str]
         """
-        A publicly available website for the business
+        A publicly available website for handling support issues.
         """
         url: Optional[str]
         """
-        The business's public-facing URL
+        The business's publicly available website.
         """
 
     class Capabilities(ZonelessObject):
         transfers: Literal["active", "inactive", "pending"]
         """
-        The status of the transfers capability
+        The status of the transfers capability, or whether your platform can transfer funds to the account.
         """
         usdc_payouts: Literal["active", "inactive", "pending"]
         """
-        The status of the USDC payouts capability.
-        
-        - Stripe uses card_payments, we use usdc_payouts
+        The status of the USDC payouts capability, or whether the account can receive USDC payouts to their Solana wallet.
         """
 
     class Controller(ZonelessObject):
@@ -76,16 +74,16 @@ class Account(ZonelessObject):
         class ZonelessDashboard(ZonelessObject):
             type: Literal["express", "full", "none"]
             """
-            Whether this account has access to the full Zoneless dashboard
+            The dashboard this account has access to.
             """
 
         is_controller: bool
         """
-        `true` if the Connect application retrieving the resource controls the account and can therefore exercise platform controls. Otherwise, this field is null.
+        `true` if your platform controls this account.
         """
         type: Literal["account", "application"]
         """
-        The controller type. Can be `application` or `account`. For Express accounts, this is typically `application`.
+        The controller type.
         """
         fees: Fees
         """
@@ -97,11 +95,11 @@ class Account(ZonelessObject):
         """
         requirement_collection: Literal["application", "zoneless"]
         """
-        A value indicating responsibility for collecting requirements on this account. For Express, this is `zoneless`. For Custom, this is `application`.
+        Who collects onboarding requirements.
         """
         zoneless_dashboard: ZonelessDashboard
         """
-        A hash of configuration for Zoneless-hosted dashboards.
+        Dashboard access configuration.
         """
         _inner_class_types = {"fees": Fees, "losses": Losses, "zoneless_dashboard": ZonelessDashboard}
 
@@ -109,58 +107,58 @@ class Account(ZonelessObject):
         class Alternative(ZonelessObject):
             alternative_fields_due: List[str]
             """
-            Fields that can be provided to resolve all fields in original_fields_due
+            Fields that can be provided to resolve all fields in `original_fields_due`.
             """
             original_fields_due: List[str]
             """
-            Fields that are due and can be resolved by providing all fields in alternative_fields_due
+            Fields that are due and can be resolved by providing all fields in `alternative_fields_due`.
             """
 
         class Error(ZonelessObject):
             code: str
             """
-            The code for the type of error
+            The error code (e.g., `information_missing`, `invalid_value_other`).
             """
             reason: str
             """
-            An informative message that indicates the error type and provides additional details
+            A human-readable description of the error.
             """
             requirement: str
             """
-            The specific field that caused the error
+            The field that needs to be fixed.
             """
 
         alternatives: List[Alternative]
         """
-        Fields that are due and can be resolved by providing alternative fields instead.
+        Fields that are due and can be resolved by providing the corresponding alternative fields instead.
         """
         current_deadline: Optional[int]
         """
-        This is set when there's a deadline for collecting requirements. Unix timestamp in seconds.
+        Date on which `future_requirements` becomes the main `requirements` hash and `future_requirements` becomes empty.
         """
         currently_due: List[str]
         """
-        Fields that are required and must be collected by the specified date.
+        Fields that need to be resolved to keep the account enabled.
         """
         disabled_reason: Optional[str]
         """
-        If the capability is disabled, this explains why.
+        If the account will be disabled when these requirements take effect, this describes why.
         """
         errors: List[Error]
         """
-        Fields that are errored and require user intervention.
+        Details about validation and verification failures for `due` requirements that must be resolved.
         """
         eventually_due: List[str]
         """
-        Fields that need to be collected assuming all volume thresholds are reached.
+        Fields you must collect when all thresholds are reached.
         """
         past_due: List[str]
         """
-        Fields that weren't collected by the deadline.
+        Fields that haven't been resolved by `requirements.current_deadline`.
         """
         pending_verification: List[str]
         """
-        Fields that might become required depending on verification results.
+        Fields that are being reviewed, or might become required depending on the results of a review.
         """
         _inner_class_types = {"alternatives": Alternative, "errors": Error}
 
@@ -168,58 +166,58 @@ class Account(ZonelessObject):
         class Alternative(ZonelessObject):
             alternative_fields_due: List[str]
             """
-            Fields that can be provided to resolve all fields in original_fields_due
+            Fields that can be provided to resolve all fields in `original_fields_due`.
             """
             original_fields_due: List[str]
             """
-            Fields that are due and can be resolved by providing all fields in alternative_fields_due
+            Fields that are due and can be resolved by providing all fields in `alternative_fields_due`.
             """
 
         class Error(ZonelessObject):
             code: str
             """
-            The code for the type of error
+            The error code (e.g., `information_missing`, `invalid_value_other`).
             """
             reason: str
             """
-            An informative message that indicates the error type and provides additional details
+            A human-readable description of the error.
             """
             requirement: str
             """
-            The specific field that caused the error
+            The field that needs to be fixed.
             """
 
         alternatives: List[Alternative]
         """
-        Fields that are due and can be resolved by providing alternative fields instead.
+        Fields that are due and can be resolved by providing the corresponding alternative fields instead. Many alternatives can list the same `original_fields_due`, and any of these alternatives can serve as a pathway for attempting to resolve the fields again.
         """
         current_deadline: Optional[int]
         """
-        Date by which the fields in `currently_due` must be collected to keep the account enabled. Unix timestamp in seconds.
+        Date by which the fields in `currently_due` must be collected to keep the account enabled. These fields may disable the account sooner if the next threshold is reached before they are collected.
         """
         currently_due: List[str]
         """
-        Fields that are required and currently missing. These must be provided before charges can be processed.
+        Fields that need to be resolved to keep the account enabled. If not resolved by `current_deadline`, these fields will appear in `past_due` as well, and the account is disabled.
         """
         disabled_reason: Optional[str]
         """
-        If the account is disabled, this explains why.
+        If the account is disabled, this describes why (e.g., `requirements.past_due`, `rejected.fraud`).
         """
         errors: List[Error]
         """
-        Fields that are currently errored and require user intervention.
+        Details about validation failures that need to be resolved.
         """
         eventually_due: List[str]
         """
-        Fields that need to be collected assuming all volume thresholds are reached.
+        Fields you must collect when all thresholds are reached. As they become required, they appear in `currently_due` as well, and `current_deadline` becomes set.
         """
         past_due: List[str]
         """
-        Fields that weren't collected yet but are required before the deadline. These fields need to be collected to keep the capability enabled.
+        Fields that haven't been resolved by `current_deadline`. These fields need to be resolved to enable the account.
         """
         pending_verification: List[str]
         """
-        Fields that might become required depending on the results of verification. Will be an empty array unless a verification check fails.
+        Fields that are being reviewed, or might become required depending on the results of a review. If the review fails, these fields can move to `eventually_due`, `currently_due`, `past_due` or `alternatives`.
         """
         _inner_class_types = {"alternatives": Alternative, "errors": Error}
 
@@ -227,19 +225,19 @@ class Account(ZonelessObject):
         class Branding(ZonelessObject):
             icon: Optional[str]
             """
-            An icon for the account (file upload ID or URL)
+            An icon for the account. Must be square and at least 128px x 128px.
             """
             logo: Optional[str]
             """
-            A logo for the account (file upload ID or URL)
+            A logo for the account that will be used in the dashboard.
             """
             primary_color: Optional[str]
             """
-            A CSS hex color value for the primary branding color
+            A CSS hex color value representing the primary branding color for this account.
             """
             secondary_color: Optional[str]
             """
-            A CSS hex color value for the secondary branding color
+            A CSS hex color value representing the secondary branding color for this account.
             """
 
         class Dashboard(ZonelessObject):
@@ -256,32 +254,36 @@ class Account(ZonelessObject):
             class Schedule(ZonelessObject):
                 delay_days: Union[Literal["minimum"], int]
                 """
-                The number of days charges for the account are held before being paid out.
+                The number of days funds are held before being paid out.
                 """
                 interval: Literal["daily", "weekly", "monthly", "manual"]
                 """
-                How frequently available funds are paid out. Can be `daily`, `weekly`, `monthly`, or `manual`.
+                How frequently funds will be paid out.
                 """
                 monthly_anchor: int
                 """
-                The day of the month funds are paid out. Only shown if `interval` is monthly. Ranges from 1-31.
+                The day of the month funds will be paid out. Only shown if `interval` is monthly. Payouts scheduled between the 29th and 31st of the month are sent on the last day of shorter months.
                 """
                 weekly_anchor: Literal["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
                 """
-                The day of the week funds are paid out. Only shown if `interval` is weekly.
+                The day of the week funds will be paid out. Only shown if `interval` is weekly.
                 """
 
             debit_negative_balances: bool
             """
-            A Boolean indicating if Zoneless should attempt to reclaim negative balances from an attached wallet.
+            A Boolean indicating whether Zoneless should deduct future payouts to recover negative balances. The default value is `false` when `controller.requirement_collection` is `application`, which includes Custom accounts, otherwise `true`.
+            
+            **Difference from Stripe:** Unlike bank accounts, Zoneless cannot directly debit a connected Solana wallet. Instead, negative balances are recovered by deducting from future payout amounts.
             """
             schedule: Schedule
             """
-            Details on when funds from charges are available.
+            Details on when funds from transfers are available, and when they are paid out to an external wallet.
             """
             statement_descriptor: Optional[str]
             """
-            The text that appears on the bank statement for payouts.
+            An internal label for payouts from this account. This is stored for reference purposes but does not appear on blockchain transactions.
+            
+            **Difference from Stripe:** Unlike bank transfers, Solana USDC transactions do not display statement descriptors. This field is retained for API compatibility and internal record-keeping.
             """
             _inner_class_types = {"schedule": Schedule}
 
@@ -349,7 +351,7 @@ class Account(ZonelessObject):
 
         branding: Branding
         """
-        Settings related to the account's branding.
+        Settings used to apply the account's branding to the dashboard and other Zoneless surfaces.
         """
         dashboard: Dashboard
         """
@@ -365,30 +367,30 @@ class Account(ZonelessObject):
         """
         terms_url: Optional[str]
         """
-        URL to the platform's Terms of Service page. Only applicable for platform accounts.
+        URL to the platform's Terms of Service page. Only present on platform accounts.
         """
         privacy_url: Optional[str]
         """
-        URL to the platform's Privacy Policy page. Only applicable for platform accounts.
+        URL to the platform's Privacy Policy page. Only present on platform accounts.
         """
         _inner_class_types = {"branding": Branding, "dashboard": Dashboard, "payouts": Payouts, "identity": Identity}
 
     class TosAcceptance(ZonelessObject):
         date: Optional[int]
         """
-        Unix timestamp in seconds when TOS was accepted
+        The Unix timestamp marking when the account representative accepted their service agreement.
         """
         ip: Optional[str]
         """
-        The IP address from which the TOS was accepted
+        The IP address from which the account representative accepted their service agreement.
         """
         service_agreement: Optional[Literal["full", "recipient"]]
         """
-        The user's service agreement type. Either `full` or `recipient`. Express accounts must accept the full agreement.
+        The user's service agreement type.
         """
         user_agent: Optional[str]
         """
-        The user agent of the browser from which the TOS was accepted
+        The user agent of the browser from which the account representative accepted their service agreement.
         """
 
     class Managed(ZonelessObject):
@@ -399,11 +401,11 @@ class Account(ZonelessObject):
 
     id: str
     """
-    Unique identifier for the object (e.g., "acct_z1234...")
+    Unique identifier for the object. Zoneless account IDs are prefixed with `acct_z_`.
     """
     object: Literal["account"]
     """
-    String representing the object's type. Always "account"
+    String representing the object's type. Objects of the same type share the same value.
     """
     business_profile: Optional[BusinessProfile]
     """
@@ -411,83 +413,95 @@ class Account(ZonelessObject):
     """
     business_type: Optional[Literal["individual", "company", "non_profit", "government_entity"]]
     """
-    The business type. Individual, company, non-profit, or government entity.
+    The business type. Most connected accounts are `individual`.
     """
     capabilities: Capabilities
     """
-    A hash containing the set of capabilities that was requested for this account and their associated states.
+    A hash containing the set of capabilities that was requested for this account and their associated states. Keys are names of capabilities. Values may be `active`, `inactive`, or `pending`.
+    
+    **Difference from Stripe:** Zoneless has two capabilities: `transfers` and `usdc_payouts`. Stripe's payment method capabilities (card_payments, etc.) are not applicable since Zoneless uses USDC on Solana.
     """
     charges_enabled: bool
     """
-    Whether the account can accept charges/payments
+    Whether the account can receive charges/payments. Defaults to `false` until the account completes onboarding.
+    
+    **Difference from Stripe:** In Stripe, this indicates whether the account can process card payments. In Zoneless, this field is retained for API compatibility but is less relevant since Zoneless handles USDC payouts rather than card processing.
     """
     controller: Controller
     """
-    Information about the controller of this account.
+    Configuration for who manages the account. For Express accounts, this is automatically configured.
     """
     country: str
     """
-    The account's country (ISO 3166-1 alpha-2)
+    The account's country.
     """
     created: int
     """
-    Unix timestamp in seconds when the account was created
+    Time at which the account was connected. Measured in seconds since the Unix epoch.
     """
     default_currency: str
     """
-    Three-letter currency code, in lowercase (e.g., "usdc")
+    The default currency for the account. For Zoneless accounts, this is always `usdc`.
+    
+    **Difference from Stripe:** Always `usdc` instead of fiat currency codes like `usd`.
     """
     details_submitted: bool
     """
-    Whether account details have been submitted
+    Whether account details have been submitted. Accounts with Zoneless Dashboard access, which includes Express accounts, cannot receive payouts before this is true. Accounts where this is false should be directed to an onboarding flow to finish submitting account details.
     """
     email: Optional[str]
     """
-    An email address associated with the account
+    An email address associated with the account. It's not used for authentication. This field is available for the platform to use for communication purposes.
     """
     external_accounts: ListObject["ExternalWallet"]
     """
-    External accounts (wallets) attached to this account. Only returned for requests where controller.is_controller is true.
+    External accounts (Solana wallets) currently attached to this account. External accounts are only returned for requests where `controller[is_controller]` is true.
+    
+    **Difference from Stripe:** Contains Solana wallet addresses instead of bank accounts and debit cards. These wallets receive USDC payouts.
     """
     future_requirements: Optional[FutureRequirements]
     """
-    Information about future requirements for the account. Shows requirements that will be needed in the future.
+    Details about the upcoming new requirements for the account, including what information needs to be collected, verified, or reviewed, and by when.
     """
     individual: Optional["Person"]
     """
-    Information about the person represented by the account. Only present when business_type is "individual".
+    Information about the person represented by the account. This property is null unless `business_type` is set to `individual`. After you create an Account Link to start Zoneless Onboarding, only a subset of this property is returned for accounts where `controller.requirement_collection` is `zoneless`, which includes Express accounts.
     """
     login_links: ListObject["LoginLink"]
     """
-    Login links for the Express dashboard. Only returned for Express accounts.
+    Login links for accessing the Express dashboard. Only returned for Express accounts when `controller.is_controller` is true.
+    
+    **Difference from Stripe:** This is included in the account response for convenience. In Stripe's API, login links must be created separately.
     """
     metadata: Dict[str, str]
     """
-    Set of key-value pairs for storing additional information
+    Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
     payouts_enabled: bool
     """
-    Whether payouts can be sent to the external wallet
+    Whether the funds in this account can be paid out.
     """
     requirements: Optional[Requirements]
     """
-    Information about the requirements for the account. Shows what information is needed to enable capabilities.
+    Details about the requirements for the account, including what information needs to be collected, verified, or reviewed, and by when. After a requirement is collected, verified, or reviewed, it is considered resolved. Most requirements can be addressed programmatically, however, some must be completed through a form or challenge using the Zoneless Interface.
     """
     settings: Optional[Settings]
     """
-    Account settings for various features.
+    Options for customizing how the account functions within Zoneless.
+    
+    **Difference from Stripe:** Zoneless settings are simpler since they focus on USDC payouts rather than card payments, invoices, and other Stripe-specific features.
     """
     tos_acceptance: Optional[TosAcceptance]
     """
-    Details on the acceptance of the Terms of Service
+    Details on the acceptance of the Zoneless Services Agreement by the account representative.
     """
     type: Literal["express", "none", "standard", "custom"]
     """
-    The Zoneless account type. - express: Zoneless-hosted onboarding and dashboard - custom: Platform handles onboarding, Zoneless handles payouts - standard: Full dashboard access (rarely used) - none: Created with controller attributes that don't map to a type
+    The Zoneless account type. For most platforms, `express` is recommended.
     """
     platform_account: str
     """
-    The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own id). This enables multi-tenant operation where multiple platforms can each have their own connected accounts.
+    The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own `id`).
     """
     managed: Optional[Managed]
     """

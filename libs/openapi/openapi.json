@@ -23,6 +23,22 @@
       ]
     },
     {
+      "name": "Accounts",
+      "description": "This is an object representing a Zoneless account. You can retrieve it to see properties on the account like its current requirements or if the account is enabled to receive transfers and USDC payouts to their Solana wallet.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/accounts"
+      },
+      "x-zoneless-object-name": "Account",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Zoneless accounts receive USDC payouts to their Solana wallet. Create an account for each seller or recipient on your platform, then send them payouts."
+        }
+      ]
+    },
+    {
       "name": "Balance",
       "description": "This is an object representing your Zoneless balance. You can retrieve it to see the balance currently on your Zoneless account or a connected account.",
       "externalDocs": {
@@ -103,6 +119,22 @@
       ]
     },
     {
+      "name": "External Accounts",
+      "description": "External wallets are Solana wallet addresses associated with a connected account for receiving USDC payouts. They are the crypto equivalent of bank accounts in traditional payment systems.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/external_accounts"
+      },
+      "x-zoneless-object-name": "External Wallet",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "An external wallet takes the place of a bank account. Instead of routing numbers and account numbers, you provide a Solana wallet address to receive USDC payouts."
+        }
+      ]
+    },
+    {
       "name": "Login Links",
       "description": "Login Links are single-use URLs that take an Express account directly to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard rather than through an onboarding flow.\n\nYou can only create login links for Express accounts that are connected to your platform. The connected account must have already completed onboarding and have access to the Express Dashboard.",
       "externalDocs": {
@@ -157,6 +189,22 @@
           "variant": "warning",
           "title": "Important:",
           "text": "Unlike bank transfers, blockchain transactions cannot be reversed. There is no `/reverse` endpoint. Ensure payouts are correct before creating them."
+        }
+      ]
+    },
+    {
+      "name": "Persons",
+      "description": "This is an object representing a person associated with a Zoneless account. Persons are used to collect information about individuals associated with the account's legal entity, such as owners, directors, executives, and representatives.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/persons"
+      },
+      "x-zoneless-object-name": "Person",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Fewer fields:",
+          "text": "A person has fewer fields here than in Stripe. The Japan-specific fields (`address_kana`, `address_kanji`, `name_kana`, `name_kanji`) and some rarely used ones (`maiden_name`, `nationality`, `political_exposure`, `registered_address`, `gender`, `full_name_aliases`) are not supported."
         }
       ]
     },
@@ -319,6 +367,17 @@
         "summary": "Create an account",
         "description": "Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.",
         "tags": ["Accounts"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Quick start:",
+            "text": "For most use cases, you only need to provide `country` and `email`. The onboarding flow collects the rest."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -501,7 +560,11 @@
                           "type": {
                             "type": "string",
                             "enum": ["express", "full", "none"],
-                            "description": "Dashboard access level. Defaults to `express`."
+                            "description": "Dashboard access level. Defaults to `express`.",
+                            "x-enumDescriptions": {
+                              "express": "The Express Dashboard. Recommended for most accounts.",
+                              "none": "No dashboard. Your platform provides its own UI."
+                            }
                           }
                         },
                         "required": ["type"],
@@ -775,7 +838,7 @@
                         "properties": {
                           "debit_negative_balances": {
                             "type": "boolean",
-                            "description": "Whether future payouts are reduced to recover negative balances."
+                            "description": "Whether future payouts are reduced to recover negative balances.\n\nA connected Solana wallet cannot be debited directly, so a negative balance is recovered by deducting from future payout amounts."
                           },
                           "schedule": {
                             "type": "object",
@@ -850,7 +913,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+                        "description": "URL to the platform's Privacy Policy page, shown during connected account onboarding. Only applicable for platform accounts.",
                         "x-zoneless-extension": true
                       },
                       "terms_url": {
@@ -863,7 +926,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+                        "description": "URL to the platform's Terms of Service page, shown during connected account onboarding. Only applicable for platform accounts.",
                         "x-zoneless-extension": true
                       }
                     },
@@ -896,7 +959,23 @@
                   "type": {
                     "type": "string",
                     "enum": ["standard", "express", "custom", "none"],
-                    "description": "The type of account to create. Defaults to `express` if not specified."
+                    "description": "The type of account to create. Defaults to `express` if not specified.",
+                    "x-enumDescriptions": {
+                      "express": "Zoneless-hosted onboarding and dashboard. Recommended for most platforms.",
+                      "custom": "Your platform handles onboarding, and Zoneless handles payouts. For advanced use cases."
+                    }
+                  }
+                }
+              },
+              "example": {
+                "country": "US",
+                "email": "tom.jones@example.com",
+                "controller": {
+                  "losses": {
+                    "payments": "application"
+                  },
+                  "zoneless_dashboard": {
+                    "type": "express"
                   }
                 }
               }
@@ -905,7 +984,7 @@
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns an `Account` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -931,6 +1010,10 @@
         "summary": "List all connected accounts",
         "description": "Returns a list of accounts connected to your platform. This endpoint requires a platform API key.",
         "tags": ["Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -979,7 +1062,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -1004,7 +1088,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` accounts, starting after account `starting_after`. Each entry in the array is a separate `Account` object. If no more accounts are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1056,9 +1140,16 @@
         "description": "Retrieves the account that the API key belongs to.",
         "tags": ["Accounts"],
         "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Zoneless extension:",
+            "text": "This endpoint is specific to Zoneless. Use it to find out which account an API key belongs to."
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Account` object of the API key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1086,6 +1177,10 @@
         "summary": "Retrieve an account",
         "description": "Retrieves the details of an account.",
         "tags": ["Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/retrieve"
+        },
         "parameters": [
           {
             "name": "account",
@@ -1093,12 +1188,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an `Account` object if the call succeeds. If the account ID does not exist, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1124,6 +1220,10 @@
         "summary": "Update an account",
         "description": "Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
         "tags": ["Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/update"
+        },
         "parameters": [
           {
             "name": "account",
@@ -1131,7 +1231,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -1529,7 +1630,7 @@
                         "properties": {
                           "debit_negative_balances": {
                             "type": "boolean",
-                            "description": "Whether future payouts are reduced to recover negative balances."
+                            "description": "Whether future payouts are reduced to recover negative balances.\n\nA connected Solana wallet cannot be debited directly, so a negative balance is recovered by deducting from future payout amounts."
                           },
                           "schedule": {
                             "type": "object",
@@ -1604,7 +1705,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+                        "description": "URL to the platform's Privacy Policy page, shown during connected account onboarding. Only applicable for platform accounts.",
                         "x-zoneless-extension": true
                       },
                       "terms_url": {
@@ -1617,7 +1718,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+                        "description": "URL to the platform's Terms of Service page, shown during connected account onboarding. Only applicable for platform accounts.",
                         "x-zoneless-extension": true
                       }
                     },
@@ -1648,13 +1749,18 @@
                     "description": "Details on the account's acceptance of the Zoneless Services Agreement. This can only be updated for accounts where `controller.requirement_collection` is `application`, which includes Custom accounts. Defaults to a `full` service agreement when empty."
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an `Account` object if the call succeeds. If the account ID does not exist or another issue occurs, this call raises an error. Some validations do not raise an error and populate the `requirements.errors` array instead.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1680,6 +1786,10 @@
         "summary": "Delete an account",
         "description": "Deletes a connected account that you manage.",
         "tags": ["Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/delete"
+        },
         "parameters": [
           {
             "name": "account",
@@ -1687,12 +1797,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an object with a `deleted` parameter if the call succeeds. If the account ID does not exist, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1720,6 +1831,10 @@
         "summary": "Reject an account",
         "description": "Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero.",
         "tags": ["Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/reject"
+        },
         "parameters": [
           {
             "name": "account",
@@ -1727,7 +1842,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -1752,13 +1868,16 @@
                   }
                 },
                 "required": ["reason"]
+              },
+              "example": {
+                "reason": "fraud"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an `Account` object with `payouts_enabled` and `charges_enabled` set to `false` on success. `requirements.disabled_reason` is set to `rejected.` followed by the reason, for example `rejected.fraud`. If the account ID does not exist, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6231,6 +6350,17 @@
         "summary": "Create an external wallet",
         "description": "Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added.",
         "tags": ["External Accounts"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Quick start:",
+            "text": "Only `wallet_address` is required. The wallet becomes the default for USDC payouts if it's the first one added."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/external_accounts/create"
+        },
         "parameters": [
           {
             "name": "account",
@@ -6238,7 +6368,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -6314,13 +6445,16 @@
                   }
                 },
                 "required": ["wallet_address"]
+              },
+              "example": {
+                "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsD"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the `External Wallet` object if the wallet was created successfully. Returns an error if the wallet address is invalid, already in use, or on a sanctions list.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6346,6 +6480,10 @@
         "summary": "List all external wallets",
         "description": "Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first.",
         "tags": ["External Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/external_accounts/list"
+        },
         "parameters": [
           {
             "name": "account",
@@ -6353,7 +6491,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "name": "ending_before",
@@ -6373,7 +6512,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -6387,7 +6527,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` external wallets. If no wallets are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6438,6 +6578,10 @@
         "summary": "Retrieve an external wallet",
         "description": "Retrieves the details of an existing external wallet.",
         "tags": ["External Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/external_accounts/retrieve"
+        },
         "parameters": [
           {
             "name": "account",
@@ -6445,7 +6589,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "name": "id",
@@ -6453,12 +6598,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "wa_z_1Nv0FGQ9RKHgCVdK"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `External Wallet` object if a valid identifier was provided. Raises an error if the wallet doesn't exist or doesn't belong to the specified account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6484,6 +6630,10 @@
         "summary": "Update an external wallet",
         "description": "Updates the metadata, account holder name, account holder type, and default status of an external wallet. The wallet address cannot be changed; delete the wallet and create a new one instead.",
         "tags": ["External Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/external_accounts/update"
+        },
         "parameters": [
           {
             "name": "account",
@@ -6491,7 +6641,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "name": "id",
@@ -6499,7 +6650,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "wa_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -6554,13 +6706,19 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "account_holder_name": "Tom Jones",
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated `External Wallet` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6586,6 +6744,17 @@
         "summary": "Delete an external wallet",
         "description": "Deletes an external wallet from a connected account. Once deleted, the wallet can no longer receive payouts. You cannot delete a wallet that is the default for its currency while it is the only wallet for that currency.",
         "tags": ["External Accounts"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Default wallet restrictions:",
+            "text": "You cannot delete a wallet if it's the default for its currency and it's the only wallet for that currency. Add another wallet and set it as default first."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/external_accounts/delete"
+        },
         "parameters": [
           {
             "name": "account",
@@ -6593,7 +6762,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
             "name": "id",
@@ -6601,12 +6771,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "wa_z_1Nv0FGQ9RKHgCVdK"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an object with a `deleted` parameter if the deletion succeeds. Returns an error if the wallet doesn't exist or cannot be deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13767,6 +13938,10 @@
         "summary": "Create a person",
         "description": "Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.",
         "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/create"
+        },
         "parameters": [
           {
             "name": "account",
@@ -13774,7 +13949,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -14095,13 +14271,17 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "example": {
+                "first_name": "Tom",
+                "last_name": "Jones"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `Person` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14127,6 +14307,10 @@
         "summary": "List all persons",
         "description": "Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first.",
         "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/list"
+        },
         "parameters": [
           {
             "name": "account",
@@ -14134,7 +14318,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
           },
           {
             "name": "ending_before",
@@ -14154,7 +14339,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "relationship",
@@ -14205,7 +14391,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` people, starting after person `starting_after`. Each entry in the array is a separate `Person` object. If no more people are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14256,6 +14442,10 @@
         "summary": "Retrieve a person",
         "description": "Retrieves an existing person.",
         "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/retrieve"
+        },
         "parameters": [
           {
             "name": "account",
@@ -14263,7 +14453,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
           },
           {
             "name": "person",
@@ -14271,12 +14462,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "person_z_1MqjB62eZvKYlo2CaeEJzKVR"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Person` object if the call succeeds. If the person ID does not exist or does not belong to the account, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14302,6 +14494,10 @@
         "summary": "Update a person",
         "description": "Updates an existing person. Any parameters not provided are left unchanged.",
         "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/update"
+        },
         "parameters": [
           {
             "name": "account",
@@ -14309,7 +14505,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
           },
           {
             "name": "person",
@@ -14317,7 +14514,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "person_z_1MqjB62eZvKYlo2CaeEJzKVR"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -14638,13 +14836,18 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Person` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14670,6 +14873,10 @@
         "summary": "Delete a person",
         "description": "Deletes an existing person's relationship to the account's legal entity.",
         "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/delete"
+        },
         "parameters": [
           {
             "name": "account",
@@ -14677,7 +14884,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
           },
           {
             "name": "person",
@@ -14685,12 +14893,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "person_z_1MqjB62eZvKYlo2CaeEJzKVR"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the ID of the deleted person, with a `deleted` property set to `true`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24431,11 +24640,11 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object (e.g., \"acct_z1234...\")",
+            "description": "Unique identifier for the object. Zoneless account IDs are prefixed with `acct_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Always \"account\"",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["account"]
           },
@@ -24451,7 +24660,7 @@
             ]
           },
           "business_type": {
-            "description": "The business type. Individual, company, non-profit, or government entity.",
+            "description": "The business type. Most connected accounts are `individual`.",
             "type": ["string", "null"],
             "enum": [
               "individual",
@@ -24459,47 +24668,51 @@
               "non_profit",
               "government_entity",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "individual": "A person selling goods or services.",
+              "company": "A registered business entity."
+            }
           },
           "capabilities": {
-            "description": "A hash containing the set of capabilities that was requested for this account and their associated states.",
+            "description": "A hash containing the set of capabilities that was requested for this account and their associated states. Keys are names of capabilities. Values may be `active`, `inactive`, or `pending`.\n\n**Difference from Stripe:** Zoneless has two capabilities: `transfers` and `usdc_payouts`. Stripe's payment method capabilities (card_payments, etc.) are not applicable since Zoneless uses USDC on Solana.",
             "$ref": "#/components/schemas/AccountCapabilities"
           },
           "charges_enabled": {
-            "description": "Whether the account can accept charges/payments",
+            "description": "Whether the account can receive charges/payments. Defaults to `false` until the account completes onboarding.\n\n**Difference from Stripe:** In Stripe, this indicates whether the account can process card payments. In Zoneless, this field is retained for API compatibility but is less relevant since Zoneless handles USDC payouts rather than card processing.",
             "type": "boolean"
           },
           "controller": {
-            "description": "Information about the controller of this account.",
+            "description": "Configuration for who manages the account. For Express accounts, this is automatically configured.",
             "$ref": "#/components/schemas/AccountController"
           },
           "country": {
-            "description": "The account's country (ISO 3166-1 alpha-2)",
+            "description": "The account's country.",
             "type": "string"
           },
           "created": {
-            "description": "Unix timestamp in seconds when the account was created",
+            "description": "Time at which the account was connected. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "default_currency": {
-            "description": "Three-letter currency code, in lowercase (e.g., \"usdc\")",
+            "description": "The default currency for the account. For Zoneless accounts, this is always `usdc`.\n\n**Difference from Stripe:** Always `usdc` instead of fiat currency codes like `usd`.",
             "type": "string"
           },
           "details_submitted": {
-            "description": "Whether account details have been submitted",
+            "description": "Whether account details have been submitted. Accounts with Zoneless Dashboard access, which includes Express accounts, cannot receive payouts before this is true. Accounts where this is false should be directed to an onboarding flow to finish submitting account details.",
             "type": "boolean"
           },
           "email": {
-            "description": "An email address associated with the account",
+            "description": "An email address associated with the account. It's not used for authentication. This field is available for the platform to use for communication purposes.",
             "type": ["string", "null"]
           },
           "external_accounts": {
-            "description": "External accounts (wallets) attached to this account. Only returned for requests where controller.is_controller is true.",
+            "description": "External accounts (Solana wallets) currently attached to this account. External accounts are only returned for requests where `controller[is_controller]` is true.\n\n**Difference from Stripe:** Contains Solana wallet addresses instead of bank accounts and debit cards. These wallets receive USDC payouts.",
             "$ref": "#/components/schemas/AccountExternalAccounts"
           },
           "future_requirements": {
-            "description": "Information about future requirements for the account. Shows requirements that will be needed in the future.",
+            "description": "Details about the upcoming new requirements for the account, including what information needs to be collected, verified, or reviewed, and by when.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountFutureRequirements"
@@ -24510,7 +24723,7 @@
             ]
           },
           "individual": {
-            "description": "Information about the person represented by the account. Only present when business_type is \"individual\".",
+            "description": "Information about the person represented by the account. This property is null unless `business_type` is set to `individual`. After you create an Account Link to start Zoneless Onboarding, only a subset of this property is returned for accounts where `controller.requirement_collection` is `zoneless`, which includes Express accounts.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Person"
@@ -24521,22 +24734,22 @@
             ]
           },
           "login_links": {
-            "description": "Login links for the Express dashboard. Only returned for Express accounts.",
+            "description": "Login links for accessing the Express dashboard. Only returned for Express accounts when `controller.is_controller` is true.\n\n**Difference from Stripe:** This is included in the account response for convenience. In Stripe's API, login links must be created separately.",
             "$ref": "#/components/schemas/AccountLoginLinks"
           },
           "metadata": {
-            "description": "Set of key-value pairs for storing additional information",
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "payouts_enabled": {
-            "description": "Whether payouts can be sent to the external wallet",
+            "description": "Whether the funds in this account can be paid out.",
             "type": "boolean"
           },
           "requirements": {
-            "description": "Information about the requirements for the account. Shows what information is needed to enable capabilities.",
+            "description": "Details about the requirements for the account, including what information needs to be collected, verified, or reviewed, and by when. After a requirement is collected, verified, or reviewed, it is considered resolved. Most requirements can be addressed programmatically, however, some must be completed through a form or challenge using the Zoneless Interface.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountRequirements"
@@ -24547,7 +24760,7 @@
             ]
           },
           "settings": {
-            "description": "Account settings for various features.",
+            "description": "Options for customizing how the account functions within Zoneless.\n\n**Difference from Stripe:** Zoneless settings are simpler since they focus on USDC payouts rather than card payments, invoices, and other Stripe-specific features.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountSettings"
@@ -24558,7 +24771,7 @@
             ]
           },
           "tos_acceptance": {
-            "description": "Details on the acceptance of the Terms of Service",
+            "description": "Details on the acceptance of the Zoneless Services Agreement by the account representative.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountTosAcceptance"
@@ -24569,12 +24782,16 @@
             ]
           },
           "type": {
-            "description": "The Zoneless account type. - express: Zoneless-hosted onboarding and dashboard - custom: Platform handles onboarding, Zoneless handles payouts - standard: Full dashboard access (rarely used) - none: Created with controller attributes that don't map to a type",
+            "description": "The Zoneless account type. For most platforms, `express` is recommended.",
             "type": "string",
-            "enum": ["express", "none", "standard", "custom"]
+            "enum": ["express", "none", "standard", "custom"],
+            "x-enumDescriptions": {
+              "express": "Zoneless-hosted onboarding and dashboard. Recommended for most platforms.",
+              "custom": "Platform handles onboarding, Zoneless handles payouts. For advanced use cases."
+            }
           },
           "platform_account": {
-            "description": "The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own id). This enables multi-tenant operation where multiple platforms can each have their own connected accounts.",
+            "description": "The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own `id`).",
             "type": "string",
             "x-zoneless-extension": true
           },
@@ -24602,6 +24819,159 @@
           "metadata",
           "payouts_enabled",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "acct_z_1Nv0FGQ9RKHgCVdK",
+            "object": "account",
+            "business_profile": {
+              "mcc": null,
+              "name": null,
+              "product_description": null,
+              "support_email": null,
+              "support_phone": null,
+              "support_url": null,
+              "url": null
+            },
+            "business_type": "individual",
+            "capabilities": {
+              "transfers": "pending",
+              "usdc_payouts": "pending"
+            },
+            "charges_enabled": false,
+            "controller": {
+              "fees": {
+                "payer": "application_express"
+              },
+              "is_controller": true,
+              "losses": {
+                "payments": "application"
+              },
+              "requirement_collection": "zoneless",
+              "zoneless_dashboard": {
+                "type": "express"
+              },
+              "type": "application"
+            },
+            "country": "US",
+            "created": 1704067200,
+            "default_currency": "usdc",
+            "details_submitted": false,
+            "email": "seller@example.com",
+            "external_accounts": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "total_count": 0,
+              "url": "/v1/accounts/acct_z_1Nv0FGQ9RKHgCVdK/external_accounts"
+            },
+            "future_requirements": {
+              "alternatives": [],
+              "current_deadline": null,
+              "currently_due": [],
+              "disabled_reason": null,
+              "errors": [],
+              "eventually_due": [],
+              "past_due": [],
+              "pending_verification": []
+            },
+            "individual": {
+              "id": "person_z_1Nv0FGQ9RKHgCVdK",
+              "object": "person",
+              "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+              "address": null,
+              "created": 1704067200,
+              "dob": null,
+              "email": "seller@example.com",
+              "first_name": null,
+              "future_requirements": null,
+              "id_number_provided": false,
+              "last_name": null,
+              "metadata": {},
+              "phone": null,
+              "platform_account": "acct_z_Platform123abc",
+              "relationship": {
+                "representative": true
+              },
+              "requirements": null,
+              "ssn_last_4_provided": false,
+              "verification": {
+                "additional_document": null,
+                "details": null,
+                "details_code": null,
+                "document": {
+                  "back": null,
+                  "details": null,
+                  "details_code": null,
+                  "front": null
+                },
+                "status": "unverified"
+              }
+            },
+            "login_links": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "total_count": 0,
+              "url": "/v1/accounts/acct_z_1Nv0FGQ9RKHgCVdK/login_links"
+            },
+            "metadata": {},
+            "payouts_enabled": false,
+            "platform_account": "acct_z_Platform123abc",
+            "requirements": {
+              "alternatives": [],
+              "current_deadline": null,
+              "currently_due": [
+                "business_profile.mcc",
+                "business_profile.url",
+                "external_account",
+                "individual.first_name",
+                "individual.last_name",
+                "tos_acceptance.date",
+                "tos_acceptance.ip"
+              ],
+              "disabled_reason": "requirements.past_due",
+              "errors": [],
+              "eventually_due": [
+                "business_profile.mcc",
+                "business_profile.url",
+                "external_account",
+                "individual.first_name",
+                "individual.last_name",
+                "tos_acceptance.date",
+                "tos_acceptance.ip"
+              ],
+              "past_due": [],
+              "pending_verification": []
+            },
+            "settings": {
+              "branding": {
+                "icon": null,
+                "logo": null,
+                "primary_color": null,
+                "secondary_color": null
+              },
+              "dashboard": {
+                "display_name": null,
+                "timezone": "Etc/UTC"
+              },
+              "payouts": {
+                "debit_negative_balances": true,
+                "schedule": {
+                  "delay_days": 2,
+                  "interval": "daily"
+                },
+                "statement_descriptor": null
+              }
+            },
+            "tos_acceptance": {
+              "date": null,
+              "ip": null,
+              "service_agreement": null,
+              "user_agent": null
+            },
+            "type": "express"
+          }
         ]
       },
       "AccountBrandingSettings": {
@@ -24609,19 +24979,19 @@
         "type": "object",
         "properties": {
           "icon": {
-            "description": "An icon for the account (file upload ID or URL)",
+            "description": "An icon for the account. Must be square and at least 128px x 128px.",
             "type": ["string", "null"]
           },
           "logo": {
-            "description": "A logo for the account (file upload ID or URL)",
+            "description": "A logo for the account that will be used in the dashboard.",
             "type": ["string", "null"]
           },
           "primary_color": {
-            "description": "A CSS hex color value for the primary branding color",
+            "description": "A CSS hex color value representing the primary branding color for this account.",
             "type": ["string", "null"]
           },
           "secondary_color": {
-            "description": "A CSS hex color value for the secondary branding color",
+            "description": "A CSS hex color value representing the secondary branding color for this account.",
             "type": ["string", "null"]
           }
         }
@@ -24631,31 +25001,31 @@
         "type": "object",
         "properties": {
           "mcc": {
-            "description": "The merchant category code for the account. MCCs classify businesses by the type of goods or services they provide.",
+            "description": "The merchant category code for the account. MCCs classify businesses by type. This field is optional for USDC payout platforms but available for record-keeping or compliance purposes.",
             "type": ["string", "null"]
           },
           "name": {
-            "description": "The customer-facing business name",
+            "description": "The customer-facing business name.",
             "type": ["string", "null"]
           },
           "product_description": {
-            "description": "Internal-only description of the product sold or service provided. Used for risk assessment and won't be shown to customers.",
+            "description": "Internal-only description of the product sold or service provided by the business. Useful for the platform's own risk assessment and record-keeping.",
             "type": ["string", "null"]
           },
           "support_email": {
-            "description": "A publicly available email for support",
+            "description": "A publicly available email address for sending support issues to.",
             "type": ["string", "null"]
           },
           "support_phone": {
-            "description": "A publicly available phone number for support",
+            "description": "A publicly available phone number to call with support issues.",
             "type": ["string", "null"]
           },
           "support_url": {
-            "description": "A publicly available website for the business",
+            "description": "A publicly available website for handling support issues.",
             "type": ["string", "null"]
           },
           "url": {
-            "description": "The business's public-facing URL",
+            "description": "The business's publicly available website.",
             "type": ["string", "null"]
           }
         }
@@ -24665,12 +25035,12 @@
         "type": "object",
         "properties": {
           "transfers": {
-            "description": "The status of the transfers capability",
+            "description": "The status of the transfers capability, or whether your platform can transfer funds to the account.",
             "type": "string",
             "enum": ["active", "inactive", "pending"]
           },
           "usdc_payouts": {
-            "description": "The status of the USDC payouts capability.\n\n- Stripe uses card_payments, we use usdc_payouts",
+            "description": "The status of the USDC payouts capability, or whether the account can receive USDC payouts to their Solana wallet.",
             "type": "string",
             "enum": ["active", "inactive", "pending"],
             "x-zoneless-extension": true
@@ -24682,13 +25052,16 @@
         "type": "object",
         "properties": {
           "is_controller": {
-            "description": "`true` if the Connect application retrieving the resource controls the account and can therefore exercise platform controls. Otherwise, this field is null.",
+            "description": "`true` if your platform controls this account.",
             "type": "boolean"
           },
           "type": {
-            "description": "The controller type. Can be `application` or `account`. For Express accounts, this is typically `application`.",
+            "description": "The controller type.",
             "type": "string",
-            "enum": ["account", "application"]
+            "enum": ["account", "application"],
+            "x-enumDescriptions": {
+              "application": "Your platform controls the account."
+            }
           },
           "fees": {
             "description": "A hash of configuration for who pays Zoneless fees for product usage on this account.",
@@ -24720,18 +25093,26 @@
             "required": ["payments"]
           },
           "requirement_collection": {
-            "description": "A value indicating responsibility for collecting requirements on this account. For Express, this is `zoneless`. For Custom, this is `application`.",
+            "description": "Who collects onboarding requirements.",
             "type": "string",
-            "enum": ["application", "zoneless"]
+            "enum": ["application", "zoneless"],
+            "x-enumDescriptions": {
+              "zoneless": "Requirements are collected via the Zoneless Express dashboard (recommended).",
+              "application": "Your platform collects requirements via its own UI."
+            }
           },
           "zoneless_dashboard": {
-            "description": "A hash of configuration for Zoneless-hosted dashboards.",
+            "description": "Dashboard access configuration.",
             "type": "object",
             "properties": {
               "type": {
-                "description": "Whether this account has access to the full Zoneless dashboard",
+                "description": "The dashboard this account has access to.",
                 "type": "string",
-                "enum": ["express", "full", "none"]
+                "enum": ["express", "full", "none"],
+                "x-enumDescriptions": {
+                  "express": "The Express Dashboard (recommended for most accounts).",
+                  "none": "No Zoneless dashboard. Platform provides its own UI."
+                }
               }
             },
             "required": ["type"]
@@ -24778,27 +25159,27 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Always \"list\"",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always has the value `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
-            "description": "The list of external accounts (wallets)",
+            "description": "The list contains all external wallets that have been attached to the Zoneless account. These are Solana wallet addresses that can receive USDC payouts.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExternalWallet"
             }
           },
           "has_more": {
-            "description": "True if there are more external accounts than returned",
+            "description": "True if this list has another page of items after this one that can be fetched.",
             "type": "boolean"
           },
           "total_count": {
-            "description": "The total count of external accounts",
+            "description": "The total number of external accounts attached to the account.",
             "type": "integer"
           },
           "url": {
-            "description": "The URL where this list can be accessed",
+            "description": "The URL where this list can be accessed.",
             "type": "string"
           }
         },
@@ -24809,51 +25190,51 @@
         "type": "object",
         "properties": {
           "alternatives": {
-            "description": "Fields that are due and can be resolved by providing alternative fields instead.",
+            "description": "Fields that are due and can be resolved by providing the corresponding alternative fields instead.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountRequirementAlternative"
             }
           },
           "current_deadline": {
-            "description": "This is set when there's a deadline for collecting requirements. Unix timestamp in seconds.",
+            "description": "Date on which `future_requirements` becomes the main `requirements` hash and `future_requirements` becomes empty.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "currently_due": {
-            "description": "Fields that are required and must be collected by the specified date.",
+            "description": "Fields that need to be resolved to keep the account enabled.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "disabled_reason": {
-            "description": "If the capability is disabled, this explains why.",
+            "description": "If the account will be disabled when these requirements take effect, this describes why.",
             "type": ["string", "null"]
           },
           "errors": {
-            "description": "Fields that are errored and require user intervention.",
+            "description": "Details about validation and verification failures for `due` requirements that must be resolved.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountRequirementError"
             }
           },
           "eventually_due": {
-            "description": "Fields that need to be collected assuming all volume thresholds are reached.",
+            "description": "Fields you must collect when all thresholds are reached.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "past_due": {
-            "description": "Fields that weren't collected by the deadline.",
+            "description": "Fields that haven't been resolved by `requirements.current_deadline`.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "pending_verification": {
-            "description": "Fields that might become required depending on verification results.",
+            "description": "Fields that are being reviewed, or might become required depending on the results of a review.",
             "type": "array",
             "items": {
               "type": "string"
@@ -25075,27 +25456,27 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Always \"list\"",
+            "description": "String representing the object's type. Always has the value `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
-            "description": "The list of login links",
+            "description": "The list of login link objects.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LoginLink"
             }
           },
           "has_more": {
-            "description": "True if there are more login links than returned",
+            "description": "True if this list has another page of items after this one that can be fetched.",
             "type": "boolean"
           },
           "total_count": {
-            "description": "The total count of login links",
+            "description": "The total number of login links.",
             "type": "integer"
           },
           "url": {
-            "description": "The URL where this list can be accessed",
+            "description": "The URL where this list can be accessed.",
             "type": "string"
           }
         },
@@ -25118,7 +25499,7 @@
         "type": "object",
         "properties": {
           "delay_days": {
-            "description": "The number of days charges for the account are held before being paid out.",
+            "description": "The number of days funds are held before being paid out.",
             "anyOf": [
               {
                 "type": "string",
@@ -25130,16 +25511,19 @@
             ]
           },
           "interval": {
-            "description": "How frequently available funds are paid out. Can be `daily`, `weekly`, `monthly`, or `manual`.",
+            "description": "How frequently funds will be paid out.",
             "type": "string",
-            "enum": ["daily", "weekly", "monthly", "manual"]
+            "enum": ["daily", "weekly", "monthly", "manual"],
+            "x-enumDescriptions": {
+              "manual": "Payouts only created via API call."
+            }
           },
           "monthly_anchor": {
-            "description": "The day of the month funds are paid out. Only shown if `interval` is monthly. Ranges from 1-31.",
+            "description": "The day of the month funds will be paid out. Only shown if `interval` is monthly. Payouts scheduled between the 29th and 31st of the month are sent on the last day of shorter months.",
             "type": "integer"
           },
           "weekly_anchor": {
-            "description": "The day of the week funds are paid out. Only shown if `interval` is weekly.",
+            "description": "The day of the week funds will be paid out. Only shown if `interval` is weekly.",
             "type": "string",
             "enum": [
               "monday",
@@ -25158,15 +25542,15 @@
         "type": "object",
         "properties": {
           "debit_negative_balances": {
-            "description": "A Boolean indicating if Zoneless should attempt to reclaim negative balances from an attached wallet.",
+            "description": "A Boolean indicating whether Zoneless should deduct future payouts to recover negative balances. The default value is `false` when `controller.requirement_collection` is `application`, which includes Custom accounts, otherwise `true`.\n\n**Difference from Stripe:** Unlike bank accounts, Zoneless cannot directly debit a connected Solana wallet. Instead, negative balances are recovered by deducting from future payout amounts.",
             "type": "boolean"
           },
           "schedule": {
-            "description": "Details on when funds from charges are available.",
+            "description": "Details on when funds from transfers are available, and when they are paid out to an external wallet.",
             "$ref": "#/components/schemas/AccountPayoutSchedule"
           },
           "statement_descriptor": {
-            "description": "The text that appears on the bank statement for payouts.",
+            "description": "An internal label for payouts from this account. This is stored for reference purposes but does not appear on blockchain transactions.\n\n**Difference from Stripe:** Unlike bank transfers, Solana USDC transactions do not display statement descriptors. This field is retained for API compatibility and internal record-keeping.",
             "type": ["string", "null"]
           }
         }
@@ -25177,14 +25561,14 @@
         "type": "object",
         "properties": {
           "alternative_fields_due": {
-            "description": "Fields that can be provided to resolve all fields in original_fields_due",
+            "description": "Fields that can be provided to resolve all fields in `original_fields_due`.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "original_fields_due": {
-            "description": "Fields that are due and can be resolved by providing all fields in alternative_fields_due",
+            "description": "Fields that are due and can be resolved by providing all fields in `alternative_fields_due`.",
             "type": "array",
             "items": {
               "type": "string"
@@ -25198,15 +25582,15 @@
         "type": "object",
         "properties": {
           "code": {
-            "description": "The code for the type of error",
+            "description": "The error code (e.g., `information_missing`, `invalid_value_other`).",
             "type": "string"
           },
           "reason": {
-            "description": "An informative message that indicates the error type and provides additional details",
+            "description": "A human-readable description of the error.",
             "type": "string"
           },
           "requirement": {
-            "description": "The specific field that caused the error",
+            "description": "The field that needs to be fixed.",
             "type": "string"
           }
         },
@@ -25217,51 +25601,51 @@
         "type": "object",
         "properties": {
           "alternatives": {
-            "description": "Fields that are due and can be resolved by providing alternative fields instead.",
+            "description": "Fields that are due and can be resolved by providing the corresponding alternative fields instead. Many alternatives can list the same `original_fields_due`, and any of these alternatives can serve as a pathway for attempting to resolve the fields again.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountRequirementAlternative"
             }
           },
           "current_deadline": {
-            "description": "Date by which the fields in `currently_due` must be collected to keep the account enabled. Unix timestamp in seconds.",
+            "description": "Date by which the fields in `currently_due` must be collected to keep the account enabled. These fields may disable the account sooner if the next threshold is reached before they are collected.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "currently_due": {
-            "description": "Fields that are required and currently missing. These must be provided before charges can be processed.",
+            "description": "Fields that need to be resolved to keep the account enabled. If not resolved by `current_deadline`, these fields will appear in `past_due` as well, and the account is disabled.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "disabled_reason": {
-            "description": "If the account is disabled, this explains why.",
+            "description": "If the account is disabled, this describes why (e.g., `requirements.past_due`, `rejected.fraud`).",
             "type": ["string", "null"]
           },
           "errors": {
-            "description": "Fields that are currently errored and require user intervention.",
+            "description": "Details about validation failures that need to be resolved.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountRequirementError"
             }
           },
           "eventually_due": {
-            "description": "Fields that need to be collected assuming all volume thresholds are reached.",
+            "description": "Fields you must collect when all thresholds are reached. As they become required, they appear in `currently_due` as well, and `current_deadline` becomes set.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "past_due": {
-            "description": "Fields that weren't collected yet but are required before the deadline. These fields need to be collected to keep the capability enabled.",
+            "description": "Fields that haven't been resolved by `current_deadline`. These fields need to be resolved to enable the account.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "pending_verification": {
-            "description": "Fields that might become required depending on the results of verification. Will be an empty array unless a verification check fails.",
+            "description": "Fields that are being reviewed, or might become required depending on the results of a review. If the review fails, these fields can move to `eventually_due`, `currently_due`, `past_due` or `alternatives`.",
             "type": "array",
             "items": {
               "type": "string"
@@ -25274,7 +25658,7 @@
         "type": "object",
         "properties": {
           "branding": {
-            "description": "Settings related to the account's branding.",
+            "description": "Settings used to apply the account's branding to the dashboard and other Zoneless surfaces.",
             "$ref": "#/components/schemas/AccountBrandingSettings"
           },
           "dashboard": {
@@ -25298,12 +25682,12 @@
             "x-zoneless-extension": true
           },
           "terms_url": {
-            "description": "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+            "description": "URL to the platform's Terms of Service page. Only present on platform accounts.",
             "type": ["string", "null"],
             "x-zoneless-extension": true
           },
           "privacy_url": {
-            "description": "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+            "description": "URL to the platform's Privacy Policy page. Only present on platform accounts.",
             "type": ["string", "null"],
             "x-zoneless-extension": true
           }
@@ -25314,21 +25698,25 @@
         "type": "object",
         "properties": {
           "date": {
-            "description": "Unix timestamp in seconds when TOS was accepted",
+            "description": "The Unix timestamp marking when the account representative accepted their service agreement.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "ip": {
-            "description": "The IP address from which the TOS was accepted",
+            "description": "The IP address from which the account representative accepted their service agreement.",
             "type": ["string", "null"]
           },
           "service_agreement": {
-            "description": "The user's service agreement type. Either `full` or `recipient`. Express accounts must accept the full agreement.",
+            "description": "The user's service agreement type.",
             "type": ["string", "null"],
-            "enum": ["full", "recipient", null]
+            "enum": ["full", "recipient", null],
+            "x-enumDescriptions": {
+              "full": "The full Zoneless services agreement.",
+              "recipient": "A limited agreement for recipient-only accounts."
+            }
           },
           "user_agent": {
-            "description": "The user agent of the browser from which the TOS was accepted",
+            "description": "The user agent of the browser from which the account representative accepted their service agreement.",
             "type": ["string", "null"]
           }
         }
@@ -30007,62 +30395,70 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless external wallet IDs are prefixed with `wa_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "description": "String representing the object's type. Objects of the same type share the same value. Always `wallet`.\n\n**Difference from Stripe:** Stripe returns `bank_account`. Zoneless returns `wallet` for Solana wallets.",
             "type": "string",
             "enum": ["wallet"]
           },
           "account": {
-            "description": "The account this wallet belongs to",
+            "description": "The Zoneless account this wallet belongs to.",
             "type": ["string", "null"]
           },
           "account_holder_name": {
-            "description": "The name of the person or business that owns the wallet",
+            "description": "The name of the person or business that owns the wallet.",
             "type": ["string", "null"]
           },
           "account_holder_type": {
-            "description": "The type of entity that holds the account. Can be `individual` or `company`",
+            "description": "The type of entity that holds the wallet.",
             "type": ["string", "null"],
-            "enum": ["individual", "company", null]
+            "enum": ["individual", "company", null],
+            "x-enumDescriptions": {
+              "individual": "A person who owns the wallet.",
+              "company": "A business entity that owns the wallet."
+            }
           },
           "available_payout_methods": {
-            "description": "A set of available payout methods for this wallet. Only values from this set should be passed as the method when creating a payout",
+            "description": "A set of available payout methods for this wallet. Only values from this set should be passed as the `method` when creating a payout.\n\n**Difference from Stripe:** Solana transactions are inherently fast, so `instant` is always available.",
             "type": ["array", "null"],
             "items": {
               "type": "string",
               "enum": ["instant", "standard"]
+            },
+            "x-enumDescriptions": {
+              "instant": "Immediate transfer to the wallet. Default for Solana.",
+              "standard": "Standard transfer timing."
             }
           },
           "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "country": {
-            "description": "Two-letter ISO code representing the country the wallet holder is in",
+            "description": "Two-letter ISO code representing the country of the wallet holder.",
             "type": "string"
           },
           "currency": {
-            "description": "Three-letter ISO code for the currency (e.g., 'usdc')",
+            "description": "Three-letter currency code representing the currency for payouts. For Zoneless, this is typically `usdc`.\n\n**Difference from Stripe:** Stripe uses ISO currency codes like `usd`. Zoneless uses `usdc` for USDC stablecoin.",
             "type": "string"
           },
           "customer": {
-            "description": "The ID of the customer that the wallet is associated with (if applicable)",
+            "description": "The ID of the customer that the wallet is associated with, if applicable.",
             "type": ["string", "null"]
           },
           "default_for_currency": {
-            "description": "Whether this wallet is the default external account for its currency",
+            "description": "Whether this wallet is the default external account for its currency. When creating a payout without specifying a destination, the default wallet is used.",
             "type": ["boolean", "null"]
           },
           "fingerprint": {
-            "description": "Uniquely identifies this particular wallet. You can use this attribute to check whether two wallets are the same",
+            "description": "Uniquely identifies this particular wallet. You can use this attribute to check whether two wallets are the same.",
             "type": ["string", "null"]
           },
           "future_requirements": {
-            "description": "Information about upcoming new requirements for the wallet",
+            "description": "Information about upcoming new requirements for the wallet.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ExternalWalletRequirements"
@@ -30073,22 +30469,22 @@
             ]
           },
           "last4": {
-            "description": "The last four characters of the wallet address",
+            "description": "The last four characters of the wallet address.\n\n**Difference from Stripe:** Stripe shows last 4 digits of bank account. Zoneless shows last 4 characters of the Solana wallet address.",
             "type": "string"
           },
           "metadata": {
-            "description": "Set of key-value pairs that you can attach to an object",
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
             "type": ["object", "null"],
             "additionalProperties": {
               "type": "string"
             }
           },
           "network": {
-            "description": "The blockchain network this wallet is on (e.g., 'solana')",
+            "description": "The blockchain network this wallet is on. Currently always `solana`.",
             "type": "string"
           },
           "requirements": {
-            "description": "Information about the requirements for the wallet",
+            "description": "Information about the requirements for the wallet, including what information needs to be collected.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ExternalWalletRequirements"
@@ -30099,7 +30495,7 @@
             ]
           },
           "status": {
-            "description": "The status of the wallet",
+            "description": "The status of the wallet.\n\n**Difference from Stripe:** Stripe has additional statuses like `tokenized_account_number_deactivated` which don't apply to crypto wallets.",
             "type": "string",
             "enum": [
               "new",
@@ -30108,14 +30504,22 @@
               "verification_failed",
               "errored",
               "archived"
-            ]
+            ],
+            "x-enumDescriptions": {
+              "new": "The wallet has been added but no payouts have been sent yet.",
+              "validated": "The wallet address has been validated as a valid Solana address.",
+              "verified": "The wallet has been fully verified.",
+              "verification_failed": "Verification failed. Check `requirements.errors` for details.",
+              "errored": "A payout to this wallet failed. Check recent payouts for details.",
+              "archived": "The wallet has been archived and is no longer eligible for payouts."
+            }
           },
           "wallet_address": {
-            "description": "The full wallet address",
+            "description": "The full Solana wallet address where USDC payouts are sent.\n\nThe address takes the place of a bank account's `account_number` and `routing_number`. Solana addresses are typically 32 to 44 characters.",
             "type": "string"
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -30141,6 +30545,30 @@
           "status",
           "wallet_address",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "wa_z_1Nv0FGQ9RKHgCVdK",
+            "object": "wallet",
+            "account": "acct_z_1Nv0FGQ9RKHgCVdK",
+            "account_holder_name": "Tom Jones",
+            "account_holder_type": "individual",
+            "available_payout_methods": ["standard", "instant"],
+            "country": "US",
+            "created": 1704067200,
+            "currency": "usdc",
+            "customer": null,
+            "default_for_currency": true,
+            "fingerprint": null,
+            "future_requirements": null,
+            "last4": "gAsD",
+            "metadata": {},
+            "network": "solana",
+            "platform_account": "acct_z_Platform123abc",
+            "requirements": null,
+            "status": "new",
+            "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsD"
+          }
         ]
       },
       "ExternalWalletDeletedResponse": {
@@ -30170,15 +30598,15 @@
         "type": "object",
         "properties": {
           "code": {
-            "description": "The code for the type of error.",
+            "description": "The error code.",
             "type": "string"
           },
           "reason": {
-            "description": "An informative message that indicates the error type and provides additional details.",
+            "description": "A human-readable description of the error.",
             "type": "string"
           },
           "requirement": {
-            "description": "The specific requirement field that needs to be resolved.",
+            "description": "The field that needs to be fixed.",
             "type": "string"
           }
         },
@@ -30189,7 +30617,7 @@
         "type": "object",
         "properties": {
           "currently_due": {
-            "description": "Fields that need to be resolved to keep the external wallet enabled.",
+            "description": "Fields that need to be resolved to keep the wallet enabled.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
@@ -30210,7 +30638,7 @@
             }
           },
           "pending_verification": {
-            "description": "Fields that are being reviewed or might become required.",
+            "description": "Fields that are being reviewed.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
@@ -34575,25 +35003,25 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless person IDs are prefixed with `person_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["person"]
           },
           "account": {
-            "description": "The account the person is associated with",
+            "description": "The account the person is associated with.",
             "type": "string"
           },
           "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "dob": {
-            "description": "The person's date of birth",
+            "description": "The person's date of birth.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PersonDob"
@@ -34604,15 +35032,15 @@
             ]
           },
           "email": {
-            "description": "The person's email address",
+            "description": "The person's email address.",
             "type": ["string", "null"]
           },
           "first_name": {
-            "description": "The person's first name",
+            "description": "The person's first name.",
             "type": ["string", "null"]
           },
           "future_requirements": {
-            "description": "Information about the upcoming new requirements for this person",
+            "description": "Information about the upcoming new requirements for this person, including what information needs to be collected, and by when.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PersonRequirements"
@@ -34623,30 +35051,30 @@
             ]
           },
           "id_number_provided": {
-            "description": "Whether the person's id_number was provided",
+            "description": "Whether the person's `id_number` was provided. True if the full ID number was provided (e.g., a social security number in the U.S.).",
             "type": "boolean"
           },
           "last_name": {
-            "description": "The person's last name",
+            "description": "The person's last name.",
             "type": ["string", "null"]
           },
           "metadata": {
-            "description": "Set of key-value pairs for storing additional information",
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "phone": {
-            "description": "The person's phone number",
+            "description": "The person's phone number.",
             "type": ["string", "null"]
           },
           "relationship": {
-            "description": "Describes the person's relationship to the account",
+            "description": "Describes the person's relationship to the account.",
             "$ref": "#/components/schemas/PersonRelationship"
           },
           "requirements": {
-            "description": "Information about the requirements for this person",
+            "description": "Information about the requirements for this person, including what information needs to be collected, and by when.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PersonRequirements"
@@ -34657,15 +35085,15 @@
             ]
           },
           "ssn_last_4_provided": {
-            "description": "Whether the last four digits of the person's SSN have been provided (U.S. only)",
+            "description": "Whether the last four digits of the person's Social Security number have been provided (U.S. only).",
             "type": "boolean"
           },
           "verification": {
-            "description": "The person's verification status",
+            "description": "The person's verification status.",
             "$ref": "#/components/schemas/PersonVerification"
           },
           "address": {
-            "description": "The person's address",
+            "description": "The person's address.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PersonAddress"
@@ -34676,7 +35104,7 @@
             ]
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -34698,6 +35126,73 @@
           "ssn_last_4_provided",
           "verification",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "person_z_1MqjB62eZvKYlo2CaeEJzKVR",
+            "object": "person",
+            "account": "acct_z_1032D82eZvKYlo2C",
+            "address": {
+              "city": "San Francisco",
+              "country": "US",
+              "line1": "123 Market St",
+              "line2": "Suite 400",
+              "postal_code": "94105",
+              "state": "CA"
+            },
+            "created": 1704067200,
+            "dob": {
+              "day": 15,
+              "month": 6,
+              "year": 1990
+            },
+            "email": "tom.jones@example.com",
+            "first_name": "Tom",
+            "future_requirements": {
+              "alternatives": [],
+              "currently_due": [],
+              "errors": [],
+              "eventually_due": [],
+              "past_due": [],
+              "pending_verification": []
+            },
+            "id_number_provided": false,
+            "last_name": "Jones",
+            "metadata": {},
+            "phone": "+14155551234",
+            "platform_account": "acct_z_Platform123abc",
+            "relationship": {
+              "authorizer": null,
+              "director": false,
+              "executive": false,
+              "legal_guardian": null,
+              "owner": true,
+              "percent_ownership": 100,
+              "representative": true,
+              "title": "CEO"
+            },
+            "requirements": {
+              "alternatives": [],
+              "currently_due": [],
+              "errors": [],
+              "eventually_due": [],
+              "past_due": [],
+              "pending_verification": []
+            },
+            "ssn_last_4_provided": true,
+            "verification": {
+              "additional_document": null,
+              "details": null,
+              "details_code": null,
+              "document": {
+                "back": null,
+                "details": null,
+                "details_code": null,
+                "front": null
+              },
+              "status": "unverified"
+            }
+          }
         ]
       },
       "PersonAddress": {
@@ -34706,27 +35201,27 @@
         "type": "object",
         "properties": {
           "city": {
-            "description": "City, district, suburb, town, or village",
+            "description": "City, district, suburb, town, or village.",
             "type": ["string", "null"]
           },
           "country": {
-            "description": "Two-letter country code (ISO 3166-1 alpha-2)",
+            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
             "type": ["string", "null"]
           },
           "line1": {
-            "description": "Address line 1, such as the street, PO Box, or company name",
+            "description": "Address line 1, such as the street, PO Box, or company name.",
             "type": ["string", "null"]
           },
           "line2": {
-            "description": "Address line 2, such as the apartment, suite, unit, or building",
+            "description": "Address line 2, such as the apartment, suite, unit, or building.",
             "type": ["string", "null"]
           },
           "postal_code": {
-            "description": "ZIP or postal code",
+            "description": "ZIP or postal code.",
             "type": ["string", "null"]
           },
           "state": {
-            "description": "State, county, province, or region (ISO 3166-2)",
+            "description": "State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).",
             "type": ["string", "null"]
           }
         },
@@ -34760,15 +35255,15 @@
         "type": "object",
         "properties": {
           "day": {
-            "description": "The day of birth, between 1 and 31",
+            "description": "The day of birth, between 1 and 31.",
             "type": ["integer", "null"]
           },
           "month": {
-            "description": "The month of birth, between 1 and 12",
+            "description": "The month of birth, between 1 and 12.",
             "type": ["integer", "null"]
           },
           "year": {
-            "description": "The four-digit year of birth",
+            "description": "The four-digit year of birth.",
             "type": ["integer", "null"]
           }
         },
@@ -34780,35 +35275,35 @@
         "type": "object",
         "properties": {
           "authorizer": {
-            "description": "Whether the person is the authorizer of the account's representative",
+            "description": "Whether the person is the authorizer of the account's representative.",
             "type": ["boolean", "null"]
           },
           "director": {
-            "description": "Whether the person is a director of the account's legal entity",
+            "description": "Whether the person is a director of the account's legal entity. Directors are typically members of the governing board of the company.",
             "type": ["boolean", "null"]
           },
           "executive": {
-            "description": "Whether the person has significant responsibility to control, manage, or direct the organization",
+            "description": "Whether the person has significant responsibility to control, manage, or direct the organization.",
             "type": ["boolean", "null"]
           },
           "legal_guardian": {
-            "description": "Whether the person is the legal guardian of the account's representative",
+            "description": "Whether the person is the legal guardian of the account's representative.",
             "type": ["boolean", "null"]
           },
           "owner": {
-            "description": "Whether the person is an owner of the account's legal entity",
+            "description": "Whether the person is an owner of the account's legal entity.",
             "type": ["boolean", "null"]
           },
           "percent_ownership": {
-            "description": "The percent owned by the person of the account's legal entity",
+            "description": "The percent owned by the person of the account's legal entity.",
             "type": ["number", "null"]
           },
           "representative": {
-            "description": "Whether the person is authorized as the primary representative of the account",
+            "description": "Whether the person is authorized as the primary representative of the account. There can only be one representative at any given time.",
             "type": ["boolean", "null"]
           },
           "title": {
-            "description": "The person's title (e.g., CEO, Support Engineer)",
+            "description": "The person's title (e.g., CEO, Support Engineer).",
             "type": ["string", "null"]
           }
         }
@@ -34861,42 +35356,42 @@
         "type": "object",
         "properties": {
           "alternatives": {
-            "description": "Fields that are due and can be resolved by providing alternative fields",
+            "description": "Fields that are due and can be resolved by providing the corresponding alternative fields instead.",
             "type": ["array", "null"],
             "items": {
               "$ref": "#/components/schemas/PersonRequirementAlternative"
             }
           },
           "currently_due": {
-            "description": "Fields that need to be resolved to keep the person's account enabled",
+            "description": "Fields that need to be resolved to keep the person's account enabled.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "errors": {
-            "description": "Details about validation and verification failures",
+            "description": "Details about validation and verification failures for `due` requirements that must be resolved.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonRequirementError"
             }
           },
           "eventually_due": {
-            "description": "Fields you must collect when all thresholds are reached",
+            "description": "Fields you must collect when all thresholds are reached.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "past_due": {
-            "description": "Fields that haven't been resolved by the account's current_deadline",
+            "description": "Fields that haven't been resolved by the account's `requirements.current_deadline`.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "pending_verification": {
-            "description": "Fields that are being reviewed or might become required",
+            "description": "Fields that are being reviewed, or might become required depending on the results of a review.",
             "type": "array",
             "items": {
               "type": "string"
@@ -34918,7 +35413,7 @@
         "type": "object",
         "properties": {
           "additional_document": {
-            "description": "A document showing address, either a passport, local ID card, or utility bill",
+            "description": "A document showing address, either a passport, local ID card, or utility bill from a well-known utility company.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PersonVerificationDocument"
@@ -34929,21 +35424,26 @@
             ]
           },
           "details": {
-            "description": "A user-displayable string describing the verification state for the person",
+            "description": "A user-displayable string describing the verification state for the person.",
             "type": ["string", "null"]
           },
           "details_code": {
-            "description": "A machine-readable code specifying the verification state for the person",
+            "description": "A machine-readable code specifying the verification state for the person.",
             "type": ["string", "null"]
           },
           "document": {
-            "description": "An identifying document, either a passport or local ID card",
+            "description": "An identifying document for the person, either a passport or local ID card.",
             "$ref": "#/components/schemas/PersonVerificationDocument"
           },
           "status": {
-            "description": "The state of verification for the person: unverified, pending, or verified",
+            "description": "The state of verification for the person.",
             "type": "string",
-            "enum": ["pending", "verified", "unverified"]
+            "enum": ["pending", "verified", "unverified"],
+            "x-enumDescriptions": {
+              "unverified": "Verification has not been attempted.",
+              "pending": "Verification is in progress.",
+              "verified": "Verification was successful."
+            }
           }
         },
         "required": [
@@ -34960,19 +35460,19 @@
         "type": "object",
         "properties": {
           "back": {
-            "description": "The back of an ID returned by a file upload with a purpose value of identity_document",
+            "description": "The back of an ID returned by a file upload with a `purpose` value of `identity_document`.",
             "type": ["string", "null"]
           },
           "details": {
-            "description": "A user-displayable string describing the verification state of this document",
+            "description": "A user-displayable string describing the verification state of this document.",
             "type": ["string", "null"]
           },
           "details_code": {
-            "description": "A machine-readable code specifying the verification state for this document",
+            "description": "A machine-readable code specifying the verification state for this document.",
             "type": ["string", "null"]
           },
           "front": {
-            "description": "The front of an ID returned by a file upload with a purpose value of identity_document",
+            "description": "The front of an ID returned by a file upload with a `purpose` value of `identity_document`.",
             "type": ["string", "null"]
           }
         },
