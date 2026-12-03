@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
 
 /**
  * Schema for address object (nested in Person).
@@ -6,15 +8,40 @@ import { z } from 'zod';
  * Deeper postal/name sanity checks run in IdentityLite (requirements), not Zod.
  */
 export const PersonAddressSchema = z.object({
-  line1: z.string().max(200).nullable(),
-  line2: z.string().max(200).nullable().optional(),
-  city: z.string().max(100).nullable(),
-  state: z.string().max(100).nullable().optional(),
-  postal_code: z.string().max(20).nullable(),
+  line1: z
+    .string()
+    .max(200)
+    .nullable()
+    .describe(
+      'Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.'
+    ),
+  line2: z
+    .string()
+    .max(200)
+    .nullable()
+    .optional()
+    .describe(
+      'Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.'
+    ),
+  city: z
+    .string()
+    .max(100)
+    .nullable()
+    .describe(
+      'City, district, suburb, town, or village. Maximum 100 characters.'
+    ),
+  state: z
+    .string()
+    .max(100)
+    .nullable()
+    .optional()
+    .describe('State, county, province, or region (ISO 3166-2).'),
+  postal_code: z.string().max(20).nullable().describe('ZIP or postal code.'),
   country: z
     .string()
     .length(2, 'Country must be a 2-character ISO 3166-1 alpha-2 code')
-    .nullable(),
+    .nullable()
+    .describe('Two-letter country code (ISO 3166-1 alpha-2).'),
 });
 
 /**
@@ -23,9 +50,27 @@ export const PersonAddressSchema = z.object({
  * Age range is enforced by IdentityLite (requirements), not Zod.
  */
 export const PersonDobSchema = z.object({
-  day: z.number().int().min(1).max(31).nullable(),
-  month: z.number().int().min(1).max(12).nullable(),
-  year: z.number().int().min(1900).max(new Date().getFullYear()).nullable(),
+  day: z
+    .number()
+    .int()
+    .min(1)
+    .max(31)
+    .nullable()
+    .describe('The day of birth, between 1 and 31.'),
+  month: z
+    .number()
+    .int()
+    .min(1)
+    .max(12)
+    .nullable()
+    .describe('The month of birth, between 1 and 12.'),
+  year: z
+    .number()
+    .int()
+    .min(1900)
+    .max(new Date().getFullYear())
+    .nullable()
+    .describe('The four-digit year of birth.'),
 });
 
 /** Phone may be null; E.164 normalization happens in IdentityLite. */
@@ -35,31 +80,137 @@ export const PersonPhoneSchema = z.string().max(30).nullable();
  * Schema for relationship object describing the person's relationship to the account.
  */
 const RelationshipSchema = z.object({
-  authorizer: z.boolean().nullable().optional(),
-  director: z.boolean().nullable().optional(),
-  executive: z.boolean().nullable().optional(),
-  legal_guardian: z.boolean().nullable().optional(),
-  owner: z.boolean().nullable().optional(),
-  percent_ownership: z.number().min(0).max(100).nullable().optional(),
-  representative: z.boolean().nullable().optional(),
-  title: z.string().max(100).nullable().optional(),
+  authorizer: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe(
+      "Whether the person is the authorizer of the account's representative."
+    ),
+  director: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe(
+      "Whether the person is a director of the account's legal entity."
+    ),
+  executive: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe(
+      'Whether the person has significant responsibility to control, manage, or direct the organization.'
+    ),
+  legal_guardian: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe(
+      "Whether the person is the legal guardian of the account's representative."
+    ),
+  owner: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe("Whether the person is an owner of the account's legal entity."),
+  percent_ownership: z
+    .number()
+    .min(0)
+    .max(100)
+    .nullable()
+    .optional()
+    .describe("The percent owned by the person of the account's legal entity."),
+  representative: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe(
+      'Whether the person is authorized as the primary representative of the account. There can only be one representative at any given time.'
+    ),
+  title: z
+    .string()
+    .max(100)
+    .nullable()
+    .optional()
+    .describe(
+      "The person's title, for example CEO or Support Engineer. Maximum 100 characters."
+    ),
 });
 
 /**
  * Schema for verification document object.
  */
 const VerificationDocumentSchema = z.object({
-  back: z.string().max(500).optional(),
-  front: z.string().max(500).optional(),
+  back: z
+    .string()
+    .max(500)
+    .optional()
+    .describe(
+      'The back of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.'
+    ),
+  front: z
+    .string()
+    .max(500)
+    .optional()
+    .describe(
+      'The front of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.'
+    ),
 });
 
 /**
  * Schema for verification object.
  */
 const VerificationSchema = z.object({
-  additional_document: VerificationDocumentSchema.optional(),
-  document: VerificationDocumentSchema.optional(),
+  additional_document: VerificationDocumentSchema.optional().describe(
+    'A document showing address, either a passport, local ID card, or utility bill.'
+  ),
+  document: VerificationDocumentSchema.optional().describe(
+    'An identifying document, either a passport or local ID card.'
+  ),
 });
+
+/** Parameters accepted when both creating and updating a person. */
+const PersonWritableFields = {
+  address: PersonAddressSchema.optional().describe("The person's address."),
+  dob: PersonDobSchema.optional().describe("The person's date of birth."),
+  email: z
+    .string()
+    .email('Email must be valid')
+    .max(800)
+    .optional()
+    .describe("The person's email address. Maximum 800 characters."),
+  first_name: z
+    .string()
+    .max(100)
+    .optional()
+    .describe("The person's first name. Maximum 100 characters."),
+  last_name: z
+    .string()
+    .max(100)
+    .optional()
+    .describe("The person's last name. Maximum 100 characters."),
+  phone: PersonPhoneSchema.optional().describe("The person's phone number."),
+  relationship: RelationshipSchema.optional().describe(
+    "The relationship that this person has with the account's legal entity."
+  ),
+  ssn_last_4: z
+    .string()
+    .length(4)
+    .optional()
+    .describe(
+      "The last four digits of the person's Social Security number (U.S. only). The value is not stored; only a flag indicating it was provided is set."
+    ),
+  id_number: z
+    .string()
+    .optional()
+    .describe(
+      "The person's ID number, as appropriate for their country, such as a social security number in the U.S. The value is not stored; only a flag indicating it was provided is set."
+    ),
+  metadata: MetadataSchema,
+  verification: VerificationSchema.optional().describe(
+    "The person's verification documents."
+  ),
+};
 
 /**
  * Schema for creating a person.
@@ -68,21 +219,7 @@ const VerificationSchema = z.object({
  * All fields are optional - Stripe allows creating a minimal person
  * and updating it later.
  */
-export const CreatePersonSchema = z
-  .object({
-    address: PersonAddressSchema.optional(),
-    dob: PersonDobSchema.optional(),
-    email: z.string().email('Email must be valid').max(800).optional(),
-    first_name: z.string().max(100).optional(),
-    last_name: z.string().max(100).optional(),
-    phone: PersonPhoneSchema.optional(),
-    relationship: RelationshipSchema.optional(),
-    ssn_last_4: z.string().length(4).optional(),
-    id_number: z.string().optional(),
-    metadata: z.record(z.string(), z.string()).optional(),
-    verification: VerificationSchema.optional(),
-  })
-  .strict();
+export const CreatePersonSchema = z.object(PersonWritableFields).strict();
 
 export type CreatePersonInput = z.infer<typeof CreatePersonSchema>;
 
@@ -94,19 +231,7 @@ export type CreatePersonInput = z.infer<typeof CreatePersonSchema>;
  * Protected fields (id, object, account, created) are not included.
  */
 export const UpdatePersonSchema = z
-  .object({
-    address: PersonAddressSchema.optional(),
-    dob: PersonDobSchema.optional(),
-    email: z.string().email('Email must be valid').max(800).optional(),
-    first_name: z.string().max(100).optional(),
-    last_name: z.string().max(100).optional(),
-    phone: PersonPhoneSchema.optional(),
-    relationship: RelationshipSchema.optional(),
-    ssn_last_4: z.string().length(4).optional(),
-    id_number: z.string().optional(),
-    metadata: z.record(z.string(), z.string()).optional(),
-    verification: VerificationSchema.optional(),
-  })
+  .object(PersonWritableFields)
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -139,19 +264,44 @@ export type ListPersonsQuery = z.infer<typeof ListPersonsQuerySchema>;
 
 export const ListPersonsSchema = z
   .object({
-    limit: z.number().int().min(1).max(100),
-    starting_after: z.string(),
-    ending_before: z.string(),
+    ...PaginationFields,
     relationship: z
       .object({
-        authorizer: z.boolean(),
-        director: z.boolean(),
-        executive: z.boolean(),
-        legal_guardian: z.boolean(),
-        owner: z.boolean(),
-        representative: z.boolean(),
+        authorizer: z
+          .boolean()
+          .describe(
+            "Only return people who are authorizers of the account's representative."
+          ),
+        director: z
+          .boolean()
+          .describe(
+            "Only return people who are directors of the account's company."
+          ),
+        executive: z
+          .boolean()
+          .describe(
+            "Only return people who are executives of the account's company."
+          ),
+        legal_guardian: z
+          .boolean()
+          .describe(
+            "Only return people who are legal guardians of the account's representative."
+          ),
+        owner: z
+          .boolean()
+          .describe(
+            "Only return people who are owners of the account's company."
+          ),
+        representative: z
+          .boolean()
+          .describe(
+            "Only return the person who is the representative of the account's company."
+          ),
       })
-      .partial(),
+      .partial()
+      .describe(
+        "Filters on the list of people returned based on the person's relationship to the account's company."
+      ),
   })
   .partial();
 

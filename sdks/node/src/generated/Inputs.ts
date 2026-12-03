@@ -1951,9 +1951,9 @@ export type ListEventsInput = {
 };
 
 export type ListExternalWalletsInput = {
+  ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
-  ending_before?: string | undefined;
 };
 
 export type ListIdentityVerificationSessionsInput = {
@@ -2097,9 +2097,6 @@ export type ListPayoutsInput = {
 };
 
 export type ListPersonsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   relationship?:
     | {
         authorizer?: boolean | undefined;
@@ -2110,6 +2107,9 @@ export type ListPersonsInput = {
         representative?: boolean | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListPricesInput = {

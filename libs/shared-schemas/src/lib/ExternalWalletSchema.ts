@@ -1,4 +1,14 @@
 import { z } from 'zod';
+import { PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
+
+const HOLDER_TYPE_VALUES = ['individual', 'company'] as const;
+const HOLDER_NAME_DESCRIPTION =
+  'The name of the person or business that owns the wallet.';
+const HOLDER_TYPE_DESCRIPTION =
+  'The type of entity that holds the wallet: `individual` or `company`.';
+const DEFAULT_FOR_CURRENCY_DESCRIPTION =
+  'When set to `true`, or if this is the first external account added in this currency, this wallet becomes the default for that currency.';
 
 /**
  * Schema for creating an external wallet.
@@ -12,17 +22,38 @@ export const CreateExternalWalletSchema = z.object({
     .regex(
       /^[1-9A-HJ-NP-Za-km-z]+$/,
       'Wallet address must be a valid base58 Solana address'
-    ),
-  network: z.string().min(1, 'Network is required').optional(),
+    )
+    .meta({
+      description:
+        'The Solana wallet address where USDC payouts will be sent. Must be a valid base58 Solana address of 32 to 44 characters.',
+      'x-zoneless-extension': true,
+    }),
+  network: z.string().min(1, 'Network is required').optional().meta({
+    description: 'The blockchain network. Defaults to `solana`.',
+    'x-zoneless-extension': true,
+  }),
   currency: z
     .string()
     .min(3, 'Currency must be at least 3 characters')
     .max(4, 'Currency must be at most 4 characters')
-    .optional(),
-  account_holder_name: z.string().nullable().optional(),
-  account_holder_type: z.enum(['individual', 'company']).nullable().optional(),
-  default_for_currency: z.boolean().nullable().optional(),
-  metadata: z.record(z.string(), z.string()).optional(),
+    .optional()
+    .describe('Currency code. Defaults to `usdc`.'),
+  account_holder_name: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(HOLDER_NAME_DESCRIPTION),
+  account_holder_type: z
+    .enum(HOLDER_TYPE_VALUES)
+    .nullable()
+    .optional()
+    .describe(HOLDER_TYPE_DESCRIPTION),
+  default_for_currency: z
+    .boolean()
+    .nullable()
+    .optional()
+    .describe(DEFAULT_FOR_CURRENCY_DESCRIPTION),
+  metadata: MetadataSchema,
 });
 
 export type CreateExternalWalletInput = z.infer<
@@ -36,10 +67,19 @@ export type CreateExternalWalletInput = z.infer<
  */
 export const UpdateExternalWalletSchema = z
   .object({
-    account_holder_name: z.string().nullable(),
-    account_holder_type: z.enum(['individual', 'company']).nullable(),
-    default_for_currency: z.boolean().nullable(),
-    metadata: z.record(z.string(), z.string()),
+    account_holder_name: z
+      .string()
+      .nullable()
+      .describe(HOLDER_NAME_DESCRIPTION),
+    account_holder_type: z
+      .enum(HOLDER_TYPE_VALUES)
+      .nullable()
+      .describe(HOLDER_TYPE_DESCRIPTION),
+    default_for_currency: z
+      .boolean()
+      .nullable()
+      .describe(DEFAULT_FOR_CURRENCY_DESCRIPTION),
+    metadata: MetadataSchema,
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
@@ -53,11 +93,7 @@ export type UpdateExternalWalletInput = z.infer<
 /**
  * Schema for listing external wallets with pagination.
  */
-export const ListExternalWalletsSchema = z.object({
-  limit: z.number().min(1).max(100).optional(),
-  starting_after: z.string().optional(),
-  ending_before: z.string().optional(),
-});
+export const ListExternalWalletsSchema = z.object(PaginationFields);
 
 export type ListExternalWalletsInput = z.infer<
   typeof ListExternalWalletsSchema

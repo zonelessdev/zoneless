@@ -48,16 +48,33 @@ export interface ExternalWallet {
 }
 
 export interface ExternalWalletRequirements {
+  /** Fields that need to be resolved to keep the external wallet enabled. */
   currently_due: string[] | null;
+  /** Details about validation and verification failures. */
   errors: ExternalWalletRequirementError[] | null;
+  /** Fields that haven't been resolved by the deadline. */
   past_due: string[] | null;
+  /** Fields that are being reviewed or might become required. */
   pending_verification: string[] | null;
 }
 
 export interface ExternalWalletRequirementError {
+  /** The code for the type of error. */
   code: string;
+  /** An informative message that indicates the error type and provides additional details. */
   reason: string;
+  /** The specific requirement field that needs to be resolved. */
   requirement: string;
+}
+
+/** Response returned when an external wallet is deleted. */
+export interface ExternalWalletDeletedResponse {
+  /** Unique identifier for the object. */
+  id: string;
+  /** String representing the object's type. */
+  object: 'wallet';
+  /** Always true for a deleted object. */
+  deleted: true;
 }
 
 export type ExternalWalletStatus =
