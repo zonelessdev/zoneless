@@ -62,6 +62,25 @@ class PaymentLinkService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "PaymentLinkCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentLink":
+        """
+        Creates a payment link.
+        """
+        return cast(
+            "PaymentLink",
+            await self._request_async(
+                "post",
+                "/v1/payment_links",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["PaymentLinkListParams"] = None,
@@ -73,6 +92,25 @@ class PaymentLinkService(ZonelessService):
         return cast(
             "ListObject[PaymentLink]",
             self._request(
+                "get",
+                "/v1/payment_links",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["PaymentLinkListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[PaymentLink]":
+        """
+        Returns a list of your payment links.
+        """
+        return cast(
+            "ListObject[PaymentLink]",
+            await self._request_async(
                 "get",
                 "/v1/payment_links",
                 base_address="api",
@@ -104,6 +142,29 @@ class PaymentLinkService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        payment_link: str,
+        /,
+        params: Optional["PaymentLinkUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentLink":
+        """
+        Updates a payment link.
+        """
+        return cast(
+            "PaymentLink",
+            await self._request_async(
+                "post",
+                "/v1/payment_links/{payment_link}".format(
+                    payment_link=sanitize_id(payment_link),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def retrieve(
         self,
         payment_link: str,
@@ -117,6 +178,29 @@ class PaymentLinkService(ZonelessService):
         return cast(
             "PaymentLink",
             self._request(
+                "get",
+                "/v1/payment_links/{payment_link}".format(
+                    payment_link=sanitize_id(payment_link),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        payment_link: str,
+        /,
+        params: Optional["PaymentLinkRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentLink":
+        """
+        Retrieves a payment link.
+        """
+        return cast(
+            "PaymentLink",
+            await self._request_async(
                 "get",
                 "/v1/payment_links/{payment_link}".format(
                     payment_link=sanitize_id(payment_link),

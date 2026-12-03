@@ -1,5 +1,6 @@
-from typing import Any, Generic, Iterator, List, TypeVar
+from typing import Any, AsyncIterator, Generic, Iterator, List, TypeVar
 
+from zoneless._any_iterator import AnyIterator
 from zoneless._zoneless_object import ZonelessObject
 
 T = TypeVar("T")
@@ -36,38 +37,79 @@ class ListObject(ZonelessObject, Generic[T]):
     def is_empty(self) -> bool:
         return not self.data
 
-    def auto_paging_iter(self) -> Iterator[T]:
-        """Iterates over every item, fetching further pages as needed."""
-        page = self
-        backwards = (
+    @property
+    def _is_paged_backwards(self) -> bool:
+        return (
             "ending_before" in self._retrieve_params
             and "starting_after" not in self._retrieve_params
         )
+
+    def auto_paging_iter(self) -> AnyIterator[T]:
+        """Iterates over every item, fetching further pages as needed. Use it
+        with `for`, or with `async for` to fetch the pages without blocking."""
+        return AnyIterator(self._auto_paging_iter(), self._auto_paging_iter_async())
+
+    def _auto_paging_iter(self) -> Iterator[T]:
+        page = self
+        backwards = self._is_paged_backwards
         while True:
             yield from (reversed(page.data) if backwards else page.data)
             page = page.previous_page() if backwards else page.next_page()
             if page.is_empty:
                 break
 
+    async def _auto_paging_iter_async(self) -> AsyncIterator[T]:
+        page = self
+        backwards = self._is_paged_backwards
+        while True:
+            for item in reversed(page.data) if backwards else page.data:
+                yield item
+            page = await (
+                page.previous_page_async() if backwards else page.next_page_async()
+            )
+            if page.is_empty:
+                break
+
     def next_page(self, **params: Any) -> "ListObject[T]":
         if not self.has_more:
             return self._empty_list()
-        return self._fetch_page({"starting_after": self.data[-1].id}, params)
+        return self._requestor.request("get", self.url, self._next_page_params(params))
+
+    async def next_page_async(self, **params: Any) -> "ListObject[T]":
+        if not self.has_more:
+            return self._empty_list()
+        return await self._requestor.request_async(
+            "get", self.url, self._next_page_params(params)
+        )
 
     def previous_page(self, **params: Any) -> "ListObject[T]":
         if not self.has_more:
             return self._empty_list()
-        return self._fetch_page({"ending_before": self.data[0].id}, params)
+        return self._requestor.request(
+            "get", self.url, self._previous_page_params(params)
+        )
 
-    def _fetch_page(self, cursor: dict, params: dict) -> "ListObject[T]":
-        filters = {
+    async def previous_page_async(self, **params: Any) -> "ListObject[T]":
+        if not self.has_more:
+            return self._empty_list()
+        return await self._requestor.request_async(
+            "get", self.url, self._previous_page_params(params)
+        )
+
+    def _next_page_params(self, params: dict) -> dict:
+        return {**self._filters, "starting_after": self.data[-1].id, **params}
+
+    def _previous_page_params(self, params: dict) -> dict:
+        return {**self._filters, "ending_before": self.data[0].id, **params}
+
+    @property
+    def _filters(self) -> dict:
+        """The list's own parameters, without the cursor of the page it holds."""
+        return {
             key: value
             for key, value in self._retrieve_params.items()
             if key not in ("starting_after", "ending_before")
         }
-        return self._requestor.request(
-            "get", self.url, {**filters, **cursor, **params}
-        )
 
     def _empty_list(self) -> "ListObject[T]":
         return type(self).construct_from(

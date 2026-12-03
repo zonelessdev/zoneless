@@ -52,6 +52,25 @@ class TopupService(ZonelessService):
             ),
         )
 
+    async def check_deposits_async(
+        self,
+        params: Optional["TopupCheckDepositsParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "CheckDepositsResponse":
+        """
+        Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
+        """
+        return cast(
+            "CheckDepositsResponse",
+            await self._request_async(
+                "post",
+                "/v1/topups/check-deposits",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def create(
         self,
         params: "TopupCreateParams",
@@ -63,6 +82,25 @@ class TopupService(ZonelessService):
         return cast(
             "Topup",
             self._request(
+                "post",
+                "/v1/topups",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def create_async(
+        self,
+        params: "TopupCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.
+        """
+        return cast(
+            "Topup",
+            await self._request_async(
                 "post",
                 "/v1/topups",
                 base_address="api",
@@ -90,6 +128,25 @@ class TopupService(ZonelessService):
             ),
         )
 
+    async def list_async(
+        self,
+        params: Optional["TopupListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Topup]":
+        """
+        Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first.
+        """
+        return cast(
+            "ListObject[Topup]",
+            await self._request_async(
+                "get",
+                "/v1/topups",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def retrieve(
         self,
         topup: str,
@@ -103,6 +160,29 @@ class TopupService(ZonelessService):
         return cast(
             "Topup",
             self._request(
+                "get",
+                "/v1/topups/{topup}".format(
+                    topup=sanitize_id(topup),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        topup: str,
+        /,
+        params: Optional["TopupRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Retrieves the details of a top-up that has previously been created.
+        """
+        return cast(
+            "Topup",
+            await self._request_async(
                 "get",
                 "/v1/topups/{topup}".format(
                     topup=sanitize_id(topup),
@@ -136,6 +216,29 @@ class TopupService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        topup: str,
+        /,
+        params: Optional["TopupUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Updates the description and metadata of a top-up. Other top-up details are not editable by design.
+        """
+        return cast(
+            "Topup",
+            await self._request_async(
+                "post",
+                "/v1/topups/{topup}".format(
+                    topup=sanitize_id(topup),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def cancel(
         self,
         topup: str,
@@ -149,6 +252,29 @@ class TopupService(ZonelessService):
         return cast(
             "Topup",
             self._request(
+                "post",
+                "/v1/topups/{topup}/cancel".format(
+                    topup=sanitize_id(topup),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def cancel_async(
+        self,
+        topup: str,
+        /,
+        params: Optional["TopupCancelParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Topup":
+        """
+        Cancels a top-up. Only pending top-ups can be canceled.
+        """
+        return cast(
+            "Topup",
+            await self._request_async(
                 "post",
                 "/v1/topups/{topup}/cancel".format(
                     topup=sanitize_id(topup),

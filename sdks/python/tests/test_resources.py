@@ -1,3 +1,4 @@
+import asyncio
 import inspect
 import json
 from pathlib import Path
@@ -14,8 +15,11 @@ SPEC = json.loads(
 )
 
 
-def test_there_is_one_method_for_each_operation_in_the_spec(client, http):
+@pytest.mark.parametrize("is_async", [False, True])
+def test_there_is_one_method_for_each_operation_in_the_spec(client, http, is_async):
     for service, method in service_methods():
+        if method.endswith("_async") != is_async:
+            continue
         function = getattr(resolve(client.v1, service), method)
         ids = [
             "{%s}" % name
@@ -23,7 +27,9 @@ def test_there_is_one_method_for_each_operation_in_the_spec(client, http):
             if parameter.kind is inspect.Parameter.POSITIONAL_ONLY
         ]
         http.respond({})
-        function(*ids, {})
+        result = function(*ids, {})
+        if is_async:
+            asyncio.run(result)
 
     requested = [
         (request["method"], unquote(urlsplit(request["url"]).path))

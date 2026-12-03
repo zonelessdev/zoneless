@@ -65,6 +65,25 @@ class PaymentIntentService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: "PaymentIntentCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentIntent":
+        """
+        Creates a PaymentIntent object. After creation, attach a payment method and confirm the PaymentIntent to continue the payment. Create exactly one PaymentIntent per order or checkout session.
+        """
+        return cast(
+            "PaymentIntent",
+            await self._request_async(
+                "post",
+                "/v1/payment_intents",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["PaymentIntentListParams"] = None,
@@ -76,6 +95,25 @@ class PaymentIntentService(ZonelessService):
         return cast(
             "ListObject[PaymentIntent]",
             self._request(
+                "get",
+                "/v1/payment_intents",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["PaymentIntentListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[PaymentIntent]":
+        """
+        Returns a list of PaymentIntents.
+        """
+        return cast(
+            "ListObject[PaymentIntent]",
+            await self._request_async(
                 "get",
                 "/v1/payment_intents",
                 base_address="api",
@@ -97,6 +135,29 @@ class PaymentIntentService(ZonelessService):
         return cast(
             "PaymentIntent",
             self._request(
+                "post",
+                "/v1/payment_intents/{intent}".format(
+                    intent=sanitize_id(intent),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def update_async(
+        self,
+        intent: str,
+        /,
+        params: Optional["PaymentIntentUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentIntent":
+        """
+        Updates properties on a PaymentIntent object without confirming. A PaymentIntent can only be updated while its status is `requires_payment_method`, `requires_confirmation`, or `requires_action`.
+        """
+        return cast(
+            "PaymentIntent",
+            await self._request_async(
                 "post",
                 "/v1/payment_intents/{intent}".format(
                     intent=sanitize_id(intent),
@@ -130,6 +191,29 @@ class PaymentIntentService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        intent: str,
+        /,
+        params: Optional["PaymentIntentRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentIntent":
+        """
+        Retrieves the details of a PaymentIntent that has previously been created.
+        """
+        return cast(
+            "PaymentIntent",
+            await self._request_async(
+                "get",
+                "/v1/payment_intents/{intent}".format(
+                    intent=sanitize_id(intent),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def cancel(
         self,
         intent: str,
@@ -143,6 +227,29 @@ class PaymentIntentService(ZonelessService):
         return cast(
             "PaymentIntent",
             self._request(
+                "post",
+                "/v1/payment_intents/{intent}/cancel".format(
+                    intent=sanitize_id(intent),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def cancel_async(
+        self,
+        intent: str,
+        /,
+        params: Optional["PaymentIntentCancelParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "PaymentIntent":
+        """
+        Cancels a PaymentIntent whose status is `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action`, or (in rare cases) `processing`. After cancellation, no additional charges are made and operations on the PaymentIntent fail with an error.
+        """
+        return cast(
+            "PaymentIntent",
+            await self._request_async(
                 "post",
                 "/v1/payment_intents/{intent}/cancel".format(
                     intent=sanitize_id(intent),

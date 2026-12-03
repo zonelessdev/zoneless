@@ -35,3 +35,22 @@ class AccountLinkService(ZonelessService):
                 options=options,
             ),
         )
+
+    async def create_async(
+        self,
+        params: "AccountLinkCreateParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "AccountLink":
+        """
+        Creates an AccountLink object that includes a single-use URL that the platform can redirect their user to in order to take them through the onboarding flow. Account links expire after 1 hour.
+        """
+        return cast(
+            "AccountLink",
+            await self._request_async(
+                "post",
+                "/v1/account_links",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

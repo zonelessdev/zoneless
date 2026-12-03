@@ -48,6 +48,25 @@ class InvoiceItemService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: Optional["InvoiceItemCreateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "InvoiceItem":
+        """
+        Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.
+        """
+        return cast(
+            "InvoiceItem",
+            await self._request_async(
+                "post",
+                "/v1/invoiceitems",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["InvoiceItemListParams"] = None,
@@ -59,6 +78,25 @@ class InvoiceItemService(ZonelessService):
         return cast(
             "ListObject[InvoiceItem]",
             self._request(
+                "get",
+                "/v1/invoiceitems",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["InvoiceItemListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[InvoiceItem]":
+        """
+        Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.
+        """
+        return cast(
+            "ListObject[InvoiceItem]",
+            await self._request_async(
                 "get",
                 "/v1/invoiceitems",
                 base_address="api",
@@ -80,6 +118,29 @@ class InvoiceItemService(ZonelessService):
         return cast(
             "InvoiceItem",
             self._request(
+                "post",
+                "/v1/invoiceitems/{invoiceitem}".format(
+                    invoiceitem=sanitize_id(invoiceitem),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def update_async(
+        self,
+        invoiceitem: str,
+        /,
+        params: Optional["InvoiceItemUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "InvoiceItem":
+        """
+        Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed.
+        """
+        return cast(
+            "InvoiceItem",
+            await self._request_async(
                 "post",
                 "/v1/invoiceitems/{invoiceitem}".format(
                     invoiceitem=sanitize_id(invoiceitem),
@@ -113,6 +174,29 @@ class InvoiceItemService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        invoiceitem: str,
+        /,
+        params: Optional["InvoiceItemRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "InvoiceItem":
+        """
+        Retrieves the invoice item with the given ID.
+        """
+        return cast(
+            "InvoiceItem",
+            await self._request_async(
+                "get",
+                "/v1/invoiceitems/{invoiceitem}".format(
+                    invoiceitem=sanitize_id(invoiceitem),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def delete(
         self,
         invoiceitem: str,
@@ -126,6 +210,29 @@ class InvoiceItemService(ZonelessService):
         return cast(
             "InvoiceItem",
             self._request(
+                "delete",
+                "/v1/invoiceitems/{invoiceitem}".format(
+                    invoiceitem=sanitize_id(invoiceitem),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def delete_async(
+        self,
+        invoiceitem: str,
+        /,
+        params: Optional["InvoiceItemDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "InvoiceItem":
+        """
+        Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice.
+        """
+        return cast(
+            "InvoiceItem",
+            await self._request_async(
                 "delete",
                 "/v1/invoiceitems/{invoiceitem}".format(
                     invoiceitem=sanitize_id(invoiceitem),

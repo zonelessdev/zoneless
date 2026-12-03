@@ -43,6 +43,29 @@ class EventService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        id: str,
+        /,
+        params: Optional["EventRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Event":
+        """
+        Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.
+        """
+        return cast(
+            "Event",
+            await self._request_async(
+                "get",
+                "/v1/events/{id}".format(
+                    id=sanitize_id(id),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["EventListParams"] = None,
@@ -54,6 +77,26 @@ class EventService(ZonelessService):
         return cast(
             "ListObject[Event]",
             self._request(
+                "get",
+                "/v1/events",
+                base_address="api",
+                params=params,
+                options=options,
+                bracket_arrays=["types"],
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["EventListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Event]":
+        """
+        Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts.
+        """
+        return cast(
+            "ListObject[Event]",
+            await self._request_async(
                 "get",
                 "/v1/events",
                 base_address="api",

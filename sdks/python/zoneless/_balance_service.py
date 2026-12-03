@@ -35,3 +35,22 @@ class BalanceService(ZonelessService):
                 options=options,
             ),
         )
+
+    async def retrieve_async(
+        self,
+        params: Optional["BalanceRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Balance":
+        """
+        Retrieves the current account balance, based on the authentication that was used to make the request.
+        """
+        return cast(
+            "Balance",
+            await self._request_async(
+                "get",
+                "/v1/balance",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

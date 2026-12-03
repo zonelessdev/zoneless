@@ -39,3 +39,26 @@ class PaymentIntentAmountDetailsLineItemService(ZonelessService):
                 options=options,
             ),
         )
+
+    async def list_async(
+        self,
+        intent: str,
+        /,
+        params: Optional["PaymentIntentAmountDetailsLineItemListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[PaymentIntentAmountDetailsLineItem]":
+        """
+        Lists all line items under `amount_details` for a given PaymentIntent.
+        """
+        return cast(
+            "ListObject[PaymentIntentAmountDetailsLineItem]",
+            await self._request_async(
+                "get",
+                "/v1/payment_intents/{intent}/amount_details_line_items".format(
+                    intent=sanitize_id(intent),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )

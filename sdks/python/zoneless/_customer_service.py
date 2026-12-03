@@ -48,6 +48,25 @@ class CustomerService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: Optional["CustomerCreateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Creates a new customer object.
+        """
+        return cast(
+            "Customer",
+            await self._request_async(
+                "post",
+                "/v1/customers",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["CustomerListParams"] = None,
@@ -59,6 +78,25 @@ class CustomerService(ZonelessService):
         return cast(
             "ListObject[Customer]",
             self._request(
+                "get",
+                "/v1/customers",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["CustomerListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Customer]":
+        """
+        Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.
+        """
+        return cast(
+            "ListObject[Customer]",
+            await self._request_async(
                 "get",
                 "/v1/customers",
                 base_address="api",
@@ -80,6 +118,29 @@ class CustomerService(ZonelessService):
         return cast(
             "Customer",
             self._request(
+                "post",
+                "/v1/customers/{customer}".format(
+                    customer=sanitize_id(customer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def update_async(
+        self,
+        customer: str,
+        /,
+        params: Optional["CustomerUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        """
+        return cast(
+            "Customer",
+            await self._request_async(
                 "post",
                 "/v1/customers/{customer}".format(
                     customer=sanitize_id(customer),
@@ -113,6 +174,29 @@ class CustomerService(ZonelessService):
             ),
         )
 
+    async def retrieve_async(
+        self,
+        customer: str,
+        /,
+        params: Optional["CustomerRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Retrieves a Customer object.
+        """
+        return cast(
+            "Customer",
+            await self._request_async(
+                "get",
+                "/v1/customers/{customer}".format(
+                    customer=sanitize_id(customer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def delete(
         self,
         customer: str,
@@ -126,6 +210,29 @@ class CustomerService(ZonelessService):
         return cast(
             "Customer",
             self._request(
+                "delete",
+                "/v1/customers/{customer}".format(
+                    customer=sanitize_id(customer),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def delete_async(
+        self,
+        customer: str,
+        /,
+        params: Optional["CustomerDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Customer":
+        """
+        Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.
+        """
+        return cast(
+            "Customer",
+            await self._request_async(
                 "delete",
                 "/v1/customers/{customer}".format(
                     customer=sanitize_id(customer),

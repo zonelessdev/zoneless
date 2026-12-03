@@ -77,6 +77,25 @@ class AccountService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        params: Optional["AccountCreateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
+                "post",
+                "/v1/accounts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         params: Optional["AccountListParams"] = None,
@@ -88,6 +107,25 @@ class AccountService(ZonelessService):
         return cast(
             "ListObject[Account]",
             self._request(
+                "get",
+                "/v1/accounts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        params: Optional["AccountListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Account]":
+        """
+        Returns a list of accounts connected to your platform. This endpoint requires a platform API key.
+        """
+        return cast(
+            "ListObject[Account]",
+            await self._request_async(
                 "get",
                 "/v1/accounts",
                 base_address="api",
@@ -115,6 +153,25 @@ class AccountService(ZonelessService):
             ),
         )
 
+    async def retrieve_current_async(
+        self,
+        params: Optional["AccountRetrieveCurrentParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Retrieves the account that the API key belongs to.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
+                "get",
+                "/v1/accounts/me",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def retrieve(
         self,
         account: str,
@@ -128,6 +185,29 @@ class AccountService(ZonelessService):
         return cast(
             "Account",
             self._request(
+                "get",
+                "/v1/accounts/{account}".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Retrieves the details of an account.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
                 "get",
                 "/v1/accounts/{account}".format(
                     account=sanitize_id(account),
@@ -161,6 +241,29 @@ class AccountService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
+                "post",
+                "/v1/accounts/{account}".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def delete(
         self,
         account: str,
@@ -184,6 +287,29 @@ class AccountService(ZonelessService):
             ),
         )
 
+    async def delete_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Deletes a connected account that you manage.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
+                "delete",
+                "/v1/accounts/{account}".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def reject(
         self,
         account: str,
@@ -197,6 +323,29 @@ class AccountService(ZonelessService):
         return cast(
             "Account",
             self._request(
+                "post",
+                "/v1/accounts/{account}/reject".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def reject_async(
+        self,
+        account: str,
+        /,
+        params: "AccountRejectParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
                 "post",
                 "/v1/accounts/{account}/reject".format(
                     account=sanitize_id(account),

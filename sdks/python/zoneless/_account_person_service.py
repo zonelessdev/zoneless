@@ -52,6 +52,29 @@ class AccountPersonService(ZonelessService):
             ),
         )
 
+    async def create_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountPersonCreateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Person":
+        """
+        Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.
+        """
+        return cast(
+            "Person",
+            await self._request_async(
+                "post",
+                "/v1/accounts/{account}/persons".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def list(
         self,
         account: str,
@@ -65,6 +88,29 @@ class AccountPersonService(ZonelessService):
         return cast(
             "ListObject[Person]",
             self._request(
+                "get",
+                "/v1/accounts/{account}/persons".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def list_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountPersonListParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "ListObject[Person]":
+        """
+        Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first.
+        """
+        return cast(
+            "ListObject[Person]",
+            await self._request_async(
                 "get",
                 "/v1/accounts/{account}/persons".format(
                     account=sanitize_id(account),
@@ -89,6 +135,31 @@ class AccountPersonService(ZonelessService):
         return cast(
             "Person",
             self._request(
+                "get",
+                "/v1/accounts/{account}/persons/{person}".format(
+                    account=sanitize_id(account),
+                    person=sanitize_id(person),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def retrieve_async(
+        self,
+        account: str,
+        person: str,
+        /,
+        params: Optional["AccountPersonRetrieveParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Person":
+        """
+        Retrieves an existing person.
+        """
+        return cast(
+            "Person",
+            await self._request_async(
                 "get",
                 "/v1/accounts/{account}/persons/{person}".format(
                     account=sanitize_id(account),
@@ -125,6 +196,31 @@ class AccountPersonService(ZonelessService):
             ),
         )
 
+    async def update_async(
+        self,
+        account: str,
+        person: str,
+        /,
+        params: Optional["AccountPersonUpdateParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Person":
+        """
+        Updates an existing person. Any parameters not provided are left unchanged.
+        """
+        return cast(
+            "Person",
+            await self._request_async(
+                "post",
+                "/v1/accounts/{account}/persons/{person}".format(
+                    account=sanitize_id(account),
+                    person=sanitize_id(person),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def delete(
         self,
         account: str,
@@ -139,6 +235,31 @@ class AccountPersonService(ZonelessService):
         return cast(
             "Person",
             self._request(
+                "delete",
+                "/v1/accounts/{account}/persons/{person}".format(
+                    account=sanitize_id(account),
+                    person=sanitize_id(person),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def delete_async(
+        self,
+        account: str,
+        person: str,
+        /,
+        params: Optional["AccountPersonDeleteParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Person":
+        """
+        Deletes an existing person's relationship to the account's legal entity.
+        """
+        return cast(
+            "Person",
+            await self._request_async(
                 "delete",
                 "/v1/accounts/{account}/persons/{person}".format(
                     account=sanitize_id(account),

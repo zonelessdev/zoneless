@@ -1,9 +1,11 @@
+import asyncio
 import random
 import ssl
 import time
 import urllib.error
 import urllib.request
-from typing import Dict, Mapping, Optional, Tuple
+from functools import partial
+from typing import Awaitable, Dict, Mapping, Optional, Tuple
 
 from zoneless._error import APIConnectionError
 
@@ -54,6 +56,50 @@ class HTTPClient:
             else:
                 assert error is not None
                 raise error
+
+    async def request_async(
+        self,
+        method: str,
+        url: str,
+        headers: Mapping[str, str],
+        body: Optional[bytes] = None,
+    ) -> Response:
+        """Sends the request without blocking the event loop, by running
+        `request` on another thread. Override it to use an asynchronous HTTP
+        library instead."""
+        return await asyncio.get_running_loop().run_in_executor(
+            None, partial(self.request, method, url, headers, body)
+        )
+
+    async def request_with_retries_async(
+        self,
+        method: str,
+        url: str,
+        headers: Mapping[str, str],
+        body: Optional[bytes] = None,
+        max_network_retries: Optional[int] = None,
+    ) -> Response:
+        retries = 0
+        while True:
+            response = error = None
+            try:
+                response = await self.request_async(method, url, headers, body)
+            except APIConnectionError as connection_error:
+                error = connection_error
+
+            if retries < (max_network_retries or 0) and self._should_retry(
+                response, error
+            ):
+                retries += 1
+                await self.sleep_async(self._sleep_time_seconds(retries))
+            elif response is not None:
+                return response
+            else:
+                assert error is not None
+                raise error
+
+    def sleep_async(self, secs: float) -> Awaitable[None]:
+        return asyncio.sleep(secs)
 
     @staticmethod
     def _should_retry(
