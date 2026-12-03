@@ -12,8 +12,9 @@ requires-python = ">=3.8"
 dependencies = ["typing_extensions >= 4.5.0"]
 
 [project.optional-dependencies]
-# `stripe` is only used by the tests, as the reference for the SDK's shape.
-dev = ["pytest >= 8", "stripe >= 17"]
+# `stripe` is only used by the tests, as the reference for the SDK's shape. It is
+# pinned so that a Stripe release cannot fail the tests until the pin is bumped.
+dev = ["pytest >= 8", "stripe == 17.1.0"]
 
 [tool.setuptools.packages.find]
 include = ["zoneless*"]
