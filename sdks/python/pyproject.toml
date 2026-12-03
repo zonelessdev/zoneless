@@ -1,23 +1,50 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "zoneless"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Python SDK for the Zoneless API"
 readme = "README.md"
-license = { text = "Apache-2.0" }
-requires-python = ">=3.8"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Zoneless" }]
+requires-python = ">=3.9"
+keywords = ["zoneless", "usdc", "solana", "crypto", "payments", "connect", "payouts", "sdk"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
 dependencies = ["typing_extensions >= 4.5.0"]
+
+[project.urls]
+Homepage = "https://docs.zoneless.com"
+Repository = "https://github.com/zonelessdev/zoneless"
+Issues = "https://github.com/zonelessdev/zoneless/issues"
 
 [project.optional-dependencies]
 # `stripe` is only used by the tests, as the reference for the SDK's shape. It is
 # pinned so that a Stripe release cannot fail the tests until the pin is bumped.
-dev = ["pytest >= 8", "stripe == 17.1.0"]
+dev = ["pytest >= 8", "stripe == 17.1.0", "build >= 1.2"]
+
+[tool.setuptools.dynamic]
+# The one place the version is written. A release is a change to that file.
+version = { attr = "zoneless._version.VERSION" }
 
 [tool.setuptools.packages.find]
 include = ["zoneless*"]
+
+[tool.setuptools.package-data]
+zoneless = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

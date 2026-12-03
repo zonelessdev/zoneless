@@ -22,6 +22,13 @@
         "parallel": false
       }
     },
+    "pack": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/sdks/python"],
+      "options": {
+        "command": "rm -rf dist/sdks/python && sdks/python/.venv/bin/python -m build sdks/python --outdir dist/sdks/python"
+      }
+    },
     "lint": {
       "executor": "@nx/eslint:lint"
     }
