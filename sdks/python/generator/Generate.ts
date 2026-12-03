@@ -83,11 +83,15 @@ const CLASS_NAMES: Record<string, string> = {
 
 /** Methods that Stripe's SDK does not name after the last part of the path. */
 const METHOD_NAMES: Record<string, string> = {
+  'get /v1/accounts/me': 'retrieve_current',
   'get /v1/balance': 'retrieve',
   'post /v1/invoices/{invoice}/finalize': 'finalize_invoice',
   'post /v1/invoices/{invoice}/void': 'void_invoice',
   'delete /v1/subscriptions/{subscription_exposed_id}': 'cancel',
 };
+
+/** What a method returns when its response has no `object` value to tell its class by. */
+const UNTYPED: Resource = { name: 'ZonelessObject', package: '' };
 
 const ROOT = join(__dirname, '../../..');
 const PACKAGE = join(ROOT, 'sdks/python/zoneless');
@@ -525,13 +529,14 @@ function MethodName(endpoint: Endpoint, rest: string[]): string {
   if (override) {
     return override;
   }
-  const [id, action] = rest;
-  if (action) {
-    return action.replace(/-/g, '_');
+  const action = rest.filter((segment) => !segment.startsWith('{'));
+  if (action.length > 0) {
+    return action.join('_').replace(/-/g, '_');
   }
-  const names: Record<string, string> = id
-    ? { get: 'retrieve', post: 'update', delete: 'delete' }
-    : { get: 'list', post: 'create' };
+  const names: Record<string, string> =
+    rest.length > 0
+      ? { get: 'retrieve', post: 'update', delete: 'delete' }
+      : { get: 'list', post: 'create' };
   return names[endpoint.httpMethod];
 }
 
@@ -828,10 +833,15 @@ function ParamsInitFile(
 
 /** The path of a tag's collection: `/v1/accounts/{account}/persons`. */
 function CollectionPath(endpoints: Endpoint[]): string {
-  const [shortest] = endpoints
-    .map(({ path }) => path.split('/'))
-    .sort((a, b) => a.length - b.length);
-  return shortest.join('/').replace(/\/\{\w+\}$/, '');
+  const [first, ...others] = endpoints.map(({ path }) => path.split('/'));
+  const shared = first.filter((segment, index) =>
+    others.every((other) => other[index] === segment)
+  );
+  const length = first.findIndex((segment, index) => shared[index] !== segment);
+  return first
+    .slice(0, length < 0 ? first.length : length)
+    .join('/')
+    .replace(/\/\{\w+\}$/, '');
 }
 
 /**
@@ -845,7 +855,8 @@ function CollectionPath(endpoints: Endpoint[]): string {
  * - a list below an item, `/v1/payment_links/{payment_link}/line_items`, is
  *   a service of its own with one method: `payment_links.line_items.list`
  *
- * Zoneless extensions are left for later.
+ * A Zoneless extension is a method of the service its path belongs to:
+ * `/v1/payouts/build` is `payouts.build`.
  */
 function BuildServices(): {
   services: Service[];
@@ -858,13 +869,11 @@ function BuildServices(): {
 
   for (const [path, operations] of Object.entries(spec.paths)) {
     for (const [httpMethod, operation] of Object.entries(operations)) {
-      if (!operation['x-zoneless-extension']) {
-        const [tag] = operation.tags;
-        byTag.set(tag, [
-          ...(byTag.get(tag) ?? []),
-          { httpMethod, path, operation },
-        ]);
-      }
+      const [tag] = operation.tags;
+      byTag.set(tag, [
+        ...(byTag.get(tag) ?? []),
+        { httpMethod, path, operation },
+      ]);
     }
   }
 
@@ -889,7 +898,9 @@ function BuildServices(): {
     rest: string[]
   ): void => {
     const { component, isList } = ResponseType(endpoint.operation);
-    const resource = resources.get(component) ?? Register(component, '');
+    const resource = ObjectName(spec.components.schemas[component])
+      ? resources.get(component) ?? Register(component, '')
+      : UNTYPED;
     const name = MethodName(endpoint, rest);
     service.methods.push({
       ...endpoint,
@@ -918,12 +929,20 @@ function BuildServices(): {
     const depth = collection.split('/').length;
     const Rest = ({ path }: Endpoint): string[] => path.split('/').slice(depth);
     const IsListBelowItem = (endpoint: Endpoint): boolean =>
-      endpoint.httpMethod === 'get' && Rest(endpoint).length === 2;
-    const own = endpoints.filter((endpoint) => !IsListBelowItem(endpoint));
+      endpoint.httpMethod === 'get' &&
+      Rest(endpoint).length === 2 &&
+      Rest(endpoint)[0].startsWith('{');
+    // The service is named after the one resource its Stripe methods return.
     const components = new Set(
-      own.map(({ operation }) => ResponseType(operation).component)
+      endpoints
+        .filter(
+          (endpoint) =>
+            !IsListBelowItem(endpoint) &&
+            !endpoint.operation['x-zoneless-extension']
+        )
+        .map(({ operation }) => ResponseType(operation).component)
     );
-    if (components.size !== 1) {
+    if (components.size > 1) {
       throw new Error(`${tag} returns ${[...components].join(' and ')}`);
     }
     const [component] = components;
@@ -937,8 +956,12 @@ function BuildServices(): {
     };
 
     if (!second) {
-      service.name = Register(component, '').name;
+      service.name = component
+        ? Register(component, '').name
+        : Camel(Singular(service.attribute));
       services.push(service);
+    } else if (!component) {
+      throw new Error(`${tag} has no resource to be named after`);
     } else if (!third && !second.startsWith('{')) {
       service.name = Register(component, first).name;
       service.package = first;

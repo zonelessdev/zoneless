@@ -7,9 +7,24 @@ not listed here, and on an entry that no longer applies.
 
 from typing import Dict, Set
 
-# Resources Stripe does not have. An external account is a bank account or a
-# card there, and a wallet here.
-ZONELESS_ONLY = {"ExternalWallet"}
+# Methods for the endpoints Stripe does not have.
+ZONELESS_ONLY_METHODS = {
+    ("billing", "monitor_status"),
+    ("billing", "run_for_platform"),
+    ("payouts", "broadcast"),
+    ("payouts", "build"),
+    ("topups", "check_deposits"),
+}
+
+# Resources Stripe does not have: what those methods return, and a wallet. An
+# external account is a bank account or a card there, and a wallet here.
+ZONELESS_ONLY = {
+    "BillingRun",
+    "CheckDepositsResponse",
+    "ExternalWallet",
+    "PayoutBatchBroadcastResponse",
+    "PayoutBatchBuildResponse",
+}
 
 # Extensions that share a name with a Stripe field of another shape. A
 # verification session's `related_person` is an ID here and an object there.
@@ -50,6 +65,7 @@ EXTRA_PARAMS: Dict[str, Set[str]] = {
         "wallet_address",
     },
     "AccountListParams": {"status"},
+    "BillingRunForPlatformParams": {"batch_size"},
     "AccountRejectParams": {"pause_payouts"},
     **{
         f"Account{method}Params{suffix}": keys
@@ -68,6 +84,13 @@ EXTRA_PARAMS: Dict[str, Set[str]] = {
     "PaymentIntentCreateParamsPaymentMethodData": {"shared_payment_granted_token"},
     "PaymentIntentListParams": {"status"},
     "PaymentIntentUpdateParams": {"payment_method_types"},
+    "PayoutBroadcastParams": {
+        "blockhash",
+        "last_valid_block_height",
+        "payouts",
+        "signed_transaction",
+    },
+    "PayoutBuildParams": {"payouts"},
     "PaymentIntentUpdateParamsPaymentMethodData": {"shared_payment_granted_token"},
     "PriceCreateParamsProductDataTaxDetails": {"performance_locations"},
     "ProductCreateParams": {"identifiers"},

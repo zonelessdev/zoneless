@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from zoneless._account_service import AccountService
     from zoneless._balance_service import BalanceService
     from zoneless._balance_transaction_service import BalanceTransactionService
+    from zoneless._billing_service import BillingService
     from zoneless._charge_service import ChargeService
     from zoneless._customer_service import CustomerService
     from zoneless._event_service import EventService
@@ -34,6 +35,7 @@ _subservices = {
     "accounts": ["zoneless._account_service", "AccountService"],
     "balance": ["zoneless._balance_service", "BalanceService"],
     "balance_transactions": ["zoneless._balance_transaction_service", "BalanceTransactionService"],
+    "billing": ["zoneless._billing_service", "BillingService"],
     "charges": ["zoneless._charge_service", "ChargeService"],
     "customers": ["zoneless._customer_service", "CustomerService"],
     "events": ["zoneless._event_service", "EventService"],
@@ -59,6 +61,7 @@ class V1Services(ZonelessService):
     accounts: "AccountService"
     balance: "BalanceService"
     balance_transactions: "BalanceTransactionService"
+    billing: "BillingService"
     charges: "ChargeService"
     customers: "CustomerService"
     events: "EventService"

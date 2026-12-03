@@ -9,6 +9,8 @@ from zoneless._util import sanitize_id
 
 if TYPE_CHECKING:
     from zoneless._payout import Payout
+    from zoneless._payout_batch_build_response import PayoutBatchBuildResponse
+    from zoneless._payout_batch_broadcast_response import PayoutBatchBroadcastResponse
     from zoneless._list_object import ListObject
     from zoneless._request_options import RequestOptions
     from zoneless.params._payout_create_params import (
@@ -16,6 +18,12 @@ if TYPE_CHECKING:
     )
     from zoneless.params._payout_list_params import (
         PayoutListParams,
+    )
+    from zoneless.params._payout_build_params import (
+        PayoutBuildParams,
+    )
+    from zoneless.params._payout_broadcast_params import (
+        PayoutBroadcastParams,
     )
     from zoneless.params._payout_update_params import (
         PayoutUpdateParams,
@@ -61,6 +69,44 @@ class PayoutService(ZonelessService):
             self._request(
                 "get",
                 "/v1/payouts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def build(
+        self,
+        params: "PayoutBuildParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "PayoutBatchBuildResponse":
+        """
+        Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint.
+        """
+        return cast(
+            "PayoutBatchBuildResponse",
+            self._request(
+                "post",
+                "/v1/payouts/build",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def broadcast(
+        self,
+        params: "PayoutBroadcastParams",
+        options: Optional["RequestOptions"] = None,
+    ) -> "PayoutBatchBroadcastResponse":
+        """
+        Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+        """
+        return cast(
+            "PayoutBatchBroadcastResponse",
+            self._request(
+                "post",
+                "/v1/payouts/broadcast",
                 base_address="api",
                 params=params,
                 options=options,
