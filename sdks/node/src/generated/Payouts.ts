@@ -8,7 +8,7 @@ import type {
   PayoutBatchBuildResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   BroadcastPayoutsBatchInput,
   BuildPayoutsBatchInput,
@@ -70,17 +70,32 @@ export class Payouts extends BaseResource {
   }
 
   /** Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list. */
-  retrieve(id: string, options?: RequestExtraOptions): Promise<Payout> {
-    return this.Send<Payout>('GET', `/payouts/${id}`, undefined, options);
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Payout>;
+  retrieve(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Payout>;
+  retrieve(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<Payout> {
+    return this.Send<Payout>('GET', `/payouts/${id}`, params, options);
   }
 
   /** Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled. */
-  cancel(id: string, options?: RequestExtraOptions): Promise<Payout> {
-    return this.Send<Payout>(
-      'POST',
-      `/payouts/${id}/cancel`,
-      undefined,
-      options
-    );
+  cancel(id: string, options?: RequestExtraOptions): Promise<Payout>;
+  cancel(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Payout>;
+  cancel(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<Payout> {
+    return this.Send<Payout>('POST', `/payouts/${id}/cancel`, params, options);
   }
 }

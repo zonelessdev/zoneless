@@ -3,11 +3,16 @@
 
 import type { Balance } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 
 export class BalanceResource extends BaseResource {
   /** Retrieves the current account balance, based on the authentication that was used to make the request. */
-  retrieve(options?: RequestExtraOptions): Promise<Balance> {
-    return this.Send<Balance>('GET', `/balance`, undefined, options);
+  retrieve(options?: RequestExtraOptions): Promise<Balance>;
+  retrieve(
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Balance>;
+  retrieve(params?: object, options?: RequestExtraOptions): Promise<Balance> {
+    return this.Send<Balance>('GET', `/balance`, params, options);
   }
 }

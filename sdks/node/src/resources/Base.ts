@@ -4,6 +4,26 @@ import type {
   RequestExtraOptions,
 } from '../HttpClient';
 
+/** The parameters of an operation that has none. */
+export type NoParameters = Record<string, never>;
+
+const OPTION_NAMES = [
+  'headers',
+  'idempotencyKey',
+  'zonelessAccount',
+  'stripeAccount',
+];
+
+/**
+ * True for the options of a request passed where its parameters go, as in
+ * `retrieve(id, { zonelessAccount })`. No operation has a parameter with the
+ * name of an option.
+ */
+function IsOptions(value: object | undefined): value is RequestExtraOptions {
+  const names = Object.keys(value ?? {});
+  return names.length > 0 && names.every((name) => OPTION_NAMES.includes(name));
+}
+
 /**
  * Base class for all API resources.
  * Provides access to the HTTP client for making requests.
@@ -26,15 +46,19 @@ export abstract class BaseResource {
     options?: RequestExtraOptions,
     indexedArrays?: string[]
   ): Promise<T> {
+    const [sent, extra] =
+      options === undefined && IsOptions(params)
+        ? [undefined, params]
+        : [params, options];
     return this.client.Request<T>({
       method,
       path,
       ...(method === 'GET'
-        ? { query: params, indexedArrays }
-        : { body: params ?? (method === 'POST' ? {} : undefined) }),
-      headers: options?.headers,
-      idempotencyKey: method === 'POST' ? options?.idempotencyKey : undefined,
-      zonelessAccount: options?.zonelessAccount,
+        ? { query: sent, indexedArrays }
+        : { body: sent ?? (method === 'POST' ? {} : undefined) }),
+      headers: extra?.headers,
+      idempotencyKey: method === 'POST' ? extra?.idempotencyKey : undefined,
+      zonelessAccount: extra?.zonelessAccount ?? extra?.stripeAccount,
     });
   }
 }

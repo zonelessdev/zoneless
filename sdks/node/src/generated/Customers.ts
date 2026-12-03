@@ -7,7 +7,7 @@ import type {
   ListResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateCustomerInput,
   ListCustomersInput,
@@ -56,11 +56,21 @@ export class Customers extends BaseResource {
   }
 
   /** Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer. */
-  del(id: string, options?: RequestExtraOptions): Promise<CustomerDeleted> {
+  del(id: string, options?: RequestExtraOptions): Promise<CustomerDeleted>;
+  del(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<CustomerDeleted>;
+  del(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<CustomerDeleted> {
     return this.Send<CustomerDeleted>(
       'DELETE',
       `/customers/${id}`,
-      undefined,
+      params,
       options
     );
   }

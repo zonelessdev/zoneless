@@ -197,6 +197,7 @@ interface Generated {
   code: string;
   inputs: string[];
   types: string[];
+  hasNoParameters: boolean;
 }
 
 function GenerateMethod(service: Service, method: Method): Generated {
@@ -218,32 +219,42 @@ function GenerateMethod(service: Service, method: Method): Generated {
     method.path.replace(/^\/v1/, '')
   );
   const indexed = IndexedArrays(operation);
-  const args = [
-    ...ids.map((id) => `${id}: string`),
-    ...(input
-      ? [`params${NeedsParameters(operation) ? '' : '?'}: ${input}`]
-      : []),
-    'options?: RequestExtraOptions',
-  ];
+  const name = MethodName(service, method);
+  const idArgs = ids.map((id) => `${id}: string`);
+  const options = 'options?: RequestExtraOptions';
+  const result = `Promise<${returns}>`;
   const sent = [
     `'${method.httpMethod.toUpperCase()}'`,
     `\`${path}\``,
-    input ? 'params' : 'undefined',
+    'params',
     'options',
     ...(indexed.length > 0 ? [JSON.stringify(indexed)] : []),
   ];
+  // An operation without parameters still takes them, empty, before its
+  // options, as it does in Stripe's SDK. It also takes the options alone.
+  const signatures = input
+    ? []
+    : [
+        `  ${name}(${[...idArgs, options].join(', ')}): ${result};`,
+        `  ${name}(${[...idArgs, 'params?: NoParameters', options].join(
+          ', '
+        )}): ${result};`,
+      ];
+  const params = input
+    ? `params${NeedsParameters(operation) ? '' : '?'}: ${input}`
+    : 'params?: object';
 
   return {
     code: [
       Comment(operation.description),
-      `  ${MethodName(service, method)}(${args.join(
-        ', '
-      )}): Promise<${returns}> {`,
+      ...signatures,
+      `  ${name}(${[...idArgs, params, options].join(', ')}): ${result} {`,
       `    return this.Send<${returns}>(${sent.join(', ')});`,
       '  }',
     ].join('\n'),
     inputs: input ? [input] : [],
     types: ['list' in response ? 'ListResponse' : '', type].filter(Boolean),
+    hasNoParameters: !input,
   };
 }
 
@@ -265,7 +276,11 @@ function GenerateResource(service: Service): string {
       '@zoneless/shared-types'
     ),
     `import type { RequestExtraOptions } from '../HttpClient';`,
-    `import { BaseResource } from '../resources/Base';`,
+    `import { BaseResource${
+      methods.some(({ hasNoParameters }) => hasNoParameters)
+        ? ', type NoParameters'
+        : ''
+    } } from '../resources/Base';`,
     ...Imports(
       methods.flatMap(({ inputs }) => inputs),
       './Inputs'

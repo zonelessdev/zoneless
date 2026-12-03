@@ -30,6 +30,8 @@ export interface RequestExtraOptions {
   idempotencyKey?: string;
   /** Connected account ID to act on behalf of (for platform operations) */
   zonelessAccount?: string;
+  /** The name Stripe's SDK gives `zonelessAccount`, accepted so that calls written for it keep working. */
+  stripeAccount?: string;
 }
 
 export interface ZonelessError {

@@ -39,6 +39,24 @@ Every method takes the options of the request as its last argument. Use them to 
 const payout = await zoneless.payouts.create({ amount: 1200, currency: 'usdc' }, { zonelessAccount: 'acct_z_...', idempotencyKey: 'payout-2024-07-01' });
 ```
 
+## Coming from Stripe's SDK
+
+The SDK has the methods of Stripe's Node SDK, with the same names and the same arguments in the same order. An integration written for it moves over by changing its import and how it builds the client:
+
+```typescript
+// Before
+import Stripe from 'stripe';
+const stripe = new Stripe('sk_live_...');
+
+// After
+import { Zoneless } from '@zoneless/node';
+const zoneless = new Zoneless('sk_live_z_...', 'https://api.yourdomain.com');
+```
+
+The calls stay as they are. `stripeAccount` is accepted as another name for `zonelessAccount`, so the options of existing calls keep working.
+
+Payments are in USDC, so there are no cards or bank accounts: an account's external account is a wallet. The endpoints Stripe does not have are methods of the resource their path belongs to, such as `payouts.build` and `payouts.broadcast`.
+
 ## Documentation
 
 Full API documentation is available at [docs.zoneless.com](https://docs.zoneless.com).

@@ -46,6 +46,27 @@ describe('A resource', () => {
     expect(Request.mock.calls[0][0].body).toEqual({});
   });
 
+  it('takes the options alone where the parameters go', async () => {
+    await customers.del('cus_z_123', { zonelessAccount: 'acct_z_123' });
+
+    expect(Request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'DELETE',
+        path: '/customers/cus_z_123',
+        body: undefined,
+        zonelessAccount: 'acct_z_123',
+      })
+    );
+  });
+
+  it("acts as the account given under Stripe's name for it", async () => {
+    await customers.retrieve('cus_z_123', {}, { stripeAccount: 'acct_z_456' });
+
+    expect(Request).toHaveBeenCalledWith(
+      expect.objectContaining({ query: {}, zonelessAccount: 'acct_z_456' })
+    );
+  });
+
   it('keeps the deprecated loginLinks.create', async () => {
     await new LoginLinks(client).create('acct_z_123');
 

@@ -3,7 +3,7 @@
 
 import type { ListResponse, Transfer } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateTransferInput,
   ListTransfersInput,
@@ -42,7 +42,17 @@ export class Transfers extends BaseResource {
   }
 
   /** Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list. */
-  retrieve(id: string, options?: RequestExtraOptions): Promise<Transfer> {
-    return this.Send<Transfer>('GET', `/transfers/${id}`, undefined, options);
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Transfer>;
+  retrieve(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Transfer>;
+  retrieve(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<Transfer> {
+    return this.Send<Transfer>('GET', `/transfers/${id}`, params, options);
   }
 }

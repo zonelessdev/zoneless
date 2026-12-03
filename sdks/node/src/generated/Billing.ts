@@ -3,7 +3,7 @@
 
 import type { BillingMonitorStatus, BillingRun } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type { RunBillingForPlatformInput } from './Inputs';
 
 export class Billing extends BaseResource {
@@ -21,11 +21,19 @@ export class Billing extends BaseResource {
   }
 
   /** Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval. */
-  monitorStatus(options?: RequestExtraOptions): Promise<BillingMonitorStatus> {
+  monitorStatus(options?: RequestExtraOptions): Promise<BillingMonitorStatus>;
+  monitorStatus(
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<BillingMonitorStatus>;
+  monitorStatus(
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<BillingMonitorStatus> {
     return this.Send<BillingMonitorStatus>(
       'GET',
       `/billing/monitor/status`,
-      undefined,
+      params,
       options
     );
   }

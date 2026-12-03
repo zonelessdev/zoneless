@@ -6,7 +6,7 @@ import type {
   ListResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateIdentityVerificationSessionInput,
   ListIdentityVerificationSessionsInput,
@@ -44,11 +44,21 @@ export class IdentityVerificationSessions extends BaseResource {
   retrieve(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  retrieve(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  retrieve(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession> {
     return this.Send<IdentityVerificationSession>(
       'GET',
       `/identity/verification_sessions/${id}`,
-      undefined,
+      params,
       options
     );
   }
@@ -71,11 +81,21 @@ export class IdentityVerificationSessions extends BaseResource {
   cancel(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  cancel(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  cancel(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession> {
     return this.Send<IdentityVerificationSession>(
       'POST',
       `/identity/verification_sessions/${id}/cancel`,
-      undefined,
+      params,
       options
     );
   }
@@ -84,11 +104,21 @@ export class IdentityVerificationSessions extends BaseResource {
   redact(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  redact(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  redact(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession> {
     return this.Send<IdentityVerificationSession>(
       'POST',
       `/identity/verification_sessions/${id}/redact`,
-      undefined,
+      params,
       options
     );
   }

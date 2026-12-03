@@ -12,7 +12,7 @@ import type {
   PersonDeleted,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateAccountInput,
   CreateExternalWalletInput,
@@ -49,13 +49,31 @@ export class Accounts extends BaseResource {
   }
 
   /** Retrieves the account that the API key belongs to. */
-  retrieveCurrent(options?: RequestExtraOptions): Promise<Account> {
-    return this.Send<Account>('GET', `/accounts/me`, undefined, options);
+  retrieveCurrent(options?: RequestExtraOptions): Promise<Account>;
+  retrieveCurrent(
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Account>;
+  retrieveCurrent(
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<Account> {
+    return this.Send<Account>('GET', `/accounts/me`, params, options);
   }
 
   /** Retrieves the details of an account. */
-  retrieve(id: string, options?: RequestExtraOptions): Promise<Account> {
-    return this.Send<Account>('GET', `/accounts/${id}`, undefined, options);
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Account>;
+  retrieve(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Account>;
+  retrieve(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<Account> {
+    return this.Send<Account>('GET', `/accounts/${id}`, params, options);
   }
 
   /** Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
@@ -71,11 +89,21 @@ export class Accounts extends BaseResource {
   del(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<AccountDeletedResponse>;
+  del(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<AccountDeletedResponse>;
+  del(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<AccountDeletedResponse> {
     return this.Send<AccountDeletedResponse>(
       'DELETE',
       `/accounts/${id}`,
-      undefined,
+      params,
       options
     );
   }
@@ -127,11 +155,23 @@ export class Accounts extends BaseResource {
     account: string,
     id: string,
     options?: RequestExtraOptions
+  ): Promise<ExternalWallet>;
+  retrieveExternalAccount(
+    account: string,
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWallet>;
+  retrieveExternalAccount(
+    account: string,
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<ExternalWallet> {
     return this.Send<ExternalWallet>(
       'GET',
       `/accounts/${account}/external_accounts/${id}`,
-      undefined,
+      params,
       options
     );
   }
@@ -156,11 +196,23 @@ export class Accounts extends BaseResource {
     account: string,
     id: string,
     options?: RequestExtraOptions
+  ): Promise<ExternalWalletDeletedResponse>;
+  deleteExternalAccount(
+    account: string,
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWalletDeletedResponse>;
+  deleteExternalAccount(
+    account: string,
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<ExternalWalletDeletedResponse> {
     return this.Send<ExternalWalletDeletedResponse>(
       'DELETE',
       `/accounts/${account}/external_accounts/${id}`,
-      undefined,
+      params,
       options
     );
   }
@@ -169,11 +221,21 @@ export class Accounts extends BaseResource {
   createLoginLink(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<LoginLink>;
+  createLoginLink(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<LoginLink>;
+  createLoginLink(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<LoginLink> {
     return this.Send<LoginLink>(
       'POST',
       `/accounts/${id}/login_links`,
-      undefined,
+      params,
       options
     );
   }
@@ -211,11 +273,23 @@ export class Accounts extends BaseResource {
     account: string,
     id: string,
     options?: RequestExtraOptions
+  ): Promise<Person>;
+  retrievePerson(
+    account: string,
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Person>;
+  retrievePerson(
+    account: string,
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<Person> {
     return this.Send<Person>(
       'GET',
       `/accounts/${account}/persons/${id}`,
-      undefined,
+      params,
       options
     );
   }
@@ -240,11 +314,23 @@ export class Accounts extends BaseResource {
     account: string,
     id: string,
     options?: RequestExtraOptions
+  ): Promise<PersonDeleted>;
+  deletePerson(
+    account: string,
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<PersonDeleted>;
+  deletePerson(
+    account: string,
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<PersonDeleted> {
     return this.Send<PersonDeleted>(
       'DELETE',
       `/accounts/${account}/persons/${id}`,
-      undefined,
+      params,
       options
     );
   }
