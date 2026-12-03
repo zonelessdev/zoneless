@@ -13,6 +13,9 @@ describe('OperationId', () => {
     expect(
       OperationId('get', '/v1/checkout/sessions/{session}/line_items')
     ).toBe('GetCheckoutSessionsSessionLineItems');
+    expect(OperationId('post', '/v1/topups/check-deposits')).toBe(
+      'PostTopupsCheckDeposits'
+    );
   });
 });
 

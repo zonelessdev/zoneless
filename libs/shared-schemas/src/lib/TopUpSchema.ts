@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
+
+const DESCRIPTION_DESCRIPTION =
+  'An arbitrary string attached to the object. Often useful for displaying to users.';
 
 /**
  * Schema for creating a TopUp via the API.
@@ -6,28 +11,38 @@ import { z } from 'zod';
  * @see https://docs.stripe.com/api/topups/create
  */
 export const CreateTopUpSchema = z.object({
-  /** A positive integer representing how much to transfer (required) */
-  amount: z.number().int().positive(),
-  /** Three-letter ISO currency code, in lowercase (required) */
+  amount: z
+    .number()
+    .int()
+    .positive()
+    .describe(
+      'A positive integer representing how much to transfer in the smallest currency unit. For USDC this is cents (100 = 1 USDC).'
+    ),
   currency: z
     .string()
     .min(3)
     .max(4)
-    .transform((val) => val.toLowerCase()),
-  /** An arbitrary string attached to the object */
-  description: z.string().max(500).optional(),
-  /** Set of key-value pairs for storing additional information */
-  metadata: z.record(z.string(), z.string()).optional(),
-  /** The ID of a source to transfer funds from */
-  source: z.string().optional(),
-  /** Extra information about a top-up. Limited to 15 ASCII characters */
+    .transform((val) => val.toLowerCase())
+    .describe('Currency code, in lowercase. Use `usdc`.'),
+  description: z.string().max(500).optional().describe(DESCRIPTION_DESCRIPTION),
+  metadata: MetadataSchema,
+  source: z
+    .string()
+    .optional()
+    .describe('The ID of a source to transfer funds from.'),
   statement_descriptor: z
     .string()
     .max(15)
     .regex(/^[\x20-\x7E]*$/, 'Must contain only ASCII characters')
-    .optional(),
-  /** A string that identifies this top-up as part of a group */
-  transfer_group: z.string().max(255).optional(),
+    .optional()
+    .describe(
+      'Extra information about a top-up. Limited to 15 ASCII characters.'
+    ),
+  transfer_group: z
+    .string()
+    .max(255)
+    .optional()
+    .describe('A string that identifies this top-up as part of a group.'),
 });
 
 export type CreateTopUpInput = z.infer<typeof CreateTopUpSchema>;
@@ -38,10 +53,8 @@ export type CreateTopUpInput = z.infer<typeof CreateTopUpSchema>;
  * @see https://docs.stripe.com/api/topups/update
  */
 export const UpdateTopUpSchema = z.object({
-  /** An arbitrary string attached to the object */
-  description: z.string().max(500).optional(),
-  /** Set of key-value pairs for storing additional information */
-  metadata: z.record(z.string(), z.string()).optional(),
+  description: z.string().max(500).optional().describe(DESCRIPTION_DESCRIPTION),
+  metadata: MetadataSchema,
 });
 
 export type UpdateTopUpInput = z.infer<typeof UpdateTopUpSchema>;
@@ -71,30 +84,21 @@ export const ListTopUpsQuerySchema = z.object({
 export type ListTopUpsQuery = z.infer<typeof ListTopUpsQuerySchema>;
 
 /**
- * SDK input type for listing top-ups.
+ * Schema for listing top-ups.
  * @see https://docs.zoneless.com/topups/list
  */
-export interface ListTopUpsInput {
-  /** Number of results to return (1-100, default: 10) */
-  limit?: number;
-  /** Cursor for forward pagination */
-  starting_after?: string;
-  /** Cursor for backward pagination */
-  ending_before?: string;
-  /** Filter by status */
-  status?: 'canceled' | 'failed' | 'pending' | 'reversed' | 'succeeded';
-  /** Filter by amount */
-  amount?: {
-    gt?: number;
-    gte?: number;
-    lt?: number;
-    lte?: number;
-  };
-  /** Filter by created timestamp */
-  created?: {
-    gt?: number;
-    gte?: number;
-    lt?: number;
-    lte?: number;
-  };
-}
+export const ListTopUpsSchema = z.object({
+  ...PaginationFields,
+  status: z
+    .enum(['canceled', 'failed', 'pending', 'reversed', 'succeeded'])
+    .optional()
+    .describe('Only return top-ups that have the given status.'),
+  amount: CreatedFilterSchema.optional().describe(
+    'Only return top-ups whose `amount` falls in the given range.'
+  ),
+  created: CreatedFilterSchema.optional().describe(
+    'Only return top-ups that were created during the given date interval.'
+  ),
+});
+
+export type ListTopUpsInput = z.infer<typeof ListTopUpsSchema>;

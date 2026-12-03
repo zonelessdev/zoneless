@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 
 /**
  * Schema for creating a balance transaction.
@@ -102,21 +103,26 @@ export type CreateBalanceTransactionInput = z.infer<
 
 export const ListBalanceTransactionsSchema = z
   .object({
-    limit: z.number().int().min(1).max(100),
-    starting_after: z.string(),
-    ending_before: z.string(),
-    created: z
-      .object({
-        gt: z.number().int(),
-        gte: z.number().int(),
-        lt: z.number().int(),
-        lte: z.number().int(),
-      })
-      .partial(),
-    type: BalanceTransactionTypeEnum,
-    source: z.string(),
-    currency: z.string(),
-    payout: z.string(),
+    ...PaginationFields,
+    created: CreatedFilterSchema.describe(
+      'Only return transactions that were created during the given date interval.'
+    ),
+    type: BalanceTransactionTypeEnum.describe(
+      'Only return transactions of the given type.'
+    ),
+    source: z
+      .string()
+      .describe(
+        'Only return transactions associated with the given source object, such as a Transfer or Payout ID.'
+      ),
+    currency: z
+      .string()
+      .describe('Only return transactions in a certain currency. Use `usdc`.'),
+    payout: z
+      .string()
+      .describe(
+        'Only return transactions that were paid out on the specified payout ID.'
+      ),
   })
   .partial();
 
