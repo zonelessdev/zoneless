@@ -29,6 +29,8 @@ class TopupCreateParams(TypedDict):
     statement_descriptor: NotRequired[str]
     """
     Extra information about a top-up. Limited to 15 ASCII characters.
+    
+    This field is retained for API compatibility but is not displayed on blockchain transactions.
     """
     transfer_group: NotRequired[str]
     """

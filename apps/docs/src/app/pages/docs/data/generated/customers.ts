@@ -9,9 +9,9 @@ export const CUSTOMERS_SUBSECTION: DocSubSection = {
   children: [
     { id: 'object', title: 'The Customer object' },
     { id: 'create', title: 'Create a customer' },
-    { id: 'list', title: 'List all customers' },
     { id: 'update', title: 'Update a customer' },
     { id: 'retrieve', title: 'Retrieve a customer' },
+    { id: 'list', title: 'List all customers' },
     { id: 'delete', title: 'Delete a customer' },
   ],
 };
@@ -31,12 +31,6 @@ export const CUSTOMERS_PAGES: DocPage[] = [
         title: 'Create a customer',
       },
       {
-        method: 'GET',
-        path: '/v1/customers',
-        pageId: 'list',
-        title: 'List all customers',
-      },
-      {
         method: 'POST',
         path: '/v1/customers/:customer',
         pageId: 'update',
@@ -47,6 +41,12 @@ export const CUSTOMERS_PAGES: DocPage[] = [
         path: '/v1/customers/:customer',
         pageId: 'retrieve',
         title: 'Retrieve a customer',
+      },
+      {
+        method: 'GET',
+        path: '/v1/customers',
+        pageId: 'list',
+        title: 'List all customers',
       },
       {
         method: 'DELETE',
@@ -1478,125 +1478,6 @@ export const CUSTOMERS_PAGES: DocPage[] = [
     ],
   },
   {
-    id: 'list',
-    title: 'List all customers',
-    description:
-      'Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.',
-    endpoints: [{ method: 'GET', path: '/v1/customers' }],
-    sections: [
-      {
-        left: [
-          { type: 'heading', level: 2, text: 'Parameters' },
-          {
-            type: 'attributes',
-            attributes: [
-              {
-                name: 'email',
-                type: 'string',
-                description:
-                  "A case-sensitive filter on the list based on the customer's <code>email</code> field. The maximum length is 512 characters.",
-              },
-              {
-                name: 'test_clock',
-                type: 'string',
-                description:
-                  "Only return customers associated with the specified test clock. The response doesn't include customers with test clocks if this parameter isn't set.",
-              },
-            ],
-            moreAttributes: [
-              {
-                name: 'created',
-                type: 'object',
-                description:
-                  'Only return customers that were created during the given date interval.',
-                children: [
-                  {
-                    name: 'gt',
-                    type: 'integer',
-                    description: 'Minimum value to filter by (exclusive).',
-                  },
-                  {
-                    name: 'gte',
-                    type: 'integer',
-                    description: 'Minimum value to filter by (inclusive).',
-                  },
-                  {
-                    name: 'lt',
-                    type: 'integer',
-                    description: 'Maximum value to filter by (exclusive).',
-                  },
-                  {
-                    name: 'lte',
-                    type: 'integer',
-                    description: 'Maximum value to filter by (inclusive).',
-                  },
-                ],
-              },
-              {
-                name: 'ending_before',
-                type: 'string',
-                description:
-                  'A cursor for use in pagination. <code>ending_before</code> is an object ID that defines your place in the list. If a list request returns 100 objects starting with <code>obj_bar</code>, pass <code>ending_before=obj_bar</code> to fetch the previous page.',
-              },
-              {
-                name: 'expand',
-                type: 'array of strings',
-                description:
-                  'Specifies which fields in the response should be expanded.',
-              },
-              {
-                name: 'limit',
-                type: 'integer',
-                description:
-                  'A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.',
-              },
-              {
-                name: 'starting_after',
-                type: 'string',
-                description:
-                  'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
-              },
-            ],
-          },
-          { type: 'heading', level: 2, text: 'Returns' },
-          {
-            type: 'paragraph',
-            text: 'A dictionary with a <code>data</code> property that contains an array of up to <code>limit</code> customers, starting after customer <code>starting_after</code>. Passing an optional <code>email</code> results in filtering to customers with only that exact email address. Each entry in the array is a separate customer object. If no more customers are available, the resulting array is empty.',
-            html: true,
-          },
-        ],
-        right: [
-          {
-            type: 'code',
-            endpoint: { method: 'GET', path: '/v1/customers' },
-            tabs: [
-              {
-                id: 'curl',
-                label: 'cURL',
-                code: 'curl "https://api.yourdomain.com/v1/customers?limit=3" \\\n  -H "x-api-key: sk_live_z_YOUR_API_KEY"',
-              },
-              {
-                id: 'node',
-                label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customers = await zoneless.customers.list({ limit: 3 });",
-              },
-              {
-                id: 'python',
-                label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomers = client.v1.customers.list({"limit": 3})',
-              },
-            ],
-          },
-          {
-            type: 'object',
-            title: 'RESPONSE',
-            code: '{\n  "object": "list",\n  "url": "/v1/customers",\n  "has_more": false,\n  "data": [\n    {\n      "id": "cus_z_NffrFeUfNV2Hib",\n      "object": "customer",\n      "address": null,\n      "balance": 0,\n      "business_name": null,\n      "cash_balance": {\n        "object": "cash_balance",\n        "available": {},\n        "customer": "cus_z_NffrFeUfNV2Hib",\n        "customer_account": null,\n        "livemode": false,\n        "settings": {\n          "reconciliation_mode": "automatic",\n          "using_merchant_default": true\n        }\n      },\n      "created": 1778894772,\n      "currency": null,\n      "customer_account": null,\n      "default_source": null,\n      "delinquent": false,\n      "description": null,\n      "discount": null,\n      "email": "tomjones@example.com",\n      "individual_name": null,\n      "invoice_credit_balance": {},\n      "invoice_prefix": "024A99CD",\n      "invoice_settings": {\n        "custom_fields": null,\n        "default_payment_method": null,\n        "footer": null,\n        "rendering_options": null\n      },\n      "livemode": false,\n      "metadata": {},\n      "name": "Tom Jones",\n      "next_invoice_sequence": 1,\n      "phone": null,\n      "preferred_locales": [],\n      "shipping": null,\n      "sources": {\n        "object": "list",\n        "data": [],\n        "has_more": false,\n        "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/sources"\n      },\n      "subscriptions": {\n        "object": "list",\n        "data": [],\n        "has_more": false,\n        "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/subscriptions"\n      },\n      "tax": {\n        "automatic_tax": "not_collecting",\n        "ip_address": null,\n        "location": null,\n        "provider": "zoneless"\n      },\n      "tax_exempt": "none",\n      "tax_ids": {\n        "object": "list",\n        "data": [],\n        "has_more": false,\n        "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/tax_ids"\n      },\n      "test_clock": null,\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
-          },
-        ],
-      },
-    ],
-  },
-  {
     id: 'update',
     title: 'Update a customer',
     description:
@@ -2033,6 +1914,125 @@ export const CUSTOMERS_PAGES: DocPage[] = [
             type: 'object',
             title: 'RESPONSE',
             code: '{\n  "id": "cus_z_NffrFeUfNV2Hib",\n  "object": "customer",\n  "address": null,\n  "balance": 0,\n  "business_name": null,\n  "cash_balance": {\n    "object": "cash_balance",\n    "available": {},\n    "customer": "cus_z_NffrFeUfNV2Hib",\n    "customer_account": null,\n    "livemode": false,\n    "settings": {\n      "reconciliation_mode": "automatic",\n      "using_merchant_default": true\n    }\n  },\n  "created": 1778894772,\n  "currency": null,\n  "customer_account": null,\n  "default_source": null,\n  "delinquent": false,\n  "description": null,\n  "discount": null,\n  "email": "tomjones@example.com",\n  "individual_name": null,\n  "invoice_credit_balance": {},\n  "invoice_prefix": "024A99CD",\n  "invoice_settings": {\n    "custom_fields": null,\n    "default_payment_method": null,\n    "footer": null,\n    "rendering_options": null\n  },\n  "livemode": false,\n  "metadata": {},\n  "name": "Tom Jones",\n  "next_invoice_sequence": 1,\n  "phone": null,\n  "preferred_locales": [],\n  "shipping": null,\n  "sources": {\n    "object": "list",\n    "data": [],\n    "has_more": false,\n    "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/sources"\n  },\n  "subscriptions": {\n    "object": "list",\n    "data": [],\n    "has_more": false,\n    "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/subscriptions"\n  },\n  "tax": {\n    "automatic_tax": "not_collecting",\n    "ip_address": null,\n    "location": null,\n    "provider": "zoneless"\n  },\n  "tax_exempt": "none",\n  "tax_ids": {\n    "object": "list",\n    "data": [],\n    "has_more": false,\n    "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/tax_ids"\n  },\n  "test_clock": null,\n  "platform_account": "acct_z_Platform123abc"\n}',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'list',
+    title: 'List all customers',
+    description:
+      'Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.',
+    endpoints: [{ method: 'GET', path: '/v1/customers' }],
+    sections: [
+      {
+        left: [
+          { type: 'heading', level: 2, text: 'Parameters' },
+          {
+            type: 'attributes',
+            attributes: [
+              {
+                name: 'email',
+                type: 'string',
+                description:
+                  "A case-sensitive filter on the list based on the customer's <code>email</code> field. The maximum length is 512 characters.",
+              },
+              {
+                name: 'test_clock',
+                type: 'string',
+                description:
+                  "Only return customers associated with the specified test clock. The response doesn't include customers with test clocks if this parameter isn't set.",
+              },
+            ],
+            moreAttributes: [
+              {
+                name: 'created',
+                type: 'object',
+                description:
+                  'Only return customers that were created during the given date interval.',
+                children: [
+                  {
+                    name: 'gt',
+                    type: 'integer',
+                    description: 'Minimum value to filter by (exclusive).',
+                  },
+                  {
+                    name: 'gte',
+                    type: 'integer',
+                    description: 'Minimum value to filter by (inclusive).',
+                  },
+                  {
+                    name: 'lt',
+                    type: 'integer',
+                    description: 'Maximum value to filter by (exclusive).',
+                  },
+                  {
+                    name: 'lte',
+                    type: 'integer',
+                    description: 'Maximum value to filter by (inclusive).',
+                  },
+                ],
+              },
+              {
+                name: 'ending_before',
+                type: 'string',
+                description:
+                  'A cursor for use in pagination. <code>ending_before</code> is an object ID that defines your place in the list. If a list request returns 100 objects starting with <code>obj_bar</code>, pass <code>ending_before=obj_bar</code> to fetch the previous page.',
+              },
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+              {
+                name: 'limit',
+                type: 'integer',
+                description:
+                  'A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.',
+              },
+              {
+                name: 'starting_after',
+                type: 'string',
+                description:
+                  'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
+              },
+            ],
+          },
+          { type: 'heading', level: 2, text: 'Returns' },
+          {
+            type: 'paragraph',
+            text: 'A dictionary with a <code>data</code> property that contains an array of up to <code>limit</code> customers, starting after customer <code>starting_after</code>. Passing an optional <code>email</code> results in filtering to customers with only that exact email address. Each entry in the array is a separate customer object. If no more customers are available, the resulting array is empty.',
+            html: true,
+          },
+        ],
+        right: [
+          {
+            type: 'code',
+            endpoint: { method: 'GET', path: '/v1/customers' },
+            tabs: [
+              {
+                id: 'curl',
+                label: 'cURL',
+                code: 'curl "https://api.yourdomain.com/v1/customers?limit=3" \\\n  -H "x-api-key: sk_live_z_YOUR_API_KEY"',
+              },
+              {
+                id: 'node',
+                label: 'Node.js',
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customers = await zoneless.customers.list({ limit: 3 });",
+              },
+              {
+                id: 'python',
+                label: 'Python',
+                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomers = client.v1.customers.list({"limit": 3})',
+              },
+            ],
+          },
+          {
+            type: 'object',
+            title: 'RESPONSE',
+            code: '{\n  "object": "list",\n  "url": "/v1/customers",\n  "has_more": false,\n  "data": [\n    {\n      "id": "cus_z_NffrFeUfNV2Hib",\n      "object": "customer",\n      "address": null,\n      "balance": 0,\n      "business_name": null,\n      "cash_balance": {\n        "object": "cash_balance",\n        "available": {},\n        "customer": "cus_z_NffrFeUfNV2Hib",\n        "customer_account": null,\n        "livemode": false,\n        "settings": {\n          "reconciliation_mode": "automatic",\n          "using_merchant_default": true\n        }\n      },\n      "created": 1778894772,\n      "currency": null,\n      "customer_account": null,\n      "default_source": null,\n      "delinquent": false,\n      "description": null,\n      "discount": null,\n      "email": "tomjones@example.com",\n      "individual_name": null,\n      "invoice_credit_balance": {},\n      "invoice_prefix": "024A99CD",\n      "invoice_settings": {\n        "custom_fields": null,\n        "default_payment_method": null,\n        "footer": null,\n        "rendering_options": null\n      },\n      "livemode": false,\n      "metadata": {},\n      "name": "Tom Jones",\n      "next_invoice_sequence": 1,\n      "phone": null,\n      "preferred_locales": [],\n      "shipping": null,\n      "sources": {\n        "object": "list",\n        "data": [],\n        "has_more": false,\n        "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/sources"\n      },\n      "subscriptions": {\n        "object": "list",\n        "data": [],\n        "has_more": false,\n        "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/subscriptions"\n      },\n      "tax": {\n        "automatic_tax": "not_collecting",\n        "ip_address": null,\n        "location": null,\n        "provider": "zoneless"\n      },\n      "tax_exempt": "none",\n      "tax_ids": {\n        "object": "list",\n        "data": [],\n        "has_more": false,\n        "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/tax_ids"\n      },\n      "test_clock": null,\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
           },
         ],
       },

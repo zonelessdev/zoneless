@@ -10,17 +10,19 @@
  */
 export interface BalanceTransactionFeeDetail {
   /**
-   * Amount of the fee, in cents
+   * Amount of the fee, in cents.
    * @integer
    */
   amount: number;
-  /** ID of the Connect application that earned the fee (nullable) */
+  /** ID of the platform application that earned the fee. */
   application: string | null;
-  /** Three-letter ISO currency code, in lowercase */
+  /** Currency code, in lowercase. For Zoneless, this is `usdc`. */
   currency: string;
-  /** Description of the fee (nullable) */
+  /** An arbitrary string attached to the object. Often useful for displaying to users. */
   description: string | null;
-  /** Type of the fee: application_fee, payment_method_passthrough_fee, stripe_fee, or tax */
+  /**
+   * Type of the fee: `application_fee`, `payment_method_passthrough_fee`, `platform_fee`, or `tax`.
+   */
   type:
     | 'application_fee'
     | 'payment_method_passthrough_fee'
@@ -76,66 +78,93 @@ export type BalanceTransactionType =
   | 'transfer_refund';
 
 export interface BalanceTransaction {
-  /** Unique identifier for the object */
+  /**
+   * Unique identifier for the object. Zoneless balance transaction IDs are prefixed with `txn_z_`.
+   */
   id: string;
-  /** String representing the object's type. Always "balance_transaction" */
+  /** String representing the object's type. Objects of the same type share the same value. */
   object: 'balance_transaction';
   /**
-   * Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party
+   * Gross amount of this transaction (in cents). A positive value represents funds received, and a negative value represents funds sent to another party.
    * @integer
    */
   amount: number;
   /**
-   * The date that the transaction's net funds become available in the balance
+   * The date that the transaction's net funds become available in the Zoneless balance.
    * @timestamp
    */
   available_on: number;
-  /** The balance that this transaction impacts */
+  /**
+   * The balance that this transaction impacts. For most Zoneless transactions, this is `payments`.
+   * @value payments Balance Transactions that affect your Payments balance.
+   * @remarks **Difference from Stripe:** Zoneless only uses the `payments` balance type. Stripe's `issuing` and `refund_and_dispute_prefunding` types are not applicable.
+   */
   balance_type: BalanceTransactionBalanceType;
   /**
-   * Unix timestamp in seconds when the transaction was created
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
    * @timestamp
    */
   created: number;
-  /** Three-letter ISO currency code, in lowercase */
+  /**
+   * Currency code, in lowercase. For Zoneless, this is `usdc`.
+   * @remarks **Difference from Stripe:** Always `usdc` instead of fiat currency codes like `usd`.
+   */
   currency: string;
-  /** An arbitrary string attached to the object. Often useful for displaying to users (nullable) */
+  /** An arbitrary string attached to the object. Often useful for displaying to users. */
   description: string | null;
   /**
-   * Fees (in cents) paid for this transaction. Represented as a positive integer when assessed
+   * Fees (in cents) paid for this transaction. Represented as a positive integer when assessed.
    * @integer
    */
   fee: number;
-  /** Detailed breakdown of fees (in cents) paid for this transaction */
+  /** Detailed breakdown of fees (in cents) paid for this transaction. */
   fee_details: BalanceTransactionFeeDetail[];
   /**
-   * Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee
+   * Net impact to your Zoneless balance (in cents). A positive value represents incrementing a balance, and a negative value decrementing a balance. You can calculate the net impact of a transaction on a balance by `amount` - `fee`.
    * @integer
    */
   net: number;
-  /** Learn more about how reporting categories can help you understand balance transactions from an accounting perspective */
+  /**
+   * A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
+   */
   reporting_category: string;
-  /** The ID of the source object for this transaction (nullable) */
+  /** The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp). */
   source: string | null;
-  /** The transaction's net funds status, which is either available or pending */
+  /**
+   * The transaction's net funds status in the Zoneless balance.
+   * @value available Funds are available for use.
+   * @value pending Funds are not yet available.
+   */
   status: BalanceTransactionStatus;
-  /** Transaction type */
+  /**
+   * Transaction type. The most common types for Zoneless are `transfer`, `payout`, and `topup`.
+   * @value transfer Funds transferred to an account.
+   * @value transfer_cancel A transfer was canceled.
+   * @value transfer_failure A transfer failed.
+   * @value transfer_refund A transfer was refunded.
+   * @value payout Funds paid out to an external wallet.
+   * @value payout_cancel A payout was canceled.
+   * @value payout_failure A payout failed.
+   * @value topup Funds added to the balance.
+   * @value topup_reversal A topup was reversed.
+   * @value application_fee Platform fee collected.
+   * @value application_fee_refund Platform fee refunded.
+   * @value adjustment Manual balance adjustment.
+   */
   type: BalanceTransactionType;
   /**
    * The account ID this balance transaction belongs to.
-   * @zoneless_extension - Not in Stripe API, used for internal storage.
+   * @zoneless_extension
    */
   account: string;
   /**
    * Metadata key-value pairs.
-   * @zoneless_extension - Not in Stripe API, used for internal storage.
+   * @zoneless_extension
    */
   metadata?: Record<string, string>;
 
   /**
-   * The platform account that owns this resource.
-   * For connected account resources, this is the platform's account ID.
-   * For platform's own resources, this equals the account field (self-referential).
+   * The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).
    * @zoneless_extension
    */
   platform_account: string;

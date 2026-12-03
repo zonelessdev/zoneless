@@ -99,6 +99,21 @@ describe('BuildSpec', () => {
     );
   });
 
+  it('carries further examples and a sample response', () => {
+    const balance = spec.paths['/v1/balance'].get;
+    const deposits = spec.paths['/v1/topups/check-deposits'].post;
+
+    expect(balance?.['x-zoneless-examples']).toEqual([
+      expect.objectContaining({
+        title: "Retrieving a connected account's balance",
+        account: 'acct_z_1Nv0FGQ9RKHgCVdK',
+      }),
+    ]);
+    expect(
+      deposits?.responses['200'].content?.['application/json'].example
+    ).toMatchObject({ object: 'check_deposits_result' });
+  });
+
   it('keeps the descriptions of enum values', () => {
     const body = spec.paths['/v1/account_links'].post?.requestBody;
     const type = body?.content['application/json'].schema.properties?.['type'];
@@ -129,7 +144,7 @@ describe('BuildSpec', () => {
     const types = new Set<string>();
     JSON.stringify(spec, (key, value) => {
       // An example is data, and its fields can be called anything.
-      if (key === 'example' || key === 'examples') {
+      if (['example', 'examples', 'x-zoneless-examples'].includes(key)) {
         return undefined;
       }
       if (

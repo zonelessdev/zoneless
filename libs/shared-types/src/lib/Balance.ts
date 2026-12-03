@@ -42,8 +42,8 @@ export interface BalanceDetails {
 export interface BalanceSourceTypes {
   /**
    * Amount from wallet-based payments (USDC transfers).
-   * Equivalent to Stripe's `card` source type.
    * @integer
+   * @remarks **Difference from Stripe:** Zoneless uses `wallet` instead of Stripe's `card`, `bank_account`, and `fpx` source types.
    */
   wallet?: number;
 }
@@ -57,20 +57,19 @@ export interface BalanceSourceTypes {
  */
 export interface BalanceAmount {
   /**
-   * Balance amount in smallest currency unit (e.g., cents for USDC)
+   * Balance amount in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).
    * @integer
    */
   amount: number;
 
   /**
-   * Three-letter currency code, in lowercase.
-   * For Zoneless, this is typically 'usdc'.
+   * Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
+   * @remarks **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
    */
   currency: string;
 
   /**
-   * Breakdown of balance by source types.
-   * Optional - when omitted, all funds are from the default source type (wallet).
+   * Breakdown of balance by source types. For Zoneless, funds come from wallet-based USDC transfers.
    */
   source_types?: BalanceSourceTypes;
 }
@@ -88,16 +87,16 @@ export interface BalanceAmount {
 export interface Balance {
   /**
    * Unique identifier for the balance record.
-   * @zoneless_extension - Not in Stripe API, used for internal storage.
+   * @zoneless_extension
    */
   id: string;
 
-  /** String representing the object's type. Always "balance". */
+  /** String representing the object's type. Objects of the same type share the same value. */
   object: 'balance';
 
   /**
    * The account ID this balance belongs to.
-   * @zoneless_extension - Not in Stripe API, used for internal storage.
+   * @zoneless_extension
    */
   account: string;
 
@@ -120,9 +119,7 @@ export interface Balance {
   pending: BalanceAmount[];
 
   /**
-   * The platform account that owns this resource.
-   * For connected account resources, this is the platform's account ID.
-   * For platform's own resources, this equals the account field (self-referential).
+   * The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).
    * @zoneless_extension
    */
   platform_account: string;

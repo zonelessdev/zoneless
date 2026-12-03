@@ -7,6 +7,74 @@
  * in the spec, because it is a choice about the page and not about the API.
  */
 export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
+  balance: {
+    object: ['object', 'available', 'livemode', 'pending'],
+  },
+  'balance-transactions': {
+    object: [
+      'id',
+      'object',
+      'amount',
+      'available_on',
+      'balance_type',
+      'created',
+      'currency',
+      'description',
+      'fee',
+      'fee_details',
+      'net',
+      'reporting_category',
+      'source',
+      'status',
+      'type',
+    ],
+    list: [],
+  },
+  transfers: {
+    object: [
+      'id',
+      'object',
+      'amount',
+      'amount_reversed',
+      'balance_transaction',
+      'created',
+      'currency',
+      'description',
+      'destination',
+      'destination_payment',
+      'livemode',
+      'metadata',
+      'reversals',
+      'reversed',
+      'source_transaction',
+      'source_type',
+      'transfer_group',
+    ],
+    create: ['amount', 'currency', 'destination', 'description', 'metadata'],
+    list: ['destination', 'transfer_group'],
+  },
+  topups: {
+    object: [
+      'id',
+      'object',
+      'amount',
+      'balance_transaction',
+      'created',
+      'currency',
+      'description',
+      'expected_availability_date',
+      'failure_code',
+      'failure_message',
+      'livemode',
+      'metadata',
+      'source',
+      'statement_descriptor',
+      'status',
+      'transfer_group',
+    ],
+    create: ['amount', 'currency', 'description', 'metadata'],
+    list: ['status'],
+  },
   customers: {
     object: [
       'id',
@@ -67,4 +135,12 @@ export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
     ],
     list: ['email', 'test_clock'],
   },
+};
+
+/**
+ * Pages whose address is not the name of their method. A page keeps the
+ * address it has always had.
+ */
+export const PAGE_IDS: Record<string, Record<string, string>> = {
+  topups: { check_deposits: 'check-deposits' },
 };

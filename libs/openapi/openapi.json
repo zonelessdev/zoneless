@@ -23,6 +23,38 @@
       ]
     },
     {
+      "name": "Balance",
+      "description": "This is an object representing your Zoneless balance. You can retrieve it to see the balance currently on your Zoneless account or a connected account.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/balance"
+      },
+      "x-zoneless-object-name": "Balance",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Zoneless balances are denominated in USDC. The `available` balance can be paid out to connected accounts' Solana wallets immediately, while `pending` funds are waiting for clearance."
+        }
+      ]
+    },
+    {
+      "name": "Balance Transactions",
+      "description": "Balance transactions represent funds moving through your Zoneless account. Zoneless creates them for every type of transaction that enters or leaves your Zoneless account balance.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/balance_transactions"
+      },
+      "x-zoneless-object-name": "Balance Transaction",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Balance transactions provide an audit trail of all funds movement. Every transfer, payout, and topup creates a corresponding balance transaction, making it easy to reconcile your USDC balances."
+        }
+      ]
+    },
+    {
       "name": "Customers",
       "description": "This object represents a customer of your business. Use it to create recurring subscriptions, save wallet and contact information, and track USDC payments that belong to the same customer.",
       "externalDocs": {
@@ -51,6 +83,38 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "Login links are for returning users who have already completed onboarding. For new accounts that need to complete onboarding, use [Account Links](https://docs.zoneless.com/account-links/object) instead."
+        }
+      ]
+    },
+    {
+      "name": "Top-ups",
+      "description": "To top up your Zoneless balance in live mode, send USDC to your platform's Solana wallet. Once the funds are detected, a top-up object is created and your balance is increased. In test mode, add simulated USDC from the dashboard instead. You can retrieve individual top-ups, as well as list all top-ups. Top-ups are identified by a unique, random ID.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/topups"
+      },
+      "x-zoneless-object-name": "Top-up",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "How top-ups work:",
+          "text": "In live mode, send USDC to the platform's Solana wallet, then call the [check-deposits endpoint](https://docs.zoneless.com/topups/check-deposits) to detect the transfer. In test mode, add simulated USDC from the dashboard (**Add test USDC**) or with `POST /v1/test_helpers/treasury/topups`."
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "description": "A Transfer object is created when you move funds between Zoneless accounts as part of Connect. Transfers allow platforms to send funds to their connected accounts.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/transfers"
+      },
+      "x-zoneless-object-name": "Transfer",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Transfers move USDC from your platform's balance to a connected account's balance. The connected account can then receive payouts to their Solana wallet."
         }
       ]
     }
@@ -1612,8 +1676,15 @@
       "get": {
         "operationId": "GetBalance",
         "summary": "Retrieve balance",
-        "description": "Retrieves the current account balance, based on the authentication that was used to make the request.",
+        "description": "Retrieves the current account balance, based on the authentication that was used to make the request.\n\nFor platforms, you can optionally pass the `Zoneless-Account` header to retrieve the balance of a connected account on their behalf.",
         "tags": ["Balance"],
+        "x-zoneless-examples": [
+          {
+            "title": "Retrieving a connected account's balance",
+            "description": "As a platform, you can retrieve the balance of any connected account by passing the `Zoneless-Account` header with the connected account ID.",
+            "account": "acct_z_1Nv0FGQ9RKHgCVdK"
+          }
+        ],
         "parameters": [
           {
             "name": "Zoneless-Account",
@@ -1627,7 +1698,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Balance` object for the account that was authenticated in the request, or for the connected account specified via the `Zoneless-Account` header.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1655,6 +1726,26 @@
         "summary": "List all balance transactions",
         "description": "Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.",
         "tags": ["Balance Transactions"],
+        "x-zoneless-examples": [
+          {
+            "title": "Filtering by type",
+            "description": "You can filter balance transactions by type to see only specific kinds of transactions, such as all transfers or all payouts.",
+            "params": {
+              "type": "transfer",
+              "limit": 10
+            }
+          },
+          {
+            "title": "Filtering by date range",
+            "description": "Use the `created` parameter to filter transactions by their creation date. This is useful for generating reports or reconciling balances for a specific time period.",
+            "params": {
+              "created": {
+                "gte": 1704067200,
+                "lt": 1706745600
+              }
+            }
+          }
+        ],
         "parameters": [
           {
             "name": "created",
@@ -1712,7 +1803,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "payout",
@@ -1793,7 +1885,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` transactions, starting after transaction `starting_after`. Each entry in the array is a separate balance transaction object. If no more transactions are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1851,12 +1943,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "txn_z_1MiN3gLkdIwHu7ixxapQrznl"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a balance transaction if a valid balance transaction ID was provided. Raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18642,9 +18735,16 @@
       "post": {
         "operationId": "PostTopupsCheckDeposits",
         "summary": "Check for deposits",
-        "description": "Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.",
+        "description": "Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.\n\nThis is the recommended way to detect live deposits after a user sends funds. The top-ups it creates have status `succeeded`. Simulated test mode does not watch the blockchain; use **Add test USDC** on the dashboard, or `POST /v1/test_helpers/treasury/topups`, instead.",
         "tags": ["Top-ups"],
         "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Zoneless extension:",
+            "text": "This endpoint is specific to Zoneless and is not available in Stripe's API. It enables automatic detection of USDC deposits to your platform wallet."
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -18652,11 +18752,49 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a result object containing the number of deposits processed, any errors encountered, and an array of newly created `Top-up` objects.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckDepositsResponse"
+                },
+                "example": {
+                  "object": "check_deposits_result",
+                  "processed": 1,
+                  "errors": 0,
+                  "topups": [
+                    {
+                      "id": "tu_z_1NG6yj2eZvKYlo2C1FOBiHya",
+                      "object": "topup",
+                      "amount": 200000,
+                      "balance_transaction": "txn_z_1NG6yjLkdIwHu7ixNCZvFdgB",
+                      "created": 1704067200,
+                      "currency": "usdc",
+                      "description": "Deposit from 8xK2Nv3F...",
+                      "expected_availability_date": 1704067200,
+                      "failure_code": null,
+                      "failure_message": null,
+                      "livemode": false,
+                      "metadata": {
+                        "blockchain_tx": "5xK9...abc123",
+                        "network": "solana",
+                        "sender_address": "8xK2Nv3F..."
+                      },
+                      "platform_account": "acct_z_Platform123abc",
+                      "source": {
+                        "id": "src_z_1NG6yjLkdIwHu7ixNCZvFdgC",
+                        "object": "source",
+                        "type": "crypto_deposit",
+                        "metadata": {}
+                      },
+                      "statement_descriptor": null,
+                      "status": "succeeded",
+                      "transfer_group": null,
+                      "account": "acct_z_Platform123abc",
+                      "arrival_date": 1704067200
+                    }
+                  ],
+                  "message": "Found and processed 1 new deposit(s)"
                 }
               }
             }
@@ -18680,6 +18818,13 @@
         "summary": "Create a top-up",
         "description": "Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.",
         "tags": ["Top-ups"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Typical flow:",
+            "text": "While you can create top-ups manually via this endpoint, most platforms use the [check-deposits](https://docs.zoneless.com/topups/check-deposits) endpoint which automatically creates top-ups when USDC deposits are detected on the blockchain."
+          }
+        ],
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -18720,7 +18865,7 @@
                     "type": "string"
                   },
                   "statement_descriptor": {
-                    "description": "Extra information about a top-up. Limited to 15 ASCII characters.",
+                    "description": "Extra information about a top-up. Limited to 15 ASCII characters.\n\nThis field is retained for API compatibility but is not displayed on blockchain transactions.",
                     "type": "string",
                     "maxLength": 15,
                     "pattern": "^[\\x20-\\x7E]*$"
@@ -18732,13 +18877,18 @@
                   }
                 },
                 "required": ["amount", "currency"]
+              },
+              "example": {
+                "amount": 200000,
+                "currency": "usdc",
+                "description": "Platform balance top-up"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `Top-up` object if the call succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18841,7 +18991,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -18865,7 +19016,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` top-ups. If no more top-ups are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18923,12 +19074,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "tu_z_1NG6yj2eZvKYlo2C1FOBiHya"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Top-up` object if a valid identifier was provided, and raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18961,7 +19113,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "tu_z_1NG6yj2eZvKYlo2C1FOBiHya"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -18987,13 +19140,19 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "description": "Q1 2024 operating funds",
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated `Top-up` object if the call succeeds. If the top-up ID does not exist, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19021,6 +19180,13 @@
         "summary": "Cancel a top-up",
         "description": "Cancels a top-up. Only pending top-ups can be canceled.",
         "tags": ["Top-ups"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Note:",
+            "text": "Only top-ups with status `pending` can be canceled. Once a top-up has succeeded (funds have arrived), it cannot be canceled."
+          }
+        ],
         "parameters": [
           {
             "name": "topup",
@@ -19028,7 +19194,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "tu_z_1NG6yj2eZvKYlo2C1FOBiHya"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -19036,7 +19203,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the canceled `Top-up` object. If the top-up is already canceled or can't be canceled, an error is returned.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19064,6 +19231,13 @@
         "summary": "Create a transfer",
         "description": "Sends funds from your platform account to a connected account. Your platform balance must have sufficient funds to cover the transfer amount, or you receive an \"Insufficient Funds\" error.",
         "tags": ["Transfers"],
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Before you start:",
+            "text": "Ensure your platform has sufficient USDC balance. You can check your balance using the [Balance API](https://docs.zoneless.com/balance/retrieve)."
+          }
+        ],
         "parameters": [
           {
             "name": "Zoneless-Account",
@@ -19116,7 +19290,7 @@
                     "type": "string"
                   },
                   "source_type": {
-                    "description": "The source balance to use for this transfer. Defaults to `wallet`, the platform's USDC wallet balance.",
+                    "description": "The source balance to use for this transfer. Defaults to `wallet`, the platform's USDC wallet balance.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx`. Zoneless only uses `wallet`. The other values are accepted for migration compatibility but should not be used.",
                     "type": "string",
                     "enum": ["bank_account", "card", "fpx", "wallet"]
                   },
@@ -19126,13 +19300,19 @@
                   }
                 },
                 "required": ["amount", "currency", "destination"]
+              },
+              "example": {
+                "amount": 40000,
+                "currency": "usdc",
+                "destination": "acct_z_1MTfjCQ9PRzxEwkZ",
+                "transfer_group": "ORDER_95"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a `Transfer` object if there were no initial errors with the transfer creation (e.g., insufficient funds).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19215,7 +19395,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -19238,7 +19419,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` transfers, starting after transfer `starting_after`. Each entry in the array is a separate [Transfer](https://docs.zoneless.com/transfers/object) object. If no more transfers are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19296,7 +19477,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -19321,13 +19503,18 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Transfer` object if the update succeeded. This call raises an error if update parameters are invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19351,7 +19538,7 @@
       "get": {
         "operationId": "GetTransfersTransfer",
         "summary": "Retrieve a transfer",
-        "description": "Retrieves the details of an existing transfer.",
+        "description": "Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list.",
         "tags": ["Transfers"],
         "parameters": [
           {
@@ -19360,12 +19547,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Transfer` object if a valid identifier was provided, and raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24632,17 +24820,17 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the balance record.\n\n- Not in Stripe API, used for internal storage.",
+            "description": "Unique identifier for the balance record.",
             "type": "string",
             "x-zoneless-extension": true
           },
           "object": {
-            "description": "String representing the object's type. Always \"balance\".",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["balance"]
           },
           "account": {
-            "description": "The account ID this balance belongs to.\n\n- Not in Stripe API, used for internal storage.",
+            "description": "The account ID this balance belongs to.",
             "type": "string",
             "x-zoneless-extension": true
           },
@@ -24665,7 +24853,7 @@
             }
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -24678,6 +24866,33 @@
           "available",
           "pending",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "bal_z_1NG6yjLkdIwHu7ixqR4mTz8e",
+            "object": "balance",
+            "account": "acct_z_Platform123abc",
+            "available": [
+              {
+                "amount": 666670,
+                "currency": "usdc",
+                "source_types": {
+                  "wallet": 666670
+                }
+              }
+            ],
+            "livemode": false,
+            "pending": [
+              {
+                "amount": 61414,
+                "currency": "usdc",
+                "source_types": {
+                  "wallet": 61414
+                }
+              }
+            ],
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "BalanceAmount": {
@@ -24686,15 +24901,15 @@
         "type": "object",
         "properties": {
           "amount": {
-            "description": "Balance amount in smallest currency unit (e.g., cents for USDC)",
+            "description": "Balance amount in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).",
             "type": "integer"
           },
           "currency": {
-            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically 'usdc'.",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string"
           },
           "source_types": {
-            "description": "Breakdown of balance by source types. Optional - when omitted, all funds are from the default source type (wallet).",
+            "description": "Breakdown of balance by source types. For Zoneless, funds come from wallet-based USDC transfers.",
             "$ref": "#/components/schemas/BalanceSourceTypes"
           }
         },
@@ -24706,7 +24921,7 @@
         "type": "object",
         "properties": {
           "wallet": {
-            "description": "Amount from wallet-based payments (USDC transfers). Equivalent to Stripe's `card` source type.",
+            "description": "Amount from wallet-based payments (USDC transfers).\n\n**Difference from Stripe:** Zoneless uses `wallet` instead of Stripe's `card`, `bank_account`, and `fpx` source types.",
             "type": "integer"
           }
         }
@@ -24716,71 +24931,78 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless balance transaction IDs are prefixed with `txn_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type. Always \"balance_transaction\"",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["balance_transaction"]
           },
           "amount": {
-            "description": "Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party",
+            "description": "Gross amount of this transaction (in cents). A positive value represents funds received, and a negative value represents funds sent to another party.",
             "type": "integer"
           },
           "available_on": {
-            "description": "The date that the transaction's net funds become available in the balance",
+            "description": "The date that the transaction's net funds become available in the Zoneless balance.",
             "type": "integer",
             "format": "unix-time"
           },
           "balance_type": {
-            "description": "The balance that this transaction impacts",
+            "description": "The balance that this transaction impacts. For most Zoneless transactions, this is `payments`.\n\n**Difference from Stripe:** Zoneless only uses the `payments` balance type. Stripe's `issuing` and `refund_and_dispute_prefunding` types are not applicable.",
             "type": "string",
-            "enum": ["issuing", "payments", "refund_and_dispute_prefunding"]
+            "enum": ["issuing", "payments", "refund_and_dispute_prefunding"],
+            "x-enumDescriptions": {
+              "payments": "Balance Transactions that affect your Payments balance."
+            }
           },
           "created": {
-            "description": "Unix timestamp in seconds when the transaction was created",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase",
+            "description": "Currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Always `usdc` instead of fiat currency codes like `usd`.",
             "type": "string"
           },
           "description": {
-            "description": "An arbitrary string attached to the object. Often useful for displaying to users (nullable)",
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "fee": {
-            "description": "Fees (in cents) paid for this transaction. Represented as a positive integer when assessed",
+            "description": "Fees (in cents) paid for this transaction. Represented as a positive integer when assessed.",
             "type": "integer"
           },
           "fee_details": {
-            "description": "Detailed breakdown of fees (in cents) paid for this transaction",
+            "description": "Detailed breakdown of fees (in cents) paid for this transaction.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BalanceTransactionFeeDetail"
             }
           },
           "net": {
-            "description": "Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee",
+            "description": "Net impact to your Zoneless balance (in cents). A positive value represents incrementing a balance, and a negative value decrementing a balance. You can calculate the net impact of a transaction on a balance by `amount` - `fee`.",
             "type": "integer"
           },
           "reporting_category": {
-            "description": "Learn more about how reporting categories can help you understand balance transactions from an accounting perspective",
+            "description": "A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.",
             "type": "string"
           },
           "source": {
-            "description": "The ID of the source object for this transaction (nullable)",
+            "description": "The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).",
             "type": ["string", "null"]
           },
           "status": {
-            "description": "The transaction's net funds status, which is either available or pending",
+            "description": "The transaction's net funds status in the Zoneless balance.",
             "type": "string",
-            "enum": ["pending", "available"]
+            "enum": ["pending", "available"],
+            "x-enumDescriptions": {
+              "available": "Funds are available for use.",
+              "pending": "Funds are not yet available."
+            }
           },
           "type": {
-            "description": "Transaction type",
+            "description": "Transaction type. The most common types for Zoneless are `transfer`, `payout`, and `topup`.",
             "type": "string",
             "enum": [
               "application_fee",
@@ -24812,15 +25034,29 @@
               "transfer_cancel",
               "transfer_failure",
               "transfer_refund"
-            ]
+            ],
+            "x-enumDescriptions": {
+              "transfer": "Funds transferred to an account.",
+              "transfer_cancel": "A transfer was canceled.",
+              "transfer_failure": "A transfer failed.",
+              "transfer_refund": "A transfer was refunded.",
+              "payout": "Funds paid out to an external wallet.",
+              "payout_cancel": "A payout was canceled.",
+              "payout_failure": "A payout failed.",
+              "topup": "Funds added to the balance.",
+              "topup_reversal": "A topup was reversed.",
+              "application_fee": "Platform fee collected.",
+              "application_fee_refund": "Platform fee refunded.",
+              "adjustment": "Manual balance adjustment."
+            }
           },
           "account": {
-            "description": "The account ID this balance transaction belongs to.\n\n- Not in Stripe API, used for internal storage.",
+            "description": "The account ID this balance transaction belongs to.",
             "type": "string",
             "x-zoneless-extension": true
           },
           "metadata": {
-            "description": "Metadata key-value pairs.\n\n- Not in Stripe API, used for internal storage.",
+            "description": "Metadata key-value pairs.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -24828,7 +25064,7 @@
             "x-zoneless-extension": true
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -24851,6 +25087,27 @@
           "type",
           "account",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "txn_z_1MiN3gLkdIwHu7ixxapQrznl",
+            "object": "balance_transaction",
+            "account": "acct_z_Platform123abc",
+            "amount": -40000,
+            "available_on": 1678043844,
+            "balance_type": "payments",
+            "created": 1678043844,
+            "currency": "usdc",
+            "description": null,
+            "fee": 0,
+            "fee_details": [],
+            "net": -40000,
+            "platform_account": "acct_z_Platform123abc",
+            "reporting_category": "transfer",
+            "source": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA",
+            "status": "available",
+            "type": "transfer"
+          }
         ]
       },
       "BalanceTransactionFeeDetail": {
@@ -24859,23 +25116,23 @@
         "type": "object",
         "properties": {
           "amount": {
-            "description": "Amount of the fee, in cents",
+            "description": "Amount of the fee, in cents.",
             "type": "integer"
           },
           "application": {
-            "description": "ID of the Connect application that earned the fee (nullable)",
+            "description": "ID of the platform application that earned the fee.",
             "type": ["string", "null"]
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase",
+            "description": "Currency code, in lowercase. For Zoneless, this is `usdc`.",
             "type": "string"
           },
           "description": {
-            "description": "Description of the fee (nullable)",
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "type": {
-            "description": "Type of the fee: application_fee, payment_method_passthrough_fee, stripe_fee, or tax",
+            "description": "Type of the fee: `application_fee`, `payment_method_passthrough_fee`, `platform_fee`, or `tax`.",
             "type": "string",
             "enum": [
               "application_fee",
@@ -26045,27 +26302,27 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "The object type",
+            "description": "String representing the object's type. Always `check_deposits_result`.",
             "type": "string",
             "enum": ["check_deposits_result"]
           },
           "processed": {
-            "description": "Number of new deposits successfully processed",
+            "description": "Number of new deposits successfully processed.",
             "type": "integer"
           },
           "errors": {
-            "description": "Number of errors encountered during processing",
+            "description": "Number of errors encountered during processing.",
             "type": "integer"
           },
           "topups": {
-            "description": "Array of newly created TopUp objects",
+            "description": "Array of newly created `Top-up` objects for the detected deposits.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TopUp"
             }
           },
           "message": {
-            "description": "Message describing the result",
+            "description": "A human-readable message describing the result.",
             "type": "string"
           }
         },
@@ -35421,60 +35678,61 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless top-up IDs are prefixed with `tu_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["topup"]
           },
           "amount": {
-            "description": "Amount transferred in the smallest currency unit (e.g., cents)",
+            "description": "Amount transferred in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).",
             "type": "integer"
           },
           "balance_transaction": {
-            "description": "ID of the balance transaction that describes the impact of this top-up on your account balance",
+            "description": "ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.",
             "type": ["string", "null"]
           },
           "created": {
-            "description": "Unix timestamp in seconds when the top-up was created",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string"
           },
           "description": {
-            "description": "An arbitrary string attached to the object. Often useful for displaying to users",
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "expected_availability_date": {
-            "description": "Unix timestamp in seconds when funds are expected to arrive",
-            "type": ["integer", "null"]
+            "description": "Date the funds are expected to arrive in your Zoneless account. May not be specified depending on status of top-up.\n\n**Difference from Stripe:** USDC deposits on Solana are typically available immediately after blockchain confirmation, unlike traditional bank transfers.",
+            "type": ["integer", "null"],
+            "format": "unix-time"
           },
           "failure_code": {
-            "description": "Error code explaining reason for top-up failure if available",
+            "description": "Error code explaining reason for top-up failure if available.",
             "type": ["string", "null"]
           },
           "failure_message": {
-            "description": "Message to user further explaining reason for top-up failure if available",
+            "description": "Message to user further explaining reason for top-up failure if available.",
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "Has the value true if the object exists in live mode or false if in test mode",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
-            "description": "Set of key-value pairs for storing additional information",
+            "description": "Set of key-value pairs that you can attach to an object. For blockchain deposits, this automatically includes `blockchain_tx`, `network`, and `sender_address`.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "source": {
-            "description": "The source field contains information about the funding source (deprecated in Stripe, simplified here)",
+            "description": "Information about the funding source for this top-up.\n\n**Difference from Stripe:** Zoneless uses a simplified source object with type `crypto_deposit` for blockchain deposits.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TopUpSource"
@@ -35485,29 +35743,36 @@
             ]
           },
           "statement_descriptor": {
-            "description": "Extra information about a top-up. Appears on your source's bank statement. Limited to 15 ASCII characters",
+            "description": "Extra information about a top-up. Limited to 15 ASCII characters.\n\n**Difference from Stripe:** Unlike bank transfers, Solana USDC transactions do not display statement descriptors. This field is retained for API compatibility.",
             "type": ["string", "null"]
           },
           "status": {
-            "description": "The status of the top-up",
+            "description": "The status of the top-up.",
             "type": "string",
-            "enum": ["pending", "succeeded", "failed", "canceled", "reversed"]
+            "enum": ["pending", "succeeded", "failed", "canceled", "reversed"],
+            "x-enumDescriptions": {
+              "canceled": "The top-up was canceled before funds arrived.",
+              "failed": "The top-up failed to process.",
+              "pending": "The top-up is waiting for funds to arrive.",
+              "reversed": "The top-up was reversed.",
+              "succeeded": "Funds have arrived and are available."
+            }
           },
           "transfer_group": {
-            "description": "A string that identifies this top-up as part of a group",
+            "description": "A string that identifies this top-up as part of a group.",
             "type": ["string", "null"]
           },
           "account": {
-            "description": "The account this top-up belongs to",
+            "description": "The platform account this top-up belongs to.",
             "type": "string"
           },
           "arrival_date": {
-            "description": "Unix timestamp in seconds when funds actually arrived (null if pending)",
+            "description": "Unix timestamp in seconds when funds actually arrived. `null` if the top-up is still pending.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -35532,6 +35797,38 @@
           "account",
           "arrival_date",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "tu_z_1NG6yj2eZvKYlo2C1FOBiHya",
+            "object": "topup",
+            "amount": 200000,
+            "balance_transaction": "txn_z_1NG6yjLkdIwHu7ixNCZvFdgB",
+            "created": 1704067200,
+            "currency": "usdc",
+            "description": "Deposit from 8xK2Nv3F...",
+            "expected_availability_date": 1704067200,
+            "failure_code": null,
+            "failure_message": null,
+            "livemode": false,
+            "metadata": {
+              "blockchain_tx": "5xK9...abc123",
+              "network": "solana",
+              "sender_address": "8xK2Nv3F..."
+            },
+            "platform_account": "acct_z_Platform123abc",
+            "source": {
+              "id": "src_z_1NG6yjLkdIwHu7ixNCZvFdgC",
+              "object": "source",
+              "type": "crypto_deposit",
+              "metadata": {}
+            },
+            "statement_descriptor": null,
+            "status": "succeeded",
+            "transfer_group": null,
+            "account": "acct_z_Platform123abc",
+            "arrival_date": 1704067200
+          }
         ]
       },
       "TopUpSource": {
@@ -35540,21 +35837,21 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the source",
+            "description": "Unique identifier for the source.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type. Always `source`.",
             "type": "string",
             "enum": ["source"]
           },
           "type": {
-            "description": "The type of source - for Zoneless, this is crypto_deposit",
+            "description": "The type of source. For Zoneless, this is `crypto_deposit`.",
             "type": "string",
             "enum": ["crypto_deposit"]
           },
           "metadata": {
-            "description": "Additional metadata about the source",
+            "description": "Additional metadata about the source.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -35568,86 +35865,89 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object. Zoneless transfer IDs are prefixed with `tr_z_`.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type. Objects of the same type share the same value.",
             "type": "string",
             "enum": ["transfer"]
           },
           "amount": {
-            "description": "Amount in cents to be transferred",
+            "description": "Amount in cents to be transferred.",
             "type": "integer"
           },
           "amount_reversed": {
-            "description": "Amount in cents reversed (can be less than the amount if partial reversal was issued)",
+            "description": "Amount in cents reversed (can be less than the amount attribute on the transfer if a partial reversal was issued).",
             "type": "integer"
           },
           "balance_transaction": {
-            "description": "Balance transaction that describes the impact of this transfer on your account balance",
+            "description": "Balance transaction that describes the impact of this transfer on your account balance.",
             "type": ["string", "null"]
           },
           "created": {
-            "description": "Time that this record of the transfer was first created. Unix timestamp in seconds",
+            "description": "Time that this record of the transfer was first created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency",
+            "description": "Three-letter ISO currency code, in lowercase. For Zoneless, this is typically `usdc`.\n\n**Difference from Stripe:** Zoneless uses `usdc` instead of fiat currencies like `usd`. The amount is still specified in cents (1/100 of a USDC).",
             "type": "string"
           },
           "description": {
-            "description": "An arbitrary string attached to the object. Often useful for displaying to users",
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
             "type": ["string", "null"]
           },
           "destination": {
-            "description": "ID of the connected account the transfer was sent to",
+            "description": "ID of the connected account the transfer was sent to.",
             "type": "string"
           },
           "destination_payment": {
-            "description": "The ID of the payment that the destination account received for the transfer",
+            "description": "The ID of the payment that the destination account received for the transfer.",
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "Has the value true if the object exists in live mode or the value false if the object exists in test mode",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
-            "description": "Set of key-value pairs for storing additional information about the object",
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "reversals": {
-            "description": "A list of reversals that have been applied to the transfer",
+            "description": "A list of reversals that have been applied to the transfer.\n\n**Note:** Transfer reversals are not currently implemented in Zoneless. This field is included for API compatibility.",
             "$ref": "#/components/schemas/TransferReversalsList"
           },
           "reversed": {
-            "description": "Whether the transfer has been fully reversed. If only partially reversed, this will still be false",
+            "description": "Whether the transfer has been fully reversed. If the transfer is only partially reversed, this attribute will still be `false`.",
             "type": "boolean"
           },
           "source_transaction": {
-            "description": "ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance",
+            "description": "ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.",
             "type": ["string", "null"]
           },
           "source_type": {
-            "description": "The source balance this transfer came from. One of card, fpx, bank_account, or wallet",
+            "description": "The source balance this transfer came from.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx` source types. Zoneless only uses `wallet` for USDC transfers. The other values are accepted by the API for migration compatibility but should not be used.",
             "type": "string",
-            "enum": ["wallet", "card", "fpx", "bank_account"]
+            "enum": ["wallet", "card", "fpx", "bank_account"],
+            "x-enumDescriptions": {
+              "wallet": "Funds from the platform's USDC wallet balance. This is the only functional source type in Zoneless."
+            }
           },
           "transfer_group": {
-            "description": "A string that identifies this transaction as part of a group",
+            "description": "A string that identifies this transaction as part of a group. Useful for grouping transfers related to the same order or transaction.",
             "type": ["string", "null"]
           },
           "account": {
-            "description": "The account ID that created/owns this transfer.\n\n- Not in Stripe API, used for internal storage.",
+            "description": "The account ID that created/owns this transfer.",
             "type": "string",
             "x-zoneless-extension": true
           },
           "platform_account": {
-            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
             "type": "string",
             "x-zoneless-extension": true
           }
@@ -35672,6 +35972,34 @@
           "transfer_group",
           "account",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA",
+            "object": "transfer",
+            "account": "acct_z_Platform123abc",
+            "amount": 40000,
+            "amount_reversed": 0,
+            "balance_transaction": "txn_z_1MiN3gLkdIwHu7ixxapQrznl",
+            "created": 1678043844,
+            "currency": "usdc",
+            "description": null,
+            "destination": "acct_z_1MTfjCQ9PRzxEwkZ",
+            "destination_payment": "py_z_1MiN3gQ9PRzxEwkZWTPGNq9o",
+            "livemode": false,
+            "metadata": {},
+            "platform_account": "acct_z_Platform123abc",
+            "reversals": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "url": "/v1/transfers/tr_z_1MiN3gLkdIwHu7ixNCZvFdgA/reversals"
+            },
+            "reversed": false,
+            "source_transaction": null,
+            "source_type": "wallet",
+            "transfer_group": "ORDER_95"
+          }
         ]
       },
       "TransferReversal": {
@@ -35744,23 +36072,23 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Always 'list'",
+            "description": "String representing the object's type. Always has the value `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
-            "description": "Details about each reversal",
+            "description": "Details about each reversal.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TransferReversal"
             }
           },
           "has_more": {
-            "description": "True if this list has another page of items after this one",
+            "description": "True if this list has another page of items after this one that can be fetched.",
             "type": "boolean"
           },
           "url": {
-            "description": "The URL where this list can be accessed",
+            "description": "The URL where this list can be accessed.",
             "type": "string"
           }
         },

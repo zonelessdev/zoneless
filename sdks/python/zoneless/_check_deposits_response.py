@@ -18,21 +18,21 @@ class CheckDepositsResponse(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["check_deposits_result"]] = "check_deposits_result"
     object: Literal["check_deposits_result"]
     """
-    The object type
+    String representing the object's type. Always `check_deposits_result`.
     """
     processed: int
     """
-    Number of new deposits successfully processed
+    Number of new deposits successfully processed.
     """
     errors: int
     """
-    Number of errors encountered during processing
+    Number of errors encountered during processing.
     """
     topups: List["Topup"]
     """
-    Array of newly created TopUp objects
+    Array of newly created `Top-up` objects for the detected deposits.
     """
     message: str
     """
-    Message describing the result
+    A human-readable message describing the result.
     """

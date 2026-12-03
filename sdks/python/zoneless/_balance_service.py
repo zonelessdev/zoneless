@@ -24,6 +24,8 @@ class BalanceService(ZonelessService):
     ) -> "Balance":
         """
         Retrieves the current account balance, based on the authentication that was used to make the request.
+        
+        For platforms, you can optionally pass the `Zoneless-Account` header to retrieve the balance of a connected account on their behalf.
         """
         return cast(
             "Balance",
@@ -43,6 +45,8 @@ class BalanceService(ZonelessService):
     ) -> "Balance":
         """
         Retrieves the current account balance, based on the authentication that was used to make the request.
+        
+        For platforms, you can optionally pass the `Zoneless-Account` header to retrieve the balance of a connected account on their behalf.
         """
         return cast(
             "Balance",

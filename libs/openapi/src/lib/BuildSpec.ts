@@ -216,6 +216,9 @@ function BuildOperation(
     tags: [operation.tag],
     ...(operation.extension && { 'x-zoneless-extension': true }),
     ...(operation.notes && { 'x-zoneless-notes': operation.notes }),
+    ...(operation.moreExamples && {
+      'x-zoneless-examples': operation.moreExamples,
+    }),
     ...(operation.stripeDocsUrl && {
       externalDocs: {
         description: "The same endpoint in Stripe's API reference.",
@@ -237,7 +240,14 @@ function BuildOperation(
     responses: {
       [operation.status ?? 200]: {
         description: operation.returns ?? 'Successful response.',
-        content: { [JSON_CONTENT]: { schema: responseSchema } },
+        content: {
+          [JSON_CONTENT]: {
+            schema: responseSchema,
+            ...(operation.responseExample && {
+              example: operation.responseExample,
+            }),
+          },
+        },
       },
       default: {
         description: 'Error response.',

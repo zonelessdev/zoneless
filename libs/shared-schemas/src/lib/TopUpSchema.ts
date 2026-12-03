@@ -36,7 +36,7 @@ export const CreateTopUpSchema = z.object({
     .regex(/^[\x20-\x7E]*$/, 'Must contain only ASCII characters')
     .optional()
     .describe(
-      'Extra information about a top-up. Limited to 15 ASCII characters.'
+      'Extra information about a top-up. Limited to 15 ASCII characters.\n\nThis field is retained for API compatibility but is not displayed on blockchain transactions.'
     ),
   transfer_group: z
     .string()
