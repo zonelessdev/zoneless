@@ -1934,9 +1934,6 @@ export type ListCustomersInput = {
 };
 
 export type ListEventsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   created?:
     | {
         gt?: number | undefined;
@@ -1948,6 +1945,9 @@ export type ListEventsInput = {
   related_object?: string | undefined;
   type?: string | undefined;
   types?: string[] | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListExternalWalletsInput = {
@@ -2261,9 +2261,9 @@ export type ListTransfersInput = {
 };
 
 export type ListWebhookEndpointsInput = {
+  ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
-  ending_before?: string | undefined;
 };
 
 export type MarkInvoiceUncollectibleInput = { expand?: string[] | undefined };

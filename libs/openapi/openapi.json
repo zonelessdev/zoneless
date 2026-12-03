@@ -5593,6 +5593,192 @@
         }
       }
     },
+    "/v1/events/{id}": {
+      "get": {
+        "operationId": "GetEventsId",
+        "summary": "Retrieve an event",
+        "description": "Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.",
+        "tags": ["Events"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "GetEvents",
+        "summary": "List all events",
+        "description": "Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts.",
+        "tags": ["Events"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return events that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "related_object",
+            "in": "query",
+            "required": false,
+            "description": "Only return the events for this object, for example the events of one payment intent. Events match when their `data.object.id` is this ID.",
+            "schema": {
+              "type": "string",
+              "x-zoneless-extension": true
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "A specific event name, or a group of events using `*` as a wildcard. For example, `account.*` returns all account events.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "description": "An array of up to 20 specific event names. You may pass either `type` or `types`, but not both.",
+            "schema": {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Event"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/accounts/{account}/external_accounts": {
       "post": {
         "operationId": "PostAccountsAccountExternalAccounts",
@@ -18463,6 +18649,335 @@
           }
         }
       }
+    },
+    "/v1/webhook_endpoints": {
+      "post": {
+        "operationId": "PostWebhookEndpoints",
+        "summary": "Create a webhook endpoint",
+        "description": "Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures.",
+        "tags": ["Webhook Endpoints"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "api_version": {
+                    "description": "The API version that events are rendered with.",
+                    "type": "string"
+                  },
+                  "connect": {
+                    "description": "Whether this endpoint receives events from connected accounts (`true`) or only from your account (`false`). Defaults to `false`.",
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "description": "An optional description of what the webhook is used for. Maximum 500 characters.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "enabled_events": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The list of events to enable for this endpoint. Specify `['*']` to enable all events."
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The URL of the webhook endpoint. Must use HTTPS in production; HTTP is allowed in test mode for local development."
+                  }
+                },
+                "required": ["enabled_events", "url"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpoint"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetWebhookEndpoints",
+        "summary": "List all webhook endpoints",
+        "description": "Returns a list of your webhook endpoints.",
+        "tags": ["Webhook Endpoints"],
+        "parameters": [
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebhookEndpoint"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhook_endpoints/{webhook_endpoint}": {
+      "get": {
+        "operationId": "GetWebhookEndpointsWebhookEndpoint",
+        "summary": "Retrieve a webhook endpoint",
+        "description": "Retrieves the webhook endpoint with the given ID. The `secret` is not included.",
+        "tags": ["Webhook Endpoints"],
+        "parameters": [
+          {
+            "name": "webhook_endpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpoint"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostWebhookEndpointsWebhookEndpoint",
+        "summary": "Update a webhook endpoint",
+        "description": "Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint.",
+        "tags": ["Webhook Endpoints"],
+        "parameters": [
+          {
+            "name": "webhook_endpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "An optional description of what the webhook is used for."
+                  },
+                  "disabled": {
+                    "type": "boolean",
+                    "description": "Disable the webhook endpoint if set to `true`."
+                  },
+                  "enabled_events": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The list of events to enable for this endpoint. Specify `['*']` to enable all events."
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The URL of the webhook endpoint."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpoint"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteWebhookEndpointsWebhookEndpoint",
+        "summary": "Delete a webhook endpoint",
+        "description": "Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events.",
+        "tags": ["Webhook Endpoints"],
+        "parameters": [
+          {
+            "name": "webhook_endpoint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointDeletedResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -19027,6 +19542,76 @@
         },
         "required": ["object", "created", "expires_at", "url"]
       },
+      "AccountLinkRecord": {
+        "description": "Internal storage record for AccountLink.\n\nThis extends the API response with additional fields needed for internal processing (token validation, tracking consumption, etc.). These fields are NOT returned in the API response.",
+        "title": "AccountLinkRecord",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Internal unique identifier for storage",
+            "type": "string"
+          },
+          "token": {
+            "description": "Token used to authenticate the link (embedded in URL)",
+            "type": "string"
+          },
+          "account": {
+            "description": "The account this link was created for",
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of account link",
+            "type": "string",
+            "enum": ["account_onboarding", "account_update"]
+          },
+          "refresh_url": {
+            "description": "URL to redirect to if link is expired or invalid",
+            "type": "string"
+          },
+          "return_url": {
+            "description": "URL to redirect to when user completes or leaves the flow",
+            "type": "string"
+          },
+          "consumed": {
+            "description": "Whether this link has been used",
+            "type": "boolean"
+          },
+          "consumed_at": {
+            "description": "Unix timestamp in seconds when the link was consumed",
+            "type": "number"
+          },
+          "object": {
+            "description": "String representing the object's type. Always \"account_link\"",
+            "type": "string",
+            "enum": ["account_link"]
+          },
+          "created": {
+            "description": "Unix timestamp in seconds when the link was created",
+            "type": "number"
+          },
+          "expires_at": {
+            "description": "Unix timestamp in seconds when the link expires",
+            "type": "number"
+          },
+          "url": {
+            "description": "The URL for the account link - redirect user here for onboarding",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "token",
+          "account",
+          "type",
+          "refresh_url",
+          "return_url",
+          "consumed",
+          "object",
+          "created",
+          "expires_at",
+          "url"
+        ]
+      },
       "AccountLoginLinks": {
         "title": "AccountLoginLinks",
         "type": "object",
@@ -19287,6 +19872,78 @@
             "type": ["string", "null"]
           }
         }
+      },
+      "ApiKey": {
+        "title": "ApiKey",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "enum": ["api_key"]
+          },
+          "created": {
+            "description": "Unix timestamp in seconds when the API key was created",
+            "type": "number"
+          },
+          "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "A human-readable name for the API key, for your own identification.",
+            "type": "string"
+          },
+          "token_hash": {
+            "description": "SHA-256 hash of the API key token. The plaintext token is only shown once at creation time and is not stored.",
+            "type": "string"
+          },
+          "token_prefix": {
+            "description": "First characters of the token for identification in UI. e.g., \"sk_live_z_Abc12...\" so users can identify which key is which.",
+            "type": "string"
+          },
+          "account": {
+            "description": "The ID of the account this API key belongs to.",
+            "type": "string"
+          },
+          "last_used": {
+            "description": "Unix timestamp in seconds when the API key was last used, or null if never used",
+            "type": ["number", "null"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "description": "The status of the API key. - `active`: The key can be used for authentication. - `inactive`: The key is temporarily disabled. - `revoked`: The key has been permanently revoked and cannot be reactivated.",
+            "type": "string",
+            "enum": ["active", "inactive", "revoked"]
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "created",
+          "livemode",
+          "name",
+          "token_hash",
+          "token_prefix",
+          "account",
+          "last_used",
+          "metadata",
+          "status",
+          "platform_account"
+        ]
       },
       "Balance": {
         "description": "The Balance object represents the current balance of an account.\n\nNote: Stripe's Balance object doesn't have `id`, `account`, or `created` fields. These are Zoneless extensions for internal storage and are marked as such.",
@@ -23013,6 +23670,255 @@
         },
         "required": ["error"]
       },
+      "Event": {
+        "title": "Event",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["event"]
+          },
+          "account": {
+            "description": "The connected account that originates the event",
+            "type": ["string", "null"]
+          },
+          "api_version": {
+            "description": "The API version used to render `data` when the event was created",
+            "type": ["string", "null"]
+          },
+          "context": {
+            "description": "Authentication context needed to fetch the event or related object",
+            "type": ["string", "null"]
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "type": "number"
+          },
+          "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode",
+            "type": "boolean"
+          },
+          "data": {
+            "description": "Object containing data associated with the event",
+            "type": "object",
+            "properties": {
+              "object": {
+                "description": "Object containing the API resource relevant to the event",
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Account"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExternalWallet"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Person"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Balance"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BalanceTransaction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Charge"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CheckoutSession"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Price"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Product"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Customer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Subscription"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Invoice"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InvoiceItem"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PaymentIntent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AccountLinkRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ApiKey"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IdempotencyKey"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IdentityVerificationSession"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PaymentLink"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Payout"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TopUp"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TransferReversal"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "previous_attributes": {
+                "description": "Object containing the names of the updated attributes and their values prior to the event (only included in events of type `*.updated`)",
+                "type": ["object", "null"]
+              }
+            },
+            "required": ["object", "previous_attributes"]
+          },
+          "pending_webhooks": {
+            "description": "Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify",
+            "type": "number"
+          },
+          "request": {
+            "description": "Information on the API request that triggers the event",
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "description": "ID of the API request that caused the event. If null, the event was automatic",
+                "type": ["string", "null"]
+              },
+              "idempotency_key": {
+                "description": "The idempotency key transmitted during the request, if any",
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["id", "idempotency_key"]
+          },
+          "type": {
+            "description": "Description of the event (for example, `invoice.created` or `charge.refunded`)",
+            "type": "string",
+            "enum": [
+              "*",
+              "account.created",
+              "account.updated",
+              "api_key.created",
+              "api_key.updated",
+              "api_key.deleted",
+              "balance.available",
+              "balance_transaction.created",
+              "charge.captured",
+              "charge.expired",
+              "charge.failed",
+              "charge.pending",
+              "charge.refunded",
+              "charge.succeeded",
+              "charge.updated",
+              "checkout.session.async_payment_failed",
+              "checkout.session.async_payment_succeeded",
+              "checkout.session.completed",
+              "checkout.session.expired",
+              "customer.created",
+              "customer.updated",
+              "customer.deleted",
+              "customer.subscription.created",
+              "customer.subscription.deleted",
+              "customer.subscription.paused",
+              "customer.subscription.pending_update_applied",
+              "customer.subscription.pending_update_expired",
+              "customer.subscription.resumed",
+              "customer.subscription.trial_will_end",
+              "customer.subscription.updated",
+              "external_account.created",
+              "external_account.updated",
+              "external_account.deleted",
+              "identity.verification_session.created",
+              "identity.verification_session.processing",
+              "identity.verification_session.verified",
+              "identity.verification_session.requires_input",
+              "identity.verification_session.canceled",
+              "identity.verification_session.redacted",
+              "invoice.created",
+              "invoice.deleted",
+              "invoice.finalized",
+              "invoice.marked_uncollectible",
+              "invoice.paid",
+              "invoice.payment_failed",
+              "invoice.payment_succeeded",
+              "invoice.updated",
+              "invoice.voided",
+              "invoiceitem.created",
+              "invoiceitem.deleted",
+              "payment_intent.created",
+              "payment_intent.updated",
+              "payment_intent.canceled",
+              "payment_intent.payment_failed",
+              "payment_intent.processing",
+              "payment_intent.requires_action",
+              "payment_intent.succeeded",
+              "payment_link.created",
+              "payment_link.updated",
+              "payout.created",
+              "payout.updated",
+              "payout.paid",
+              "payout.failed",
+              "payout.canceled",
+              "person.created",
+              "person.updated",
+              "person.deleted",
+              "product.created",
+              "product.updated",
+              "product.deleted",
+              "price.created",
+              "price.updated",
+              "price.deleted",
+              "topup.created",
+              "topup.canceled",
+              "topup.failed",
+              "topup.reversed",
+              "topup.succeeded",
+              "transfer.created",
+              "transfer.updated",
+              "transfer.reversed"
+            ]
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account",
+          "api_version",
+          "context",
+          "created",
+          "livemode",
+          "data",
+          "pending_webhooks",
+          "request",
+          "type",
+          "platform_account"
+        ]
+      },
       "ExternalWallet": {
         "title": "ExternalWallet",
         "type": "object",
@@ -23233,6 +24139,260 @@
           "past_due",
           "pending_verification"
         ]
+      },
+      "IdempotencyKey": {
+        "title": "IdempotencyKey",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["processing", "completed", "error"]
+          },
+          "statusCode": {
+            "type": "number"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "responseBody": {},
+          "createdAt": {
+            "description": "Unix timestamp in seconds when the idempotency key was created",
+            "type": "number"
+          },
+          "completedAt": {
+            "description": "Unix timestamp in seconds when processing completed",
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "status", "createdAt", "path", "method"]
+      },
+      "IdentityVerificationSession": {
+        "description": "Identity VerificationSession — tracks a KYC check from create through result. The `url` field is the provider-hosted verification link (e.g. Didit).",
+        "title": "IdentityVerificationSession",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier (e.g. \"vs_z...\")",
+            "type": "string"
+          },
+          "object": {
+            "description": "Always \"identity.verification_session\"",
+            "type": "string",
+            "enum": ["identity.verification_session"]
+          },
+          "client_secret": {
+            "description": "Client secret for modal/SDK flows; may be null for redirect-only",
+            "type": ["string", "null"]
+          },
+          "created": {
+            "description": "Unix timestamp when the session was created",
+            "type": "number"
+          },
+          "last_error": {
+            "description": "Most recent error, if any",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentityVerificationSessionLastError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_verification_report": {
+            "description": "ID of the last verification report, if any",
+            "type": ["string", "null"]
+          },
+          "livemode": {
+            "description": "Whether the object exists in live mode",
+            "type": "boolean"
+          },
+          "metadata": {
+            "description": "Key-value pairs for storing additional information",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "description": "Verification options",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentityVerificationSessionOptions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provided_details": {
+            "description": "Details collected before verification starts",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentityVerificationSessionProvidedDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redaction": {
+            "description": "Redaction status, if redacted",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentityVerificationSessionRedaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "Current status of the verification",
+            "type": "string",
+            "enum": [
+              "verified",
+              "processing",
+              "requires_action",
+              "canceled",
+              "requires_input"
+            ]
+          },
+          "type": {
+            "description": "Type of verification check",
+            "type": "string",
+            "enum": ["document", "id_number", "address", "verification_flow"]
+          },
+          "url": {
+            "description": "Short-lived URL to redirect the user to the hosted verification flow. For Didit this is the Didit session URL.",
+            "type": ["string", "null"]
+          },
+          "related_account": {
+            "description": "Connected account this session verifies.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "related_person": {
+            "description": "Person on the connected account this session verifies.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "platform_account": {
+            "description": "Platform that owns this session.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "provider": {
+            "description": "Identity provider that fulfills this session.",
+            "type": "string",
+            "enum": ["didit"],
+            "x-zoneless-extension": true
+          },
+          "provider_session_id": {
+            "description": "Provider's session ID (e.g. Didit session_id). Used for webhook correlation; not part of Stripe's public shape.",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "client_secret",
+          "created",
+          "last_error",
+          "last_verification_report",
+          "livemode",
+          "metadata",
+          "options",
+          "provided_details",
+          "redaction",
+          "status",
+          "type",
+          "url",
+          "related_account",
+          "related_person",
+          "platform_account",
+          "provider",
+          "provider_session_id"
+        ]
+      },
+      "IdentityVerificationSessionLastError": {
+        "title": "IdentityVerificationSessionLastError",
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "A short machine-readable code",
+            "type": ["string", "null"]
+          },
+          "reason": {
+            "description": "A human-readable message",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["code", "reason"]
+      },
+      "IdentityVerificationSessionOptions": {
+        "title": "IdentityVerificationSessionOptions",
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "require_live_capture": {
+                "type": "boolean"
+              },
+              "require_matching_selfie": {
+                "type": "boolean"
+              },
+              "allowed_types": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["driving_license", "id_card", "passport"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "IdentityVerificationSessionProvidedDetails": {
+        "title": "IdentityVerificationSessionProvidedDetails",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": ["string", "null"]
+          },
+          "phone": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "IdentityVerificationSessionRedaction": {
+        "title": "IdentityVerificationSessionRedaction",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["processing", "redacted"]
+          }
+        },
+        "required": ["status"]
       },
       "Invoice": {
         "description": "Stripe-compatible Invoice object for Zoneless. Represents a statement of amounts owed by a customer, covering one-off charges and subscription billing cycles. Settled in USDC on Solana.",
@@ -29318,6 +30478,105 @@
           }
         },
         "required": ["object", "data", "has_more", "url"]
+      },
+      "WebhookEndpoint": {
+        "description": "Webhook endpoint configuration. Platforms can create multiple webhook endpoints to receive events.\n\nRelated guide: [Setting up webhooks](https://docs.stripe.com/webhooks/configure)",
+        "title": "WebhookEndpoint",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the webhook endpoint",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["webhook_endpoint"]
+          },
+          "api_version": {
+            "description": "The API version events are rendered as for this webhook endpoint",
+            "type": ["string", "null"]
+          },
+          "application": {
+            "description": "The ID of the associated Connect application",
+            "type": ["string", "null"]
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "number"
+          },
+          "description": {
+            "description": "An optional description of what the webhook is used for",
+            "type": ["string", "null"]
+          },
+          "enabled_events": {
+            "description": "The list of events to enable for this endpoint. `['*']` indicates that all events are enabled, except those that require explicit selection.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
+            "type": "boolean"
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "description": "The endpoint's secret, used to generate webhook signatures. Only returned at creation.",
+            "type": "string"
+          },
+          "status": {
+            "description": "The status of the webhook. It can be `enabled` or `disabled`.",
+            "type": "string",
+            "enum": ["disabled", "enabled"]
+          },
+          "url": {
+            "description": "The URL of the webhook endpoint.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "api_version",
+          "application",
+          "created",
+          "description",
+          "enabled_events",
+          "livemode",
+          "metadata",
+          "secret",
+          "status",
+          "url"
+        ]
+      },
+      "WebhookEndpointDeletedResponse": {
+        "description": "Response returned when a webhook endpoint is deleted.",
+        "title": "WebhookEndpointDeletedResponse",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The ID of the deleted webhook endpoint",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type",
+            "type": "string",
+            "enum": ["webhook_endpoint"]
+          },
+          "deleted": {
+            "description": "Whether the webhook endpoint was deleted",
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["id", "object", "deleted"]
       }
     },
     "parameters": {

@@ -138,10 +138,15 @@ export class TypeSchemas {
     }
     variants.push(...others.map((member) => this.Convert(member)));
 
-    if (variants.length === 0) {
+    const distinct = [
+      ...new Map(
+        variants.map((variant) => [JSON.stringify(variant), variant])
+      ).values(),
+    ];
+    if (distinct.length === 0) {
       return { type: 'null' };
     }
-    const schema = variants.length === 1 ? variants[0] : { anyOf: variants };
+    const schema = distinct.length === 1 ? distinct[0] : { anyOf: distinct };
     return nullable ? Nullable(schema) : schema;
   }
 
@@ -156,6 +161,11 @@ export class TypeSchemas {
   }
 
   private ConvertObject(type: ts.Type): JsonSchema {
+    // JSON Schema cannot make a referenced schema's fields optional, so a
+    // `Partial<T>` is published as a free-form object.
+    if (type.aliasSymbol?.name === 'Partial') {
+      return { type: 'object' };
+    }
     const symbol = this.ComponentSymbol(type);
     if (!symbol) {
       return this.ObjectSchema(type);

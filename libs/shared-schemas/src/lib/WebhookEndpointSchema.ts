@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import { EVENT_TYPES, EventType } from '@zoneless/shared-types';
+import { PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
+
+const ENABLED_EVENTS_DESCRIPTION =
+  "The list of events to enable for this endpoint. Specify `['*']` to enable all events.";
 
 /**
  * Schema for creating a webhook endpoint.
@@ -18,15 +23,32 @@ export const CreateWebhookEndpointSchema = z.object({
     .refine(
       (events) => events.every((e) => EVENT_TYPES.includes(e as EventType)),
       { message: 'Invalid event type specified' }
+    )
+    .describe(ENABLED_EVENTS_DESCRIPTION),
+  url: z
+    .string()
+    .url('URL must be a valid URL')
+    .describe(
+      'The URL of the webhook endpoint. Must use HTTPS in production; HTTP is allowed in test mode for local development.'
     ),
-  url: z.string().url('URL must be a valid URL'),
-  api_version: z.string().optional(),
-  connect: z.boolean().optional(),
+  api_version: z
+    .string()
+    .optional()
+    .describe('The API version that events are rendered with.'),
+  connect: z
+    .boolean()
+    .optional()
+    .describe(
+      'Whether this endpoint receives events from connected accounts (`true`) or only from your account (`false`). Defaults to `false`.'
+    ),
   description: z
     .string()
     .max(500, 'Description must be 500 characters or less')
-    .optional(),
-  metadata: z.record(z.string(), z.string()).optional(),
+    .optional()
+    .describe(
+      'An optional description of what the webhook is used for. Maximum 500 characters.'
+    ),
+  metadata: MetadataSchema,
 });
 
 export type CreateWebhookEndpointInput = z.infer<
@@ -39,20 +61,27 @@ export type CreateWebhookEndpointInput = z.infer<
  */
 export const UpdateWebhookEndpointSchema = z
   .object({
-    url: z.string().url('URL must be a valid URL'),
+    url: z
+      .string()
+      .url('URL must be a valid URL')
+      .describe('The URL of the webhook endpoint.'),
     enabled_events: z
       .array(z.string())
       .min(1, 'At least one event type must be specified')
       .refine(
         (events) => events.every((e) => EVENT_TYPES.includes(e as EventType)),
         { message: 'Invalid event type specified' }
-      ),
+      )
+      .describe(ENABLED_EVENTS_DESCRIPTION),
     description: z
       .string()
       .max(500, 'Description must be 500 characters or less')
-      .nullable(),
-    disabled: z.boolean(),
-    metadata: z.record(z.string(), z.string()),
+      .nullable()
+      .describe('An optional description of what the webhook is used for.'),
+    disabled: z
+      .boolean()
+      .describe('Disable the webhook endpoint if set to `true`.'),
+    metadata: MetadataSchema,
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
@@ -67,11 +96,7 @@ export type UpdateWebhookEndpointInput = z.infer<
  * Schema for listing webhook endpoints.
  * All fields are optional pagination parameters.
  */
-export const ListWebhookEndpointsSchema = z.object({
-  limit: z.number().int().min(1).max(100).optional(),
-  starting_after: z.string().optional(),
-  ending_before: z.string().optional(),
-});
+export const ListWebhookEndpointsSchema = z.object(PaginationFields);
 
 export type ListWebhookEndpointsInput = z.infer<
   typeof ListWebhookEndpointsSchema

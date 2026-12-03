@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // List Events Schema
@@ -12,27 +13,26 @@ import { z } from 'zod';
  */
 export const ListEventsSchema = z
   .object({
-    /** A limit on the number of objects to be returned (1-100, default: 10) */
-    limit: z.number().int().min(1).max(100),
-    /** Cursor for forward pagination */
-    starting_after: z.string(),
-    /** Cursor for backward pagination */
-    ending_before: z.string(),
-    /** Filter by creation timestamp */
-    created: z
-      .object({
-        gt: z.number().int(),
-        gte: z.number().int(),
-        lt: z.number().int(),
-        lte: z.number().int(),
-      })
-      .partial(),
-    /** Only return events whose object has this ID (e.g. a payment intent or product ID) */
-    related_object: z.string(),
-    /** Specific event name or group using * as wildcard (e.g., 'account.*') */
-    type: z.string(),
-    /** Array of up to 20 specific event names (mutually exclusive with type) */
-    types: z.array(z.string()).max(20),
+    ...PaginationFields,
+    created: CreatedFilterSchema.describe(
+      'Only return events that were created during the given date interval.'
+    ),
+    related_object: z.string().meta({
+      description:
+        'Only return the events for this object, for example the events of one payment intent. Events match when their `data.object.id` is this ID.',
+      'x-zoneless-extension': true,
+    }),
+    type: z
+      .string()
+      .describe(
+        'A specific event name, or a group of events using `*` as a wildcard. For example, `account.*` returns all account events.'
+      ),
+    types: z
+      .array(z.string())
+      .max(20)
+      .describe(
+        'An array of up to 20 specific event names. You may pass either `type` or `types`, but not both.'
+      ),
   })
   .partial();
 
