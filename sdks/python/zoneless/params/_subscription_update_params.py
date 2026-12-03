@@ -155,7 +155,7 @@ class SubscriptionUpdateParamsAddInvoiceItem(TypedDict):
     """
     price: NotRequired[str]
     """
-    The ID of the price object. Pass this or `price_data`.
+    The ID of the price object.
     """
     price_data: NotRequired["SubscriptionUpdateParamsAddInvoiceItemPriceData"]
     """

@@ -16,35 +16,35 @@ class BillingRun(ZonelessObject):
     class Error(ZonelessObject):
         subscription: str
         """
-        Subscription ID that failed.
+        ID of the subscription that failed.
         """
         error: str
         """
-        Error message.
+        Human-readable error message.
         """
 
     object: Literal["billing.run"]
     """
-    String representing the object's type.
+    String representing the object's type. Always `billing.run`.
     """
     processed: int
     """
-    Total subscriptions considered in this pass.
+    Total number of subscriptions considered in this pass (succeeded, failed, and skipped).
     """
     succeeded: int
     """
-    Subscriptions successfully invoiced / collected.
+    Subscriptions that were successfully invoiced and collected in this pass.
     """
     failed: int
     """
-    Subscriptions that failed during processing.
+    Subscriptions that failed during processing. See `errors` for details.
     """
     skipped: int
     """
-    Subscriptions skipped (e.g. locked or not due).
+    Subscriptions skipped in this pass (for example, already claimed by another runner or not due).
     """
     errors: List[Error]
     """
-    Per-subscription failure details.
+    Per-subscription failure details from this pass.
     """
     _inner_class_types = {"errors": Error}

@@ -60,11 +60,11 @@ class SubscriptionCreateParams(TypedDict):
     """
     customer: NotRequired[str]
     """
-    The ID of the customer to subscribe. Pass this or `customer_account`.
+    The ID of the customer to subscribe.
     """
     customer_account: NotRequired[str]
     """
-    The ID of the account representing the customer to subscribe. Pass this or `customer`.
+    The ID of the account representing the customer to subscribe.
     """
     days_until_due: NotRequired[int]
     """
@@ -171,7 +171,7 @@ class SubscriptionCreateParamsAddInvoiceItem(TypedDict):
     """
     price: NotRequired[str]
     """
-    The ID of the price object. Pass this or `price_data`.
+    The ID of the price object.
     """
     price_data: NotRequired["SubscriptionCreateParamsAddInvoiceItemPriceData"]
     """
@@ -459,7 +459,7 @@ class SubscriptionCreateParamsItem(TypedDict):
     """
     price: NotRequired[str]
     """
-    The ID of the price object. Pass this or `price_data`.
+    The ID of the price object.
     """
     price_data: NotRequired["SubscriptionCreateParamsItemPriceData"]
     """

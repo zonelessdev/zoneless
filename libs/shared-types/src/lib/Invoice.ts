@@ -1,10 +1,8 @@
 import {
   Customer,
   CustomerAddress,
-  CustomerDiscount,
   CustomerInvoiceCustomField,
   CustomerShipping,
-  CustomerTaxId,
   CustomerTaxRate,
 } from './Customer';
 import {
@@ -25,7 +23,7 @@ import type { Subscription } from './Subscription';
  * @see https://docs.stripe.com/api/invoices/object
  */
 export interface Invoice {
-  /** Unique identifier for the object. For preview invoices, this id is prefixed with `upcoming_in`. */
+  /** Unique identifier for the object. Zoneless invoice IDs are prefixed with `in_z_`. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'invoice';
@@ -33,15 +31,10 @@ export interface Invoice {
   account_country: string | null;
   /** The public name of the business associated with this invoice, most often the business creating the invoice. */
   account_name: string | null;
+  /** The account tax IDs associated with the invoice. Only editable when the invoice is a draft. */
+  account_tax_ids: string[] | null;
   /**
-   * The account tax IDs associated with the invoice. Only editable when the invoice is a draft.
-   * Expandable.
-   */
-  account_tax_ids: (string | CustomerTaxId)[] | null;
-  /**
-   * Final amount due at this time for this invoice. If the invoice's total is smaller than the
-   * minimum charge amount, or if there is account credit that can be applied, amount_due may be 0.
-   * The charge generated for the invoice is for this amount.
+   * Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, `amount_due` may be 0. The payment collected for the invoice is for this amount. For USDC, this is cents (e.g., 100 = $1 USDC).
    * @integer
    */
   amount_due: number;
@@ -58,6 +51,7 @@ export interface Invoice {
   /**
    * Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.
    * @integer
+   * @remarks **Difference from Stripe:** Field name is retained for API parity; the value represents amounts paid outside of Zoneless.
    */
   amount_paid_off_stripe: number;
   /**
@@ -66,11 +60,11 @@ export interface Invoice {
    */
   amount_remaining: number;
   /**
-   * This is the sum of all the shipping amounts.
+   * The sum of all shipping amounts on the invoice.
    * @integer
    */
   amount_shipping: number;
-  /** ID of the Connect Application that created the invoice. Expandable. */
+  /** ID of the Connect application that created the invoice. */
   application: string | null;
   /**
    * Number of payment attempts made for this invoice, from the perspective of the payment retry
@@ -80,34 +74,37 @@ export interface Invoice {
    */
   attempt_count: number;
   /**
-   * Whether an attempt has been made to pay the invoice. An invoice is not attempted until 1 hour
-   * after the invoice.created webhook, for example.
+   * Whether an attempt has been made to pay the invoice. An invoice is not attempted until after the `invoice.created` webhook is delivered, so you might not want to display that invoice as unpaid to your users yet.
    */
   attempted: boolean;
   /**
-   * Controls whether Zoneless performs automatic collection of the invoice. If false, the
-   * invoice's state doesn't automatically advance without an explicit action.
+   * Controls whether Zoneless performs automatic collection of the invoice. If `false`, the invoice's state doesn't automatically advance without an explicit action.
    */
   auto_advance: boolean;
   /** Settings and latest results for automatic tax lookup for this invoice. */
   automatic_tax: InvoiceAutomaticTax;
   /**
-   * The time when this invoice is currently scheduled to be automatically finalized. Null if the
-   * invoice is not scheduled to finalize, or if it is no longer in draft.
+   * The time when this invoice is currently scheduled to be automatically finalized. `null` if the invoice is not scheduled to finalize, or if it is no longer in draft.
    * @timestamp
    */
   automatically_finalizes_at: number | null;
-  /** Indicates the reason why the invoice was created. */
+  /**
+   * Indicates the reason why the invoice was created.
+   * @value manual Unrelated to a subscription, for example created via the API or Dashboard.
+   * @value subscription_create A new subscription was created.
+   * @value subscription_cycle A subscription advanced into a new period.
+   * @value subscription_threshold A subscription reached a billing threshold.
+   * @value subscription_update A subscription was updated.
+   */
   billing_reason: InvoiceBillingReason | null;
   /**
-   * Either charge_automatically, or send_invoice. When charging automatically, Zoneless will
-   * attempt to pay this invoice using the default source attached to the customer. When sending
-   * an invoice, Zoneless will email this invoice to the customer with payment instructions.
+   * Either `charge_automatically` or `send_invoice`. When charging automatically, Zoneless attempts to pay this invoice using the default payment method attached to the customer. When sending an invoice, Zoneless emails the customer with payment instructions.
+   * @value charge_automatically Attempt payment using the default payment method attached to the customer.
+   * @value send_invoice Email payment instructions to the customer.
    */
   collection_method: 'charge_automatically' | 'send_invoice';
   /**
-   * The confirmation secret associated with this invoice. Contains the client_secret of the
-   * PaymentIntent that Zoneless creates during invoice finalization. Expandable.
+   * The confirmation secret associated with this invoice. Contains the `client_secret` of the PaymentIntent created during invoice finalization.
    */
   confirmation_secret: InvoiceConfirmationSecret | null;
   /**
@@ -115,100 +112,89 @@ export interface Invoice {
    * @timestamp
    */
   created: number;
-  /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
+  /**
+   * Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+   * @remarks **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
+   */
   currency: 'usdc';
   /** Custom fields displayed on the invoice. */
   custom_fields: CustomerInvoiceCustomField[] | null;
-  /** The ID of the customer to bill. Expandable. */
+  /** The ID of the customer to bill. */
   customer: string | Customer;
   /** The ID of the account representing the customer to bill. */
   customer_account: string | null;
   /**
-   * The customer's address. Until the invoice is finalized, this field will equal customer.address.
-   * Once the invoice is finalized, this field will no longer be updated.
+   * The customer's address. Until the invoice is finalized, this field equals `customer.address`. Once finalized, it is no longer updated.
    */
   customer_address: CustomerAddress | null;
   /**
-   * The customer's email. Until the invoice is finalized, this field will equal customer.email.
-   * Once the invoice is finalized, this field will no longer be updated.
+   * The customer's email. Until the invoice is finalized, this field equals `customer.email`. Once finalized, it is no longer updated.
    */
   customer_email: string | null;
   /**
-   * The customer's name. Until the invoice is finalized, this field will equal customer.name.
-   * Once the invoice is finalized, this field will no longer be updated.
+   * The customer's name. Until the invoice is finalized, this field equals `customer.name`. Once finalized, it is no longer updated.
    */
   customer_name: string | null;
   /**
-   * The customer's phone number. Until the invoice is finalized, this field will equal customer.phone.
-   * Once the invoice is finalized, this field will no longer be updated.
+   * The customer's phone number. Until the invoice is finalized, this field equals `customer.phone`. Once finalized, it is no longer updated.
    */
   customer_phone: string | null;
   /**
-   * The customer's shipping information. Until the invoice is finalized, this field will equal
-   * customer.shipping. Once the invoice is finalized, this field will no longer be updated.
+   * The customer's shipping information. Until the invoice is finalized, this field equals `customer.shipping`. Once finalized, it is no longer updated.
    */
   customer_shipping: CustomerShipping | null;
   /**
-   * The customer's tax exempt status. Until the invoice is finalized, this field will equal
-   * customer.tax_exempt. Once the invoice is finalized, this field will no longer be updated.
+   * The customer's tax exempt status. Until the invoice is finalized, this field equals `customer.tax_exempt`. Once finalized, it is no longer updated.
    */
   customer_tax_exempt: 'exempt' | 'none' | 'reverse' | null;
   /**
-   * The customer's tax IDs. Until the invoice is finalized, this field will contain the same tax
-   * IDs as customer.tax_ids. Once the invoice is finalized, this field will no longer be updated.
-   * @remarks Stripe supports 100+ country-specific tax ID types; kept as a plain string here
-   * for maintainability, matching CustomerTaxId.type.
+   * The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.
+   * @remarks Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.
    */
   customer_tax_ids: InvoiceCustomerTaxId[] | null;
   /**
-   * ID of the default payment method for the invoice. It must belong to the customer associated
-   * with the invoice. Expandable.
+   * ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.
    */
   default_payment_method: string | null;
   /**
-   * ID of the default payment source for the invoice. It must belong to the customer associated
-   * with the invoice and be in a chargeable state. Expandable.
+   * ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.
    */
   default_source: string | null;
   /** The tax rates applied to this invoice, if any. */
   default_tax_rates: CustomerTaxRate[];
-  /** An arbitrary string attached to the object. Often useful for displaying to users. Referenced as 'memo' in the Dashboard. */
+  /**
+   * An arbitrary string attached to the object. Often useful for displaying to users. Referenced as "memo" in the Dashboard.
+   */
   description: string | null;
   /**
    * The discounts applied to the invoice. Line item discounts are applied before invoice discounts.
-   * Use `expand[]=discounts` to expand each discount.
    */
-  discounts: (string | CustomerDiscount)[];
+  discounts: string[];
   /**
-   * The date on which payment for this invoice is due. Null for invoices where
-   * collection_method=charge_automatically.
+   * The date on which payment for this invoice is due. This value is `null` for invoices where `collection_method=charge_automatically`.
    * @timestamp
    */
   due_date: number | null;
   /**
-   * The date when this invoice is in effect. Same as finalized_at unless overwritten. When
-   * defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF
-   * and receipt.
+   * The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated "Date of issue" printed on the invoice PDF and receipt.
    * @timestamp
    */
   effective_at: number | null;
   /**
-   * Ending customer balance after the invoice is finalized. Null if the invoice has not been
-   * finalized yet.
+   * Ending customer balance after the invoice is finalized. `null` if the invoice has not been finalized yet.
    * @integer
    */
   ending_balance: number | null;
   /** Footer displayed on the invoice. */
   footer: string | null;
-  /** Details of the invoice that was cloned. See invoice revision documentation for more details. */
+  /** Details of the invoice that was cloned for a revision. */
   from_invoice: InvoiceFromInvoice | null;
   /**
-   * The URL for the hosted invoice page, which allows customers to view and pay an invoice.
-   * Null if the invoice has not been finalized yet.
+   * The URL for the hosted invoice page, which allows customers to view and pay an invoice. `null` if the invoice has not been finalized yet.
    */
   hosted_invoice_url: string | null;
   /**
-   * The link to download the PDF for the invoice. Null if the invoice has not been finalized yet.
+   * The link to download the PDF for the invoice. `null` if the invoice has not been finalized yet.
    */
   invoice_pdf: string | null;
   /**
@@ -221,7 +207,7 @@ export interface Invoice {
    * invoice is successfully finalized.
    */
   last_finalization_error: InvoiceLastFinalizationError | null;
-  /** The ID of the most recent non-draft revision of this invoice. Expandable. */
+  /** The ID of the most recent non-draft revision of this invoice. */
   latest_revision: string | Invoice | null;
   /**
    * The individual line items that make up the invoice. Sorted as: (1) pending invoice items
@@ -229,7 +215,9 @@ export interface Invoice {
    * chronological order, and (3) invoice items added after invoice creation in chronological order.
    */
   lines: InvoiceLinesList;
-  /** If the object exists in live mode, the value is true. If the object exists in test mode, the value is false. */
+  /**
+   * Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
+   */
   livemode: boolean;
   /**
    * Set of key-value pairs that you can attach to an object. This can be useful for storing
@@ -237,27 +225,26 @@ export interface Invoice {
    */
   metadata: Record<string, string> | null;
   /**
-   * The time at which payment will next be attempted. Null for invoices where
-   * collection_method=send_invoice.
+   * The time at which payment will next be attempted. `null` for invoices where `collection_method=send_invoice`.
    * @timestamp
    */
   next_payment_attempt: number | null;
   /**
-   * A unique, identifying string that appears on emails sent to the customer for this invoice.
-   * Starts with the customer's unique invoice_prefix if it is specified.
+   * A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique `invoice_prefix` if it is specified.
    */
   number: string | null;
   /**
-   * The account (if any) for which the funds of the invoice payment are intended. If set, the
-   * invoice will be presented with the branding and support information of the specified account.
-   * Expandable.
+   * The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.
    */
   on_behalf_of: string | null;
   /** The parent that generated this invoice. */
   parent: InvoiceParent | null;
-  /** Configuration settings for the PaymentIntent that is generated when the invoice is finalized. */
+  /**
+   * Configuration settings for payment collection when the invoice is finalized.
+   * @remarks **Difference from Stripe:** Zoneless only accepts USDC wallet payments, so only the `crypto` payment method options bag is exposed.
+   */
   payment_settings: InvoicePaymentSettings;
-  /** Payments for this invoice. Expandable. */
+  /** Payments for this invoice. */
   payments: InvoicePaymentsList;
   /**
    * The latest timestamp at which invoice items can be associated with this invoice. Use the
@@ -288,43 +275,37 @@ export interface Invoice {
    * surfaces such as PDF and Hosted Invoice Page.
    */
   rendering: InvoiceRendering | null;
-  /** The details of the cost of shipping, including the ShippingRate applied on the invoice. */
+  /** The details of the cost of shipping, including the shipping rate applied on the invoice. */
   shipping_cost: InvoiceShippingCost | null;
   /**
-   * Shipping details for the invoice. The Invoice PDF will use shipping_details if set, otherwise
-   * the PDF will render the shipping address from the customer.
+   * Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.
    */
   shipping_details: CustomerShipping | null;
   /**
-   * Starting customer balance before the invoice is finalized. If the invoice has not been
-   * finalized yet, this will be the current customer balance. For revision invoices, this also
-   * includes any customer balance that was applied to the original invoice.
+   * Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this is the current customer balance.
    * @integer
    */
   starting_balance: number;
-  /** Extra information about an invoice for the customer's credit card statement. */
+  /** Extra information about an invoice shown on the customer's payment statement or receipt. */
   statement_descriptor: string | null;
   /** The status of the invoice, one of draft, open, paid, uncollectible, or void. */
   status: InvoiceStatus | null;
   /** The timestamps at which the invoice status was updated. */
   status_transitions: InvoiceStatusTransitions;
   /**
-   * Total of all subscriptions, invoice items, and prorations on the invoice before any invoice
-   * level discount or exclusive tax is applied. Item discounts are already incorporated.
+   * Total of all subscriptions, invoice items, and prorations on the invoice before any invoice-level discount or exclusive tax is applied. Item discounts are already incorporated.
    * @integer
    */
   subtotal: number;
   /**
-   * The integer amount in the smallest currency unit representing the subtotal of the invoice
-   * before any invoice level discount or tax is applied. Item discounts are already incorporated.
+   * The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice-level discount or tax is applied. Item discounts are already incorporated.
    * @integer
    */
   subtotal_excluding_tax: number | null;
-  /** ID of the test clock this invoice belongs to. Expandable. */
+  /** ID of the test clock this invoice belongs to. */
   test_clock: string | null;
   /**
-   * If billing_reason is set to subscription_threshold, this returns more information on which
-   * threshold rules triggered the invoice.
+   * If `billing_reason` is `subscription_threshold`, this returns more information on which threshold rules triggered the invoice.
    */
   threshold_reason: InvoiceThresholdReason | null;
   /**
@@ -341,8 +322,7 @@ export interface Invoice {
    */
   total_excluding_tax: number | null;
   /**
-   * Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this invoice.
-   * This is a combined list of pretax credit amounts across all invoice line items.
+   * Pretax credit amounts (for example discounts or credit grants) that apply to this invoice, combined across all invoice line items.
    */
   total_pretax_credit_amounts: InvoicePretaxCreditAmount[] | null;
   /** The aggregate tax information of all line items. */
@@ -353,10 +333,7 @@ export interface Invoice {
    */
   transfer_data: InvoiceTransferData | null;
   /**
-   * Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all
-   * webhook delivery attempts have been exhausted. Tracks the time when webhooks for this invoice
-   * were successfully delivered. If the invoice had no webhooks to deliver, this is set while
-   * the invoice is being created.
+   * Invoices are automatically paid or sent after webhooks are delivered, or until all webhook delivery attempts have been exhausted. This field tracks when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.
    * @timestamp
    */
   webhooks_delivered_at: number | null;
@@ -411,16 +388,9 @@ export interface InvoiceAutomaticTax {
     | 'finalization_requires_location_inputs'
     | 'finalization_system_error'
     | null;
-  /**
-   * Whether Zoneless automatically computes tax on this invoice. Note that incompatible invoice
-   * items (invoice items with manually specified tax rates, negative amounts, or
-   * tax_behavior=unspecified) cannot be added to automatic tax invoices.
-   */
+  /** Whether Zoneless automatically computes tax on this invoice. */
   enabled: boolean;
-  /**
-   * The account that's liable for tax. If set, the business address and tax registrations
-   * required to perform the tax calculation are loaded from this account.
-   */
+  /** The account that's liable for tax. */
   liability: InvoiceTaxLiability | null;
   /** The tax provider powering automatic tax. */
   provider: string | null;
@@ -430,7 +400,7 @@ export interface InvoiceAutomaticTax {
 
 /** The account that's liable for tax on an invoice. */
 export interface InvoiceTaxLiability {
-  /** The connected account being referenced when type is account. Expandable. */
+  /** The connected account being referenced when `type` is `account`. */
   account: string | null;
   /** Type of the account referenced. */
   type: 'account' | 'self';
@@ -445,12 +415,9 @@ export interface InvoiceTaxLiability {
  * PaymentIntent created during invoice finalization.
  */
 export interface InvoiceConfirmationSecret {
-  /** The client_secret of the payment that Zoneless creates for the invoice after finalization. */
+  /** The client secret of the payment created for the invoice after finalization. */
   client_secret: string;
-  /**
-   * The type of client_secret. Currently this is always payment_intent, referencing the default
-   * PaymentIntent created during invoice finalization.
-   */
+  /** The type of client secret. Currently always `payment_intent`. */
   type: 'payment_intent';
 }
 
@@ -464,7 +431,10 @@ export interface InvoiceConfirmationSecret {
  * for maintainability, matching CustomerTaxId.type and CheckoutSession.customer_details.tax_ids.
  */
 export interface InvoiceCustomerTaxId {
-  /** The type of the tax ID (e.g. us_ein, eu_vat). */
+  /**
+   * The type of the tax ID (e.g. `us_ein`, `eu_vat`).
+   * @remarks **Difference from Stripe:** Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.
+   */
   type: string;
   /** The value of the tax ID. */
   value: string | null;
@@ -478,13 +448,13 @@ export interface InvoiceCustomerTaxId {
 export interface InvoiceFromInvoice {
   /** The relation between this invoice and the cloned invoice. */
   action: string;
-  /** The invoice that was cloned. Expandable. */
+  /** The invoice that was cloned. */
   invoice: string | Invoice;
 }
 
 /** The connected account that issues the invoice. */
 export interface InvoiceIssuer {
-  /** The connected account being referenced when type is account. Expandable. */
+  /** The connected account being referenced when `type` is `account`. */
   account: string | null;
   /** Type of the account referenced. */
   type: 'account' | 'self';
@@ -535,9 +505,9 @@ export interface InvoiceLastFinalizationError {
 
 /** The individual line items that make up an invoice. */
 export interface InvoiceLinesList {
-  /** String representing the object's type. Objects of the same type share the same value. Always has the value list. */
+  /** String representing the object's type. Always has the value `list`. */
   object: 'list';
-  /** Details about each object. */
+  /** Details about each line item. */
   data: InvoiceLineItem[];
   /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
@@ -556,11 +526,15 @@ export interface InvoiceLinesList {
 
 /** The parent that generated this invoice. */
 export interface InvoiceParent {
-  /** Details about the quote that generated this invoice. Present when type is quote_details. */
+  /** Details about the quote that generated this invoice. */
   quote_details: InvoiceQuoteDetails | null;
-  /** Details about the subscription that generated this invoice. Present when type is subscription_details. */
+  /** Details about the subscription that generated this invoice. */
   subscription_details: InvoiceSubscriptionDetails | null;
-  /** The type of parent that generated this invoice. */
+  /**
+   * The type of parent that generated this invoice.
+   * @value quote_details Details of the parent can be found in the `quote_details` hash.
+   * @value subscription_details Details of the parent can be found in the `subscription_details` hash.
+   */
   type: 'quote_details' | 'subscription_details';
 }
 
@@ -573,11 +547,10 @@ export interface InvoiceQuoteDetails {
 /** Details about the subscription that generated this invoice. */
 export interface InvoiceSubscriptionDetails {
   /**
-   * Set of key-value pairs defined as subscription metadata when an invoice is created. Becomes
-   * an immutable snapshot of the subscription metadata at the time of invoice finalization.
+   * Subscription metadata snapshotted when the invoice is created. Becomes immutable at finalization.
    */
   metadata: Record<string, string> | null;
-  /** The subscription that generated this invoice. Expandable. */
+  /** The subscription that generated this invoice. */
   subscription: string | Subscription;
   /**
    * Only set for upcoming invoices that preview prorations. The time used to calculate
@@ -599,18 +572,15 @@ export interface InvoiceSubscriptionDetails {
  */
 export interface InvoicePaymentSettings {
   /**
-   * ID of the mandate to be used for this invoice. It must correspond to the payment method used
-   * to pay the invoice, including the invoice's default_payment_method or default_source, if set.
+   * ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's `default_payment_method` or `default_source`, if set.
    */
   default_mandate: string | null;
-  /**
-   * Payment-method-specific configuration to provide to the invoice's PaymentIntent.
-   * Opaque stub for Stripe API parity; Zoneless settles invoices in USDC.
-   */
+  /** Payment-method-specific configuration to provide when collecting payment for the invoice. */
   payment_method_options: object | null;
   /**
-   * The list of payment method types (e.g. crypto) to provide to the invoice's PaymentIntent.
-   * If not set, Zoneless attempts to automatically determine the types to use.
+   * The list of payment method types to provide when collecting payment for the invoice. If not set, Zoneless attempts to determine the types to use automatically.
+   * @value crypto USDC wallet payments on Solana.
+   * @remarks **Difference from Stripe:** Zoneless only supports `crypto`. Card and other fiat payment method types are not available.
    */
   payment_method_types: string[] | null;
 }
@@ -624,13 +594,14 @@ export interface InvoicePaymentSettings {
  * surfaces such as PDF and Hosted Invoice Page.
  */
 export interface InvoiceRendering {
-  /** How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. */
+  /**
+   * How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`.
+   */
   amount_tax_display: string | null;
-  /** Invoice pdf rendering options. */
+  /** Invoice PDF rendering options. */
   pdf: {
     /**
-     * Page size of invoice pdf. Options include a4, letter, and auto. If set to auto, page size
-     * will be switched to a4 or letter based on customer locale.
+     * Page size of the invoice PDF. If set to `auto`, page size switches to `a4` or `letter` based on customer locale.
      */
     page_size: 'a4' | 'auto' | 'letter' | null;
   } | null;
@@ -655,7 +626,7 @@ export interface InvoiceShippingCost {
    */
   amount_subtotal: number;
   /**
-   * Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.
+   * Total tax amount applied due to shipping costs. Defaults to 0 if no tax was applied.
    * @integer
    */
   amount_tax: number;
@@ -664,7 +635,7 @@ export interface InvoiceShippingCost {
    * @integer
    */
   amount_total: number;
-  /** The ID of the ShippingRate for this invoice. Expandable. */
+  /** The ID of the shipping rate for this invoice. */
   shipping_rate: string | null;
   /** The taxes applied to the shipping rate. Expandable. */
   taxes: InvoiceShippingCostTax[] | null;
@@ -762,6 +733,6 @@ export interface InvoiceTransferData {
    * @integer
    */
   amount: number | null;
-  /** The account where funds from the payment will be transferred to upon payment success. */
+  /** The account where funds from the payment will be transferred upon payment success. */
   destination: string;
 }

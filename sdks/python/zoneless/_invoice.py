@@ -21,7 +21,7 @@ class Invoice(ZonelessObject):
         class Liability(ZonelessObject):
             account: Optional[str]
             """
-            The connected account being referenced when type is account. Expandable.
+            The connected account being referenced when `type` is `account`.
             """
             type: Literal["account", "self"]
             """
@@ -34,11 +34,11 @@ class Invoice(ZonelessObject):
         """
         enabled: bool
         """
-        Whether Zoneless automatically computes tax on this invoice. Note that incompatible invoice items (invoice items with manually specified tax rates, negative amounts, or tax_behavior=unspecified) cannot be added to automatic tax invoices.
+        Whether Zoneless automatically computes tax on this invoice.
         """
         liability: Optional[Liability]
         """
-        The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.
+        The account that's liable for tax.
         """
         provider: Optional[str]
         """
@@ -53,11 +53,11 @@ class Invoice(ZonelessObject):
     class ConfirmationSecret(ZonelessObject):
         client_secret: str
         """
-        The client_secret of the payment that Zoneless creates for the invoice after finalization.
+        The client secret of the payment created for the invoice after finalization.
         """
         type: Literal["payment_intent"]
         """
-        The type of client_secret. Currently this is always payment_intent, referencing the default PaymentIntent created during invoice finalization.
+        The type of client secret. Currently always `payment_intent`.
         """
 
     class CustomField(ZonelessObject):
@@ -140,7 +140,9 @@ class Invoice(ZonelessObject):
     class CustomerTaxId(ZonelessObject):
         type: str
         """
-        The type of the tax ID (e.g. us_ein, eu_vat).
+        The type of the tax ID (e.g. `us_ein`, `eu_vat`).
+        
+        **Difference from Stripe:** Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.
         """
         value: Optional[str]
         """
@@ -154,13 +156,13 @@ class Invoice(ZonelessObject):
         """
         invoice: Union[str, "Invoice"]
         """
-        The invoice that was cloned. Expandable.
+        The invoice that was cloned.
         """
 
     class Issuer(ZonelessObject):
         account: Optional[str]
         """
-        The connected account being referenced when type is account. Expandable.
+        The connected account being referenced when `type` is `account`.
         """
         type: Literal["account", "self"]
         """
@@ -215,11 +217,11 @@ class Invoice(ZonelessObject):
         class SubscriptionDetails(ZonelessObject):
             metadata: Optional[Dict[str, str]]
             """
-            Set of key-value pairs defined as subscription metadata when an invoice is created. Becomes an immutable snapshot of the subscription metadata at the time of invoice finalization.
+            Subscription metadata snapshotted when the invoice is created. Becomes immutable at finalization.
             """
             subscription: Union[str, "Subscription"]
             """
-            The subscription that generated this invoice. Expandable.
+            The subscription that generated this invoice.
             """
             subscription_proration_date: Optional[int]
             """
@@ -228,11 +230,11 @@ class Invoice(ZonelessObject):
 
         quote_details: Optional[QuoteDetails]
         """
-        Details about the quote that generated this invoice. Present when type is quote_details.
+        Details about the quote that generated this invoice.
         """
         subscription_details: Optional[SubscriptionDetails]
         """
-        Details about the subscription that generated this invoice. Present when type is subscription_details.
+        Details about the subscription that generated this invoice.
         """
         type: Literal["subscription_details", "quote_details"]
         """
@@ -243,31 +245,33 @@ class Invoice(ZonelessObject):
     class PaymentSettings(ZonelessObject):
         default_mandate: Optional[str]
         """
-        ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's default_payment_method or default_source, if set.
+        ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's `default_payment_method` or `default_source`, if set.
         """
         payment_method_options: Optional[Dict[str, object]]
         """
-        Payment-method-specific configuration to provide to the invoice's PaymentIntent. Opaque stub for Stripe API parity; Zoneless settles invoices in USDC.
+        Payment-method-specific configuration to provide when collecting payment for the invoice.
         """
         payment_method_types: Optional[List[str]]
         """
-        The list of payment method types (e.g. crypto) to provide to the invoice's PaymentIntent. If not set, Zoneless attempts to automatically determine the types to use.
+        The list of payment method types to provide when collecting payment for the invoice. If not set, Zoneless attempts to determine the types to use automatically.
+        
+        **Difference from Stripe:** Zoneless only supports `crypto`. Card and other fiat payment method types are not available.
         """
 
     class Rendering(ZonelessObject):
         class Pdf(ZonelessObject):
             page_size: Optional[Literal["a4", "auto", "letter"]]
             """
-            Page size of invoice pdf. Options include a4, letter, and auto. If set to auto, page size will be switched to a4 or letter based on customer locale.
+            Page size of the invoice PDF. If set to `auto`, page size switches to `a4` or `letter` based on customer locale.
             """
 
         amount_tax_display: Optional[str]
         """
-        How line-item prices and amounts will be displayed with respect to tax on invoice PDFs.
+        How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`.
         """
         pdf: Optional[Pdf]
         """
-        Invoice pdf rendering options.
+        Invoice PDF rendering options.
         """
         template: Optional[str]
         """
@@ -304,7 +308,7 @@ class Invoice(ZonelessObject):
         """
         amount_tax: int
         """
-        Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.
+        Total tax amount applied due to shipping costs. Defaults to 0 if no tax was applied.
         """
         amount_total: int
         """
@@ -312,7 +316,7 @@ class Invoice(ZonelessObject):
         """
         shipping_rate: Optional[str]
         """
-        The ID of the ShippingRate for this invoice. Expandable.
+        The ID of the shipping rate for this invoice.
         """
         taxes: Optional[List[Tax]]
         """
@@ -468,12 +472,12 @@ class Invoice(ZonelessObject):
         """
         destination: str
         """
-        The account where funds from the payment will be transferred to upon payment success.
+        The account where funds from the payment will be transferred upon payment success.
         """
 
     id: str
     """
-    Unique identifier for the object. For preview invoices, this id is prefixed with `upcoming_in`.
+    Unique identifier for the object. Zoneless invoice IDs are prefixed with `in_z_`.
     """
     object: Literal["invoice"]
     """
@@ -487,13 +491,13 @@ class Invoice(ZonelessObject):
     """
     The public name of the business associated with this invoice, most often the business creating the invoice.
     """
-    account_tax_ids: Optional[List[Union[str, ZonelessObject]]]
+    account_tax_ids: Optional[List[str]]
     """
-    The account tax IDs associated with the invoice. Only editable when the invoice is a draft. Expandable.
+    The account tax IDs associated with the invoice. Only editable when the invoice is a draft.
     """
     amount_due: int
     """
-    Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, amount_due may be 0. The charge generated for the invoice is for this amount.
+    Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, `amount_due` may be 0. The payment collected for the invoice is for this amount. For USDC, this is cents (e.g., 100 = $1 USDC).
     """
     amount_overpaid: int
     """
@@ -506,6 +510,8 @@ class Invoice(ZonelessObject):
     amount_paid_off_stripe: int
     """
     Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.
+    
+    **Difference from Stripe:** Field name is retained for API parity; the value represents amounts paid outside of Zoneless.
     """
     amount_remaining: int
     """
@@ -513,11 +519,11 @@ class Invoice(ZonelessObject):
     """
     amount_shipping: int
     """
-    This is the sum of all the shipping amounts.
+    The sum of all shipping amounts on the invoice.
     """
     application: Optional[str]
     """
-    ID of the Connect Application that created the invoice. Expandable.
+    ID of the Connect application that created the invoice.
     """
     attempt_count: int
     """
@@ -525,11 +531,11 @@ class Invoice(ZonelessObject):
     """
     attempted: bool
     """
-    Whether an attempt has been made to pay the invoice. An invoice is not attempted until 1 hour after the invoice.created webhook, for example.
+    Whether an attempt has been made to pay the invoice. An invoice is not attempted until after the `invoice.created` webhook is delivered, so you might not want to display that invoice as unpaid to your users yet.
     """
     auto_advance: bool
     """
-    Controls whether Zoneless performs automatic collection of the invoice. If false, the invoice's state doesn't automatically advance without an explicit action.
+    Controls whether Zoneless performs automatic collection of the invoice. If `false`, the invoice's state doesn't automatically advance without an explicit action.
     """
     automatic_tax: AutomaticTax
     """
@@ -537,7 +543,7 @@ class Invoice(ZonelessObject):
     """
     automatically_finalizes_at: Optional[int]
     """
-    The time when this invoice is currently scheduled to be automatically finalized. Null if the invoice is not scheduled to finalize, or if it is no longer in draft.
+    The time when this invoice is currently scheduled to be automatically finalized. `null` if the invoice is not scheduled to finalize, or if it is no longer in draft.
     """
     billing_reason: Optional[Literal["manual", "subscription", "automatic_pending_invoice_item_invoice", "quote_accept", "subscription_create", "subscription_cycle", "subscription_threshold", "subscription_update", "upcoming"]]
     """
@@ -545,11 +551,11 @@ class Invoice(ZonelessObject):
     """
     collection_method: Literal["charge_automatically", "send_invoice"]
     """
-    Either charge_automatically, or send_invoice. When charging automatically, Zoneless will attempt to pay this invoice using the default source attached to the customer. When sending an invoice, Zoneless will email this invoice to the customer with payment instructions.
+    Either `charge_automatically` or `send_invoice`. When charging automatically, Zoneless attempts to pay this invoice using the default payment method attached to the customer. When sending an invoice, Zoneless emails the customer with payment instructions.
     """
     confirmation_secret: Optional[ConfirmationSecret]
     """
-    The confirmation secret associated with this invoice. Contains the client_secret of the PaymentIntent that Zoneless creates during invoice finalization. Expandable.
+    The confirmation secret associated with this invoice. Contains the `client_secret` of the PaymentIntent created during invoice finalization.
     """
     created: int
     """
@@ -557,7 +563,9 @@ class Invoice(ZonelessObject):
     """
     currency: Literal["usdc"]
     """
-    Three-letter ISO currency code, in lowercase. Must be a supported currency.
+    Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+    
+    **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
     """
     custom_fields: Optional[List[CustomField]]
     """
@@ -565,7 +573,7 @@ class Invoice(ZonelessObject):
     """
     customer: Union[str, "Customer"]
     """
-    The ID of the customer to bill. Expandable.
+    The ID of the customer to bill.
     """
     customer_account: Optional[str]
     """
@@ -573,41 +581,41 @@ class Invoice(ZonelessObject):
     """
     customer_address: Optional[CustomerAddress]
     """
-    The customer's address. Until the invoice is finalized, this field will equal customer.address. Once the invoice is finalized, this field will no longer be updated.
+    The customer's address. Until the invoice is finalized, this field equals `customer.address`. Once finalized, it is no longer updated.
     """
     customer_email: Optional[str]
     """
-    The customer's email. Until the invoice is finalized, this field will equal customer.email. Once the invoice is finalized, this field will no longer be updated.
+    The customer's email. Until the invoice is finalized, this field equals `customer.email`. Once finalized, it is no longer updated.
     """
     customer_name: Optional[str]
     """
-    The customer's name. Until the invoice is finalized, this field will equal customer.name. Once the invoice is finalized, this field will no longer be updated.
+    The customer's name. Until the invoice is finalized, this field equals `customer.name`. Once finalized, it is no longer updated.
     """
     customer_phone: Optional[str]
     """
-    The customer's phone number. Until the invoice is finalized, this field will equal customer.phone. Once the invoice is finalized, this field will no longer be updated.
+    The customer's phone number. Until the invoice is finalized, this field equals `customer.phone`. Once finalized, it is no longer updated.
     """
     customer_shipping: Optional[CustomerShipping]
     """
-    The customer's shipping information. Until the invoice is finalized, this field will equal customer.shipping. Once the invoice is finalized, this field will no longer be updated.
+    The customer's shipping information. Until the invoice is finalized, this field equals `customer.shipping`. Once finalized, it is no longer updated.
     """
     customer_tax_exempt: Optional[Literal["none", "exempt", "reverse"]]
     """
-    The customer's tax exempt status. Until the invoice is finalized, this field will equal customer.tax_exempt. Once the invoice is finalized, this field will no longer be updated.
+    The customer's tax exempt status. Until the invoice is finalized, this field equals `customer.tax_exempt`. Once finalized, it is no longer updated.
     """
     customer_tax_ids: Optional[List[CustomerTaxId]]
     """
-    The customer's tax IDs. Until the invoice is finalized, this field will contain the same tax IDs as customer.tax_ids. Once the invoice is finalized, this field will no longer be updated.
+    The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.
     
     Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.
     """
     default_payment_method: Optional[str]
     """
-    ID of the default payment method for the invoice. It must belong to the customer associated with the invoice. Expandable.
+    ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.
     """
     default_source: Optional[str]
     """
-    ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state. Expandable.
+    ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.
     """
     default_tax_rates: List[ZonelessObject]
     """
@@ -615,23 +623,23 @@ class Invoice(ZonelessObject):
     """
     description: Optional[str]
     """
-    An arbitrary string attached to the object. Often useful for displaying to users. Referenced as 'memo' in the Dashboard.
+    An arbitrary string attached to the object. Often useful for displaying to users. Referenced as "memo" in the Dashboard.
     """
-    discounts: List[Union[str, ZonelessObject]]
+    discounts: List[str]
     """
-    The discounts applied to the invoice. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.
+    The discounts applied to the invoice. Line item discounts are applied before invoice discounts.
     """
     due_date: Optional[int]
     """
-    The date on which payment for this invoice is due. Null for invoices where collection_method=charge_automatically.
+    The date on which payment for this invoice is due. This value is `null` for invoices where `collection_method=charge_automatically`.
     """
     effective_at: Optional[int]
     """
-    The date when this invoice is in effect. Same as finalized_at unless overwritten. When defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF and receipt.
+    The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated "Date of issue" printed on the invoice PDF and receipt.
     """
     ending_balance: Optional[int]
     """
-    Ending customer balance after the invoice is finalized. Null if the invoice has not been finalized yet.
+    Ending customer balance after the invoice is finalized. `null` if the invoice has not been finalized yet.
     """
     footer: Optional[str]
     """
@@ -639,15 +647,15 @@ class Invoice(ZonelessObject):
     """
     from_invoice: Optional[FromInvoice]
     """
-    Details of the invoice that was cloned. See invoice revision documentation for more details.
+    Details of the invoice that was cloned for a revision.
     """
     hosted_invoice_url: Optional[str]
     """
-    The URL for the hosted invoice page, which allows customers to view and pay an invoice. Null if the invoice has not been finalized yet.
+    The URL for the hosted invoice page, which allows customers to view and pay an invoice. `null` if the invoice has not been finalized yet.
     """
     invoice_pdf: Optional[str]
     """
-    The link to download the PDF for the invoice. Null if the invoice has not been finalized yet.
+    The link to download the PDF for the invoice. `null` if the invoice has not been finalized yet.
     """
     issuer: Issuer
     """
@@ -659,7 +667,7 @@ class Invoice(ZonelessObject):
     """
     latest_revision: Optional[Union[str, "Invoice"]]
     """
-    The ID of the most recent non-draft revision of this invoice. Expandable.
+    The ID of the most recent non-draft revision of this invoice.
     """
     lines: ListObject[ZonelessObject]
     """
@@ -667,7 +675,7 @@ class Invoice(ZonelessObject):
     """
     livemode: bool
     """
-    If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.
+    Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
     """
     metadata: Optional[Dict[str, str]]
     """
@@ -675,15 +683,15 @@ class Invoice(ZonelessObject):
     """
     next_payment_attempt: Optional[int]
     """
-    The time at which payment will next be attempted. Null for invoices where collection_method=send_invoice.
+    The time at which payment will next be attempted. `null` for invoices where `collection_method=send_invoice`.
     """
     number: Optional[str]
     """
-    A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique invoice_prefix if it is specified.
+    A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique `invoice_prefix` if it is specified.
     """
     on_behalf_of: Optional[str]
     """
-    The account (if any) for which the funds of the invoice payment are intended. If set, the invoice will be presented with the branding and support information of the specified account. Expandable.
+    The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.
     """
     parent: Optional[Parent]
     """
@@ -691,11 +699,13 @@ class Invoice(ZonelessObject):
     """
     payment_settings: PaymentSettings
     """
-    Configuration settings for the PaymentIntent that is generated when the invoice is finalized.
+    Configuration settings for payment collection when the invoice is finalized.
+    
+    **Difference from Stripe:** Zoneless only accepts USDC wallet payments, so only the `crypto` payment method options bag is exposed.
     """
     payments: ListObject[ZonelessObject]
     """
-    Payments for this invoice. Expandable.
+    Payments for this invoice.
     """
     period_end: int
     """
@@ -723,19 +733,19 @@ class Invoice(ZonelessObject):
     """
     shipping_cost: Optional[ShippingCost]
     """
-    The details of the cost of shipping, including the ShippingRate applied on the invoice.
+    The details of the cost of shipping, including the shipping rate applied on the invoice.
     """
     shipping_details: Optional[ShippingDetails]
     """
-    Shipping details for the invoice. The Invoice PDF will use shipping_details if set, otherwise the PDF will render the shipping address from the customer.
+    Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.
     """
     starting_balance: int
     """
-    Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this will be the current customer balance. For revision invoices, this also includes any customer balance that was applied to the original invoice.
+    Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this is the current customer balance.
     """
     statement_descriptor: Optional[str]
     """
-    Extra information about an invoice for the customer's credit card statement.
+    Extra information about an invoice shown on the customer's payment statement or receipt.
     """
     status: Optional[Literal["open", "paid", "draft", "uncollectible", "void"]]
     """
@@ -747,19 +757,19 @@ class Invoice(ZonelessObject):
     """
     subtotal: int
     """
-    Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or exclusive tax is applied. Item discounts are already incorporated.
+    Total of all subscriptions, invoice items, and prorations on the invoice before any invoice-level discount or exclusive tax is applied. Item discounts are already incorporated.
     """
     subtotal_excluding_tax: Optional[int]
     """
-    The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice level discount or tax is applied. Item discounts are already incorporated.
+    The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice-level discount or tax is applied. Item discounts are already incorporated.
     """
     test_clock: Optional[str]
     """
-    ID of the test clock this invoice belongs to. Expandable.
+    ID of the test clock this invoice belongs to.
     """
     threshold_reason: Optional[ThresholdReason]
     """
-    If billing_reason is set to subscription_threshold, this returns more information on which threshold rules triggered the invoice.
+    If `billing_reason` is `subscription_threshold`, this returns more information on which threshold rules triggered the invoice.
     """
     total: int
     """
@@ -775,7 +785,7 @@ class Invoice(ZonelessObject):
     """
     total_pretax_credit_amounts: Optional[List[TotalPretaxCreditAmount]]
     """
-    Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this invoice. This is a combined list of pretax credit amounts across all invoice line items.
+    Pretax credit amounts (for example discounts or credit grants) that apply to this invoice, combined across all invoice line items.
     """
     total_taxes: Optional[List[TotalTax]]
     """
@@ -787,7 +797,7 @@ class Invoice(ZonelessObject):
     """
     webhooks_delivered_at: Optional[int]
     """
-    Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all webhook delivery attempts have been exhausted. Tracks the time when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.
+    Invoices are automatically paid or sent after webhooks are delivered, or until all webhook delivery attempts have been exhausted. This field tracks when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.
     """
     platform_account: str
     """

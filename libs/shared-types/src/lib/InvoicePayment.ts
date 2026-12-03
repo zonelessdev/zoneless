@@ -62,9 +62,9 @@ export type InvoicePaymentStatus = 'open' | 'paid' | 'canceled';
 
 /** Payments list embedded on an invoice. */
 export interface InvoicePaymentsList {
-  /** String representing the object's type. Objects of the same type share the same value. Always has the value list. */
+  /** String representing the object's type. Always has the value `list`. */
   object: 'list';
-  /** Details about each object. */
+  /** Details about each invoice payment. */
   data: InvoicePayment[];
   /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;

@@ -71,6 +71,23 @@
       ]
     },
     {
+      "name": "Billing",
+      "description": "Billing helpers process due subscription renewals and invoice retries for your platform. On Zoneless Cloud the operator runs billing on a schedule. If you self-host, you trigger it yourself or enable the optional in-process monitor.\n\nAutomatic collection only runs for subscriptions that have a `subscription_delegation_pda`, use `collection_method=charge_automatically`, are not paused, and are in `active`, `past_due`, or (after trial end) `trialing`.",
+      "x-zoneless-object-name": "Billing run",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Zoneless extension:",
+          "text": "These endpoints are specific to Zoneless. They exist so platforms can collect recurring subscription payments in USDC on Solana."
+        },
+        {
+          "variant": "info",
+          "title": "How billing works:",
+          "text": "**Self-host:** call [run_for_platform](https://docs.zoneless.com/billing/run_for_platform) on a schedule with your platform API key, from cron or your host's job runner. For single-instance setups you can instead enable `BILLING_MONITOR_ENABLED`. **Zoneless Cloud:** the operator runs billing for you, so you do not need to schedule it. Each run finds due subscriptions, creates cycle invoices, and collects through Solana subscription delegation."
+        }
+      ]
+    },
+    {
       "name": "Charges",
       "description": "The Charge object represents a single attempt to move money into your Zoneless account. PaymentIntent confirmation is the most common way to create Charges. Some legacy payment flows create Charges directly, which is not recommended for new integrations.",
       "externalDocs": {
@@ -142,6 +159,15 @@
         "url": "https://docs.stripe.com/api/invoiceitems"
       },
       "x-zoneless-object-name": "Invoice Item"
+    },
+    {
+      "name": "Invoices",
+      "description": "Invoices are statements of amounts owed by a customer. They are generated one-off, or periodically from a subscription. They contain invoice items and proration adjustments that may be caused by subscription upgrades or downgrades. Invoices settle in USDC on Solana.\n\nIf your invoice is configured for automatic collection, Zoneless finalizes the invoice and attempts payment after webhooks are delivered. If configured for `send_invoice`, Zoneless emails the customer with a link to the hosted invoice page. Any customer credit balance is applied before determining the amount due.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/invoices"
+      },
+      "x-zoneless-object-name": "Invoice"
     },
     {
       "name": "Login Links",
@@ -248,6 +274,22 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "Adding, changing or removing an item emits `customer.subscription.updated` on the parent subscription. Zoneless does not emit `subscription_item.*` events."
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "description": "Subscriptions allow you to charge a customer on a recurring basis in USDC.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/subscriptions"
+      },
+      "x-zoneless-object-name": "Subscription",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Processing renewals:",
+          "text": "Creating a subscription does not collect future cycle invoices on its own. Call [run billing for your platform](https://docs.zoneless.com/billing/run_for_platform) on a schedule, or enable the in-process billing monitor, to invoice and collect due subscriptions in USDC."
         }
       ]
     },
@@ -2227,9 +2269,16 @@
       "post": {
         "operationId": "PostBillingRunForPlatform",
         "summary": "Run billing for your platform",
-        "description": "Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron.",
+        "description": "Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron.\n\nEach subscription is claimed with a short `billing_lock_until` window so overlapping runners do not create duplicate cycle invoices. Failed automatic payments move the subscription toward `past_due` and `unpaid` after repeated attempts.",
         "tags": ["Billing"],
         "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Recommended:",
+            "text": "Schedule this endpoint from your host, for example with cron. Prefer this over the in-process monitor when you run multiple API instances."
+          }
+        ],
         "requestBody": {
           "required": false,
           "content": {
@@ -2243,13 +2292,16 @@
                     "exclusiveMinimum": 0
                   }
                 }
+              },
+              "example": {
+                "batch_size": 25
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `billing.run` object summarizing how many subscriptions were processed, succeeded, failed, or skipped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2275,16 +2327,29 @@
       "get": {
         "operationId": "GetBillingMonitorStatus",
         "summary": "Retrieve monitor status",
-        "description": "Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.",
+        "description": "Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.\n\nWhen enabled, the API starts a loop that periodically runs the same billing pass as `run_for_platform`, across all platforms on that instance. Enable it with `BILLING_MONITOR_ENABLED=true` (the value must be exactly `true`), and set the poll interval in milliseconds with `BILLING_POLL_INTERVAL_MS` (default `60000`).",
         "tags": ["Billing"],
         "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Single-instance only:",
+            "text": "The in-process monitor is disabled by default. Enable it only for local development or a single API instance. For deployments with several instances, schedule [run_for_platform](https://docs.zoneless.com/billing/run_for_platform) instead."
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the billing monitor status for this API instance.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingMonitorStatus"
+                },
+                "example": {
+                  "running": false,
+                  "enabled": false,
+                  "poll_interval_ms": 60000,
+                  "platform_account": "acct_z_Platform123abc"
                 }
               }
             }
@@ -8049,6 +8114,10 @@
         "summary": "Create an invoice",
         "description": "Creates a draft invoice for a given customer. The invoice remains a draft until you finalize it, which allows you to pay or send the invoice to your customer.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -8144,7 +8213,8 @@
                     }
                   },
                   "customer": {
-                    "description": "The ID of the customer to bill. Required unless `from_invoice` is set.",
+                    "description": "The ID of the customer to bill.",
+                    "x-zoneless-required": "Required unless from_invoice is provided",
                     "type": "string",
                     "maxLength": 500
                   },
@@ -8228,6 +8298,7 @@
                   },
                   "from_invoice": {
                     "description": "Revise an existing invoice. The new invoice will be created in `status=draft`.",
+                    "x-zoneless-required": "Required unless customer is provided",
                     "type": "object",
                     "properties": {
                       "action": {
@@ -8556,13 +8627,16 @@
                     "required": ["destination"]
                   }
                 }
+              },
+              "example": {
+                "customer": "cus_z_TpL8wQkR3nVmY"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the invoice object. Raises an error if the customer ID provided is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8588,6 +8662,10 @@
         "summary": "List all invoices",
         "description": "Lists all invoices, or the invoices for a specific customer. The invoices are returned sorted by creation date, with the most recently created invoices appearing first.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/list"
+        },
         "parameters": [
           {
             "name": "collection_method",
@@ -8678,7 +8756,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -8711,7 +8790,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` invoices, starting after invoice `starting_after`. Each entry in the array is a separate invoice object. If no more invoices are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8762,6 +8841,10 @@
         "summary": "Finalize an invoice",
         "description": "Drafts are finalized automatically before sending and attempting payment on invoices. Use this method to finalize a draft invoice manually.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/finalize"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -8769,7 +8852,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -8800,7 +8884,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an invoice object with `status=open`, or `paid` if the amount due is zero.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8828,6 +8912,10 @@
         "summary": "Mark an invoice as uncollectible",
         "description": "Marking an invoice as uncollectible is useful for keeping track of bad debts that can be written off for accounting purposes.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/mark_uncollectible"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -8835,7 +8923,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -8862,7 +8951,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the invoice object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8890,6 +8979,10 @@
         "summary": "Pay an invoice",
         "description": "Payment is collected automatically on invoices for customers on subscriptions. Use this endpoint to attempt payment on an invoice outside of the normal collection schedule. Collection settles in USDC on Solana.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/pay"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -8897,7 +8990,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -8953,7 +9047,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the invoice object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8981,6 +9075,10 @@
         "summary": "Void an invoice",
         "description": "Marks a finalized invoice as void. This cannot be undone. Voiding an invoice is similar to deletion, but it only applies to finalized invoices and maintains a papertrail where the invoice can still be found.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/void"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -8988,7 +9086,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -9015,7 +9114,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the voided invoice object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9043,6 +9142,10 @@
         "summary": "Update an invoice",
         "description": "Draft invoices are fully editable. Once an invoice is finalized, monetary values and `collection_method` become uneditable. To stop automatic finalization, payment reattempts and reminders, pass `auto_advance=false`.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/update"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -9050,7 +9153,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -9541,13 +9645,18 @@
                     ]
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "9284"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the invoice object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9573,6 +9682,10 @@
         "summary": "Retrieve an invoice",
         "description": "Retrieves the invoice with the given ID.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/retrieve"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -9580,7 +9693,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           },
           {
             "name": "expand",
@@ -9599,7 +9713,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an invoice object if a valid invoice ID was provided. Raises an error otherwise.\n\nThe invoice object contains a `lines` hash with the subscriptions and invoice items applied to the invoice, as well as any prorations calculated automatically. Its `next_payment_attempt` attribute is the next time payment will be attempted automatically. For invoices with manual payment collection, that have been closed, or that have reached the maximum number of retries, `next_payment_attempt` is `null`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9625,6 +9739,10 @@
         "summary": "Delete a draft invoice",
         "description": "Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized, or if it is for a subscription, it must be voided.",
         "tags": ["Invoices"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/invoices/delete"
+        },
         "parameters": [
           {
             "name": "invoice",
@@ -9632,12 +9750,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A successfully deleted invoice. Otherwise, this call raises an error, such as if the invoice has already been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17345,6 +17464,10 @@
         "summary": "Create a subscription",
         "description": "Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions. With `collection_method=charge_automatically`, the first invoice is finalized as part of the request, and `payment_behavior` controls what happens if that initial payment fails.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -17440,11 +17563,13 @@
                           "required": ["end", "start"]
                         },
                         "price": {
-                          "description": "The ID of the price object. Pass this or `price_data`.",
+                          "description": "The ID of the price object.",
+                          "x-zoneless-required": "Required unless price_data is provided",
                           "type": "string"
                         },
                         "price_data": {
                           "description": "Data used to generate a one-off Price object inline. Unlike subscription item `price_data`, `recurring` is not used.",
+                          "x-zoneless-required": "Required unless price is provided",
                           "type": "object",
                           "properties": {
                             "currency": {
@@ -17709,12 +17834,14 @@
                     "maxLength": 4
                   },
                   "customer": {
-                    "description": "The ID of the customer to subscribe. Pass this or `customer_account`.",
+                    "description": "The ID of the customer to subscribe.",
+                    "x-zoneless-required": "Required unless customer_account is provided",
                     "type": "string",
                     "maxLength": 500
                   },
                   "customer_account": {
-                    "description": "The ID of the account representing the customer to subscribe. Pass this or `customer`.",
+                    "description": "The ID of the account representing the customer to subscribe.",
+                    "x-zoneless-required": "Required unless customer is provided",
                     "type": "string"
                   },
                   "days_until_due": {
@@ -17885,11 +18012,13 @@
                           }
                         },
                         "price": {
-                          "description": "The ID of the price object. Pass this or `price_data`.",
+                          "description": "The ID of the price object.",
+                          "x-zoneless-required": "Required unless price_data is provided",
                           "type": "string"
                         },
                         "price_data": {
                           "description": "Data used to generate a new Price object inline for this item.",
+                          "x-zoneless-required": "Required unless price is provided",
                           "type": "object",
                           "properties": {
                             "currency": {
@@ -18015,6 +18144,10 @@
                       },
                       "save_default_payment_method": {
                         "description": "Configure whether `subscription.default_payment_method` is updated when payment succeeds. Defaults to `off`.",
+                        "x-enumDescriptions": {
+                          "off": "`subscription.default_payment_method` is never set.",
+                          "on_subscription": "`subscription.default_payment_method` is set when a subscription payment succeeds."
+                        },
                         "type": "string",
                         "enum": ["off", "on_subscription"]
                       }
@@ -18091,7 +18224,12 @@
                           "missing_payment_method": {
                             "type": "string",
                             "enum": ["cancel", "create_invoice", "pause"],
-                            "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method."
+                            "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
+                            "x-enumDescriptions": {
+                              "cancel": "Cancel the subscription if a payment method isn't attached when the trial ends.",
+                              "create_invoice": "Create an invoice when the trial ends, even if the user didn't set up a payment method.",
+                              "pause": "Pause the subscription if a payment method isn't attached when the trial ends."
+                            }
                           }
                         },
                         "required": ["missing_payment_method"],
@@ -18102,13 +18240,21 @@
                   }
                 },
                 "required": ["items"]
+              },
+              "example": {
+                "customer": "cus_z_MayaChen91kL2",
+                "items": [
+                  {
+                    "price": "price_z_yXmLn04Bpw9Wbjx2"
+                  }
+                ]
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the newly created `Subscription` object, which may be in an `incomplete` status if the initial payment fails and `payment_behavior` allows incomplete subscriptions.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18134,6 +18280,10 @@
         "summary": "List all subscriptions",
         "description": "By default, returns a list of subscriptions that have not been canceled. To list canceled subscriptions, specify `status=canceled`.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/list"
+        },
         "parameters": [
           {
             "name": "automatic_tax",
@@ -18300,7 +18450,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "price",
@@ -18353,7 +18504,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a list of `Subscription` objects.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18404,6 +18555,10 @@
         "summary": "Migrate a subscription",
         "description": "Upgrades a subscription's billing mode from classic to flexible.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/migrate"
+        },
         "parameters": [
           {
             "name": "subscription",
@@ -18411,7 +18566,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -18456,13 +18612,18 @@
                   }
                 },
                 "required": ["billing_mode"]
+              },
+              "example": {
+                "billing_mode": {
+                  "type": "flexible"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated `Subscription` object with `billing_mode.type` set to `flexible`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18490,6 +18651,10 @@
         "summary": "Resume a subscription",
         "description": "Resumes a paused subscription. Only subscriptions with `collection_method=charge_automatically` can be resumed, and the subscription must be in the `paused` status.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/resume"
+        },
         "parameters": [
           {
             "name": "subscription",
@@ -18497,7 +18662,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -18532,13 +18698,16 @@
                     "type": "integer"
                   }
                 }
+              },
+              "example": {
+                "billing_cycle_anchor": "now"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the resumed `Subscription` object, typically with `status` set to `active`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18566,6 +18735,10 @@
         "summary": "Retrieve a subscription",
         "description": "Retrieves the subscription with the given ID.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/retrieve"
+        },
         "parameters": [
           {
             "name": "subscription_exposed_id",
@@ -18573,7 +18746,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
           },
           {
             "name": "expand",
@@ -18592,7 +18766,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a `Subscription` object if a valid identifier was provided.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18618,6 +18792,10 @@
         "summary": "Update a subscription",
         "description": "Updates an existing subscription to match the specified parameters. When changing prices or quantities, prorations are created by default; use `proration_behavior` to control or disable this.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/update"
+        },
         "parameters": [
           {
             "name": "subscription_exposed_id",
@@ -18625,7 +18803,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -18721,11 +18900,13 @@
                           "required": ["end", "start"]
                         },
                         "price": {
-                          "description": "The ID of the price object. Pass this or `price_data`.",
+                          "description": "The ID of the price object.",
+                          "x-zoneless-required": "Required unless price_data is provided",
                           "type": "string"
                         },
                         "price_data": {
                           "description": "Data used to generate a one-off Price object inline. Unlike subscription item `price_data`, `recurring` is not used.",
+                          "x-zoneless-required": "Required unless price is provided",
                           "type": "object",
                           "properties": {
                             "currency": {
@@ -19321,6 +19502,10 @@
                       },
                       "save_default_payment_method": {
                         "description": "Configure whether `subscription.default_payment_method` is updated when payment succeeds. Defaults to `off`.",
+                        "x-enumDescriptions": {
+                          "off": "`subscription.default_payment_method` is never set.",
+                          "on_subscription": "`subscription.default_payment_method` is set when a subscription payment succeeds."
+                        },
                         "type": "string",
                         "enum": ["off", "on_subscription"]
                       }
@@ -19404,7 +19589,12 @@
                           "missing_payment_method": {
                             "type": "string",
                             "enum": ["cancel", "create_invoice", "pause"],
-                            "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method."
+                            "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
+                            "x-enumDescriptions": {
+                              "cancel": "Cancel the subscription if a payment method isn't attached when the trial ends.",
+                              "create_invoice": "Create an invoice when the trial ends, even if the user didn't set up a payment method.",
+                              "pause": "Pause the subscription if a payment method isn't attached when the trial ends."
+                            }
                           }
                         },
                         "required": ["missing_payment_method"],
@@ -19414,13 +19604,18 @@
                     "required": ["end_behavior"]
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "8421"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the updated `Subscription` object if the update succeeds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19446,6 +19641,10 @@
         "summary": "Cancel a subscription",
         "description": "Cancels a customer's subscription immediately. The customer will not be charged again for the subscription. After cancellation, any outstanding invoices remain open and must be paid separately.",
         "tags": ["Subscriptions"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/subscriptions/cancel"
+        },
         "parameters": [
           {
             "name": "subscription_exposed_id",
@@ -19453,7 +19652,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
           }
         ],
         "requestBody": {
@@ -19509,7 +19709,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the canceled `Subscription` object with `status` set to `canceled`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -26264,28 +26464,28 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type.",
+            "description": "String representing the object's type. Always `billing.run`.",
             "type": "string",
             "enum": ["billing.run"]
           },
           "processed": {
-            "description": "Total subscriptions considered in this pass.",
+            "description": "Total number of subscriptions considered in this pass (succeeded, failed, and skipped).",
             "type": "integer"
           },
           "succeeded": {
-            "description": "Subscriptions successfully invoiced / collected.",
+            "description": "Subscriptions that were successfully invoiced and collected in this pass.",
             "type": "integer"
           },
           "failed": {
-            "description": "Subscriptions that failed during processing.",
+            "description": "Subscriptions that failed during processing. See `errors` for details.",
             "type": "integer"
           },
           "skipped": {
-            "description": "Subscriptions skipped (e.g. locked or not due).",
+            "description": "Subscriptions skipped in this pass (for example, already claimed by another runner or not due).",
             "type": "integer"
           },
           "errors": {
-            "description": "Per-subscription failure details.",
+            "description": "Per-subscription failure details from this pass.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BillingRunError"
@@ -26299,6 +26499,21 @@
           "failed",
           "skipped",
           "errors"
+        ],
+        "examples": [
+          {
+            "object": "billing.run",
+            "processed": 12,
+            "succeeded": 10,
+            "failed": 1,
+            "skipped": 1,
+            "errors": [
+              {
+                "subscription": "sub_z_1NGQwV2eZvKYlo2CjrVqXzAb",
+                "error": "Insufficient USDC allowance for subscription delegation"
+              }
+            ]
+          }
         ]
       },
       "BillingRunError": {
@@ -26307,11 +26522,11 @@
         "type": "object",
         "properties": {
           "subscription": {
-            "description": "Subscription ID that failed.",
+            "description": "ID of the subscription that failed.",
             "type": "string"
           },
           "error": {
-            "description": "Error message.",
+            "description": "Human-readable error message.",
             "type": "string"
           }
         },
@@ -31034,7 +31249,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object. For preview invoices, this id is prefixed with `upcoming_in`.",
+            "description": "Unique identifier for the object. Zoneless invoice IDs are prefixed with `in_z_`.",
             "type": "string"
           },
           "object": {
@@ -31051,21 +31266,14 @@
             "type": ["string", "null"]
           },
           "account_tax_ids": {
-            "description": "The account tax IDs associated with the invoice. Only editable when the invoice is a draft. Expandable.",
+            "description": "The account tax IDs associated with the invoice. Only editable when the invoice is a draft.",
             "type": ["array", "null"],
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerTaxId"
-                }
-              ]
+              "type": "string"
             }
           },
           "amount_due": {
-            "description": "Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, amount_due may be 0. The charge generated for the invoice is for this amount.",
+            "description": "Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, or if there is account credit that can be applied, `amount_due` may be 0. The payment collected for the invoice is for this amount. For USDC, this is cents (e.g., 100 = $1 USDC).",
             "type": "integer"
           },
           "amount_overpaid": {
@@ -31077,7 +31285,7 @@
             "type": "integer"
           },
           "amount_paid_off_stripe": {
-            "description": "Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.",
+            "description": "Amount, in the smallest currency unit, that was paid on the invoice outside of Zoneless.\n\n**Difference from Stripe:** Field name is retained for API parity; the value represents amounts paid outside of Zoneless.",
             "type": "integer"
           },
           "amount_remaining": {
@@ -31085,11 +31293,11 @@
             "type": "integer"
           },
           "amount_shipping": {
-            "description": "This is the sum of all the shipping amounts.",
+            "description": "The sum of all shipping amounts on the invoice.",
             "type": "integer"
           },
           "application": {
-            "description": "ID of the Connect Application that created the invoice. Expandable.",
+            "description": "ID of the Connect application that created the invoice.",
             "type": ["string", "null"]
           },
           "attempt_count": {
@@ -31097,11 +31305,11 @@
             "type": "integer"
           },
           "attempted": {
-            "description": "Whether an attempt has been made to pay the invoice. An invoice is not attempted until 1 hour after the invoice.created webhook, for example.",
+            "description": "Whether an attempt has been made to pay the invoice. An invoice is not attempted until after the `invoice.created` webhook is delivered, so you might not want to display that invoice as unpaid to your users yet.",
             "type": "boolean"
           },
           "auto_advance": {
-            "description": "Controls whether Zoneless performs automatic collection of the invoice. If false, the invoice's state doesn't automatically advance without an explicit action.",
+            "description": "Controls whether Zoneless performs automatic collection of the invoice. If `false`, the invoice's state doesn't automatically advance without an explicit action.",
             "type": "boolean"
           },
           "automatic_tax": {
@@ -31109,7 +31317,7 @@
             "$ref": "#/components/schemas/InvoiceAutomaticTax"
           },
           "automatically_finalizes_at": {
-            "description": "The time when this invoice is currently scheduled to be automatically finalized. Null if the invoice is not scheduled to finalize, or if it is no longer in draft.",
+            "description": "The time when this invoice is currently scheduled to be automatically finalized. `null` if the invoice is not scheduled to finalize, or if it is no longer in draft.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
@@ -31127,15 +31335,26 @@
               "subscription_update",
               "upcoming",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "manual": "Unrelated to a subscription, for example created via the API or Dashboard.",
+              "subscription_create": "A new subscription was created.",
+              "subscription_cycle": "A subscription advanced into a new period.",
+              "subscription_threshold": "A subscription reached a billing threshold.",
+              "subscription_update": "A subscription was updated."
+            }
           },
           "collection_method": {
-            "description": "Either charge_automatically, or send_invoice. When charging automatically, Zoneless will attempt to pay this invoice using the default source attached to the customer. When sending an invoice, Zoneless will email this invoice to the customer with payment instructions.",
+            "description": "Either `charge_automatically` or `send_invoice`. When charging automatically, Zoneless attempts to pay this invoice using the default payment method attached to the customer. When sending an invoice, Zoneless emails the customer with payment instructions.",
             "type": "string",
-            "enum": ["charge_automatically", "send_invoice"]
+            "enum": ["charge_automatically", "send_invoice"],
+            "x-enumDescriptions": {
+              "charge_automatically": "Attempt payment using the default payment method attached to the customer.",
+              "send_invoice": "Email payment instructions to the customer."
+            }
           },
           "confirmation_secret": {
-            "description": "The confirmation secret associated with this invoice. Contains the client_secret of the PaymentIntent that Zoneless creates during invoice finalization. Expandable.",
+            "description": "The confirmation secret associated with this invoice. Contains the `client_secret` of the PaymentIntent created during invoice finalization.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceConfirmationSecret"
@@ -31151,7 +31370,7 @@
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string",
             "enum": ["usdc"]
           },
@@ -31163,7 +31382,7 @@
             }
           },
           "customer": {
-            "description": "The ID of the customer to bill. Expandable.",
+            "description": "The ID of the customer to bill.",
             "anyOf": [
               {
                 "type": "string"
@@ -31178,7 +31397,7 @@
             "type": ["string", "null"]
           },
           "customer_address": {
-            "description": "The customer's address. Until the invoice is finalized, this field will equal customer.address. Once the invoice is finalized, this field will no longer be updated.",
+            "description": "The customer's address. Until the invoice is finalized, this field equals `customer.address`. Once finalized, it is no longer updated.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CustomerAddress"
@@ -31189,19 +31408,19 @@
             ]
           },
           "customer_email": {
-            "description": "The customer's email. Until the invoice is finalized, this field will equal customer.email. Once the invoice is finalized, this field will no longer be updated.",
+            "description": "The customer's email. Until the invoice is finalized, this field equals `customer.email`. Once finalized, it is no longer updated.",
             "type": ["string", "null"]
           },
           "customer_name": {
-            "description": "The customer's name. Until the invoice is finalized, this field will equal customer.name. Once the invoice is finalized, this field will no longer be updated.",
+            "description": "The customer's name. Until the invoice is finalized, this field equals `customer.name`. Once finalized, it is no longer updated.",
             "type": ["string", "null"]
           },
           "customer_phone": {
-            "description": "The customer's phone number. Until the invoice is finalized, this field will equal customer.phone. Once the invoice is finalized, this field will no longer be updated.",
+            "description": "The customer's phone number. Until the invoice is finalized, this field equals `customer.phone`. Once finalized, it is no longer updated.",
             "type": ["string", "null"]
           },
           "customer_shipping": {
-            "description": "The customer's shipping information. Until the invoice is finalized, this field will equal customer.shipping. Once the invoice is finalized, this field will no longer be updated.",
+            "description": "The customer's shipping information. Until the invoice is finalized, this field equals `customer.shipping`. Once finalized, it is no longer updated.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CustomerShipping"
@@ -31212,23 +31431,23 @@
             ]
           },
           "customer_tax_exempt": {
-            "description": "The customer's tax exempt status. Until the invoice is finalized, this field will equal customer.tax_exempt. Once the invoice is finalized, this field will no longer be updated.",
+            "description": "The customer's tax exempt status. Until the invoice is finalized, this field equals `customer.tax_exempt`. Once finalized, it is no longer updated.",
             "type": ["string", "null"],
             "enum": ["none", "exempt", "reverse", null]
           },
           "customer_tax_ids": {
-            "description": "The customer's tax IDs. Until the invoice is finalized, this field will contain the same tax IDs as customer.tax_ids. Once the invoice is finalized, this field will no longer be updated.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.",
+            "description": "The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.",
             "type": ["array", "null"],
             "items": {
               "$ref": "#/components/schemas/InvoiceCustomerTaxId"
             }
           },
           "default_payment_method": {
-            "description": "ID of the default payment method for the invoice. It must belong to the customer associated with the invoice. Expandable.",
+            "description": "ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.",
             "type": ["string", "null"]
           },
           "default_source": {
-            "description": "ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state. Expandable.",
+            "description": "ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.",
             "type": ["string", "null"]
           },
           "default_tax_rates": {
@@ -31239,35 +31458,28 @@
             }
           },
           "description": {
-            "description": "An arbitrary string attached to the object. Often useful for displaying to users. Referenced as 'memo' in the Dashboard.",
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users. Referenced as \"memo\" in the Dashboard.",
             "type": ["string", "null"]
           },
           "discounts": {
-            "description": "The discounts applied to the invoice. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.",
+            "description": "The discounts applied to the invoice. Line item discounts are applied before invoice discounts.",
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerDiscount"
-                }
-              ]
+              "type": "string"
             }
           },
           "due_date": {
-            "description": "The date on which payment for this invoice is due. Null for invoices where collection_method=charge_automatically.",
+            "description": "The date on which payment for this invoice is due. This value is `null` for invoices where `collection_method=charge_automatically`.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "effective_at": {
-            "description": "The date when this invoice is in effect. Same as finalized_at unless overwritten. When defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF and receipt.",
+            "description": "The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated \"Date of issue\" printed on the invoice PDF and receipt.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "ending_balance": {
-            "description": "Ending customer balance after the invoice is finalized. Null if the invoice has not been finalized yet.",
+            "description": "Ending customer balance after the invoice is finalized. `null` if the invoice has not been finalized yet.",
             "type": ["integer", "null"]
           },
           "footer": {
@@ -31275,7 +31487,7 @@
             "type": ["string", "null"]
           },
           "from_invoice": {
-            "description": "Details of the invoice that was cloned. See invoice revision documentation for more details.",
+            "description": "Details of the invoice that was cloned for a revision.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceFromInvoice"
@@ -31286,11 +31498,11 @@
             ]
           },
           "hosted_invoice_url": {
-            "description": "The URL for the hosted invoice page, which allows customers to view and pay an invoice. Null if the invoice has not been finalized yet.",
+            "description": "The URL for the hosted invoice page, which allows customers to view and pay an invoice. `null` if the invoice has not been finalized yet.",
             "type": ["string", "null"]
           },
           "invoice_pdf": {
-            "description": "The link to download the PDF for the invoice. Null if the invoice has not been finalized yet.",
+            "description": "The link to download the PDF for the invoice. `null` if the invoice has not been finalized yet.",
             "type": ["string", "null"]
           },
           "issuer": {
@@ -31309,7 +31521,7 @@
             ]
           },
           "latest_revision": {
-            "description": "The ID of the most recent non-draft revision of this invoice. Expandable.",
+            "description": "The ID of the most recent non-draft revision of this invoice.",
             "anyOf": [
               {
                 "type": "string"
@@ -31327,7 +31539,7 @@
             "$ref": "#/components/schemas/InvoiceLinesList"
           },
           "livemode": {
-            "description": "If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
@@ -31338,16 +31550,16 @@
             }
           },
           "next_payment_attempt": {
-            "description": "The time at which payment will next be attempted. Null for invoices where collection_method=send_invoice.",
+            "description": "The time at which payment will next be attempted. `null` for invoices where `collection_method=send_invoice`.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "number": {
-            "description": "A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique invoice_prefix if it is specified.",
+            "description": "A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique `invoice_prefix` if it is specified.",
             "type": ["string", "null"]
           },
           "on_behalf_of": {
-            "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice will be presented with the branding and support information of the specified account. Expandable.",
+            "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.",
             "type": ["string", "null"]
           },
           "parent": {
@@ -31362,11 +31574,11 @@
             ]
           },
           "payment_settings": {
-            "description": "Configuration settings for the PaymentIntent that is generated when the invoice is finalized.",
+            "description": "Configuration settings for payment collection when the invoice is finalized.\n\n**Difference from Stripe:** Zoneless only accepts USDC wallet payments, so only the `crypto` payment method options bag is exposed.",
             "$ref": "#/components/schemas/InvoicePaymentSettings"
           },
           "payments": {
-            "description": "Payments for this invoice. Expandable.",
+            "description": "Payments for this invoice.",
             "$ref": "#/components/schemas/InvoicePaymentsList"
           },
           "period_end": {
@@ -31403,7 +31615,7 @@
             ]
           },
           "shipping_cost": {
-            "description": "The details of the cost of shipping, including the ShippingRate applied on the invoice.",
+            "description": "The details of the cost of shipping, including the shipping rate applied on the invoice.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceShippingCost"
@@ -31414,7 +31626,7 @@
             ]
           },
           "shipping_details": {
-            "description": "Shipping details for the invoice. The Invoice PDF will use shipping_details if set, otherwise the PDF will render the shipping address from the customer.",
+            "description": "Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CustomerShipping"
@@ -31425,11 +31637,11 @@
             ]
           },
           "starting_balance": {
-            "description": "Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this will be the current customer balance. For revision invoices, this also includes any customer balance that was applied to the original invoice.",
+            "description": "Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this is the current customer balance.",
             "type": "integer"
           },
           "statement_descriptor": {
-            "description": "Extra information about an invoice for the customer's credit card statement.",
+            "description": "Extra information about an invoice shown on the customer's payment statement or receipt.",
             "type": ["string", "null"]
           },
           "status": {
@@ -31442,19 +31654,19 @@
             "$ref": "#/components/schemas/InvoiceStatusTransitions"
           },
           "subtotal": {
-            "description": "Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or exclusive tax is applied. Item discounts are already incorporated.",
+            "description": "Total of all subscriptions, invoice items, and prorations on the invoice before any invoice-level discount or exclusive tax is applied. Item discounts are already incorporated.",
             "type": "integer"
           },
           "subtotal_excluding_tax": {
-            "description": "The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice level discount or tax is applied. Item discounts are already incorporated.",
+            "description": "The integer amount in the smallest currency unit representing the subtotal of the invoice before any invoice-level discount or tax is applied. Item discounts are already incorporated.",
             "type": ["integer", "null"]
           },
           "test_clock": {
-            "description": "ID of the test clock this invoice belongs to. Expandable.",
+            "description": "ID of the test clock this invoice belongs to.",
             "type": ["string", "null"]
           },
           "threshold_reason": {
-            "description": "If billing_reason is set to subscription_threshold, this returns more information on which threshold rules triggered the invoice.",
+            "description": "If `billing_reason` is `subscription_threshold`, this returns more information on which threshold rules triggered the invoice.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceThresholdReason"
@@ -31480,7 +31692,7 @@
             "type": ["integer", "null"]
           },
           "total_pretax_credit_amounts": {
-            "description": "Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this invoice. This is a combined list of pretax credit amounts across all invoice line items.",
+            "description": "Pretax credit amounts (for example discounts or credit grants) that apply to this invoice, combined across all invoice line items.",
             "type": ["array", "null"],
             "items": {
               "$ref": "#/components/schemas/InvoicePretaxCreditAmount"
@@ -31505,7 +31717,7 @@
             ]
           },
           "webhooks_delivered_at": {
-            "description": "Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all webhook delivery attempts have been exhausted. Tracks the time when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.",
+            "description": "Invoices are automatically paid or sent after webhooks are delivered, or until all webhook delivery attempts have been exhausted. This field tracks when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
@@ -31596,6 +31808,120 @@
           "transfer_data",
           "webhooks_delivered_at",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c",
+            "object": "invoice",
+            "account_country": "US",
+            "account_name": "Zoneless Docs",
+            "account_tax_ids": null,
+            "amount_due": 0,
+            "amount_paid": 0,
+            "amount_overpaid": 0,
+            "amount_remaining": 0,
+            "amount_shipping": 0,
+            "application": null,
+            "attempt_count": 0,
+            "attempted": false,
+            "auto_advance": false,
+            "automatic_tax": {
+              "disabled_reason": null,
+              "enabled": false,
+              "liability": null,
+              "provider": null,
+              "status": null
+            },
+            "billing_reason": "manual",
+            "collection_method": "charge_automatically",
+            "created": 1723820400,
+            "currency": "usdc",
+            "custom_fields": null,
+            "customer": "cus_z_TpL8wQkR3nVmY",
+            "customer_address": null,
+            "customer_email": "maya.chen@example.com",
+            "customer_name": "Maya Chen",
+            "customer_phone": null,
+            "customer_shipping": null,
+            "customer_tax_exempt": "none",
+            "customer_tax_ids": [],
+            "confirmation_secret": null,
+            "default_payment_method": null,
+            "default_source": null,
+            "default_tax_rates": [],
+            "description": null,
+            "discounts": [],
+            "due_date": null,
+            "ending_balance": null,
+            "footer": null,
+            "from_invoice": null,
+            "hosted_invoice_url": null,
+            "invoice_pdf": null,
+            "issuer": {
+              "account": null,
+              "type": "self"
+            },
+            "last_finalization_error": null,
+            "latest_revision": null,
+            "lines": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "total_count": 0,
+              "url": "/v1/invoices/in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c/lines"
+            },
+            "payments": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "total_count": 0,
+              "url": "/v1/invoice_payments"
+            },
+            "livemode": false,
+            "metadata": {},
+            "next_payment_attempt": null,
+            "number": null,
+            "on_behalf_of": null,
+            "parent": null,
+            "payment_settings": {
+              "default_mandate": null,
+              "payment_method_options": null,
+              "payment_method_types": null
+            },
+            "period_end": 1723820400,
+            "period_start": 1723820400,
+            "post_payment_credit_notes_amount": 0,
+            "pre_payment_credit_notes_amount": 0,
+            "receipt_number": null,
+            "shipping_cost": null,
+            "shipping_details": null,
+            "starting_balance": 0,
+            "statement_descriptor": null,
+            "status": "draft",
+            "status_transitions": {
+              "finalized_at": null,
+              "marked_uncollectible_at": null,
+              "paid_at": null,
+              "voided_at": null
+            },
+            "subtotal": 0,
+            "subtotal_excluding_tax": 0,
+            "test_clock": null,
+            "total": 0,
+            "total_discount_amounts": [],
+            "total_excluding_tax": 0,
+            "total_taxes": [],
+            "transfer_data": null,
+            "webhooks_delivered_at": 1723820400,
+            "platform_account": "acct_z_Platform123abc",
+            "amount_paid_off_stripe": 0,
+            "automatically_finalizes_at": null,
+            "customer_account": null,
+            "effective_at": null,
+            "rendering": null,
+            "threshold_reason": null,
+            "total_pretax_credit_amounts": []
+          }
         ]
       },
       "InvoiceAutomaticTax": {
@@ -31613,11 +31939,11 @@
             ]
           },
           "enabled": {
-            "description": "Whether Zoneless automatically computes tax on this invoice. Note that incompatible invoice items (invoice items with manually specified tax rates, negative amounts, or tax_behavior=unspecified) cannot be added to automatic tax invoices.",
+            "description": "Whether Zoneless automatically computes tax on this invoice.",
             "type": "boolean"
           },
           "liability": {
-            "description": "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.",
+            "description": "The account that's liable for tax.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceTaxLiability"
@@ -31651,11 +31977,11 @@
         "type": "object",
         "properties": {
           "client_secret": {
-            "description": "The client_secret of the payment that Zoneless creates for the invoice after finalization.",
+            "description": "The client secret of the payment created for the invoice after finalization.",
             "type": "string"
           },
           "type": {
-            "description": "The type of client_secret. Currently this is always payment_intent, referencing the default PaymentIntent created during invoice finalization.",
+            "description": "The type of client secret. Currently always `payment_intent`.",
             "type": "string",
             "enum": ["payment_intent"]
           }
@@ -31668,7 +31994,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "description": "The type of the tax ID (e.g. us_ein, eu_vat).",
+            "description": "The type of the tax ID (e.g. `us_ein`, `eu_vat`).\n\n**Difference from Stripe:** Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.",
             "type": "string"
           },
           "value": {
@@ -31733,7 +32059,7 @@
             "type": "string"
           },
           "invoice": {
-            "description": "The invoice that was cloned. Expandable.",
+            "description": "The invoice that was cloned.",
             "anyOf": [
               {
                 "type": "string"
@@ -31752,7 +32078,7 @@
         "type": "object",
         "properties": {
           "account": {
-            "description": "The connected account being referenced when type is account. Expandable.",
+            "description": "The connected account being referenced when `type` is `account`.",
             "type": ["string", "null"]
           },
           "type": {
@@ -32195,11 +32521,11 @@
             "enum": ["line_item"]
           },
           "amount": {
-            "description": "The amount, in the smallest currency unit.",
+            "description": "The amount, in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).",
             "type": "integer"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string",
             "enum": ["usdc"]
           },
@@ -32219,17 +32545,10 @@
             "type": "boolean"
           },
           "discounts": {
-            "description": "The discounts applied to the invoice line item. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.",
+            "description": "The discounts applied to the invoice line item. Line item discounts are applied before invoice discounts.",
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerDiscount"
-                }
-              ]
+              "type": "string"
             }
           },
           "invoice": {
@@ -32237,11 +32556,11 @@
             "type": ["string", "null"]
           },
           "livemode": {
-            "description": "If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.",
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
             "type": "boolean"
           },
           "metadata": {
-            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Note that for line items with type=subscription, metadata reflects the current metadata from the subscription associated with the line item, unless the invoice line was directly updated with different metadata after creation.",
+            "description": "Set of key-value pairs that you can attach to an object. For subscription line items, this reflects the current metadata from the subscription unless the line was updated directly.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -32259,7 +32578,7 @@
             ]
           },
           "period": {
-            "description": "The period this line_item covers. For subscription line items, this is the subscription period. For prorations, this starts when the proration was calculated, and ends at the period end of the subscription. For invoice items, this is the time at which the invoice item was created or the period of the item.",
+            "description": "The period this line item covers. For subscription line items, this is the subscription period. For invoice items, this is the time at which the invoice item was created or the period of the item.",
             "$ref": "#/components/schemas/InvoicePeriod"
           },
           "pretax_credit_amounts": {
@@ -32281,7 +32600,7 @@
             ]
           },
           "quantity": {
-            "description": "Quantity of units for the invoice line item in integer format, with any decimal precision truncated. For the line item's full-precision decimal quantity, use quantity_decimal. This field will be deprecated in favor of quantity_decimal in a future version. If the line item is a proration or subscription, the quantity of the subscription that the proration was computed for.",
+            "description": "Quantity of units for the invoice line item in integer format. For full-precision quantity, use `quantity_decimal`.",
             "type": ["integer", "null"]
           },
           "quantity_decimal": {
@@ -32499,12 +32818,12 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value. Always has the value list.",
+            "description": "String representing the object's type. Always has the value `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
-            "description": "Details about each object.",
+            "description": "Details about each line item.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InvoiceLineItem"
@@ -32531,7 +32850,7 @@
         "type": "object",
         "properties": {
           "quote_details": {
-            "description": "Details about the quote that generated this invoice. Present when type is quote_details.",
+            "description": "Details about the quote that generated this invoice.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceQuoteDetails"
@@ -32542,7 +32861,7 @@
             ]
           },
           "subscription_details": {
-            "description": "Details about the subscription that generated this invoice. Present when type is subscription_details.",
+            "description": "Details about the subscription that generated this invoice.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/InvoiceSubscriptionDetails"
@@ -32555,7 +32874,11 @@
           "type": {
             "description": "The type of parent that generated this invoice.",
             "type": "string",
-            "enum": ["subscription_details", "quote_details"]
+            "enum": ["subscription_details", "quote_details"],
+            "x-enumDescriptions": {
+              "quote_details": "Details of the parent can be found in the `quote_details` hash.",
+              "subscription_details": "Details of the parent can be found in the `subscription_details` hash."
+            }
           }
         },
         "required": ["quote_details", "subscription_details", "type"]
@@ -32697,18 +33020,21 @@
         "type": "object",
         "properties": {
           "default_mandate": {
-            "description": "ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's default_payment_method or default_source, if set.",
+            "description": "ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's `default_payment_method` or `default_source`, if set.",
             "type": ["string", "null"]
           },
           "payment_method_options": {
-            "description": "Payment-method-specific configuration to provide to the invoice's PaymentIntent. Opaque stub for Stripe API parity; Zoneless settles invoices in USDC.",
+            "description": "Payment-method-specific configuration to provide when collecting payment for the invoice.",
             "type": ["object", "null"]
           },
           "payment_method_types": {
-            "description": "The list of payment method types (e.g. crypto) to provide to the invoice's PaymentIntent. If not set, Zoneless attempts to automatically determine the types to use.",
+            "description": "The list of payment method types to provide when collecting payment for the invoice. If not set, Zoneless attempts to determine the types to use automatically.\n\n**Difference from Stripe:** Zoneless only supports `crypto`. Card and other fiat payment method types are not available.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
+            },
+            "x-enumDescriptions": {
+              "crypto": "USDC wallet payments on Solana."
             }
           }
         },
@@ -32724,12 +33050,12 @@
         "type": "object",
         "properties": {
           "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value. Always has the value list.",
+            "description": "String representing the object's type. Always has the value `list`.",
             "type": "string",
             "enum": ["list"]
           },
           "data": {
-            "description": "Details about each object.",
+            "description": "Details about each invoice payment.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InvoicePayment"
@@ -32890,15 +33216,15 @@
         "type": "object",
         "properties": {
           "amount_tax_display": {
-            "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs.",
+            "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`.",
             "type": ["string", "null"]
           },
           "pdf": {
-            "description": "Invoice pdf rendering options.",
+            "description": "Invoice PDF rendering options.",
             "type": ["object", "null"],
             "properties": {
               "page_size": {
-                "description": "Page size of invoice pdf. Options include a4, letter, and auto. If set to auto, page size will be switched to a4 or letter based on customer locale.",
+                "description": "Page size of the invoice PDF. If set to `auto`, page size switches to `a4` or `letter` based on customer locale.",
                 "type": ["string", "null"],
                 "enum": ["a4", "auto", "letter", null]
               }
@@ -32931,7 +33257,7 @@
             "type": "integer"
           },
           "amount_tax": {
-            "description": "Total tax amount applied due to shipping costs. If no tax was applied, defaults to 0.",
+            "description": "Total tax amount applied due to shipping costs. Defaults to 0 if no tax was applied.",
             "type": "integer"
           },
           "amount_total": {
@@ -32939,7 +33265,7 @@
             "type": "integer"
           },
           "shipping_rate": {
-            "description": "The ID of the ShippingRate for this invoice. Expandable.",
+            "description": "The ID of the shipping rate for this invoice.",
             "type": ["string", "null"]
           },
           "taxes": {
@@ -33040,14 +33366,14 @@
         "type": "object",
         "properties": {
           "metadata": {
-            "description": "Set of key-value pairs defined as subscription metadata when an invoice is created. Becomes an immutable snapshot of the subscription metadata at the time of invoice finalization.",
+            "description": "Subscription metadata snapshotted when the invoice is created. Becomes immutable at finalization.",
             "type": ["object", "null"],
             "additionalProperties": {
               "type": "string"
             }
           },
           "subscription": {
-            "description": "The subscription that generated this invoice. Expandable.",
+            "description": "The subscription that generated this invoice.",
             "anyOf": [
               {
                 "type": "string"
@@ -33137,7 +33463,7 @@
         "type": "object",
         "properties": {
           "account": {
-            "description": "The connected account being referenced when type is account. Expandable.",
+            "description": "The connected account being referenced when `type` is `account`.",
             "type": ["string", "null"]
           },
           "type": {
@@ -33215,7 +33541,7 @@
             "type": ["integer", "null"]
           },
           "destination": {
-            "description": "The account where funds from the payment will be transferred to upon payment success.",
+            "description": "The account where funds from the payment will be transferred upon payment success.",
             "type": "string"
           }
         },
@@ -36138,7 +36464,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless subscription IDs are prefixed with `sub_z_`.",
             "type": "string"
           },
           "object": {
@@ -36147,11 +36473,11 @@
             "enum": ["subscription"]
           },
           "application": {
-            "description": "ID of the Connect Application that created the subscription. Expandable.",
+            "description": "ID of the Connect Application that created the subscription.",
             "type": ["string", "null"]
           },
           "application_fee_percent": {
-            "description": "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account.",
+            "description": "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total transferred to the application owner's account.",
             "type": ["number", "null"]
           },
           "automatic_tax": {
@@ -36186,7 +36512,7 @@
             }
           },
           "billing_thresholds": {
-            "description": "Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period.",
+            "description": "Define thresholds at which an invoice is sent, and the subscription advanced to a new billing period.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionBillingThresholds"
@@ -36206,7 +36532,7 @@
             "type": "boolean"
           },
           "canceled_at": {
-            "description": "If the subscription has been canceled, the date of that cancellation. If the subscription was canceled with cancel_at_period_end, canceled_at will reflect the time of the most recent update request, not the end of the subscription period when the subscription is automatically moved to a canceled state.",
+            "description": "If the subscription has been canceled, the date of that cancellation. If the subscription was canceled with `cancel_at_period_end`, `canceled_at` reflects the time of the most recent update request, not the end of the subscription period.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
@@ -36222,7 +36548,7 @@
             ]
           },
           "collection_method": {
-            "description": "Either charge_automatically, or send_invoice. When charging automatically, Zoneless will attempt to pay this subscription at the end of the cycle using the default source attached to the customer. When sending an invoice, Zoneless will email your customer an invoice with payment instructions and mark the subscription as active.",
+            "description": "Either `charge_automatically` or `send_invoice`. When charging automatically, Zoneless attempts to pay this subscription at the end of the cycle using the customer's default payment method (typically a crypto wallet). When sending an invoice, Zoneless emails your customer an invoice with payment instructions and marks the subscription as active.",
             "type": "string",
             "enum": ["charge_automatically", "send_invoice"]
           },
@@ -36232,12 +36558,12 @@
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "description": "Three-letter ISO currency code, in lowercase. Always `usdc` for Zoneless.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string",
             "enum": ["usdc"]
           },
           "customer": {
-            "description": "ID of the customer who owns the subscription. Expandable.",
+            "description": "ID of the customer who owns the subscription.",
             "anyOf": [
               {
                 "type": "string"
@@ -36252,40 +36578,33 @@
             "type": ["string", "null"]
           },
           "days_until_due": {
-            "description": "Number of days a customer has to pay invoices generated by this subscription. This value will be null for subscriptions where collection_method=charge_automatically.",
+            "description": "Number of days a customer has to pay invoices generated by this subscription. This value is `null` for subscriptions where `collection_method=charge_automatically`.",
             "type": ["integer", "null"]
           },
           "default_payment_method": {
-            "description": "ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over default_source. If neither are set, invoices will use the customer's invoice_settings.default_payment_method or default_source. Expandable.",
+            "description": "ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over `default_source`.",
             "type": ["string", "null"]
           },
           "default_source": {
-            "description": "ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state. If default_payment_method is also set, default_payment_method will take precedence. Expandable.",
+            "description": "ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state. If `default_payment_method` is also set, it takes precedence.",
             "type": ["string", "null"]
           },
           "default_tax_rates": {
-            "description": "The tax rates that will apply to any subscription item that does not have tax_rates set. Invoices created will have their default_tax_rates populated from the subscription.",
+            "description": "The tax rates that apply to any subscription item that doesn't have `tax_rates` set.",
             "type": ["array", "null"],
             "items": {
               "$ref": "#/components/schemas/CustomerTaxRate"
             }
           },
           "description": {
-            "description": "The subscription's description, meant to be displayable to the customer. Use this field to optionally store an explanation of the subscription for rendering in Zoneless surfaces. The maximum length is 500 characters.",
+            "description": "The subscription's description, meant to be displayable to the customer. Maximum length is 500 characters.",
             "type": ["string", "null"]
           },
           "discounts": {
-            "description": "The discounts applied to the subscription. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.",
+            "description": "The discounts applied to the subscription. Subscription item discounts are applied before subscription discounts.",
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerDiscount"
-                }
-              ]
+              "type": "string"
             }
           },
           "ended_at": {
@@ -36294,7 +36613,7 @@
             "format": "unix-time"
           },
           "invoice_settings": {
-            "description": "All invoices will be billed using the specified settings.",
+            "description": "All invoices are billed using the specified settings.",
             "$ref": "#/components/schemas/SubscriptionInvoiceSettings"
           },
           "items": {
@@ -36302,7 +36621,7 @@
             "$ref": "#/components/schemas/SubscriptionItemList"
           },
           "latest_invoice": {
-            "description": "The most recent invoice this subscription has generated over its lifecycle (for example, when it cycles or is updated). Expandable.",
+            "description": "The most recent invoice this subscription has generated over its lifecycle (for example, when it cycles or is updated).",
             "anyOf": [
               {
                 "type": "string"
@@ -36320,7 +36639,7 @@
             "type": "boolean"
           },
           "managed_payments": {
-            "description": "Settings for Managed Payments for this Subscription and resulting Invoices and PaymentIntents.",
+            "description": "Settings for Managed Payments for this subscription and resulting invoices and payment intents.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionManagedPayments"
@@ -36338,16 +36657,16 @@
             }
           },
           "next_pending_invoice_item_invoice": {
-            "description": "Specifies the approximate timestamp on which any pending invoice items will be billed according to the schedule provided at pending_invoice_item_interval.",
+            "description": "Specifies the approximate timestamp on which any pending invoice items are billed according to the schedule provided at `pending_invoice_item_interval`.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "on_behalf_of": {
-            "description": "The account (if any) the charge was made on behalf of for charges associated with this subscription. Expandable.",
+            "description": "The account (if any) the charge was made on behalf of for charges associated with this subscription.",
             "type": ["string", "null"]
           },
           "pause_collection": {
-            "description": "If specified, payment collection for this subscription will be paused. Note that the subscription status will be unchanged and will not be updated to paused.",
+            "description": "If specified, payment collection for this subscription is paused. The subscription status is unchanged and isn't updated to `paused`.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionPauseCollection"
@@ -36358,7 +36677,7 @@
             ]
           },
           "payment_settings": {
-            "description": "Payment settings passed on to invoices created by the subscription.",
+            "description": "Payment settings passed on to invoices created by the subscription.\n\n**Difference from Stripe:** Stripe also exposes `payment_method_options` for dozens of region-specific fiat rails (ACH, iDEAL, Konbini, and so on). Zoneless only supports `crypto` since every payment settles in USDC.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionPaymentSettings"
@@ -36369,7 +36688,7 @@
             ]
           },
           "pending_invoice_item_interval": {
-            "description": "Specifies an interval for how often to bill for any pending invoice items. It is analogous to calling Create an invoice for the given subscription at the specified interval.",
+            "description": "Specifies an interval for how often to bill for any pending invoice items.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionPendingInvoiceItemInterval"
@@ -36380,7 +36699,7 @@
             ]
           },
           "pending_setup_intent": {
-            "description": "You can use this SetupIntent to collect user authentication when creating a subscription without immediate payment or updating a subscription's payment method, allowing you to optimize for off-session payments. Expandable.",
+            "description": "You can use this SetupIntent to collect user authentication when creating a subscription without immediate payment, or when updating a subscription's payment method.",
             "type": ["string", "null"]
           },
           "pending_update": {
@@ -36406,7 +36725,7 @@
             ]
           },
           "schedule": {
-            "description": "The schedule attached to the subscription. Expandable.",
+            "description": "The schedule attached to the subscription.",
             "type": ["string", "null"]
           },
           "start_date": {
@@ -36415,7 +36734,7 @@
             "format": "unix-time"
           },
           "status": {
-            "description": "Possible values are incomplete, incomplete_expired, trialing, active, past_due, canceled, unpaid, or paused.\n\nFor collection_method=charge_automatically a subscription moves into incomplete if the initial payment attempt fails. A subscription in this status can only have metadata and default_source updated. Once the first invoice is paid, the subscription moves into an active status. If the first invoice is not paid within 23 hours, the subscription transitions to incomplete_expired. This is a terminal status, the open invoice will be voided and no further invoices will be generated.\n\nA subscription that is currently in a trial period is trialing and moves to active when the trial period is over.\n\nA subscription can only enter a paused status when a trial ends without a payment method. A paused subscription doesn't generate invoices and can be resumed after your customer adds their payment method. The paused status is different from pausing collection, which still generates invoices and leaves the subscription's status unchanged.\n\nIf subscription collection_method=charge_automatically, it becomes past_due when payment is required but cannot be paid. Once Zoneless has exhausted all payment retry attempts, the subscription will become canceled or unpaid (depending on your subscriptions settings).\n\nIf subscription collection_method=send_invoice it becomes past_due when its invoice is not paid by the due date, and canceled or unpaid if it is still not paid by an additional deadline after that.",
+            "description": "For `collection_method=charge_automatically`, a subscription moves into `incomplete` if the initial USDC wallet payment fails. Once the first invoice is paid, the subscription becomes `active`. If the first invoice isn't paid within 23 hours, the subscription transitions to `incomplete_expired`. A subscription in a trial period is `trialing` and moves to `active` when the trial ends. A subscription can only enter `paused` when a trial ends without a payment method. If collection is automatic, the subscription becomes `past_due` when payment is required but the customer's wallet payment can't be completed; after retries are exhausted it becomes `canceled` or `unpaid` depending on your settings.",
             "type": "string",
             "enum": [
               "active",
@@ -36426,14 +36745,24 @@
               "past_due",
               "unpaid",
               "paused"
-            ]
+            ],
+            "x-enumDescriptions": {
+              "incomplete": "Initial payment hasn't succeeded yet.",
+              "incomplete_expired": "Initial invoice wasn't paid within 23 hours. Terminal status.",
+              "trialing": "Currently in a trial period.",
+              "active": "In good standing and generating invoices.",
+              "past_due": "Payment is required but hasn't succeeded yet.",
+              "canceled": "Canceled and no longer generating invoices.",
+              "unpaid": "Payment retries exhausted; invoices may remain open.",
+              "paused": "Trial ended without a payment method; no invoices are generated until resumed."
+            }
           },
           "test_clock": {
-            "description": "ID of the test clock this subscription belongs to. Expandable.",
+            "description": "ID of the test clock this subscription belongs to.",
             "type": ["string", "null"]
           },
           "transfer_data": {
-            "description": "The account (if any) the subscription's payments will be attributed to for tax reporting, and where funds from each payment will be transferred to for each of the subscription's invoices.",
+            "description": "The account (if any) the subscription's payments are attributed to for tax reporting, and where funds from each payment are transferred to for each of the subscription's invoices.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionTransferData"
@@ -36533,6 +36862,118 @@
           "platform_account",
           "subscription_delegation_pda",
           "billing_lock_until"
+        ],
+        "examples": [
+          {
+            "id": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",
+            "object": "subscription",
+            "application": null,
+            "application_fee_percent": null,
+            "automatic_tax": {
+              "enabled": false,
+              "disabled_reason": null,
+              "liability": null
+            },
+            "billing_cycle_anchor": 1784745600,
+            "billing_cycle_anchor_config": null,
+            "billing_mode": {
+              "type": "flexible",
+              "flexible": {
+                "proration_discounts": "included"
+              },
+              "updated_at": 1784745600
+            },
+            "billing_schedules": [],
+            "billing_thresholds": null,
+            "cancel_at": null,
+            "cancel_at_period_end": false,
+            "canceled_at": null,
+            "cancellation_details": {
+              "comment": null,
+              "feedback": null,
+              "reason": null
+            },
+            "collection_method": "charge_automatically",
+            "created": 1784745600,
+            "currency": "usdc",
+            "customer": "cus_z_MayaChen91kL2",
+            "customer_account": null,
+            "days_until_due": null,
+            "default_payment_method": "pm_z_cryptoWallet7Hx",
+            "default_source": null,
+            "default_tax_rates": [],
+            "description": "Pro membership",
+            "discounts": [],
+            "ended_at": null,
+            "invoice_settings": {
+              "account_tax_ids": null,
+              "custom_fields": null,
+              "description": null,
+              "footer": null,
+              "issuer": {
+                "type": "self",
+                "account": null
+              }
+            },
+            "items": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "si_z_9Km2pQxR4vL8nHw",
+                  "object": "subscription_item",
+                  "billed_until": null,
+                  "billing_thresholds": null,
+                  "created": 1784745601,
+                  "current_period_end": 1787424000,
+                  "current_period_start": 1784745600,
+                  "discounts": [],
+                  "metadata": {},
+                  "price": "price_z_yXmLn04Bpw9Wbjx2",
+                  "quantity": 1,
+                  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",
+                  "tax_rates": [],
+                  "platform_account": "acct_z_Platform123abc"
+                }
+              ],
+              "has_more": false,
+              "url": "/v1/subscription_items?subscription=sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"
+            },
+            "latest_invoice": "in_z_1QvK9nT3eZvKYlo2C8mR2qPx",
+            "livemode": false,
+            "managed_payments": null,
+            "metadata": {},
+            "next_pending_invoice_item_invoice": null,
+            "on_behalf_of": null,
+            "pause_collection": null,
+            "payment_settings": {
+              "payment_method_options": {
+                "crypto": {
+                  "setup_future_usage": "none"
+                }
+              },
+              "payment_method_types": ["crypto"],
+              "save_default_payment_method": "off"
+            },
+            "pending_invoice_item_interval": null,
+            "pending_setup_intent": null,
+            "pending_update": null,
+            "presentment_details": null,
+            "schedule": null,
+            "start_date": 1784745600,
+            "status": "active",
+            "test_clock": null,
+            "transfer_data": null,
+            "trial_end": null,
+            "trial_settings": {
+              "end_behavior": {
+                "missing_payment_method": "create_invoice"
+              }
+            },
+            "trial_start": null,
+            "platform_account": "acct_z_Platform123abc",
+            "subscription_delegation_pda": "7xK9Nv3F...abc123",
+            "billing_lock_until": null
+          }
         ]
       },
       "SubscriptionAutomaticTax": {
@@ -36550,7 +36991,7 @@
             "type": "boolean"
           },
           "liability": {
-            "description": "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account. The tax transaction is returned in the report of the connected account.",
+            "description": "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionTaxLiability"
@@ -36610,7 +37051,11 @@
           "type": {
             "description": "Controls how prorations and invoices for subscriptions are calculated and orchestrated.",
             "type": "string",
-            "enum": ["classic", "flexible"]
+            "enum": ["classic", "flexible"],
+            "x-enumDescriptions": {
+              "classic": "Calculations for subscriptions and invoices are based on legacy defaults.",
+              "flexible": "Supports more flexible calculation and orchestration options for subscriptions and invoices."
+            }
           },
           "updated_at": {
             "description": "Details on when the current billing_mode was adopted.",
@@ -36628,7 +37073,11 @@
           "proration_discounts": {
             "description": "Controls how invoices and invoice items display proration amounts and discount amounts.",
             "type": "string",
-            "enum": ["included", "itemized"]
+            "enum": ["included", "itemized"],
+            "x-enumDescriptions": {
+              "included": "Amounts are net of discounts, and discount amounts are zero.",
+              "itemized": "Amounts are gross of discounts, and discount amounts are accurate."
+            }
           }
         },
         "required": ["proration_discounts"]
@@ -36646,7 +37095,7 @@
             }
           },
           "bill_until": {
-            "description": "Specifies the end of billing period.",
+            "description": "Specifies the end of the billing period.",
             "$ref": "#/components/schemas/SubscriptionBillingScheduleBillUntil"
           },
           "key": {
@@ -36662,7 +37111,7 @@
         "type": "object",
         "properties": {
           "price": {
-            "description": "The billing schedule will apply to the subscription item with the given price ID. Expandable.",
+            "description": "The billing schedule applies to the subscription item with the given price ID.",
             "type": ["string", "null"]
           },
           "type": {
@@ -36684,7 +37133,7 @@
             "format": "unix-time"
           },
           "duration": {
-            "description": "Specifies the billing period.",
+            "description": "Specifies the billing period duration.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SubscriptionBillingScheduleDuration"
@@ -36695,12 +37144,12 @@
             ]
           },
           "timestamp": {
-            "description": "If specified, the billing schedule will apply until the specified timestamp.",
+            "description": "If specified, the billing schedule applies until this timestamp.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "type": {
-            "description": "Describes how the billing schedule will determine the end date. Either duration or timestamp.",
+            "description": "Describes how the billing schedule determines the end date.",
             "type": "string",
             "enum": ["duration", "timestamp"]
           }
@@ -36713,9 +37162,16 @@
         "type": "object",
         "properties": {
           "interval": {
-            "description": "Specifies billing duration. Either hour, day, week, month or year.\n\n`hour` is supported for Solana subscription periods.",
+            "description": "Specifies billing duration. One of `hour`, `day`, `week`, `month`, or `year`.",
             "type": "string",
             "enum": ["hour", "day", "week", "month", "year"],
+            "x-enumDescriptions": {
+              "hour": "Billed every hour.",
+              "day": "Billed daily.",
+              "week": "Billed weekly.",
+              "month": "Billed monthly.",
+              "year": "Billed yearly."
+            },
             "x-zoneless-extension": true
           },
           "interval_count": {
@@ -36735,7 +37191,7 @@
             "type": ["integer", "null"]
           },
           "reset_billing_cycle_anchor": {
-            "description": "Indicates if the billing_cycle_anchor should be reset when a threshold is reached. If true, billing_cycle_anchor will be updated to the date/time the threshold was last reached; otherwise, the value will remain unchanged. This value may not be true if the subscription contains items with plans that have aggregate_usage=last_ever.",
+            "description": "Indicates if the `billing_cycle_anchor` should be reset when a threshold is reached.",
             "type": ["boolean", "null"]
           }
         },
@@ -36763,7 +37219,17 @@
               "too_expensive",
               "unused",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "customer_service": "Customer service was less than expected.",
+              "low_quality": "Quality was less than expected.",
+              "missing_features": "Some features are missing.",
+              "other": "Other reason.",
+              "switched_service": "Switching to a different service.",
+              "too_complex": "Ease of use was less than expected.",
+              "too_expensive": "It's too expensive.",
+              "unused": "Doesn't use the service enough."
+            }
           },
           "reason": {
             "description": "Why this subscription was canceled.",
@@ -36774,7 +37240,13 @@
               "payment_disputed",
               "payment_failed",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "canceled_by_retention_policy": "Canceled because a retention policy automatically expires subscriptions with `livemode: false`.",
+              "cancellation_requested": "Canceled explicitly through the API or Dashboard.",
+              "payment_disputed": "Canceled automatically after a dispute was opened.",
+              "payment_failed": "Canceled automatically after payment failure."
+            }
           }
         },
         "required": ["comment", "feedback", "reason"]
@@ -36785,17 +37257,10 @@
         "type": "object",
         "properties": {
           "account_tax_ids": {
-            "description": "The account tax IDs associated with the subscription. Will be set on invoices generated by the subscription. Expandable.",
+            "description": "The account tax IDs associated with the subscription. Set on invoices generated by the subscription.",
             "type": ["array", "null"],
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerTaxId"
-                }
-              ]
+              "type": "string"
             }
           },
           "custom_fields": {
@@ -36832,7 +37297,7 @@
         "type": "object",
         "properties": {
           "account": {
-            "description": "The connected account being referenced when type is account. Expandable.",
+            "description": "The connected account being referenced when `type` is `account`.",
             "type": ["string", "null"]
           },
           "type": {
@@ -37065,7 +37530,7 @@
         "type": "object",
         "properties": {
           "enabled": {
-            "description": "Indicates whether Managed Payments is enabled for this Subscription and resulting Invoices and PaymentIntents.",
+            "description": "Whether Managed Payments is enabled for this subscription.",
             "type": "boolean"
           }
         },
@@ -37079,10 +37544,15 @@
           "behavior": {
             "description": "The payment collection behavior for this subscription while paused.",
             "type": "string",
-            "enum": ["void", "keep_as_draft", "mark_uncollectible"]
+            "enum": ["void", "keep_as_draft", "mark_uncollectible"],
+            "x-enumDescriptions": {
+              "keep_as_draft": "Keep all invoices as draft while collection is paused.",
+              "mark_uncollectible": "Mark all invoices as uncollectible while collection is paused.",
+              "void": "Void all invoices while collection is paused."
+            }
           },
           "resumes_at": {
-            "description": "The time after which the subscription will resume collecting payments.",
+            "description": "The time after which the subscription resumes collecting payments.",
             "type": ["integer", "null"],
             "format": "unix-time"
           }
@@ -37095,20 +37565,27 @@
         "type": "object",
         "properties": {
           "payment_method_options": {
-            "description": "Payment-method-specific configuration to provide to invoices created by the subscription. Opaque stub for Stripe API parity; Zoneless settles invoices in USDC.",
+            "description": "Payment-method-specific configuration passed to invoices created by the subscription.",
             "type": ["object", "null"]
           },
           "payment_method_types": {
-            "description": "The list of payment method types to provide to every invoice created by the subscription. If not set, Zoneless attempts to automatically determine the types to use.",
+            "description": "The list of payment method types to provide to every invoice created by the subscription.\n\n**Difference from Stripe:** Zoneless only supports `crypto`. Card and other fiat payment method types are not available.",
             "type": ["array", "null"],
             "items": {
               "type": "string"
+            },
+            "x-enumDescriptions": {
+              "crypto": "USDC wallet payments on Solana."
             }
           },
           "save_default_payment_method": {
-            "description": "Configure whether Zoneless updates subscription.default_payment_method when payment succeeds. Defaults to off.",
+            "description": "Configure whether Zoneless updates `subscription.default_payment_method` when payment succeeds. Defaults to `off`.",
             "type": ["string", "null"],
-            "enum": ["off", "on_subscription", null]
+            "enum": ["off", "on_subscription", null],
+            "x-enumDescriptions": {
+              "off": "Zoneless never sets `subscription.default_payment_method`.",
+              "on_subscription": "Zoneless sets `subscription.default_payment_method` when a subscription payment succeeds."
+            }
           }
         },
         "required": [
@@ -37123,13 +37600,20 @@
         "type": "object",
         "properties": {
           "interval": {
-            "description": "Specifies invoicing frequency. Either hour, day, week, month or year.\n\n`hour` is supported for Solana subscription periods.",
+            "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`.",
             "type": "string",
             "enum": ["hour", "day", "week", "month", "year"],
+            "x-enumDescriptions": {
+              "hour": "Billed every hour.",
+              "day": "Billed daily.",
+              "week": "Billed weekly.",
+              "month": "Billed monthly.",
+              "year": "Billed yearly."
+            },
             "x-zoneless-extension": true
           },
           "interval_count": {
-            "description": "The number of intervals between invoices. For example, interval=month and interval_count=3 bills every 3 months. Maximum of one year interval allowed (1 year, 12 months, or 52 weeks).",
+            "description": "The number of intervals between invoices. Maximum of one year interval allowed (1 year, 12 months, or 52 weeks).",
             "type": "integer"
           }
         },
@@ -37141,7 +37625,7 @@
         "type": "object",
         "properties": {
           "billing_cycle_anchor": {
-            "description": "If the update is applied, determines the date of the first full invoice, and, for plans with month or year intervals, the day of the month for subsequent invoices. The timestamp is in UTC format.",
+            "description": "If the update is applied, determines the date of the first full invoice, and for plans with month or year intervals, the day of the month for subsequent invoices.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
@@ -37157,21 +37641,14 @@
             ]
           },
           "discounts": {
-            "description": "The discounts that will be applied to the subscription when the pending update is applied. Use `expand[]=discounts` to expand each discount.",
+            "description": "The discounts that will be applied to the subscription when the pending update is applied.",
             "type": ["array", "null"],
             "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/components/schemas/CustomerDiscount"
-                }
-              ]
+              "type": "string"
             }
           },
           "expires_at": {
-            "description": "The point after which the changes reflected by this update will be discarded and no longer applied.",
+            "description": "The point after which the changes reflected by this update are discarded and no longer applied.",
             "type": "integer",
             "format": "unix-time"
           },
@@ -37183,19 +37660,19 @@
             }
           },
           "subscription_items": {
-            "description": "List of subscription items, each with an attached plan, that will be set if the update is applied.",
+            "description": "List of subscription items that will be set if the update is applied.",
             "type": ["array", "null"],
             "items": {
               "$ref": "#/components/schemas/SubscriptionItem"
             }
           },
           "trial_end": {
-            "description": "Unix timestamp representing the end of the trial period the customer will get before being charged for the first time, if the update is applied.",
+            "description": "Unix timestamp representing the end of the trial period the customer gets before being charged for the first time, if the update is applied.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
           "trial_from_plan": {
-            "description": "Indicates if a plan's trial_period_days should be applied to the subscription. Setting trial_end per subscription is preferred, and this defaults to false. Setting this flag to true together with trial_end is not allowed.",
+            "description": "Indicates if a plan's trial period should be applied to the subscription.",
             "type": ["boolean", "null"]
           }
         },
@@ -37228,7 +37705,7 @@
         "type": "object",
         "properties": {
           "account": {
-            "description": "The connected account being referenced when type is account. Expandable.",
+            "description": "The connected account being referenced when `type` is `account`.",
             "type": ["string", "null"]
           },
           "type": {
@@ -37245,11 +37722,11 @@
         "type": "object",
         "properties": {
           "amount_percent": {
-            "description": "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the destination account. By default, the entire amount is transferred to the destination.",
+            "description": "A non-negative decimal between 0 and 100, with at most two decimal places. By default, the entire amount is transferred to the destination.",
             "type": ["number", "null"]
           },
           "destination": {
-            "description": "The account where funds from the payment will be transferred to upon payment success. Expandable.",
+            "description": "The account where funds from the payment are transferred to upon payment success.",
             "type": "string"
           }
         },
@@ -37261,9 +37738,14 @@
         "type": "object",
         "properties": {
           "missing_payment_method": {
-            "description": "Indicates how the subscription should change when the trial ends if the user did not provide a payment method.",
+            "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
             "type": "string",
-            "enum": ["cancel", "create_invoice", "pause"]
+            "enum": ["cancel", "create_invoice", "pause"],
+            "x-enumDescriptions": {
+              "cancel": "Cancel the subscription if a payment method isn't attached when the trial ends.",
+              "create_invoice": "Create an invoice when the trial ends, even if the user didn't set up a payment method.",
+              "pause": "Pause the subscription if a payment method isn't attached when the trial ends."
+            }
           }
         },
         "required": ["missing_payment_method"]

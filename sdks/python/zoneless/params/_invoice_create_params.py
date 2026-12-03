@@ -40,7 +40,7 @@ class InvoiceCreateParams(TypedDict):
     """
     customer: NotRequired[str]
     """
-    The ID of the customer to bill. Required unless `from_invoice` is set.
+    The ID of the customer to bill.
     """
     customer_account: NotRequired[str]
     """

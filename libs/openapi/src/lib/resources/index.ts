@@ -3,11 +3,13 @@ import { ACCOUNT_LINK_RESOURCE } from './accountLinks';
 import { ACCOUNT_RESOURCE } from './accounts';
 import { BALANCE_RESOURCE } from './balance';
 import { BALANCE_TRANSACTION_RESOURCE } from './balanceTransactions';
+import { BILLING_RESOURCE } from './billing';
 import { CHARGE_RESOURCE } from './charges';
 import { CUSTOMER_RESOURCE } from './customers';
 import { EVENT_RESOURCE } from './events';
 import { EXTERNAL_ACCOUNT_RESOURCE } from './externalAccounts';
 import { INVOICE_ITEM_RESOURCE } from './invoiceItems';
+import { INVOICE_RESOURCE } from './invoices';
 import { LOGIN_LINK_RESOURCE } from './loginLinks';
 import { PAYMENT_INTENT_RESOURCE } from './paymentIntents';
 import { PAYOUT_RESOURCE } from './payouts';
@@ -15,6 +17,7 @@ import { PERSON_RESOURCE } from './persons';
 import { PRICE_RESOURCE } from './prices';
 import { PRODUCT_RESOURCE } from './products';
 import { SUBSCRIPTION_ITEM_RESOURCE } from './subscriptionItems';
+import { SUBSCRIPTION_RESOURCE } from './subscriptions';
 import { TOPUP_RESOURCE } from './topups';
 import { TRANSFER_RESOURCE } from './transfers';
 import { WEBHOOK_ENDPOINT_RESOURCE } from './webhookEndpoints';
@@ -24,11 +27,13 @@ export const RESOURCES: ApiResource[] = [
   ACCOUNT_RESOURCE,
   BALANCE_RESOURCE,
   BALANCE_TRANSACTION_RESOURCE,
+  BILLING_RESOURCE,
   CHARGE_RESOURCE,
   CUSTOMER_RESOURCE,
   EVENT_RESOURCE,
   EXTERNAL_ACCOUNT_RESOURCE,
   INVOICE_ITEM_RESOURCE,
+  INVOICE_RESOURCE,
   LOGIN_LINK_RESOURCE,
   PAYMENT_INTENT_RESOURCE,
   PAYOUT_RESOURCE,
@@ -36,6 +41,7 @@ export const RESOURCES: ApiResource[] = [
   PRICE_RESOURCE,
   PRODUCT_RESOURCE,
   SUBSCRIPTION_ITEM_RESOURCE,
+  SUBSCRIPTION_RESOURCE,
   TOPUP_RESOURCE,
   TRANSFER_RESOURCE,
   WEBHOOK_ENDPOINT_RESOURCE,
