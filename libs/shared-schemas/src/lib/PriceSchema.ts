@@ -226,14 +226,10 @@ export const CreatePriceSchema = z
     active: PriceActiveSchema,
     metadata: MetadataSchema,
     nickname: PriceNicknameSchema,
-    product: z
-      .string()
-      .min(1)
-      .max(32)
-      .optional()
-      .describe(
-        'The ID of the product this price is associated with. Pass this or `product_data`.'
-      ),
+    product: z.string().min(1).max(32).optional().meta({
+      description: 'The ID of the product this price is associated with.',
+      'x-zoneless-required': 'Required unless product_data is provided',
+    }),
     recurring: PriceRecurringSchema,
     tax_behavior: PriceTaxBehaviorSchema,
     unit_amount: z.number().int().positive().describe(UNIT_AMOUNT_DESCRIPTION),
@@ -281,9 +277,11 @@ export const CreatePriceSchema = z
           ),
       })
       .optional()
-      .describe(
-        'These fields can be used to create a new product that this price will belong to.'
-      ),
+      .meta({
+        description:
+          'These fields can be used to create a new product that this price will belong to.',
+        'x-zoneless-required': 'Required unless product is provided',
+      }),
     tiers: PriceTiersSchema,
     tiers_mode: z
       .enum(['graduated', 'volume'])

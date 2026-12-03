@@ -7,7 +7,7 @@ import { Price } from './Price';
  * @see https://docs.stripe.com/api/products/object
  */
 export interface Product {
-  /** Unique identifier for the object. */
+  /** Unique identifier for the object. Zoneless product IDs are prefixed with `prod_z_`. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'product';
@@ -20,7 +20,9 @@ export interface Product {
   created: number;
   /** The ID of the Price object that is the default price for this product.*/
   default_price: string | Price | null;
-  /** The product’s description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.*/
+  /**
+   * The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.
+   */
   description: string | null;
   /** A list of up to 8 URLs of images for this product, meant to be displayable to the customer.*/
   images: string[];
@@ -30,17 +32,21 @@ export interface Product {
   livemode: boolean;
   /** Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.*/
   metadata: Record<string, string>;
-  /** The product’s name, meant to be displayable to the customer.*/
+  /** The product's name, meant to be displayable to the customer. */
   name: string;
   /** The dimensions of this product for shipping purposes.*/
   package_dimensions: PackageDimensions | null;
   /** Whether this product is shipped (i.e., physical goods).*/
   shippable: boolean | null;
-  /** Extra information about a product which will appear on your customer’s statement. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.*/
+  /**
+   * Extra information about a product which will appear on your customer's statements. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.
+   */
   statement_descriptor: string | null;
-  /** A tax code ID.*/
+  /** A tax code ID. */
   tax_code: string | null;
-  /** A label that represents units of this product. When set, this will be included in customers’ receipts, invoices, Checkout, and the customer portal.*/
+  /**
+   * A label that represents units of this product. When set, this will be included in customers' receipts, invoices, Checkout, and the customer portal.
+   */
   unit_label: string | null;
   /**
    * Time at which the object was last updated. Measured in seconds since the Unix epoch.

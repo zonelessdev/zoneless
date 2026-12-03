@@ -40,6 +40,8 @@ interface Schema {
   additionalProperties?: boolean | Schema;
   examples?: unknown[];
   'x-zoneless-extension'?: boolean;
+  /** When a parameter is needed only some of the time: `Required unless …`. */
+  'x-zoneless-required'?: string;
   'x-enumDescriptions'?: Record<string, string>;
 }
 
@@ -256,7 +258,10 @@ class Attributes {
       values.some((option) => this.IsApiObject(option));
     const value: Schema = isExpandable ? { type: 'string' } : values[0] ?? {};
     const resolved = this.Resolve(value);
-    const item = resolved.items ?? value;
+    // An array's items, a map's values, or the value itself.
+    const mapValues = resolved.additionalProperties;
+    const item =
+      resolved.items ?? (typeof mapValues === 'object' ? mapValues : value);
     const enumValues = (this.Resolve(item).enum ?? []).filter(
       (each): each is string => typeof each === 'string'
     );
@@ -283,6 +288,10 @@ class Attributes {
       }${description}`,
       ...(values.length < options.length && { nullable: true }),
       ...(showRequired && isRequired && { required: true }),
+      ...(property['x-zoneless-required'] && {
+        required: true,
+        requiredText: property['x-zoneless-required'],
+      }),
       ...(isExpandable && { tooltip: EXPAND_TOOLTIP }),
       // A field that can only hold one value says so in its description.
       ...(enumValues.length > 1 && {
@@ -341,6 +350,9 @@ class Attributes {
     if (schema.type === 'array') {
       const item = this.TypeLabel(this.Resolve(schema.items ?? {}));
       return `array of ${item}s`;
+    }
+    if (schema.type === 'number') {
+      return 'float';
     }
     return typeof schema.type === 'string' ? schema.type : 'object';
   }
