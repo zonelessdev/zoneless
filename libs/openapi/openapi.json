@@ -23,6 +23,22 @@
       ]
     },
     {
+      "name": "Customers",
+      "description": "This object represents a customer of your business. Use it to create recurring subscriptions, save wallet and contact information, and track USDC payments that belong to the same customer.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/customers/object"
+      },
+      "x-zoneless-object-name": "Customer",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "A customer's `sources` are linked Solana wallets used to pay your platform, not bank accounts. This is distinct from [External Wallets](https://docs.zoneless.com/external-wallets), which sellers use to receive USDC payouts."
+        }
+      ]
+    },
+    {
       "name": "Login Links",
       "description": "Login Links are single-use URLs that take an Express account directly to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard rather than through an onboarding flow.\n\nYou can only create login links for Express accounts that are connected to your platform. The connected account must have already completed onboarding and have access to the Express Dashboard.",
       "externalDocs": {
@@ -4895,6 +4911,10 @@
         "summary": "Create a customer",
         "description": "Creates a new customer object.",
         "tags": ["Customers"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/customers/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -5032,6 +5052,10 @@
                         "properties": {
                           "amount_tax_display": {
                             "description": "How line-item prices and amounts are displayed with respect to tax on invoice PDFs.",
+                            "x-enumDescriptions": {
+                              "exclude_tax": "Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.",
+                              "include_inclusive_tax": "Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts."
+                            },
                             "type": "string",
                             "enum": ["exclude_tax", "include_inclusive_tax"]
                           },
@@ -5136,6 +5160,11 @@
                       },
                       "validate_location": {
                         "description": "When to validate the customer's tax location. Defaults to `deferred`.",
+                        "x-enumDescriptions": {
+                          "auto": "Validate the tax location when the address or IP address changes.",
+                          "deferred": "Defer the validation of the customer's tax location until needed, such as when calculating taxes on an invoice.",
+                          "immediately": "Validate the customer's tax location immediately. An error is returned if the tax location is invalid. Recommended if calculating taxes."
+                        },
                         "type": "string",
                         "enum": ["deferred", "immediately"]
                       }
@@ -5155,7 +5184,7 @@
                         "type": {
                           "type": "string",
                           "minLength": 1,
-                          "description": "Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`."
+                          "description": "Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a free-form string for maintainability."
                         },
                         "value": {
                           "type": "string",
@@ -5171,13 +5200,17 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "name": "Tom Jones",
+                "email": "tomjones@example.com"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the `Customer` object after successful customer creation. Raises [an error](https://docs.zoneless.com/errors) if create parameters are invalid (for example, specifying an invalid source).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5276,7 +5309,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -5299,7 +5333,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` customers, starting after customer `starting_after`. Passing an optional `email` results in filtering to customers with only that exact email address. Each entry in the array is a separate customer object. If no more customers are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5350,6 +5384,10 @@
         "summary": "Update a customer",
         "description": "Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
         "tags": ["Customers"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/customers/update"
+        },
         "parameters": [
           {
             "name": "customer",
@@ -5357,7 +5395,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cus_z_NffrFeUfNV2Hib"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -5500,6 +5539,10 @@
                         "properties": {
                           "amount_tax_display": {
                             "description": "How line-item prices and amounts are displayed with respect to tax on invoice PDFs.",
+                            "x-enumDescriptions": {
+                              "exclude_tax": "Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.",
+                              "include_inclusive_tax": "Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts."
+                            },
                             "type": "string",
                             "enum": ["exclude_tax", "include_inclusive_tax"]
                           },
@@ -5600,6 +5643,11 @@
                       },
                       "validate_location": {
                         "description": "When to validate the customer's tax location. Defaults to `auto`.",
+                        "x-enumDescriptions": {
+                          "auto": "Validate the tax location when the address or IP address changes.",
+                          "deferred": "Defer the validation of the customer's tax location until needed, such as when calculating taxes on an invoice.",
+                          "immediately": "Validate the customer's tax location immediately. An error is returned if the tax location is invalid. Recommended if calculating taxes."
+                        },
                         "type": "string",
                         "enum": ["auto", "deferred", "immediately"]
                       }
@@ -5611,13 +5659,18 @@
                     "enum": ["exempt", "none", "reverse"]
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Customer` object if the update succeeded. Raises [an error](https://docs.zoneless.com/errors) if update parameters are invalid (for example, specifying an invalid source).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5650,7 +5703,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cus_z_NffrFeUfNV2Hib"
           },
           {
             "name": "expand",
@@ -5669,7 +5723,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the `Customer` object for a valid identifier. If it's for a deleted customer, a subset of the customer's information is returned, including a `deleted` property that's set to `true`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5702,12 +5756,13 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cus_z_NffrFeUfNV2Hib"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns an object with a `deleted` parameter on success. If the customer ID does not exist, this call raises [an error](https://docs.zoneless.com/errors).\n\nUnlike other objects, deleted customers can still be retrieved through the API in order to be able to track their history. Deleting customers removes all wallet details and prevents any further operations to be performed (such as adding a new subscription).",
             "content": {
               "application/json": {
                 "schema": {
@@ -27655,7 +27710,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless customer IDs are prefixed with `cus_z_`.",
             "type": "string"
           },
           "object": {
@@ -27683,7 +27738,7 @@
             "type": ["string", "null"]
           },
           "cash_balance": {
-            "description": "The current funds being held on behalf of the customer. You can apply these funds towards payment intents when the source is \"cash_balance\". The `settings.reconciliation_mode` field describes if these funds apply to these payment intents manually or automatically.",
+            "description": "The current funds being held on behalf of the customer. You can apply these funds towards payment intents when the source is \"cash_balance\". The `settings.reconciliation_mode` field describes if these funds apply to these payment intents manually or automatically.\n\n**Difference from Stripe:** Stripe's cash balance can hold any supported fiat currency. Zoneless cash balances are always denominated in USDC.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CustomerCashBalance"
@@ -27699,7 +27754,7 @@
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes.",
+            "description": "Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes.\n\n**Difference from Stripe:** Zoneless only settles in `usdc`, so this field is either `null` or `usdc`.",
             "type": ["string", "null"]
           },
           "customer_account": {
@@ -27707,7 +27762,7 @@
             "type": ["string", "null"]
           },
           "default_source": {
-            "description": "ID of the default payment source for the customer. If you use payment methods created through the PaymentMethods API, see the `invoice_settings.default_payment_method` field instead.",
+            "description": "ID of the default payment source for the customer. If you use payment methods created through the PaymentMethods API, see the `invoice_settings.default_payment_method` field instead.\n\n**Difference from Stripe:** Stripe's default source is a bank account or card ID. Zoneless's default source is a linked Solana wallet ID (`src_z_` prefix).",
             "type": ["string", "null"]
           },
           "delinquent": {
@@ -27878,6 +27933,77 @@
           "tax_ids",
           "test_clock",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "cus_z_NffrFeUfNV2Hib",
+            "object": "customer",
+            "address": null,
+            "balance": 0,
+            "business_name": null,
+            "cash_balance": {
+              "object": "cash_balance",
+              "available": {},
+              "customer": "cus_z_NffrFeUfNV2Hib",
+              "customer_account": null,
+              "livemode": false,
+              "settings": {
+                "reconciliation_mode": "automatic",
+                "using_merchant_default": true
+              }
+            },
+            "created": 1778894772,
+            "currency": null,
+            "customer_account": null,
+            "default_source": null,
+            "delinquent": false,
+            "description": null,
+            "discount": null,
+            "email": "tomjones@example.com",
+            "individual_name": null,
+            "invoice_credit_balance": {},
+            "invoice_prefix": "024A99CD",
+            "invoice_settings": {
+              "custom_fields": null,
+              "default_payment_method": null,
+              "footer": null,
+              "rendering_options": null
+            },
+            "livemode": false,
+            "metadata": {},
+            "name": "Tom Jones",
+            "next_invoice_sequence": 1,
+            "phone": null,
+            "preferred_locales": [],
+            "shipping": null,
+            "sources": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/sources"
+            },
+            "subscriptions": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/subscriptions"
+            },
+            "tax": {
+              "automatic_tax": "not_collecting",
+              "ip_address": null,
+              "location": null,
+              "provider": "zoneless"
+            },
+            "tax_exempt": "none",
+            "tax_ids": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "url": "/v1/customers/cus_z_NffrFeUfNV2Hib/tax_ids"
+            },
+            "test_clock": null,
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "CustomerAddress": {
@@ -27958,7 +28084,7 @@
                 "enum": ["manual", "automatic"]
               },
               "using_merchant_default": {
-                "description": "A flag to indicate if reconciliation mode returned is the user's default or is specific to this customer cash balance.",
+                "description": "A flag to indicate if the reconciliation mode returned is the platform's default or is specific to this customer's cash balance.",
                 "type": "boolean"
               }
             },
@@ -28177,7 +28303,7 @@
             "type": "string"
           },
           "account": {
-            "description": "The account this wallet belongs to. Only applicable on Accounts (not customers or recipients).",
+            "description": "The account this wallet belongs to. Only applicable on Accounts (not customers).",
             "type": ["string", "null"]
           },
           "account_holder_name": {
@@ -28185,9 +28311,13 @@
             "type": ["string", "null"]
           },
           "account_holder_type": {
-            "description": "The type of entity that holds the account. This can be either individual or company.",
+            "description": "The type of entity that holds the wallet.",
             "type": ["string", "null"],
-            "enum": ["individual", "company", null]
+            "enum": ["individual", "company", null],
+            "x-enumDescriptions": {
+              "individual": "A person who owns the wallet.",
+              "company": "A business entity that owns the wallet."
+            }
           },
           "account_type": {
             "description": "The Solana account type. Equivalent to Stripe's bank account_type.",
@@ -28200,6 +28330,10 @@
             "items": {
               "type": "string",
               "enum": ["instant", "standard"]
+            },
+            "x-enumDescriptions": {
+              "instant": "Immediate transfer to the wallet.",
+              "standard": "Standard transfer timing."
             }
           },
           "bank_name": {
@@ -28241,7 +28375,7 @@
             "x-zoneless-extension": true
           },
           "status": {
-            "description": "For wallets, possible values are new, validated, verified, verification_failed, tokenized_account_number_deactivated or errored. A wallet that hasn't had any activity or validation performed is new. If Zoneless can determine that the wallet exists, its status will be validated. If customer wallet ownership verification has succeeded, the status will be verified. If the verification failed for any reason, the status will be verification_failed. If a payout sent to this wallet fails, we'll set the status to errored and will not continue to send scheduled payouts until the wallet details are updated.",
+            "description": "A wallet that hasn't had any activity or validation performed is `new`. If Zoneless can determine that the wallet exists, its status is `validated`. If customer wallet ownership verification succeeds, the status is `verified`. If a payout sent to this wallet fails, we set the status to `errored` and stop sending scheduled payouts until the wallet details are updated.",
             "type": "string",
             "enum": [
               "new",
@@ -28313,7 +28447,13 @@
               "not_collecting",
               "supported",
               "unrecognized_location"
-            ]
+            ],
+            "x-enumDescriptions": {
+              "failed": "There was an error determining the customer's location. Retrieve the customer to try again.",
+              "not_collecting": "The customer is located in a country or state where you're not registered to collect tax.",
+              "supported": "The customer is located in a country or state where you're collecting tax.",
+              "unrecognized_location": "The customer's location couldn't be determined."
+            }
           },
           "ip_address": {
             "description": "A recent IP address of the customer used for tax reporting and tax location inference.",
@@ -28339,7 +28479,7 @@
             "required": ["country", "source", "state"]
           },
           "provider": {
-            "description": "The tax calculation provider used for location resolution. Always zoneless, since Zoneless does not support third-party tax providers.",
+            "description": "The tax calculation provider used for location resolution.\n\n**Difference from Stripe:** Stripe supports third-party tax providers. Zoneless doesn't, so this is always `zoneless`.",
             "type": "string",
             "enum": ["zoneless"]
           }
@@ -28403,7 +28543,13 @@
               "type": {
                 "description": "Type of owner referenced.",
                 "type": "string",
-                "enum": ["account", "application", "self", "customer"]
+                "enum": ["account", "application", "self", "customer"],
+                "x-enumDescriptions": {
+                  "account": "Indicates an account is being referenced.",
+                  "application": "Indicates an application is being referenced.",
+                  "customer": "Indicates a customer is being referenced.",
+                  "self": "Indicates that the account being referenced is the account making the API request."
+                }
               }
             },
             "required": [
@@ -28415,7 +28561,7 @@
             ]
           },
           "type": {
-            "description": "Type of the tax ID, e.g. us_ein, eu_vat, gb_vat, jp_trn. Stripe supports 100+ country-specific values; kept as a plain string here for maintainability.",
+            "description": "Type of the tax ID, e.g. `us_ein`, `eu_vat`, `gb_vat`, `jp_trn`.\n\n**Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a plain string for maintainability.",
             "type": "string"
           },
           "value": {

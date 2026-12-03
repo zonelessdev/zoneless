@@ -282,6 +282,7 @@ describe('BuildSpec', () => {
       required: false,
       description: expect.any(String),
       schema: { type: 'integer', minimum: 1, maximum: 100 },
+      example: 3,
     });
   });
 
@@ -347,6 +348,7 @@ describe('BuildSpec', () => {
         in: 'path',
         required: true,
         schema: { type: 'string' },
+        example: 'cus_z_NffrFeUfNV2Hib',
       },
     ]);
   });

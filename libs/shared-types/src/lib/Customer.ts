@@ -7,7 +7,7 @@ import type { SubscriptionList } from './Subscription';
  * @see https://docs.stripe.com/api/customers/object
  */
 export interface Customer {
-  /** Unique identifier for the object. */
+  /** Unique identifier for the object. Zoneless customer IDs are prefixed with `cus_z_`. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'customer';
@@ -29,6 +29,7 @@ export interface Customer {
    * The current funds being held on behalf of the customer. You can apply these funds towards
    * payment intents when the source is "cash_balance". The `settings.reconciliation_mode`
    * field describes if these funds apply to these payment intents manually or automatically.
+   * @remarks **Difference from Stripe:** Stripe's cash balance can hold any supported fiat currency. Zoneless cash balances are always denominated in USDC.
    */
   cash_balance: CustomerCashBalance | null;
   /**
@@ -36,7 +37,10 @@ export interface Customer {
    * @timestamp
    */
   created: number;
-  /** Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes. */
+  /**
+   * Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes.
+   * @remarks **Difference from Stripe:** Zoneless only settles in `usdc`, so this field is either `null` or `usdc`.
+   */
   currency: string | null;
   /** The ID of an Account representing a customer. You can use this ID with any v1 API that accepts a customer_account parameter. */
   customer_account: string | null;
@@ -44,6 +48,7 @@ export interface Customer {
    * ID of the default payment source for the customer.
    * If you use payment methods created through the PaymentMethods API, see the
    * `invoice_settings.default_payment_method` field instead.
+   * @remarks **Difference from Stripe:** Stripe's default source is a bank account or card ID. Zoneless's default source is a linked Solana wallet ID (`src_z_` prefix).
    */
   default_source: string | null;
   /**
@@ -189,7 +194,7 @@ export interface CustomerCashBalance {
   settings: {
     /** The configuration for how funds that land in the customer cash balance are reconciled. */
     reconciliation_mode: 'automatic' | 'manual';
-    /** A flag to indicate if reconciliation mode returned is the user's default or is specific to this customer cash balance. */
+    /** A flag to indicate if the reconciliation mode returned is the platform's default or is specific to this customer's cash balance. */
     using_merchant_default: boolean;
   };
 }
@@ -293,17 +298,29 @@ export interface CustomerSource {
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: string;
-  /** The account this wallet belongs to. Only applicable on Accounts (not customers or recipients). */
+  /** The account this wallet belongs to. Only applicable on Accounts (not customers). */
   account: string | null;
   /** The name of the person or business that owns the wallet. */
   account_holder_name: string | null;
-  /** The type of entity that holds the account. This can be either individual or company. */
+  /**
+   * The type of entity that holds the wallet.
+   * @value individual A person who owns the wallet.
+   * @value company A business entity that owns the wallet.
+   */
   account_holder_type: 'individual' | 'company' | null;
-  /** @zoneless_extension The Solana account type. Equivalent to Stripe's bank account_type. */
+  /**
+   * @zoneless_extension The Solana account type. Equivalent to Stripe's bank account_type.
+   */
   account_type: string | null;
-  /** A set of available payout methods for this wallet. Only values from this set should be passed as the method when creating a payout. */
+  /**
+   * A set of available payout methods for this wallet. Only values from this set should be passed as the method when creating a payout.
+   * @value instant Immediate transfer to the wallet.
+   * @value standard Standard transfer timing.
+   */
   available_payout_methods: ['standard' | 'instant'] | null;
-  /** @zoneless_extension Name of the wallet provider associated with the address (e.g., PHANTOM). Equivalent to Stripe's bank_name. */
+  /**
+   * @zoneless_extension Name of the wallet provider associated with the address (e.g., PHANTOM). Equivalent to Stripe's bank_name.
+   */
   bank_name: string | null;
   /** Two-letter ISO code representing the country the wallet's owner is located in. */
   country: string;
@@ -317,16 +334,16 @@ export interface CustomerSource {
   last4: string;
   /** Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. */
   metadata: Record<string, string> | null;
-  /** @zoneless_extension Not applicable to Solana wallets; retained for Stripe API parity. */
+  /**
+   * @zoneless_extension Not applicable to Solana wallets; retained for Stripe API parity.
+   */
   routing_number: string | null;
   /**
-   * For wallets, possible values are new, validated, verified, verification_failed,
-   * tokenized_account_number_deactivated or errored. A wallet that hasn't had any activity or
-   * validation performed is new. If Zoneless can determine that the wallet exists, its status
-   * will be validated. If customer wallet ownership verification has succeeded, the status will
-   * be verified. If the verification failed for any reason, the status will be
-   * verification_failed. If a payout sent to this wallet fails, we'll set the status to errored
-   * and will not continue to send scheduled payouts until the wallet details are updated.
+   * A wallet that hasn't had any activity or validation performed is `new`. If Zoneless can
+   * determine that the wallet exists, its status is `validated`. If customer wallet ownership
+   * verification succeeds, the status is `verified`. If a payout sent to this wallet fails, we
+   * set the status to `errored` and stop sending scheduled payouts until the wallet details are
+   * updated.
    */
   status:
     | 'new'
@@ -343,7 +360,13 @@ export interface CustomerSource {
 
 /** Tax details for the customer. */
 export interface CustomerTax {
-  /** Surfaces if automatic tax computation is possible given the current customer location information. */
+  /**
+   * Surfaces if automatic tax computation is possible given the current customer location information.
+   * @value failed There was an error determining the customer's location. Retrieve the customer to try again.
+   * @value not_collecting The customer is located in a country or state where you're not registered to collect tax.
+   * @value supported The customer is located in a country or state where you're collecting tax.
+   * @value unrecognized_location The customer's location couldn't be determined.
+   */
   automatic_tax:
     | 'failed'
     | 'not_collecting'
@@ -360,7 +383,10 @@ export interface CustomerTax {
     /** The identified tax state, county, province, or region of the customer. */
     state: string | null;
   } | null;
-  /** The tax calculation provider used for location resolution. Always zoneless, since Zoneless does not support third-party tax providers. */
+  /**
+   * The tax calculation provider used for location resolution.
+   * @remarks **Difference from Stripe:** Stripe supports third-party tax providers. Zoneless doesn't, so this is always `zoneless`.
+   */
   provider: 'zoneless';
 }
 
@@ -443,12 +469,18 @@ export interface CustomerTaxId {
     customer: string | null;
     /** The Account representing the customer being referenced when type is customer. */
     customer_account: string | null;
-    /** Type of owner referenced. */
+    /**
+     * Type of owner referenced.
+     * @value account Indicates an account is being referenced.
+     * @value application Indicates an application is being referenced.
+     * @value customer Indicates a customer is being referenced.
+     * @value self Indicates that the account being referenced is the account making the API request.
+     */
     type: 'account' | 'application' | 'customer' | 'self';
   } | null;
   /**
-   * Type of the tax ID, e.g. us_ein, eu_vat, gb_vat, jp_trn. Stripe supports 100+
-   * country-specific values; kept as a plain string here for maintainability.
+   * Type of the tax ID, e.g. `us_ein`, `eu_vat`, `gb_vat`, `jp_trn`.
+   * @remarks **Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a plain string for maintainability.
    */
   type: string;
   /** Value of the tax ID. */

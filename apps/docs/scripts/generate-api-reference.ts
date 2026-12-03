@@ -8,11 +8,13 @@ import {
 } from '@zoneless/openapi';
 import type {
   Attribute,
+  AttributesBlock,
   DocPage,
   DocSubSection,
   EnumValue,
   LeftContentBlock,
 } from '../src/app/pages/docs/data/types';
+import { PRIMARY_ATTRIBUTES } from './reference-layout';
 
 /**
  * Generates the API reference pages from the OpenAPI spec, as the page data
@@ -32,6 +34,7 @@ interface Schema {
   required?: string[];
   items?: Schema;
   anyOf?: Schema[];
+  allOf?: Schema[];
   additionalProperties?: boolean | Schema;
   examples?: unknown[];
   'x-zoneless-extension'?: boolean;
@@ -54,16 +57,17 @@ interface Parameter {
   example?: unknown;
 }
 
+type Content = Record<string, { schema: Schema; example?: unknown }>;
+
 interface Operation {
   summary: string;
   description: string;
   tags: string[];
+  externalDocs?: { url: string };
   'x-zoneless-notes'?: Note[];
   parameters?: Parameter[];
-  requestBody?: {
-    content: Record<string, { schema: Schema; example?: unknown }>;
-  };
-  responses: Record<string, { content?: Record<string, { schema: Schema }> }>;
+  requestBody?: { content: Content };
+  responses: Record<string, { description?: string; content?: Content }>;
 }
 
 interface Tag {
@@ -77,6 +81,7 @@ interface Tag {
 interface Spec {
   tags: Tag[];
   paths: Record<string, Record<string, Operation>>;
+  webhooks?: Record<string, { post: Operation }>;
   components: { schemas: Record<string, Schema> };
 }
 
@@ -93,6 +98,14 @@ const DOCS_URL = 'https://docs.zoneless.com';
 const API_KEY = 'sk_live_z_YOUR_API_KEY';
 const CURL_URL = 'https://api.yourdomain.com';
 const SDK_URL = 'https://api.zoneless.com';
+/** The response description the spec gives an operation that does not say what it returns. */
+const NO_RETURNS = 'Successful response.';
+/** Shown beside a field that holds an ID and can hold the object instead. */
+const EXPAND_TOOLTIP = {
+  label: 'Expandable',
+  content:
+    'This can be <a href="/expanding_objects">expanded</a> into an object with the <code>expand</code> request parameter.',
+};
 
 function Camel(snake: string): string {
   return snake
@@ -114,9 +127,21 @@ function Singular(plural: string): string {
   return plural.replace(/ies$/, 'y').replace(/s$/, '');
 }
 
+/** The tags whose pages are not at the address their name would give. */
+const GROUP_IDS: Record<string, string> = {
+  'External Accounts': 'external-wallets',
+  'Invoice Items': 'invoiceitems',
+  'Subscription Items': 'subscriptionitems',
+  'Top-ups': 'topups',
+};
+
 /** `Account Links` is the `account-links` group of pages. */
 function GroupId(tag: string): string {
-  return tag.toLowerCase().replace(/\s/g, '-');
+  return GROUP_IDS[tag] ?? tag.toLowerCase().replace(/\s/g, '-');
+}
+
+function RefName(schema: Schema): string | undefined {
+  return schema.$ref?.replace('#/components/schemas/', '');
 }
 
 /**
@@ -129,6 +154,7 @@ function Html(markdown: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text: string, url: string) => {
       const href = url.startsWith(DOCS_URL) ? url.slice(DOCS_URL.length) : url;
       return `<a href="${href}">${text}</a>`;
@@ -137,6 +163,10 @@ function Html(markdown: string): string {
 
 function Paragraphs(markdown: string): string[] {
   return markdown.split(/\n\s*\n/).map(Html);
+}
+
+function ParagraphBlocks(paragraphs: string[]): LeftContentBlock[] {
+  return paragraphs.map((text) => ({ type: 'paragraph', text, html: true }));
 }
 
 function Callouts(notes: Note[] = []): LeftContentBlock[] {
@@ -154,40 +184,75 @@ function Callouts(notes: Note[] = []): LeftContentBlock[] {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class Attributes {
-  constructor(private readonly schemas: Record<string, Schema>) {}
+  /**
+   * `resources` are the component schemas with reference pages of their
+   * own, each with a sentence that links to its object page.
+   */
+  constructor(
+    private readonly schemas: Record<string, Schema>,
+    private readonly resources: Map<string, string>
+  ) {}
 
-  /** The attributes of an object schema, in the order the spec lists them. */
-  Of(schema: Schema, showRequired: boolean): Attribute[] {
+  /**
+   * The attributes of an object schema, in the order the spec lists them.
+   * `ancestors` are the components the schema is nested inside.
+   */
+  Of(
+    schema: Schema,
+    showRequired: boolean,
+    ancestors: string[] = []
+  ): Attribute[] {
     const { properties = {}, required = [] } = this.Resolve(schema);
     return Object.entries(properties).map(([name, property]) =>
-      this.Attribute(name, property, showRequired && required.includes(name))
+      this.Attribute(
+        name,
+        property,
+        showRequired,
+        required.includes(name),
+        ancestors
+      )
     );
   }
 
   Resolve(schema: Schema): Schema {
-    const name = schema.$ref?.replace('#/components/schemas/', '');
-    return name ? this.schemas[name] : schema;
+    return this.schemas[RefName(schema) ?? ''] ?? schema;
   }
 
   private Attribute(
     name: string,
     property: Schema,
-    isRequired: boolean
+    showRequired: boolean,
+    isRequired: boolean,
+    ancestors: string[]
   ): Attribute {
     const options = (property.anyOf ?? [property]).flatMap((option) =>
       [option.type ?? []].flat().length > 1
         ? [option.type ?? []].flat().map((type) => ({ ...option, type }))
         : [option]
     );
-    const isNullable = options.some((option) => option.type === 'null');
-    const [value = {}] = options.filter((option) => option.type !== 'null');
+    const values = options.filter((option) => option.type !== 'null');
+    // An ID that the `expand` parameter turns into the object it names.
+    const isExpandable =
+      values.some((option) => option.type === 'string') &&
+      values.some((option) => this.IsApiObject(option));
+    const value: Schema = isExpandable ? { type: 'string' } : values[0] ?? {};
     const resolved = this.Resolve(value);
-    const values = (resolved.enum ?? []).filter(
-      (item): item is string => typeof item === 'string'
+    const item = resolved.items ?? value;
+    const enumValues = (this.Resolve(item).enum ?? []).filter(
+      (each): each is string => typeof each === 'string'
     );
-    const item = resolved.items && this.Resolve(resolved.items);
-    const nested = item?.properties ? item : resolved;
-    const description = property.description ?? resolved.description ?? '';
+    const [description = '', ...remarks] = Paragraphs(
+      property.description ?? resolved.description ?? ''
+    );
+    const children = this.Children(item, showRequired, ancestors);
+    // Another resource's fields are on its own pages.
+    const elsewhere = this.resources.get(RefName(item) ?? '');
+    const notes = [
+      ...remarks,
+      ...(elsewhere && !ancestors.includes(RefName(item) ?? '')
+        ? [elsewhere]
+        : []),
+    ];
 
     return {
       name,
@@ -196,15 +261,44 @@ class Attributes {
         property['x-zoneless-extension']
           ? '<strong>Zoneless extension:</strong> '
           : ''
-      }${Html(description)}`,
-      ...(isNullable && { nullable: true }),
-      ...(isRequired && { required: true }),
+      }${description}`,
+      ...(values.length < options.length && { nullable: true }),
+      ...(showRequired && isRequired && { required: true }),
+      ...(isExpandable && { tooltip: EXPAND_TOOLTIP }),
       // A field that can only hold one value says so in its description.
-      ...(values.length > 1 && {
-        enumValues: this.EnumValues(values, property['x-enumDescriptions']),
+      ...(enumValues.length > 1 && {
+        enumValues: this.EnumValues(enumValues, property['x-enumDescriptions']),
       }),
-      ...(nested.properties && { children: this.Of(nested, isRequired) }),
+      ...(notes.length > 0 && { enumNote: notes.join('<br/><br/>') }),
+      ...(children.length > 0 && { children }),
     };
+  }
+
+  /**
+   * The fields of a nested object, or of each item of an array. A resource
+   * with pages of its own is not repeated inside another, and neither is an
+   * object inside itself.
+   */
+  private Children(
+    item: Schema,
+    showRequired: boolean,
+    ancestors: string[]
+  ): Attribute[] {
+    const name = RefName(item);
+    const isElsewhere =
+      name !== undefined &&
+      (this.resources.has(name) || ancestors.includes(name));
+    if (isElsewhere || !this.Resolve(item).properties) {
+      return [];
+    }
+    return this.Of(item, showRequired, name ? [...ancestors, name] : ancestors);
+  }
+
+  private IsApiObject(schema: Schema): boolean {
+    return (
+      schema.$ref !== undefined &&
+      this.Resolve(schema).properties?.['object']?.enum?.length === 1
+    );
   }
 
   private EnumValues(
@@ -231,6 +325,37 @@ class Attributes {
     }
     return typeof schema.type === 'string' ? schema.type : 'object';
   }
+}
+
+/**
+ * Splits a page's attributes into the ones shown first and the ones under
+ * "More attributes", where `reference-layout.ts` says which come first.
+ */
+function AttributesBlockOf(
+  attributes: Attribute[],
+  group: string,
+  pageId: string
+): AttributesBlock {
+  const primary = PRIMARY_ATTRIBUTES[group]?.[pageId];
+  if (!primary) {
+    return { type: 'attributes', attributes };
+  }
+  const byName = new Map(
+    attributes.map((attribute) => [attribute.name, attribute])
+  );
+  const unknown = primary.filter((name) => !byName.has(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `reference-layout.ts lists ${unknown.join(
+        ', '
+      )} for ${group}/${pageId}, which the spec does not have`
+    );
+  }
+  return {
+    type: 'attributes',
+    attributes: primary.map((name) => byName.get(name) as Attribute),
+    moreAttributes: attributes.filter(({ name }) => !primary.includes(name)),
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -346,7 +471,8 @@ function NodeExample(
   ].join('\n');
 }
 
-function PythonLiteral(value: unknown, indent: string): string {
+/** A value as Python writes it. With an indent, a dictionary has a line for each key. */
+function PythonLiteral(value: unknown, indent?: string): string {
   if (value === null) {
     return 'None';
   }
@@ -354,42 +480,53 @@ function PythonLiteral(value: unknown, indent: string): string {
     return value ? 'True' : 'False';
   }
   if (Array.isArray(value)) {
-    return `[${value.map((item) => PythonLiteral(item, indent)).join(', ')}]`;
+    return `[${value.map((item) => PythonLiteral(item)).join(', ')}]`;
   }
-  if (typeof value === 'object') {
-    const inner = `${indent}    `;
-    const entries = Object.entries(value).map(
-      ([key, item]) =>
-        `${inner}${JSON.stringify(key)}: ${PythonLiteral(item, inner)},`
-    );
-    return ['{', ...entries, `${indent}}`].join('\n');
+  if (typeof value !== 'object') {
+    return JSON.stringify(value);
   }
-  return JSON.stringify(value);
+  const inner = indent === undefined ? undefined : `${indent}    `;
+  const entries = Object.entries(value).map(
+    ([key, item]) => `${JSON.stringify(key)}: ${PythonLiteral(item, inner)}`
+  );
+  return inner === undefined
+    ? `{${entries.join(', ')}}`
+    : ['{', ...entries.map((entry) => `${inner}${entry},`), `${indent}}`].join(
+        '\n'
+      );
 }
 
-/** Laid out the way Black would: on one line if it fits, otherwise one argument per line. */
+/**
+ * Laid out the way Black would: on one line if it fits, then with an argument
+ * on each line, then with each dictionary key on its own line.
+ */
 function PythonExample(
   call: string,
   variable: string,
   ids: string[],
   params?: object
 ): string {
+  const lineLength = 88;
   const start = `${variable} = client.v1.${call}(`;
-  const oneLine = `${start}${ids.map((id) => JSON.stringify(id)).join(', ')})`;
-  const args = [
+  const Arguments = (indent?: string): string[] => [
     ...ids.map((id) => JSON.stringify(id)),
-    ...(params ? [PythonLiteral(params, '    ')] : []),
+    ...(params ? [PythonLiteral(params, indent)] : []),
+  ];
+  const Stacked = (args: string[]): string =>
+    [
+      start,
+      ...args.map((arg) => `    ${arg}${args.length > 1 ? ',' : ''}`),
+      ')',
+    ].join('\n');
+  const layouts = [
+    `${start}${Arguments().join(', ')})`,
+    Stacked(Arguments()),
+    Stacked(Arguments('    ')),
   ];
   const statement =
-    !params && oneLine.length <= 88
-      ? oneLine
-      : [
-          start,
-          args
-            .map((arg) => `    ${arg}${args.length > 1 ? ',' : ''}`)
-            .join('\n'),
-          ')',
-        ].join('\n');
+    layouts.find((layout) =>
+      layout.split('\n').every((line) => line.length <= lineLength)
+    ) ?? layouts[2];
   return [
     'from zoneless import ZonelessClient',
     '',
@@ -412,8 +549,25 @@ class Reference {
   private readonly services: Service[];
 
   constructor(private readonly spec: Spec) {
-    this.attributes = new Attributes(spec.components.schemas);
     this.services = BuildSdkServices(spec).all;
+    this.attributes = new Attributes(
+      spec.components.schemas,
+      new Map(
+        this.services.flatMap((service): [string, string][] => {
+          const [tag] = service.methods[0]?.operation.tags ?? [];
+          return service.kind === 'resource' && service.component && tag
+            ? [[service.component, this.SeeObject(tag)]]
+            : [];
+        })
+      )
+    );
+  }
+
+  /** `See the Subscription object.`, linked to that object's page. */
+  private SeeObject(tag: string): string {
+    const described = this.spec.tags.find(({ name }) => name === tag);
+    const name = described?.['x-zoneless-object-name'] ?? Singular(tag);
+    return `See the <a href="/${GroupId(tag)}/object">${name} object</a>.`;
   }
 
   /** One file of pages for each resource the spec describes. */
@@ -471,7 +625,7 @@ class Reference {
     methods: { method: Method }[]
   ): DocPage {
     const [description, ...paragraphs] = Paragraphs(tag.description);
-    const schema = this.spec.components.schemas[component];
+    const events = this.Events(component);
     return {
       id: 'object',
       title,
@@ -483,28 +637,24 @@ class Reference {
         pageId: method.name,
         title: method.operation.summary,
       })),
+      ...(events.length > 0 && { events }),
       sections: [
         {
           left: [
             ...Callouts(tag['x-zoneless-notes']),
-            ...paragraphs.map(
-              (text): LeftContentBlock => ({
-                type: 'paragraph',
-                text,
-                html: true,
-              })
-            ),
+            ...ParagraphBlocks(paragraphs),
             { type: 'heading', level: 2, text: 'Attributes' },
-            {
-              type: 'attributes',
-              attributes: this.attributes.Of(schema, false),
-            },
+            AttributesBlockOf(
+              this.attributes.Of({ $ref: component }, false, [component]),
+              GroupId(tag.name),
+              'object'
+            ),
           ],
           right: [
             {
               type: 'object',
               title: title.toUpperCase(),
-              code: this.Sample(component),
+              code: JSON.stringify(this.Sample(component), null, 2),
             },
           ],
         },
@@ -521,32 +671,30 @@ class Reference {
       (filled, name, index) => filled.replace(`{${name}}`, ids[index]),
       method.path
     );
-    const name = tag['x-zoneless-object-name'];
-    const variable = Snake(Camel(method.isList ? tag.name : name));
+    const variable = this.ReturnsDeleted(method)
+      ? 'deleted'
+      : Snake(Camel(method.isList ? tag.name : tag['x-zoneless-object-name']));
     const endpoint = { method: Verb(method), path: DocsPath(method.path) };
 
     return {
       id: method.name,
       title: operation.summary,
       description,
+      ...(operation.externalDocs && {
+        stripeDocsUrl: operation.externalDocs.url,
+      }),
       endpoints: [endpoint],
       sections: [
         {
           left: [
             ...Callouts(operation['x-zoneless-notes']),
-            ...paragraphs.map(
-              (text): LeftContentBlock => ({
-                type: 'paragraph',
-                text,
-                html: true,
-              })
-            ),
+            ...ParagraphBlocks(paragraphs),
             { type: 'heading', level: 2, text: 'Parameters' },
             parameters.length > 0
-              ? { type: 'attributes', attributes: parameters }
+              ? AttributesBlockOf(parameters, GroupId(tag.name), method.name)
               : { type: 'paragraph', text: 'No parameters.' },
             { type: 'heading', level: 2, text: 'Returns' },
-            { type: 'paragraph', text: Returns(method), html: true },
+            ...ParagraphBlocks(this.Returns(method)),
           ],
           right: [
             {
@@ -583,7 +731,7 @@ class Reference {
             {
               type: 'object',
               title: 'RESPONSE',
-              code: this.Sample(method.component),
+              code: JSON.stringify(this.Response(method), null, 2),
             },
           ],
         },
@@ -616,12 +764,72 @@ class Reference {
     ];
   }
 
-  private Sample(component: string): string {
+  /** The events whose payload is this object. */
+  private Events(component: string): Attribute[] {
+    return Object.entries(this.spec.webhooks ?? {})
+      .filter(([, { post }]) =>
+        post.requestBody?.content[JSON_CONTENT].schema.allOf?.some(
+          (part) =>
+            RefName(part.properties?.['data']?.properties?.['object'] ?? {}) ===
+            component
+        )
+      )
+      .map(([name, { post }]) => ({
+        name,
+        type: 'event',
+        description: Html(post.description),
+      }));
+  }
+
+  /** What the spec says the call returns, or a sentence naming the object. */
+  private Returns(method: Method): string[] {
+    const description = this.SuccessResponse(method).description;
+    if (description && description !== NO_RETURNS) {
+      return Paragraphs(description);
+    }
+    const article = /^[AEIOU]/.test(method.component) ? 'an' : 'a';
+    return [
+      `Returns ${article} <code>${method.component}</code> object if the call succeeds.`,
+    ];
+  }
+
+  private SuccessResponse(method: Method): Operation['responses'][string] {
+    const [, response] =
+      Object.entries(method.operation.responses).find(
+        ([code]) => code !== 'default'
+      ) ?? [];
+    return response ?? {};
+  }
+
+  /** True for a delete that answers with the object's ID and `deleted: true`. */
+  private ReturnsDeleted(method: Method): boolean {
+    const schema = this.SuccessResponse(method).content?.[JSON_CONTENT].schema;
+    return Boolean(
+      this.attributes.Resolve(schema ?? {}).properties?.['deleted']
+    );
+  }
+
+  private Response(method: Method): object {
+    const sample = this.Sample(method.component);
+    if (method.isList) {
+      return {
+        object: 'list',
+        url: method.path,
+        has_more: false,
+        data: [sample],
+      };
+    }
+    return this.ReturnsDeleted(method)
+      ? { id: sample['id'], object: sample['object'], deleted: true }
+      : sample;
+  }
+
+  private Sample(component: string): Record<string, unknown> {
     const [example] = this.spec.components.schemas[component].examples ?? [];
     if (!example) {
       throw new Error(`${component} has no example object`);
     }
-    return JSON.stringify(example, null, 2);
+    return example as Record<string, unknown>;
   }
 }
 
@@ -632,11 +840,6 @@ function Verb(method: Method): 'GET' | 'POST' | 'DELETE' {
 /** `/v1/accounts/:account/login_links`, the way the docs write a path. */
 function DocsPath(path: string): string {
   return path.replace(/\{(\w+)\}/g, ':$1');
-}
-
-function Returns(method: Method): string {
-  const article = /^[AEIOU]/.test(method.component) ? 'an' : 'a';
-  return `Returns ${article} <code>${method.component}</code> object if the call succeeds.`;
 }
 
 export function GenerateApiReference(): Map<string, string> {

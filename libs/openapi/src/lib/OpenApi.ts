@@ -71,6 +71,10 @@ export interface ApiOperation {
   connectedAccount?: 'required' | 'optional';
   notes?: ApiNote[];
   example?: ApiExample;
+  /** What a successful call returns, in a sentence or two. */
+  returns?: string;
+  /** The page of Stripe's API reference for the same endpoint. */
+  stripeDocsUrl?: string;
 }
 
 export interface JsonSchema {
@@ -119,6 +123,7 @@ export interface OpenApiOperation {
   tags?: string[];
   'x-zoneless-extension'?: boolean;
   'x-zoneless-notes'?: ApiNote[];
+  externalDocs?: { description: string; url: string };
   parameters?: (OpenApiParameter | { $ref: string })[];
   requestBody?: { required?: boolean; content: OpenApiContent };
   responses: Record<string, { description: string; content?: OpenApiContent }>;
