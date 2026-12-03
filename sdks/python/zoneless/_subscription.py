@@ -482,7 +482,7 @@ class Subscription(ZonelessObject):
     """
     Date when the subscription was first created. The date might differ from the created date due to backdating.
     """
-    status: Literal["active", "canceled", "unpaid", "incomplete", "incomplete_expired", "trialing", "past_due", "paused"]
+    status: Literal["active", "canceled", "incomplete", "incomplete_expired", "trialing", "past_due", "unpaid", "paused"]
     """
     Possible values are incomplete, incomplete_expired, trialing, active, past_due, canceled, unpaid, or paused.
     

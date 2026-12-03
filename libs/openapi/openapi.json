@@ -55,6 +55,22 @@
       ]
     },
     {
+      "name": "Charges",
+      "description": "The Charge object represents a single attempt to move money into your Zoneless account. PaymentIntent confirmation is the most common way to create Charges. Some legacy payment flows create Charges directly, which is not recommended for new integrations.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/charges"
+      },
+      "x-zoneless-object-name": "Charge",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "Charges track a payment attempt settled in USDC. Prefer creating PaymentIntents and confirming them. Confirmation creates the Charge used to record the wallet payment."
+        }
+      ]
+    },
+    {
       "name": "Customers",
       "description": "This object represents a customer of your business. Use it to create recurring subscriptions, save wallet and contact information, and track USDC payments that belong to the same customer.",
       "externalDocs": {
@@ -99,6 +115,22 @@
           "variant": "info",
           "title": "Key concept:",
           "text": "Login links are for returning users who have already completed onboarding. For new accounts that need to complete onboarding, use [Account Links](https://docs.zoneless.com/account-links/object) instead."
+        }
+      ]
+    },
+    {
+      "name": "Payment Intents",
+      "description": "A PaymentIntent guides you through collecting a payment from your customer. Create one PaymentIntent per order or customer session, then reference it later to inspect the history of payment attempts for that session.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/payment_intents"
+      },
+      "x-zoneless-object-name": "PaymentIntent",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Key concept:",
+          "text": "A PaymentIntent transitions through multiple statuses as the customer authorizes a USDC wallet payment on Solana. Successful confirmation creates at most one Charge."
         }
       ]
     },
@@ -2132,6 +2164,17 @@
         "summary": "Create a charge",
         "description": "Creates a charge directly. This is retained for API compatibility; for new integrations, create and confirm a PaymentIntent, which creates the Charge for you.",
         "tags": ["Charges"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Prefer Payment Intents:",
+            "text": "Creating Charges directly is retained for API compatibility. For new integrations, create and confirm a PaymentIntent so wallet authorization and on-chain settlement are handled correctly."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/charges/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -2303,13 +2346,20 @@
                   }
                 },
                 "required": ["amount"]
+              },
+              "example": {
+                "amount": 2500,
+                "currency": "usdc",
+                "source": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+                "customer": "cus_z_NffrFeUfNV2Hib",
+                "description": "Order #4821"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns the charge object if the charge succeeded. This call raises an error if something goes wrong, for example an invalid source or insufficient available balance.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2335,6 +2385,10 @@
         "summary": "List all charges",
         "description": "Returns a list of charges you've previously created. The charges are returned in sorted order, with the most recent charges appearing first.",
         "tags": ["Charges"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/charges/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -2406,7 +2460,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "payment_intent",
@@ -2438,7 +2493,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` charges, starting after charge `starting_after`. Each entry in the array is a separate `Charge` object. If no more charges are available, the resulting array is empty. If you provide a non-existent customer ID, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2489,6 +2544,10 @@
         "summary": "Capture a charge",
         "description": "Captures the payment of an existing, uncaptured charge that was created with `capture` set to `false`. Uncaptured payments expire a set number of days after they are created (7 by default), after which capture attempts fail.",
         "tags": ["Charges"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/charges/capture"
+        },
         "parameters": [
           {
             "name": "charge",
@@ -2496,7 +2555,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -2564,7 +2624,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the charge object, with an updated `captured` property (set to `true`). Capturing a charge succeeds unless the charge is already refunded, expired, captured, or an invalid capture amount is specified, in which case this method raises an error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2592,6 +2652,10 @@
         "summary": "Update a charge",
         "description": "Updates the specified charge by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
         "tags": ["Charges"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/charges/update"
+        },
         "parameters": [
           {
             "name": "charge",
@@ -2599,7 +2663,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -2712,13 +2777,18 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "shipping": "express"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the charge object if the update succeeded. This call raises an error if update parameters are invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2744,6 +2814,10 @@
         "summary": "Retrieve a charge",
         "description": "Retrieves the details of a charge that has previously been created.",
         "tags": ["Charges"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/charges/retrieve"
+        },
         "parameters": [
           {
             "name": "charge",
@@ -2751,7 +2825,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a"
           },
           {
             "name": "expand",
@@ -2770,7 +2845,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a charge if a valid identifier was provided, and raises an error otherwise.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9406,6 +9481,10 @@
         "summary": "Create a PaymentIntent",
         "description": "Creates a PaymentIntent object. After creation, attach a payment method and confirm the PaymentIntent to continue the payment. Create exactly one PaymentIntent per order or checkout session.",
         "tags": ["Payment Intents"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment_intents/create"
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -9553,7 +9632,7 @@
                     "enum": ["automatic", "automatic_async", "manual"]
                   },
                   "confirm": {
-                    "description": "Set to `true` to attempt to confirm this PaymentIntent immediately. Defaults to `false`.",
+                    "description": "Set to `true` to attempt to confirm this PaymentIntent immediately. Defaults to `false`.\n\nConfirming at creation is not yet supported, and a request that sets this to `true` is rejected. Create the PaymentIntent, then complete payment through your checkout or wallet flow.",
                     "type": "boolean"
                   },
                   "confirmation_method": {
@@ -9567,7 +9646,7 @@
                   },
                   "currency": {
                     "default": "usdc",
-                    "description": "Currency code, in lowercase. Defaults to `usdc`.",
+                    "description": "Currency code, in lowercase. Defaults to `usdc`, the only currency accepted.",
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4
@@ -9975,13 +10054,20 @@
                   }
                 },
                 "required": ["amount"]
+              },
+              "example": {
+                "amount": 3500,
+                "currency": "usdc",
+                "automatic_payment_methods": {
+                  "enabled": true
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Successful response.",
+            "description": "Returns a PaymentIntent object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10007,6 +10093,10 @@
         "summary": "List all PaymentIntents",
         "description": "Returns a list of PaymentIntents.",
         "tags": ["Payment Intents"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment_intents/list"
+        },
         "parameters": [
           {
             "name": "created",
@@ -10087,7 +10177,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
-            }
+            },
+            "example": 3
           },
           {
             "name": "starting_after",
@@ -10120,7 +10211,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` PaymentIntents, starting after PaymentIntent `starting_after`. Each entry in the array is a separate `PaymentIntent` object. If no more PaymentIntents are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10171,6 +10262,10 @@
         "summary": "Update a PaymentIntent",
         "description": "Updates properties on a PaymentIntent object without confirming. A PaymentIntent can only be updated while its status is `requires_payment_method`, `requires_confirmation`, or `requires_action`.",
         "tags": ["Payment Intents"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment_intents/update"
+        },
         "parameters": [
           {
             "name": "intent",
@@ -10178,7 +10273,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -10623,13 +10719,18 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "9142"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a PaymentIntent object.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10655,6 +10756,10 @@
         "summary": "Retrieve a PaymentIntent",
         "description": "Retrieves the details of a PaymentIntent that has previously been created.",
         "tags": ["Payment Intents"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment_intents/retrieve"
+        },
         "parameters": [
           {
             "name": "intent",
@@ -10662,14 +10767,16 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b"
           },
           {
             "name": "client_secret",
             "in": "query",
             "required": false,
-            "description": "The client secret of the PaymentIntent. Required when retrieving with a publishable key.",
+            "description": "The client secret of the PaymentIntent.",
             "schema": {
+              "x-zoneless-required": "Required if you use a publishable key",
               "type": "string"
             }
           },
@@ -10690,7 +10797,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a PaymentIntent if a valid identifier was provided.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10718,6 +10825,10 @@
         "summary": "Cancel a PaymentIntent",
         "description": "Cancels a PaymentIntent whose status is `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action`, or (in rare cases) `processing`. After cancellation, no additional charges are made and operations on the PaymentIntent fail with an error.",
         "tags": ["Payment Intents"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment_intents/cancel"
+        },
         "parameters": [
           {
             "name": "intent",
@@ -10725,7 +10836,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -10756,13 +10868,16 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "cancellation_reason": "requested_by_customer"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns a PaymentIntent object if the cancellation succeeds. Returns an error if the PaymentIntent is already canceled or isn't in a cancelable state.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10790,6 +10905,10 @@
         "summary": "List amount details line items",
         "description": "Lists all line items under `amount_details` for a given PaymentIntent.",
         "tags": ["Payment Intents"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/payment_intents/amount_details_line_items"
+        },
         "parameters": [
           {
             "name": "intent",
@@ -10797,7 +10916,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b"
           },
           {
             "name": "ending_before",
@@ -10845,7 +10965,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` line items for the given PaymentIntent, starting after line item `starting_after`. Each entry in the array is a separate line item object. If no more line items are available, the resulting array is empty.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10873,6 +10993,27 @@
                     }
                   },
                   "required": ["object", "data", "has_more", "url"]
+                },
+                "example": {
+                  "object": "list",
+                  "url": "/v1/payment_intents/pi_z_3PqK8mLkdIwHu7ix2nR5wT9b/amount_details_line_items",
+                  "has_more": false,
+                  "data": [
+                    {
+                      "id": "uli_z_K8mWqR2vLpQbNx",
+                      "object": "payment_intent_amount_details_line_item",
+                      "discount_amount": 75,
+                      "payment_method_options": null,
+                      "product_code": "SKU214",
+                      "product_name": "Ceramic Mug",
+                      "quantity": 1,
+                      "tax": {
+                        "total_tax_amount": 28
+                      },
+                      "unit_cost": 3500,
+                      "unit_of_measure": "each"
+                    }
+                  ]
                 }
               }
             }
@@ -25733,7 +25874,7 @@
             "$ref": "#/components/schemas/ChargeBillingDetails"
           },
           "calculated_statement_descriptor": {
-            "description": "The full statement descriptor after static and dynamic portions are combined. Retained for API compatibility; USDC transfers on Solana do not display bank statement descriptors.",
+            "description": "The full statement descriptor after static and dynamic portions are combined. Retained for API compatibility; USDC transfers on Solana do not display bank statement descriptors.\n\n**Difference from Stripe:** Blockchain payments have no card network statement descriptor. This field is typically `null`.",
             "type": ["string", "null"]
           },
           "captured": {
@@ -25746,12 +25887,22 @@
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.\n\n**Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.",
             "type": "string"
           },
           "customer": {
             "description": "ID of the customer this charge is for, if one exists.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Customer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "description": {
             "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
@@ -25778,7 +25929,7 @@
             "type": ["object", "null"],
             "properties": {
               "stripe_report": {
-                "description": "Automated fraud assessment value. If set, the value is `fraudulent`.",
+                "description": "Automated fraud assessment value. If set, the value is `fraudulent`.\n\n**Note:** Field name retained for API compatibility. Prefer `user_report` for your own assessments.",
                 "type": ["string", "null"],
                 "enum": ["fraudulent", null]
               },
@@ -25828,7 +25979,7 @@
             "type": ["string", "null"]
           },
           "payment_method_details": {
-            "description": "Details about the payment method at the time of the transaction.",
+            "description": "Details about the payment method at the time of the transaction.\n\n**Difference from Stripe:** Zoneless charges typically use `type: \"crypto\"` with USDC wallet details. Other payment method hashes may appear for API compatibility but are not used for settlement.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChargePaymentMethodDetails"
@@ -25977,7 +26128,12 @@
           "status": {
             "description": "The status of the payment.",
             "type": "string",
-            "enum": ["pending", "succeeded", "failed"]
+            "enum": ["pending", "failed", "succeeded"],
+            "x-enumDescriptions": {
+              "succeeded": "The charge succeeded.",
+              "pending": "The charge is authorized but not yet captured, or still processing.",
+              "failed": "The charge failed."
+            }
           },
           "transfer": {
             "description": "ID of the transfer to the destination account (only applicable if the charge was created using destination / transfer data).",
@@ -26055,6 +26211,94 @@
           "transfer_data",
           "transfer_group",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a",
+            "object": "charge",
+            "amount": 2500,
+            "amount_captured": 2500,
+            "amount_refunded": 0,
+            "application": null,
+            "application_fee": null,
+            "application_fee_amount": null,
+            "balance_transaction": "txn_z_3NqR2xLkdIwHu7ix2bR9nT4c",
+            "billing_details": {
+              "address": {
+                "city": null,
+                "country": null,
+                "line1": null,
+                "line2": null,
+                "postal_code": null,
+                "state": null
+              },
+              "email": "ava.chen@example.com",
+              "name": "Ava Chen",
+              "phone": null,
+              "tax_id": null
+            },
+            "calculated_statement_descriptor": null,
+            "captured": true,
+            "created": 1716234567,
+            "currency": "usdc",
+            "customer": "cus_z_NffrFeUfNV2Hib",
+            "description": "Order #4821",
+            "disputed": false,
+            "failure_balance_transaction": null,
+            "failure_code": null,
+            "failure_message": null,
+            "fraud_details": {},
+            "livemode": false,
+            "metadata": {},
+            "on_behalf_of": null,
+            "outcome": {
+              "advice_code": null,
+              "network_advice_code": null,
+              "network_decline_code": null,
+              "network_status": "approved_by_network",
+              "reason": null,
+              "risk_level": "normal",
+              "risk_score": null,
+              "rule": null,
+              "seller_message": "Payment complete.",
+              "type": "authorized"
+            },
+            "paid": true,
+            "payment_intent": "pi_z_3NqR2xLkdIwHu7ix1aK8vL3d",
+            "payment_method": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+            "payment_method_details": {
+              "type": "crypto",
+              "crypto": {
+                "buyer_address": "8xK2Nv3FpQ7mR9sT1uVwXyZ4aBcDeFgH",
+                "fingerprint": null,
+                "network": "solana",
+                "token_currency": "usdc",
+                "transaction_hash": "5xK9mNpQ2rStUvWxYzAbCdEfGhIjKlMnOpQr"
+              }
+            },
+            "presentment_details": null,
+            "radar_options": null,
+            "receipt_email": "ava.chen@example.com",
+            "receipt_number": null,
+            "receipt_url": null,
+            "refunded": false,
+            "refunds": {
+              "object": "list",
+              "data": [],
+              "has_more": false,
+              "url": "/v1/charges/ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a/refunds"
+            },
+            "review": null,
+            "shipping": null,
+            "source_transfer": null,
+            "statement_descriptor": null,
+            "statement_descriptor_suffix": null,
+            "status": "succeeded",
+            "transfer": null,
+            "transfer_data": null,
+            "transfer_group": null,
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "ChargeBillingDetails": {
@@ -26484,7 +26728,7 @@
             "type": ["string", "null"]
           },
           "network": {
-            "description": "The blockchain network that the transaction was sent on.",
+            "description": "The blockchain network that the transaction was sent on.\n\n**Difference from Stripe:** Zoneless settles on Solana. Other networks are accepted for schema compatibility.",
             "type": ["string", "null"],
             "enum": [
               "base",
@@ -26494,20 +26738,26 @@
               "sui",
               "tempo",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "solana": "Solana (primary network for Zoneless)."
+            }
           },
           "token_currency": {
             "description": "The token currency that the transaction was sent with.",
             "type": ["string", "null"],
             "enum": [
-              "phantom_cash",
               "usdc",
+              "phantom_cash",
               "usdg",
               "usdp",
               "usdsui",
               "usdt",
               null
-            ]
+            ],
+            "x-enumDescriptions": {
+              "usdc": "USDC (primary currency for Zoneless)."
+            }
           },
           "transaction_hash": {
             "description": "The blockchain transaction hash of the crypto payment.",
@@ -26562,7 +26812,7 @@
             "type": ["string", "null"]
           },
           "destination_details": {
-            "description": "Transaction-specific refund destination details. Crypto reference is typed; other Stripe destination hashes remain opaque.",
+            "description": "Transaction-specific details for the refund.",
             "type": ["object", "null"],
             "properties": {
               "type": {
@@ -26660,14 +26910,14 @@
           "pending_reason": {
             "description": "Reason the refund is pending.",
             "type": ["string", "null"],
-            "enum": ["insufficient_funds", "processing", "charge_pending", null]
+            "enum": ["processing", "insufficient_funds", "charge_pending", null]
           },
           "reason": {
             "description": "Reason for the refund.",
             "type": ["string", "null"],
             "enum": [
-              "fraudulent",
               "duplicate",
+              "fraudulent",
               "requested_by_customer",
               "expired_uncaptured_charge",
               null
@@ -26686,10 +26936,10 @@
             "type": ["string", "null"],
             "enum": [
               "pending",
-              "requires_action",
-              "succeeded",
               "failed",
               "canceled",
+              "requires_action",
+              "succeeded",
               null
             ]
           },
@@ -27033,7 +27283,7 @@
               "status": {
                 "description": "The status of the most recent automated tax calculation for this session.",
                 "type": ["string", "null"],
-                "enum": ["failed", "complete", "requires_location_inputs", null]
+                "enum": ["requires_location_inputs", "complete", "failed", null]
               }
             },
             "required": ["enabled", "liability", "provider", "status"]
@@ -27573,7 +27823,7 @@
           "mode": {
             "description": "The mode of the Checkout Session.",
             "type": "string",
-            "enum": ["payment", "setup", "subscription"]
+            "enum": ["payment", "subscription", "setup"]
           },
           "name_collection": {
             "description": "Details on the state of name collection for the session.",
@@ -27666,7 +27916,7 @@
           "payment_status": {
             "description": "The payment status of the Checkout Session. Use this value to decide when to fulfill your customer's order.",
             "type": "string",
-            "enum": ["no_payment_required", "paid", "unpaid"]
+            "enum": ["paid", "unpaid", "no_payment_required"]
           },
           "permissions": {
             "description": "Used to set up permissions for various actions (e.g., update) on the CheckoutSession object.",
@@ -27713,7 +27963,7 @@
           "redirect_on_completion": {
             "description": "Applies to ui_mode: embedded_page. Defaults to always.",
             "type": ["string", "null"],
-            "enum": ["always", "if_required", "never", null]
+            "enum": ["never", "always", "if_required", null]
           },
           "return_url": {
             "description": "Applies to Checkout Sessions with ui_mode: embedded_page or ui_mode: elements. The URL to redirect your customer back to after they authenticate or cancel their payment.",
@@ -27728,7 +27978,7 @@
                 "type": ["array", "null"],
                 "items": {
                   "type": "string",
-                  "enum": ["always", "unspecified", "limited"]
+                  "enum": ["unspecified", "always", "limited"]
                 }
               },
               "payment_method_remove": {
@@ -27942,7 +28192,7 @@
                   "display": {
                     "description": "Describes whether Checkout should display Link. Defaults to auto.",
                     "type": "string",
-                    "enum": ["auto", "never"]
+                    "enum": ["never", "auto"]
                   }
                 },
                 "required": ["display"]
@@ -29254,7 +29504,7 @@
               "type": {
                 "description": "Type of owner referenced.",
                 "type": "string",
-                "enum": ["account", "application", "self", "customer"],
+                "enum": ["account", "application", "customer", "self"],
                 "x-enumDescriptions": {
                   "account": "Indicates an account is being referenced.",
                   "application": "Indicates an application is being referenced.",
@@ -29512,19 +29762,16 @@
                     "$ref": "#/components/schemas/Charge"
                   },
                   {
-                    "$ref": "#/components/schemas/CheckoutSession"
+                    "$ref": "#/components/schemas/Customer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Subscription"
                   },
                   {
                     "$ref": "#/components/schemas/Price"
                   },
                   {
                     "$ref": "#/components/schemas/Product"
-                  },
-                  {
-                    "$ref": "#/components/schemas/Customer"
-                  },
-                  {
-                    "$ref": "#/components/schemas/Subscription"
                   },
                   {
                     "$ref": "#/components/schemas/Invoice"
@@ -29534,6 +29781,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/PaymentIntent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CheckoutSession"
                   },
                   {
                     "$ref": "#/components/schemas/AccountLinkRecord"
@@ -30115,9 +30365,9 @@
             "type": "string",
             "enum": [
               "verified",
+              "canceled",
               "processing",
               "requires_action",
-              "canceled",
               "requires_input"
             ]
           },
@@ -30655,7 +30905,7 @@
           "status": {
             "description": "The status of the invoice, one of draft, open, paid, uncollectible, or void.",
             "type": ["string", "null"],
-            "enum": ["paid", "open", "draft", "uncollectible", "void", null]
+            "enum": ["open", "paid", "draft", "uncollectible", "void", null]
           },
           "status_transitions": {
             "description": "The timestamps at which the invoice status was updated.",
@@ -30854,7 +31104,7 @@
           "status": {
             "description": "The status of the most recent automated tax calculation for this invoice.",
             "type": ["string", "null"],
-            "enum": ["failed", "complete", "requires_location_inputs", null]
+            "enum": ["requires_location_inputs", "complete", "failed", null]
           }
         },
         "required": [
@@ -31810,7 +32060,7 @@
           "status": {
             "description": "The status of the payment, one of open, paid, or canceled.",
             "type": "string",
-            "enum": ["canceled", "paid", "open"]
+            "enum": ["canceled", "open", "paid"]
           },
           "status_transitions": {
             "description": "The timestamps when the payment's status was updated.",
@@ -32092,7 +32342,7 @@
               "page_size": {
                 "description": "Page size of invoice pdf. Options include a4, letter, and auto. If set to auto, page size will be switched to a4 or letter based on customer locale.",
                 "type": ["string", "null"],
-                "enum": ["auto", "a4", "letter", null]
+                "enum": ["a4", "auto", "letter", null]
               }
             },
             "required": ["page_size"]
@@ -32168,6 +32418,7 @@
             "type": ["string", "null"],
             "enum": [
               "customer_exempt",
+              "not_available",
               "not_collecting",
               "not_subject_to_tax",
               "not_supported",
@@ -32182,7 +32433,6 @@
               "standard_rated",
               "taxable_basis_reduced",
               "zero_rated",
-              "not_available",
               null
             ]
           },
@@ -32287,6 +32537,7 @@
             "type": "string",
             "enum": [
               "customer_exempt",
+              "not_available",
               "not_collecting",
               "not_subject_to_tax",
               "not_supported",
@@ -32300,8 +32551,7 @@
               "reverse_charge",
               "standard_rated",
               "taxable_basis_reduced",
-              "zero_rated",
-              "not_available"
+              "zero_rated"
             ]
           },
           "taxable_amount": {
@@ -32496,7 +32746,11 @@
               "allow_redirects": {
                 "description": "Controls whether this PaymentIntent accepts redirect-based payment methods. Redirect methods may require a `return_url` when confirming.",
                 "type": ["string", "null"],
-                "enum": ["always", "never", null]
+                "enum": ["never", "always", null],
+                "x-enumDescriptions": {
+                  "always": "(Default) Accept redirect-based payment methods.",
+                  "never": "Do not accept redirect-based payment methods."
+                }
               },
               "enabled": {
                 "description": "Whether compatible payment methods are calculated automatically.",
@@ -32510,7 +32764,7 @@
             "type": ["string", "null"]
           },
           "currency": {
-            "description": "Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.",
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.\n\n**Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.",
             "type": "string"
           },
           "customer": {
@@ -32576,7 +32830,7 @@
                 "type": ["string", "null"]
               },
               "payment_method": {
-                "description": "Placeholder until PaymentMethod is typed; prefer crypto PaymentMethod when available.",
+                "description": "The PaymentMethod object for errors returned on a request involving a PaymentMethod.",
                 "type": ["object", "null"]
               },
               "payment_method_type": {
@@ -32626,7 +32880,7 @@
             }
           },
           "next_action": {
-            "description": "Actions the customer must take to complete payment. Typed for Zoneless wallet/USDC flows; other Stripe next_action variants remain opaque.",
+            "description": "If present, describes the actions your customer must take to complete the payment—for example, approving a wallet transfer.",
             "type": ["object", "null"],
             "properties": {
               "type": {
@@ -32667,7 +32921,11 @@
           "setup_future_usage": {
             "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method. If you provide a Customer, the payment method can attach after confirmation.",
             "type": ["string", "null"],
-            "enum": ["off_session", "on_session", null]
+            "enum": ["off_session", "on_session", null],
+            "x-enumDescriptions": {
+              "off_session": "Use when your customer may or may not be present in your checkout flow.",
+              "on_session": "Use when you intend to reuse the payment method only while the customer is present."
+            }
           },
           "shipping": {
             "description": "Shipping information for this PaymentIntent.",
@@ -32748,14 +33006,23 @@
             "description": "Status of this PaymentIntent.",
             "type": "string",
             "enum": [
+              "canceled",
               "processing",
               "requires_action",
-              "succeeded",
-              "canceled",
               "requires_capture",
               "requires_confirmation",
-              "requires_payment_method"
-            ]
+              "requires_payment_method",
+              "succeeded"
+            ],
+            "x-enumDescriptions": {
+              "canceled": "The PaymentIntent has been canceled.",
+              "processing": "The PaymentIntent is currently being processed.",
+              "requires_action": "The PaymentIntent requires additional action from the customer.",
+              "requires_capture": "The PaymentIntent has been confirmed and requires capture.",
+              "requires_confirmation": "The PaymentIntent requires confirmation.",
+              "requires_payment_method": "The PaymentIntent requires a payment method to be attached.",
+              "succeeded": "The PaymentIntent has succeeded."
+            }
           },
           "object": {
             "description": "String representing the object's type. Objects of the same type share the same value.",
@@ -32798,13 +33065,13 @@
             "description": "Reason for cancellation of this PaymentIntent, either user-provided or generated internally.",
             "type": ["string", "null"],
             "enum": [
-              "fraudulent",
-              "duplicate",
-              "requested_by_customer",
-              "expired",
               "automatic",
               "abandoned",
+              "duplicate",
+              "expired",
               "failed_invoice",
+              "fraudulent",
+              "requested_by_customer",
               "void_invoice",
               null
             ]
@@ -32812,12 +33079,21 @@
           "capture_method": {
             "description": "Controls when funds are captured from the customer's account.",
             "type": "string",
-            "enum": ["manual", "automatic", "automatic_async"]
+            "enum": ["manual", "automatic", "automatic_async"],
+            "x-enumDescriptions": {
+              "automatic": "Funds are captured when the customer authorizes the payment.",
+              "automatic_async": "(Default) Funds are captured asynchronously when the customer authorizes the payment.",
+              "manual": "Place a hold when the customer authorizes the payment, and capture funds later. Not all payment methods support this."
+            }
           },
           "confirmation_method": {
             "description": "Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.",
             "type": "string",
-            "enum": ["manual", "automatic"]
+            "enum": ["manual", "automatic"],
+            "x-enumDescriptions": {
+              "automatic": "(Default) The PaymentIntent can be confirmed with a publishable key. After `next_action`s are handled, no additional confirmation is required.",
+              "manual": "Payment attempts must use a secret key. After handling `next_action`s, the PaymentIntent returns to `requires_confirmation`."
+            }
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
@@ -32906,7 +33182,7 @@
             "required": ["id", "parent"]
           },
           "payment_method_options": {
-            "description": "Payment-method-specific configuration for this PaymentIntent.",
+            "description": "Payment-method-specific configuration for this PaymentIntent.\n\n**Difference from Stripe:** Zoneless exposes only the `crypto` options bag for USDC wallet payments.",
             "type": ["object", "null"],
             "properties": {
               "crypto": {
@@ -32924,7 +33200,7 @@
             "additionalProperties": {}
           },
           "payment_method_types": {
-            "description": "The list of payment method types that this PaymentIntent is allowed to use. For Zoneless, this is typically `crypto`.",
+            "description": "The list of payment method types that this PaymentIntent is allowed to use. For Zoneless, this is typically `crypto`.\n\n**Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.",
             "type": "array",
             "items": {
               "type": "string"
@@ -33095,6 +33371,63 @@
           "transfer_data",
           "transfer_group",
           "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b",
+            "object": "payment_intent",
+            "amount": 3500,
+            "amount_capturable": 0,
+            "amount_details": {
+              "tip": {}
+            },
+            "amount_received": 0,
+            "application": null,
+            "application_fee_amount": null,
+            "automatic_payment_methods": {
+              "allow_redirects": null,
+              "enabled": true
+            },
+            "canceled_at": null,
+            "cancellation_reason": null,
+            "capture_method": "automatic_async",
+            "client_secret": "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b_secret_mK8vLpQ2nR5wT9bHxJcF",
+            "confirmation_method": "automatic",
+            "created": 1721486400,
+            "currency": "usdc",
+            "customer": null,
+            "customer_account": null,
+            "description": null,
+            "excluded_payment_method_types": null,
+            "hooks": null,
+            "last_payment_error": null,
+            "latest_charge": null,
+            "livemode": false,
+            "managed_payments": null,
+            "metadata": {},
+            "next_action": null,
+            "on_behalf_of": null,
+            "payment_details": null,
+            "payment_method": null,
+            "payment_method_configuration_details": null,
+            "payment_method_options": {
+              "crypto": {}
+            },
+            "payment_method_types": ["crypto"],
+            "presentment_details": null,
+            "processing": null,
+            "receipt_email": null,
+            "review": null,
+            "setup_future_usage": null,
+            "shared_payment_granted_token": null,
+            "shipping": null,
+            "statement_descriptor": null,
+            "statement_descriptor_suffix": null,
+            "status": "requires_payment_method",
+            "transfer_data": null,
+            "transfer_group": null,
+            "platform_account": "acct_z_Platform123abc"
+          }
         ]
       },
       "PaymentIntentAmountDetails": {
@@ -34068,9 +34401,9 @@
             "type": "string",
             "enum": [
               "pending",
-              "processing",
               "failed",
               "canceled",
+              "processing",
               "paid",
               "in_transit"
             ],
@@ -35457,11 +35790,11 @@
             "enum": [
               "active",
               "canceled",
-              "unpaid",
               "incomplete",
               "incomplete_expired",
               "trialing",
               "past_due",
+              "unpaid",
               "paused"
             ]
           },
@@ -36390,7 +36723,7 @@
           "status": {
             "description": "The status of the top-up.",
             "type": "string",
-            "enum": ["pending", "succeeded", "failed", "canceled", "reversed"],
+            "enum": ["pending", "failed", "canceled", "succeeded", "reversed"],
             "x-enumDescriptions": {
               "canceled": "The top-up was canceled before funds arrived.",
               "failed": "The top-up failed to process.",

@@ -44,7 +44,7 @@ class Invoice(ZonelessObject):
         """
         The tax provider powering automatic tax.
         """
-        status: Optional[Literal["failed", "complete", "requires_location_inputs"]]
+        status: Optional[Literal["requires_location_inputs", "complete", "failed"]]
         """
         The status of the most recent automated tax calculation for this invoice.
         """
@@ -256,7 +256,7 @@ class Invoice(ZonelessObject):
 
     class Rendering(ZonelessObject):
         class Pdf(ZonelessObject):
-            page_size: Optional[Literal["auto", "a4", "letter"]]
+            page_size: Optional[Literal["a4", "auto", "letter"]]
             """
             Page size of invoice pdf. Options include a4, letter, and auto. If set to auto, page size will be switched to a4 or letter based on customer locale.
             """
@@ -289,7 +289,7 @@ class Invoice(ZonelessObject):
             """
             The tax rate applied.
             """
-            taxability_reason: Optional[Literal["customer_exempt", "not_collecting", "not_subject_to_tax", "not_supported", "portion_product_exempt", "portion_reduced_rated", "portion_standard_rated", "product_exempt", "product_exempt_holiday", "proportionally_rated", "reduced_rated", "reverse_charge", "standard_rated", "taxable_basis_reduced", "zero_rated", "not_available"]]
+            taxability_reason: Optional[Literal["customer_exempt", "not_available", "not_collecting", "not_subject_to_tax", "not_supported", "portion_product_exempt", "portion_reduced_rated", "portion_standard_rated", "product_exempt", "product_exempt_holiday", "proportionally_rated", "reduced_rated", "reverse_charge", "standard_rated", "taxable_basis_reduced", "zero_rated"]]
             """
             The reasoning behind this tax, for example, if the product is tax exempt. The possible values for this field may be extended as new tax rules are supported.
             """
@@ -447,7 +447,7 @@ class Invoice(ZonelessObject):
         """
         Additional details about the tax rate. Only present when type is tax_rate_details.
         """
-        taxability_reason: Literal["customer_exempt", "not_collecting", "not_subject_to_tax", "not_supported", "portion_product_exempt", "portion_reduced_rated", "portion_standard_rated", "product_exempt", "product_exempt_holiday", "proportionally_rated", "reduced_rated", "reverse_charge", "standard_rated", "taxable_basis_reduced", "zero_rated", "not_available"]
+        taxability_reason: Literal["customer_exempt", "not_available", "not_collecting", "not_subject_to_tax", "not_supported", "portion_product_exempt", "portion_reduced_rated", "portion_standard_rated", "product_exempt", "product_exempt_holiday", "proportionally_rated", "reduced_rated", "reverse_charge", "standard_rated", "taxable_basis_reduced", "zero_rated"]
         """
         The reasoning behind this tax, for example, if the product is tax exempt. The possible values for this field may be extended as new tax rules are supported.
         """
@@ -737,7 +737,7 @@ class Invoice(ZonelessObject):
     """
     Extra information about an invoice for the customer's credit card statement.
     """
-    status: Optional[Literal["paid", "open", "draft", "uncollectible", "void"]]
+    status: Optional[Literal["open", "paid", "draft", "uncollectible", "void"]]
     """
     The status of the invoice, one of draft, open, paid, uncollectible, or void.
     """

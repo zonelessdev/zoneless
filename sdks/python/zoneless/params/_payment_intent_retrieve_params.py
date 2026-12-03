@@ -8,7 +8,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 class PaymentIntentRetrieveParams(TypedDict):
     client_secret: NotRequired[str]
     """
-    The client secret of the PaymentIntent. Required when retrieving with a publishable key.
+    The client secret of the PaymentIntent.
     """
     expand: NotRequired[List[str]]
     """

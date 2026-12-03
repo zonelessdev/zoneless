@@ -459,7 +459,9 @@ export const CreatePaymentIntentSchema = z
       .max(4)
       .toLowerCase()
       .default('usdc')
-      .describe('Currency code, in lowercase. Defaults to `usdc`.'),
+      .describe(
+        'Currency code, in lowercase. Defaults to `usdc`, the only currency accepted.'
+      ),
     automatic_payment_methods:
       PaymentIntentAutomaticPaymentMethodsSchema.optional().describe(
         'When enabled, this PaymentIntent accepts payment methods that are compatible with its other parameters.'
@@ -468,7 +470,7 @@ export const CreatePaymentIntentSchema = z
       .boolean()
       .optional()
       .describe(
-        'Set to `true` to attempt to confirm this PaymentIntent immediately. Defaults to `false`.'
+        'Set to `true` to attempt to confirm this PaymentIntent immediately. Defaults to `false`.\n\nConfirming at creation is not yet supported, and a request that sets this to `true` is rejected. Create the PaymentIntent, then complete payment through your checkout or wallet flow.'
       ),
     confirmation_method: z
       .enum(['automatic', 'manual'])
@@ -572,12 +574,10 @@ export type UpdatePaymentIntentInput = z.infer<
  */
 export const RetrievePaymentIntentSchema = z
   .object({
-    client_secret: z
-      .string()
-      .optional()
-      .describe(
-        'The client secret of the PaymentIntent. Required when retrieving with a publishable key.'
-      ),
+    client_secret: z.string().optional().meta({
+      description: 'The client secret of the PaymentIntent.',
+      'x-zoneless-required': 'Required if you use a publishable key',
+    }),
   })
   .merge(ExpandableSchema);
 

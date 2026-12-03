@@ -29,6 +29,8 @@ class PaymentIntentCreateParams(TypedDict):
     confirm: NotRequired[bool]
     """
     Set to `true` to attempt to confirm this PaymentIntent immediately. Defaults to `false`.
+    
+    Confirming at creation is not yet supported, and a request that sets this to `true` is rejected. Create the PaymentIntent, then complete payment through your checkout or wallet flow.
     """
     confirmation_method: NotRequired[Literal["automatic", "manual"]]
     """
@@ -40,7 +42,7 @@ class PaymentIntentCreateParams(TypedDict):
     """
     currency: NotRequired[str]
     """
-    Currency code, in lowercase. Defaults to `usdc`.
+    Currency code, in lowercase. Defaults to `usdc`, the only currency accepted.
     """
     customer: NotRequired[str]
     """

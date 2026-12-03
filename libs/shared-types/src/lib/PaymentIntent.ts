@@ -136,8 +136,9 @@ export interface PaymentIntent {
   /** Settings that automatically enable compatible payment methods for this PaymentIntent. */
   automatic_payment_methods: {
     /**
-     * Controls whether this PaymentIntent accepts redirect-based payment methods. Redirect
-     * methods may require a `return_url` when confirming.
+     * Controls whether this PaymentIntent accepts redirect-based payment methods. Redirect methods may require a `return_url` when confirming.
+     * @value always (Default) Accept redirect-based payment methods.
+     * @value never Do not accept redirect-based payment methods.
      */
     allow_redirects: 'never' | 'always' | null;
     /** Whether compatible payment methods are calculated automatically. */
@@ -149,7 +150,10 @@ export interface PaymentIntent {
    * that includes the client secret.
    */
   client_secret: string | null;
-  /** Three-letter currency code, in lowercase. For Zoneless, this is `usdc`. */
+  /**
+   * Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+   * @remarks **Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.
+   */
   currency: string;
   /**
    * ID of the Customer this PaymentIntent belongs to, if one exists. Payment methods attached to
@@ -186,7 +190,7 @@ export interface PaymentIntent {
     network_decline_code: string | null;
     /** If the error is parameter-specific, the parameter related to the error. */
     param: string | null;
-    /** Placeholder until PaymentMethod is typed; prefer crypto PaymentMethod when available. */
+    /** The PaymentMethod object for errors returned on a request involving a PaymentMethod. */
     payment_method: object | null;
     /** If the error is specific to a payment method type, the type that had a problem. */
     payment_method_type: string | null;
@@ -210,8 +214,7 @@ export interface PaymentIntent {
    */
   metadata: Record<string, string>;
   /**
-   * Actions the customer must take to complete payment.
-   * Typed for Zoneless wallet/USDC flows; other Stripe next_action variants remain opaque.
+   * If present, describes the actions your customer must take to complete the payment—for example, approving a wallet transfer.
    */
   next_action: {
     /**
@@ -241,8 +244,9 @@ export interface PaymentIntent {
   /** Email address that the receipt for the resulting payment will be sent to. */
   receipt_email: string | null;
   /**
-   * Indicates that you intend to make future payments with this PaymentIntent's payment method.
-   * If you provide a Customer, the payment method can attach after confirmation.
+   * Indicates that you intend to make future payments with this PaymentIntent's payment method. If you provide a Customer, the payment method can attach after confirmation.
+   * @value off_session Use when your customer may or may not be present in your checkout flow.
+   * @value on_session Use when you intend to reuse the payment method only while the customer is present.
    */
   setup_future_usage: 'off_session' | 'on_session' | null;
   /** Shipping information for this PaymentIntent. */
@@ -284,7 +288,16 @@ export interface PaymentIntent {
    * display bank statement descriptors.
    */
   statement_descriptor_suffix: string | null;
-  /** Status of this PaymentIntent. */
+  /**
+   * Status of this PaymentIntent.
+   * @value canceled The PaymentIntent has been canceled.
+   * @value processing The PaymentIntent is currently being processed.
+   * @value requires_action The PaymentIntent requires additional action from the customer.
+   * @value requires_capture The PaymentIntent has been confirmed and requires capture.
+   * @value requires_confirmation The PaymentIntent requires confirmation.
+   * @value requires_payment_method The PaymentIntent requires a payment method to be attached.
+   * @value succeeded The PaymentIntent has succeeded.
+   */
   status: PaymentIntentStatus;
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'payment_intent';
@@ -326,11 +339,17 @@ export interface PaymentIntent {
     | 'requested_by_customer'
     | 'void_invoice'
     | null;
-  /** Controls when funds are captured from the customer's account. */
+  /**
+   * Controls when funds are captured from the customer's account.
+   * @value automatic Funds are captured when the customer authorizes the payment.
+   * @value automatic_async (Default) Funds are captured asynchronously when the customer authorizes the payment.
+   * @value manual Place a hold when the customer authorizes the payment, and capture funds later. Not all payment methods support this.
+   */
   capture_method: 'automatic' | 'automatic_async' | 'manual';
   /**
-   * Describes whether this PaymentIntent can be confirmed automatically, or requires server-side
-   * confirmation.
+   * Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.
+   * @value automatic (Default) The PaymentIntent can be confirmed with a publishable key. After `next_action`s are handled, no additional confirmation is required.
+   * @value manual Payment attempts must use a secret key. After handling `next_action`s, the PaymentIntent returns to `requires_confirmation`.
    */
   confirmation_method: 'automatic' | 'manual';
   /**
@@ -377,7 +396,10 @@ export interface PaymentIntent {
     /** ID of the parent payment method configuration used. */
     parent: string | null;
   } | null;
-  /** Payment-method-specific configuration for this PaymentIntent. */
+  /**
+   * Payment-method-specific configuration for this PaymentIntent.
+   * @remarks **Difference from Stripe:** Zoneless exposes only the `crypto` options bag for USDC wallet payments.
+   */
   payment_method_options: {
     /** Configuration applied to crypto (USDC wallet) payment attempts. */
     crypto?: {
@@ -390,8 +412,8 @@ export interface PaymentIntent {
     [key: string]: unknown;
   } | null;
   /**
-   * The list of payment method types that this PaymentIntent is allowed to use. For Zoneless,
-   * this is typically `crypto`.
+   * The list of payment method types that this PaymentIntent is allowed to use. For Zoneless, this is typically `crypto`.
+   * @remarks **Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.
    */
   payment_method_types: string[];
   /**
