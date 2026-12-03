@@ -284,6 +284,14 @@ class Attributes {
       ? { type: 'object' }
       : values[0] ?? {};
     const resolved = this.Resolve(value);
+    // `string | integer`, for a field that takes a keyword or a number.
+    const labels = [
+      ...new Set(values.map((option) => this.TypeLabel(this.Resolve(option)))),
+    ];
+    const isEitherPrimitive =
+      !isExpandable &&
+      values.every((option) => !this.Resolve(option).properties) &&
+      !labels.includes('object');
     // An array's items, a map's values, or the value itself. An object with
     // fields of its own is not a map, even where it allows other keys too.
     const mapValues = resolved.properties
@@ -309,7 +317,7 @@ class Attributes {
 
     return {
       name,
-      type: this.TypeLabel(resolved),
+      type: isEitherPrimitive ? labels.join(' | ') : this.TypeLabel(resolved),
       description: `${
         property['x-zoneless-extension']
           ? '<strong>Zoneless extension:</strong> '

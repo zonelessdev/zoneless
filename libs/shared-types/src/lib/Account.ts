@@ -7,10 +7,10 @@ import { LoginLink } from './LoginLink';
  * @see https://docs.stripe.com/api/accounts/object
  */
 export interface Account {
-  /** Unique identifier for the object (e.g., "acct_z1234...") */
+  /** Unique identifier for the object. Zoneless account IDs are prefixed with `acct_z_`. */
   id: string;
 
-  /** String representing the object's type. Always "account" */
+  /** String representing the object's type. Objects of the same type share the same value. */
   object: 'account';
 
   /**
@@ -19,93 +19,102 @@ export interface Account {
   business_profile?: AccountBusinessProfile | null;
 
   /**
-   * The business type.
-   * Individual, company, non-profit, or government entity.
+   * The business type. Most connected accounts are `individual`.
+   * @value individual A person selling goods or services.
+   * @value company A registered business entity.
    */
   business_type?: AccountBusinessType | null;
 
   /**
-   * A hash containing the set of capabilities that was requested for this account
-   * and their associated states.
+   * A hash containing the set of capabilities that was requested for this account and their associated states. Keys are names of capabilities. Values may be `active`, `inactive`, or `pending`.
+   * @remarks **Difference from Stripe:** Zoneless has two capabilities: `transfers` and `usdc_payouts`. Stripe's payment method capabilities (card_payments, etc.) are not applicable since Zoneless uses USDC on Solana.
    */
   capabilities?: AccountCapabilities;
 
-  /** Whether the account can accept charges/payments */
+  /**
+   * Whether the account can receive charges/payments. Defaults to `false` until the account completes onboarding.
+   * @remarks **Difference from Stripe:** In Stripe, this indicates whether the account can process card payments. In Zoneless, this field is retained for API compatibility but is less relevant since Zoneless handles USDC payouts rather than card processing.
+   */
   charges_enabled: boolean;
 
   /**
-   * Information about the controller of this account.
+   * Configuration for who manages the account. For Express accounts, this is automatically configured.
    */
   controller?: AccountController;
 
-  /** The account's country (ISO 3166-1 alpha-2) */
+  /** The account's country. */
   country: string;
 
   /**
-   * Unix timestamp in seconds when the account was created
+   * Time at which the account was connected. Measured in seconds since the Unix epoch.
    * @timestamp
    */
   created: number;
 
-  /** Three-letter currency code, in lowercase (e.g., "usdc") */
+  /**
+   * The default currency for the account. For Zoneless accounts, this is always `usdc`.
+   * @remarks **Difference from Stripe:** Always `usdc` instead of fiat currency codes like `usd`.
+   */
   default_currency: string;
 
-  /** Whether account details have been submitted */
+  /**
+   * Whether account details have been submitted. Accounts with Zoneless Dashboard access, which includes Express accounts, cannot receive payouts before this is true. Accounts where this is false should be directed to an onboarding flow to finish submitting account details.
+   */
   details_submitted: boolean;
 
-  /** An email address associated with the account */
+  /**
+   * An email address associated with the account. It's not used for authentication. This field is available for the platform to use for communication purposes.
+   */
   email?: string | null;
 
   /**
-   * External accounts (wallets) attached to this account.
-   * Only returned for requests where controller.is_controller is true.
+   * External accounts (Solana wallets) currently attached to this account. External accounts are only returned for requests where `controller[is_controller]` is true.
+   * @remarks **Difference from Stripe:** Contains Solana wallet addresses instead of bank accounts and debit cards. These wallets receive USDC payouts.
    */
   external_accounts?: AccountExternalAccounts;
 
   /**
-   * Information about future requirements for the account.
-   * Shows requirements that will be needed in the future.
+   * Details about the upcoming new requirements for the account, including what information needs to be collected, verified, or reviewed, and by when.
    */
   future_requirements?: AccountFutureRequirements | null;
 
   /**
-   * Information about the person represented by the account.
-   * Only present when business_type is "individual".
+   * Information about the person represented by the account. This property is null unless `business_type` is set to `individual`. After you create an Account Link to start Zoneless Onboarding, only a subset of this property is returned for accounts where `controller.requirement_collection` is `zoneless`, which includes Express accounts.
    */
   individual?: Person | null;
 
   /**
-   * Login links for the Express dashboard.
-   * Only returned for Express accounts.
+   * Login links for accessing the Express dashboard. Only returned for Express accounts when `controller.is_controller` is true.
+   * @remarks **Difference from Stripe:** This is included in the account response for convenience. In Stripe's API, login links must be created separately.
    */
   login_links?: AccountLoginLinks;
 
-  /** Set of key-value pairs for storing additional information */
+  /**
+   * Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+   */
   metadata: Record<string, string>;
 
-  /** Whether payouts can be sent to the external wallet */
+  /** Whether the funds in this account can be paid out. */
   payouts_enabled: boolean;
 
   /**
-   * Information about the requirements for the account.
-   * Shows what information is needed to enable capabilities.
+   * Details about the requirements for the account, including what information needs to be collected, verified, or reviewed, and by when. After a requirement is collected, verified, or reviewed, it is considered resolved. Most requirements can be addressed programmatically, however, some must be completed through a form or challenge using the Zoneless Interface.
    */
   requirements?: AccountRequirements | null;
 
   /**
-   * Account settings for various features.
+   * Options for customizing how the account functions within Zoneless.
+   * @remarks **Difference from Stripe:** Zoneless settings are simpler since they focus on USDC payouts rather than card payments, invoices, and other Stripe-specific features.
    */
   settings?: AccountSettings | null;
 
-  /** Details on the acceptance of the Terms of Service */
+  /** Details on the acceptance of the Zoneless Services Agreement by the account representative. */
   tos_acceptance?: AccountTosAcceptance | null;
 
   /**
-   * The Zoneless account type.
-   * - express: Zoneless-hosted onboarding and dashboard
-   * - custom: Platform handles onboarding, Zoneless handles payouts
-   * - standard: Full dashboard access (rarely used)
-   * - none: Created with controller attributes that don't map to a type
+   * The Zoneless account type. For most platforms, `express` is recommended.
+   * @value express Zoneless-hosted onboarding and dashboard. Recommended for most platforms.
+   * @value custom Platform handles onboarding, Zoneless handles payouts. For advanced use cases.
    */
   type?: AccountType;
 
@@ -114,11 +123,7 @@ export interface Account {
   // ─────────────────────────────────────────────────────────────────────────────
 
   /**
-   * The platform account that owns this account.
-   * For connected accounts, this is the platform's account ID.
-   * For platform accounts, this is self-referential (equals the account's own id).
-   * This enables multi-tenant operation where multiple platforms
-   * can each have their own connected accounts.
+   * The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own `id`).
    * @zoneless_extension
    */
   platform_account: string;
@@ -159,30 +164,28 @@ export type AccountBusinessType =
 
 export interface AccountBusinessProfile {
   /**
-   * The merchant category code for the account.
-   * MCCs classify businesses by the type of goods or services they provide.
+   * The merchant category code for the account. MCCs classify businesses by type. This field is optional for USDC payout platforms but available for record-keeping or compliance purposes.
    */
   mcc?: string | null;
 
-  /** The customer-facing business name */
+  /** The customer-facing business name. */
   name?: string | null;
 
   /**
-   * Internal-only description of the product sold or service provided.
-   * Used for risk assessment and won't be shown to customers.
+   * Internal-only description of the product sold or service provided by the business. Useful for the platform's own risk assessment and record-keeping.
    */
   product_description?: string | null;
 
-  /** A publicly available email for support */
+  /** A publicly available email address for sending support issues to. */
   support_email?: string | null;
 
-  /** A publicly available phone number for support */
+  /** A publicly available phone number to call with support issues. */
   support_phone?: string | null;
 
-  /** A publicly available website for the business */
+  /** A publicly available website for handling support issues. */
   support_url?: string | null;
 
-  /** The business's public-facing URL */
+  /** The business's publicly available website. */
   url?: string | null;
 }
 
@@ -193,12 +196,14 @@ export interface AccountBusinessProfile {
 export type CapabilityStatus = 'active' | 'inactive' | 'pending';
 
 export interface AccountCapabilities {
-  /** The status of the transfers capability */
+  /**
+   * The status of the transfers capability, or whether your platform can transfer funds to the account.
+   */
   transfers?: CapabilityStatus;
 
   /**
-   * The status of the USDC payouts capability.
-   * @zoneless_extension - Stripe uses card_payments, we use usdc_payouts
+   * The status of the USDC payouts capability, or whether the account can receive USDC payouts to their Solana wallet.
+   * @zoneless_extension
    */
   usdc_payouts?: CapabilityStatus;
 }
@@ -208,15 +213,12 @@ export interface AccountCapabilities {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountController {
-  /**
-   * `true` if the Connect application retrieving the resource controls the account
-   * and can therefore exercise platform controls. Otherwise, this field is null.
-   */
+  /** `true` if your platform controls this account. */
   is_controller?: boolean;
 
   /**
-   * The controller type. Can be `application` or `account`.
-   * For Express accounts, this is typically `application`.
+   * The controller type.
+   * @value application Your platform controls the account.
    */
   type?: 'application' | 'account';
 
@@ -247,16 +249,19 @@ export interface AccountController {
   };
 
   /**
-   * A value indicating responsibility for collecting requirements on this account.
-   * For Express, this is `zoneless`. For Custom, this is `application`.
+   * Who collects onboarding requirements.
+   * @value zoneless Requirements are collected via the Zoneless Express dashboard (recommended).
+   * @value application Your platform collects requirements via its own UI.
    */
   requirement_collection?: 'application' | 'zoneless';
 
-  /**
-   * A hash of configuration for Zoneless-hosted dashboards.
-   */
+  /** Dashboard access configuration. */
   zoneless_dashboard?: {
-    /** Whether this account has access to the full Zoneless dashboard */
+    /**
+     * The dashboard this account has access to.
+     * @value express The Express Dashboard (recommended for most accounts).
+     * @value none No Zoneless dashboard. Platform provides its own UI.
+     */
     type: 'express' | 'full' | 'none';
   };
 }
@@ -269,111 +274,96 @@ export interface AccountController {
  * Alternative fields that can be provided to resolve requirements.
  */
 export interface AccountRequirementAlternative {
-  /** Fields that can be provided to resolve all fields in original_fields_due */
+  /** Fields that can be provided to resolve all fields in `original_fields_due`. */
   alternative_fields_due: string[];
 
-  /** Fields that are due and can be resolved by providing all fields in alternative_fields_due */
+  /** Fields that are due and can be resolved by providing all fields in `alternative_fields_due`. */
   original_fields_due: string[];
 }
 
 export interface AccountRequirements {
   /**
-   * Fields that are due and can be resolved by providing alternative fields instead.
+   * Fields that are due and can be resolved by providing the corresponding alternative fields instead. Many alternatives can list the same `original_fields_due`, and any of these alternatives can serve as a pathway for attempting to resolve the fields again.
    */
   alternatives?: AccountRequirementAlternative[];
 
   /**
-   * Date by which the fields in `currently_due` must be collected to keep the account enabled.
-   * Unix timestamp in seconds.
+   * Date by which the fields in `currently_due` must be collected to keep the account enabled. These fields may disable the account sooner if the next threshold is reached before they are collected.
    * @timestamp
    */
   current_deadline?: number | null;
 
   /**
-   * Fields that are required and currently missing.
-   * These must be provided before charges can be processed.
+   * Fields that need to be resolved to keep the account enabled. If not resolved by `current_deadline`, these fields will appear in `past_due` as well, and the account is disabled.
    */
   currently_due?: string[];
 
   /**
-   * If the account is disabled, this explains why.
+   * If the account is disabled, this describes why (e.g., `requirements.past_due`, `rejected.fraud`).
    */
   disabled_reason?: string | null;
 
-  /**
-   * Fields that are currently errored and require user intervention.
-   */
+  /** Details about validation failures that need to be resolved. */
   errors?: AccountRequirementError[];
 
   /**
-   * Fields that need to be collected assuming all volume thresholds are reached.
+   * Fields you must collect when all thresholds are reached. As they become required, they appear in `currently_due` as well, and `current_deadline` becomes set.
    */
   eventually_due?: string[];
 
   /**
-   * Fields that weren't collected yet but are required before the deadline.
-   * These fields need to be collected to keep the capability enabled.
+   * Fields that haven't been resolved by `current_deadline`. These fields need to be resolved to enable the account.
    */
   past_due?: string[];
 
   /**
-   * Fields that might become required depending on the results of verification.
-   * Will be an empty array unless a verification check fails.
+   * Fields that are being reviewed, or might become required depending on the results of a review. If the review fails, these fields can move to `eventually_due`, `currently_due`, `past_due` or `alternatives`.
    */
   pending_verification?: string[];
 }
 
 export interface AccountRequirementError {
-  /** The code for the type of error */
+  /** The error code (e.g., `information_missing`, `invalid_value_other`). */
   code: string;
 
-  /** An informative message that indicates the error type and provides additional details */
+  /** A human-readable description of the error. */
   reason: string;
 
-  /** The specific field that caused the error */
+  /** The field that needs to be fixed. */
   requirement: string;
 }
 
 export interface AccountFutureRequirements {
   /**
-   * Fields that are due and can be resolved by providing alternative fields instead.
+   * Fields that are due and can be resolved by providing the corresponding alternative fields instead.
    */
   alternatives?: AccountRequirementAlternative[];
 
   /**
-   * This is set when there's a deadline for collecting requirements.
-   * Unix timestamp in seconds.
+   * Date on which `future_requirements` becomes the main `requirements` hash and `future_requirements` becomes empty.
    * @timestamp
    */
   current_deadline?: number | null;
 
-  /**
-   * Fields that are required and must be collected by the specified date.
-   */
+  /** Fields that need to be resolved to keep the account enabled. */
   currently_due?: string[];
 
-  /**
-   * If the capability is disabled, this explains why.
-   */
+  /** If the account will be disabled when these requirements take effect, this describes why. */
   disabled_reason?: string | null;
 
   /**
-   * Fields that are errored and require user intervention.
+   * Details about validation and verification failures for `due` requirements that must be resolved.
    */
   errors?: AccountRequirementError[];
 
-  /**
-   * Fields that need to be collected assuming all volume thresholds are reached.
-   */
+  /** Fields you must collect when all thresholds are reached. */
   eventually_due?: string[];
 
-  /**
-   * Fields that weren't collected by the deadline.
-   */
+  /** Fields that haven't been resolved by `requirements.current_deadline`. */
   past_due?: string[];
 
   /**
-   * Fields that might become required depending on verification results.
+   * Fields that are being reviewed, or might become required depending on the results of a review.
    */
   pending_verification?: string[];
 }
@@ -383,9 +373,7 @@ export interface AccountFutureRequirements {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountSettings {
-  /**
-   * Settings related to the account's branding.
-   */
+  /** Settings used to apply the account's branding to the dashboard and other Zoneless surfaces. */
   branding?: AccountBrandingSettings;
 
   /**
@@ -406,15 +394,13 @@ export interface AccountSettings {
   identity?: AccountIdentitySettings | null;
 
   /**
-   * URL to the platform's Terms of Service page.
-   * Only applicable for platform accounts.
+   * URL to the platform's Terms of Service page. Only present on platform accounts.
    * @zoneless_extension
    */
   terms_url?: string | null;
 
   /**
-   * URL to the platform's Privacy Policy page.
-   * Only applicable for platform accounts.
+   * URL to the platform's Privacy Policy page. Only present on platform accounts.
    * @zoneless_extension
    */
   privacy_url?: string | null;
@@ -498,16 +484,16 @@ export interface AccountIdentityCountryThreshold {
 }
 
 export interface AccountBrandingSettings {
-  /** An icon for the account (file upload ID or URL) */
+  /** An icon for the account. Must be square and at least 128px x 128px. */
   icon?: string | null;
 
-  /** A logo for the account (file upload ID or URL) */
+  /** A logo for the account that will be used in the dashboard. */
   logo?: string | null;
 
-  /** A CSS hex color value for the primary branding color */
+  /** A CSS hex color value representing the primary branding color for this account. */
   primary_color?: string | null;
 
-  /** A CSS hex color value for the secondary branding color */
+  /** A CSS hex color value representing the secondary branding color for this account. */
   secondary_color?: string | null;
 }
 
@@ -527,46 +513,43 @@ export interface AccountDashboardSettings {
 
 export interface AccountPayoutSettings {
   /**
-   * A Boolean indicating if Zoneless should attempt to reclaim negative balances
-   * from an attached wallet.
+   * A Boolean indicating whether Zoneless should deduct future payouts to recover negative balances. The default value is `false` when `controller.requirement_collection` is `application`, which includes Custom accounts, otherwise `true`.
+   * @remarks **Difference from Stripe:** Unlike bank accounts, Zoneless cannot directly debit a connected Solana wallet. Instead, negative balances are recovered by deducting from future payout amounts.
    */
   debit_negative_balances?: boolean;
 
   /**
-   * Details on when funds from charges are available.
+   * Details on when funds from transfers are available, and when they are paid out to an external wallet.
    */
   schedule?: AccountPayoutSchedule;
 
   /**
-   * The text that appears on the bank statement for payouts.
+   * An internal label for payouts from this account. This is stored for reference purposes but does not appear on blockchain transactions.
+   * @remarks **Difference from Stripe:** Unlike bank transfers, Solana USDC transactions do not display statement descriptors. This field is retained for API compatibility and internal record-keeping.
    */
   statement_descriptor?: string | null;
 }
 
 export interface AccountPayoutSchedule {
   /**
-   * The number of days charges for the account are held before being paid out.
+   * The number of days funds are held before being paid out.
    * @integer
    */
   delay_days?: number | 'minimum';
 
   /**
-   * How frequently available funds are paid out.
-   * Can be `daily`, `weekly`, `monthly`, or `manual`.
+   * How frequently funds will be paid out.
+   * @value manual Payouts only created via API call.
    */
   interval?: 'daily' | 'weekly' | 'monthly' | 'manual';
 
   /**
-   * The day of the month funds are paid out.
-   * Only shown if `interval` is monthly. Ranges from 1-31.
+   * The day of the month funds will be paid out. Only shown if `interval` is monthly. Payouts scheduled between the 29th and 31st of the month are sent on the last day of shorter months.
    * @integer
    */
   monthly_anchor?: number;
 
-  /**
-   * The day of the week funds are paid out.
-   * Only shown if `interval` is weekly.
-   */
+  /** The day of the week funds will be paid out. Only shown if `interval` is weekly. */
   weekly_anchor?:
     | 'monday'
     | 'tuesday'
@@ -582,22 +565,26 @@ export interface AccountPayoutSchedule {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountExternalAccounts {
-  /** String representing the object's type. Always "list" */
+  /**
+   * String representing the object's type. Objects of the same type share the same value. Always has the value `list`.
+   */
   object: 'list';
 
-  /** The list of external accounts (wallets) */
+  /**
+   * The list contains all external wallets that have been attached to the Zoneless account. These are Solana wallet addresses that can receive USDC payouts.
+   */
   data: ExternalWallet[];
 
-  /** True if there are more external accounts than returned */
+  /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
 
   /**
-   * The total count of external accounts
+   * The total number of external accounts attached to the account.
    * @integer
    */
   total_count: number;
 
-  /** The URL where this list can be accessed */
+  /** The URL where this list can be accessed. */
   url: string;
 }
 
@@ -606,22 +593,22 @@ export interface AccountExternalAccounts {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountLoginLinks {
-  /** String representing the object's type. Always "list" */
+  /** String representing the object's type. Always has the value `list`. */
   object: 'list';
 
-  /** The list of login links */
+  /** The list of login link objects. */
   data: LoginLink[];
 
-  /** True if there are more login links than returned */
+  /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
 
   /**
-   * The total count of login links
+   * The total number of login links.
    * @integer
    */
   total_count: number;
 
-  /** The URL where this list can be accessed */
+  /** The URL where this list can be accessed. */
   url: string;
 }
 
@@ -631,21 +618,24 @@ export interface AccountLoginLinks {
 
 export interface AccountTosAcceptance {
   /**
-   * Unix timestamp in seconds when TOS was accepted
+   * The Unix timestamp marking when the account representative accepted their service agreement.
    * @timestamp
    */
   date?: number | null;
 
-  /** The IP address from which the TOS was accepted */
+  /** The IP address from which the account representative accepted their service agreement. */
   ip?: string | null;
 
   /**
-   * The user's service agreement type. Either `full` or `recipient`.
-   * Express accounts must accept the full agreement.
+   * The user's service agreement type.
+   * @value full The full Zoneless services agreement.
+   * @value recipient A limited agreement for recipient-only accounts.
    */
   service_agreement?: 'full' | 'recipient' | null;
 
-  /** The user agent of the browser from which the TOS was accepted */
+  /**
+   * The user agent of the browser from which the account representative accepted their service agreement.
+   */
   user_agent?: string | null;
 }
 

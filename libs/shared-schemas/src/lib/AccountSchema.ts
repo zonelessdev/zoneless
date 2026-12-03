@@ -160,7 +160,7 @@ const PayoutSettingsSchema = z
     debit_negative_balances: z
       .boolean()
       .describe(
-        'Whether future payouts are reduced to recover negative balances.'
+        'Whether future payouts are reduced to recover negative balances.\n\nA connected Solana wallet cannot be debited directly, so a negative balance is recovered by deducting from future payout amounts.'
       ),
     schedule: PayoutScheduleSchema.describe(
       'Details on when funds from transfers are available, and when they are paid out to an external wallet.'
@@ -349,12 +349,12 @@ const SettingsSchema = z
     }),
     terms_url: z.string().url().nullable().meta({
       description:
-        "URL to the platform's Terms of Service page. Only applicable for platform accounts.",
+        "URL to the platform's Terms of Service page, shown during connected account onboarding. Only applicable for platform accounts.",
       'x-zoneless-extension': true,
     }),
     privacy_url: z.string().url().nullable().meta({
       description:
-        "URL to the platform's Privacy Policy page. Only applicable for platform accounts.",
+        "URL to the platform's Privacy Policy page, shown during connected account onboarding. Only applicable for platform accounts.",
       'x-zoneless-extension': true,
     }),
   })
@@ -390,9 +390,13 @@ const ControllerSchema = z
       ),
     zoneless_dashboard: z
       .object({
-        type: z
-          .enum(['express', 'full', 'none'])
-          .describe('Dashboard access level. Defaults to `express`.'),
+        type: z.enum(['express', 'full', 'none']).meta({
+          description: 'Dashboard access level. Defaults to `express`.',
+          'x-enumDescriptions': {
+            express: 'The Express Dashboard. Recommended for most accounts.',
+            none: 'No dashboard. Your platform provides its own UI.',
+          },
+        }),
       })
       .meta({
         description: 'Dashboard access configuration.',
@@ -445,9 +449,16 @@ const AccountWritableFields = {
 export const CreateAccountSchema = z
   .object({
     ...AccountWritableFields,
-    type: AccountTypeEnum.describe(
-      'The type of account to create. Defaults to `express` if not specified.'
-    ),
+    type: AccountTypeEnum.meta({
+      description:
+        'The type of account to create. Defaults to `express` if not specified.',
+      'x-enumDescriptions': {
+        express:
+          'Zoneless-hosted onboarding and dashboard. Recommended for most platforms.',
+        custom:
+          'Your platform handles onboarding, and Zoneless handles payouts. For advanced use cases.',
+      },
+    }),
     country: z
       .string()
       .length(2, 'Country must be a 2-character ISO 3166-1 alpha-2 code')

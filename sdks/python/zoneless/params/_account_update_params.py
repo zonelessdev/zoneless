@@ -115,11 +115,11 @@ class AccountUpdateParamsSettings(TypedDict):
     """
     privacy_url: NotRequired[str]
     """
-    URL to the platform's Privacy Policy page. Only applicable for platform accounts.
+    URL to the platform's Privacy Policy page, shown during connected account onboarding. Only applicable for platform accounts.
     """
     terms_url: NotRequired[str]
     """
-    URL to the platform's Terms of Service page. Only applicable for platform accounts.
+    URL to the platform's Terms of Service page, shown during connected account onboarding. Only applicable for platform accounts.
     """
 
 
@@ -213,6 +213,8 @@ class AccountUpdateParamsSettingsPayouts(TypedDict):
     debit_negative_balances: NotRequired[bool]
     """
     Whether future payouts are reduced to recover negative balances.
+    
+    A connected Solana wallet cannot be debited directly, so a negative balance is recovered by deducting from future payout amounts.
     """
     schedule: NotRequired["AccountUpdateParamsSettingsPayoutsSchedule"]
     """

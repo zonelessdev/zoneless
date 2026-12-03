@@ -54,9 +54,17 @@ export class Accounts extends BaseResource {
     return this.client.Get<Account>(`/accounts/${id}`, undefined, options);
   }
 
-  /** @see https://docs.zoneless.com/accounts/retrieve */
-  async retrieveMe(options?: RequestExtraOptions): Promise<Account> {
+  /**
+   * Retrieves the account that the API key belongs to.
+   * @see https://docs.zoneless.com/accounts/retrieve-current
+   */
+  async retrieveCurrent(options?: RequestExtraOptions): Promise<Account> {
     return this.client.Get<Account>('/accounts/me', undefined, options);
+  }
+
+  /** @deprecated Use `retrieveCurrent`. */
+  async retrieveMe(options?: RequestExtraOptions): Promise<Account> {
+    return this.retrieveCurrent(options);
   }
 
   /** @see https://docs.zoneless.com/accounts/update */

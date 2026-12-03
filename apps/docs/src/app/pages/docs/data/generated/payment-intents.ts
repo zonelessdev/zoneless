@@ -1444,7 +1444,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
               },
               {
                 name: 'off_session',
-                type: 'boolean',
+                type: 'boolean | string',
                 description:
                   "Set to <code>true</code> to indicate that the customer isn't in your checkout flow during this payment attempt. Accepted for API compatibility; it currently has no effect.",
               },
