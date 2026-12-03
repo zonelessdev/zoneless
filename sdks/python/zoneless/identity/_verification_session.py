@@ -104,7 +104,7 @@ class VerificationSession(ZonelessObject):
     """
     Redaction status, if redacted
     """
-    status: Literal["verified", "processing", "requires_action", "canceled", "requires_input"]
+    status: Literal["verified", "canceled", "processing", "requires_action", "requires_input"]
     """
     Current status of the verification
     """

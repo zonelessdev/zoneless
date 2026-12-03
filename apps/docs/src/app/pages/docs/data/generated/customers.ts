@@ -790,14 +790,14 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                                   'Indicates an application is being referenced.',
                               },
                               {
-                                value: 'self',
-                                description:
-                                  'Indicates that the account being referenced is the account making the API request.',
-                              },
-                              {
                                 value: 'customer',
                                 description:
                                   'Indicates a customer is being referenced.',
+                              },
+                              {
+                                value: 'self',
+                                description:
+                                  'Indicates that the account being referenced is the account making the API request.',
                               },
                             ],
                           },

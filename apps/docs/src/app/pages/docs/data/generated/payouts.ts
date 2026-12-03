@@ -262,6 +262,35 @@ export const PAYOUTS_PAGES: DocPage[] = [
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
                 enumNote:
                   'After a successful payout, this object also holds the details of the blockchain transaction: <code>network</code>, <code>blockchain_tx</code>, <code>viewer_url</code>, <code>gas_fee</code> and <code>gas_fee_currency</code>.',
+                children: [
+                  {
+                    name: 'blockchain_tx',
+                    type: 'string',
+                    description:
+                      'Signature of the on-chain transaction that paid the payout.',
+                  },
+                  {
+                    name: 'network',
+                    type: 'string',
+                    description:
+                      'The blockchain network the payout was sent on.',
+                  },
+                  {
+                    name: 'viewer_url',
+                    type: 'string',
+                    description: 'URL of the transaction in a block explorer.',
+                  },
+                  {
+                    name: 'gas_fee',
+                    type: 'float',
+                    description: 'The network fee paid for the transaction.',
+                  },
+                  {
+                    name: 'gas_fee_currency',
+                    type: 'string',
+                    description: 'The currency the network fee was paid in.',
+                  },
+                ],
               },
               {
                 name: 'method',
@@ -309,11 +338,6 @@ export const PAYOUTS_PAGES: DocPage[] = [
                       'The payout has been created and is waiting to be sent.',
                   },
                   {
-                    value: 'processing',
-                    description:
-                      'The payout is being prepared for blockchain submission.',
-                  },
-                  {
                     value: 'failed',
                     description:
                       'The payout failed. Check <code>failure_code</code> and <code>failure_message</code> for details.',
@@ -321,6 +345,11 @@ export const PAYOUTS_PAGES: DocPage[] = [
                   {
                     value: 'canceled',
                     description: 'The payout was canceled before it was sent.',
+                  },
+                  {
+                    value: 'processing',
+                    description:
+                      'The payout is being prepared for blockchain submission.',
                   },
                   {
                     value: 'paid',

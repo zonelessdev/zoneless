@@ -2,9 +2,11 @@ import type { ApiResource } from '../OpenApi';
 import { ACCOUNT_LINK_RESOURCE } from './accountLinks';
 import { BALANCE_RESOURCE } from './balance';
 import { BALANCE_TRANSACTION_RESOURCE } from './balanceTransactions';
+import { CHARGE_RESOURCE } from './charges';
 import { CUSTOMER_RESOURCE } from './customers';
 import { EVENT_RESOURCE } from './events';
 import { LOGIN_LINK_RESOURCE } from './loginLinks';
+import { PAYMENT_INTENT_RESOURCE } from './paymentIntents';
 import { PAYOUT_RESOURCE } from './payouts';
 import { PRICE_RESOURCE } from './prices';
 import { PRODUCT_RESOURCE } from './products';
@@ -16,9 +18,11 @@ export const RESOURCES: ApiResource[] = [
   ACCOUNT_LINK_RESOURCE,
   BALANCE_RESOURCE,
   BALANCE_TRANSACTION_RESOURCE,
+  CHARGE_RESOURCE,
   CUSTOMER_RESOURCE,
   EVENT_RESOURCE,
   LOGIN_LINK_RESOURCE,
+  PAYMENT_INTENT_RESOURCE,
   PAYOUT_RESOURCE,
   PRICE_RESOURCE,
   PRODUCT_RESOURCE,

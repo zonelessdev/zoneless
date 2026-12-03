@@ -77,7 +77,7 @@ class Topup(ZonelessObject):
     
     **Difference from Stripe:** Unlike bank transfers, Solana USDC transactions do not display statement descriptors. This field is retained for API compatibility.
     """
-    status: Literal["pending", "succeeded", "failed", "canceled", "reversed"]
+    status: Literal["pending", "failed", "canceled", "succeeded", "reversed"]
     """
     The status of the top-up.
     """

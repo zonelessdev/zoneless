@@ -1,3 +1,5 @@
+import type { Customer } from './Customer';
+
 /**
  * Billing information associated with the payment method at the time of the transaction.
  */
@@ -94,9 +96,16 @@ export interface ChargePaymentMethodDetailsCrypto {
   buyer_address: string | null;
   /** A unique fingerprint of the crypto wallet used for this payment. */
   fingerprint: string | null;
-  /** The blockchain network that the transaction was sent on. */
+  /**
+   * The blockchain network that the transaction was sent on.
+   * @value solana Solana (primary network for Zoneless).
+   * @remarks **Difference from Stripe:** Zoneless settles on Solana. Other networks are accepted for schema compatibility.
+   */
   network: 'base' | 'ethereum' | 'polygon' | 'solana' | 'sui' | 'tempo' | null;
-  /** The token currency that the transaction was sent with. */
+  /**
+   * The token currency that the transaction was sent with.
+   * @value usdc USDC (primary currency for Zoneless).
+   */
   token_currency:
     | 'phantom_cash'
     | 'usdc'
@@ -272,10 +281,7 @@ export interface ChargeRefund {
   currency: string;
   /** An arbitrary string attached to the refund. */
   description: string | null;
-  /**
-   * Transaction-specific refund destination details.
-   * Crypto reference is typed; other Stripe destination hashes remain opaque.
-   */
+  /** Transaction-specific details for the refund. */
   destination_details: {
     /** The type of refund destination details. For Zoneless, this is typically `crypto`. */
     type: string;
@@ -421,8 +427,8 @@ export interface Charge {
   /** Billing information associated with the payment method at the time of the transaction. */
   billing_details: ChargeBillingDetails;
   /**
-   * The full statement descriptor after static and dynamic portions are combined. Retained for
-   * API compatibility; USDC transfers on Solana do not display bank statement descriptors.
+   * The full statement descriptor after static and dynamic portions are combined. Retained for API compatibility; USDC transfers on Solana do not display bank statement descriptors.
+   * @remarks **Difference from Stripe:** Blockchain payments have no card network statement descriptor. This field is typically `null`.
    */
   calculated_statement_descriptor: string | null;
   /**
@@ -435,10 +441,13 @@ export interface Charge {
    * @timestamp
    */
   created: number;
-  /** Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`. */
+  /**
+   * Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
+   * @remarks **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
+   */
   currency: string;
   /** ID of the customer this charge is for, if one exists. */
-  customer: string | null;
+  customer: string | Customer | null;
   /** An arbitrary string attached to the object. Often useful for displaying to users. */
   description: string | null;
   /** Whether the charge has been disputed. */
@@ -454,7 +463,10 @@ export interface Charge {
   failure_message: string | null;
   /** Information on fraud assessments for the charge. */
   fraud_details: {
-    /** Automated fraud assessment value. If set, the value is `fraudulent`. */
+    /**
+     * Automated fraud assessment value. If set, the value is `fraudulent`.
+     * @remarks **Note:** Field name retained for API compatibility. Prefer `user_report` for your own assessments.
+     */
     stripe_report?: 'fraudulent' | null;
     /** Assessment reported by you. Possible values are `safe` and `fraudulent`. */
     user_report?: 'safe' | 'fraudulent' | null;
@@ -482,7 +494,10 @@ export interface Charge {
   payment_intent: string | null;
   /** ID of the payment method used in this charge. */
   payment_method: string | null;
-  /** Details about the payment method at the time of the transaction. */
+  /**
+   * Details about the payment method at the time of the transaction.
+   * @remarks **Difference from Stripe:** Zoneless charges typically use `type: "crypto"` with USDC wallet details. Other payment method hashes may appear for API compatibility but are not used for settlement.
+   */
   payment_method_details: ChargePaymentMethodDetails | null;
   /**
    * Information about the currency presentation to the customer, including the displayed currency
@@ -564,7 +579,12 @@ export interface Charge {
    * compatibility.
    */
   statement_descriptor_suffix: string | null;
-  /** The status of the payment. */
+  /**
+   * The status of the payment.
+   * @value succeeded The charge succeeded.
+   * @value pending The charge is authorized but not yet captured, or still processing.
+   * @value failed The charge failed.
+   */
   status: 'succeeded' | 'pending' | 'failed';
   /**
    * ID of the transfer to the destination account (only applicable if the charge was created

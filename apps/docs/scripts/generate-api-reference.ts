@@ -20,6 +20,7 @@ import {
   EXTRA_SECTIONS,
   PAGE_IDS,
   PRIMARY_ATTRIBUTES,
+  SHOWN_FIELDS,
 } from './reference-layout';
 
 /**
@@ -231,15 +232,26 @@ class Attributes {
     ancestors: string[] = []
   ): Attribute[] {
     const { properties = {}, required = [] } = this.Resolve(schema);
-    return Object.entries(properties).map(([name, property]) =>
-      this.Attribute(
-        name,
-        property,
-        showRequired,
-        required.includes(name),
-        ancestors
-      )
-    );
+    const shown = SHOWN_FIELDS[RefName(schema) ?? ''];
+    const unknown = (shown ?? []).filter((name) => !(name in properties));
+    if (unknown.length > 0) {
+      throw new Error(
+        `reference-layout.ts shows ${unknown.join(', ')} of ${RefName(
+          schema
+        )}, which the spec does not have`
+      );
+    }
+    return Object.entries(properties)
+      .filter(([name]) => !shown || shown.includes(name))
+      .map(([name, property]) =>
+        this.Attribute(
+          name,
+          property,
+          showRequired,
+          required.includes(name),
+          ancestors
+        )
+      );
   }
 
   Resolve(schema: Schema): Schema {
@@ -272,8 +284,11 @@ class Attributes {
       ? { type: 'object' }
       : values[0] ?? {};
     const resolved = this.Resolve(value);
-    // An array's items, a map's values, or the value itself.
-    const mapValues = resolved.additionalProperties;
+    // An array's items, a map's values, or the value itself. An object with
+    // fields of its own is not a map, even where it allows other keys too.
+    const mapValues = resolved.properties
+      ? undefined
+      : resolved.additionalProperties;
     const item =
       resolved.items ?? (typeof mapValues === 'object' ? mapValues : value);
     const enumValues = (this.Resolve(item).enum ?? []).filter(
@@ -688,8 +703,8 @@ class Reference {
       title: tag.name,
       children: [
         { id: 'object', title: objectTitle },
-        ...methods.map(({ method }) => ({
-          id: PageId(tag, method),
+        ...methods.map(({ service, method }) => ({
+          id: PageId(tag, service, method),
           title: method.operation.summary,
         })),
       ],
@@ -729,7 +744,7 @@ class Reference {
     tag: Tag,
     component: string,
     title: string,
-    methods: { method: Method }[]
+    methods: { service: Service; method: Method }[]
   ): DocPage {
     const [description, ...paragraphs] = Paragraphs(tag.description);
     const events = this.Events(component);
@@ -738,10 +753,10 @@ class Reference {
       title,
       description,
       ...(tag.externalDocs && { stripeDocsUrl: tag.externalDocs.url }),
-      endpoints: methods.map(({ method }) => ({
+      endpoints: methods.map(({ service, method }) => ({
         method: Verb(method),
         path: DocsPath(method.path),
-        pageId: PageId(tag, method),
+        pageId: PageId(tag, service, method),
         title: method.operation.summary,
       })),
       ...(events.length > 0 && { events }),
@@ -773,12 +788,14 @@ class Reference {
     const { operation } = method;
     const [description, ...paragraphs] = Paragraphs(operation.description);
     const parameters = this.Parameters(operation);
-    const pageId = PageId(tag, method);
+    const pageId = PageId(tag, service, method);
     // An endpoint Stripe does not have can return an object of its own.
     const returnsOwnObject =
       !this.spec.components.schemas[method.component].examples;
     const variable = this.ReturnsDeleted(method)
       ? 'deleted'
+      : service.kind === 'list'
+      ? service.attribute
       : returnsOwnObject
       ? 'result'
       : Snake(Camel(method.isList ? tag.name : tag['x-zoneless-object-name']));
@@ -839,7 +856,9 @@ class Reference {
                   {
                     type: 'heading',
                     level: 3,
-                    text: 'Response attributes',
+                    text: method.isList
+                      ? 'Item attributes'
+                      : 'Response attributes',
                   } as const,
                   AttributesBlockOf(
                     this.attributes.Of({ $ref: method.component }, false, [
@@ -982,9 +1001,16 @@ function PageOrder(method: Method): number {
   return PAGE_ORDER.length + (method.operation['x-zoneless-extension'] ? 1 : 0);
 }
 
-/** The page of a method: its name, unless the page has long had another address. */
-function PageId(tag: Tag, method: Method): string {
-  return PAGE_IDS[GroupId(tag.name)]?.[method.name] ?? method.name;
+/**
+ * The page of a method: its name, unless the page has long had another
+ * address. A list below an item is named after what it lists.
+ */
+function PageId(tag: Tag, service: Service, method: Method): string {
+  const name =
+    service.kind === 'list'
+      ? service.attribute.replace(/_/g, '-')
+      : method.name;
+  return PAGE_IDS[GroupId(tag.name)]?.[name] ?? name;
 }
 
 /** `/v1/accounts/:account/login_links`, the way the docs write a path. */

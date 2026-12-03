@@ -238,10 +238,6 @@ export const TOPUPS_PAGES: DocPage[] = [
                     description: 'The top-up is waiting for funds to arrive.',
                   },
                   {
-                    value: 'succeeded',
-                    description: 'Funds have arrived and are available.',
-                  },
-                  {
                     value: 'failed',
                     description: 'The top-up failed to process.',
                   },
@@ -249,6 +245,10 @@ export const TOPUPS_PAGES: DocPage[] = [
                     value: 'canceled',
                     description:
                       'The top-up was canceled before funds arrived.',
+                  },
+                  {
+                    value: 'succeeded',
+                    description: 'Funds have arrived and are available.',
                   },
                   {
                     value: 'reversed',

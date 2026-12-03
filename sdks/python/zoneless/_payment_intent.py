@@ -18,7 +18,7 @@ class PaymentIntent(ZonelessObject):
     """
     OBJECT_NAME: ClassVar[Literal["payment_intent"]] = "payment_intent"
     class AutomaticPaymentMethods(ZonelessObject):
-        allow_redirects: Optional[Literal["always", "never"]]
+        allow_redirects: Optional[Literal["never", "always"]]
         """
         Controls whether this PaymentIntent accepts redirect-based payment methods. Redirect methods may require a `return_url` when confirming.
         """
@@ -66,7 +66,7 @@ class PaymentIntent(ZonelessObject):
         """
         payment_method: Optional[Dict[str, object]]
         """
-        Placeholder until PaymentMethod is typed; prefer crypto PaymentMethod when available.
+        The PaymentMethod object for errors returned on a request involving a PaymentMethod.
         """
         payment_method_type: Optional[str]
         """
@@ -351,6 +351,8 @@ class PaymentIntent(ZonelessObject):
     currency: str
     """
     Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+    
+    **Difference from Stripe:** Zoneless settles in USDC on Solana rather than fiat currencies.
     """
     customer: Optional[Union[str, "Customer"]]
     """
@@ -378,7 +380,7 @@ class PaymentIntent(ZonelessObject):
     """
     next_action: Optional[NextAction]
     """
-    Actions the customer must take to complete payment. Typed for Zoneless wallet/USDC flows; other Stripe next_action variants remain opaque.
+    If present, describes the actions your customer must take to complete the payment—for example, approving a wallet transfer.
     """
     payment_method: Optional[str]
     """
@@ -404,7 +406,7 @@ class PaymentIntent(ZonelessObject):
     """
     Suffix retained for API compatibility with statement descriptors. Blockchain transfers do not display bank statement descriptors.
     """
-    status: Literal["processing", "requires_action", "succeeded", "canceled", "requires_capture", "requires_confirmation", "requires_payment_method"]
+    status: Literal["canceled", "processing", "requires_action", "requires_capture", "requires_confirmation", "requires_payment_method", "succeeded"]
     """
     Status of this PaymentIntent.
     """
@@ -436,7 +438,7 @@ class PaymentIntent(ZonelessObject):
     """
     Populated when `status` is `canceled`. Measured in seconds since the Unix epoch.
     """
-    cancellation_reason: Optional[Literal["fraudulent", "duplicate", "requested_by_customer", "expired", "automatic", "abandoned", "failed_invoice", "void_invoice"]]
+    cancellation_reason: Optional[Literal["automatic", "abandoned", "duplicate", "expired", "failed_invoice", "fraudulent", "requested_by_customer", "void_invoice"]]
     """
     Reason for cancellation of this PaymentIntent, either user-provided or generated internally.
     """
@@ -483,10 +485,14 @@ class PaymentIntent(ZonelessObject):
     payment_method_options: Optional[PaymentMethodOptions]
     """
     Payment-method-specific configuration for this PaymentIntent.
+    
+    **Difference from Stripe:** Zoneless exposes only the `crypto` options bag for USDC wallet payments.
     """
     payment_method_types: List[str]
     """
     The list of payment method types that this PaymentIntent is allowed to use. For Zoneless, this is typically `crypto`.
+    
+    **Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.
     """
     presentment_details: Optional[PresentmentDetails]
     """

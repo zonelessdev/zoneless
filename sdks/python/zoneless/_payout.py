@@ -118,7 +118,7 @@ class Payout(ZonelessObject):
     
     **Difference from Stripe:** Bank statement descriptors don't apply to blockchain transactions. This field is retained for API compatibility.
     """
-    status: Literal["pending", "processing", "failed", "canceled", "paid", "in_transit"]
+    status: Literal["pending", "failed", "canceled", "processing", "paid", "in_transit"]
     """
     Current status of the payout.
     """

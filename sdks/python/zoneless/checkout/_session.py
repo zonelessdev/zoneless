@@ -70,7 +70,7 @@ class Session(ZonelessObject):
         """
         The tax provider powering automatic tax.
         """
-        status: Optional[Literal["failed", "complete", "requires_location_inputs"]]
+        status: Optional[Literal["requires_location_inputs", "complete", "failed"]]
         """
         The status of the most recent automated tax calculation for this session.
         """
@@ -606,7 +606,7 @@ class Session(ZonelessObject):
         """
 
     class SavedPaymentMethodOptions(ZonelessObject):
-        allow_redisplay_filters: Optional[List[Literal["always", "unspecified", "limited"]]]
+        allow_redisplay_filters: Optional[List[Literal["unspecified", "always", "limited"]]]
         """
         Uses the allow_redisplay value of each saved payment method to filter the set presented to a returning customer.
         """
@@ -767,7 +767,7 @@ class Session(ZonelessObject):
 
     class WalletOptions(ZonelessObject):
         class Link(ZonelessObject):
-            display: Literal["auto", "never"]
+            display: Literal["never", "auto"]
             """
             Describes whether Checkout should display Link. Defaults to auto.
             """
@@ -974,7 +974,7 @@ class Session(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
-    mode: Literal["payment", "setup", "subscription"]
+    mode: Literal["payment", "subscription", "setup"]
     """
     The mode of the Checkout Session.
     """
@@ -1018,7 +1018,7 @@ class Session(ZonelessObject):
     """
     A list of the types of payment methods this Checkout Session is allowed to accept.
     """
-    payment_status: Literal["no_payment_required", "paid", "unpaid"]
+    payment_status: Literal["paid", "unpaid", "no_payment_required"]
     """
     The payment status of the Checkout Session. Use this value to decide when to fulfill your customer's order.
     """
@@ -1038,7 +1038,7 @@ class Session(ZonelessObject):
     """
     The ID of the original expired Checkout Session that triggered the recovery flow.
     """
-    redirect_on_completion: Optional[Literal["always", "if_required", "never"]]
+    redirect_on_completion: Optional[Literal["never", "always", "if_required"]]
     """
     Applies to ui_mode: embedded_page. Defaults to always.
     """

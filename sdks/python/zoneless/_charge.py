@@ -7,6 +7,9 @@ from typing_extensions import TYPE_CHECKING, Literal
 from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
+if TYPE_CHECKING:
+    from zoneless._customer import Customer
+
 
 class Charge(ZonelessObject):
     """
@@ -66,6 +69,8 @@ class Charge(ZonelessObject):
         stripe_report: Optional[Literal["fraudulent"]]
         """
         Automated fraud assessment value. If set, the value is `fraudulent`.
+        
+        **Note:** Field name retained for API compatibility. Prefer `user_report` for your own assessments.
         """
         user_report: Optional[Literal["fraudulent", "safe"]]
         """
@@ -127,8 +132,10 @@ class Charge(ZonelessObject):
             network: Optional[Literal["base", "ethereum", "polygon", "solana", "sui", "tempo"]]
             """
             The blockchain network that the transaction was sent on.
+            
+            **Difference from Stripe:** Zoneless settles on Solana. Other networks are accepted for schema compatibility.
             """
-            token_currency: Optional[Literal["phantom_cash", "usdc", "usdg", "usdp", "usdsui", "usdt"]]
+            token_currency: Optional[Literal["usdc", "phantom_cash", "usdg", "usdp", "usdsui", "usdt"]]
             """
             The token currency that the transaction was sent with.
             """
@@ -505,6 +512,8 @@ class Charge(ZonelessObject):
     calculated_statement_descriptor: Optional[str]
     """
     The full statement descriptor after static and dynamic portions are combined. Retained for API compatibility; USDC transfers on Solana do not display bank statement descriptors.
+    
+    **Difference from Stripe:** Blockchain payments have no card network statement descriptor. This field is typically `null`.
     """
     captured: bool
     """
@@ -517,8 +526,10 @@ class Charge(ZonelessObject):
     currency: str
     """
     Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
+    
+    **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
     """
-    customer: Optional[str]
+    customer: Optional[Union[str, "Customer"]]
     """
     ID of the customer this charge is for, if one exists.
     """
@@ -577,6 +588,8 @@ class Charge(ZonelessObject):
     payment_method_details: Optional[PaymentMethodDetails]
     """
     Details about the payment method at the time of the transaction.
+    
+    **Difference from Stripe:** Zoneless charges typically use `type: "crypto"` with USDC wallet details. Other payment method hashes may appear for API compatibility but are not used for settlement.
     """
     presentment_details: Optional[PresentmentDetails]
     """
@@ -626,7 +639,7 @@ class Charge(ZonelessObject):
     """
     Suffix concatenated with the account statement descriptor prefix. Retained for API compatibility.
     """
-    status: Literal["pending", "succeeded", "failed"]
+    status: Literal["pending", "failed", "succeeded"]
     """
     The status of the payment.
     """
