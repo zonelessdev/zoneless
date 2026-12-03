@@ -1,5 +1,6 @@
 import type { ApiOperation } from '../OpenApi';
 import { CHARGE_OPERATIONS } from './charges';
+import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
@@ -11,6 +12,7 @@ import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 
 export const OPERATIONS: ApiOperation[] = [
   ...CHARGE_OPERATIONS,
+  ...CHECKOUT_SESSION_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
   ...INVOICE_ITEM_OPERATIONS,
   ...INVOICE_OPERATIONS,

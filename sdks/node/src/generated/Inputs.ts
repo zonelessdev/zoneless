@@ -1903,14 +1903,14 @@ export type ListCheckoutSessionsInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
   customer_details?: { email: string } | undefined;
-  ending_before?: string | undefined;
-  limit?: number | undefined;
   payment_intent?: string | undefined;
   payment_link?: string | undefined;
-  starting_after?: string | undefined;
   status?: 'complete' | 'expired' | 'open' | undefined;
   subscription?: string | undefined;
   expand?: string[] | undefined;
