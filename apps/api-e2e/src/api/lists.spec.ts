@@ -118,3 +118,48 @@ describe('Paging and filtering a list', () => {
     ).toHaveLength(CUSTOMERS);
   });
 });
+
+// The products are created last, so the newest events are not the ones the
+// filters below ask for. A filter has to look past them.
+describe('Filtering events by type', () => {
+  const OLDER = 3;
+  let platform: Platform;
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Event filters E2E');
+    for (let index = 0; index < OLDER; index++) {
+      await platform.api.post('/customers', {
+        email: `customer${index}@example.com`,
+      });
+    }
+    await platform.api.post('/products', { name: 'Field Notebook' });
+    await platform.api.post('/products', { name: 'Pencil Case' });
+  });
+
+  it('fills a page with the types asked for', async () => {
+    const { data } = await platform.api.get('/events', {
+      params: { limit: 2, types: ['customer.created', 'customer.updated'] },
+    });
+
+    expect(data.data.map((event: { type: string }) => event.type)).toEqual([
+      'customer.created',
+      'customer.created',
+    ]);
+    expect(data.has_more).toBe(true);
+  });
+
+  it('pages through the types asked for', async () => {
+    expect(
+      await PageForwards(platform.api, '/events?types[]=customer.created', 2)
+    ).toHaveLength(OLDER);
+  });
+
+  it('matches a wildcard against every event, not only the newest', async () => {
+    const { data } = await platform.api.get('/events', {
+      params: { limit: OLDER, type: 'customer.*' },
+    });
+
+    expect(data.data).toHaveLength(OLDER);
+    expect(data.has_more).toBe(false);
+  });
+});
