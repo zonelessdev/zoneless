@@ -145,7 +145,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 tooltip: {
                   label: 'Expandable',
                   content:
-                    'This can be <a href="/expanding_objects">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
                 },
               },
               {
@@ -233,7 +233,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 tooltip: {
                   label: 'Expandable',
                   content:
-                    'This can be <a href="/expanding_objects">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
                 },
               },
               {

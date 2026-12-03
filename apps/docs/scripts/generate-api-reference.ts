@@ -6,6 +6,7 @@ import {
   type SdkMethod,
   type SdkService,
 } from '@zoneless/openapi';
+import { NODE_INIT } from '../src/app/pages/docs/data/shared';
 import type {
   Attribute,
   AttributesBlock,
@@ -135,7 +136,7 @@ const MAX_ENUM_VALUES = 40;
 const EXPAND_TOOLTIP = {
   label: 'Expandable',
   content:
-    'This can be <a href="/expanding_objects">expanded</a> into an object with the <code>expand</code> request parameter.',
+    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
 };
 
 function Camel(snake: string): string {
@@ -581,12 +582,7 @@ function NodeExample(
   const statement = `const ${LowerCamel(
     variable
   )} = await zoneless.${call}(${args.join(', ')});`;
-  return [
-    `import { Zoneless } from '@zoneless/node';`,
-    `const zoneless = new Zoneless('${API_KEY}', '${SDK_URL}');`,
-    '',
-    Format(statement).trim(),
-  ].join('\n');
+  return [NODE_INIT, '', Format(statement).trim()].join('\n');
 }
 
 /** A value as Python writes it. With an indent, a dictionary has a line for each key. */
