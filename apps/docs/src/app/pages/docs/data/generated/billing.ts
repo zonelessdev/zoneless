@@ -152,6 +152,7 @@ export const BILLING_PAGES: DocPage[] = [
                   "Maximum number of subscriptions to process in this pass. Defaults to the API's configured batch size when omitted.",
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

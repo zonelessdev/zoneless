@@ -2592,6 +2592,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           { type: 'paragraph', text: 'Returns the payment link.', html: true },
@@ -3479,6 +3480,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3541,6 +3543,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           { type: 'paragraph', text: 'Returns the payment link.', html: true },
@@ -3625,6 +3628,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3706,6 +3710,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                   'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

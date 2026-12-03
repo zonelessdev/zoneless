@@ -2,7 +2,7 @@ export default {
   displayName: 'docs',
   preset: '../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-  testMatch: ['<rootDir>/src/**/*.spec.ts'],
+  testMatch: ['<rootDir>/src/**/*.spec.ts', '<rootDir>/scripts/**/*.spec.ts'],
   coverageDirectory: '../../coverage/apps/docs',
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [

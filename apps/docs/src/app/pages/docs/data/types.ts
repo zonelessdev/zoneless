@@ -118,6 +118,8 @@ export interface Attribute {
 export interface AttributesBlock {
   type: 'attributes';
   title?: string;
+  /** True for the parameters of a request, which are optional unless marked required. */
+  parameters?: boolean;
   attributes: Attribute[];
   moreAttributes?: Attribute[];
 }

@@ -1519,6 +1519,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -1968,6 +1969,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -2125,6 +2127,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 enumValues: ['restricted', 'in_review', 'rejected', 'enabled'],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -2242,6 +2245,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 enumValues: ['fraud', 'terms_of_service', 'other'],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

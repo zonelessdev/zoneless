@@ -86,16 +86,17 @@ function LeftBlockToMarkdown(block: LeftContentBlock): string {
       return markdown + '\n';
     }
     case 'callout':
-      return `> **${block.title}** ${HtmlToText(block.text)}\n\n`;
+      return `> **${block.title.trim()}** ${HtmlToText(block.text)}\n\n`;
     case 'attributes': {
+      const isParameters = block.parameters ?? false;
       let markdown = '';
       for (const attribute of block.attributes) {
-        markdown += AttributeToMarkdown(attribute, 0, '');
+        markdown += AttributeToMarkdown(attribute, 0, '', isParameters);
       }
       if (block.moreAttributes && block.moreAttributes.length > 0) {
         markdown += '### More attributes\n\n';
         for (const attribute of block.moreAttributes) {
-          markdown += AttributeToMarkdown(attribute, 0, '');
+          markdown += AttributeToMarkdown(attribute, 0, '', isParameters);
         }
       }
       return markdown;
@@ -137,19 +138,39 @@ function RightBlockToMarkdown(
   }
 }
 
+/**
+ * `required`, or when it is: `required unless price_data is provided`. Only a
+ * parameter is called optional; a field of a response is neither.
+ */
+function RequiredQualifier(
+  attribute: Attribute,
+  isParameter: boolean
+): string[] {
+  if (attribute.requiredText) {
+    const text = attribute.requiredText;
+    return [text.charAt(0).toLowerCase() + text.slice(1)];
+  }
+  if (attribute.required) {
+    return ['required'];
+  }
+  return isParameter ? ['optional'] : [];
+}
+
 function AttributeToMarkdown(
   attribute: Attribute,
   depth: number,
-  parentPath: string
+  parentPath: string,
+  isParameter: boolean
 ): string {
   const indent = '  '.repeat(depth);
   const fullName = parentPath
     ? `${parentPath}.${attribute.name}`
     : attribute.name;
-  const qualifiers: string[] = [];
-  if (attribute.nullable) qualifiers.push('nullable');
-  qualifiers.push(attribute.type);
-  qualifiers.push(attribute.required ? 'required' : 'optional');
+  const qualifiers = [
+    ...(attribute.nullable ? ['nullable'] : []),
+    attribute.type,
+    ...RequiredQualifier(attribute, isParameter),
+  ];
 
   let markdown = `${indent}- \`${fullName}\` (${qualifiers.join(', ')})\n`;
   markdown += `${indent}  ${HtmlToText(attribute.description)}\n\n`;
@@ -173,7 +194,7 @@ function AttributeToMarkdown(
   }
 
   for (const child of attribute.children ?? []) {
-    markdown += AttributeToMarkdown(child, depth + 1, fullName);
+    markdown += AttributeToMarkdown(child, depth + 1, fullName, isParameter);
   }
 
   return markdown;

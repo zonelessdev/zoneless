@@ -320,6 +320,7 @@ export const EVENTS_PAGES: DocPage[] = [
                   'An array of up to 20 specific event names. You may pass either <code>type</code> or <code>types</code>, but not both.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

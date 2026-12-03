@@ -376,6 +376,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
                   'The tax rates which apply to the subscription item. When set, the <code>default_tax_rates</code> on the subscription do not apply to this item.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -604,6 +605,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
                   'The tax rates which apply to the subscription item. When set, the <code>default_tax_rates</code> on the subscription do not apply to this item. Pass an empty string to remove previously-defined tax rates.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -663,6 +665,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -750,6 +753,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
                   'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -839,6 +843,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
                   'Only used when <code>proration_behavior</code> creates prorations. Prorations are not created for item changes, so this value is accepted and ignored.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

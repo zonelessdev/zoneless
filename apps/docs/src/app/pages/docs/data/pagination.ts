@@ -37,6 +37,7 @@ export const PAGINATION_PAGE: DocPage = {
         { type: 'heading', level: 2, text: 'Parameters' },
         {
           type: 'attributes',
+          parameters: true,
           attributes: [
             {
               name: 'limit',

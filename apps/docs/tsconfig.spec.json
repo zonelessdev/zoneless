@@ -12,6 +12,7 @@
     "jest.config.ts",
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
+    "scripts/**/*.spec.ts",
     "src/**/*.d.ts"
   ]
 }

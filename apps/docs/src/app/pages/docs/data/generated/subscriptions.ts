@@ -2245,6 +2245,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3164,6 +3165,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3228,6 +3230,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3458,6 +3461,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                   'Filter for subscriptions associated with the specified test clock.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3562,6 +3566,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                   'Generate a prorated invoice for the remaining portion of the subscription period. Defaults to <code>false</code>.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3658,6 +3663,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                   'Specifies which fields in the response should be expanded.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -3743,6 +3749,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                   'If set, the proration is calculated as though the subscription was resumed at the given time.',
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {

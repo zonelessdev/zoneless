@@ -1,6 +1,5 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import {
   GetDocRoutes,
   type DocRoute,
@@ -91,9 +90,7 @@ function ParseOutputDir(argumentsList: string[]): string {
   return path.resolve(outputDir);
 }
 
-const currentFile = fileURLToPath(import.meta.url);
-const invokedFile = process.argv[1] ? path.resolve(process.argv[1]) : '';
-if (currentFile === invokedFile) {
+if (require.main === module) {
   const outputDir = ParseOutputDir(process.argv.slice(2));
   GenerateAgentDocs({ outputDir })
     .then(() => {

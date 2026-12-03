@@ -487,6 +487,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -613,6 +614,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
@@ -797,6 +799,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
                 ],
               },
             ],
+            parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
           {
