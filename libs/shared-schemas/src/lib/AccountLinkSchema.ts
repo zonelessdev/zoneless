@@ -11,11 +11,15 @@ export const CreateAccountLinkSchema = z.object({
     .string()
     .min(1, 'Account ID is required')
     .describe('The identifier of the account to create an account link for.'),
-  type: z
-    .enum(['account_onboarding', 'account_update'])
-    .describe(
-      'The type of account link the user is requesting. `account_onboarding` provides a form for inputting outstanding requirements. `account_update` displays the fields that are already populated and allows them to be edited.'
-    ),
+  type: z.enum(['account_onboarding', 'account_update']).meta({
+    description: 'The type of account link the user is requesting.',
+    'x-enumDescriptions': {
+      account_onboarding:
+        'Provides a form for inputting outstanding requirements. Send the user to the form in this mode to collect the information you need.',
+      account_update:
+        'Displays the fields that are already populated on the account object, and allows your user to edit previously provided information.',
+    },
+  }),
   refresh_url: z
     .string()
     .url('Refresh URL must be a valid URL')

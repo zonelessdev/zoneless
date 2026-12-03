@@ -19,17 +19,17 @@ class AccountLink(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["account_link"]] = "account_link"
     object: Literal["account_link"]
     """
-    String representing the object's type. Always "account_link"
+    String representing the object's type. Objects of the same type share the same value. Always `account_link`.
     """
-    created: float
+    created: int
     """
-    Unix timestamp in seconds when the link was created
+    Time at which the object was created. Measured in seconds since the Unix epoch.
     """
-    expires_at: float
+    expires_at: int
     """
-    Unix timestamp in seconds when the link expires
+    The timestamp at which this account link will expire. Account links expire after 1 hour.
     """
     url: str
     """
-    The URL for the account link - redirect user here for onboarding
+    The URL for the account link. Redirect the connected account holder to this URL to take them through the onboarding flow.
     """

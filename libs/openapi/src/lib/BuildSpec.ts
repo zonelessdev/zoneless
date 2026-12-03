@@ -3,12 +3,15 @@ import { join } from 'node:path';
 import { z, type ZodObject } from 'zod';
 import type {
   ApiOperation,
+  ApiResource,
   JsonSchema,
   OpenApiDocument,
   OpenApiOperation,
   OpenApiParameter,
+  OpenApiTag,
 } from './OpenApi';
 import { OPERATIONS } from './operations';
+import { RESOURCES } from './resources';
 import { TypeSchemas } from './TypeSchemas';
 import { WEBHOOK_EVENTS, type WebhookEvent } from './Webhooks';
 
@@ -114,18 +117,23 @@ function RequestSchema(schema: ZodObject): JsonSchema {
   return CleanSchema(z.toJSONSchema(schema, { io: 'input' })) as JsonSchema;
 }
 
-function PathParameters(path: string): OpenApiParameter[] {
+function PathParameters(
+  path: string,
+  example: Record<string, string> = {}
+): OpenApiParameter[] {
   return [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) => ({
     name,
     in: 'path',
     required: true,
     schema: { type: 'string' },
+    ...(name in example && { example: example[name] }),
   }));
 }
 
 function QueryParameters(
   query: ZodObject,
-  bracketArrays: string[] = []
+  bracketArrays: string[] = [],
+  example: Record<string, unknown> = {}
 ): OpenApiParameter[] {
   const { properties = {}, required = [] } = RequestSchema(query);
   return Object.entries(properties).map(([name, property]) => {
@@ -144,6 +152,7 @@ function QueryParameters(
       // `ids=prod_1,prod_2`
       ...(schema.type === 'array' &&
         !bracketArrays.includes(name) && { style: 'form', explode: false }),
+      ...(name in example && { example: example[name] }),
     };
   });
 }
@@ -181,10 +190,12 @@ function BuildOperation(
   operation: ApiOperation,
   types: TypeSchemas
 ): OpenApiOperation {
-  const { method, path, query, body, response } = operation;
+  const { method, path, query, body, response, example } = operation;
   const parameters = [
-    ...PathParameters(path),
-    ...(query ? QueryParameters(query, operation.bracketArrays) : []),
+    ...PathParameters(path, example?.path),
+    ...(query
+      ? QueryParameters(query, operation.bracketArrays, example?.params)
+      : []),
     ...(operation.connectedAccount
       ? [ConnectedAccountHeader(operation.connectedAccount === 'required')]
       : []),
@@ -204,11 +215,17 @@ function BuildOperation(
     description: operation.description,
     tags: [operation.tag],
     ...(operation.extension && { 'x-zoneless-extension': true }),
+    ...(operation.notes && { 'x-zoneless-notes': operation.notes }),
     ...(parameters.length > 0 && { parameters }),
     ...(bodySchema && {
       requestBody: {
         required: (bodySchema.required ?? []).length > 0,
-        content: { [JSON_CONTENT]: { schema: bodySchema } },
+        content: {
+          [JSON_CONTENT]: {
+            schema: bodySchema,
+            ...(example?.params && { example: example.params }),
+          },
+        },
       },
     }),
     responses: {
@@ -276,8 +293,24 @@ function BuildWebhook(
   };
 }
 
+function BuildTag(resource: ApiResource): OpenApiTag {
+  return {
+    name: resource.tag,
+    description: resource.description,
+    ...(resource.stripeDocsUrl && {
+      externalDocs: {
+        description: "The same object in Stripe's API reference.",
+        url: resource.stripeDocsUrl,
+      },
+    }),
+    'x-zoneless-object-name': resource.name,
+    ...(resource.notes && { 'x-zoneless-notes': resource.notes }),
+  };
+}
+
 export function BuildSpec(
-  operations: ApiOperation[] = OPERATIONS
+  operations: ApiOperation[] = OPERATIONS,
+  resources: ApiResource[] = RESOURCES
 ): OpenApiDocument {
   const types = new TypeSchemas();
   const paths: OpenApiDocument['paths'] = {};
@@ -295,6 +328,21 @@ export function BuildSpec(
     ])
   );
 
+  // A resource's sample object is the example of its schema.
+  const examples = Object.fromEntries(
+    resources.map((resource) => {
+      types.Ref(resource.type);
+      return [resource.type, [resource.example]];
+    })
+  );
+  const schemas: Record<string, JsonSchema> = {
+    ...types.components,
+    Error: ERROR_SCHEMA,
+  };
+  for (const [name, example] of Object.entries(examples)) {
+    schemas[name] = { ...schemas[name], examples: example };
+  }
+
   const { version } = JSON.parse(readFileSync(ROOT_PACKAGE, 'utf8'));
   return {
     openapi: '3.1.0',
@@ -304,13 +352,11 @@ export function BuildSpec(
       description:
         'Stripe-compatible payments API that settles in USDC on Solana.',
     },
+    tags: resources.map(BuildTag),
     paths,
     webhooks,
     components: {
-      schemas: SortKeys({
-        ...types.components,
-        Error: ERROR_SCHEMA,
-      }) as Record<string, JsonSchema>,
+      schemas: SortKeys(schemas) as Record<string, JsonSchema>,
       parameters: {
         IdempotencyKey: IDEMPOTENCY_KEY,
         ZonelessSignature: SIGNATURE_HEADER,

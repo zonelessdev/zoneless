@@ -8,6 +8,9 @@ const SHARED_TYPES_ENTRY = join(
 );
 
 const EXTENSION_TAG = 'zoneless_extension';
+/** TypeScript has one number type. These tags say which kind a field holds. */
+const INTEGER_TAG = 'integer';
+const TIMESTAMP_TAG = 'timestamp';
 
 /**
  * Turns the response interfaces in `@zoneless/shared-types` into JSON Schema
@@ -219,7 +222,10 @@ export class TypeSchemas {
     const required: string[] = [];
 
     for (const property of this.checker.getPropertiesOfType(type)) {
-      const converted = this.Convert(this.checker.getTypeOfSymbol(property));
+      const converted = this.WithNumberKind(
+        this.Convert(this.checker.getTypeOfSymbol(property)),
+        property
+      );
       const described = WithDescription(converted, this.Description(property));
       properties[property.name] = this.IsExtension(property)
         ? { ...described, 'x-zoneless-extension': true }
@@ -243,6 +249,28 @@ export class TypeSchemas {
       schema.additionalProperties = this.Convert(indexType);
     }
     return schema;
+  }
+
+  /**
+   * `@integer` makes a number an integer. `@timestamp` makes it an integer
+   * that counts seconds since the Unix epoch.
+   */
+  private WithNumberKind(schema: JsonSchema, symbol: ts.Symbol): JsonSchema {
+    const tags = symbol.getJsDocTags(this.checker).map((tag) => tag.name);
+    const isTimestamp = tags.includes(TIMESTAMP_TAG);
+    if (!isTimestamp && !tags.includes(INTEGER_TAG)) {
+      return schema;
+    }
+    const types = [schema.type ?? []].flat();
+    if (!types.includes('number')) {
+      throw new Error(`${symbol.name} is tagged as a number and is not one`);
+    }
+    const integer = types.map((type) => (type === 'number' ? 'integer' : type));
+    return {
+      ...schema,
+      type: integer.length === 1 ? integer[0] : integer,
+      ...(isTimestamp && { format: 'unix-time' }),
+    };
   }
 
   private IsExtension(symbol: ts.Symbol): boolean {

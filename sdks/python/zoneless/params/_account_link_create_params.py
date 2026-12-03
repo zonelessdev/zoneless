@@ -20,5 +20,5 @@ class AccountLinkCreateParams(TypedDict):
     """
     type: Literal["account_onboarding", "account_update"]
     """
-    The type of account link the user is requesting. `account_onboarding` provides a form for inputting outstanding requirements. `account_update` displays the fields that are already populated and allows them to be edited.
+    The type of account link the user is requesting.
     """

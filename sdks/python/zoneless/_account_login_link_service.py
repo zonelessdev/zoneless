@@ -26,6 +26,8 @@ class AccountLoginLinkService(ZonelessService):
     ) -> "LoginLink":
         """
         Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.
+        
+        You can only create login links for accounts that use the Express Dashboard and are connected to your platform.
         """
         return cast(
             "LoginLink",
@@ -49,6 +51,8 @@ class AccountLoginLinkService(ZonelessService):
     ) -> "LoginLink":
         """
         Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.
+        
+        You can only create login links for accounts that use the Express Dashboard and are connected to your platform.
         """
         return cast(
             "LoginLink",

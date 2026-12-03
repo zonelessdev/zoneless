@@ -132,13 +132,13 @@ export class CodeSnippet {
 
     // Booleans - blue
     result = result.replace(
-      /\b(true|false)\b/g,
+      /\b(true|false|True|False)\b/g,
       '<span class="syn-boolean">$1</span>'
     );
 
     // Null/undefined - blue
     result = result.replace(
-      /\b(null|undefined)\b/g,
+      /\b(null|undefined|None)\b/g,
       '<span class="syn-null">$1</span>'
     );
 
