@@ -407,7 +407,7 @@ class Invoice(ZonelessObject):
         """
         discount: Union[str, ZonelessObject]
         """
-        The discount that was applied to get this discount amount. Expandable.
+        The discount that was applied to get this discount amount.
         """
 
     class TotalPretaxCreditAmount(ZonelessObject):

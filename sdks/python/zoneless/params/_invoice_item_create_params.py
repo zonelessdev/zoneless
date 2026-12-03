@@ -16,11 +16,11 @@ class InvoiceItemCreateParams(TypedDict):
     """
     customer: NotRequired[str]
     """
-    The ID of the customer to bill for this invoice item. Pass this or `customer_account`.
+    The ID of the customer to bill for this invoice item.
     """
     customer_account: NotRequired[str]
     """
-    The ID of the account representing the customer to bill for this invoice item. Pass this or `customer`.
+    The ID of the account representing the customer to bill for this invoice item.
     """
     description: NotRequired[str]
     """

@@ -913,12 +913,6 @@ export class InvoiceModule {
     item: InvoiceItemType,
     invoiceId: string
   ): InvoiceLineItem {
-    const discounts = Array.isArray(item.discounts)
-      ? item.discounts.map((discount) =>
-          typeof discount === 'string' ? discount : discount.id
-        )
-      : [];
-
     return {
       id: GenerateId('il_z'),
       object: 'line_item',
@@ -927,7 +921,7 @@ export class InvoiceModule {
       description: item.description,
       discount_amounts: null,
       discountable: item.discountable,
-      discounts,
+      discounts: item.discounts ?? [],
       invoice: invoiceId,
       livemode: item.livemode,
       metadata: item.metadata ?? {},

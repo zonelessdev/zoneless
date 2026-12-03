@@ -94,12 +94,11 @@ const InvoiceItemPriceDataSchema = z
       .describe(
         'A positive integer in the smallest currency unit (or 0 for a free price) representing how much to charge. For USDC this is cents (100 = 1 USDC).'
       ),
-    unit_amount_decimal: z
-      .string()
-      .optional()
-      .describe(
-        'Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.'
-      ),
+    unit_amount_decimal: z.string().optional().meta({
+      description:
+        'Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.',
+      'x-zoneless-required': 'Required unless unit_amount is provided',
+    }),
   })
   .refine(
     (priceData) =>
@@ -202,19 +201,15 @@ export const CreateInvoiceItemSchema = z
       .toLowerCase()
       .optional()
       .describe(CURRENCY_DESCRIPTION),
-    customer: z
-      .string()
-      .max(500)
-      .optional()
-      .describe(
-        'The ID of the customer to bill for this invoice item. Pass this or `customer_account`.'
-      ),
-    customer_account: z
-      .string()
-      .optional()
-      .describe(
-        'The ID of the account representing the customer to bill for this invoice item. Pass this or `customer`.'
-      ),
+    customer: z.string().max(500).optional().meta({
+      description: 'The ID of the customer to bill for this invoice item.',
+      'x-zoneless-required': 'Required unless customer_account is provided',
+    }),
+    customer_account: z.string().optional().meta({
+      description:
+        'The ID of the account representing the customer to bill for this invoice item.',
+      'x-zoneless-required': 'Required unless customer is provided',
+    }),
     discounts: z
       .array(InvoiceItemDiscountSchema)
       .optional()

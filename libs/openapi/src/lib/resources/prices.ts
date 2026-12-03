@@ -1,7 +1,7 @@
 import type { Price } from '@zoneless/shared-types';
 import type { ApiResource } from '../OpenApi';
 
-const EXAMPLE: Price = {
+export const PRICE_EXAMPLE: Price = {
   id: 'price_z_yXmLn04Bpw9Wbjx2',
   object: 'price',
   active: true,
@@ -37,6 +37,6 @@ export const PRICE_RESOURCE: ApiResource = {
   type: 'Price',
   description:
     'Prices define the unit cost, currency, and (optional) billing cycle for both recurring and one-time purchases of products. Products help you track inventory or provisioning, and prices help you track payment terms. Different physical goods or levels of service should be represented by products, and pricing options should be represented by prices. This approach lets you change prices without having to change your provisioning scheme. For example, you might have a single "Pro pass" product that has prices for $10 USDC/month, $100 USDC/year, and $9 USDC once-off.',
-  example: EXAMPLE,
+  example: PRICE_EXAMPLE,
   stripeDocsUrl: 'https://docs.stripe.com/api/prices',
 };
