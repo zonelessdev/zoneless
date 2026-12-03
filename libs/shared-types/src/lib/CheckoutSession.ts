@@ -145,13 +145,25 @@ export interface CheckoutSession {
   /** Display additional text for your customers using custom text. */
   custom_text: {
     /** Custom text that should be displayed after the payment confirmation button. */
-    after_submit: { message: string } | null;
+    after_submit: {
+      /** Text to display. */
+      message: string;
+    } | null;
     /** Custom text that should be displayed alongside shipping address collection. */
-    shipping_address: { message: string } | null;
+    shipping_address: {
+      /** Text to display. */
+      message: string;
+    } | null;
     /** Custom text that should be displayed alongside the payment confirmation button. */
-    submit: { message: string } | null;
+    submit: {
+      /** Text to display. */
+      message: string;
+    } | null;
     /** Custom text that should be displayed in place of the default terms of service agreement text. */
-    terms_of_service_acceptance: { message: string } | null;
+    terms_of_service_acceptance: {
+      /** Text to display. */
+      message: string;
+    } | null;
   };
   /**
    * The ID of the customer for this Session. For Checkout Sessions in subscription mode or
@@ -186,7 +198,9 @@ export interface CheckoutSession {
      */
     tax_ids:
       | {
+          /** The type of the tax ID. */
           type: string;
+          /** The value of the tax ID. */
           value: string;
         }[]
       | null;
@@ -225,7 +239,14 @@ export interface CheckoutSession {
       /** The account tax IDs associated with the invoice. */
       account_tax_ids: string[] | null;
       /** Custom fields displayed on the invoice. */
-      custom_fields: { name: string; value: string }[] | null;
+      custom_fields:
+        | {
+            /** The name of the custom field. */
+            name: string;
+            /** The value of the custom field. */
+            value: string;
+          }[]
+        | null;
       /** An arbitrary string attached to the object. Often useful for displaying to users. */
       description: string | null;
       /** Footer displayed on the invoice. */
@@ -498,9 +519,13 @@ export interface CheckoutSession {
    * @zoneless_extension
    */
   merchant?: {
+    /** The merchant name shown on the hosted checkout page. */
     display_name: string;
+    /** URL of the merchant's terms of service. */
     terms_url: string | null;
+    /** URL of the merchant's privacy policy. */
     privacy_url: string | null;
+    /** URL of the merchant's icon. */
     icon_url: string | null;
   } | null;
 }

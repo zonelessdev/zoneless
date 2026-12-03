@@ -20,6 +20,7 @@ export interface BillingRunError {
  * Summarizes one billing pass for the authenticated platform.
  */
 export interface BillingRun {
+  /** String representing the object's type. */
   object: 'billing.run';
   /** Total subscriptions considered in this pass. */
   processed: number;

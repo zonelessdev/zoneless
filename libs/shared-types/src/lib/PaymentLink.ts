@@ -68,13 +68,25 @@ export interface PaymentLink {
   /** Display additional text for your customers using custom text. */
   custom_text: {
     /** Custom text that should be displayed after the payment confirmation button. */
-    after_submit: { message: string } | null;
+    after_submit: {
+      /** Text to display. */
+      message: string;
+    } | null;
     /** Custom text that should be displayed alongside shipping address collection. */
-    shipping_address: { message: string } | null;
+    shipping_address: {
+      /** Text to display. */
+      message: string;
+    } | null;
     /** Custom text that should be displayed alongside the payment confirmation button. */
-    submit: { message: string } | null;
+    submit: {
+      /** Text to display. */
+      message: string;
+    } | null;
     /** Custom text that should be displayed in place of the default terms of service agreement text. */
-    terms_of_service_acceptance: { message: string } | null;
+    terms_of_service_acceptance: {
+      /** Text to display. */
+      message: string;
+    } | null;
   };
   /** Configuration for Customer creation during checkout. */
   customer_creation: 'always' | 'if_required';
@@ -89,7 +101,14 @@ export interface PaymentLink {
       /** The account tax IDs associated with the invoice. */
       account_tax_ids: string[] | null;
       /** A list of up to 4 custom fields to be displayed on the invoice. */
-      custom_fields: { name: string; value: string }[] | null;
+      custom_fields:
+        | {
+            /** The name of the custom field. */
+            name: string;
+            /** The value of the custom field. */
+            value: string;
+          }[]
+        | null;
       /** An arbitrary string attached to the object. Often useful for displaying to users. */
       description: string | null;
       /** Footer to be displayed on the invoice. */
