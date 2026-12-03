@@ -68,6 +68,19 @@ jobs:
       - name: Test
         run: npx nx run-many --target=test --all --parallel=3 --coverage
 
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install the Python SDK
+        run: |
+          python -m venv sdks/python/.venv
+          sdks/python/.venv/bin/pip install -e "sdks/python[dev]"
+
+      - name: Test the Python SDK
+        run: npx nx run python-sdk:check
+
   e2e:
     name: End-to-End
     runs-on: ubuntu-latest
