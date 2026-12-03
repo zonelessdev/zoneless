@@ -2,7 +2,7 @@ import type { SubscriptionItem } from '@zoneless/shared-types';
 import type { ApiResource } from '../OpenApi';
 import { PRICE_EXAMPLE } from './prices';
 
-const EXAMPLE: SubscriptionItem = {
+export const SUBSCRIPTION_ITEM_EXAMPLE: SubscriptionItem = {
   id: 'si_z_9Km2pQxR4vL8nHw',
   object: 'subscription_item',
   billed_until: null,
@@ -32,6 +32,6 @@ export const SUBSCRIPTION_ITEM_RESOURCE: ApiResource = {
       text: 'Adding, changing or removing an item emits `customer.subscription.updated` on the parent subscription. Zoneless does not emit `subscription_item.*` events.',
     },
   ],
-  example: EXAMPLE,
+  example: SUBSCRIPTION_ITEM_EXAMPLE,
   stripeDocsUrl: 'https://docs.stripe.com/api/subscription_items',
 };

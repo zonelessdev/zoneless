@@ -1,4 +1,3 @@
-import { CustomerDiscount } from './Customer';
 import {
   InvoiceDiscountAmount,
   InvoiceItem,
@@ -20,11 +19,14 @@ export interface InvoiceLineItem {
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'line_item';
   /**
-   * The amount, in the smallest currency unit.
+   * The amount, in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).
    * @integer
    */
   amount: number;
-  /** Three-letter ISO currency code, in lowercase. Must be a supported currency. */
+  /**
+   * Three-letter currency code, in lowercase. For Zoneless, this is `usdc`.
+   * @remarks **Difference from Stripe:** Uses `usdc` instead of fiat currency codes like `usd`.
+   */
   currency: 'usdc';
   /** An arbitrary string attached to the object. Often useful for displaying to users. */
   description: string | null;
@@ -34,27 +36,22 @@ export interface InvoiceLineItem {
   discountable: boolean;
   /**
    * The discounts applied to the invoice line item. Line item discounts are applied before invoice discounts.
-   * Use `expand[]=discounts` to expand each discount.
    */
-  discounts: (string | CustomerDiscount)[];
+  discounts: string[];
   /** The ID of the invoice that contains this line item. */
   invoice: string | null;
-  /** If the object exists in live mode, the value is true. If the object exists in test mode, the value is false. */
+  /**
+   * Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
+   */
   livemode: boolean;
   /**
-   * Set of key-value pairs that you can attach to an object. This can be useful for storing additional
-   * information about the object in a structured format. Note that for line items with type=subscription,
-   * metadata reflects the current metadata from the subscription associated with the line item, unless the
-   * invoice line was directly updated with different metadata after creation.
+   * Set of key-value pairs that you can attach to an object. For subscription line items, this reflects the current metadata from the subscription unless the line was updated directly.
    */
   metadata: Record<string, string>;
   /** The parent that generated this line item. */
   parent: InvoiceLineItemParent | null;
   /**
-   * The period this line_item covers. For subscription line items, this is the subscription period.
-   * For prorations, this starts when the proration was calculated, and ends at the period end of the
-   * subscription. For invoice items, this is the time at which the invoice item was created or the period
-   * of the item.
+   * The period this line item covers. For subscription line items, this is the subscription period. For invoice items, this is the time at which the invoice item was created or the period of the item.
    */
   period: InvoicePeriod;
   /** Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this line item. */
@@ -62,10 +59,7 @@ export interface InvoiceLineItem {
   /** The pricing information of the line item. */
   pricing: InvoicePricing | null;
   /**
-   * Quantity of units for the invoice line item in integer format, with any decimal precision truncated.
-   * For the line item's full-precision decimal quantity, use quantity_decimal. This field will be
-   * deprecated in favor of quantity_decimal in a future version. If the line item is a proration or
-   * subscription, the quantity of the subscription that the proration was computed for.
+   * Quantity of units for the invoice line item in integer format. For full-precision quantity, use `quantity_decimal`.
    * @integer
    */
   quantity: number | null;

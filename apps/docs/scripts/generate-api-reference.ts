@@ -1002,7 +1002,10 @@ const PAGE_ORDER = ['create', 'update', 'retrieve', 'list', 'delete'];
  * first, then the resource's other actions, then what only Zoneless has.
  */
 function PageOrder(method: Method): number {
-  const usual = PAGE_ORDER.indexOf(method.name);
+  // Canceling a subscription is how it is deleted.
+  const usual = PAGE_ORDER.indexOf(
+    method.httpMethod === 'delete' ? 'delete' : method.name
+  );
   if (usual >= 0) {
     return usual;
   }

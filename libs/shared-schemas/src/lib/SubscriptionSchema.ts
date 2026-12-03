@@ -15,8 +15,9 @@ import {
 const CURRENCY_DESCRIPTION = 'Currency code, in lowercase. Use `usdc`.';
 const TAX_BEHAVIOR_DESCRIPTION =
   'Specifies whether the price is considered inclusive of taxes or exclusive of taxes.';
-const PRICE_DESCRIPTION =
-  'The ID of the price object. Pass this or `price_data`.';
+const PRICE_DESCRIPTION = 'The ID of the price object.';
+const PRICE_REQUIRED = 'Required unless price_data is provided';
+const PRICE_DATA_REQUIRED = 'Required unless price is provided';
 const ITEM_QUANTITY_DESCRIPTION = 'Quantity for this item.';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -377,10 +378,15 @@ export const SubscriptionAddInvoiceItemSchema = z
     period: SubscriptionAddInvoiceItemPeriodSchema.optional().describe(
       'The period associated with this invoice item.'
     ),
-    price: z.string().optional().describe(PRICE_DESCRIPTION),
-    price_data: SubscriptionAddInvoiceItemPriceDataSchema.optional().describe(
-      'Data used to generate a one-off Price object inline. Unlike subscription item `price_data`, `recurring` is not used.'
-    ),
+    price: z.string().optional().meta({
+      description: PRICE_DESCRIPTION,
+      'x-zoneless-required': PRICE_REQUIRED,
+    }),
+    price_data: SubscriptionAddInvoiceItemPriceDataSchema.optional().meta({
+      description:
+        'Data used to generate a one-off Price object inline. Unlike subscription item `price_data`, `recurring` is not used.',
+      'x-zoneless-required': PRICE_DATA_REQUIRED,
+    }),
     quantity: z
       .number()
       .int()
@@ -415,10 +421,15 @@ export const SubscriptionCreateItemSchema = z
         'The coupons, promotion codes, or existing discounts to apply to this item. Pass exactly one of `coupon`, `discount`, or `promotion_code` per entry.'
       ),
     metadata: MetadataSchema,
-    price: z.string().optional().describe(PRICE_DESCRIPTION),
-    price_data: SubscriptionItemPriceDataSchema.optional().describe(
-      'Data used to generate a new Price object inline for this item.'
-    ),
+    price: z.string().optional().meta({
+      description: PRICE_DESCRIPTION,
+      'x-zoneless-required': PRICE_REQUIRED,
+    }),
+    price_data: SubscriptionItemPriceDataSchema.optional().meta({
+      description:
+        'Data used to generate a new Price object inline for this item.',
+      'x-zoneless-required': PRICE_DATA_REQUIRED,
+    }),
     quantity: z
       .number()
       .int()
@@ -469,7 +480,7 @@ export const SubscriptionUpdateItemSchema = z
         'The coupons, promotion codes, or existing discounts to apply to this item. Pass exactly one of `coupon`, `discount`, or `promotion_code` per entry. Pass an empty string to remove previously-defined discounts.'
       ),
     metadata: MetadataSchema,
-    price: z.string().optional().describe('The ID of the price object.'),
+    price: z.string().optional().describe(PRICE_DESCRIPTION),
     price_data: SubscriptionItemPriceDataSchema.optional().describe(
       'Data used to generate a new Price object inline for this item.'
     ),
@@ -641,9 +652,15 @@ export const SubscriptionPaymentSettingsSchema = z.object({
   save_default_payment_method: z
     .enum(['off', 'on_subscription'])
     .optional()
-    .describe(
-      'Configure whether `subscription.default_payment_method` is updated when payment succeeds. Defaults to `off`.'
-    ),
+    .meta({
+      description:
+        'Configure whether `subscription.default_payment_method` is updated when payment succeeds. Defaults to `off`.',
+      'x-enumDescriptions': {
+        off: '`subscription.default_payment_method` is never set.',
+        on_subscription:
+          '`subscription.default_payment_method` is set when a subscription payment succeeds.',
+      },
+    }),
 });
 
 /**
@@ -689,9 +706,18 @@ export const SubscriptionTrialSettingsSchema = z.object({
     .object({
       missing_payment_method: z
         .enum(['cancel', 'create_invoice', 'pause'])
-        .describe(
-          "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method."
-        ),
+        .meta({
+          description:
+            "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
+          'x-enumDescriptions': {
+            cancel:
+              "Cancel the subscription if a payment method isn't attached when the trial ends.",
+            create_invoice:
+              "Create an invoice when the trial ends, even if the user didn't set up a payment method.",
+            pause:
+              "Pause the subscription if a payment method isn't attached when the trial ends.",
+          },
+        }),
     })
     .describe(
       "Defines how the subscription should behave when the user's trial ends."
@@ -886,19 +912,15 @@ export const CreateSubscriptionSchema = z
       .toLowerCase()
       .optional()
       .describe(CURRENCY_DESCRIPTION),
-    customer: z
-      .string()
-      .max(500)
-      .optional()
-      .describe(
-        'The ID of the customer to subscribe. Pass this or `customer_account`.'
-      ),
-    customer_account: z
-      .string()
-      .optional()
-      .describe(
-        'The ID of the account representing the customer to subscribe. Pass this or `customer`.'
-      ),
+    customer: z.string().max(500).optional().meta({
+      description: 'The ID of the customer to subscribe.',
+      'x-zoneless-required': 'Required unless customer_account is provided',
+    }),
+    customer_account: z.string().optional().meta({
+      description:
+        'The ID of the account representing the customer to subscribe.',
+      'x-zoneless-required': 'Required unless customer is provided',
+    }),
     default_tax_rates: z
       .array(z.string())
       .optional()

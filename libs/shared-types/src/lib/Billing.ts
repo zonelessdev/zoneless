@@ -9,9 +9,9 @@
 
 /** A per-subscription error from a billing run. */
 export interface BillingRunError {
-  /** Subscription ID that failed. */
+  /** ID of the subscription that failed. */
   subscription: string;
-  /** Error message. */
+  /** Human-readable error message. */
   error: string;
 }
 
@@ -20,29 +20,29 @@ export interface BillingRunError {
  * Summarizes one billing pass for the authenticated platform.
  */
 export interface BillingRun {
-  /** String representing the object's type. */
+  /** String representing the object's type. Always `billing.run`. */
   object: 'billing.run';
   /**
-   * Total subscriptions considered in this pass.
+   * Total number of subscriptions considered in this pass (succeeded, failed, and skipped).
    * @integer
    */
   processed: number;
   /**
-   * Subscriptions successfully invoiced / collected.
+   * Subscriptions that were successfully invoiced and collected in this pass.
    * @integer
    */
   succeeded: number;
   /**
-   * Subscriptions that failed during processing.
+   * Subscriptions that failed during processing. See `errors` for details.
    * @integer
    */
   failed: number;
   /**
-   * Subscriptions skipped (e.g. locked or not due).
+   * Subscriptions skipped in this pass (for example, already claimed by another runner or not due).
    * @integer
    */
   skipped: number;
-  /** Per-subscription failure details. */
+  /** Per-subscription failure details from this pass. */
   errors: BillingRunError[];
 }
 

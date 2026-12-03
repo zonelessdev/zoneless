@@ -410,13 +410,10 @@ export const CreateInvoiceSchema = z
       .max(4)
       .optional()
       .describe(CUSTOM_FIELDS_DESCRIPTION),
-    customer: z
-      .string()
-      .max(500)
-      .optional()
-      .describe(
-        'The ID of the customer to bill. Required unless `from_invoice` is set.'
-      ),
+    customer: z.string().max(500).optional().meta({
+      description: 'The ID of the customer to bill.',
+      'x-zoneless-required': 'Required unless from_invoice is provided',
+    }),
     customer_account: z
       .string()
       .optional()
@@ -431,9 +428,11 @@ export const CreateInvoiceSchema = z
       .describe(
         "The coupons and promotion codes to redeem into discounts for the invoice. If not specified, inherits the discount from the invoice's customer. Pass an empty string to avoid inheriting any discounts."
       ),
-    from_invoice: InvoiceFromInvoiceSchema.optional().describe(
-      'Revise an existing invoice. The new invoice will be created in `status=draft`.'
-    ),
+    from_invoice: InvoiceFromInvoiceSchema.optional().meta({
+      description:
+        'Revise an existing invoice. The new invoice will be created in `status=draft`.',
+      'x-zoneless-required': 'Required unless customer is provided',
+    }),
     pending_invoice_items_behavior: z
       .enum(['exclude', 'include'])
       .optional()
