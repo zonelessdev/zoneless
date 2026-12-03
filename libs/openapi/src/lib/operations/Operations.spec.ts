@@ -7,6 +7,7 @@ import { CUSTOMER_OPERATIONS } from './customers';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
+import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
@@ -48,6 +49,11 @@ const RESOURCES: {
     routeFile: 'invoices.routes.ts',
     mountPath: '/v1/invoices',
     operations: INVOICE_OPERATIONS,
+  },
+  {
+    routeFile: 'paymentLinks.routes.ts',
+    mountPath: '/v1/payment_links',
+    operations: PAYMENT_LINK_OPERATIONS,
   },
   {
     routeFile: 'prices.routes.ts',

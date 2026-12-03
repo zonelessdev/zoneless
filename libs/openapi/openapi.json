@@ -7550,6 +7550,1989 @@
         }
       }
     },
+    "/v1/payment_links": {
+      "post": {
+        "operationId": "PostPaymentLinks",
+        "summary": "Create a payment link",
+        "description": "Creates a payment link.",
+        "tags": ["Payment Links"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "after_completion": {
+                    "description": "Behavior after the purchase is complete.",
+                    "type": "object",
+                    "properties": {
+                      "hosted_confirmation": {
+                        "description": "Configuration when `type=hosted_confirmation`.",
+                        "type": "object",
+                        "properties": {
+                          "custom_message": {
+                            "description": "A custom message to display to the customer after the purchase is complete. Up to 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        }
+                      },
+                      "redirect": {
+                        "description": "Configuration when `type=redirect`.",
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "The URL the customer is redirected to after the purchase is complete."
+                          }
+                        },
+                        "required": ["url"]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["hosted_confirmation", "redirect"],
+                        "description": "The behavior after the purchase is complete. Either `redirect` or `hosted_confirmation`."
+                      }
+                    },
+                    "required": ["type"]
+                  },
+                  "allow_promotion_codes": {
+                    "description": "Enables user redeemable promotion codes.",
+                    "type": "boolean"
+                  },
+                  "application_fee_amount": {
+                    "description": "The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's account. Can only be applied when there are no line items with recurring prices.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "application_fee_percent": {
+                    "description": "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account. There must be at least 1 line item with a recurring price to use this field.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "automatic_tax": {
+                    "description": "Configuration for automatic tax collection.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Whether tax is computed automatically."
+                      },
+                      "liability": {
+                        "description": "The account that's liable for tax.",
+                        "type": "object",
+                        "properties": {
+                          "account": {
+                            "description": "The connected account being referenced when `type` is `account`.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["account", "self"],
+                            "description": "Type of the account referenced."
+                          }
+                        },
+                        "required": ["type"]
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "billing_address_collection": {
+                    "description": "Configuration for collecting the customer's billing address. Defaults to `auto`.",
+                    "type": "string",
+                    "enum": ["auto", "required"]
+                  },
+                  "consent_collection": {
+                    "description": "Configure fields to gather active consent from customers.",
+                    "type": "object",
+                    "properties": {
+                      "payment_method_reuse_agreement": {
+                        "description": "If set to `hidden`, hides legal text related to the reuse of a payment method.",
+                        "type": "object",
+                        "properties": {
+                          "position": {
+                            "type": "string",
+                            "enum": ["auto", "hidden"],
+                            "description": "Determines the position and visibility of the payment method reuse agreement."
+                          }
+                        },
+                        "required": ["position"]
+                      },
+                      "promotions": {
+                        "description": "If set to `auto`, enables collection of customer consent for promotional communications.",
+                        "type": "string",
+                        "enum": ["auto", "none"]
+                      },
+                      "terms_of_service": {
+                        "description": "If set to `required`, customers must accept the terms of service before paying.",
+                        "type": "string",
+                        "enum": ["none", "required"]
+                      }
+                    }
+                  },
+                  "currency": {
+                    "description": "Currency code, in lowercase. Must be supported by each line item's price. Defaults to `usdc`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "custom_fields": {
+                    "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported.",
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dropdown": {
+                          "description": "Configuration for `type=dropdown` fields.",
+                          "type": "object",
+                          "properties": {
+                            "default_value": {
+                              "description": "The value that prefills the field on the payment page. Must match a `value` in the `options` array.",
+                              "type": "string",
+                              "maxLength": 100
+                            },
+                            "options": {
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "description": "The label for the option, displayed to the customer. Up to 100 characters."
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "description": "The value for this option, not displayed to the customer. Up to 100 characters."
+                                  }
+                                },
+                                "required": ["label", "value"]
+                              },
+                              "description": "The options available for the customer to select. Up to 200 options."
+                            }
+                          },
+                          "required": ["options"]
+                        },
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "^[a-zA-Z0-9_-]+$",
+                          "description": "String of your choice that your integration can use to reconcile this field. Must be unique to this field, alphanumeric, and up to 200 characters."
+                        },
+                        "label": {
+                          "type": "object",
+                          "properties": {
+                            "custom": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 50,
+                              "description": "Custom text for the label, displayed to the customer. Up to 50 characters."
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "custom",
+                              "description": "The type of the label. Only `custom` is supported."
+                            }
+                          },
+                          "required": ["custom", "type"],
+                          "description": "The label for the field, displayed to the customer."
+                        },
+                        "numeric": {
+                          "description": "Configuration for `type=numeric` fields.",
+                          "type": "object",
+                          "properties": {
+                            "default_value": {
+                              "description": "The value that prefills the field on the payment page.",
+                              "type": "string",
+                              "maxLength": 255
+                            },
+                            "maximum_length": {
+                              "description": "The maximum character length constraint for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "minimum_length": {
+                              "description": "The minimum character length requirement for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            }
+                          }
+                        },
+                        "optional": {
+                          "description": "Whether the customer can complete the Checkout Session without filling in this field. Defaults to `false`.",
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "description": "Configuration for `type=text` fields.",
+                          "type": "object",
+                          "properties": {
+                            "default_value": {
+                              "description": "The value that prefills the field on the payment page.",
+                              "type": "string",
+                              "maxLength": 255
+                            },
+                            "maximum_length": {
+                              "description": "The maximum character length constraint for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "minimum_length": {
+                              "description": "The minimum character length requirement for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            }
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["dropdown", "numeric", "text"],
+                          "description": "The type of the field. One of `dropdown`, `numeric`, or `text`."
+                        }
+                      },
+                      "required": ["key", "label", "type"]
+                    }
+                  },
+                  "custom_text": {
+                    "description": "Display additional text for your customers using custom text.",
+                    "type": "object",
+                    "properties": {
+                      "after_submit": {
+                        "description": "Custom text displayed after the payment confirmation button.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      },
+                      "shipping_address": {
+                        "description": "Custom text displayed alongside shipping address collection.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      },
+                      "submit": {
+                        "description": "Custom text displayed alongside the payment confirmation button.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      },
+                      "terms_of_service_acceptance": {
+                        "description": "Custom text displayed in place of the default terms of service agreement text.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      }
+                    }
+                  },
+                  "customer_creation": {
+                    "description": "Configures whether Checkout Sessions created by this payment link create a Customer.",
+                    "type": "string",
+                    "enum": ["always", "if_required"]
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "inactive_message": {
+                    "description": "The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "invoice_creation": {
+                    "description": "Generate a post-purchase Invoice for one-time payments.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Set to `true` to enable invoice creation."
+                      },
+                      "invoice_data": {
+                        "description": "Parameters passed when creating invoices for this Session.",
+                        "type": "object",
+                        "properties": {
+                          "account_tax_ids": {
+                            "description": "The account tax IDs associated with the invoice.",
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "custom_fields": {
+                            "description": "Custom fields to be displayed on the invoice.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40,
+                                  "description": "The name of the custom field. Maximum length is 40 characters."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140,
+                                  "description": "The value of the custom field. Maximum length is 140 characters."
+                                }
+                              },
+                              "required": ["name", "value"]
+                            }
+                          },
+                          "description": {
+                            "description": "An arbitrary string attached to the invoice.",
+                            "type": "string"
+                          },
+                          "footer": {
+                            "description": "Footer displayed on the invoice.",
+                            "type": "string"
+                          },
+                          "issuer": {
+                            "description": "The connected account that issues the invoice.",
+                            "type": "object",
+                            "properties": {
+                              "account": {
+                                "description": "The connected account being referenced when `type` is `account`.",
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": ["account", "self"],
+                                "description": "Type of the account referenced."
+                              }
+                            },
+                            "required": ["type"]
+                          },
+                          "metadata": {
+                            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "rendering_options": {
+                            "description": "Options for invoice PDF rendering.",
+                            "type": "object",
+                            "properties": {
+                              "amount_tax_display": {
+                                "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs.",
+                                "type": "string",
+                                "enum": ["exclude_tax", "include_inclusive_tax"]
+                              },
+                              "template": {
+                                "description": "ID of the invoice rendering template to use for this invoice.",
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "line_items": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "adjustable_quantity": {
+                          "description": "When set, provides configuration for this item's quantity to be adjusted by the customer during checkout.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "type": "boolean",
+                              "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                            },
+                            "maximum": {
+                              "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999999
+                            },
+                            "minimum": {
+                              "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": ["enabled"]
+                        },
+                        "price": {
+                          "description": "The ID of the Price object. One of `price` or `price_data` is required.",
+                          "type": "string"
+                        },
+                        "price_data": {
+                          "description": "Data used to generate a new Price object inline for this line item.",
+                          "type": "object",
+                          "properties": {
+                            "currency": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4,
+                              "description": "Currency code, in lowercase. Use `usdc`."
+                            },
+                            "product": {
+                              "description": "The ID of the product this price belongs to. Pass this or `product_data`.",
+                              "type": "string"
+                            },
+                            "product_data": {
+                              "description": "Data used to generate a new Product object inline.",
+                              "type": "object",
+                              "properties": {
+                                "description": {
+                                  "description": "The product description, meant to be displayable to the customer.",
+                                  "type": "string"
+                                },
+                                "images": {
+                                  "description": "A list of up to 8 image URLs, meant to be displayable to the customer.",
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "metadata": {
+                                  "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "string"
+                                  }
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200,
+                                  "description": "The product name, meant to be displayable to the customer."
+                                },
+                                "tax_code": {
+                                  "description": "A tax code ID.",
+                                  "type": "string"
+                                },
+                                "tax_details": {
+                                  "description": "Tax details for this product, including the tax code and an optional performance location.",
+                                  "type": "object",
+                                  "properties": {
+                                    "performance_location": {
+                                      "description": "A tax location ID. Depending on the tax code, this is required, optional, or not supported.",
+                                      "type": "string"
+                                    },
+                                    "tax_code": {
+                                      "description": "A tax code ID.",
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "unit_label": {
+                                  "description": "A label that represents units of this product. The maximum length is 12 characters.",
+                                  "type": "string",
+                                  "maxLength": 12
+                                }
+                              },
+                              "required": ["name"]
+                            },
+                            "recurring": {
+                              "description": "The recurring components of a price used for subscription-mode line items.",
+                              "type": "object",
+                              "properties": {
+                                "interval": {
+                                  "type": "string",
+                                  "enum": [
+                                    "hour",
+                                    "day",
+                                    "week",
+                                    "month",
+                                    "year"
+                                  ],
+                                  "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month`, or `year`."
+                                },
+                                "interval_count": {
+                                  "description": "The number of intervals between subscription billings. Defaults to 1.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              },
+                              "required": ["interval"]
+                            },
+                            "tax_behavior": {
+                              "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes.",
+                              "type": "string",
+                              "enum": ["exclusive", "inclusive", "unspecified"]
+                            },
+                            "unit_amount": {
+                              "description": "A non-negative integer in the smallest currency unit representing the amount to charge. For USDC this is cents (100 = 1 USDC).",
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unit_amount_decimal": {
+                              "description": "Same as `unit_amount`, but accepts a decimal string with at most 12 decimal places.",
+                              "type": "string"
+                            }
+                          },
+                          "required": ["currency"]
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The quantity of the line item being purchased."
+                        }
+                      },
+                      "required": ["quantity"]
+                    },
+                    "description": "The line items representing what is being sold. Up to 20 line items are supported."
+                  },
+                  "managed_payments": {
+                    "description": "Settings for Managed Payments for this Payment Link and resulting Checkout Sessions, Payment Intents, Invoices, and Subscriptions.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "description": "Set to `true` to enable Managed Payments.",
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "name_collection": {
+                    "description": "Controls settings applied for collecting the customer's name.",
+                    "type": "object",
+                    "properties": {
+                      "business": {
+                        "description": "Settings for collecting a business's name.",
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean",
+                            "description": "Set to `true` to collect this name."
+                          },
+                          "optional": {
+                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["enabled"]
+                      },
+                      "individual": {
+                        "description": "Settings for collecting an individual's name.",
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean",
+                            "description": "Set to `true` to collect this name."
+                          },
+                          "optional": {
+                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["enabled"]
+                      }
+                    }
+                  },
+                  "on_behalf_of": {
+                    "description": "The account on behalf of which to charge.",
+                    "type": "string"
+                  },
+                  "optional_items": {
+                    "description": "A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "adjustable_quantity": {
+                          "description": "When set, provides configuration for the customer to adjust the quantity of the item.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "type": "boolean",
+                              "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                            },
+                            "maximum": {
+                              "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999999
+                            },
+                            "minimum": {
+                              "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": ["enabled"]
+                        },
+                        "price": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The ID of the price object."
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The initial quantity of the line item created when the item is checked out."
+                        }
+                      },
+                      "required": ["price", "quantity"]
+                    }
+                  },
+                  "payment_intent_data": {
+                    "description": "A subset of parameters passed to PaymentIntent creation for Checkout Sessions in `payment` mode.",
+                    "type": "object",
+                    "properties": {
+                      "capture_method": {
+                        "description": "Controls when funds are captured from the customer's account.",
+                        "type": "string",
+                        "enum": ["automatic", "automatic_async", "manual"]
+                      },
+                      "description": {
+                        "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that will set metadata on Payment Intents generated from this payment link.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "setup_future_usage": {
+                        "description": "Indicates that you intend to make future payments with the payment method collected during checkout.",
+                        "type": "string",
+                        "enum": ["off_session", "on_session"]
+                      },
+                      "statement_descriptor": {
+                        "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters.",
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      "statement_descriptor_suffix": {
+                        "description": "Suffix retained for API compatibility with statement descriptors.",
+                        "type": "string"
+                      },
+                      "transfer_group": {
+                        "description": "A string that identifies the resulting payment as part of a group.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "payment_method_collection": {
+                    "description": "Specify whether Checkout should collect a payment method. When set to `if_required`, Checkout does not collect a payment method when the total due is 0. Can only be set in subscription mode. Defaults to `always`.",
+                    "type": "string",
+                    "enum": ["always", "if_required"]
+                  },
+                  "payment_method_options": {
+                    "description": "Payment-method-specific configuration.",
+                    "type": "object",
+                    "properties": {
+                      "card": {
+                        "description": "Configuration for `card` payment methods, retained for API parity.",
+                        "type": "object",
+                        "properties": {
+                          "restrictions": {
+                            "description": "Restrictions to apply to the card payment method.",
+                            "type": "object",
+                            "properties": {
+                              "brands_blocked": {
+                                "description": "The card brands to block.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "american_express",
+                                    "discover_global_network",
+                                    "mastercard",
+                                    "visa"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "crypto": {
+                        "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
+                        "type": "object",
+                        "properties": {
+                          "setup_future_usage": {
+                            "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
+                            "type": "string",
+                            "enum": ["none"]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "payment_method_types": {
+                    "description": "The list of payment method types that customers can use. Defaults to your payment method settings when omitted.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["crypto"]
+                    }
+                  },
+                  "phone_number_collection": {
+                    "description": "Controls phone number collection settings during checkout.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Set to `true` to collect the customer's phone number."
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "restrictions": {
+                    "description": "Settings that restrict the usage of a payment link.",
+                    "type": "object",
+                    "properties": {
+                      "completed_sessions": {
+                        "type": "object",
+                        "properties": {
+                          "limit": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "description": "The maximum number of checkout sessions that can be completed for this restriction."
+                          }
+                        },
+                        "required": ["limit"],
+                        "description": "Configuration for the `completed_sessions` restriction type."
+                      }
+                    },
+                    "required": ["completed_sessions"]
+                  },
+                  "shipping_address_collection": {
+                    "description": "Configuration for collecting the customer's shipping address.",
+                    "type": "object",
+                    "properties": {
+                      "allowed_countries": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        },
+                        "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations."
+                      }
+                    },
+                    "required": ["allowed_countries"]
+                  },
+                  "shipping_options": {
+                    "description": "The shipping rate options to apply to Checkout Sessions created by this payment link.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "shipping_rate": {
+                          "description": "The ID of the Shipping Rate to use for this shipping option.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "submit_type": {
+                    "description": "Describes the type of transaction being performed in order to customize relevant text on the page, such as the submit button.",
+                    "type": "string",
+                    "enum": ["auto", "book", "donate", "pay", "subscribe"]
+                  },
+                  "subscription_data": {
+                    "description": "When creating a subscription, the specified configuration data is used. There must be at least one line item with a recurring price to use `subscription_data`.",
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "description": "The subscription's description, meant to be displayable to the customer. Up to 500 characters.",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "invoice_settings": {
+                        "description": "All invoices will be billed using the specified settings.",
+                        "type": "object",
+                        "properties": {
+                          "issuer": {
+                            "description": "The connected account that issues the invoice.",
+                            "type": "object",
+                            "properties": {
+                              "account": {
+                                "description": "The connected account being referenced when `type` is `account`.",
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": ["account", "self"],
+                                "description": "Type of the account referenced."
+                              }
+                            },
+                            "required": ["type"]
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that will set metadata on Subscriptions generated from this payment link.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "trial_period_days": {
+                        "description": "Integer representing the number of trial period days before the customer is charged for the first time. Must be at least 1.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "trial_settings": {
+                        "description": "Settings related to subscription trials.",
+                        "type": "object",
+                        "properties": {
+                          "end_behavior": {
+                            "type": "object",
+                            "properties": {
+                              "missing_payment_method": {
+                                "type": "string",
+                                "enum": ["cancel", "create_invoice", "pause"],
+                                "description": "Indicates how the subscription should change when the trial ends if the customer did not provide a payment method."
+                              }
+                            },
+                            "required": ["missing_payment_method"],
+                            "description": "Defines how the subscription behaves when the trial ends."
+                          }
+                        },
+                        "required": ["end_behavior"]
+                      }
+                    }
+                  },
+                  "tax_id_collection": {
+                    "description": "Controls tax ID collection during checkout.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Set to `true` to collect a tax ID."
+                      },
+                      "required": {
+                        "description": "Indicates whether a tax ID is required on the payment page.",
+                        "type": "string",
+                        "enum": ["if_supported", "never"]
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "transfer_data": {
+                    "description": "The account (if any) the payments are attributed to for tax reporting, and where funds from each payment are transferred.",
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "description": "The amount that will be transferred automatically when the payment succeeds. If no amount is set, the full amount is transferred. For USDC this is cents (100 = 1 USDC).",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "destination": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "ID of an existing connected account where funds from the payment will be transferred."
+                      }
+                    },
+                    "required": ["destination"]
+                  }
+                },
+                "required": ["line_items"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetPaymentLinks",
+        "summary": "List all payment links",
+        "description": "Returns a list of your payment links.",
+        "tags": ["Payment Links"],
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "description": "Only return payment links that are active or inactive (for example, pass `false` to list all inactive payment links).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentLink"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment_links/{payment_link}/line_items": {
+      "get": {
+        "operationId": "GetPaymentLinksPaymentLinkLineItems",
+        "summary": "Retrieve a payment link's line items",
+        "description": "Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few.",
+        "tags": ["Payment Links"],
+        "parameters": [
+          {
+            "name": "payment_link",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CheckoutSessionLineItem"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment_links/{payment_link}": {
+      "post": {
+        "operationId": "PostPaymentLinksPaymentLink",
+        "summary": "Update a payment link",
+        "description": "Updates a payment link.",
+        "tags": ["Payment Links"],
+        "parameters": [
+          {
+            "name": "payment_link",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the payment link's `url` is active. If `false`, customers visiting the URL see a page saying that the link has been deactivated.",
+                    "type": "boolean"
+                  },
+                  "after_completion": {
+                    "description": "Behavior after the purchase is complete.",
+                    "type": "object",
+                    "properties": {
+                      "hosted_confirmation": {
+                        "description": "Configuration when `type=hosted_confirmation`.",
+                        "type": "object",
+                        "properties": {
+                          "custom_message": {
+                            "description": "A custom message to display to the customer after the purchase is complete. Up to 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        }
+                      },
+                      "redirect": {
+                        "description": "Configuration when `type=redirect`.",
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "The URL the customer is redirected to after the purchase is complete."
+                          }
+                        },
+                        "required": ["url"]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["hosted_confirmation", "redirect"],
+                        "description": "The behavior after the purchase is complete. Either `redirect` or `hosted_confirmation`."
+                      }
+                    },
+                    "required": ["type"]
+                  },
+                  "allow_promotion_codes": {
+                    "description": "Enables user redeemable promotion codes.",
+                    "type": "boolean"
+                  },
+                  "automatic_tax": {
+                    "description": "Configuration for automatic tax collection.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Whether tax is computed automatically."
+                      },
+                      "liability": {
+                        "description": "The account that's liable for tax.",
+                        "type": "object",
+                        "properties": {
+                          "account": {
+                            "description": "The connected account being referenced when `type` is `account`.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["account", "self"],
+                            "description": "Type of the account referenced."
+                          }
+                        },
+                        "required": ["type"]
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "billing_address_collection": {
+                    "description": "Configuration for collecting the customer's billing address. Defaults to `auto`.",
+                    "type": "string",
+                    "enum": ["auto", "required"]
+                  },
+                  "custom_fields": {
+                    "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported.",
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dropdown": {
+                          "description": "Configuration for `type=dropdown` fields.",
+                          "type": "object",
+                          "properties": {
+                            "default_value": {
+                              "description": "The value that prefills the field on the payment page. Must match a `value` in the `options` array.",
+                              "type": "string",
+                              "maxLength": 100
+                            },
+                            "options": {
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "description": "The label for the option, displayed to the customer. Up to 100 characters."
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "description": "The value for this option, not displayed to the customer. Up to 100 characters."
+                                  }
+                                },
+                                "required": ["label", "value"]
+                              },
+                              "description": "The options available for the customer to select. Up to 200 options."
+                            }
+                          },
+                          "required": ["options"]
+                        },
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "^[a-zA-Z0-9_-]+$",
+                          "description": "String of your choice that your integration can use to reconcile this field. Must be unique to this field, alphanumeric, and up to 200 characters."
+                        },
+                        "label": {
+                          "type": "object",
+                          "properties": {
+                            "custom": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 50,
+                              "description": "Custom text for the label, displayed to the customer. Up to 50 characters."
+                            },
+                            "type": {
+                              "type": "string",
+                              "const": "custom",
+                              "description": "The type of the label. Only `custom` is supported."
+                            }
+                          },
+                          "required": ["custom", "type"],
+                          "description": "The label for the field, displayed to the customer."
+                        },
+                        "numeric": {
+                          "description": "Configuration for `type=numeric` fields.",
+                          "type": "object",
+                          "properties": {
+                            "default_value": {
+                              "description": "The value that prefills the field on the payment page.",
+                              "type": "string",
+                              "maxLength": 255
+                            },
+                            "maximum_length": {
+                              "description": "The maximum character length constraint for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "minimum_length": {
+                              "description": "The minimum character length requirement for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            }
+                          }
+                        },
+                        "optional": {
+                          "description": "Whether the customer can complete the Checkout Session without filling in this field. Defaults to `false`.",
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "description": "Configuration for `type=text` fields.",
+                          "type": "object",
+                          "properties": {
+                            "default_value": {
+                              "description": "The value that prefills the field on the payment page.",
+                              "type": "string",
+                              "maxLength": 255
+                            },
+                            "maximum_length": {
+                              "description": "The maximum character length constraint for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "minimum_length": {
+                              "description": "The minimum character length requirement for the customer's input.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            }
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["dropdown", "numeric", "text"],
+                          "description": "The type of the field. One of `dropdown`, `numeric`, or `text`."
+                        }
+                      },
+                      "required": ["key", "label", "type"]
+                    }
+                  },
+                  "custom_text": {
+                    "description": "Display additional text for your customers using custom text.",
+                    "type": "object",
+                    "properties": {
+                      "after_submit": {
+                        "description": "Custom text displayed after the payment confirmation button.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      },
+                      "shipping_address": {
+                        "description": "Custom text displayed alongside shipping address collection.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      },
+                      "submit": {
+                        "description": "Custom text displayed alongside the payment confirmation button.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      },
+                      "terms_of_service_acceptance": {
+                        "description": "Custom text displayed in place of the default terms of service agreement text.",
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200,
+                            "description": "Text to display, up to 1200 characters."
+                          }
+                        },
+                        "required": ["message"]
+                      }
+                    }
+                  },
+                  "customer_creation": {
+                    "description": "Configures whether Checkout Sessions created by this payment link create a Customer.",
+                    "type": "string",
+                    "enum": ["always", "if_required"]
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "inactive_message": {
+                    "description": "The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "invoice_creation": {
+                    "description": "Generate a post-purchase Invoice for one-time payments.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Set to `true` to enable invoice creation."
+                      },
+                      "invoice_data": {
+                        "description": "Parameters passed when creating invoices for this Session.",
+                        "type": "object",
+                        "properties": {
+                          "account_tax_ids": {
+                            "description": "The account tax IDs associated with the invoice.",
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "custom_fields": {
+                            "description": "Custom fields to be displayed on the invoice.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40,
+                                  "description": "The name of the custom field. Maximum length is 40 characters."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140,
+                                  "description": "The value of the custom field. Maximum length is 140 characters."
+                                }
+                              },
+                              "required": ["name", "value"]
+                            }
+                          },
+                          "description": {
+                            "description": "An arbitrary string attached to the invoice.",
+                            "type": "string"
+                          },
+                          "footer": {
+                            "description": "Footer displayed on the invoice.",
+                            "type": "string"
+                          },
+                          "issuer": {
+                            "description": "The connected account that issues the invoice.",
+                            "type": "object",
+                            "properties": {
+                              "account": {
+                                "description": "The connected account being referenced when `type` is `account`.",
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": ["account", "self"],
+                                "description": "Type of the account referenced."
+                              }
+                            },
+                            "required": ["type"]
+                          },
+                          "metadata": {
+                            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "rendering_options": {
+                            "description": "Options for invoice PDF rendering.",
+                            "type": "object",
+                            "properties": {
+                              "amount_tax_display": {
+                                "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs.",
+                                "type": "string",
+                                "enum": ["exclude_tax", "include_inclusive_tax"]
+                              },
+                              "template": {
+                                "description": "ID of the invoice rendering template to use for this invoice.",
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "line_items": {
+                    "description": "The line items representing what is being sold. To update an existing line item, specify its `id` along with the fields to change. New line items cannot be added via update. Up to 20 line items are supported.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "adjustable_quantity": {
+                          "description": "When set, provides configuration for this item's quantity to be adjusted by the customer during checkout.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "type": "boolean",
+                              "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                            },
+                            "maximum": {
+                              "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999999
+                            },
+                            "minimum": {
+                              "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": ["enabled"]
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The ID of an existing line item on the payment link."
+                        },
+                        "quantity": {
+                          "description": "The quantity of the line item being purchased.",
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": ["id"]
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "name_collection": {
+                    "description": "Controls settings applied for collecting the customer's name.",
+                    "type": "object",
+                    "properties": {
+                      "business": {
+                        "description": "Settings for collecting a business's name.",
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean",
+                            "description": "Set to `true` to collect this name."
+                          },
+                          "optional": {
+                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["enabled"]
+                      },
+                      "individual": {
+                        "description": "Settings for collecting an individual's name.",
+                        "type": "object",
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean",
+                            "description": "Set to `true` to collect this name."
+                          },
+                          "optional": {
+                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["enabled"]
+                      }
+                    }
+                  },
+                  "optional_items": {
+                    "description": "A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "adjustable_quantity": {
+                          "description": "When set, provides configuration for the customer to adjust the quantity of the item.",
+                          "type": "object",
+                          "properties": {
+                            "enabled": {
+                              "type": "boolean",
+                              "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                            },
+                            "maximum": {
+                              "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 999999
+                            },
+                            "minimum": {
+                              "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": ["enabled"]
+                        },
+                        "price": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The ID of the price object."
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The initial quantity of the line item created when the item is checked out."
+                        }
+                      },
+                      "required": ["price", "quantity"]
+                    }
+                  },
+                  "payment_intent_data": {
+                    "description": "A subset of parameters passed to PaymentIntent creation for Checkout Sessions in `payment` mode.",
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that will set metadata on Payment Intents generated from this payment link.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "statement_descriptor": {
+                        "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters.",
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      "statement_descriptor_suffix": {
+                        "description": "Suffix retained for API compatibility with statement descriptors.",
+                        "type": "string"
+                      },
+                      "transfer_group": {
+                        "description": "A string that identifies the resulting payment as part of a group.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "payment_method_collection": {
+                    "description": "Specify whether Checkout should collect a payment method. When set to `if_required`, Checkout does not collect a payment method when the total due is 0. Can only be set in subscription mode. Defaults to `always`.",
+                    "type": "string",
+                    "enum": ["always", "if_required"]
+                  },
+                  "payment_method_options": {
+                    "description": "Payment-method-specific configuration.",
+                    "type": "object",
+                    "properties": {
+                      "card": {
+                        "description": "Configuration for `card` payment methods, retained for API parity.",
+                        "type": "object",
+                        "properties": {
+                          "restrictions": {
+                            "description": "Restrictions to apply to the card payment method.",
+                            "type": "object",
+                            "properties": {
+                              "brands_blocked": {
+                                "description": "The card brands to block.",
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "american_express",
+                                    "discover_global_network",
+                                    "mastercard",
+                                    "visa"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "crypto": {
+                        "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
+                        "type": "object",
+                        "properties": {
+                          "setup_future_usage": {
+                            "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
+                            "type": "string",
+                            "enum": ["none"]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "payment_method_types": {
+                    "description": "The list of payment method types that customers can use. Defaults to your payment method settings when omitted.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["crypto"]
+                    }
+                  },
+                  "phone_number_collection": {
+                    "description": "Controls phone number collection settings during checkout.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Set to `true` to collect the customer's phone number."
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "restrictions": {
+                    "description": "Settings that restrict the usage of a payment link.",
+                    "type": "object",
+                    "properties": {
+                      "completed_sessions": {
+                        "type": "object",
+                        "properties": {
+                          "limit": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "description": "The maximum number of checkout sessions that can be completed for this restriction."
+                          }
+                        },
+                        "required": ["limit"],
+                        "description": "Configuration for the `completed_sessions` restriction type."
+                      }
+                    },
+                    "required": ["completed_sessions"]
+                  },
+                  "shipping_address_collection": {
+                    "description": "Configuration for collecting the customer's shipping address.",
+                    "type": "object",
+                    "properties": {
+                      "allowed_countries": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        },
+                        "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations."
+                      }
+                    },
+                    "required": ["allowed_countries"]
+                  },
+                  "submit_type": {
+                    "description": "Describes the type of transaction being performed in order to customize relevant text on the page, such as the submit button.",
+                    "type": "string",
+                    "enum": ["auto", "book", "donate", "pay", "subscribe"]
+                  },
+                  "subscription_data": {
+                    "description": "When creating a subscription, the specified configuration data is used. There must be at least one line item with a recurring price to use `subscription_data`.",
+                    "type": "object",
+                    "properties": {
+                      "invoice_settings": {
+                        "description": "All invoices will be billed using the specified settings.",
+                        "type": "object",
+                        "properties": {
+                          "issuer": {
+                            "description": "The connected account that issues the invoice.",
+                            "type": "object",
+                            "properties": {
+                              "account": {
+                                "description": "The connected account being referenced when `type` is `account`.",
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": ["account", "self"],
+                                "description": "Type of the account referenced."
+                              }
+                            },
+                            "required": ["type"]
+                          }
+                        }
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that will set metadata on Subscriptions generated from this payment link.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "trial_period_days": {
+                        "description": "Integer representing the number of trial period days before the customer is charged for the first time. Must be at least 1.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "trial_settings": {
+                        "description": "Settings related to subscription trials.",
+                        "type": "object",
+                        "properties": {
+                          "end_behavior": {
+                            "type": "object",
+                            "properties": {
+                              "missing_payment_method": {
+                                "type": "string",
+                                "enum": ["cancel", "create_invoice", "pause"],
+                                "description": "Indicates how the subscription should change when the trial ends if the customer did not provide a payment method."
+                              }
+                            },
+                            "required": ["missing_payment_method"],
+                            "description": "Defines how the subscription behaves when the trial ends."
+                          }
+                        },
+                        "required": ["end_behavior"]
+                      }
+                    }
+                  },
+                  "tax_id_collection": {
+                    "description": "Controls tax ID collection during checkout.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Set to `true` to collect a tax ID."
+                      },
+                      "required": {
+                        "description": "Indicates whether a tax ID is required on the payment page.",
+                        "type": "string",
+                        "enum": ["if_supported", "never"]
+                      }
+                    },
+                    "required": ["enabled"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetPaymentLinksPaymentLink",
+        "summary": "Retrieve a payment link",
+        "description": "Retrieves a payment link.",
+        "tags": ["Payment Links"],
+        "parameters": [
+          {
+            "name": "payment_link",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/prices": {
       "post": {
         "operationId": "PostPrices",
@@ -12915,6 +14898,118 @@
         },
         "required": ["hosted_confirmation", "redirect", "type"]
       },
+      "CheckoutCustomField": {
+        "description": "Custom field configuration shared by Checkout Sessions and Payment Links. Does not include collected customer values — those exist only on completed sessions.",
+        "title": "CheckoutCustomField",
+        "type": "object",
+        "properties": {
+          "dropdown": {
+            "description": "Configuration for type=dropdown fields.",
+            "type": ["object", "null"],
+            "properties": {
+              "default_value": {
+                "description": "The value that pre-fills on the payment page.",
+                "type": ["string", "null"]
+              },
+              "options": {
+                "description": "The options available for the customer to select. Up to 200 options allowed.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "description": "The label for the option, displayed to the customer. Up to 100 characters.",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "The value for this option, not displayed to the customer. Must be unique, alphanumeric, and up to 100 characters.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["label", "value"]
+                }
+              }
+            },
+            "required": ["default_value", "options"]
+          },
+          "key": {
+            "description": "String of your choice that your integration can use to reconcile this field. Must be unique, alphanumeric, and up to 200 characters.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The label for the field, displayed to the customer.",
+            "type": "object",
+            "properties": {
+              "custom": {
+                "description": "Custom text for the label, displayed to the customer. Up to 50 characters.",
+                "type": ["string", "null"]
+              },
+              "type": {
+                "description": "The type of the label.",
+                "type": "string",
+                "enum": ["custom"]
+              }
+            },
+            "required": ["custom", "type"]
+          },
+          "numeric": {
+            "description": "Configuration for type=numeric fields.",
+            "type": ["object", "null"],
+            "properties": {
+              "default_value": {
+                "description": "The value that pre-fills the field on the payment page.",
+                "type": ["string", "null"]
+              },
+              "maximum_length": {
+                "description": "The maximum character length constraint for the customer's input.",
+                "type": ["number", "null"]
+              },
+              "minimum_length": {
+                "description": "The minimum character length requirement for the customer's input.",
+                "type": ["number", "null"]
+              }
+            },
+            "required": ["default_value", "maximum_length", "minimum_length"]
+          },
+          "optional": {
+            "description": "Whether the customer is required to complete the field before completing the Checkout Session. Defaults to false.",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "Configuration for type=text fields.",
+            "type": ["object", "null"],
+            "properties": {
+              "default_value": {
+                "description": "The value that pre-fills the field on the payment page.",
+                "type": ["string", "null"]
+              },
+              "maximum_length": {
+                "description": "The maximum character length constraint for the customer's input.",
+                "type": ["number", "null"]
+              },
+              "minimum_length": {
+                "description": "The minimum character length requirement for the customer's input.",
+                "type": ["number", "null"]
+              }
+            },
+            "required": ["default_value", "maximum_length", "minimum_length"]
+          },
+          "type": {
+            "description": "The type of the field.",
+            "type": "string",
+            "enum": ["dropdown", "numeric", "text"]
+          }
+        },
+        "required": [
+          "dropdown",
+          "key",
+          "label",
+          "numeric",
+          "optional",
+          "text",
+          "type"
+        ]
+      },
       "CheckoutSession": {
         "description": "Stripe-compatible Checkout Session object for Zoneless. Represents a checkout session for a customer to purchase a product, paid for in USDC.",
         "title": "CheckoutSession",
@@ -18125,6 +20220,703 @@
           "tax",
           "unit_cost",
           "unit_of_measure"
+        ]
+      },
+      "PaymentLink": {
+        "description": "Stripe-compatible Payment Link object for Zoneless. A shareable URL that customers can use to pay, creating a Checkout Session when visited.",
+        "title": "PaymentLink",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["payment_link"]
+          },
+          "active": {
+            "description": "Whether the payment link's url is active. If false, customers visiting the URL will be shown a page saying that the link has been deactivated.",
+            "type": "boolean"
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.\n\nNot documented on Stripe's Payment Link object; stored for list pagination.",
+            "type": "number"
+          },
+          "after_completion": {
+            "description": "Behavior after the purchase is complete.",
+            "$ref": "#/components/schemas/CheckoutAfterCompletion"
+          },
+          "allow_promotion_codes": {
+            "description": "Whether user redeemable promotion codes are enabled.",
+            "type": "boolean"
+          },
+          "application": {
+            "description": "The ID of the Connect application that created the Payment Link.",
+            "type": ["string", "null"]
+          },
+          "application_fee_amount": {
+            "description": "The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.",
+            "type": ["number", "null"]
+          },
+          "application_fee_percent": {
+            "description": "This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account.",
+            "type": ["number", "null"]
+          },
+          "automatic_tax": {
+            "description": "Configuration details for automatic tax collection.",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "description": "If true, tax will be calculated automatically using the customer's location.",
+                "type": "boolean"
+              },
+              "liability": {
+                "description": "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account.",
+                "type": ["object", "null"],
+                "properties": {
+                  "account": {
+                    "description": "The connected account being referenced when type is account.",
+                    "type": ["string", "null"]
+                  },
+                  "type": {
+                    "description": "Type of the account referenced.",
+                    "type": "string",
+                    "enum": ["account", "self"]
+                  }
+                },
+                "required": ["account", "type"]
+              }
+            },
+            "required": ["enabled", "liability"]
+          },
+          "billing_address_collection": {
+            "description": "Configuration for collecting the customer's billing address. Defaults to auto.",
+            "type": "string",
+            "enum": ["auto", "required"]
+          },
+          "consent_collection": {
+            "description": "When set, provides configuration to gather active consent from customers.",
+            "type": ["object", "null"],
+            "properties": {
+              "payment_method_reuse_agreement": {
+                "description": "Settings related to the payment method reuse text shown in the Checkout UI.",
+                "type": ["object", "null"],
+                "properties": {
+                  "position": {
+                    "description": "Determines the position and visibility of the payment method reuse agreement in the UI.",
+                    "type": "string",
+                    "enum": ["auto", "hidden"]
+                  }
+                },
+                "required": ["position"]
+              },
+              "promotions": {
+                "description": "If set to auto, enables the collection of customer consent for promotional communications.",
+                "type": ["string", "null"],
+                "enum": ["auto", "none", null]
+              },
+              "terms_of_service": {
+                "description": "If set to required, it requires customers to accept the terms of service before being able to pay.",
+                "type": ["string", "null"],
+                "enum": ["required", "none", null]
+              }
+            },
+            "required": [
+              "payment_method_reuse_agreement",
+              "promotions",
+              "terms_of_service"
+            ]
+          },
+          "currency": {
+            "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency.",
+            "type": "string"
+          },
+          "custom_fields": {
+            "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported. Reuses the Checkout Session custom field shape; collected `value` fields are null on Payment Links.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutCustomField"
+            }
+          },
+          "custom_text": {
+            "description": "Display additional text for your customers using custom text.",
+            "type": "object",
+            "properties": {
+              "after_submit": {
+                "description": "Custom text that should be displayed after the payment confirmation button.",
+                "type": ["object", "null"],
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              },
+              "shipping_address": {
+                "description": "Custom text that should be displayed alongside shipping address collection.",
+                "type": ["object", "null"],
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              },
+              "submit": {
+                "description": "Custom text that should be displayed alongside the payment confirmation button.",
+                "type": ["object", "null"],
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              },
+              "terms_of_service_acceptance": {
+                "description": "Custom text that should be displayed in place of the default terms of service agreement text.",
+                "type": ["object", "null"],
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            },
+            "required": [
+              "after_submit",
+              "shipping_address",
+              "submit",
+              "terms_of_service_acceptance"
+            ]
+          },
+          "customer_creation": {
+            "description": "Configuration for Customer creation during checkout.",
+            "type": "string",
+            "enum": ["always", "if_required"]
+          },
+          "inactive_message": {
+            "description": "The custom message to be displayed to a customer when a payment link is no longer active.",
+            "type": ["string", "null"]
+          },
+          "invoice_creation": {
+            "description": "Configuration for creating invoice for payment mode payment links.",
+            "type": ["object", "null"],
+            "properties": {
+              "enabled": {
+                "description": "Enable creating an invoice on successful payment.",
+                "type": "boolean"
+              },
+              "invoice_data": {
+                "description": "Configuration for the invoice. Default invoice values will be used if unspecified.",
+                "type": ["object", "null"],
+                "properties": {
+                  "account_tax_ids": {
+                    "description": "The account tax IDs associated with the invoice.",
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "custom_fields": {
+                    "description": "A list of up to 4 custom fields to be displayed on the invoice.",
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["name", "value"]
+                    }
+                  },
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "type": ["string", "null"]
+                  },
+                  "footer": {
+                    "description": "Footer to be displayed on the invoice.",
+                    "type": ["string", "null"]
+                  },
+                  "issuer": {
+                    "description": "The connected account that issues the invoice.",
+                    "type": ["object", "null"],
+                    "properties": {
+                      "account": {
+                        "description": "The connected account being referenced when type is account.",
+                        "type": ["string", "null"]
+                      },
+                      "type": {
+                        "description": "Type of the account referenced.",
+                        "type": "string",
+                        "enum": ["account", "self"]
+                      }
+                    },
+                    "required": ["account", "type"]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object.",
+                    "type": ["object", "null"],
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "rendering_options": {
+                    "description": "Options for invoice PDF rendering.",
+                    "type": ["object", "null"],
+                    "properties": {
+                      "amount_tax_display": {
+                        "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs.",
+                        "type": ["string", "null"]
+                      },
+                      "template": {
+                        "description": "ID of the invoice rendering template to be used for the generated invoice.",
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": ["amount_tax_display", "template"]
+                  }
+                },
+                "required": [
+                  "account_tax_ids",
+                  "custom_fields",
+                  "description",
+                  "footer",
+                  "issuer",
+                  "metadata",
+                  "rendering_options"
+                ]
+              }
+            },
+            "required": ["enabled", "invoice_data"]
+          },
+          "line_items": {
+            "description": "The line items representing what is being sold.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutSessionLineItemList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "livemode": {
+            "description": "If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.",
+            "type": "boolean"
+          },
+          "managed_payments": {
+            "description": "Settings for Managed Payments for this Payment Link and resulting Checkout Sessions, Payment Intents, Invoices, and Subscriptions.",
+            "type": ["object", "null"],
+            "properties": {
+              "enabled": {
+                "description": "Indicates whether Managed Payments is enabled for this transaction.",
+                "type": "boolean"
+              }
+            },
+            "required": ["enabled"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "name_collection": {
+            "description": "Details on the state of name collection for the payment link.",
+            "type": ["object", "null"],
+            "properties": {
+              "business": {
+                "description": "The settings applied for collecting a business's name.",
+                "type": ["object", "null"],
+                "properties": {
+                  "enabled": {
+                    "description": "Indicates whether business name collection is enabled for the payment link.",
+                    "type": "boolean"
+                  },
+                  "optional": {
+                    "description": "Whether the customer is required to complete the field before checking out. Defaults to false.",
+                    "type": "boolean"
+                  }
+                },
+                "required": ["enabled", "optional"]
+              },
+              "individual": {
+                "description": "The settings applied for collecting an individual's name.",
+                "type": ["object", "null"],
+                "properties": {
+                  "enabled": {
+                    "description": "Indicates whether individual name collection is enabled for the payment link.",
+                    "type": "boolean"
+                  },
+                  "optional": {
+                    "description": "Whether the customer is required to complete the field before checking out. Defaults to false.",
+                    "type": "boolean"
+                  }
+                },
+                "required": ["enabled", "optional"]
+              }
+            },
+            "required": ["business", "individual"]
+          },
+          "on_behalf_of": {
+            "description": "The account on behalf of which to charge.",
+            "type": ["string", "null"]
+          },
+          "optional_items": {
+            "description": "The optional items presented to the customer at checkout.\n\nStripe does not publicly document the nested shape of this field.",
+            "type": ["array", "null"],
+            "items": {
+              "type": "object"
+            }
+          },
+          "payment_intent_data": {
+            "description": "Indicates the parameters to be passed to PaymentIntent creation during checkout.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentLinkPaymentIntentData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_method_collection": {
+            "description": "Configuration for collecting a payment method during checkout. Defaults to always.",
+            "type": "string",
+            "enum": ["always", "if_required"]
+          },
+          "payment_method_options": {
+            "description": "Payment-method-specific configuration.\n\nStripe defines many per-payment-method-type option bags here that are specific to fiat payment rails. Zoneless only accepts USDC wallet payments; the documented `card` restrictions shape is retained for API parity.",
+            "type": ["object", "null"],
+            "properties": {
+              "card": {
+                "description": "Configuration for card payment methods.",
+                "type": ["object", "null"],
+                "properties": {
+                  "restrictions": {
+                    "description": "Restrictions to apply to the card payment method.",
+                    "type": ["object", "null"],
+                    "properties": {
+                      "brands_blocked": {
+                        "description": "The card brands to block.",
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "american_express",
+                            "discover_global_network",
+                            "mastercard",
+                            "visa"
+                          ]
+                        }
+                      }
+                    },
+                    "required": ["brands_blocked"]
+                  }
+                },
+                "required": ["restrictions"]
+              }
+            },
+            "required": ["card"]
+          },
+          "payment_method_types": {
+            "description": "The list of payment method types that customers can use. When null, relevant payment methods enabled in payment method settings are shown dynamically.",
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          },
+          "phone_number_collection": {
+            "description": "Controls phone number collection settings during checkout.",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "description": "If true, a phone number will be collected during checkout.",
+                "type": "boolean"
+              }
+            },
+            "required": ["enabled"]
+          },
+          "restrictions": {
+            "description": "Settings that restrict the usage of a payment link.",
+            "type": ["object", "null"],
+            "properties": {
+              "completed_sessions": {
+                "description": "Configuration for the completed_sessions restriction type.",
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "description": "The current number of checkout sessions that have been completed on the payment link which count towards the completed_sessions restriction to be met.",
+                    "type": "number"
+                  },
+                  "limit": {
+                    "description": "The maximum number of checkout sessions that can be completed for the completed_sessions restriction to be met.",
+                    "type": "number"
+                  }
+                },
+                "required": ["count", "limit"]
+              }
+            },
+            "required": ["completed_sessions"]
+          },
+          "shipping_address_collection": {
+            "description": "Configuration for collecting the customer's shipping address.",
+            "type": ["object", "null"],
+            "properties": {
+              "allowed_countries": {
+                "description": "An array of two-letter ISO country codes representing which countries Checkout should provide as options for shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["allowed_countries"]
+          },
+          "shipping_options": {
+            "description": "The shipping rate options applied to the session.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shipping_amount": {
+                  "description": "A non-negative integer in cents representing how much to charge.",
+                  "type": "number"
+                },
+                "shipping_rate": {
+                  "description": "The ID of the Shipping Rate to use for this shipping option.",
+                  "type": "string"
+                }
+              },
+              "required": ["shipping_amount", "shipping_rate"]
+            }
+          },
+          "submit_type": {
+            "description": "Indicates the type of transaction being performed which customizes relevant text on the page, such as the submit button.",
+            "type": "string",
+            "enum": ["auto", "book", "donate", "pay", "subscribe"]
+          },
+          "subscription_data": {
+            "description": "When creating a subscription, the specified configuration data will be used. There must be at least one line item with a recurring price to use subscription_data.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentLinkSubscriptionData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tax_id_collection": {
+            "description": "Details on the state of tax ID collection for the payment link.",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "description": "Indicates whether tax ID collection is enabled for the session.",
+                "type": "boolean"
+              }
+            },
+            "required": ["enabled"]
+          },
+          "transfer_data": {
+            "description": "The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to.",
+            "type": ["object", "null"],
+            "properties": {
+              "amount": {
+                "description": "The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred to the destination.",
+                "type": ["number", "null"]
+              },
+              "destination": {
+                "description": "The connected account receiving the transfer.",
+                "type": "string"
+              }
+            },
+            "required": ["amount", "destination"]
+          },
+          "url": {
+            "description": "The public URL that can be shared with customers.",
+            "type": "string"
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "url_slug": {
+            "description": "Opaque slug used in the public payment link URL (`/b/{url_slug}`). Distinct from `id` so shareable links do not expose the API object id.",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "active",
+          "created",
+          "after_completion",
+          "allow_promotion_codes",
+          "application",
+          "application_fee_amount",
+          "application_fee_percent",
+          "automatic_tax",
+          "billing_address_collection",
+          "consent_collection",
+          "currency",
+          "custom_fields",
+          "custom_text",
+          "customer_creation",
+          "inactive_message",
+          "invoice_creation",
+          "line_items",
+          "livemode",
+          "managed_payments",
+          "metadata",
+          "name_collection",
+          "on_behalf_of",
+          "optional_items",
+          "payment_intent_data",
+          "payment_method_collection",
+          "payment_method_options",
+          "payment_method_types",
+          "phone_number_collection",
+          "restrictions",
+          "shipping_address_collection",
+          "shipping_options",
+          "submit_type",
+          "subscription_data",
+          "tax_id_collection",
+          "transfer_data",
+          "url",
+          "platform_account",
+          "url_slug"
+        ]
+      },
+      "PaymentLinkPaymentIntentData": {
+        "description": "Parameters passed to PaymentIntent creation during checkout.",
+        "title": "PaymentLinkPaymentIntentData",
+        "type": "object",
+        "properties": {
+          "capture_method": {
+            "description": "Indicates when the funds will be captured from the customer's account.",
+            "type": ["string", "null"],
+            "enum": ["automatic", "manual", "automatic_async", null]
+          },
+          "description": {
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+            "type": ["string", "null"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that will set metadata on Payment Intents generated from this payment link.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "setup_future_usage": {
+            "description": "Indicates that you intend to make future payments with the payment method collected during checkout.",
+            "type": ["string", "null"],
+            "enum": ["off_session", "on_session", null]
+          },
+          "statement_descriptor": {
+            "description": "For a non-card payment, information about the charge that appears on the customer's statement when this payment succeeds in creating a charge.",
+            "type": ["string", "null"]
+          },
+          "statement_descriptor_suffix": {
+            "description": "For a card payment, information about the charge that appears on the customer's statement when this payment succeeds in creating a charge.",
+            "type": ["string", "null"]
+          },
+          "transfer_group": {
+            "description": "A string that identifies the resulting payment as part of a group.",
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "capture_method",
+          "description",
+          "metadata",
+          "setup_future_usage",
+          "statement_descriptor",
+          "statement_descriptor_suffix",
+          "transfer_group"
+        ]
+      },
+      "PaymentLinkSubscriptionData": {
+        "description": "Configuration data used when creating a subscription from this payment link.",
+        "title": "PaymentLinkSubscriptionData",
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "The subscription's description, meant to be displayable to the customer.",
+            "type": ["string", "null"]
+          },
+          "invoice_settings": {
+            "description": "All invoices will be billed using the specified settings.",
+            "type": "object",
+            "properties": {
+              "issuer": {
+                "description": "The connected account that issues the invoice.",
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "description": "The connected account being referenced when type is account.",
+                    "type": ["string", "null"]
+                  },
+                  "type": {
+                    "description": "Type of the account referenced.",
+                    "type": "string",
+                    "enum": ["account", "self"]
+                  }
+                },
+                "required": ["account", "type"]
+              }
+            },
+            "required": ["issuer"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that will set metadata on Subscriptions generated from this payment link.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "trial_period_days": {
+            "description": "Integer representing the number of trial period days before the customer is charged for the first time.",
+            "type": ["number", "null"]
+          },
+          "trial_settings": {
+            "description": "Settings related to subscription trials.",
+            "type": ["object", "null"],
+            "properties": {
+              "end_behavior": {
+                "description": "Defines how the subscription should behave when the user's free trial ends.",
+                "type": "object",
+                "properties": {
+                  "missing_payment_method": {
+                    "description": "Indicates how the subscription should change when the trial ends if the user did not provide a payment method.",
+                    "type": "string",
+                    "enum": ["cancel", "create_invoice", "pause"]
+                  }
+                },
+                "required": ["missing_payment_method"]
+              }
+            },
+            "required": ["end_behavior"]
+          }
+        },
+        "required": [
+          "description",
+          "invoice_settings",
+          "metadata",
+          "trial_period_days",
+          "trial_settings"
         ]
       },
       "Price": {
