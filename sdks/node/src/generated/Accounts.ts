@@ -6,12 +6,12 @@ import type {
   AccountDeletedResponse,
   ExternalWallet,
   ExternalWalletDeletedResponse,
-  ListResponse,
   LoginLink,
   Person,
   PersonDeleted,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateAccountInput,
@@ -39,13 +39,8 @@ export class Accounts extends BaseResource {
   list(
     params?: ListAccountsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Account>> {
-    return this.Send<ListResponse<Account>>(
-      'GET',
-      `/accounts`,
-      params,
-      options
-    );
+  ): ApiListPromise<Account> {
+    return this.SendList<Account>(`/accounts`, params, options);
   }
 
   /** Retrieves the account that the API key belongs to. */
@@ -141,9 +136,8 @@ export class Accounts extends BaseResource {
     id: string,
     params?: ListExternalWalletsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<ExternalWallet>> {
-    return this.Send<ListResponse<ExternalWallet>>(
-      'GET',
+  ): ApiListPromise<ExternalWallet> {
+    return this.SendList<ExternalWallet>(
       `/accounts/${id}/external_accounts`,
       params,
       options
@@ -259,13 +253,8 @@ export class Accounts extends BaseResource {
     id: string,
     params?: ListPersonsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Person>> {
-    return this.Send<ListResponse<Person>>(
-      'GET',
-      `/accounts/${id}/persons`,
-      params,
-      options
-    );
+  ): ApiListPromise<Person> {
+    return this.SendList<Person>(`/accounts/${id}/persons`, params, options);
   }
 
   /** Retrieves an existing person. */

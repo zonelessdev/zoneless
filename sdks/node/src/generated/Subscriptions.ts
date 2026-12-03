@@ -1,8 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { ListResponse, Subscription } from '@zoneless/shared-types';
+import type { Subscription } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CancelSubscriptionInput,
@@ -27,13 +28,8 @@ export class Subscriptions extends BaseResource {
   list(
     params?: ListSubscriptionsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Subscription>> {
-    return this.Send<ListResponse<Subscription>>(
-      'GET',
-      `/subscriptions`,
-      params,
-      options
-    );
+  ): ApiListPromise<Subscription> {
+    return this.SendList<Subscription>(`/subscriptions`, params, options);
   }
 
   /** Upgrades a subscription's billing mode from classic to flexible. */

@@ -1,12 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type {
-  Customer,
-  CustomerDeleted,
-  ListResponse,
-} from '@zoneless/shared-types';
+import type { Customer, CustomerDeleted } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateCustomerInput,
@@ -28,13 +25,8 @@ export class Customers extends BaseResource {
   list(
     params?: ListCustomersInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Customer>> {
-    return this.Send<ListResponse<Customer>>(
-      'GET',
-      `/customers`,
-      params,
-      options
-    );
+  ): ApiListPromise<Customer> {
+    return this.SendList<Customer>(`/customers`, params, options);
   }
 
   /** Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged. */

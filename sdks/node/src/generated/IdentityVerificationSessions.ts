@@ -1,11 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type {
-  IdentityVerificationSession,
-  ListResponse,
-} from '@zoneless/shared-types';
+import type { IdentityVerificationSession } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateIdentityVerificationSessionInput,
@@ -31,9 +29,8 @@ export class IdentityVerificationSessions extends BaseResource {
   list(
     params?: ListIdentityVerificationSessionsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<IdentityVerificationSession>> {
-    return this.Send<ListResponse<IdentityVerificationSession>>(
-      'GET',
+  ): ApiListPromise<IdentityVerificationSession> {
+    return this.SendList<IdentityVerificationSession>(
       `/identity/verification_sessions`,
       params,
       options

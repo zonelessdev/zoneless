@@ -127,5 +127,52 @@ const accounts = await zoneless.accounts.list({
         },
       ],
     },
+    {
+      left: [
+        { type: 'heading', level: 2, text: 'Auto-pagination' },
+        {
+          type: 'paragraph',
+          text: 'The SDKs can page through a list for you. Iterate over the result of a list method and the SDK requests each further page as it is needed, using <code>starting_after</code> with the last item it has seen.',
+          html: true,
+        },
+        {
+          type: 'paragraph',
+          text: 'Set <code>limit</code> to choose how many items each request fetches. A list requested with <code>ending_before</code> is walked backwards.',
+          html: true,
+        },
+      ],
+      right: [
+        {
+          type: 'code',
+          title: 'Auto-pagination',
+          tabs: [
+            {
+              id: 'node',
+              label: 'Node.js',
+              code: `${NODE_INIT}
+
+for await (const account of zoneless.accounts.list({ limit: 100 })) {
+  console.log(account.id);
+}
+
+// Or collect them, up to a limit
+const accounts = await zoneless.accounts
+  .list({ limit: 100 })
+  .autoPagingToArray({ limit: 1000 });`,
+            },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `from zoneless import ZonelessClient
+
+client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
+
+for account in client.v1.accounts.list({"limit": 100}).auto_paging_iter():
+    print(account.id)`,
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

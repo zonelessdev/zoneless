@@ -198,6 +198,7 @@ interface Generated {
   inputs: string[];
   types: string[];
   hasNoParameters: boolean;
+  isList: boolean;
 }
 
 function GenerateMethod(service: Service, method: Method): Generated {
@@ -209,7 +210,7 @@ function GenerateMethod(service: Service, method: Method): Generated {
     throw new Error(`No input type for ${method.httpMethod} ${method.path}`);
   }
   const type = 'list' in response ? response.list : response.type;
-  const returns = 'list' in response ? `ListResponse<${type}>` : type;
+  const isList = 'list' in response;
   // The last ID is the object's own; the ones before it name what it belongs to.
   const ids = pathParams.map((name, index) =>
     index === pathParams.length - 1 ? 'id' : LowerCamel(name)
@@ -222,9 +223,10 @@ function GenerateMethod(service: Service, method: Method): Generated {
   const name = MethodName(service, method);
   const idArgs = ids.map((id) => `${id}: string`);
   const options = 'options?: RequestExtraOptions';
-  const result = `Promise<${returns}>`;
+  // A list's promise also walks its pages, so it is not an async function's.
+  const result = isList ? `ApiListPromise<${type}>` : `Promise<${type}>`;
   const sent = [
-    `'${method.httpMethod.toUpperCase()}'`,
+    ...(isList ? [] : [`'${method.httpMethod.toUpperCase()}'`]),
     `\`${path}\``,
     'params',
     'options',
@@ -249,12 +251,15 @@ function GenerateMethod(service: Service, method: Method): Generated {
       Comment(operation.description),
       ...signatures,
       `  ${name}(${[...idArgs, params, options].join(', ')}): ${result} {`,
-      `    return this.Send<${returns}>(${sent.join(', ')});`,
+      `    return this.${isList ? 'SendList' : 'Send'}<${type}>(${sent.join(
+        ', '
+      )});`,
       '  }',
     ].join('\n'),
     inputs: input ? [input] : [],
-    types: ['list' in response ? 'ListResponse' : '', type].filter(Boolean),
+    types: [type],
     hasNoParameters: !input,
+    isList,
   };
 }
 
@@ -276,6 +281,9 @@ function GenerateResource(service: Service): string {
       '@zoneless/shared-types'
     ),
     `import type { RequestExtraOptions } from '../HttpClient';`,
+    ...(methods.some(({ isList }) => isList)
+      ? [`import type { ApiListPromise } from '../ListPromise';`]
+      : []),
     `import { BaseResource${
       methods.some(({ hasNoParameters }) => hasNoParameters)
         ? ', type NoParameters'

@@ -1,8 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { Charge, ListResponse } from '@zoneless/shared-types';
+import type { Charge } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CaptureChargeInput,
@@ -25,8 +26,8 @@ export class Charges extends BaseResource {
   list(
     params?: ListChargesInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Charge>> {
-    return this.Send<ListResponse<Charge>>('GET', `/charges`, params, options);
+  ): ApiListPromise<Charge> {
+    return this.SendList<Charge>(`/charges`, params, options);
   }
 
   /** Captures the payment of an existing, uncaptured charge that was created with `capture` set to `false`. Uncaptured payments expire a set number of days after they are created (7 by default), after which capture attempts fail. */

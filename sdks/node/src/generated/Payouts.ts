@@ -2,12 +2,12 @@
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
 import type {
-  ListResponse,
   Payout,
   PayoutBatchBroadcastResponse,
   PayoutBatchBuildResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   BroadcastPayoutsBatchInput,
@@ -30,8 +30,8 @@ export class Payouts extends BaseResource {
   list(
     params?: ListPayoutsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Payout>> {
-    return this.Send<ListResponse<Payout>>('GET', `/payouts`, params, options);
+  ): ApiListPromise<Payout> {
+    return this.SendList<Payout>(`/payouts`, params, options);
   }
 
   /** Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint. */

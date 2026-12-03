@@ -3,10 +3,10 @@
 
 import type {
   CheckoutSessionLineItem,
-  ListResponse,
   PaymentLink,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CreatePaymentLinkInput,
@@ -29,13 +29,8 @@ export class PaymentLinks extends BaseResource {
   list(
     params?: ListPaymentLinksInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<PaymentLink>> {
-    return this.Send<ListResponse<PaymentLink>>(
-      'GET',
-      `/payment_links`,
-      params,
-      options
-    );
+  ): ApiListPromise<PaymentLink> {
+    return this.SendList<PaymentLink>(`/payment_links`, params, options);
   }
 
   /** Updates a payment link. */
@@ -71,9 +66,8 @@ export class PaymentLinks extends BaseResource {
     id: string,
     params?: ListPaymentLinkLineItemsInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<CheckoutSessionLineItem>> {
-    return this.Send<ListResponse<CheckoutSessionLineItem>>(
-      'GET',
+  ): ApiListPromise<CheckoutSessionLineItem> {
+    return this.SendList<CheckoutSessionLineItem>(
       `/payment_links/${id}/line_items`,
       params,
       options

@@ -1,8 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { ListResponse, Price } from '@zoneless/shared-types';
+import type { Price } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CreatePriceInput,
@@ -24,8 +25,8 @@ export class Prices extends BaseResource {
   list(
     params?: ListPricesInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Price>> {
-    return this.Send<ListResponse<Price>>('GET', `/prices`, params, options);
+  ): ApiListPromise<Price> {
+    return this.SendList<Price>(`/prices`, params, options);
   }
 
   /** Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged. */

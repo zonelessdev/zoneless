@@ -134,4 +134,16 @@ describe("The Node SDK and Stripe's", () => {
       expect(sent).toEqual(Expected(method));
     }
   );
+
+  it.each(operations.filter(([, method]) => method.isList))(
+    "%s returns a list with the helpers Stripe's has",
+    (call, method) => {
+      const [theirs, ours] = [stripe, zoneless].map(
+        (client) => MethodAt(client, call)?.(...Arguments(method)) as object
+      );
+
+      expect(Object.keys(ours).sort()).toEqual(Object.keys(theirs).sort());
+      expect(Symbol.asyncIterator in ours).toBe(Symbol.asyncIterator in theirs);
+    }
+  );
 });

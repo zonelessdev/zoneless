@@ -39,6 +39,18 @@ Every method takes the options of the request as its last argument. Use them to 
 const payout = await zoneless.payouts.create({ amount: 1200, currency: 'usdc' }, { zonelessAccount: 'acct_z_...', idempotencyKey: 'payout-2024-07-01' });
 ```
 
+## Lists
+
+A list method returns one page. Iterate over it to get every item, with further pages requested as they are needed:
+
+```typescript
+for await (const customer of zoneless.customers.list({ limit: 100 })) {
+  console.log(customer.id);
+}
+
+const customers = await zoneless.customers.list({ limit: 100 }).autoPagingToArray({ limit: 1000 });
+```
+
 ## Coming from Stripe's SDK
 
 The SDK has the methods of Stripe's Node SDK, with the same names and the same arguments in the same order. An integration written for it moves over by changing its import and how it builds the client:

@@ -1,12 +1,9 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type {
-  Invoice,
-  InvoiceDeleted,
-  ListResponse,
-} from '@zoneless/shared-types';
+import type { Invoice, InvoiceDeleted } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
+import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateInvoiceInput,
@@ -32,13 +29,8 @@ export class Invoices extends BaseResource {
   list(
     params?: ListInvoicesInput,
     options?: RequestExtraOptions
-  ): Promise<ListResponse<Invoice>> {
-    return this.Send<ListResponse<Invoice>>(
-      'GET',
-      `/invoices`,
-      params,
-      options
-    );
+  ): ApiListPromise<Invoice> {
+    return this.SendList<Invoice>(`/invoices`, params, options);
   }
 
   /** Drafts are finalized automatically before sending and attempting payment on invoices. Use this method to finalize a draft invoice manually. */
