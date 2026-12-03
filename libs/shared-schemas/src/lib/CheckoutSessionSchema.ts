@@ -282,8 +282,20 @@ const CheckoutSessionShippingSchema = z.object({
 });
 
 export const CheckoutSessionTransferDataSchema = z.object({
-  destination: z.string().min(1),
-  amount: z.number().int().nonnegative().optional(),
+  destination: z
+    .string()
+    .min(1)
+    .describe(
+      'ID of an existing connected account where funds from the payment will be transferred.'
+    ),
+  amount: z
+    .number()
+    .int()
+    .nonnegative()
+    .optional()
+    .describe(
+      'The amount that will be transferred automatically when the payment succeeds. If no amount is set, the full amount is transferred. For USDC this is cents (100 = 1 USDC).'
+    ),
 });
 
 /**

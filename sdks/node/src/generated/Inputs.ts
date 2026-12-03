@@ -732,6 +732,25 @@ export type CreateIdentityVerificationSessionInput = {
 };
 
 export type CreateInvoiceInput = {
+  currency?: string | undefined;
+  custom_fields?: { name: string; value: string }[] | undefined;
+  customer?: string | undefined;
+  customer_account?: string | undefined;
+  default_tax_rates?: string[] | undefined;
+  discounts?:
+    | ''
+    | {
+        coupon?: string | undefined;
+        discount?: string | undefined;
+        promotion_code?: string | undefined;
+      }[]
+    | undefined;
+  from_invoice?: { action: 'revision'; invoice: string } | undefined;
+  pending_invoice_items_behavior?: 'exclude' | 'include' | undefined;
+  subscription?: string | undefined;
+  transfer_data?:
+    | { destination: string; amount?: number | undefined }
+    | undefined;
   account_tax_ids?: string[] | undefined;
   application_fee_amount?: number | undefined;
   auto_advance?: boolean | undefined;
@@ -745,27 +764,13 @@ export type CreateInvoiceInput = {
     | undefined;
   automatically_finalizes_at?: number | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
-  currency?: string | undefined;
-  custom_fields?: { name: string; value: string }[] | undefined;
-  customer?: string | undefined;
-  customer_account?: string | undefined;
   days_until_due?: number | undefined;
   default_payment_method?: string | undefined;
   default_source?: string | undefined;
-  default_tax_rates?: string[] | undefined;
   description?: string | undefined;
-  discounts?:
-    | ''
-    | {
-        coupon?: string | undefined;
-        discount?: string | undefined;
-        promotion_code?: string | undefined;
-      }[]
-    | undefined;
   due_date?: number | undefined;
   effective_at?: number | undefined;
   footer?: string | undefined;
-  from_invoice?: { action: 'revision'; invoice: string } | undefined;
   issuer?:
     | { type: 'account' | 'self'; account?: string | undefined }
     | undefined;
@@ -781,7 +786,6 @@ export type CreateInvoiceInput = {
         payment_method_types?: 'crypto'[] | undefined;
       }
     | undefined;
-  pending_invoice_items_behavior?: 'exclude' | 'include' | undefined;
   rendering?:
     | {
         amount_tax_display?:
@@ -871,20 +875,13 @@ export type CreateInvoiceInput = {
       }
     | undefined;
   statement_descriptor?: string | undefined;
-  subscription?: string | undefined;
-  transfer_data?:
-    | { destination: string; amount?: number | undefined }
-    | undefined;
   expand?: string[] | undefined;
 };
 
 export type CreateInvoiceItemInput = {
-  amount?: number | undefined;
   currency?: string | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
-  description?: string | undefined;
-  discountable?: boolean | undefined;
   discounts?:
     | {
         coupon?: string | undefined;
@@ -893,6 +890,11 @@ export type CreateInvoiceItemInput = {
       }[]
     | undefined;
   invoice?: string | undefined;
+  subscription?: string | undefined;
+  tax_rates?: string[] | undefined;
+  amount?: number | undefined;
+  description?: string | undefined;
+  discountable?: boolean | undefined;
   metadata?: Record<string, string> | undefined;
   period?: { end: number; start: number } | undefined;
   price_data?:
@@ -907,10 +909,8 @@ export type CreateInvoiceItemInput = {
   pricing?: { price?: string | undefined } | undefined;
   quantity?: number | undefined;
   quantity_decimal?: string | undefined;
-  subscription?: string | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
   tax_code?: string | undefined;
-  tax_rates?: string[] | undefined;
   unit_amount_decimal?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -1987,18 +1987,17 @@ export type ListInvoiceItemsInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
-  ending_before?: string | undefined;
   invoice?: string | undefined;
-  limit?: number | undefined;
   pending?: boolean | undefined;
-  starting_after?: string | undefined;
   expand?: string[] | undefined;
 };
 
 export type ListInvoicesInput = {
-  collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   created?:
     | {
         gt?: number | undefined;
@@ -2007,11 +2006,12 @@ export type ListInvoicesInput = {
         lte?: number | undefined;
       }
     | undefined;
-  customer?: string | undefined;
-  customer_account?: string | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
+  customer?: string | undefined;
+  customer_account?: string | undefined;
   status?: 'void' | 'open' | 'paid' | 'draft' | 'uncollectible' | undefined;
   subscription?: string | undefined;
   expand?: string[] | undefined;
@@ -2693,6 +2693,20 @@ export type UpdateIdentityVerificationSessionInput = {
 };
 
 export type UpdateInvoiceInput = {
+  custom_fields?: '' | { name: string; value: string }[] | undefined;
+  default_tax_rates?: '' | string[] | undefined;
+  discounts?:
+    | ''
+    | {
+        coupon?: string | undefined;
+        discount?: string | undefined;
+        promotion_code?: string | undefined;
+      }[]
+    | undefined;
+  transfer_data?:
+    | ''
+    | { destination: string; amount?: number | undefined }
+    | undefined;
   account_tax_ids?: string[] | undefined;
   application_fee_amount?: number | undefined;
   auto_advance?: boolean | undefined;
@@ -2706,20 +2720,10 @@ export type UpdateInvoiceInput = {
     | undefined;
   automatically_finalizes_at?: number | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
-  custom_fields?: '' | { name: string; value: string }[] | undefined;
   days_until_due?: number | undefined;
   default_payment_method?: string | undefined;
   default_source?: string | undefined;
-  default_tax_rates?: '' | string[] | undefined;
   description?: string | undefined;
-  discounts?:
-    | ''
-    | {
-        coupon?: string | undefined;
-        discount?: string | undefined;
-        promotion_code?: string | undefined;
-      }[]
-    | undefined;
   due_date?: number | undefined;
   effective_at?: number | undefined;
   footer?: string | undefined;
@@ -2827,17 +2831,10 @@ export type UpdateInvoiceInput = {
       }
     | undefined;
   statement_descriptor?: string | undefined;
-  transfer_data?:
-    | ''
-    | { destination: string; amount?: number | undefined }
-    | undefined;
   expand?: string[] | undefined;
 };
 
 export type UpdateInvoiceItemInput = {
-  amount?: number | undefined;
-  description?: string | undefined;
-  discountable?: boolean | undefined;
   discounts?:
     | ''
     | {
@@ -2846,6 +2843,10 @@ export type UpdateInvoiceItemInput = {
         promotion_code?: string | undefined;
       }[]
     | undefined;
+  tax_rates?: '' | string[] | undefined;
+  amount?: number | undefined;
+  description?: string | undefined;
+  discountable?: boolean | undefined;
   metadata?: Record<string, string> | undefined;
   period?: { end: number; start: number } | undefined;
   price_data?:
@@ -2862,7 +2863,6 @@ export type UpdateInvoiceItemInput = {
   quantity_decimal?: string | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
   tax_code?: string | undefined;
-  tax_rates?: '' | string[] | undefined;
   unit_amount_decimal?: string | undefined;
   expand?: string[] | undefined;
 };

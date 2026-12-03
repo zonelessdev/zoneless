@@ -1,5 +1,16 @@
 import { z } from 'zod';
 import { ExpandableSchema } from './ExpandableSchema';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
+
+const CURRENCY_DESCRIPTION = 'Currency code, in lowercase. Use `usdc`.';
+const TAX_BEHAVIOR_VALUES = ['exclusive', 'inclusive', 'unspecified'] as const;
+const TAX_BEHAVIOR_DESCRIPTION =
+  'Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.';
+const DISCOUNTS_DESCRIPTION =
+  'The coupons, promotion codes, and existing discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Specify exactly one of `coupon`, `discount`, or `promotion_code` per entry.';
+const TAX_RATES_DESCRIPTION =
+  'The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reusable nested object schemas
@@ -43,8 +54,16 @@ export const InvoiceItemDiscountSchema = z
 
 const InvoiceItemPeriodSchema = z
   .object({
-    end: z.number().int(),
-    start: z.number().int(),
+    end: z
+      .number()
+      .int()
+      .describe(
+        'The end of the period, which must be greater than or equal to the start. This value is inclusive.'
+      ),
+    start: z
+      .number()
+      .int()
+      .describe('The start of the period. This value is inclusive.'),
   })
   .refine((period) => period.end >= period.start, {
     message: '`period.end` must be greater than or equal to `period.start`',
@@ -53,11 +72,34 @@ const InvoiceItemPeriodSchema = z
 
 const InvoiceItemPriceDataSchema = z
   .object({
-    currency: z.string().min(1).max(4).toLowerCase(),
-    product: z.string().min(1),
-    tax_behavior: z.enum(['exclusive', 'inclusive', 'unspecified']).optional(),
-    unit_amount: z.number().int().nonnegative().optional(),
-    unit_amount_decimal: z.string().optional(),
+    currency: z
+      .string()
+      .min(1)
+      .max(4)
+      .toLowerCase()
+      .describe(CURRENCY_DESCRIPTION),
+    product: z
+      .string()
+      .min(1)
+      .describe('The ID of the product that this price will belong to.'),
+    tax_behavior: z
+      .enum(TAX_BEHAVIOR_VALUES)
+      .optional()
+      .describe(TAX_BEHAVIOR_DESCRIPTION),
+    unit_amount: z
+      .number()
+      .int()
+      .nonnegative()
+      .optional()
+      .describe(
+        'A positive integer in the smallest currency unit (or 0 for a free price) representing how much to charge. For USDC this is cents (100 = 1 USDC).'
+      ),
+    unit_amount_decimal: z
+      .string()
+      .optional()
+      .describe(
+        'Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.'
+      ),
   })
   .refine(
     (priceData) =>
@@ -78,8 +120,66 @@ const InvoiceItemPriceDataSchema = z
   );
 
 const InvoiceItemPricingSchema = z.object({
-  price: z.string().optional(),
+  price: z.string().optional().describe('The ID of the price object.'),
 });
+
+/** Parameters accepted when both creating and updating an invoice item. */
+const InvoiceItemWritableFields = {
+  amount: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      'The integer amount in the smallest currency unit of the charge to be applied to the upcoming invoice. A negative amount reduces the `amount_due` on the invoice. For USDC this is cents (100 = 1 USDC).'
+    ),
+  description: z
+    .string()
+    .optional()
+    .describe(
+      'An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.'
+    ),
+  discountable: z
+    .boolean()
+    .optional()
+    .describe(
+      'Controls whether discounts apply to this invoice item. Defaults to false for prorations or negative invoice items, and true for all other invoice items.'
+    ),
+  metadata: MetadataSchema,
+  period: InvoiceItemPeriodSchema.optional().describe(
+    'The period associated with this invoice item. When set to different values, the period is rendered on the invoice.'
+  ),
+  price_data: InvoiceItemPriceDataSchema.optional().describe(
+    'Data used to generate a new Price object inline.'
+  ),
+  pricing: InvoiceItemPricingSchema.optional().describe(
+    'The pricing information for the invoice item.'
+  ),
+  quantity: z
+    .number()
+    .int()
+    .nonnegative()
+    .optional()
+    .describe(
+      'Non-negative integer. The quantity of units for the invoice item. Use `quantity_decimal` to provide decimal precision.'
+    ),
+  quantity_decimal: z
+    .string()
+    .optional()
+    .describe(
+      'Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.'
+    ),
+  tax_behavior: z
+    .enum(TAX_BEHAVIOR_VALUES)
+    .optional()
+    .describe(TAX_BEHAVIOR_DESCRIPTION),
+  tax_code: z.string().optional().describe('A tax code ID.'),
+  unit_amount_decimal: z
+    .string()
+    .optional()
+    .describe(
+      'The decimal unit amount in the smallest currency unit of the charge to be applied to the upcoming invoice. It is multiplied by the quantity to get the full amount. A negative value reduces the `amount_due` on the invoice. Accepts at most 12 decimal places.'
+    ),
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Create Invoice Item Schema
@@ -94,25 +194,44 @@ const InvoiceItemPricingSchema = z.object({
  */
 export const CreateInvoiceItemSchema = z
   .object({
-    amount: z.number().int().optional(),
-    currency: z.string().min(1).max(4).toLowerCase().optional(),
-    customer: z.string().max(500).optional(),
-    customer_account: z.string().optional(),
-    description: z.string().optional(),
-    discountable: z.boolean().optional(),
-    discounts: z.array(InvoiceItemDiscountSchema).optional(),
-    invoice: z.string().optional(),
-    metadata: z.record(z.string(), z.string()).optional(),
-    period: InvoiceItemPeriodSchema.optional(),
-    price_data: InvoiceItemPriceDataSchema.optional(),
-    pricing: InvoiceItemPricingSchema.optional(),
-    quantity: z.number().int().nonnegative().optional(),
-    quantity_decimal: z.string().optional(),
-    subscription: z.string().optional(),
-    tax_behavior: z.enum(['exclusive', 'inclusive', 'unspecified']).optional(),
-    tax_code: z.string().optional(),
-    tax_rates: z.array(z.string()).optional(),
-    unit_amount_decimal: z.string().optional(),
+    ...InvoiceItemWritableFields,
+    currency: z
+      .string()
+      .min(1)
+      .max(4)
+      .toLowerCase()
+      .optional()
+      .describe(CURRENCY_DESCRIPTION),
+    customer: z
+      .string()
+      .max(500)
+      .optional()
+      .describe(
+        'The ID of the customer to bill for this invoice item. Pass this or `customer_account`.'
+      ),
+    customer_account: z
+      .string()
+      .optional()
+      .describe(
+        'The ID of the account representing the customer to bill for this invoice item. Pass this or `customer`.'
+      ),
+    discounts: z
+      .array(InvoiceItemDiscountSchema)
+      .optional()
+      .describe(DISCOUNTS_DESCRIPTION),
+    invoice: z
+      .string()
+      .optional()
+      .describe(
+        'The ID of an existing invoice to add this invoice item to. For subscription invoices, when left blank, the invoice item is added to the next upcoming scheduled invoice. You can only add invoice items to draft invoices, and there is a maximum of 250 items per invoice.'
+      ),
+    subscription: z
+      .string()
+      .optional()
+      .describe(
+        'The ID of a subscription to add this invoice item to. When left blank, the invoice item is added to the next upcoming scheduled invoice. When set, scheduled invoices for other subscriptions ignore the invoice item.'
+      ),
+    tax_rates: z.array(z.string()).optional().describe(TAX_RATES_DESCRIPTION),
   })
   .merge(ExpandableSchema)
   .refine((data) => !!data.customer || !!data.customer_account, {
@@ -143,24 +262,19 @@ export type CreateInvoiceItemInput = z.infer<typeof CreateInvoiceItemSchema>;
  */
 export const UpdateInvoiceItemSchema = z
   .object({
-    amount: z.number().int().optional(),
-    description: z.string().optional(),
-    discountable: z.boolean().optional(),
-    /** Pass an empty string to remove previously-defined discounts. */
+    ...InvoiceItemWritableFields,
     discounts: z
       .union([z.array(InvoiceItemDiscountSchema), z.literal('')])
-      .optional(),
-    metadata: z.record(z.string(), z.string()).optional(),
-    period: InvoiceItemPeriodSchema.optional(),
-    price_data: InvoiceItemPriceDataSchema.optional(),
-    pricing: InvoiceItemPricingSchema.optional(),
-    quantity: z.number().int().nonnegative().optional(),
-    quantity_decimal: z.string().optional(),
-    tax_behavior: z.enum(['exclusive', 'inclusive', 'unspecified']).optional(),
-    tax_code: z.string().optional(),
-    /** Pass an empty string to remove previously-defined tax rates. */
-    tax_rates: z.union([z.array(z.string()), z.literal('')]).optional(),
-    unit_amount_decimal: z.string().optional(),
+      .optional()
+      .describe(
+        `${DISCOUNTS_DESCRIPTION} Pass an empty string to remove previously-defined discounts.`
+      ),
+    tax_rates: z
+      .union([z.array(z.string()), z.literal('')])
+      .optional()
+      .describe(
+        `${TAX_RATES_DESCRIPTION} Pass an empty string to remove previously-defined tax rates.`
+      ),
   })
   .merge(ExpandableSchema)
   .refine(
@@ -190,6 +304,33 @@ export type RetrieveInvoiceItemInput = z.infer<
 // List Invoice Items Schema
 // ─────────────────────────────────────────────────────────────────────────────
 
+const InvoiceItemFilterFields = {
+  customer: z
+    .string()
+    .optional()
+    .describe(
+      'The identifier of the customer whose invoice items to return. If none is provided, returns all invoice items.'
+    ),
+  customer_account: z
+    .string()
+    .optional()
+    .describe(
+      'The identifier of the account representing the customer whose invoice items to return. If none is provided, returns all invoice items.'
+    ),
+  invoice: z
+    .string()
+    .optional()
+    .describe(
+      'Only return invoice items belonging to this invoice. If none is provided, all invoice items are returned. If specifying an invoice, no customer identifier is needed.'
+    ),
+  pending: z
+    .boolean()
+    .optional()
+    .describe(
+      'Set to `true` to only show pending invoice items, which are not yet attached to any invoices. Set to `false` to only show invoice items already attached to invoices. If unspecified, no filter is applied.'
+    ),
+};
+
 /**
  * Schema for listing Invoice Items.
  * Invoice items are returned sorted by creation date, with the most recently
@@ -198,32 +339,17 @@ export type RetrieveInvoiceItemInput = z.infer<
  */
 export const ListInvoiceItemsSchema = z
   .object({
-    created: z
-      .object({
-        gt: z.number().int().optional(),
-        gte: z.number().int().optional(),
-        lt: z.number().int().optional(),
-        lte: z.number().int().optional(),
-      })
-      .optional(),
-    customer: z.string().optional(),
-    customer_account: z.string().optional(),
-    ending_before: z.string().optional(),
-    invoice: z.string().optional(),
-    limit: z.number().int().min(1).max(100).optional(),
-    pending: z.boolean().optional(),
-    starting_after: z.string().optional(),
+    ...InvoiceItemFilterFields,
+    ...PaginationFields,
+    created: CreatedFilterSchema.optional().describe(
+      'Only return invoice items that were created during the given date interval.'
+    ),
   })
   .merge(ExpandableSchema);
 
 export type ListInvoiceItemsInput = z.infer<typeof ListInvoiceItemsSchema>;
 
-export const ListInvoiceItemsFiltersSchema = z.object({
-  customer: z.string().optional(),
-  customer_account: z.string().optional(),
-  invoice: z.string().optional(),
-  pending: z.boolean().optional(),
-});
+export const ListInvoiceItemsFiltersSchema = z.object(InvoiceItemFilterFields);
 export type ListInvoiceItemsFiltersInput = z.infer<
   typeof ListInvoiceItemsFiltersSchema
 >;
