@@ -14,21 +14,26 @@ SPEC = json.loads(
 )
 
 
-@pytest.mark.parametrize("service, method", sorted(service_methods()))
-def test_each_method_requests_an_operation_in_the_spec(client, http, service, method):
-    function = getattr(resolve(client.v1, service), method)
-    ids = [
-        "{%s}" % name
-        for name, parameter in inspect.signature(function).parameters.items()
-        if parameter.kind is inspect.Parameter.POSITIONAL_ONLY
+def test_there_is_one_method_for_each_operation_in_the_spec(client, http):
+    for service, method in service_methods():
+        function = getattr(resolve(client.v1, service), method)
+        ids = [
+            "{%s}" % name
+            for name, parameter in inspect.signature(function).parameters.items()
+            if parameter.kind is inspect.Parameter.POSITIONAL_ONLY
+        ]
+        http.respond({})
+        function(*ids, {})
+
+    requested = [
+        (request["method"], unquote(urlsplit(request["url"]).path))
+        for request in http.requests
     ]
-    http.respond({})
-
-    function(*ids, {})
-
-    request = http.requests[0]
-    path = unquote(urlsplit(request["url"]).path)
-    assert request["method"] in SPEC["paths"][path]
+    assert sorted(requested) == sorted(
+        (method, path)
+        for path, operations in SPEC["paths"].items()
+        for method in operations
+    )
 
 
 @pytest.mark.parametrize(
@@ -106,6 +111,76 @@ def test_a_namespace_has_its_own_package_of_classes_and_params(client, http):
         ("post", "https://api.example.com/v1/checkout/sessions"),
         ("get", "https://api.example.com/v1/checkout/sessions/cs_z_1/line_items"),
     ]
+
+
+def test_the_current_account_has_stripes_method_name(client, http):
+    http.respond({"id": "acct_z_1", "object": "account"})
+
+    account = client.v1.accounts.retrieve_current()
+
+    assert http.requests[0]["url"] == "https://api.example.com/v1/accounts/me"
+    assert isinstance(account, zoneless.Account)
+
+
+def test_a_batch_of_payouts_is_built_then_broadcast(client, http):
+    http.respond(
+        {
+            "object": "payout_batch_build",
+            "unsigned_transaction": "AQAB",
+            "blockhash": "9xQe",
+            "last_valid_block_height": 311,
+            "payouts": [
+                {"id": "po_z_1", "object": "payout", "status": "pending"},
+                {"id": "po_z_2", "object": "payout", "status": "pending"},
+            ],
+        }
+    )
+    http.respond(
+        {
+            "object": "payout_batch_broadcast",
+            "signature": "5VER",
+            "status": "paid",
+            "payouts": [{"id": "po_z_1", "object": "payout", "status": "paid"}],
+        }
+    )
+
+    built = client.v1.payouts.build({"payouts": ["po_z_1", "po_z_2"]})
+    sent = client.v1.payouts.broadcast(
+        {
+            "signed_transaction": "AQAC",
+            "payouts": [payout.id for payout in built.payouts],
+            "blockhash": built.blockhash,
+            "last_valid_block_height": built.last_valid_block_height,
+        }
+    )
+
+    assert [(r["method"], r["url"]) for r in http.requests] == [
+        ("post", "https://api.example.com/v1/payouts/build"),
+        ("post", "https://api.example.com/v1/payouts/broadcast"),
+    ]
+    assert http.requests[1]["body"]["payouts"] == ["po_z_1", "po_z_2"]
+    assert isinstance(built, zoneless.PayoutBatchBuildResponse)
+    assert isinstance(sent, zoneless.PayoutBatchBroadcastResponse)
+    assert isinstance(sent.payouts[0], zoneless.Payout)
+
+
+def test_the_other_zoneless_endpoints(client, http):
+    http.respond({"object": "billing.run", "processed": 3, "succeeded": 3})
+    http.respond({"running": True, "enabled": True, "poll_interval_ms": 60000})
+    http.respond({"object": "check_deposits_result", "processed": 1, "topups": []})
+
+    run = client.v1.billing.run_for_platform({"batch_size": 50})
+    status = client.v1.billing.monitor_status()
+    deposits = client.v1.topups.check_deposits()
+
+    assert [(r["method"], r["url"]) for r in http.requests] == [
+        ("post", "https://api.example.com/v1/billing/run_for_platform"),
+        ("get", "https://api.example.com/v1/billing/monitor/status"),
+        ("post", "https://api.example.com/v1/topups/check-deposits"),
+    ]
+    assert isinstance(run, zoneless.BillingRun) and run.succeeded == 3
+    assert status.running is True
+    assert isinstance(deposits, zoneless.CheckDepositsResponse)
 
 
 def test_an_unknown_service_is_an_attribute_error(client):

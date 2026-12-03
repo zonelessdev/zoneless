@@ -2,7 +2,7 @@
 
 Python client for the Zoneless API. It has the same shape as Stripe's Python SDK, so an existing Stripe integration switches by changing its import and client constructor.
 
-This is a proof of concept. It covers every endpoint the API shares with Stripe, including the services below a resource (`client.v1.accounts.persons`) and the namespaces (`client.v1.checkout.sessions`). The Zoneless-only endpoints, such as batch payouts, are not covered yet.
+This is a proof of concept. It covers every endpoint in the OpenAPI spec, including the services below a resource (`client.v1.accounts.persons`) and the namespaces (`client.v1.checkout.sessions`). The endpoints Stripe does not have are methods of the service their path belongs to, such as `client.v1.payouts.build`.
 
 ```python
 from zoneless import ZonelessClient

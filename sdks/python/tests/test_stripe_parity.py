@@ -25,6 +25,7 @@ from .known_differences import (
     PARAMS_REQUIRED,
     SAME_NAME,
     ZONELESS_ONLY,
+    ZONELESS_ONLY_METHODS,
 )
 
 SPEC = json.loads(
@@ -100,6 +101,9 @@ def test_each_service_exists_on_stripes_client(service):
 
 @pytest.mark.parametrize("service, method", sorted(service_methods()))
 def test_each_method_has_stripes_signature(service, method):
+    if (service, method) in ZONELESS_ONLY_METHODS:
+        assert not hasattr(resolve(STRIPE.v1, service), method)
+        return
     ours = signature(getattr(resolve(ZONELESS.v1, service), method))
     theirs = signature(getattr(resolve(STRIPE.v1, service), method))
 
@@ -134,7 +138,7 @@ def test_each_resource_class_has_stripes_fields_and_nested_classes(name):
 
 
 def test_the_known_differences_name_things_that_exist():
-    assert {service for service, _ in PARAMS_REQUIRED} <= set(services())
+    assert PARAMS_REQUIRED | ZONELESS_ONLY_METHODS <= set(service_methods())
     assert set(EXTRA_PARAMS) <= set(PARAMS)
     assert all(
         any((path + ".").startswith(name + ".") for name in RESOURCES)

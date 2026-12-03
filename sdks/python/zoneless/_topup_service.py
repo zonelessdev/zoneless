@@ -8,9 +8,13 @@ from zoneless._service import ZonelessService
 from zoneless._util import sanitize_id
 
 if TYPE_CHECKING:
+    from zoneless._check_deposits_response import CheckDepositsResponse
     from zoneless._topup import Topup
     from zoneless._list_object import ListObject
     from zoneless._request_options import RequestOptions
+    from zoneless.params._topup_check_deposits_params import (
+        TopupCheckDepositsParams,
+    )
     from zoneless.params._topup_create_params import (
         TopupCreateParams,
     )
@@ -29,6 +33,25 @@ if TYPE_CHECKING:
 
 
 class TopupService(ZonelessService):
+    def check_deposits(
+        self,
+        params: Optional["TopupCheckDepositsParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "CheckDepositsResponse":
+        """
+        Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
+        """
+        return cast(
+            "CheckDepositsResponse",
+            self._request(
+                "post",
+                "/v1/topups/check-deposits",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
     def create(
         self,
         params: "TopupCreateParams",

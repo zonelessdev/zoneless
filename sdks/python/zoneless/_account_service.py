@@ -21,6 +21,9 @@ if TYPE_CHECKING:
     from zoneless.params._account_list_params import (
         AccountListParams,
     )
+    from zoneless.params._account_retrieve_current_params import (
+        AccountRetrieveCurrentParams,
+    )
     from zoneless.params._account_retrieve_params import (
         AccountRetrieveParams,
     )
@@ -87,6 +90,25 @@ class AccountService(ZonelessService):
             self._request(
                 "get",
                 "/v1/accounts",
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def retrieve_current(
+        self,
+        params: Optional["AccountRetrieveCurrentParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Retrieves the account that the API key belongs to.
+        """
+        return cast(
+            "Account",
+            self._request(
+                "get",
+                "/v1/accounts/me",
                 base_address="api",
                 params=params,
                 options=options,
