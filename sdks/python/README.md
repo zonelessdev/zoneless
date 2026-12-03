@@ -14,6 +14,18 @@ for customer in client.v1.customers.list({"limit": 50}).auto_paging_iter():
     print(customer.id, customer.email)
 ```
 
+## Retries
+
+A request is sent once unless you ask for more. With `max_network_retries`, a request that fails to connect, or that the API answers with a `409` or a `5xx`, is sent again after a pause that doubles each time:
+
+```python
+client = ZonelessClient("sk_z_...", base_url="https://api.example.com", max_network_retries=2)
+
+client.v1.payouts.create({"amount": 1200}, {"max_network_retries": 0})  # this request only
+```
+
+Every attempt of a `POST` carries the same idempotency key, so a request that did reach the API is not carried out twice.
+
 ## How it is built
 
 - The files that start with `# File generated from the OpenAPI spec` are written by [`generator/Generate.ts`](generator/Generate.ts) from [`libs/openapi/openapi.json`](../../libs/openapi/openapi.json). Do not edit them by hand.
