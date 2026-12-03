@@ -22,7 +22,6 @@ import { INVOICEITEMS_SUBSECTION } from './generated/invoiceitems';
 import { INVOICES_SUBSECTION } from './generated/invoices';
 import { BILLING_SUBSECTION } from './generated/billing';
 import { EVENTS_SUBSECTION } from './generated/events';
-import { EVENT_TYPES_PAGE } from './event-types';
 import { IDENTITY_VERIFICATION_SESSIONS_SUBSECTION } from './generated/identity-verification-sessions';
 import { WEBHOOK_ENDPOINTS_SUBSECTION } from './generated/webhook-endpoints';
 
@@ -34,13 +33,7 @@ export const CORE_RESOURCES_SECTION: DocSection = {
     BALANCE_TRANSACTIONS_SUBSECTION,
     CHARGES_SUBSECTION,
     CUSTOMERS_SUBSECTION,
-    {
-      ...EVENTS_SUBSECTION,
-      children: [
-        ...(EVENTS_SUBSECTION.children ?? []),
-        { id: EVENT_TYPES_PAGE.id, title: EVENT_TYPES_PAGE.title },
-      ],
-    },
+    EVENTS_SUBSECTION,
     PAYMENT_INTENTS_SUBSECTION,
     PAYOUTS_SUBSECTION,
   ],

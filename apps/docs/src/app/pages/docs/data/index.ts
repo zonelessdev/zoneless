@@ -36,7 +36,6 @@ export * from './generated/transfers';
 export * from './generated/topups';
 export * from './generated/payouts';
 export * from './generated/events';
-export * from './event-types';
 export * from './generated/webhook-endpoints';
 export * from './migrate-from-stripe';
 export * from './identity-verification';
