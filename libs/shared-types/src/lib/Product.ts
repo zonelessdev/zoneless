@@ -1,7 +1,7 @@
 import { Price } from './Price';
 
 /**
- * Stripe-compatible Balance Product object for Zoneless.
+ * Stripe-compatible Product object for Zoneless.
  * Represents a product that can be sold.
  *
  * @see https://docs.stripe.com/api/products/object
@@ -10,7 +10,7 @@ export interface Product {
   /** Unique identifier for the object. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
-  object: string;
+  object: 'product';
   /** Whether the product is currently available for purchase. */
   active: boolean;
   /** Time at which the object was created. Measured in seconds since the Unix epoch.*/
@@ -51,7 +51,6 @@ export interface Product {
 }
 
 export interface PackageDimensions {
-  /** */
   /** Height, in inches.*/
   height: number;
   /** Length, in inches.*/

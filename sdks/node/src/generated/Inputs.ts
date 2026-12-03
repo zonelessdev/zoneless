@@ -1425,10 +1425,7 @@ export type CreatePriceInput = {
 export type CreateProductInput = {
   name: string;
   active?: boolean | undefined;
-  description?: string | undefined;
   id?: string | undefined;
-  metadata?: Record<string, string> | undefined;
-  tax_code?: string | undefined;
   tax_details?:
     | {
         performance_locations?: string | undefined;
@@ -1504,6 +1501,9 @@ export type CreateProductInput = {
         upc?: string | undefined;
       }
     | undefined;
+  description?: string | undefined;
+  metadata?: Record<string, string> | undefined;
+  tax_code?: string | undefined;
   images?: string[] | undefined;
   marketing_features?: MarketingFeature[] | undefined;
   package_dimensions?:
@@ -1926,10 +1926,10 @@ export type ListCustomersInput = {
       }
     | undefined;
   email?: string | undefined;
+  test_clock?: string | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
-  test_clock?: string | undefined;
   expand?: string[] | undefined;
 };
 
@@ -2113,10 +2113,6 @@ export type ListPersonsInput = {
 };
 
 export type ListPricesInput = {
-  active?: boolean | undefined;
-  currency?: string | undefined;
-  product?: string | undefined;
-  type?: 'recurring' | 'one_time' | undefined;
   created?:
     | {
         gt?: number | undefined;
@@ -2127,6 +2123,11 @@ export type ListPricesInput = {
     | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
+  starting_after?: string | undefined;
+  active?: boolean | undefined;
+  currency?: string | undefined;
+  product?: string | undefined;
+  type?: 'recurring' | 'one_time' | undefined;
   lookup_keys?: string[] | undefined;
   recurring?:
     | {
@@ -2135,12 +2136,10 @@ export type ListPricesInput = {
         usage_type?: 'metered' | 'licensed' | undefined;
       }
     | undefined;
-  starting_after?: string | undefined;
   expand?: string[] | undefined;
 };
 
 export type ListProductsInput = {
-  active?: boolean | undefined;
   created?:
     | {
         gt?: number | undefined;
@@ -2150,10 +2149,11 @@ export type ListProductsInput = {
       }
     | undefined;
   ending_before?: string | undefined;
-  ids?: string[] | undefined;
   limit?: number | undefined;
-  shippable?: boolean | undefined;
   starting_after?: string | undefined;
+  active?: boolean | undefined;
+  shippable?: boolean | undefined;
+  ids?: string[] | undefined;
   url?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -3254,9 +3254,9 @@ export type UpdatePriceInput = {
 export type UpdateProductInput = {
   active?: boolean | undefined;
   default_price?: string | undefined;
+  name?: string | undefined;
   description?: string | undefined;
   metadata?: Record<string, string> | undefined;
-  name?: string | undefined;
   tax_code?: string | undefined;
   images?: string[] | undefined;
   marketing_features?: MarketingFeature[] | undefined;

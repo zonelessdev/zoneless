@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BuildSpec, OperationId } from './BuildSpec';
+import type { OpenApiOperation, OpenApiParameter } from './OpenApi';
 
 describe('OperationId', () => {
   it('names operations the way Stripe does', () => {
@@ -13,6 +14,16 @@ describe('OperationId', () => {
     ).toBe('GetCheckoutSessionsSessionLineItems');
   });
 });
+
+function Parameter(
+  operation: OpenApiOperation | undefined,
+  name: string
+): OpenApiParameter | undefined {
+  return operation?.parameters?.find(
+    (parameter): parameter is OpenApiParameter =>
+      'name' in parameter && parameter.name === name
+  );
+}
 
 describe('BuildSpec', () => {
   const spec = BuildSpec();
@@ -27,7 +38,15 @@ describe('BuildSpec', () => {
     expect(JSON.parse(JSON.stringify(spec))).toEqual(committed);
   });
 
-  it('describes every customer endpoint', () => {
+  it('describes every declared endpoint', () => {
+    expect(Object.keys(spec.paths)).toEqual([
+      '/v1/customers',
+      '/v1/customers/{customer}',
+      '/v1/prices',
+      '/v1/prices/{price}',
+      '/v1/products',
+      '/v1/products/{id}',
+    ]);
     expect(Object.keys(customers)).toEqual(['post', 'get']);
     expect(Object.keys(customer)).toEqual(['post', 'get', 'delete']);
     expect(customer.get?.operationId).toBe('GetCustomersCustomer');
@@ -55,9 +74,8 @@ describe('BuildSpec', () => {
   });
 
   it('turns a GET schema into query parameters', () => {
-    const parameters = customers.get?.parameters ?? [];
-    const created = parameters.find((p) => p.name === 'created');
-    const limit = parameters.find((p) => p.name === 'limit');
+    const created = Parameter(customers.get, 'created');
+    const limit = Parameter(customers.get, 'limit');
 
     expect(created).toMatchObject({
       in: 'query',
@@ -71,6 +89,28 @@ describe('BuildSpec', () => {
       required: false,
       description: expect.any(String),
       schema: { type: 'integer', minimum: 1, maximum: 100 },
+    });
+  });
+
+  it('sends array query parameters comma-separated', () => {
+    expect(Parameter(spec.paths['/v1/products'].get, 'ids')).toMatchObject({
+      schema: { type: 'array', items: { type: 'string' } },
+      style: 'form',
+      explode: false,
+    });
+  });
+
+  it('accepts an idempotency key on POST requests only', () => {
+    const idempotencyKey = { $ref: '#/components/parameters/IdempotencyKey' };
+
+    expect(customers.post?.parameters).toEqual([idempotencyKey]);
+    expect(customer.post?.parameters).toContainEqual(idempotencyKey);
+    expect(customers.get?.parameters).not.toContainEqual(idempotencyKey);
+    expect(customer.delete?.parameters).not.toContainEqual(idempotencyKey);
+    expect(spec.components.parameters?.['IdempotencyKey']).toMatchObject({
+      name: 'Idempotency-Key',
+      in: 'header',
+      required: false,
     });
   });
 
