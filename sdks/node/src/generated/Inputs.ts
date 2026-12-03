@@ -1822,9 +1822,6 @@ export type ListAccountsInput = {
 };
 
 export type ListBalanceTransactionsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   created?:
     | {
         gt?: number | undefined;
@@ -1867,6 +1864,9 @@ export type ListBalanceTransactionsInput = {
   source?: string | undefined;
   currency?: string | undefined;
   payout?: string | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListChargesInput = {
@@ -2216,9 +2216,6 @@ export type ListSubscriptionsInput = {
 };
 
 export type ListTopUpsInput = {
-  limit?: number | undefined;
-  starting_after?: string | undefined;
-  ending_before?: string | undefined;
   status?:
     | 'pending'
     | 'succeeded'
@@ -2226,10 +2223,25 @@ export type ListTopUpsInput = {
     | 'canceled'
     | 'reversed'
     | undefined;
-  amount?: { gt?: number; gte?: number; lt?: number; lte?: number } | undefined;
-  created?:
-    | { gt?: number; gte?: number; lt?: number; lte?: number }
+  amount?:
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
     | undefined;
+  created?:
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
+    | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
 };
 
 export type ListTransfersInput = {

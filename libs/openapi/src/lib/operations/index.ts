@@ -1,6 +1,7 @@
 import type { ApiOperation } from '../OpenApi';
 import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
 import { ACCOUNT_OPERATIONS } from './accounts';
+import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
@@ -16,11 +17,14 @@ import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
+import { TOPUP_OPERATIONS } from './topups';
 import { TRANSFER_OPERATIONS } from './transfers';
 
 export const OPERATIONS: ApiOperation[] = [
   ...ACCOUNT_LINK_OPERATIONS,
   ...ACCOUNT_OPERATIONS,
+  ...BALANCE_OPERATIONS,
+  ...BALANCE_TRANSACTION_OPERATIONS,
   ...CHARGE_OPERATIONS,
   ...CHECKOUT_SESSION_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
@@ -36,5 +40,6 @@ export const OPERATIONS: ApiOperation[] = [
   ...PRODUCT_OPERATIONS,
   ...SUBSCRIPTION_ITEM_OPERATIONS,
   ...SUBSCRIPTION_OPERATIONS,
+  ...TOPUP_OPERATIONS,
   ...TRANSFER_OPERATIONS,
 ];

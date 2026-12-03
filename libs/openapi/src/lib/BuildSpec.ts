@@ -66,7 +66,7 @@ function ConnectedAccountHeader(required: boolean): OpenApiParameter {
 
 /** `PostCustomersCustomer` for `POST /v1/customers/{customer}`, as Stripe names them. */
 export function OperationId(method: string, path: string): string {
-  return [method, ...path.replace(/^\/v1\//, '').split(/[/_.]/)]
+  return [method, ...path.replace(/^\/v1\//, '').split(/[/_.-]/)]
     .map((part) => part.replace(/[{}]/g, ''))
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');

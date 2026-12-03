@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { ApiOperation } from '../OpenApi';
 import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
 import { ACCOUNT_OPERATIONS } from './accounts';
+import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
@@ -18,6 +19,7 @@ import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
+import { TOPUP_OPERATIONS } from './topups';
 import { TRANSFER_OPERATIONS } from './transfers';
 
 const ROUTES_DIR = join(__dirname, '../../../../../apps/api/src/routes');
@@ -47,6 +49,17 @@ const RESOURCES: {
       'post /v1/accounts/{}/refresh_identity',
       'post /v1/accounts/{}/unreject',
     ],
+  },
+  {
+    routeFile: 'balance.routes.ts',
+    mountPath: '/v1/balance',
+    operations: BALANCE_OPERATIONS,
+    internal: ['get /v1/balance/details', 'post /v1/balance/sync'],
+  },
+  {
+    routeFile: 'balanceTransactions.routes.ts',
+    mountPath: '/v1/balance_transactions',
+    operations: BALANCE_TRANSACTION_OPERATIONS,
   },
   {
     routeFile: 'charges.routes.ts',
@@ -122,6 +135,12 @@ const RESOURCES: {
     routeFile: 'subscriptions.routes.ts',
     mountPath: '/v1/subscriptions',
     operations: SUBSCRIPTION_OPERATIONS,
+  },
+  {
+    routeFile: 'topups.routes.ts',
+    mountPath: '/v1/topups',
+    operations: TOPUP_OPERATIONS,
+    internal: ['get /v1/topups/monitor/status', 'post /v1/topups/poll'],
   },
   {
     routeFile: 'transfers.routes.ts',

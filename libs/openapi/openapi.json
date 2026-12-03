@@ -1540,6 +1540,275 @@
         }
       }
     },
+    "/v1/balance": {
+      "get": {
+        "operationId": "GetBalance",
+        "summary": "Retrieve balance",
+        "description": "Retrieves the current account balance, based on the authentication that was used to make the request.",
+        "tags": ["Balance"],
+        "parameters": [
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/balance_transactions": {
+      "get": {
+        "operationId": "GetBalanceTransactions",
+        "summary": "List all balance transactions",
+        "description": "Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.",
+        "tags": ["Balance Transactions"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions in a certain currency. Use `usdc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "payout",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions that were paid out on the specified payout ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions associated with the given source object, such as a Transfer or Payout ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions of the given type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "adjustment",
+                "advance",
+                "advance_funding",
+                "anticipation_repayment",
+                "application_fee",
+                "application_fee_refund",
+                "charge",
+                "connect_collection_transfer",
+                "contribution",
+                "payment",
+                "payment_failure_refund",
+                "payment_refund",
+                "payment_reversal",
+                "payout",
+                "payout_cancel",
+                "payout_failure",
+                "refund",
+                "refund_failure",
+                "reserve_transaction",
+                "reserved_funds",
+                "stripe_fee",
+                "stripe_fx_fee",
+                "tax_fee",
+                "topup",
+                "topup_reversal",
+                "transfer",
+                "transfer_cancel",
+                "transfer_failure",
+                "transfer_refund"
+              ]
+            }
+          },
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BalanceTransaction"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/balance_transactions/{id}": {
+      "get": {
+        "operationId": "GetBalanceTransactionsId",
+        "summary": "Retrieve a balance transaction",
+        "description": "Retrieves the balance transaction with the given ID.",
+        "tags": ["Balance Transactions"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceTransaction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/charges": {
       "post": {
         "operationId": "PostCharges",
@@ -17448,6 +17717,425 @@
         }
       }
     },
+    "/v1/topups/check-deposits": {
+      "post": {
+        "operationId": "PostTopupsCheckDeposits",
+        "summary": "Check for deposits",
+        "description": "Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.",
+        "tags": ["Top-ups"],
+        "x-zoneless-extension": true,
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDepositsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topups": {
+      "post": {
+        "operationId": "PostTopups",
+        "summary": "Create a top-up",
+        "description": "Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.",
+        "tags": ["Top-ups"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "description": "A positive integer representing how much to transfer in the smallest currency unit. For USDC this is cents (100 = 1 USDC)."
+                  },
+                  "currency": {
+                    "description": "Currency code, in lowercase. Use `usdc`.",
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 4
+                  },
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "description": "The ID of a source to transfer funds from.",
+                    "type": "string"
+                  },
+                  "statement_descriptor": {
+                    "description": "Extra information about a top-up. Limited to 15 ASCII characters.",
+                    "type": "string",
+                    "maxLength": 15,
+                    "pattern": "^[\\x20-\\x7E]*$"
+                  },
+                  "transfer_group": {
+                    "description": "A string that identifies this top-up as part of a group.",
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                },
+                "required": ["amount", "currency"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUp"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetTopups",
+        "summary": "List all top-ups",
+        "description": "Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first.",
+        "tags": ["Top-ups"],
+        "parameters": [
+          {
+            "name": "amount",
+            "in": "query",
+            "required": false,
+            "description": "Only return top-ups whose `amount` falls in the given range.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return top-ups that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only return top-ups that have the given status.",
+            "schema": {
+              "type": "string",
+              "enum": ["canceled", "failed", "pending", "reversed", "succeeded"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TopUp"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topups/{topup}": {
+      "get": {
+        "operationId": "GetTopupsTopup",
+        "summary": "Retrieve a top-up",
+        "description": "Retrieves the details of a top-up that has previously been created.",
+        "tags": ["Top-ups"],
+        "parameters": [
+          {
+            "name": "topup",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUp"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostTopupsTopup",
+        "summary": "Update a top-up",
+        "description": "Updates the description and metadata of a top-up. Other top-up details are not editable by design.",
+        "tags": ["Top-ups"],
+        "parameters": [
+          {
+            "name": "topup",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUp"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/topups/{topup}/cancel": {
+      "post": {
+        "operationId": "PostTopupsTopupCancel",
+        "summary": "Cancel a top-up",
+        "description": "Cancels a top-up. Only pending top-ups can be canceled.",
+        "tags": ["Top-ups"],
+        "parameters": [
+          {
+            "name": "topup",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopUp"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/transfers": {
       "post": {
         "operationId": "PostTransfers",
@@ -18600,6 +19288,265 @@
           }
         }
       },
+      "Balance": {
+        "description": "The Balance object represents the current balance of an account.\n\nNote: Stripe's Balance object doesn't have `id`, `account`, or `created` fields. These are Zoneless extensions for internal storage and are marked as such.",
+        "title": "Balance",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the balance record.\n\n- Not in Stripe API, used for internal storage.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "object": {
+            "description": "String representing the object's type. Always \"balance\".",
+            "type": "string",
+            "enum": ["balance"]
+          },
+          "account": {
+            "description": "The account ID this balance belongs to.\n\n- Not in Stripe API, used for internal storage.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
+            "type": "boolean"
+          },
+          "available": {
+            "description": "Available funds that you can transfer or pay out. You can find the available balance for each currency in this array.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BalanceAmount"
+            }
+          },
+          "pending": {
+            "description": "Funds that aren't available in the balance yet. You can find the pending balance for each currency in this array.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BalanceAmount"
+            }
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account",
+          "livemode",
+          "available",
+          "pending",
+          "platform_account"
+        ]
+      },
+      "BalanceAmount": {
+        "description": "Balance amount for a specific currency.",
+        "title": "BalanceAmount",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "Balance amount in smallest currency unit (e.g., cents for USDC)",
+            "type": "number"
+          },
+          "currency": {
+            "description": "Three-letter currency code, in lowercase. For Zoneless, this is typically 'usdc'.",
+            "type": "string"
+          },
+          "source_types": {
+            "description": "Breakdown of balance by source types. Optional - when omitted, all funds are from the default source type (wallet).",
+            "$ref": "#/components/schemas/BalanceSourceTypes"
+          }
+        },
+        "required": ["amount", "currency"]
+      },
+      "BalanceSourceTypes": {
+        "description": "Breakdown of balance by source types. For Zoneless, we use `wallet` instead of Stripe's `card`.",
+        "title": "BalanceSourceTypes",
+        "type": "object",
+        "properties": {
+          "wallet": {
+            "description": "Amount from wallet-based payments (USDC transfers). Equivalent to Stripe's `card` source type.",
+            "type": "number"
+          }
+        }
+      },
+      "BalanceTransaction": {
+        "title": "BalanceTransaction",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Always \"balance_transaction\"",
+            "type": "string",
+            "enum": ["balance_transaction"]
+          },
+          "amount": {
+            "description": "Gross amount of this transaction (in cents). A positive value represents funds charged to another party, and a negative value represents funds sent to another party",
+            "type": "number"
+          },
+          "available_on": {
+            "description": "The date that the transaction's net funds become available in the balance",
+            "type": "number"
+          },
+          "balance_type": {
+            "description": "The balance that this transaction impacts",
+            "type": "string",
+            "enum": ["issuing", "payments", "refund_and_dispute_prefunding"]
+          },
+          "created": {
+            "description": "Unix timestamp in seconds when the transaction was created",
+            "type": "number"
+          },
+          "currency": {
+            "description": "Three-letter ISO currency code, in lowercase",
+            "type": "string"
+          },
+          "description": {
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users (nullable)",
+            "type": ["string", "null"]
+          },
+          "fee": {
+            "description": "Fees (in cents) paid for this transaction. Represented as a positive integer when assessed",
+            "type": "number"
+          },
+          "fee_details": {
+            "description": "Detailed breakdown of fees (in cents) paid for this transaction",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BalanceTransactionFeeDetail"
+            }
+          },
+          "net": {
+            "description": "Net impact to the account balance (in cents). A positive value represents incrementing the balance, and a negative value decrementing it. Calculated as amount - fee",
+            "type": "number"
+          },
+          "reporting_category": {
+            "description": "Learn more about how reporting categories can help you understand balance transactions from an accounting perspective",
+            "type": "string"
+          },
+          "source": {
+            "description": "The ID of the source object for this transaction (nullable)",
+            "type": ["string", "null"]
+          },
+          "status": {
+            "description": "The transaction's net funds status, which is either available or pending",
+            "type": "string",
+            "enum": ["pending", "available"]
+          },
+          "type": {
+            "description": "Transaction type",
+            "type": "string",
+            "enum": [
+              "application_fee",
+              "stripe_fee",
+              "adjustment",
+              "advance",
+              "advance_funding",
+              "anticipation_repayment",
+              "application_fee_refund",
+              "charge",
+              "connect_collection_transfer",
+              "contribution",
+              "payment",
+              "payment_failure_refund",
+              "payment_refund",
+              "payment_reversal",
+              "payout",
+              "payout_cancel",
+              "payout_failure",
+              "refund",
+              "refund_failure",
+              "reserve_transaction",
+              "reserved_funds",
+              "stripe_fx_fee",
+              "tax_fee",
+              "topup",
+              "topup_reversal",
+              "transfer",
+              "transfer_cancel",
+              "transfer_failure",
+              "transfer_refund"
+            ]
+          },
+          "account": {
+            "description": "The account ID this balance transaction belongs to.\n\n- Not in Stripe API, used for internal storage.",
+            "type": "string",
+            "x-zoneless-extension": true
+          },
+          "metadata": {
+            "description": "Metadata key-value pairs.\n\n- Not in Stripe API, used for internal storage.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "x-zoneless-extension": true
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "amount",
+          "available_on",
+          "balance_type",
+          "created",
+          "currency",
+          "description",
+          "fee",
+          "fee_details",
+          "net",
+          "reporting_category",
+          "source",
+          "status",
+          "type",
+          "account",
+          "platform_account"
+        ]
+      },
+      "BalanceTransactionFeeDetail": {
+        "description": "Fee detail breakdown for a balance transaction.",
+        "title": "BalanceTransactionFeeDetail",
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "Amount of the fee, in cents",
+            "type": "number"
+          },
+          "application": {
+            "description": "ID of the Connect application that earned the fee (nullable)",
+            "type": ["string", "null"]
+          },
+          "currency": {
+            "description": "Three-letter ISO currency code, in lowercase",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description of the fee (nullable)",
+            "type": ["string", "null"]
+          },
+          "type": {
+            "description": "Type of the fee: application_fee, payment_method_passthrough_fee, stripe_fee, or tax",
+            "type": "string",
+            "enum": [
+              "application_fee",
+              "payment_method_passthrough_fee",
+              "stripe_fee",
+              "tax"
+            ]
+          }
+        },
+        "required": ["amount", "application", "currency", "description", "type"]
+      },
       "Charge": {
         "description": "Stripe-compatible Charge object for Zoneless. Represents a charge against a payment method / wallet.",
         "title": "Charge",
@@ -19476,6 +20423,38 @@
           }
         },
         "required": ["object", "data", "has_more", "url"]
+      },
+      "CheckDepositsResponse": {
+        "description": "Response from POST /v1/topups/check-deposits Returns the result of checking the blockchain for new deposits.",
+        "title": "CheckDepositsResponse",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "The object type",
+            "type": "string",
+            "enum": ["check_deposits_result"]
+          },
+          "processed": {
+            "description": "Number of new deposits successfully processed",
+            "type": "number"
+          },
+          "errors": {
+            "description": "Number of errors encountered during processing",
+            "type": "number"
+          },
+          "topups": {
+            "description": "Array of newly created TopUp objects",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopUp"
+            }
+          },
+          "message": {
+            "description": "Message describing the result",
+            "type": "string"
+          }
+        },
+        "required": ["object", "processed", "errors", "topups", "message"]
       },
       "CheckoutAfterCompletion": {
         "description": "Behavior after a purchase is complete (hosted confirmation page vs redirect).",
@@ -27992,6 +28971,152 @@
           }
         },
         "required": ["end_behavior"]
+      },
+      "TopUp": {
+        "description": "Top-up object representing an incoming deposit to the platform balance. Follows Stripe's TopUp API structure.",
+        "title": "TopUp",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type",
+            "type": "string",
+            "enum": ["topup"]
+          },
+          "amount": {
+            "description": "Amount transferred in the smallest currency unit (e.g., cents)",
+            "type": "number"
+          },
+          "balance_transaction": {
+            "description": "ID of the balance transaction that describes the impact of this top-up on your account balance",
+            "type": ["string", "null"]
+          },
+          "created": {
+            "description": "Unix timestamp in seconds when the top-up was created",
+            "type": "number"
+          },
+          "currency": {
+            "description": "Three-letter ISO currency code, in lowercase",
+            "type": "string"
+          },
+          "description": {
+            "description": "An arbitrary string attached to the object. Often useful for displaying to users",
+            "type": ["string", "null"]
+          },
+          "expected_availability_date": {
+            "description": "Unix timestamp in seconds when funds are expected to arrive",
+            "type": ["number", "null"]
+          },
+          "failure_code": {
+            "description": "Error code explaining reason for top-up failure if available",
+            "type": ["string", "null"]
+          },
+          "failure_message": {
+            "description": "Message to user further explaining reason for top-up failure if available",
+            "type": ["string", "null"]
+          },
+          "livemode": {
+            "description": "Has the value true if the object exists in live mode or false if in test mode",
+            "type": "boolean"
+          },
+          "metadata": {
+            "description": "Set of key-value pairs for storing additional information",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "description": "The source field contains information about the funding source (deprecated in Stripe, simplified here)",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TopUpSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statement_descriptor": {
+            "description": "Extra information about a top-up. Appears on your source's bank statement. Limited to 15 ASCII characters",
+            "type": ["string", "null"]
+          },
+          "status": {
+            "description": "The status of the top-up",
+            "type": "string",
+            "enum": ["pending", "succeeded", "failed", "canceled", "reversed"]
+          },
+          "transfer_group": {
+            "description": "A string that identifies this top-up as part of a group",
+            "type": ["string", "null"]
+          },
+          "account": {
+            "description": "The account this top-up belongs to",
+            "type": "string"
+          },
+          "arrival_date": {
+            "description": "Unix timestamp in seconds when funds actually arrived (null if pending)",
+            "type": ["number", "null"]
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For platform's own resources, this equals the account field (self-referential).",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "amount",
+          "balance_transaction",
+          "created",
+          "currency",
+          "description",
+          "expected_availability_date",
+          "failure_code",
+          "failure_message",
+          "livemode",
+          "metadata",
+          "source",
+          "statement_descriptor",
+          "status",
+          "transfer_group",
+          "account",
+          "arrival_date",
+          "platform_account"
+        ]
+      },
+      "TopUpSource": {
+        "description": "Simplified source object for top-ups. In Stripe, this is a complex deprecated field. We use a simplified version for crypto deposits.",
+        "title": "TopUpSource",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the source",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type",
+            "type": "string",
+            "enum": ["source"]
+          },
+          "type": {
+            "description": "The type of source - for Zoneless, this is crypto_deposit",
+            "type": "string",
+            "enum": ["crypto_deposit"]
+          },
+          "metadata": {
+            "description": "Additional metadata about the source",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["id", "object", "type"]
       },
       "Transfer": {
         "title": "Transfer",
