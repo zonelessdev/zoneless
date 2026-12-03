@@ -63,6 +63,12 @@ When you add an event type, describe it in [`Webhooks.ts`](libs/openapi/src/lib/
 
 To see where the API differs from Stripe, run `npx nx run openapi:compare-stripe`. It writes a report to `dist/openapi/stripe-parity.md`.
 
+## Python SDK
+
+[`sdks/python`](sdks/python) has the same shape as Stripe's Python SDK, so that a Stripe integration switches by changing its import and client constructor. Its services, parameter types and resource classes are generated from the OpenAPI spec; do not edit files that start with `# File generated from the OpenAPI spec`. It covers customers only for now.
+
+After changing the spec, run `npx nx run python-sdk:generate`, then `npx nx run python-sdk:check`. The tests compare the SDK against Stripe's own, so a name or signature Stripe does not have fails them. Setup is in the [README](sdks/python/README.md).
+
 ## Changes
 
 Keep diffs small and focused. Add tests for behaviour you change. Do not produce one large untested patch.
