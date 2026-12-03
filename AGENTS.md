@@ -61,6 +61,8 @@ When you change a route, schema, or type for a resource declared in `operations`
 
 When you add an event type, describe it in [`Webhooks.ts`](libs/openapi/src/lib/Webhooks.ts) with the type it carries in `data.object`.
 
+To see where the API differs from Stripe, run `npx nx run openapi:compare-stripe`. It writes a report to `dist/openapi/stripe-parity.md`.
+
 ## Changes
 
 Keep diffs small and focused. Add tests for behaviour you change. Do not produce one large untested patch.

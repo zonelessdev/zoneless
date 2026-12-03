@@ -13,6 +13,12 @@
         "command": "npx tsx --tsconfig tsconfig.base.json libs/openapi/scripts/generate-spec.ts && npx prettier --write libs/openapi/openapi.json"
       }
     },
+    "compare-stripe": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json libs/openapi/scripts/compare-stripe.ts"
+      }
+    },
     "lint": {
       "executor": "@nx/eslint:lint"
     },
