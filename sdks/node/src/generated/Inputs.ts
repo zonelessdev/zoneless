@@ -1096,27 +1096,8 @@ export type CreatePaymentLinkInput = {
         }
       | undefined;
   }[];
-  after_completion?:
-    | {
-        type: 'hosted_confirmation' | 'redirect';
-        hosted_confirmation?:
-          | { custom_message?: string | undefined }
-          | undefined;
-        redirect?: { url: string } | undefined;
-      }
-    | undefined;
-  allow_promotion_codes?: boolean | undefined;
   application_fee_amount?: number | undefined;
   application_fee_percent?: number | undefined;
-  automatic_tax?:
-    | {
-        enabled: boolean;
-        liability?:
-          | { type: 'account' | 'self'; account?: string | undefined }
-          | undefined;
-      }
-    | undefined;
-  billing_address_collection?: 'auto' | 'required' | undefined;
   consent_collection?:
     | {
         payment_method_reuse_agreement?:
@@ -1127,6 +1108,63 @@ export type CreatePaymentLinkInput = {
       }
     | undefined;
   currency?: string | undefined;
+  managed_payments?: { enabled?: boolean | undefined } | undefined;
+  on_behalf_of?: string | undefined;
+  payment_intent_data?:
+    | {
+        capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
+        setup_future_usage?: 'off_session' | 'on_session' | undefined;
+        description?: string | undefined;
+        metadata?: Record<string, string> | undefined;
+        statement_descriptor?: string | undefined;
+        statement_descriptor_suffix?: string | undefined;
+        transfer_group?: string | undefined;
+      }
+    | undefined;
+  shipping_options?: { shipping_rate?: string | undefined }[] | undefined;
+  subscription_data?:
+    | {
+        description?: string | undefined;
+        invoice_settings?:
+          | {
+              issuer?:
+                | { type: 'account' | 'self'; account?: string | undefined }
+                | undefined;
+            }
+          | undefined;
+        metadata?: Record<string, string> | undefined;
+        trial_period_days?: number | undefined;
+        trial_settings?:
+          | {
+              end_behavior: {
+                missing_payment_method: 'cancel' | 'create_invoice' | 'pause';
+              };
+            }
+          | undefined;
+      }
+    | undefined;
+  transfer_data?:
+    | { destination: string; amount?: number | undefined }
+    | undefined;
+  after_completion?:
+    | {
+        type: 'hosted_confirmation' | 'redirect';
+        hosted_confirmation?:
+          | { custom_message?: string | undefined }
+          | undefined;
+        redirect?: { url: string } | undefined;
+      }
+    | undefined;
+  allow_promotion_codes?: boolean | undefined;
+  automatic_tax?:
+    | {
+        enabled: boolean;
+        liability?:
+          | { type: 'account' | 'self'; account?: string | undefined }
+          | undefined;
+      }
+    | undefined;
+  billing_address_collection?: 'auto' | 'required' | undefined;
   custom_fields?:
     | {
         key: string;
@@ -1191,7 +1229,6 @@ export type CreatePaymentLinkInput = {
           | undefined;
       }
     | undefined;
-  managed_payments?: { enabled?: boolean | undefined } | undefined;
   metadata?: Record<string, string> | undefined;
   name_collection?:
     | {
@@ -1203,7 +1240,6 @@ export type CreatePaymentLinkInput = {
           | undefined;
       }
     | undefined;
-  on_behalf_of?: string | undefined;
   optional_items?:
     | {
         price: string;
@@ -1216,17 +1252,6 @@ export type CreatePaymentLinkInput = {
             }
           | undefined;
       }[]
-    | undefined;
-  payment_intent_data?:
-    | {
-        capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
-        description?: string | undefined;
-        metadata?: Record<string, string> | undefined;
-        setup_future_usage?: 'off_session' | 'on_session' | undefined;
-        statement_descriptor?: string | undefined;
-        statement_descriptor_suffix?: string | undefined;
-        transfer_group?: string | undefined;
-      }
     | undefined;
   payment_method_collection?: 'always' | 'if_required' | undefined;
   payment_method_options?:
@@ -1254,34 +1279,9 @@ export type CreatePaymentLinkInput = {
   phone_number_collection?: { enabled: boolean } | undefined;
   restrictions?: { completed_sessions: { limit: number } } | undefined;
   shipping_address_collection?: { allowed_countries: string[] } | undefined;
-  shipping_options?: { shipping_rate?: string | undefined }[] | undefined;
   submit_type?: 'auto' | 'book' | 'donate' | 'pay' | 'subscribe' | undefined;
-  subscription_data?:
-    | {
-        description?: string | undefined;
-        invoice_settings?:
-          | {
-              issuer?:
-                | { type: 'account' | 'self'; account?: string | undefined }
-                | undefined;
-            }
-          | undefined;
-        metadata?: Record<string, string> | undefined;
-        trial_period_days?: number | undefined;
-        trial_settings?:
-          | {
-              end_behavior: {
-                missing_payment_method: 'cancel' | 'create_invoice' | 'pause';
-              };
-            }
-          | undefined;
-      }
-    | undefined;
   tax_id_collection?:
     | { enabled: boolean; required?: 'never' | 'if_supported' | undefined }
-    | undefined;
-  transfer_data?:
-    | { destination: string; amount?: number | undefined }
     | undefined;
   expand?: string[] | undefined;
 };
@@ -2059,10 +2059,10 @@ export type ListPaymentLinkLineItemsInput = {
 };
 
 export type ListPaymentLinksInput = {
-  active?: boolean | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  active?: boolean | undefined;
   expand?: string[] | undefined;
 };
 
@@ -2983,6 +2983,48 @@ export type UpdatePaymentIntentInput = {
 
 export type UpdatePaymentLinkInput = {
   active?: boolean | undefined;
+  line_items?:
+    | {
+        id: string;
+        adjustable_quantity?:
+          | {
+              enabled: boolean;
+              maximum?: number | undefined;
+              minimum?: number | undefined;
+            }
+          | undefined;
+        quantity?: number | undefined;
+      }[]
+    | undefined;
+  payment_intent_data?:
+    | {
+        description?: string | undefined;
+        metadata?: Record<string, string> | undefined;
+        statement_descriptor?: string | undefined;
+        statement_descriptor_suffix?: string | undefined;
+        transfer_group?: string | undefined;
+      }
+    | undefined;
+  subscription_data?:
+    | {
+        invoice_settings?:
+          | {
+              issuer?:
+                | { type: 'account' | 'self'; account?: string | undefined }
+                | undefined;
+            }
+          | undefined;
+        metadata?: Record<string, string> | undefined;
+        trial_period_days?: number | undefined;
+        trial_settings?:
+          | {
+              end_behavior: {
+                missing_payment_method: 'cancel' | 'create_invoice' | 'pause';
+              };
+            }
+          | undefined;
+      }
+    | undefined;
   after_completion?:
     | {
         type: 'hosted_confirmation' | 'redirect';
@@ -3066,19 +3108,6 @@ export type UpdatePaymentLinkInput = {
           | undefined;
       }
     | undefined;
-  line_items?:
-    | {
-        id: string;
-        adjustable_quantity?:
-          | {
-              enabled: boolean;
-              maximum?: number | undefined;
-              minimum?: number | undefined;
-            }
-          | undefined;
-        quantity?: number | undefined;
-      }[]
-    | undefined;
   metadata?: Record<string, string> | undefined;
   name_collection?:
     | {
@@ -3102,15 +3131,6 @@ export type UpdatePaymentLinkInput = {
             }
           | undefined;
       }[]
-    | undefined;
-  payment_intent_data?:
-    | {
-        description?: string | undefined;
-        metadata?: Record<string, string> | undefined;
-        statement_descriptor?: string | undefined;
-        statement_descriptor_suffix?: string | undefined;
-        transfer_group?: string | undefined;
-      }
     | undefined;
   payment_method_collection?: 'always' | 'if_required' | undefined;
   payment_method_options?:
@@ -3139,26 +3159,6 @@ export type UpdatePaymentLinkInput = {
   restrictions?: { completed_sessions: { limit: number } } | undefined;
   shipping_address_collection?: { allowed_countries: string[] } | undefined;
   submit_type?: 'auto' | 'book' | 'donate' | 'pay' | 'subscribe' | undefined;
-  subscription_data?:
-    | {
-        invoice_settings?:
-          | {
-              issuer?:
-                | { type: 'account' | 'self'; account?: string | undefined }
-                | undefined;
-            }
-          | undefined;
-        metadata?: Record<string, string> | undefined;
-        trial_period_days?: number | undefined;
-        trial_settings?:
-          | {
-              end_behavior: {
-                missing_payment_method: 'cancel' | 'create_invoice' | 'pause';
-              };
-            }
-          | undefined;
-      }
-    | undefined;
   tax_id_collection?:
     | { enabled: boolean; required?: 'never' | 'if_supported' | undefined }
     | undefined;
