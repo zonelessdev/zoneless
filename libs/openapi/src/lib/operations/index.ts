@@ -4,11 +4,13 @@ import { ACCOUNT_OPERATIONS } from './accounts';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
+import { EXTERNAL_ACCOUNT_OPERATIONS } from './externalAccounts';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
 import { LOGIN_LINK_OPERATIONS } from './loginLinks';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
+import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
@@ -20,11 +22,13 @@ export const OPERATIONS: ApiOperation[] = [
   ...CHARGE_OPERATIONS,
   ...CHECKOUT_SESSION_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
+  ...EXTERNAL_ACCOUNT_OPERATIONS,
   ...INVOICE_ITEM_OPERATIONS,
   ...INVOICE_OPERATIONS,
   ...LOGIN_LINK_OPERATIONS,
   ...PAYMENT_INTENT_OPERATIONS,
   ...PAYMENT_LINK_OPERATIONS,
+  ...PERSON_OPERATIONS,
   ...PRICE_OPERATIONS,
   ...PRODUCT_OPERATIONS,
   ...SUBSCRIPTION_ITEM_OPERATIONS,

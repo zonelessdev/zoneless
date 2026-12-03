@@ -634,7 +634,10 @@ export interface AccountTosAcceptance {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountDeletedResponse {
+  /** Unique identifier for the object. */
   id: string;
+  /** String representing the object's type. */
   object: 'account';
+  /** Always true for a deleted object. */
   deleted: true;
 }

@@ -5,6 +5,7 @@ import {
   AccountDeletedResponse,
   ListResponse,
   ExternalWallet,
+  ExternalWalletDeletedResponse,
   Person,
   PersonDeleted,
   LoginLink,
@@ -21,10 +22,7 @@ import type {
   UpdatePersonInput,
   ListPersonsInput,
 } from '../generated/Inputs';
-import {
-  ExternalAccounts,
-  ExternalWalletDeletedResponse,
-} from './ExternalAccounts';
+import { ExternalAccounts } from './ExternalAccounts';
 import { ApplyDateFilter } from '../utils';
 import { Persons } from './Persons';
 import { LoginLinks } from './LoginLinks';

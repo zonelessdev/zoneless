@@ -1,17 +1,14 @@
 import { BaseResource } from './Base';
-import { ExternalWallet, ListResponse } from '@zoneless/shared-types';
+import {
+  ExternalWallet,
+  ExternalWalletDeletedResponse,
+  ListResponse,
+} from '@zoneless/shared-types';
 import type {
   CreateExternalWalletInput,
   UpdateExternalWalletInput,
   ListExternalWalletsInput,
 } from '../generated/Inputs';
-/** Response returned when an external wallet is deleted */
-export interface ExternalWalletDeletedResponse {
-  id: string;
-  object: 'wallet';
-  deleted: true;
-}
-
 /**
  * External Accounts (Wallets) API resource.
  * External wallets are Solana wallet addresses for receiving USDC payouts.

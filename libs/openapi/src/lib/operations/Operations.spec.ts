@@ -6,11 +6,13 @@ import { ACCOUNT_OPERATIONS } from './accounts';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
 import { CUSTOMER_OPERATIONS } from './customers';
+import { EXTERNAL_ACCOUNT_OPERATIONS } from './externalAccounts';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
 import { LOGIN_LINK_OPERATIONS } from './loginLinks';
 import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PAYMENT_LINK_OPERATIONS } from './paymentLinks';
+import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
@@ -53,6 +55,16 @@ const RESOURCES: {
     routeFile: 'checkoutSessions.routes.ts',
     mountPath: '/v1/checkout/sessions',
     operations: CHECKOUT_SESSION_OPERATIONS,
+  },
+  {
+    routeFile: 'externalAccounts.routes.ts',
+    mountPath: '/v1/accounts',
+    operations: EXTERNAL_ACCOUNT_OPERATIONS,
+  },
+  {
+    routeFile: 'persons.routes.ts',
+    mountPath: '/v1/accounts',
+    operations: PERSON_OPERATIONS,
   },
   {
     routeFile: 'loginLinks.routes.ts',

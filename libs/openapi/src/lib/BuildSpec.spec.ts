@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BuildSpec, OperationId } from './BuildSpec';
 import type { JsonSchema, OpenApiOperation, OpenApiParameter } from './OpenApi';
+import { OPERATIONS } from './operations';
 
 describe('OperationId', () => {
   it('names operations the way Stripe does', () => {
@@ -54,49 +55,14 @@ describe('BuildSpec', () => {
     expect(JSON.parse(JSON.stringify(spec))).toEqual(committed);
   });
 
-  it('describes every declared endpoint', () => {
-    expect(Object.keys(spec.paths)).toEqual([
-      '/v1/account_links',
-      '/v1/accounts',
-      '/v1/accounts/me',
-      '/v1/accounts/{account}',
-      '/v1/accounts/{account}/reject',
-      '/v1/charges',
-      '/v1/charges/{charge}/capture',
-      '/v1/charges/{charge}',
-      '/v1/checkout/sessions',
-      '/v1/checkout/sessions/{session}',
-      '/v1/checkout/sessions/{session}/expire',
-      '/v1/checkout/sessions/{session}/line_items',
-      '/v1/customers',
-      '/v1/customers/{customer}',
-      '/v1/invoiceitems',
-      '/v1/invoiceitems/{invoiceitem}',
-      '/v1/invoices',
-      '/v1/invoices/{invoice}/finalize',
-      '/v1/invoices/{invoice}/mark_uncollectible',
-      '/v1/invoices/{invoice}/pay',
-      '/v1/invoices/{invoice}/void',
-      '/v1/invoices/{invoice}',
-      '/v1/accounts/{account}/login_links',
-      '/v1/payment_intents',
-      '/v1/payment_intents/{intent}',
-      '/v1/payment_intents/{intent}/cancel',
-      '/v1/payment_intents/{intent}/amount_details_line_items',
-      '/v1/payment_links',
-      '/v1/payment_links/{payment_link}/line_items',
-      '/v1/payment_links/{payment_link}',
-      '/v1/prices',
-      '/v1/prices/{price}',
-      '/v1/products',
-      '/v1/products/{id}',
-      '/v1/subscription_items',
-      '/v1/subscription_items/{item}',
-      '/v1/subscriptions',
-      '/v1/subscriptions/{subscription}/migrate',
-      '/v1/subscriptions/{subscription}/resume',
-      '/v1/subscriptions/{subscription_exposed_id}',
-    ]);
+  it('describes every declared operation', () => {
+    const described = Object.values(spec.paths).flatMap((methods) =>
+      Object.values(methods).map((operation) => operation.operationId)
+    );
+
+    expect(described.sort()).toEqual(
+      OPERATIONS.map(({ method, path }) => OperationId(method, path)).sort()
+    );
     expect(Object.keys(customers)).toEqual(['post', 'get']);
     expect(Object.keys(customer)).toEqual(['post', 'get', 'delete']);
     expect(customer.get?.operationId).toBe('GetCustomersCustomer');
