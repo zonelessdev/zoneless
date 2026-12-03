@@ -183,6 +183,10 @@ def test_a_connected_account_is_paid_through_a_transfer_and_a_payout(client):
         {"signed_transaction": built.unsigned_transaction, "payouts": [payout.id]}
     )
     paid = client.v1.payouts.retrieve(payout.id)
+    arrived = client.v1.payouts.list(
+        {"arrival_date": {"gte": paid.arrival_date, "lte": paid.arrival_date}},
+        acting_as_account,
+    )
 
     assert isinstance(person, zoneless.Person)
     assert isinstance(wallet, zoneless.ExternalWallet)
@@ -193,6 +197,7 @@ def test_a_connected_account_is_paid_through_a_transfer_and_a_payout(client):
     assert (built.total_amount, built.recipients_count) == (TRANSFER, 1)
     assert isinstance(sent, zoneless.PayoutBatchBroadcastResponse)
     assert (sent.status, paid.status) == ("paid", "paid")
+    assert [each.id for each in arrived.data] == [payout.id]
     assert before - available(client) == TRANSFER
     assert available(client, **acting_as_account) == 0
 

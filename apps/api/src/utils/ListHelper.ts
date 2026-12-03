@@ -21,14 +21,9 @@ export interface ListOptions {
   /** Cursor for pagination - returns items before this ID */
   endingBefore?: string;
   /** Filter by created timestamp */
-  created?:
-    | {
-        gt?: number;
-        gte?: number;
-        lt?: number;
-        lte?: number;
-      }
-    | number;
+  created?: TimestampFilter;
+  /** Filter other numeric fields, such as `arrival_date`, by a value or a range */
+  ranges?: Record<string, TimestampFilter | undefined>;
   /** Additional filters — plain values use equality, or pass { operator, value } for other comparisons */
   filters?: Record<string, unknown | FilterCondition>;
 }
@@ -85,6 +80,7 @@ export class ListHelper<T extends { id: string; created: number }> {
       startingAfter,
       endingBefore,
       created,
+      ranges,
       filters = {},
     } = options;
 
@@ -137,43 +133,10 @@ export class ListHelper<T extends { id: string; created: number }> {
       queryParams.startAfter = cursor;
     }
 
-    // Add created timestamp filters
-    if (created) {
-      if (typeof created === 'object') {
-        if (created.gt) {
-          queryParams.parameters!.push({
-            key: 'created',
-            operator: QueryOperators['>'],
-            value: created.gt,
-          });
-        }
-        if (created.gte) {
-          queryParams.parameters!.push({
-            key: 'created',
-            operator: QueryOperators['>='],
-            value: created.gte,
-          });
-        }
-        if (created.lt) {
-          queryParams.parameters!.push({
-            key: 'created',
-            operator: QueryOperators['<'],
-            value: created.lt,
-          });
-        }
-        if (created.lte) {
-          queryParams.parameters!.push({
-            key: 'created',
-            operator: QueryOperators['<='],
-            value: created.lte,
-          });
-        }
-      } else {
-        queryParams.parameters!.push({
-          key: 'created',
-          operator: QueryOperators['=='],
-          value: created,
-        });
+    // Add created and the other range filters
+    for (const [key, range] of Object.entries({ created, ...ranges })) {
+      if (range !== undefined) {
+        queryParams.parameters!.push(...RangeConditions(key, range));
       }
     }
 
@@ -232,6 +195,30 @@ export type TimestampFilter =
       lte?: number;
     }
   | number;
+
+const RANGE_OPERATORS = {
+  gt: QueryOperators['>'],
+  gte: QueryOperators['>='],
+  lt: QueryOperators['<'],
+  lte: QueryOperators['<='],
+} as const;
+
+/** The query conditions for an exact value, or for each bound of a range. */
+function RangeConditions(
+  key: string,
+  range: TimestampFilter
+): NonNullable<QueryParameters['parameters']> {
+  if (typeof range === 'number') {
+    return [{ key, operator: QueryOperators['=='], value: range }];
+  }
+  return (Object.keys(RANGE_OPERATORS) as (keyof typeof RANGE_OPERATORS)[])
+    .filter((bound) => range[bound] !== undefined)
+    .map((bound) => ({
+      key,
+      operator: RANGE_OPERATORS[bound],
+      value: range[bound],
+    }));
+}
 
 /**
  * Parse a generic timestamp filter from request query parameters.

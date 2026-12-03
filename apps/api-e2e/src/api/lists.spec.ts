@@ -163,3 +163,29 @@ describe('Filtering events by type', () => {
     expect(data.has_more).toBe(false);
   });
 });
+
+describe('Filtering top-ups by amount', () => {
+  const AMOUNTS = [1000, 5000, 9000];
+  let platform: Platform;
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Top-up filters E2E');
+    for (const amount of AMOUNTS) {
+      await platform.api.post('/test_helpers/treasury/topups', { amount });
+    }
+  });
+
+  it.each([
+    ['an exact amount', 5000, [5000]],
+    ['a lower bound', { gte: 5000 }, [5000, 9000]],
+    ['both ends of a range', { gt: 1000, lt: 9000 }, [5000]],
+  ])('matches %s', async (_, amount, expected) => {
+    const { data } = await platform.api.get('/topups', {
+      params: { limit: 100, amount },
+    });
+
+    expect(
+      data.data.map((topup: { amount: number }) => topup.amount).sort()
+    ).toEqual(expected);
+  });
+});

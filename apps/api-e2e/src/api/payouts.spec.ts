@@ -135,3 +135,69 @@ describe('Transfer and payout to a connected account', () => {
     expect(await GetAvailable(api, accountId)).toBe(0);
   });
 });
+
+// The first payout arrives a second before the others, so a filter for it
+// has to look past the newer payouts.
+describe('Filtering payouts by arrival date', () => {
+  let platform: Platform;
+  let accountId: string;
+  let payouts: { id: string; arrival_date: number }[];
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Payout filters E2E');
+    const { api } = platform;
+    await api.post('/test_helpers/treasury/topups', { amount: FUNDING });
+    accountId = await CreatePayableAccount(api);
+    await api.post('/transfers', {
+      amount: TRANSFER,
+      currency: 'usdc',
+      destination: accountId,
+    });
+
+    payouts = [];
+    for (const pause of [0, 1100, 0]) {
+      await new Promise((resolve) => setTimeout(resolve, pause));
+      const { data } = await api.post(
+        '/payouts',
+        { amount: 100, currency: 'usdc' },
+        AsAccount(accountId)
+      );
+      payouts.push(data);
+    }
+  });
+
+  async function ListPayouts(arrivalDate: object | number, limit: number) {
+    const { data } = await platform.api.get('/payouts', {
+      params: { limit, arrival_date: arrivalDate },
+      ...AsAccount(accountId),
+    });
+    return {
+      ids: data.data.map((payout: { id: string }) => payout.id),
+      hasMore: data.has_more,
+    };
+  }
+
+  it('finds an older payout behind newer ones', async () => {
+    const [first] = payouts;
+
+    expect(await ListPayouts({ lte: first.arrival_date }, 1)).toEqual({
+      ids: [first.id],
+      hasMore: false,
+    });
+    expect(await ListPayouts(first.arrival_date, 1)).toEqual({
+      ids: [first.id],
+      hasMore: false,
+    });
+  });
+
+  it('applies both ends of a range', async () => {
+    const [first, second, third] = payouts;
+
+    const later = await ListPayouts(
+      { gt: first.arrival_date, lte: third.arrival_date },
+      10
+    );
+
+    expect(later.ids.sort()).toEqual([second.id, third.id].sort());
+  });
+});
