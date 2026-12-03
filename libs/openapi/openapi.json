@@ -19604,6 +19604,3928 @@
       }
     }
   },
+  "webhooks": {
+    "account.created": {
+      "post": {
+        "operationId": "WebhookAccountCreated",
+        "summary": "account.created",
+        "description": "Occurs whenever a connected account is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["account.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Account"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "account.updated": {
+      "post": {
+        "operationId": "WebhookAccountUpdated",
+        "summary": "account.updated",
+        "description": "Occurs whenever an account status or property has changed.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["account.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Account"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "api_key.created": {
+      "post": {
+        "operationId": "WebhookApiKeyCreated",
+        "summary": "api_key.created",
+        "description": "Occurs whenever a new API key is created for the platform.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["api_key.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/ApiKey"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "api_key.updated": {
+      "post": {
+        "operationId": "WebhookApiKeyUpdated",
+        "summary": "api_key.updated",
+        "description": "Occurs whenever an API key is updated (e.g., name changed or rolled).",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["api_key.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/ApiKey"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "api_key.deleted": {
+      "post": {
+        "operationId": "WebhookApiKeyDeleted",
+        "summary": "api_key.deleted",
+        "description": "Occurs whenever an API key is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["api_key.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/ApiKey"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "balance.available": {
+      "post": {
+        "operationId": "WebhookBalanceAvailable",
+        "summary": "balance.available",
+        "description": "Occurs whenever your platform balance or a connected account balance has been updated (e.g., when a transfer is created or a payout is processed).",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["balance.available"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Balance"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "balance_transaction.created": {
+      "post": {
+        "operationId": "WebhookBalanceTransactionCreated",
+        "summary": "balance_transaction.created",
+        "description": "Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.).",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["balance_transaction.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/BalanceTransaction"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.captured": {
+      "post": {
+        "operationId": "WebhookChargeCaptured",
+        "summary": "charge.captured",
+        "description": "Occurs whenever a previously uncaptured charge is captured.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.captured"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.expired": {
+      "post": {
+        "operationId": "WebhookChargeExpired",
+        "summary": "charge.expired",
+        "description": "Occurs whenever an uncaptured charge expires.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.expired"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.failed": {
+      "post": {
+        "operationId": "WebhookChargeFailed",
+        "summary": "charge.failed",
+        "description": "Occurs whenever a failed charge attempt occurs.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.pending": {
+      "post": {
+        "operationId": "WebhookChargePending",
+        "summary": "charge.pending",
+        "description": "Occurs whenever a pending charge is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.pending"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.refunded": {
+      "post": {
+        "operationId": "WebhookChargeRefunded",
+        "summary": "charge.refunded",
+        "description": "Occurs whenever a charge is refunded, including partial refunds.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.refunded"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.succeeded": {
+      "post": {
+        "operationId": "WebhookChargeSucceeded",
+        "summary": "charge.succeeded",
+        "description": "Occurs whenever a charge is successful.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.succeeded"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "charge.updated": {
+      "post": {
+        "operationId": "WebhookChargeUpdated",
+        "summary": "charge.updated",
+        "description": "Occurs whenever a charge description or metadata is updated, or upon an asynchronous capture.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Charge"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "checkout.session.async_payment_failed": {
+      "post": {
+        "operationId": "WebhookCheckoutSessionAsyncPaymentFailed",
+        "summary": "checkout.session.async_payment_failed",
+        "description": "Occurs when a Checkout Session's payment attempt fails.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["checkout.session.async_payment_failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/CheckoutSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "checkout.session.async_payment_succeeded": {
+      "post": {
+        "operationId": "WebhookCheckoutSessionAsyncPaymentSucceeded",
+        "summary": "checkout.session.async_payment_succeeded",
+        "description": "Occurs when a Checkout Session's payment attempt succeeds.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["checkout.session.async_payment_succeeded"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/CheckoutSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "checkout.session.completed": {
+      "post": {
+        "operationId": "WebhookCheckoutSessionCompleted",
+        "summary": "checkout.session.completed",
+        "description": "Occurs when a Checkout Session has been successfully completed.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["checkout.session.completed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/CheckoutSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "checkout.session.expired": {
+      "post": {
+        "operationId": "WebhookCheckoutSessionExpired",
+        "summary": "checkout.session.expired",
+        "description": "Occurs when a Checkout Session is expired.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["checkout.session.expired"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/CheckoutSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.created": {
+      "post": {
+        "operationId": "WebhookCustomerCreated",
+        "summary": "customer.created",
+        "description": "Occurs whenever a new customer is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.updated": {
+      "post": {
+        "operationId": "WebhookCustomerUpdated",
+        "summary": "customer.updated",
+        "description": "Occurs whenever any property of a customer changes.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.deleted": {
+      "post": {
+        "operationId": "WebhookCustomerDeleted",
+        "summary": "customer.deleted",
+        "description": "Occurs whenever a customer is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.created": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionCreated",
+        "summary": "customer.subscription.created",
+        "description": "Occurs whenever a customer is signed up for a new subscription.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.deleted": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionDeleted",
+        "summary": "customer.subscription.deleted",
+        "description": "Occurs whenever a customer's subscription ends.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.paused": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionPaused",
+        "summary": "customer.subscription.paused",
+        "description": "Occurs whenever a subscription's status becomes `paused` when a trial ends without a payment method.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.paused"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.pending_update_applied": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionPendingUpdateApplied",
+        "summary": "customer.subscription.pending_update_applied",
+        "description": "Occurs whenever a pending update is applied to a subscription after the latest invoice is paid.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.pending_update_applied"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.pending_update_expired": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionPendingUpdateExpired",
+        "summary": "customer.subscription.pending_update_expired",
+        "description": "Occurs whenever a pending update expires before it can be applied.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.pending_update_expired"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.resumed": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionResumed",
+        "summary": "customer.subscription.resumed",
+        "description": "Occurs whenever a paused subscription is resumed and becomes `active` again.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.resumed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.trial_will_end": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionTrialWillEnd",
+        "summary": "customer.subscription.trial_will_end",
+        "description": "Occurs three days before a subscription's trial period is scheduled to end, if the subscription has a trial period.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.trial_will_end"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "customer.subscription.updated": {
+      "post": {
+        "operationId": "WebhookCustomerSubscriptionUpdated",
+        "summary": "customer.subscription.updated",
+        "description": "Occurs whenever a subscription changes (for example, switching from one price to another, or changing the status from trial to active).",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["customer.subscription.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Subscription"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "external_account.created": {
+      "post": {
+        "operationId": "WebhookExternalAccountCreated",
+        "summary": "external_account.created",
+        "description": "Occurs whenever an external wallet is created (a Solana wallet address added to receive USDC payouts).",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["external_account.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/ExternalWallet"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "external_account.updated": {
+      "post": {
+        "operationId": "WebhookExternalAccountUpdated",
+        "summary": "external_account.updated",
+        "description": "Occurs whenever an external wallet is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["external_account.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/ExternalWallet"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "external_account.deleted": {
+      "post": {
+        "operationId": "WebhookExternalAccountDeleted",
+        "summary": "external_account.deleted",
+        "description": "Occurs whenever an external wallet is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["external_account.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/ExternalWallet"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "identity.verification_session.created": {
+      "post": {
+        "operationId": "WebhookIdentityVerificationSessionCreated",
+        "summary": "identity.verification_session.created",
+        "description": "Occurs whenever a verification session is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["identity.verification_session.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/IdentityVerificationSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "identity.verification_session.processing": {
+      "post": {
+        "operationId": "WebhookIdentityVerificationSessionProcessing",
+        "summary": "identity.verification_session.processing",
+        "description": "Occurs whenever a verification session transitions to `processing`, once the seller submits their documents or moves through the flow.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["identity.verification_session.processing"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/IdentityVerificationSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "identity.verification_session.requires_input": {
+      "post": {
+        "operationId": "WebhookIdentityVerificationSessionRequiresInput",
+        "summary": "identity.verification_session.requires_input",
+        "description": "Occurs whenever a verification session transitions to `requires_input`, when the seller needs to provide more information or try again.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["identity.verification_session.requires_input"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/IdentityVerificationSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "identity.verification_session.verified": {
+      "post": {
+        "operationId": "WebhookIdentityVerificationSessionVerified",
+        "summary": "identity.verification_session.verified",
+        "description": "Occurs whenever a verification session transitions to `verified`, once the check passes.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["identity.verification_session.verified"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/IdentityVerificationSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "identity.verification_session.canceled": {
+      "post": {
+        "operationId": "WebhookIdentityVerificationSessionCanceled",
+        "summary": "identity.verification_session.canceled",
+        "description": "Occurs whenever a verification session is canceled.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["identity.verification_session.canceled"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/IdentityVerificationSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "identity.verification_session.redacted": {
+      "post": {
+        "operationId": "WebhookIdentityVerificationSessionRedacted",
+        "summary": "identity.verification_session.redacted",
+        "description": "Occurs whenever a verification session is redacted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["identity.verification_session.redacted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/IdentityVerificationSession"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.created": {
+      "post": {
+        "operationId": "WebhookInvoiceCreated",
+        "summary": "invoice.created",
+        "description": "Occurs whenever a new invoice is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.deleted": {
+      "post": {
+        "operationId": "WebhookInvoiceDeleted",
+        "summary": "invoice.deleted",
+        "description": "Occurs whenever a draft invoice is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.finalized": {
+      "post": {
+        "operationId": "WebhookInvoiceFinalized",
+        "summary": "invoice.finalized",
+        "description": "Occurs whenever a draft invoice is finalized and updated to be an open invoice.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.finalized"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.marked_uncollectible": {
+      "post": {
+        "operationId": "WebhookInvoiceMarkedUncollectible",
+        "summary": "invoice.marked_uncollectible",
+        "description": "Occurs whenever an invoice is marked uncollectible.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.marked_uncollectible"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.paid": {
+      "post": {
+        "operationId": "WebhookInvoicePaid",
+        "summary": "invoice.paid",
+        "description": "Occurs whenever an invoice payment attempt succeeds or an invoice is marked as paid out-of-band.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.paid"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.payment_failed": {
+      "post": {
+        "operationId": "WebhookInvoicePaymentFailed",
+        "summary": "invoice.payment_failed",
+        "description": "Occurs whenever an invoice payment attempt fails, for example due to insufficient USDC or a missing payment method.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.payment_failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.payment_succeeded": {
+      "post": {
+        "operationId": "WebhookInvoicePaymentSucceeded",
+        "summary": "invoice.payment_succeeded",
+        "description": "Occurs whenever an invoice payment attempt succeeds.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.payment_succeeded"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.updated": {
+      "post": {
+        "operationId": "WebhookInvoiceUpdated",
+        "summary": "invoice.updated",
+        "description": "Occurs whenever an invoice changes (for example, the invoice amount).",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoice.voided": {
+      "post": {
+        "operationId": "WebhookInvoiceVoided",
+        "summary": "invoice.voided",
+        "description": "Occurs whenever an invoice is voided.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoice.voided"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Invoice"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoiceitem.created": {
+      "post": {
+        "operationId": "WebhookInvoiceitemCreated",
+        "summary": "invoiceitem.created",
+        "description": "Occurs whenever an invoice item is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoiceitem.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/InvoiceItem"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "invoiceitem.deleted": {
+      "post": {
+        "operationId": "WebhookInvoiceitemDeleted",
+        "summary": "invoiceitem.deleted",
+        "description": "Occurs whenever an invoice item is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invoiceitem.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/InvoiceItem"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.created": {
+      "post": {
+        "operationId": "WebhookPaymentIntentCreated",
+        "summary": "payment_intent.created",
+        "description": "Occurs when a new PaymentIntent is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.updated": {
+      "post": {
+        "operationId": "WebhookPaymentIntentUpdated",
+        "summary": "payment_intent.updated",
+        "description": "Occurs when a PaymentIntent is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.canceled": {
+      "post": {
+        "operationId": "WebhookPaymentIntentCanceled",
+        "summary": "payment_intent.canceled",
+        "description": "Occurs when a PaymentIntent is canceled.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.canceled"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.payment_failed": {
+      "post": {
+        "operationId": "WebhookPaymentIntentPaymentFailed",
+        "summary": "payment_intent.payment_failed",
+        "description": "Occurs when a PaymentIntent has failed the attempt to create a payment.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.payment_failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.processing": {
+      "post": {
+        "operationId": "WebhookPaymentIntentProcessing",
+        "summary": "payment_intent.processing",
+        "description": "Occurs when a PaymentIntent has started processing.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.processing"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.requires_action": {
+      "post": {
+        "operationId": "WebhookPaymentIntentRequiresAction",
+        "summary": "payment_intent.requires_action",
+        "description": "Occurs when a PaymentIntent transitions to `requires_action`.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.requires_action"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_intent.succeeded": {
+      "post": {
+        "operationId": "WebhookPaymentIntentSucceeded",
+        "summary": "payment_intent.succeeded",
+        "description": "Occurs when a PaymentIntent has successfully completed payment.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_intent.succeeded"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentIntent"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_link.created": {
+      "post": {
+        "operationId": "WebhookPaymentLinkCreated",
+        "summary": "payment_link.created",
+        "description": "Occurs whenever a payment link is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_link.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentLink"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payment_link.updated": {
+      "post": {
+        "operationId": "WebhookPaymentLinkUpdated",
+        "summary": "payment_link.updated",
+        "description": "Occurs whenever a payment link is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payment_link.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PaymentLink"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payout.created": {
+      "post": {
+        "operationId": "WebhookPayoutCreated",
+        "summary": "payout.created",
+        "description": "Occurs whenever a payout is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payout.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Payout"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payout.updated": {
+      "post": {
+        "operationId": "WebhookPayoutUpdated",
+        "summary": "payout.updated",
+        "description": "Occurs whenever a payout is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payout.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Payout"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payout.paid": {
+      "post": {
+        "operationId": "WebhookPayoutPaid",
+        "summary": "payout.paid",
+        "description": "Occurs whenever a payout is expected to be available in the destination wallet. The USDC has been sent on-chain to the connected account's Solana wallet.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payout.paid"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Payout"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payout.failed": {
+      "post": {
+        "operationId": "WebhookPayoutFailed",
+        "summary": "payout.failed",
+        "description": "Occurs whenever a payout attempt fails. This can happen if the destination wallet is invalid or if there's an on-chain error.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payout.failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Payout"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "payout.canceled": {
+      "post": {
+        "operationId": "WebhookPayoutCanceled",
+        "summary": "payout.canceled",
+        "description": "Occurs whenever a payout is canceled.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["payout.canceled"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Payout"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "person.created": {
+      "post": {
+        "operationId": "WebhookPersonCreated",
+        "summary": "person.created",
+        "description": "Occurs whenever a person associated with an account is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["person.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Person"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "person.updated": {
+      "post": {
+        "operationId": "WebhookPersonUpdated",
+        "summary": "person.updated",
+        "description": "Occurs whenever a person associated with an account is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["person.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Person"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "person.deleted": {
+      "post": {
+        "operationId": "WebhookPersonDeleted",
+        "summary": "person.deleted",
+        "description": "Occurs whenever a person associated with an account is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["person.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Person"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "product.created": {
+      "post": {
+        "operationId": "WebhookProductCreated",
+        "summary": "product.created",
+        "description": "Occurs whenever a product is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["product.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Product"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "product.updated": {
+      "post": {
+        "operationId": "WebhookProductUpdated",
+        "summary": "product.updated",
+        "description": "Occurs whenever a product is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["product.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Product"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "product.deleted": {
+      "post": {
+        "operationId": "WebhookProductDeleted",
+        "summary": "product.deleted",
+        "description": "Occurs whenever a product is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["product.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Product"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "price.created": {
+      "post": {
+        "operationId": "WebhookPriceCreated",
+        "summary": "price.created",
+        "description": "Occurs whenever a price is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["price.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Price"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "price.updated": {
+      "post": {
+        "operationId": "WebhookPriceUpdated",
+        "summary": "price.updated",
+        "description": "Occurs whenever a price is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["price.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Price"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "price.deleted": {
+      "post": {
+        "operationId": "WebhookPriceDeleted",
+        "summary": "price.deleted",
+        "description": "Occurs whenever a price is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["price.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Price"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "topup.created": {
+      "post": {
+        "operationId": "WebhookTopupCreated",
+        "summary": "topup.created",
+        "description": "Occurs whenever a top-up is created. Top-ups add USDC to your platform balance by sending USDC to your platform's Solana wallet.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["topup.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/TopUp"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "topup.canceled": {
+      "post": {
+        "operationId": "WebhookTopupCanceled",
+        "summary": "topup.canceled",
+        "description": "Occurs whenever a top-up is canceled.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["topup.canceled"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/TopUp"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "topup.failed": {
+      "post": {
+        "operationId": "WebhookTopupFailed",
+        "summary": "topup.failed",
+        "description": "Occurs whenever a top-up fails.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["topup.failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/TopUp"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "topup.reversed": {
+      "post": {
+        "operationId": "WebhookTopupReversed",
+        "summary": "topup.reversed",
+        "description": "Occurs whenever a top-up is reversed.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["topup.reversed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/TopUp"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "topup.succeeded": {
+      "post": {
+        "operationId": "WebhookTopupSucceeded",
+        "summary": "topup.succeeded",
+        "description": "Occurs whenever a top-up succeeds and the USDC is available in your platform balance.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["topup.succeeded"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/TopUp"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "transfer.created": {
+      "post": {
+        "operationId": "WebhookTransferCreated",
+        "summary": "transfer.created",
+        "description": "Occurs whenever a transfer is created. Transfers move funds from your platform balance to a connected account's balance.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["transfer.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Transfer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "transfer.updated": {
+      "post": {
+        "operationId": "WebhookTransferUpdated",
+        "summary": "transfer.updated",
+        "description": "Occurs whenever a transfer's description or metadata is updated.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["transfer.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Transfer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "transfer.reversed": {
+      "post": {
+        "operationId": "WebhookTransferReversed",
+        "summary": "transfer.reversed",
+        "description": "Occurs whenever a transfer is reversed.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["transfer.reversed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Transfer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
       "Account": {
@@ -31643,6 +35565,15 @@
         "in": "header",
         "required": false,
         "description": "A unique key, such as a V4 UUID, that lets you safely retry the request. Repeating a request with the same key returns the result of the first one.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ZonelessSignature": {
+        "name": "Zoneless-Signature",
+        "in": "header",
+        "required": false,
+        "description": "Signature of the payload, in the format `t={timestamp},v1={signature}`. Sent when the endpoint has a secret; verify it with that secret before trusting the event.",
         "schema": {
           "type": "string"
         }
