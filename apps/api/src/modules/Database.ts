@@ -259,22 +259,15 @@ export class Database {
   async Query<T>(options: QueryParameters): Promise<T[]> {
     const model = this.GetModel(options.collection);
 
-    // Build MongoDB filter from parameters
-    let filter: Record<string, unknown> = {};
-    if (options.parameters) {
-      for (const param of options.parameters) {
-        const paramFilter = this.BuildFilter(
-          param.key,
-          param.operator,
-          param.value
-        );
-        filter = { ...filter, ...paramFilter };
-      }
-    }
-
+    // Every condition applies. Merged into one object, two conditions on a
+    // field would replace each other, and a date range would lose an end.
+    const conditions = (options.parameters ?? []).map((param) =>
+      this.BuildFilter(param.key, param.operator, param.value)
+    );
     if (options.startAfter !== undefined) {
-      filter = { $and: [filter, await this.AfterCursor(options)] };
+      conditions.push(await this.AfterCursor(options));
     }
+    const filter = conditions.length > 0 ? { $and: conditions } : {};
 
     const sort: Record<string, 1 | -1> = {};
     for (const order of options.orderBy ?? []) {
