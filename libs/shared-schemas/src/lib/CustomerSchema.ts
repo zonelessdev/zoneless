@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reusable nested object schemas
@@ -201,12 +202,7 @@ const CustomerWritableFields = {
   invoice_settings: CustomerInvoiceSettingsSchema.optional().describe(
     'Default invoice settings for this customer.'
   ),
-  metadata: z
-    .record(z.string(), z.string())
-    .optional()
-    .describe(
-      'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.'
-    ),
+  metadata: MetadataSchema,
   name: z
     .string()
     .max(256)

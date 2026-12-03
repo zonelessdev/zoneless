@@ -4,6 +4,8 @@ import type { ApiOperation } from '../OpenApi';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
+import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
+import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 
 const ROUTES_DIR = join(__dirname, '../../../../../apps/api/src/routes');
 
@@ -26,6 +28,16 @@ const RESOURCES: {
     routeFile: 'products.routes.ts',
     mountPath: '/v1/products',
     operations: PRODUCT_OPERATIONS,
+  },
+  {
+    routeFile: 'subscriptionItems.routes.ts',
+    mountPath: '/v1/subscription_items',
+    operations: SUBSCRIPTION_ITEM_OPERATIONS,
+  },
+  {
+    routeFile: 'subscriptions.routes.ts',
+    mountPath: '/v1/subscriptions',
+    operations: SUBSCRIPTION_OPERATIONS,
   },
 ];
 

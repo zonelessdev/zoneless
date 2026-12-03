@@ -11,9 +11,20 @@ import { ExpandableSchema } from './ExpandableSchema';
  */
 export const InvoiceItemDiscountSchema = z
   .object({
-    coupon: z.string().optional(),
-    discount: z.string().optional(),
-    promotion_code: z.string().optional(),
+    coupon: z
+      .string()
+      .optional()
+      .describe('ID of the coupon to create a new discount for.'),
+    discount: z
+      .string()
+      .optional()
+      .describe(
+        'ID of an existing discount on the object (or one of its ancestors) to reuse.'
+      ),
+    promotion_code: z
+      .string()
+      .optional()
+      .describe('ID of the promotion code to create a new discount for.'),
   })
   .refine(
     (discount) => {

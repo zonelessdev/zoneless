@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
 
 /**
  * Billing frequency for a recurring price.
@@ -15,8 +16,6 @@ export const RecurringIntervalSchema = z.enum([
 ]);
 export type RecurringIntervalInput = z.infer<typeof RecurringIntervalSchema>;
 
-const METADATA_DESCRIPTION =
-  'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.';
 const UNIT_AMOUNT_DESCRIPTION =
   'The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if `billing_scheme=per_unit`.';
 const UNIT_AMOUNT_DECIMAL_DESCRIPTION =
@@ -28,11 +27,6 @@ export const PriceCurrencySchema = z
   .min(1)
   .max(4)
   .describe('ISO currency code, in lowercase. Should always be `usdc`.');
-
-export const PriceMetadataSchema = z
-  .record(z.string(), z.string())
-  .optional()
-  .describe(METADATA_DESCRIPTION);
 
 export const PriceTaxBehaviorSchema = z
   .enum(['exclusive', 'inclusive', 'unspecified'])
@@ -230,7 +224,7 @@ export const CreatePriceSchema = z
   .object({
     currency: PriceCurrencySchema,
     active: PriceActiveSchema,
-    metadata: PriceMetadataSchema,
+    metadata: MetadataSchema,
     nickname: PriceNicknameSchema,
     product: z
       .string()
@@ -268,7 +262,7 @@ export const CreatePriceSchema = z
           .describe(
             'Whether the product is currently available for purchase. Defaults to `true`.'
           ),
-        metadata: PriceMetadataSchema,
+        metadata: MetadataSchema,
         statement_descriptor: z
           .string()
           .max(22)
@@ -328,7 +322,7 @@ export type CreatePriceInput = z.infer<typeof CreatePriceSchema>;
 export const UpdatePriceSchema = z
   .object({
     active: PriceActiveSchema,
-    metadata: PriceMetadataSchema,
+    metadata: MetadataSchema,
     nickname: PriceNicknameSchema,
     tax_behavior: PriceTaxBehaviorSchema,
     currency_options: PriceCurrencyOptionsSchema,
