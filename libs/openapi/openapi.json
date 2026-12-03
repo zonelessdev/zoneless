@@ -2387,13 +2387,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns the billing monitor status for this API instance.",
+            "description": "Returns a `billing.monitor_status` object for this API instance.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BillingMonitorStatus"
                 },
                 "example": {
+                  "object": "billing.monitor_status",
                   "running": false,
                   "enabled": false,
                   "poll_interval_ms": 60000,
@@ -26744,6 +26745,11 @@
         "title": "BillingMonitorStatus",
         "type": "object",
         "properties": {
+          "object": {
+            "description": "String representing the object's type. Always `billing.monitor_status`.",
+            "type": "string",
+            "enum": ["billing.monitor_status"]
+          },
           "running": {
             "description": "True when the in-process monitor loop is active on this API instance.",
             "type": "boolean"
@@ -26762,6 +26768,7 @@
           }
         },
         "required": [
+          "object",
           "running",
           "enabled",
           "poll_interval_ms",

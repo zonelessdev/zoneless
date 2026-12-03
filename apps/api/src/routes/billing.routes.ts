@@ -73,6 +73,7 @@ router.get(
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const monitor = GetBillingMonitor(db);
     res.json({
+      object: 'billing.monitor_status',
       running: monitor.IsRunning(),
       enabled: BillingMonitor.IsEnabled(),
       poll_interval_ms: BillingMonitor.GetPollInterval(),

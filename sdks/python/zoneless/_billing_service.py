@@ -9,7 +9,7 @@ from zoneless._util import sanitize_id
 
 if TYPE_CHECKING:
     from zoneless._billing_run import BillingRun
-    from zoneless._zoneless_object import ZonelessObject
+    from zoneless._billing_monitor_status import BillingMonitorStatus
     from zoneless._list_object import ListObject
     from zoneless._request_options import RequestOptions
     from zoneless.params._billing_run_for_platform_params import (
@@ -67,14 +67,14 @@ class BillingService(ZonelessService):
         self,
         params: Optional["BillingMonitorStatusParams"] = None,
         options: Optional["RequestOptions"] = None,
-    ) -> "ZonelessObject":
+    ) -> "BillingMonitorStatus":
         """
         Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.
         
         When enabled, the API starts a loop that periodically runs the same billing pass as `run_for_platform`, across all platforms on that instance. Enable it with `BILLING_MONITOR_ENABLED=true` (the value must be exactly `true`), and set the poll interval in milliseconds with `BILLING_POLL_INTERVAL_MS` (default `60000`).
         """
         return cast(
-            "ZonelessObject",
+            "BillingMonitorStatus",
             self._request(
                 "get",
                 "/v1/billing/monitor/status",
@@ -88,14 +88,14 @@ class BillingService(ZonelessService):
         self,
         params: Optional["BillingMonitorStatusParams"] = None,
         options: Optional["RequestOptions"] = None,
-    ) -> "ZonelessObject":
+    ) -> "BillingMonitorStatus":
         """
         Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.
         
         When enabled, the API starts a loop that periodically runs the same billing pass as `run_for_platform`, across all platforms on that instance. Enable it with `BILLING_MONITOR_ENABLED=true` (the value must be exactly `true`), and set the poll interval in milliseconds with `BILLING_POLL_INTERVAL_MS` (default `60000`).
         """
         return cast(
-            "ZonelessObject",
+            "BillingMonitorStatus",
             await self._request_async(
                 "get",
                 "/v1/billing/monitor/status",

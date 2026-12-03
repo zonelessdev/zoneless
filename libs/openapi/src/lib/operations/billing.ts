@@ -46,7 +46,7 @@ export const BILLING_OPERATIONS: ApiOperation[] = [
         text: `The in-process monitor is disabled by default. Enable it only for local development or a single API instance. For deployments with several instances, schedule [run_for_platform](${RUN_FOR_PLATFORM_URL}) instead.`,
       },
     ],
-    returns: 'Returns the billing monitor status for this API instance.',
+    returns: 'Returns a `billing.monitor_status` object for this API instance.',
     responseExample: BILLING_MONITOR_STATUS_EXAMPLE,
   },
 ];

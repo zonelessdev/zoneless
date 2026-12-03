@@ -172,7 +172,14 @@ def test_a_batch_of_payouts_is_built_then_broadcast(client, http):
 
 def test_the_other_zoneless_endpoints(client, http):
     http.respond({"object": "billing.run", "processed": 3, "succeeded": 3})
-    http.respond({"running": True, "enabled": True, "poll_interval_ms": 60000})
+    http.respond(
+        {
+            "object": "billing.monitor_status",
+            "running": True,
+            "enabled": True,
+            "poll_interval_ms": 60000,
+        }
+    )
     http.respond({"object": "check_deposits_result", "processed": 1, "topups": []})
 
     run = client.v1.billing.run_for_platform({"batch_size": 50})
@@ -185,7 +192,7 @@ def test_the_other_zoneless_endpoints(client, http):
         ("post", "https://api.example.com/v1/topups/check-deposits"),
     ]
     assert isinstance(run, zoneless.BillingRun) and run.succeeded == 3
-    assert status.running is True
+    assert isinstance(status, zoneless.BillingMonitorStatus) and status.running
     assert isinstance(deposits, zoneless.CheckDepositsResponse)
 
 

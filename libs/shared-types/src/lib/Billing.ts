@@ -51,6 +51,8 @@ export interface BillingRun {
  * Reports whether the in-process billing monitor is enabled and running.
  */
 export interface BillingMonitorStatus {
+  /** String representing the object's type. Always `billing.monitor_status`. */
+  object: 'billing.monitor_status';
   /** True when the in-process monitor loop is active on this API instance. */
   running: boolean;
   /** True when BILLING_MONITOR_ENABLED is set on the API instance. */

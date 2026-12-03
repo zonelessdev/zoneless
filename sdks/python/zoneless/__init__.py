@@ -30,6 +30,7 @@ from zoneless._balance import Balance as Balance
 from zoneless._balance_service import BalanceService as BalanceService
 from zoneless._balance_transaction import BalanceTransaction as BalanceTransaction
 from zoneless._balance_transaction_service import BalanceTransactionService as BalanceTransactionService
+from zoneless._billing_monitor_status import BillingMonitorStatus as BillingMonitorStatus
 from zoneless._billing_run import BillingRun as BillingRun
 from zoneless._billing_service import BillingService as BillingService
 from zoneless._charge import Charge as Charge
@@ -92,6 +93,7 @@ __all__ = [
     "BalanceService",
     "BalanceTransaction",
     "BalanceTransactionService",
+    "BillingMonitorStatus",
     "BillingRun",
     "BillingService",
     "CardError",

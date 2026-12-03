@@ -11,6 +11,7 @@ _OBJECT_CLASSES = {
     "balance": ("zoneless._balance", "Balance"),
     "balance_transaction": ("zoneless._balance_transaction", "BalanceTransaction"),
     "billing.run": ("zoneless._billing_run", "BillingRun"),
+    "billing.monitor_status": ("zoneless._billing_monitor_status", "BillingMonitorStatus"),
     "charge": ("zoneless._charge", "Charge"),
     "customer": ("zoneless._customer", "Customer"),
     "event": ("zoneless._event", "Event"),
