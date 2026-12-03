@@ -9,6 +9,7 @@ from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
     from zoneless._customer import Customer
+    from zoneless._payment_intent_amount_details_line_item import PaymentIntentAmountDetailsLineItem
 
 
 class PaymentIntent(ZonelessObject):
@@ -187,7 +188,7 @@ class PaymentIntent(ZonelessObject):
         """
         Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it.
         """
-        line_items: List[ZonelessObject]
+        line_items: List["PaymentIntentAmountDetailsLineItem"]
         """
         A list of line items for products in the PaymentIntent. Maximum of 200 line items.
         """

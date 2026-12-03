@@ -8,25 +8,31 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
     from zoneless._balance import Balance
     from zoneless._balance_transaction import BalanceTransaction
     from zoneless._charge import Charge
     from zoneless._customer import Customer
+    from zoneless._external_wallet import ExternalWallet
     from zoneless._invoice import Invoice
     from zoneless._invoice_item import InvoiceItem
     from zoneless._payment_intent import PaymentIntent
+    from zoneless._payment_link import PaymentLink
     from zoneless._payout import Payout
+    from zoneless._person import Person
     from zoneless._price import Price
     from zoneless._product import Product
     from zoneless._subscription import Subscription
     from zoneless._topup import Topup
     from zoneless._transfer import Transfer
+    from zoneless.checkout._session import Session
+    from zoneless.identity._verification_session import VerificationSession
 
 
 class Event(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["event"]] = "event"
     class Data(ZonelessObject):
-        object: Union[ZonelessObject, "Balance", "BalanceTransaction", "Charge", "Price", "Product", "Customer", "Subscription", "Invoice", "InvoiceItem", "PaymentIntent", "Payout", "Topup", "Transfer"]
+        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Session", "Price", "Product", "Customer", "Subscription", "Invoice", "InvoiceItem", "PaymentIntent", ZonelessObject, "VerificationSession", "PaymentLink", "Payout", "Topup", "Transfer"]
         """
         Object containing the API resource relevant to the event
         """

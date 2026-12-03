@@ -668,7 +668,7 @@ export interface CheckoutSessionLineItem {
   /** Unique identifier for the object. */
   id: string;
   /** String representing the object's type. Objects of the same type share the same value. */
-  object: string;
+  object: 'item';
   /** Total discount amount applied. If no discounts were applied, defaults to 0. */
   amount_discount: number;
   /** Total before any discounts or taxes are applied. */

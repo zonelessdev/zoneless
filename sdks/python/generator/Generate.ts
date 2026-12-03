@@ -45,35 +45,41 @@ interface Spec {
   components: { schemas: Record<string, Schema> };
 }
 
-interface Method {
+/** A generated class and its package: none, or a namespace such as `checkout`. */
+interface Resource {
   name: string;
+  package: string;
+}
+
+interface Endpoint {
   httpMethod: string;
   path: string;
-  pathParams: string[];
   operation: Operation;
+}
+
+interface Method extends Endpoint {
+  name: string;
+  pathParams: string[];
   paramsClass: string;
+  resource: Resource;
   returns: string;
 }
 
-/** The spec tags to generate. Every other resource is left for later. */
-const RESOURCES = [
-  'Balance',
-  'Balance Transactions',
-  'Charges',
-  'Customers',
-  'Events',
-  'Invoice Items',
-  'Invoices',
-  'Payment Intents',
-  'Payouts',
-  'Prices',
-  'Products',
-  'Subscription Items',
-  'Subscriptions',
-  'Top-ups',
-  'Transfers',
-  'Webhook Endpoints',
-];
+interface Service {
+  /** `persons` in `client.v1.accounts.persons`. */
+  attribute: string;
+  /** The class name without `Service`, which also starts its parameter classes. */
+  name: string;
+  package: string;
+  methods: Method[];
+  children: Service[];
+}
+
+/** Component schemas whose class has another name in Stripe's SDK. */
+const CLASS_NAMES: Record<string, string> = {
+  CheckoutSessionLineItem: 'LineItem',
+  TopUp: 'Topup',
+};
 
 /** Methods that Stripe's SDK does not name after the last part of the path. */
 const METHOD_NAMES: Record<string, string> = {
@@ -124,9 +130,30 @@ function ServiceAttribute(tag: string): string {
   return tag.toLowerCase().replace(/-/g, '').replace(/\s/g, '_');
 }
 
-/** `Invoice Items` is served by `InvoiceItemService` and returns `InvoiceItem`s. */
-function ResourceClass(tag: string): string {
-  return Camel(Singular(ServiceAttribute(tag)));
+/** `zoneless._customer`, or `zoneless.checkout._session` inside a namespace. */
+function Module(root: string, packageName: string, file: string): string {
+  return [root, packageName, file].filter(Boolean).join('.');
+}
+
+function ResourceModule(resource: Resource): string {
+  return Module('zoneless', resource.package, `_${Snake(resource.name)}`);
+}
+
+function ServiceModule(service: Service): string {
+  return Module('zoneless', service.package, `_${Snake(service.name)}_service`);
+}
+
+function ParamsModule(method: Method, service: Service): string {
+  return Module(
+    'zoneless.params',
+    service.package,
+    `_${Snake(method.paramsClass)}`
+  );
+}
+
+/** `zoneless.checkout._session` is written to `checkout/_session.py`. */
+function FileOf(module: string): string {
+  return `${module.split('.').slice(1).join('/')}.py`;
 }
 
 function Docstring(text: string | undefined, indent: string): string {
@@ -309,14 +336,14 @@ function ParamsSchema(operation: Operation): Schema {
 class ResourceFile {
   private readonly imports = new Set<string>();
 
-  /** `resources` maps each generated component schema to its class name. */
+  /** `resources` maps each generated component schema to its class. */
   constructor(
     private readonly component: string,
-    private readonly resources: Map<string, string>
+    private readonly resources: Map<string, Resource>
   ) {}
 
   Render(): string {
-    const name = this.resources.get(this.component);
+    const name = this.resources.get(this.component)?.name;
     const schema = spec.components.schemas[this.component];
     const objectName = ObjectName(schema);
     const hasDeleted = Object.values(spec.components.schemas).some(
@@ -472,14 +499,16 @@ class ResourceFile {
    * only and named in quotes.
    */
   private ResourceType(schema: Schema): string {
-    const name = this.resources.get(RefName(schema) ?? '');
-    if (!name) {
+    const resource = this.resources.get(RefName(schema) ?? '');
+    if (!resource) {
       return 'ZonelessObject';
     }
-    if (name !== this.resources.get(this.component)) {
-      this.imports.add(`    from zoneless._${Snake(name)} import ${name}`);
+    if (resource !== this.resources.get(this.component)) {
+      this.imports.add(
+        `    from ${ResourceModule(resource)} import ${resource.name}`
+      );
     }
-    return `"${name}"`;
+    return `"${resource.name}"`;
   }
 }
 
@@ -487,22 +516,23 @@ class ResourceFile {
 // Services
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** `create`, `retrieve`, `update`, `list` and `delete`, or the action's own name. */
-function MethodName(httpMethod: string, path: string): string {
-  const override = METHOD_NAMES[`${httpMethod} ${path}`];
+/**
+ * `create`, `retrieve`, `update`, `list` and `delete`, or the action's own
+ * name. `rest` is what follows the service's collection in the path.
+ */
+function MethodName(endpoint: Endpoint, rest: string[]): string {
+  const override = METHOD_NAMES[`${endpoint.httpMethod} ${endpoint.path}`];
   if (override) {
     return override;
   }
-  const segments = path.split('/').slice(2);
-  const last = segments[segments.length - 1];
-  const onItem = last.startsWith('{');
-  if (segments.length > 2 && !onItem) {
-    return last.replace(/-/g, '_');
+  const [id, action] = rest;
+  if (action) {
+    return action.replace(/-/g, '_');
   }
-  const names: Record<string, string> = onItem
+  const names: Record<string, string> = id
     ? { get: 'retrieve', post: 'update', delete: 'delete' }
     : { get: 'list', post: 'create' };
-  return names[httpMethod];
+  return names[endpoint.httpMethod];
 }
 
 /** The component schema an operation returns, alone or in a list. */
@@ -517,100 +547,139 @@ function ResponseType(operation: Operation): {
   const items = schema.properties?.['data']?.items;
   const item = items ?? schema;
   // A deleted object is returned as its resource's class, with `deleted` set.
-  const objectName = ObjectName(item);
   const resource = Object.entries(spec.components.schemas).find(
     ([, candidate]) =>
-      ObjectName(candidate) === objectName && !candidate.properties?.['deleted']
+      ObjectName(candidate) === ObjectName(item) &&
+      !candidate.properties?.['deleted']
   )?.[0];
-  const component = resource ?? RefName(item);
+  const component = Resolve(item).properties?.['deleted']
+    ? resource
+    : RefName(item);
   if (!component) {
     throw new Error(`No response type: ${operation.description}`);
   }
   return { component, isList: Boolean(items) };
 }
 
-/**
- * Operations that are generated. Zoneless extensions and the lists below an
- * item, which are services of their own in Stripe's SDK, are left for later.
- */
-function IsGenerated(
-  httpMethod: string,
-  path: string,
-  operation: Operation
-): boolean {
-  const belowItem = path.split('/').length > 4;
-  return (
-    RESOURCES.includes(operation.tags[0]) &&
-    !operation['x-zoneless-extension'] &&
-    !(belowItem && httpMethod === 'get')
-  );
+/** The lines that give a service its child services, loaded on first use. */
+function Subservices(children: Service[]): {
+  imports: string[];
+  table: string[];
+  annotations: string[];
+} {
+  return {
+    imports: children.map(
+      (child) => `    from ${ServiceModule(child)} import ${child.name}Service`
+    ),
+    table: [
+      '_subservices = {',
+      ...children.map(
+        (child) =>
+          `    "${child.attribute}": ["${ServiceModule(child)}", "${
+            child.name
+          }Service"],`
+      ),
+      '}',
+    ],
+    annotations: children.map(
+      (child) => `    ${child.attribute}: "${child.name}Service"`
+    ),
+  };
 }
 
-function ServiceFile(resource: string, methods: Method[]): string {
-  const paramsImports = methods.map(
-    (method) =>
-      `    from zoneless.params._${Snake(
-        method.paramsClass
-      )} import (\n        ${method.paramsClass},\n    )`
-  );
-  const rendered = methods.map((method) => {
-    const ids = method.pathParams.map((name) => `        ${name}: str,\n`);
-    const url =
-      method.pathParams.length > 0
-        ? `"${method.path}".format(\n${method.pathParams
-            .map(
-              (name) => `                    ${name}=sanitize_id(${name}),\n`
-            )
-            .join('')}                )`
-        : `"${method.path}"`;
-    const brackets = (method.operation.parameters ?? [])
-      .filter(
-        (parameter) =>
-          parameter.in === 'query' &&
-          parameter.schema.type === 'array' &&
-          parameter.style === 'deepObject'
-      )
-      .map((parameter) => `"${parameter.name}"`);
-    return [
-      `    def ${method.name}(\n        self,\n${ids.join('')}${
-        ids.length > 0 ? '        /,\n' : ''
-      }        params: ${
-        ParamsSchema(method.operation).required?.length
-          ? `"${method.paramsClass}"`
-          : `Optional["${method.paramsClass}"] = None`
-      },\n        options: Optional["RequestOptions"] = None,\n    ) -> "${
-        method.returns
-      }":\n`,
-      Docstring(method.operation.description, '        '),
-      `        return cast(\n            "${
-        method.returns
-      }",\n            self._request(\n                "${
-        method.httpMethod
-      }",\n                ${url},\n                base_address="api",\n                params=params,\n                options=options,\n${
-        brackets.length > 0
-          ? `                bracket_arrays=[${brackets.join(', ')}],\n`
-          : ''
-      }            ),\n        )\n`,
-    ].join('');
-  });
+const SUBSERVICE_LOOKUP = [
+  '    def __getattr__(self, name):',
+  '        try:',
+  '            import_from, service = _subservices[name]',
+  '        except KeyError:',
+  '            raise AttributeError(name) from None',
+  '        service_class = getattr(import_module(import_from), service)',
+  '        setattr(self, name, service_class(self._requestor))',
+  '        return getattr(self, name)',
+];
+
+function MethodSource(method: Method): string {
+  const ids = method.pathParams.map((name) => `        ${name}: str,\n`);
+  const url =
+    method.pathParams.length > 0
+      ? `"${method.path}".format(\n${method.pathParams
+          .map((name) => `                    ${name}=sanitize_id(${name}),\n`)
+          .join('')}                )`
+      : `"${method.path}"`;
+  const brackets = (method.operation.parameters ?? [])
+    .filter(
+      (parameter) =>
+        parameter.in === 'query' &&
+        parameter.schema.type === 'array' &&
+        parameter.style === 'deepObject'
+    )
+    .map((parameter) => `"${parameter.name}"`);
+  return [
+    `    def ${method.name}(\n        self,\n${ids.join('')}${
+      ids.length > 0 ? '        /,\n' : ''
+    }        params: ${
+      ParamsSchema(method.operation).required?.length
+        ? `"${method.paramsClass}"`
+        : `Optional["${method.paramsClass}"] = None`
+    },\n        options: Optional["RequestOptions"] = None,\n    ) -> "${
+      method.returns
+    }":\n`,
+    Docstring(method.operation.description, '        '),
+    `        return cast(\n            "${
+      method.returns
+    }",\n            self._request(\n                "${
+      method.httpMethod
+    }",\n                ${url},\n                base_address="api",\n                params=params,\n                options=options,\n${
+      brackets.length > 0
+        ? `                bracket_arrays=[${brackets.join(', ')}],\n`
+        : ''
+    }            ),\n        )\n`,
+  ].join('');
+}
+
+function ServiceFile(service: Service): string {
+  const { methods, children } = service;
+  const subservices = Subservices(children);
+  const resources = new Set(methods.map((method) => method.resource));
+  const typeImports = [
+    ...[...resources].map(
+      (resource) =>
+        `    from ${ResourceModule(resource)} import ${resource.name}`
+    ),
+    ...subservices.imports,
+    ...(methods.length > 0
+      ? [
+          '    from zoneless._list_object import ListObject',
+          '    from zoneless._request_options import RequestOptions',
+        ]
+      : []),
+    ...methods.map(
+      (method) =>
+        `    from ${ParamsModule(method, service)} import (\n        ${
+          method.paramsClass
+        },\n    )`
+    ),
+  ];
   return [
     HEADER,
-    'from typing import Optional, cast',
+    ...(children.length > 0 ? ['from importlib import import_module'] : []),
+    ...(methods.length > 0 ? ['from typing import Optional, cast'] : []),
     '',
     'from typing_extensions import TYPE_CHECKING',
     '',
     'from zoneless._service import ZonelessService',
-    'from zoneless._util import sanitize_id',
+    ...(methods.length > 0 ? ['from zoneless._util import sanitize_id'] : []),
     '',
     'if TYPE_CHECKING:',
-    `    from zoneless._${Snake(resource)} import ${resource}`,
-    '    from zoneless._list_object import ListObject',
-    '    from zoneless._request_options import RequestOptions',
-    ...paramsImports,
+    ...typeImports,
+    ...(children.length > 0 ? ['', ...subservices.table] : []),
     '',
     '',
-    `class ${resource}Service(ZonelessService):`,
-    rendered.join('\n'),
+    `class ${service.name}Service(ZonelessService):`,
+    ...(children.length > 0
+      ? [...subservices.annotations, '', ...SUBSERVICE_LOOKUP, '']
+      : []),
+    methods.map(MethodSource).join('\n'),
   ].join('\n');
 }
 
@@ -618,20 +687,8 @@ function ServiceFile(resource: string, methods: Method[]): string {
 // Package wiring
 // ─────────────────────────────────────────────────────────────────────────────
 
-function V1ServicesFile(services: Map<string, string>): string {
-  const entries = [...services].map(
-    ([attribute, resource]) =>
-      `    "${attribute}": ["zoneless._${Snake(
-        resource
-      )}_service", "${resource}Service"],`
-  );
-  const annotations = [...services].map(
-    ([attribute, resource]) => `    ${attribute}: "${resource}Service"`
-  );
-  const imports = [...services.values()].map(
-    (resource) =>
-      `    from zoneless._${Snake(resource)}_service import ${resource}Service`
-  );
+function V1ServicesFile(services: Service[]): string {
+  const subservices = Subservices(services);
   return [
     HEADER,
     'from importlib import import_module',
@@ -641,39 +698,33 @@ function V1ServicesFile(services: Map<string, string>): string {
     'from zoneless._service import ZonelessService',
     '',
     'if TYPE_CHECKING:',
-    ...imports,
+    ...subservices.imports,
     '',
-    '_subservices = {',
-    ...entries,
-    '}',
+    ...subservices.table,
     '',
     '',
     'class V1Services(ZonelessService):',
-    ...annotations,
+    ...subservices.annotations,
     '',
     '    @staticmethod',
     '    def has_service(name: str) -> bool:',
     '        return name in _subservices',
     '',
-    '    def __getattr__(self, name):',
-    '        try:',
-    '            import_from, service = _subservices[name]',
-    '        except KeyError:',
-    '            raise AttributeError(name) from None',
-    '        service_class = getattr(import_module(import_from), service)',
-    '        setattr(self, name, service_class(self._requestor))',
-    '        return getattr(self, name)',
+    ...SUBSERVICE_LOOKUP,
     '',
   ].join('\n');
 }
 
-function ObjectClassesFile(resources: Map<string, string>): string {
-  const entries = [...resources].map(
-    ([component, name]) =>
-      `    "${ObjectName(
-        spec.components.schemas[component]
-      )}": ("zoneless._${Snake(name)}", "${name}"),`
-  );
+function ObjectClassesFile(resources: Map<string, Resource>): string {
+  const entries = [...resources].map(([component, resource]) => {
+    const objectName = ObjectName(spec.components.schemas[component]);
+    if (!objectName) {
+      throw new Error(`${component} has no fixed \`object\` value`);
+    }
+    return `    "${objectName}": ("${ResourceModule(resource)}", "${
+      resource.name
+    }"),`;
+  });
   return [
     HEADER,
     'from importlib import import_module',
@@ -693,7 +744,14 @@ function ObjectClassesFile(resources: Map<string, string>): string {
   ].join('\n');
 }
 
-function InitFile(resources: string[], services: string[]): string {
+/** `[module, class]` pairs as import lines, in the order of the class names. */
+function Imports(classes: [string, string][]): string[] {
+  return [...classes]
+    .sort(([, a], [, b]) => a.localeCompare(b))
+    .map(([module, name]) => `from ${module} import ${name} as ${name}`);
+}
+
+function InitFile(classes: [string, string][], namespaces: string[]): string {
   const exported = [
     'APIConnectionError',
     'APIError',
@@ -712,8 +770,8 @@ function InitFile(resources: string[], services: string[]): string {
     'ZonelessClient',
     'ZonelessError',
     'ZonelessObject',
-    ...resources,
-    ...services.map((resource) => `${resource}Service`),
+    ...classes.map(([, name]) => name),
+    ...namespaces,
   ].sort();
   return [
     HEADER,
@@ -736,105 +794,257 @@ function InitFile(resources: string[], services: string[]): string {
     'from zoneless._request_options import RequestOptions',
     'from zoneless._webhook import Webhook, WebhookSignature',
     'from zoneless._zoneless_object import ZonelessObject',
-    ...resources.map(
-      (resource) => `from zoneless._${Snake(resource)} import ${resource}`
-    ),
-    ...services.map(
-      (resource) =>
-        `from zoneless._${Snake(resource)}_service import ${resource}Service`
-    ),
+    ...Imports(classes),
+    ...namespaces.map((name) => `from zoneless import ${name} as ${name}`),
     '',
     `__all__ = [\n${exported.map((name) => `    "${name}",`).join('\n')}\n]`,
     '',
   ].join('\n');
 }
 
+/** A package's `params/__init__.py`: every class of each of its modules. */
+function ParamsInitFile(
+  modules: Map<string, string[]>,
+  namespaces: string[]
+): string {
+  return `${HEADER}\n${[
+    ...namespaces.map(
+      (name) => `from zoneless.params import ${name} as ${name}`
+    ),
+    ...[...modules]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(
+        ([module, names]) =>
+          `from ${module} import (\n${names
+            .map((name) => `    ${name} as ${name},\n`)
+            .join('')})`
+      ),
+  ].join('\n')}\n`;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Main
 // ─────────────────────────────────────────────────────────────────────────────
 
-function Build(): Map<string, string> {
-  const files = new Map<string, string>();
-  const services = new Map<string, string>();
-  const resources = new Map<string, string>();
-  const paramsModules = new Map<string, string[]>();
-  const byTag = new Map<string, Omit<Method, 'paramsClass' | 'returns'>[]>();
+/** The path of a tag's collection: `/v1/accounts/{account}/persons`. */
+function CollectionPath(endpoints: Endpoint[]): string {
+  const [shortest] = endpoints
+    .map(({ path }) => path.split('/'))
+    .sort((a, b) => a.length - b.length);
+  return shortest.join('/').replace(/\/\{\w+\}$/, '');
+}
+
+/**
+ * The tree of services below `client.v1`, and the class of each component
+ * schema they return. Each tag is a service. Where it sits follows its path,
+ * as it does in Stripe's SDK:
+ *
+ * - `/v1/customers` is `customers`
+ * - `/v1/checkout/sessions` is `checkout.sessions`, in the `checkout` package
+ * - `/v1/accounts/{account}/persons` is `accounts.persons`
+ * - a list below an item, `/v1/payment_links/{payment_link}/line_items`, is
+ *   a service of its own with one method: `payment_links.line_items.list`
+ *
+ * Zoneless extensions are left for later.
+ */
+function BuildServices(): {
+  services: Service[];
+  resources: Map<string, Resource>;
+} {
+  const services: Service[] = [];
+  const resources = new Map<string, Resource>();
+  const collections = new Map<string, Service>();
+  const byTag = new Map<string, Endpoint[]>();
 
   for (const [path, operations] of Object.entries(spec.paths)) {
     for (const [httpMethod, operation] of Object.entries(operations)) {
-      if (!IsGenerated(httpMethod, path, operation)) {
-        continue;
+      if (!operation['x-zoneless-extension']) {
+        const [tag] = operation.tags;
+        byTag.set(tag, [
+          ...(byTag.get(tag) ?? []),
+          { httpMethod, path, operation },
+        ]);
       }
-      const tag = operation.tags[0];
-      byTag.set(tag, [
-        ...(byTag.get(tag) ?? []),
-        {
-          name: MethodName(httpMethod, path),
-          httpMethod,
-          path,
-          pathParams: [...path.matchAll(/\{(\w+)\}/g)].map(([, id]) => id),
-          operation,
-        },
-      ]);
     }
   }
 
-  for (const [tag, operations] of byTag) {
+  const Register = (component: string, packageName: string): Resource => {
+    const prefix = Camel(packageName);
+    const name =
+      CLASS_NAMES[component] ??
+      (prefix && component.startsWith(prefix)
+        ? component.slice(prefix.length)
+        : component);
+    const resource = resources.get(component) ?? {
+      name,
+      package: packageName,
+    };
+    resources.set(component, resource);
+    return resource;
+  };
+
+  const AddMethod = (
+    service: Service,
+    endpoint: Endpoint,
+    rest: string[]
+  ): void => {
+    const { component, isList } = ResponseType(endpoint.operation);
+    const resource = resources.get(component) ?? Register(component, '');
+    const name = MethodName(endpoint, rest);
+    service.methods.push({
+      ...endpoint,
+      name,
+      pathParams: [...endpoint.path.matchAll(/\{(\w+)\}/g)].map(([, id]) => id),
+      paramsClass: `${service.name}${Camel(name)}Params`,
+      resource,
+      returns: isList ? `ListObject[${resource.name}]` : resource.name,
+    });
+  };
+
+  // Shorter paths first, so that a service is there before the ones below it.
+  const tags = [...byTag]
+    .map(([tag, endpoints]) => ({
+      tag,
+      endpoints,
+      collection: CollectionPath(endpoints),
+    }))
+    .sort(
+      (a, b) =>
+        a.collection.split('/').length - b.collection.split('/').length ||
+        a.collection.localeCompare(b.collection)
+    );
+
+  for (const { tag, endpoints, collection } of tags) {
+    const depth = collection.split('/').length;
+    const Rest = ({ path }: Endpoint): string[] => path.split('/').slice(depth);
+    const IsListBelowItem = (endpoint: Endpoint): boolean =>
+      endpoint.httpMethod === 'get' && Rest(endpoint).length === 2;
+    const own = endpoints.filter((endpoint) => !IsListBelowItem(endpoint));
     const components = new Set(
-      operations.map(({ operation }) => ResponseType(operation).component)
+      own.map(({ operation }) => ResponseType(operation).component)
     );
     if (components.size !== 1) {
       throw new Error(`${tag} returns ${[...components].join(' and ')}`);
     }
-    resources.set([...components][0], ResourceClass(tag));
-  }
+    const [component] = components;
+    const [first, second, third, ...deeper] = collection.split('/').slice(2);
+    const service: Service = {
+      attribute: third ?? second ?? ServiceAttribute(tag),
+      name: '',
+      package: '',
+      methods: [],
+      children: [],
+    };
 
-  for (const [tag, operations] of byTag) {
-    const resource = ResourceClass(tag);
-    const methods = operations.map((method) => ({
-      ...method,
-      paramsClass: `${resource}${Camel(method.name)}Params`,
-      returns: ResponseType(method.operation).isList
-        ? `ListObject[${resource}]`
-        : resource,
-    }));
-    services.set(ServiceAttribute(tag), resource);
-    files.set(`_${Snake(resource)}_service.py`, ServiceFile(resource, methods));
-    for (const method of methods) {
-      const module = `_${Snake(method.paramsClass)}`;
+    if (!second) {
+      service.name = Register(component, '').name;
+      services.push(service);
+    } else if (!third && !second.startsWith('{')) {
+      service.name = Register(component, first).name;
+      service.package = first;
+      const namespace = collections.get(`/v1/${first}`) ?? {
+        attribute: first,
+        name: Camel(first),
+        package: '',
+        methods: [],
+        children: [],
+      };
+      if (!collections.has(`/v1/${first}`)) {
+        collections.set(`/v1/${first}`, namespace);
+        services.push(namespace);
+      }
+      namespace.children.push(service);
+    } else {
+      const parent = collections.get(`/v1/${first}`);
+      if (!parent || !third || deeper.length > 0) {
+        throw new Error(`No place for the service at ${collection}`);
+      }
+      Register(component, '');
+      service.name = `${parent.name}${Camel(Singular(third))}`;
+      service.package = parent.package;
+      parent.children.push(service);
+    }
+    collections.set(collection, service);
+
+    for (const endpoint of endpoints) {
+      const rest = Rest(endpoint);
+      if (!IsListBelowItem(endpoint)) {
+        AddMethod(service, endpoint, rest);
+        continue;
+      }
+      const child: Service = {
+        attribute: rest[1],
+        name: `${service.name}${Camel(Singular(rest[1]))}`,
+        package: service.package,
+        methods: [],
+        children: [],
+      };
+      service.children.push(child);
+      AddMethod(child, endpoint, []);
+    }
+  }
+  return { services, resources };
+}
+
+function Build(): Map<string, string> {
+  const files = new Map<string, string>();
+  const { services, resources } = BuildServices();
+  const classes = new Map<string, [string, string][]>();
+  const paramsModules = new Map<string, Map<string, string[]>>();
+  const Export = (packageName: string, module: string, name: string): void => {
+    classes.set(packageName, [
+      ...(classes.get(packageName) ?? []),
+      [module, name],
+    ]);
+  };
+
+  const AddService = (service: Service): void => {
+    const module = ServiceModule(service);
+    files.set(FileOf(module), ServiceFile(service));
+    Export(service.package, module, `${service.name}Service`);
+    for (const method of service.methods) {
+      const paramsModule = ParamsModule(method, service);
       const file = new ParamsFile(
         method.paramsClass,
         ParamsSchema(method.operation)
       );
-      paramsModules.set(module, file.names);
-      files.set(`params/${module}.py`, file.Render());
+      files.set(FileOf(paramsModule), file.Render());
+      paramsModules.set(
+        service.package,
+        (paramsModules.get(service.package) ?? new Map()).set(
+          paramsModule,
+          file.names
+        )
+      );
     }
-  }
+    service.children.forEach(AddService);
+  };
+  services.forEach(AddService);
+
   for (const [component, resource] of resources) {
-    files.set(
-      `_${Snake(resource)}.py`,
-      new ResourceFile(component, resources).Render()
-    );
+    const module = ResourceModule(resource);
+    files.set(FileOf(module), new ResourceFile(component, resources).Render());
+    Export(resource.package, module, resource.name);
   }
 
+  const namespaces = [...classes.keys()].filter(Boolean).sort();
+  for (const namespace of namespaces) {
+    files.set(
+      `${namespace}/__init__.py`,
+      `${HEADER}\n${Imports(classes.get(namespace) ?? []).join('\n')}\n`
+    );
+    files.set(
+      `params/${namespace}/__init__.py`,
+      ParamsInitFile(paramsModules.get(namespace) ?? new Map(), [])
+    );
+  }
   files.set('_v1_services.py', V1ServicesFile(services));
   files.set('_object_classes.py', ObjectClassesFile(resources));
   files.set(
     'params/__init__.py',
-    `${HEADER}\n${[...paramsModules]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(
-        ([module, names]) =>
-          `from zoneless.params.${module} import (\n${names
-            .map((name) => `    ${name} as ${name},\n`)
-            .join('')})`
-      )
-      .join('\n')}\n`
+    ParamsInitFile(paramsModules.get('') ?? new Map(), namespaces)
   );
-  files.set(
-    '__init__.py',
-    InitFile([...resources.values()], [...services.values()])
-  );
+  files.set('__init__.py', InitFile(classes.get('') ?? [], namespaces));
   return files;
 }
 

@@ -2,7 +2,7 @@
 
 Python client for the Zoneless API. It has the same shape as Stripe's Python SDK, so an existing Stripe integration switches by changing its import and client constructor.
 
-This is a proof of concept. It covers balance, balance transactions, charges, customers, events, invoices, invoice items, payment intents, payouts, prices, products, subscriptions, subscription items, top-ups, transfers and webhook endpoints. Connect accounts, Checkout, Identity, payment links and the Zoneless-only endpoints are not covered yet.
+This is a proof of concept. It covers every endpoint the API shares with Stripe, including the services below a resource (`client.v1.accounts.persons`) and the namespaces (`client.v1.checkout.sessions`). The Zoneless-only endpoints, such as batch payouts, are not covered yet.
 
 ```python
 from zoneless import ZonelessClient
@@ -29,4 +29,4 @@ npx nx run python-sdk:generate   # regenerate after the spec changes
 npx nx run python-sdk:check      # generated files are current, and the tests pass
 ```
 
-The tests install Stripe's own SDK and compare this one against it: every service, method signature, parameter type and field must exist in Stripe's SDK under the same name. Where the API itself differs from Stripe's, the difference is listed at the top of [`tests/test_stripe_parity.py`](tests/test_stripe_parity.py). A difference that is not listed fails the tests, and so does a listed one that no longer exists.
+The tests install Stripe's own SDK and compare this one against it: every service, method signature, parameter type and field must exist in Stripe's SDK under the same name. Where the API itself differs from Stripe's, the difference is listed in [`tests/known_differences.py`](tests/known_differences.py). A difference that is not listed fails the tests, and so does a listed one that no longer exists.
