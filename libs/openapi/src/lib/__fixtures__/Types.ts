@@ -13,6 +13,9 @@ export interface Wallet {
    * wrapped over two lines.
    *
    * Second paragraph.
+   * @value new Nothing has checked the wallet yet.
+   * @value verified Its owner has
+   *   proved they hold it.
    */
   status: 'new' | 'verified';
   nickname: string | null;

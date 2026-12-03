@@ -28,7 +28,7 @@ export * from './external-wallets';
 export * from './balance';
 export * from './balance-transactions';
 export * from './charges';
-export * from './customers';
+export * from './generated/customers';
 export * from './payment-intents';
 export * from './payment-links';
 export * from './checkout-sessions';

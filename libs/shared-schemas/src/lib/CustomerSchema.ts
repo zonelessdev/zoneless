@@ -90,9 +90,16 @@ const CustomerInvoiceSettingsSchema = z.object({
       amount_tax_display: z
         .enum(['exclude_tax', 'include_inclusive_tax'])
         .optional()
-        .describe(
-          'How line-item prices and amounts are displayed with respect to tax on invoice PDFs.'
-        ),
+        .meta({
+          description:
+            'How line-item prices and amounts are displayed with respect to tax on invoice PDFs.',
+          'x-enumDescriptions': {
+            exclude_tax:
+              'Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.',
+            include_inclusive_tax:
+              'Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts.',
+          },
+        }),
       template: z
         .string()
         .optional()
@@ -116,14 +123,21 @@ const CustomerShippingSchema = z.object({
 const TAX_IP_ADDRESS_DESCRIPTION =
   'A recent IP address of the customer used for tax reporting and tax location inference. Update it when a new payment method is attached or the `address` field on the customer changes.';
 
+const VALIDATE_LOCATION_VALUES = {
+  auto: 'Validate the tax location when the address or IP address changes.',
+  deferred:
+    "Defer the validation of the customer's tax location until needed, such as when calculating taxes on an invoice.",
+  immediately:
+    "Validate the customer's tax location immediately. An error is returned if the tax location is invalid. Recommended if calculating taxes.",
+};
+
 const CustomerTaxSchema = z.object({
   ip_address: z.string().optional().describe(TAX_IP_ADDRESS_DESCRIPTION),
-  validate_location: z
-    .enum(['deferred', 'immediately'])
-    .optional()
-    .describe(
-      "When to validate the customer's tax location. Defaults to `deferred`."
-    ),
+  validate_location: z.enum(['deferred', 'immediately']).optional().meta({
+    description:
+      "When to validate the customer's tax location. Defaults to `deferred`.",
+    'x-enumDescriptions': VALIDATE_LOCATION_VALUES,
+  }),
 });
 
 const CustomerUpdateTaxSchema = z.object({
@@ -131,9 +145,11 @@ const CustomerUpdateTaxSchema = z.object({
   validate_location: z
     .enum(['auto', 'deferred', 'immediately'])
     .optional()
-    .describe(
-      "When to validate the customer's tax location. Defaults to `auto`."
-    ),
+    .meta({
+      description:
+        "When to validate the customer's tax location. Defaults to `auto`.",
+      'x-enumDescriptions': VALIDATE_LOCATION_VALUES,
+    }),
 });
 
 const CustomerTaxIdDataSchema = z.object({
@@ -141,7 +157,7 @@ const CustomerTaxIdDataSchema = z.object({
     .string()
     .min(1)
     .describe(
-      'Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.'
+      'Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a free-form string for maintainability.'
     ),
   value: z.string().min(1).describe('Value of the tax ID.'),
 });

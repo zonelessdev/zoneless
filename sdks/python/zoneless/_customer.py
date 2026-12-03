@@ -151,13 +151,15 @@ class Customer(ZonelessObject):
         """
         provider: Literal["zoneless"]
         """
-        The tax calculation provider used for location resolution. Always zoneless, since Zoneless does not support third-party tax providers.
+        The tax calculation provider used for location resolution.
+        
+        **Difference from Stripe:** Stripe supports third-party tax providers. Zoneless doesn't, so this is always `zoneless`.
         """
         _inner_class_types = {"location": Location}
 
     id: str
     """
-    Unique identifier for the object.
+    Unique identifier for the object. Zoneless customer IDs are prefixed with `cus_z_`.
     """
     object: Literal["customer"]
     """
@@ -178,6 +180,8 @@ class Customer(ZonelessObject):
     cash_balance: Optional[ZonelessObject]
     """
     The current funds being held on behalf of the customer. You can apply these funds towards payment intents when the source is "cash_balance". The `settings.reconciliation_mode` field describes if these funds apply to these payment intents manually or automatically.
+    
+    **Difference from Stripe:** Stripe's cash balance can hold any supported fiat currency. Zoneless cash balances are always denominated in USDC.
     """
     created: int
     """
@@ -186,6 +190,8 @@ class Customer(ZonelessObject):
     currency: Optional[str]
     """
     Three-letter ISO code for the currency the customer can be charged in for recurring billing purposes.
+    
+    **Difference from Stripe:** Zoneless only settles in `usdc`, so this field is either `null` or `usdc`.
     """
     customer_account: Optional[str]
     """
@@ -194,6 +200,8 @@ class Customer(ZonelessObject):
     default_source: Optional[str]
     """
     ID of the default payment source for the customer. If you use payment methods created through the PaymentMethods API, see the `invoice_settings.default_payment_method` field instead.
+    
+    **Difference from Stripe:** Stripe's default source is a bank account or card ID. Zoneless's default source is a linked Solana wallet ID (`src_z_` prefix).
     """
     delinquent: Optional[bool]
     """

@@ -107,6 +107,14 @@ describe('TypeSchemas', () => {
     });
   });
 
+  it('describes the values of an enum from its `@value` tags', () => {
+    expect(properties['status']['x-enumDescriptions']).toEqual({
+      new: 'Nothing has checked the wallet yet.',
+      verified: 'Its owner has proved they hold it.',
+    });
+    expect(properties['mode']['x-enumDescriptions']).toBeUndefined();
+  });
+
   it('flags Zoneless extensions', () => {
     expect(properties['network']).toEqual({
       description: 'The Solana network the wallet is on.',

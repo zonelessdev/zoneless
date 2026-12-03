@@ -11,6 +11,8 @@ const EXTENSION_TAG = 'zoneless_extension';
 /** TypeScript has one number type. These tags say which kind a field holds. */
 const INTEGER_TAG = 'integer';
 const TIMESTAMP_TAG = 'timestamp';
+/** `@value name What the value means.` describes one value of an enum. */
+const VALUE_TAG = 'value';
 
 /**
  * Turns the response interfaces in `@zoneless/shared-types` into JSON Schema
@@ -226,7 +228,10 @@ export class TypeSchemas {
         this.Convert(this.checker.getTypeOfSymbol(property)),
         property
       );
-      const described = WithDescription(converted, this.Description(property));
+      const described = {
+        ...WithDescription(converted, this.Description(property)),
+        ...this.EnumDescriptions(property),
+      };
       properties[property.name] = this.IsExtension(property)
         ? { ...described, 'x-zoneless-extension': true }
         : described;
@@ -289,6 +294,17 @@ export class TypeSchemas {
       throw new Error(`${symbol.name} is tagged as a number and is not one`);
     }
     return tagged;
+  }
+
+  private EnumDescriptions(symbol: ts.Symbol): JsonSchema {
+    const values = symbol
+      .getJsDocTags(this.checker)
+      .filter((tag) => tag.name === VALUE_TAG)
+      .map((tag) => ts.displayPartsToString(tag.text).trim())
+      .map((text) => text.replace(/\s*\n\s*/g, ' ').split(/ (.*)/, 2));
+    return values.length > 0
+      ? { 'x-enumDescriptions': Object.fromEntries(values) }
+      : {};
   }
 
   private IsExtension(symbol: ts.Symbol): boolean {

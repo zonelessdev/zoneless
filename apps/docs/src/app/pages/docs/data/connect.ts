@@ -8,7 +8,7 @@ import { BALANCE_SUBSECTION } from './balance';
 import { BALANCE_TRANSACTIONS_SUBSECTION } from './balance-transactions';
 import { CHARGES_SUBSECTION } from './charges';
 import { CHECKOUT_SESSIONS_SUBSECTION } from './checkout-sessions';
-import { CUSTOMERS_SUBSECTION } from './customers';
+import { CUSTOMERS_SUBSECTION } from './generated/customers';
 import { TRANSFERS_SUBSECTION } from './transfers';
 import { TOPUPS_SUBSECTION } from './top-ups';
 import { PAYOUTS_SUBSECTION } from './payouts';
