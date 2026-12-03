@@ -7,7 +7,7 @@ import type {
   ListResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateCheckoutSessionInput,
   ListCheckoutSessionLineItemsInput,
@@ -72,11 +72,21 @@ export class CheckoutSessions extends BaseResource {
   }
 
   /** Expires a Checkout Session that is in `open` status. Once a Session is expired, it can no longer be used to complete a payment and customers can no longer access its Checkout page. */
-  expire(id: string, options?: RequestExtraOptions): Promise<CheckoutSession> {
+  expire(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
+  expire(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<CheckoutSession>;
+  expire(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<CheckoutSession> {
     return this.Send<CheckoutSession>(
       'POST',
       `/checkout/sessions/${id}/expire`,
-      undefined,
+      params,
       options
     );
   }

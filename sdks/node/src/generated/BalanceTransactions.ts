@@ -3,7 +3,7 @@
 
 import type { BalanceTransaction, ListResponse } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type { ListBalanceTransactionsInput } from './Inputs';
 
 export class BalanceTransactions extends BaseResource {
@@ -24,11 +24,21 @@ export class BalanceTransactions extends BaseResource {
   retrieve(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<BalanceTransaction>;
+  retrieve(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<BalanceTransaction>;
+  retrieve(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<BalanceTransaction> {
     return this.Send<BalanceTransaction>(
       'GET',
       `/balance_transactions/${id}`,
-      undefined,
+      params,
       options
     );
   }

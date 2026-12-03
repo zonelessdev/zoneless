@@ -7,7 +7,7 @@ import type {
   ListResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateInvoiceInput,
   FinalizeInvoiceInput,
@@ -106,11 +106,21 @@ export class Invoices extends BaseResource {
   }
 
   /** Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized, or if it is for a subscription, it must be voided. */
-  del(id: string, options?: RequestExtraOptions): Promise<InvoiceDeleted> {
+  del(id: string, options?: RequestExtraOptions): Promise<InvoiceDeleted>;
+  del(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<InvoiceDeleted>;
+  del(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<InvoiceDeleted> {
     return this.Send<InvoiceDeleted>(
       'DELETE',
       `/invoices/${id}`,
-      undefined,
+      params,
       options
     );
   }

@@ -7,7 +7,7 @@ import type {
   ListResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateInvoiceItemInput,
   ListInvoiceItemsInput,
@@ -66,11 +66,21 @@ export class InvoiceItems extends BaseResource {
   }
 
   /** Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice. */
-  del(id: string, options?: RequestExtraOptions): Promise<InvoiceItemDeleted> {
+  del(id: string, options?: RequestExtraOptions): Promise<InvoiceItemDeleted>;
+  del(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<InvoiceItemDeleted>;
+  del(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<InvoiceItemDeleted> {
     return this.Send<InvoiceItemDeleted>(
       'DELETE',
       `/invoiceitems/${id}`,
-      undefined,
+      params,
       options
     );
   }

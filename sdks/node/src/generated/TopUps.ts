@@ -7,7 +7,7 @@ import type {
   TopUp,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateTopUpInput,
   ListTopUpsInput,
@@ -16,11 +16,19 @@ import type {
 
 export class TopUps extends BaseResource {
   /** Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found. */
-  checkDeposits(options?: RequestExtraOptions): Promise<CheckDepositsResponse> {
+  checkDeposits(options?: RequestExtraOptions): Promise<CheckDepositsResponse>;
+  checkDeposits(
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<CheckDepositsResponse>;
+  checkDeposits(
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<CheckDepositsResponse> {
     return this.Send<CheckDepositsResponse>(
       'POST',
       `/topups/check-deposits`,
-      undefined,
+      params,
       options
     );
   }
@@ -42,8 +50,18 @@ export class TopUps extends BaseResource {
   }
 
   /** Retrieves the details of a top-up that has previously been created. */
-  retrieve(id: string, options?: RequestExtraOptions): Promise<TopUp> {
-    return this.Send<TopUp>('GET', `/topups/${id}`, undefined, options);
+  retrieve(id: string, options?: RequestExtraOptions): Promise<TopUp>;
+  retrieve(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<TopUp>;
+  retrieve(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<TopUp> {
+    return this.Send<TopUp>('GET', `/topups/${id}`, params, options);
   }
 
   /** Updates the description and metadata of a top-up. Other top-up details are not editable by design. */
@@ -56,7 +74,17 @@ export class TopUps extends BaseResource {
   }
 
   /** Cancels a top-up. Only pending top-ups can be canceled. */
-  cancel(id: string, options?: RequestExtraOptions): Promise<TopUp> {
-    return this.Send<TopUp>('POST', `/topups/${id}/cancel`, undefined, options);
+  cancel(id: string, options?: RequestExtraOptions): Promise<TopUp>;
+  cancel(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<TopUp>;
+  cancel(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<TopUp> {
+    return this.Send<TopUp>('POST', `/topups/${id}/cancel`, params, options);
   }
 }

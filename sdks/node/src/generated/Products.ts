@@ -7,7 +7,7 @@ import type {
   ProductDeleted,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateProductInput,
   ListProductsInput,
@@ -56,11 +56,21 @@ export class Products extends BaseResource {
   }
 
   /** Deletes an existing product. */
-  del(id: string, options?: RequestExtraOptions): Promise<ProductDeleted> {
+  del(id: string, options?: RequestExtraOptions): Promise<ProductDeleted>;
+  del(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<ProductDeleted>;
+  del(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<ProductDeleted> {
     return this.Send<ProductDeleted>(
       'DELETE',
       `/products/${id}`,
-      undefined,
+      params,
       options
     );
   }

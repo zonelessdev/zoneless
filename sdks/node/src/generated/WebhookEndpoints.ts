@@ -7,7 +7,7 @@ import type {
   WebhookEndpointDeletedResponse,
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
-import { BaseResource } from '../resources/Base';
+import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateWebhookEndpointInput,
   ListWebhookEndpointsInput,
@@ -42,14 +42,21 @@ export class WebhookEndpoints extends BaseResource {
   }
 
   /** Retrieves the webhook endpoint with the given ID. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<WebhookEndpoint>;
   retrieve(
     id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpoint>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<WebhookEndpoint> {
     return this.Send<WebhookEndpoint>(
       'GET',
       `/webhook_endpoints/${id}`,
-      undefined,
+      params,
       options
     );
   }
@@ -72,11 +79,21 @@ export class WebhookEndpoints extends BaseResource {
   del(
     id: string,
     options?: RequestExtraOptions
+  ): Promise<WebhookEndpointDeletedResponse>;
+  del(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpointDeletedResponse>;
+  del(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
   ): Promise<WebhookEndpointDeletedResponse> {
     return this.Send<WebhookEndpointDeletedResponse>(
       'DELETE',
       `/webhook_endpoints/${id}`,
-      undefined,
+      params,
       options
     );
   }
