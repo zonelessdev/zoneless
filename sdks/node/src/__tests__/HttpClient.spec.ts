@@ -42,6 +42,43 @@ describe('HttpClient', () => {
     });
   });
 
+  it('writes a query the way the API reads it', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ object: 'list', data: [] }),
+    });
+    global.fetch = fetchMock;
+    const client = new HttpClient({
+      apiKey: 'sk_test_z_key',
+      baseUrl: 'https://api.example.com',
+    });
+
+    await client.Request({
+      method: 'GET',
+      path: '/events',
+      query: {
+        limit: 3,
+        created: { gte: 10, lte: 20 },
+        expand: ['data.customer', 'data.invoice'],
+        types: ['payout.paid', 'payout.failed'],
+        active: false,
+        starting_after: undefined,
+      },
+      indexedArrays: ['types'],
+    });
+
+    const [url] = fetchMock.mock.calls[0] as [string];
+    expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
+      limit: '3',
+      'created[gte]': '10',
+      'created[lte]': '20',
+      expand: 'data.customer,data.invoice',
+      'types[0]': 'payout.paid',
+      'types[1]': 'payout.failed',
+      active: 'false',
+    });
+  });
+
   it('throws ZonelessApiError for JSON error responses', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,

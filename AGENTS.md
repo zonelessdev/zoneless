@@ -46,15 +46,13 @@ A Node example calls the method the Node SDK has for the operation, and a test f
 
 ## Node SDK
 
-Add methods in [`sdks/node`](sdks/node) for every public route for the resource. Open the matching [Stripe API reference](https://docs.stripe.com/api) page and copy its Node SDK shape and names: `subscriptions.create()`, `checkout.sessions.create()`, `identity.verificationSessions.create()`.
+[`sdks/node`](sdks/node) has the shape of Stripe's Node SDK: `subscriptions.create()`, `checkout.sessions.create()`, `accounts.createPerson()`. Its resource classes are generated from the OpenAPI spec into [`src/generated`](sdks/node/src/generated); do not edit files that start with `// File generated from the OpenAPI spec`. Every method takes its IDs, then its parameters, then the options of the request. Return types come from `@zoneless/shared-types`, and request types are the `*Input` aliases in `Inputs.ts`, expanded from `@zoneless/shared-schemas`.
 
-Copy [`Customers.ts`](sdks/node/src/resources/Customers.ts) for a flat resource or [`Checkout.ts`](sdks/node/src/resources/Checkout.ts) for a namespace. Return types come from `@zoneless/shared-types`. Request types are `*Input` aliases imported from `../generated/Inputs` (expanded from `@zoneless/shared-schemas` on build).
+After changing the spec, run `npx nx run node-sdk:generate`. `npx nx test node-sdk` fails when the generated files are out of date. It also calls the method of every operation in the spec and checks the request it sends. `npx nx e2e api-e2e` runs the SDK against the API in [`node-sdk.spec.ts`](apps/api-e2e/src/api/node-sdk.spec.ts).
 
-Wire the class in [`sdks/node/src/index.ts`](sdks/node/src/index.ts) and [`sdks/node/src/resources/index.ts`](sdks/node/src/resources/index.ts). Run `npx nx build node-sdk` so `generate-inputs.ts` picks up new Input imports. Add a focused test.
+What the spec has no place for is written by hand in [`src/resources`](sdks/node/src/resources): a class there with the name of a generated one extends it, as [`Payouts.ts`](sdks/node/src/resources/Payouts.ts) does with the helpers that sign a batch. The HTTP client, the webhook verifier and the `Zoneless` class are hand-written too.
 
-Do not wrap internal routes (`/operator`, `/setup`, `/auth`, `/telemetry`, `/payment_pages`, inbound webhooks). Docs Node snippets must match the methods you add.
-
-A test calls the SDK method of every operation in the OpenAPI spec and checks the request it sends, so a method that is missing, or that drops a parameter, fails it. `npx nx e2e api-e2e` also runs the SDK against the API in [`node-sdk.spec.ts`](apps/api-e2e/src/api/node-sdk.spec.ts).
+Docs Node snippets are generated from the same method names, so they match the SDK.
 
 ## OpenAPI spec
 

@@ -1,11 +1,16 @@
+import type { LoginLink } from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
 import { BaseResource } from './Base';
-import { LoginLink } from '@zoneless/shared-types';
-/**
- * @see https://docs.zoneless.com/login-links
- */
+
+/** @deprecated Use `accounts.createLoginLink`. */
 export class LoginLinks extends BaseResource {
-  /** @see https://docs.zoneless.com/login-links/create */
-  async create(account: string): Promise<LoginLink> {
-    return this.client.Post<LoginLink>(`/accounts/${account}/login_links`, {});
+  /** @deprecated Use `accounts.createLoginLink`. */
+  create(account: string, options?: RequestExtraOptions): Promise<LoginLink> {
+    return this.Send<LoginLink>(
+      'POST',
+      `/accounts/${account}/login_links`,
+      undefined,
+      options
+    );
   }
 }

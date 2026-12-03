@@ -1799,8 +1799,6 @@ export type DeleteSubscriptionItemInput = {
   proration_date?: number | undefined;
 };
 
-export type ExpireCheckoutSessionInput = Record<string, never>;
-
 export type FinalizeInvoiceInput = {
   auto_advance?: boolean | undefined;
   expand?: string[] | undefined;

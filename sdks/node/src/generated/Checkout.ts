@@ -1,13 +1,10 @@
-import { HttpClient } from '../HttpClient';
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type { HttpClient } from '../HttpClient';
 import { CheckoutSessions } from './CheckoutSessions';
 
-/**
- * Checkout API namespace.
- *
- * @see https://docs.zoneless.com/checkout/sessions
- */
 export class Checkout {
-  /** Checkout Sessions API resource */
   readonly sessions: CheckoutSessions;
 
   constructor(client: HttpClient) {

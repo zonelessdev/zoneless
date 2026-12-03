@@ -4,14 +4,15 @@ export interface HttpClientConfig {
   timeout?: number;
 }
 
+export type HttpMethod = 'GET' | 'POST' | 'DELETE';
+
 export interface RequestOptions {
-  method: 'GET' | 'POST' | 'DELETE';
+  method: HttpMethod;
   path: string;
   body?: object;
-  query?: Record<
-    string,
-    string | number | undefined | boolean | string[] | object
-  >;
+  query?: object;
+  /** Query parameters whose array the API reads as `name[0]=a&name[1]=b`. */
+  indexedArrays?: string[];
   headers?: Record<string, string>;
   /** Idempotency key for POST requests to prevent duplicate operations */
   idempotencyKey?: string;
@@ -74,7 +75,11 @@ export class HttpClient {
    * Makes a request to the Zoneless API.
    */
   async Request<T>(options: RequestOptions): Promise<T> {
-    const url = this.BuildUrl(options.path, options.query);
+    const url = this.BuildUrl(
+      options.path,
+      options.query,
+      options.indexedArrays
+    );
 
     const headers: Record<string, string> = {
       'x-api-key': this.config.apiKey,
@@ -138,10 +143,7 @@ export class HttpClient {
    */
   async Get<T>(
     path: string,
-    query?: Record<
-      string,
-      string | number | undefined | boolean | string[] | object
-    >,
+    query?: object,
     options?: RequestExtraOptions
   ): Promise<T> {
     return this.Request<T>({
@@ -193,22 +195,48 @@ export class HttpClient {
    */
   private BuildUrl(
     path: string,
-    query?: Record<
-      string,
-      string | number | undefined | boolean | string[] | object
-    >
+    query: object = {},
+    indexedArrays: string[] = []
   ): string {
     const baseUrl = this.config.baseUrl.replace(/\/$/, '');
     const url = new URL(`${baseUrl}/v1${path}`);
 
-    if (query) {
-      for (const [key, value] of Object.entries(query)) {
-        if (value !== undefined) {
-          url.searchParams.set(key, String(value));
-        }
-      }
+    for (const [key, value] of Object.entries(query)) {
+      AppendQuery(url.searchParams, key, value, indexedArrays.includes(key));
     }
 
     return url.toString();
   }
+}
+
+/**
+ * Writes one parameter the way the API reads it: an object as `key[name]`,
+ * and an array as `key=a,b` or, where the API asks for it, `key[0]=a`.
+ */
+function AppendQuery(
+  search: URLSearchParams,
+  key: string,
+  value: unknown,
+  isIndexed: boolean
+): void {
+  if (value === undefined || value === null) {
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (isIndexed) {
+      value.forEach((item, index) =>
+        AppendQuery(search, `${key}[${index}]`, item, isIndexed)
+      );
+    } else {
+      search.set(key, value.join(','));
+    }
+    return;
+  }
+  if (typeof value === 'object') {
+    for (const [name, item] of Object.entries(value)) {
+      AppendQuery(search, `${key}[${name}]`, item, isIndexed);
+    }
+    return;
+  }
+  search.set(key, String(value));
 }

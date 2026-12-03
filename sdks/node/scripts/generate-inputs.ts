@@ -4,16 +4,15 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-const resourcesDir = join(root, 'sdks/node/src/resources');
+const resourcesDir = join(root, 'sdks/node/src/generated');
 const outputPath = join(root, 'sdks/node/src/generated/Inputs.ts');
 const virtualPath = join(root, 'sdks/node/scripts/__inputs-probe.ts');
 
 function CollectInputNames(): string[] {
   const names = new Set<string>();
-  const importPattern =
-    /import type \{([^}]+)\} from '(?:@zoneless\/shared-schemas|\.\.\/generated\/Inputs)'/gs;
+  const importPattern = /import type \{([^}]+)\} from '\.\/Inputs'/gs;
   for (const file of readdirSync(resourcesDir)) {
-    if (!file.endsWith('.ts') || file.endsWith('.spec.ts')) {
+    if (!file.endsWith('.ts') || file === 'Inputs.ts') {
       continue;
     }
     const text = readFileSync(join(resourcesDir, file), 'utf8');

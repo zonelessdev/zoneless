@@ -1,0 +1,24 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type { Event, ListResponse } from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type { ListEventsInput } from './Inputs';
+
+export class Events extends BaseResource {
+  /** Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Event> {
+    return this.Send<Event>('GET', `/events/${id}`, undefined, options);
+  }
+
+  /** Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts. */
+  list(
+    params?: ListEventsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Event>> {
+    return this.Send<ListResponse<Event>>('GET', `/events`, params, options, [
+      'types',
+    ]);
+  }
+}

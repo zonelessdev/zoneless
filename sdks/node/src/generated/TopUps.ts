@@ -1,0 +1,62 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type {
+  CheckDepositsResponse,
+  ListResponse,
+  TopUp,
+} from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreateTopUpInput,
+  ListTopUpsInput,
+  UpdateTopUpInput,
+} from './Inputs';
+
+export class TopUps extends BaseResource {
+  /** Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found. */
+  checkDeposits(options?: RequestExtraOptions): Promise<CheckDepositsResponse> {
+    return this.Send<CheckDepositsResponse>(
+      'POST',
+      `/topups/check-deposits`,
+      undefined,
+      options
+    );
+  }
+
+  /** Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet. */
+  create(
+    params: CreateTopUpInput,
+    options?: RequestExtraOptions
+  ): Promise<TopUp> {
+    return this.Send<TopUp>('POST', `/topups`, params, options);
+  }
+
+  /** Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first. */
+  list(
+    params?: ListTopUpsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<TopUp>> {
+    return this.Send<ListResponse<TopUp>>('GET', `/topups`, params, options);
+  }
+
+  /** Retrieves the details of a top-up that has previously been created. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<TopUp> {
+    return this.Send<TopUp>('GET', `/topups/${id}`, undefined, options);
+  }
+
+  /** Updates the description and metadata of a top-up. Other top-up details are not editable by design. */
+  update(
+    id: string,
+    params?: UpdateTopUpInput,
+    options?: RequestExtraOptions
+  ): Promise<TopUp> {
+    return this.Send<TopUp>('POST', `/topups/${id}`, params, options);
+  }
+
+  /** Cancels a top-up. Only pending top-ups can be canceled. */
+  cancel(id: string, options?: RequestExtraOptions): Promise<TopUp> {
+    return this.Send<TopUp>('POST', `/topups/${id}/cancel`, undefined, options);
+  }
+}

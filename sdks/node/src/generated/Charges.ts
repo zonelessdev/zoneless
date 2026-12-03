@@ -1,0 +1,58 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type { Charge, ListResponse } from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CaptureChargeInput,
+  CreateChargeInput,
+  ListChargesInput,
+  RetrieveChargeInput,
+  UpdateChargeInput,
+} from './Inputs';
+
+export class Charges extends BaseResource {
+  /** Creates a charge directly. This is retained for API compatibility; for new integrations, create and confirm a PaymentIntent, which creates the Charge for you. */
+  create(
+    params: CreateChargeInput,
+    options?: RequestExtraOptions
+  ): Promise<Charge> {
+    return this.Send<Charge>('POST', `/charges`, params, options);
+  }
+
+  /** Returns a list of charges you've previously created. The charges are returned in sorted order, with the most recent charges appearing first. */
+  list(
+    params?: ListChargesInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<Charge>> {
+    return this.Send<ListResponse<Charge>>('GET', `/charges`, params, options);
+  }
+
+  /** Captures the payment of an existing, uncaptured charge that was created with `capture` set to `false`. Uncaptured payments expire a set number of days after they are created (7 by default), after which capture attempts fail. */
+  capture(
+    id: string,
+    params?: CaptureChargeInput,
+    options?: RequestExtraOptions
+  ): Promise<Charge> {
+    return this.Send<Charge>('POST', `/charges/${id}/capture`, params, options);
+  }
+
+  /** Updates the specified charge by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(
+    id: string,
+    params?: UpdateChargeInput,
+    options?: RequestExtraOptions
+  ): Promise<Charge> {
+    return this.Send<Charge>('POST', `/charges/${id}`, params, options);
+  }
+
+  /** Retrieves the details of a charge that has previously been created. */
+  retrieve(
+    id: string,
+    params?: RetrieveChargeInput,
+    options?: RequestExtraOptions
+  ): Promise<Charge> {
+    return this.Send<Charge>('GET', `/charges/${id}`, params, options);
+  }
+}

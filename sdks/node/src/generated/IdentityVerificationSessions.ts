@@ -1,0 +1,95 @@
+// File generated from the OpenAPI spec. Do not edit.
+// Run `npx nx run node-sdk:generate` after the spec changes.
+
+import type {
+  IdentityVerificationSession,
+  ListResponse,
+} from '@zoneless/shared-types';
+import type { RequestExtraOptions } from '../HttpClient';
+import { BaseResource } from '../resources/Base';
+import type {
+  CreateIdentityVerificationSessionInput,
+  ListIdentityVerificationSessionsInput,
+  UpdateIdentityVerificationSessionInput,
+} from './Inputs';
+
+export class IdentityVerificationSessions extends BaseResource {
+  /** Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected. */
+  create(
+    params: CreateIdentityVerificationSessionInput,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession> {
+    return this.Send<IdentityVerificationSession>(
+      'POST',
+      `/identity/verification_sessions`,
+      params,
+      options
+    );
+  }
+
+  /** Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first. */
+  list(
+    params?: ListIdentityVerificationSessionsInput,
+    options?: RequestExtraOptions
+  ): Promise<ListResponse<IdentityVerificationSession>> {
+    return this.Send<ListResponse<IdentityVerificationSession>>(
+      'GET',
+      `/identity/verification_sessions`,
+      params,
+      options
+    );
+  }
+
+  /** Retrieves a VerificationSession object. */
+  retrieve(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession> {
+    return this.Send<IdentityVerificationSession>(
+      'GET',
+      `/identity/verification_sessions/${id}`,
+      undefined,
+      options
+    );
+  }
+
+  /** Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session. */
+  update(
+    id: string,
+    params?: UpdateIdentityVerificationSessionInput,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession> {
+    return this.Send<IdentityVerificationSession>(
+      'POST',
+      `/identity/verification_sessions/${id}`,
+      params,
+      options
+    );
+  }
+
+  /** Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled. */
+  cancel(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession> {
+    return this.Send<IdentityVerificationSession>(
+      'POST',
+      `/identity/verification_sessions/${id}/cancel`,
+      undefined,
+      options
+    );
+  }
+
+  /** Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible. */
+  redact(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession> {
+    return this.Send<IdentityVerificationSession>(
+      'POST',
+      `/identity/verification_sessions/${id}/redact`,
+      undefined,
+      options
+    );
+  }
+}

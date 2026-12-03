@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Zoneless } from '@zoneless/node';
-import { NodeCall } from './SdkCalls';
-import { BuildSdkServices, type SdkMethod } from './SdkServices';
+import { BuildSdkServices, NodeCall, type SdkMethod } from '@zoneless/openapi';
+import { Zoneless } from '../index';
 
 /**
  * Calls the SDK method of every operation in the OpenAPI spec and compares
@@ -35,10 +34,13 @@ interface SentRequest {
   method: string;
   url: URL;
   body: Record<string, unknown>;
+  headers: Record<string, string>;
 }
 
+const OPTIONS = { idempotencyKey: 'key_1', zonelessAccount: 'acct_z_123' };
+
 const spec = JSON.parse(
-  readFileSync(join(__dirname, '../../openapi.json'), 'utf8')
+  readFileSync(join(__dirname, '../../../../libs/openapi/openapi.json'), 'utf8')
 );
 const schemas: Record<string, Schema> = spec.components.schemas;
 
@@ -126,7 +128,8 @@ describe('The Node SDK and the OpenAPI spec', () => {
     sent = undefined;
     await owner[names[names.length - 1]](
       ...ids,
-      ...(Object.keys(parameters).length > 0 ? [parameters] : [])
+      ...(Object.keys(parameters).length > 0 ? [parameters] : []),
+      OPTIONS
     );
     return sent;
   }
@@ -137,6 +140,7 @@ describe('The Node SDK and the OpenAPI spec', () => {
         method: String(init?.method),
         url: new URL(String(url)),
         body: JSON.parse(String(init?.body ?? '{}')),
+        headers: init?.headers as Record<string, string>,
       };
       return new Response(JSON.stringify({ object: 'list', data: [] }));
     });
@@ -170,4 +174,18 @@ describe('The Node SDK and the OpenAPI spec', () => {
       expect.arrayContaining(body)
     );
   });
+
+  it.each(operations)(
+    '%s takes the options of a request',
+    async (call, method) => {
+      const request = await Call(call, method);
+
+      expect(request?.headers['zoneless-account']).toBe(
+        OPTIONS.zonelessAccount
+      );
+      expect(request?.headers['idempotency-key']).toBe(
+        method.httpMethod === 'post' ? OPTIONS.idempotencyKey : undefined
+      );
+    }
+  );
 });

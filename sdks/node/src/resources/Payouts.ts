@@ -1,122 +1,16 @@
 import { Keypair, Transaction } from '@solana/web3.js';
 import bs58 from 'bs58';
-import { BaseResource } from './Base';
-import { RequestExtraOptions } from '../HttpClient';
-import { ApplyDateFilter } from '../utils';
-import {
-  Payout,
-  PayoutBatchBuildResponse,
-  PayoutBatchBroadcastResponse,
-  ProcessPendingResult,
-  ListResponse,
-} from '@zoneless/shared-types';
-import type {
-  CreatePayoutInput,
-  UpdatePayoutInput,
-  ListPayoutsInput,
-  BuildPayoutsBatchInput,
-  BroadcastPayoutsBatchInput,
-} from '../generated/Inputs';
+import type { ProcessPendingResult } from '@zoneless/shared-types';
+import { Payouts as PayoutMethods } from '../generated/Payouts';
+import type { RequestExtraOptions } from '../HttpClient';
 
 /**
+ * The payout endpoints, with helpers that build, sign and broadcast a batch
+ * in one call.
+ *
  * @see https://docs.zoneless.com/payouts
  */
-export class Payouts extends BaseResource {
-  /** @see https://docs.zoneless.com/payouts/create */
-  async create(
-    params: CreatePayoutInput,
-    options?: RequestExtraOptions
-  ): Promise<Payout> {
-    return this.client.Post<Payout>('/payouts', params, options);
-  }
-
-  /** @see https://docs.zoneless.com/payouts/retrieve */
-  async retrieve(id: string, options?: RequestExtraOptions): Promise<Payout> {
-    return this.client.Get<Payout>(`/payouts/${id}`, undefined, options);
-  }
-
-  /** @see https://docs.zoneless.com/payouts/update */
-  async update(
-    id: string,
-    params: UpdatePayoutInput,
-    options?: RequestExtraOptions
-  ): Promise<Payout> {
-    return this.client.Post<Payout>(`/payouts/${id}`, params, options);
-  }
-
-  /** @see https://docs.zoneless.com/payouts/list */
-  async list(
-    params: ListPayoutsInput = {},
-    options?: RequestExtraOptions
-  ): Promise<ListResponse<Payout>> {
-    const query = this.BuildQuery(params);
-    return this.client.Get<ListResponse<Payout>>('/payouts', query, options);
-  }
-
-  /** @see https://docs.zoneless.com/payouts/cancel */
-  async cancel(id: string, options?: RequestExtraOptions): Promise<Payout> {
-    return this.client.Post<Payout>(`/payouts/${id}/cancel`, {}, options);
-  }
-
-  /**
-   * Build an unsigned batch payout transaction for multiple pending payouts.
-   * This enables self-custodial payouts where the platform signs transactions locally.
-   *
-   * @param params - Object containing array of payout IDs to include
-   * @param options - Optional request options
-   * @returns Unsigned transaction data ready for signing
-   *
-   * @example
-   * ```typescript
-   * const buildResult = await zoneless.payouts.build({
-   *   payouts: ['po_z123', 'po_z456', 'po_z789']
-   * });
-   * console.log(buildResult.unsigned_transaction); // Base64 transaction
-   * ```
-   *
-   * @see https://docs.zoneless.com/payouts/build
-   */
-  async build(
-    params: BuildPayoutsBatchInput,
-    options?: RequestExtraOptions
-  ): Promise<PayoutBatchBuildResponse> {
-    return this.client.Post<PayoutBatchBuildResponse>(
-      '/payouts/build',
-      params,
-      options
-    );
-  }
-
-  /**
-   * Broadcast a signed batch payout transaction to the Solana network.
-   * Updates all included payouts to 'paid' or 'failed' status.
-   *
-   * @param params - Object containing the signed transaction and payout IDs
-   * @param options - Optional request options
-   * @returns Broadcast result with transaction signature and updated payouts
-   *
-   * @example
-   * ```typescript
-   * const result = await zoneless.payouts.broadcast({
-   *   signed_transaction: signedTxBase64,
-   *   payouts: ['po_z123', 'po_z456', 'po_z789']
-   * });
-   * console.log(result.signature); // Solana transaction signature
-   * ```
-   *
-   * @see https://docs.zoneless.com/payouts/broadcast
-   */
-  async broadcast(
-    params: BroadcastPayoutsBatchInput,
-    options?: RequestExtraOptions
-  ): Promise<PayoutBatchBroadcastResponse> {
-    return this.client.Post<PayoutBatchBroadcastResponse>(
-      '/payouts/broadcast',
-      params,
-      options
-    );
-  }
-
+export class Payouts extends PayoutMethods {
   /**
    * Process a single batch of pending payouts (up to 10).
    * This is the lower-level method that orchestrates:
@@ -304,22 +198,5 @@ export class Payouts extends BaseResource {
     const transaction = Transaction.from(txBuffer);
     transaction.partialSign(keypair);
     return transaction.serialize().toString('base64');
-  }
-
-  private BuildQuery(
-    params: ListPayoutsInput
-  ): Record<string, string | number | undefined> {
-    const query: Record<string, string | number | undefined> = {
-      limit: params.limit,
-      starting_after: params.starting_after,
-      ending_before: params.ending_before,
-      destination: params.destination,
-      status: params.status,
-    };
-
-    ApplyDateFilter(query, 'arrival_date', params.arrival_date);
-    ApplyDateFilter(query, 'created', params.created);
-
-    return query;
   }
 }
