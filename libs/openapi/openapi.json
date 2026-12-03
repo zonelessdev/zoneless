@@ -845,6 +845,2278 @@
         }
       }
     },
+    "/v1/invoiceitems": {
+      "post": {
+        "operationId": "PostInvoiceitems",
+        "summary": "Create an invoice item",
+        "description": "Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.",
+        "tags": ["Invoice Items"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "The integer amount in the smallest currency unit of the charge to be applied to the upcoming invoice. A negative amount reduces the `amount_due` on the invoice. For USDC this is cents (100 = 1 USDC).",
+                    "type": "integer"
+                  },
+                  "currency": {
+                    "description": "Currency code, in lowercase. Use `usdc`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "customer": {
+                    "description": "The ID of the customer to bill for this invoice item. Pass this or `customer_account`.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "customer_account": {
+                    "description": "The ID of the account representing the customer to bill for this invoice item. Pass this or `customer`.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.",
+                    "type": "string"
+                  },
+                  "discountable": {
+                    "description": "Controls whether discounts apply to this invoice item. Defaults to false for prorations or negative invoice items, and true for all other invoice items.",
+                    "type": "boolean"
+                  },
+                  "discounts": {
+                    "description": "The coupons, promotion codes, and existing discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Specify exactly one of `coupon`, `discount`, or `promotion_code` per entry.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "coupon": {
+                          "description": "ID of the coupon to create a new discount for.",
+                          "type": "string"
+                        },
+                        "discount": {
+                          "description": "ID of an existing discount on the object (or one of its ancestors) to reuse.",
+                          "type": "string"
+                        },
+                        "promotion_code": {
+                          "description": "ID of the promotion code to create a new discount for.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "invoice": {
+                    "description": "The ID of an existing invoice to add this invoice item to. For subscription invoices, when left blank, the invoice item is added to the next upcoming scheduled invoice. You can only add invoice items to draft invoices, and there is a maximum of 250 items per invoice.",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "period": {
+                    "description": "The period associated with this invoice item. When set to different values, the period is rendered on the invoice.",
+                    "type": "object",
+                    "properties": {
+                      "end": {
+                        "type": "integer",
+                        "description": "The end of the period, which must be greater than or equal to the start. This value is inclusive."
+                      },
+                      "start": {
+                        "type": "integer",
+                        "description": "The start of the period. This value is inclusive."
+                      }
+                    },
+                    "required": ["end", "start"]
+                  },
+                  "price_data": {
+                    "description": "Data used to generate a new Price object inline.",
+                    "type": "object",
+                    "properties": {
+                      "currency": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4,
+                        "description": "Currency code, in lowercase. Use `usdc`."
+                      },
+                      "product": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The ID of the product that this price will belong to."
+                      },
+                      "tax_behavior": {
+                        "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                        "type": "string",
+                        "enum": ["exclusive", "inclusive", "unspecified"]
+                      },
+                      "unit_amount": {
+                        "description": "A positive integer in the smallest currency unit (or 0 for a free price) representing how much to charge. For USDC this is cents (100 = 1 USDC).",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "unit_amount_decimal": {
+                        "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["currency", "product"]
+                  },
+                  "pricing": {
+                    "description": "The pricing information for the invoice item.",
+                    "type": "object",
+                    "properties": {
+                      "price": {
+                        "description": "The ID of the price object.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "quantity": {
+                    "description": "Non-negative integer. The quantity of units for the invoice item. Use `quantity_decimal` to provide decimal precision.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "quantity_decimal": {
+                    "description": "Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.",
+                    "type": "string"
+                  },
+                  "subscription": {
+                    "description": "The ID of a subscription to add this invoice item to. When left blank, the invoice item is added to the next upcoming scheduled invoice. When set, scheduled invoices for other subscriptions ignore the invoice item.",
+                    "type": "string"
+                  },
+                  "tax_behavior": {
+                    "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                    "type": "string",
+                    "enum": ["exclusive", "inclusive", "unspecified"]
+                  },
+                  "tax_code": {
+                    "description": "A tax code ID.",
+                    "type": "string"
+                  },
+                  "tax_rates": {
+                    "description": "The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "unit_amount_decimal": {
+                    "description": "The decimal unit amount in the smallest currency unit of the charge to be applied to the upcoming invoice. It is multiplied by the quantity to get the full amount. A negative value reduces the `amount_due` on the invoice. Accepts at most 12 decimal places.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetInvoiceitems",
+        "summary": "List all invoice items",
+        "description": "Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.",
+        "tags": ["Invoice Items"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoice items that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "The identifier of the customer whose invoice items to return. If none is provided, returns all invoice items.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_account",
+            "in": "query",
+            "required": false,
+            "description": "The identifier of the account representing the customer whose invoice items to return. If none is provided, returns all invoice items.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "invoice",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoice items belonging to this invoice. If none is provided, all invoice items are returned. If specifying an invoice, no customer identifier is needed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "pending",
+            "in": "query",
+            "required": false,
+            "description": "Set to `true` to only show pending invoice items, which are not yet attached to any invoices. Set to `false` to only show invoice items already attached to invoices. If unspecified, no filter is applied.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InvoiceItem"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoiceitems/{invoiceitem}": {
+      "post": {
+        "operationId": "PostInvoiceitemsInvoiceitem",
+        "summary": "Update an invoice item",
+        "description": "Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed.",
+        "tags": ["Invoice Items"],
+        "parameters": [
+          {
+            "name": "invoiceitem",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "The integer amount in the smallest currency unit of the charge to be applied to the upcoming invoice. A negative amount reduces the `amount_due` on the invoice. For USDC this is cents (100 = 1 USDC).",
+                    "type": "integer"
+                  },
+                  "description": {
+                    "description": "An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.",
+                    "type": "string"
+                  },
+                  "discountable": {
+                    "description": "Controls whether discounts apply to this invoice item. Defaults to false for prorations or negative invoice items, and true for all other invoice items.",
+                    "type": "boolean"
+                  },
+                  "discounts": {
+                    "description": "The coupons, promotion codes, and existing discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Specify exactly one of `coupon`, `discount`, or `promotion_code` per entry. Pass an empty string to remove previously-defined discounts.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "coupon": {
+                              "description": "ID of the coupon to create a new discount for.",
+                              "type": "string"
+                            },
+                            "discount": {
+                              "description": "ID of an existing discount on the object (or one of its ancestors) to reuse.",
+                              "type": "string"
+                            },
+                            "promotion_code": {
+                              "description": "ID of the promotion code to create a new discount for.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "period": {
+                    "description": "The period associated with this invoice item. When set to different values, the period is rendered on the invoice.",
+                    "type": "object",
+                    "properties": {
+                      "end": {
+                        "type": "integer",
+                        "description": "The end of the period, which must be greater than or equal to the start. This value is inclusive."
+                      },
+                      "start": {
+                        "type": "integer",
+                        "description": "The start of the period. This value is inclusive."
+                      }
+                    },
+                    "required": ["end", "start"]
+                  },
+                  "price_data": {
+                    "description": "Data used to generate a new Price object inline.",
+                    "type": "object",
+                    "properties": {
+                      "currency": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4,
+                        "description": "Currency code, in lowercase. Use `usdc`."
+                      },
+                      "product": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The ID of the product that this price will belong to."
+                      },
+                      "tax_behavior": {
+                        "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                        "type": "string",
+                        "enum": ["exclusive", "inclusive", "unspecified"]
+                      },
+                      "unit_amount": {
+                        "description": "A positive integer in the smallest currency unit (or 0 for a free price) representing how much to charge. For USDC this is cents (100 = 1 USDC).",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "unit_amount_decimal": {
+                        "description": "Same as `unit_amount`, but accepts a decimal value in the smallest currency unit with at most 12 decimal places. Only one of `unit_amount` and `unit_amount_decimal` can be set.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["currency", "product"]
+                  },
+                  "pricing": {
+                    "description": "The pricing information for the invoice item.",
+                    "type": "object",
+                    "properties": {
+                      "price": {
+                        "description": "The ID of the price object.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "quantity": {
+                    "description": "Non-negative integer. The quantity of units for the invoice item. Use `quantity_decimal` to provide decimal precision.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "quantity_decimal": {
+                    "description": "Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.",
+                    "type": "string"
+                  },
+                  "tax_behavior": {
+                    "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+                    "type": "string",
+                    "enum": ["exclusive", "inclusive", "unspecified"]
+                  },
+                  "tax_code": {
+                    "description": "A tax code ID.",
+                    "type": "string"
+                  },
+                  "tax_rates": {
+                    "description": "The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item. Pass an empty string to remove previously-defined tax rates.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "unit_amount_decimal": {
+                    "description": "The decimal unit amount in the smallest currency unit of the charge to be applied to the upcoming invoice. It is multiplied by the quantity to get the full amount. A negative value reduces the `amount_due` on the invoice. Accepts at most 12 decimal places.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetInvoiceitemsInvoiceitem",
+        "summary": "Retrieve an invoice item",
+        "description": "Retrieves the invoice item with the given ID.",
+        "tags": ["Invoice Items"],
+        "parameters": [
+          {
+            "name": "invoiceitem",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteInvoiceitemsInvoiceitem",
+        "summary": "Delete an invoice item",
+        "description": "Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice.",
+        "tags": ["Invoice Items"],
+        "parameters": [
+          {
+            "name": "invoiceitem",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceItemDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoices": {
+      "post": {
+        "operationId": "PostInvoices",
+        "summary": "Create an invoice",
+        "description": "Creates a draft invoice for a given customer. The invoice remains a draft until you finalize it, which allows you to pay or send the invoice to your customer.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_tax_ids": {
+                    "description": "The account tax IDs associated with the invoice. Only editable when the invoice is a draft.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "application_fee_amount": {
+                    "description": "A fee in the smallest currency unit that will be applied to the invoice and transferred to the application owner's account.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "auto_advance": {
+                    "description": "Controls whether automatic collection of the invoice is performed. If `false`, the invoice's state doesn't automatically advance without an explicit action.",
+                    "type": "boolean"
+                  },
+                  "automatic_tax": {
+                    "description": "Settings for automatic tax lookup for this invoice.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Whether tax is computed automatically."
+                      },
+                      "liability": {
+                        "description": "The account that's liable for tax.",
+                        "type": "object",
+                        "properties": {
+                          "account": {
+                            "description": "The connected account being referenced when `type` is `account`.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["account", "self"],
+                            "description": "Type of the account referenced."
+                          }
+                        },
+                        "required": ["type"]
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "automatically_finalizes_at": {
+                    "description": "The time when this invoice should be scheduled to finalize (up to 5 years in the future). The invoice is finalized at this time if it's still in draft state.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "collection_method": {
+                    "description": "Either `charge_automatically` or `send_invoice`. When charging automatically, the invoice is paid using the default payment method attached to the customer. When sending an invoice, the customer is emailed payment instructions. Defaults to `charge_automatically`.",
+                    "type": "string",
+                    "enum": ["charge_automatically", "send_invoice"]
+                  },
+                  "currency": {
+                    "description": "The currency to create this invoice in. Defaults to that of `customer` if not specified. Use `usdc`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "custom_fields": {
+                    "description": "A list of up to 4 custom fields to be displayed on the invoice.",
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40,
+                          "description": "The name of the custom field. Maximum length is 40 characters."
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 140,
+                          "description": "The value of the custom field. Maximum length is 140 characters."
+                        }
+                      },
+                      "required": ["name", "value"]
+                    }
+                  },
+                  "customer": {
+                    "description": "The ID of the customer to bill. Required unless `from_invoice` is set.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "customer_account": {
+                    "description": "The ID of the account to bill.",
+                    "type": "string"
+                  },
+                  "days_until_due": {
+                    "description": "The number of days from when the invoice is created until it is due. Valid only for invoices where `collection_method=send_invoice`.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "default_payment_method": {
+                    "description": "ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.",
+                    "type": "string"
+                  },
+                  "default_source": {
+                    "description": "ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.",
+                    "type": "string"
+                  },
+                  "default_tax_rates": {
+                    "description": "The tax rates that will apply to any line item that does not have `tax_rates` set.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users. Referenced as \"memo\" in the dashboard.",
+                    "type": "string"
+                  },
+                  "discounts": {
+                    "description": "The coupons and promotion codes to redeem into discounts for the invoice. If not specified, inherits the discount from the invoice's customer. Pass an empty string to avoid inheriting any discounts.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "coupon": {
+                              "description": "ID of the coupon to create a new discount for.",
+                              "type": "string"
+                            },
+                            "discount": {
+                              "description": "ID of an existing discount on the object (or one of its ancestors) to reuse.",
+                              "type": "string"
+                            },
+                            "promotion_code": {
+                              "description": "ID of the promotion code to create a new discount for.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "due_date": {
+                    "description": "The date on which payment for this invoice is due. Valid only for invoices where `collection_method=send_invoice`.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "effective_at": {
+                    "description": "The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated \"Date of issue\" printed on the invoice PDF and receipt.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "footer": {
+                    "description": "Footer to be displayed on the invoice.",
+                    "type": "string"
+                  },
+                  "from_invoice": {
+                    "description": "Revise an existing invoice. The new invoice will be created in `status=draft`.",
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "const": "revision",
+                        "description": "The relation between the new invoice and the original invoice. Only `revision` is permitted."
+                      },
+                      "invoice": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The `id` of the invoice that will be cloned."
+                      }
+                    },
+                    "required": ["action", "invoice"]
+                  },
+                  "issuer": {
+                    "description": "The connected account that issues the invoice. The invoice is presented with the branding and support information of the specified account.",
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "description": "The connected account being referenced when `type` is `account`.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["account", "self"],
+                        "description": "Type of the account referenced. `account` is a connected account related to the account making the request; `self` is the account making the request."
+                      }
+                    },
+                    "required": ["type"]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "number": {
+                    "description": "Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.",
+                    "type": "string",
+                    "maxLength": 26
+                  },
+                  "on_behalf_of": {
+                    "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.",
+                    "type": "string"
+                  },
+                  "payment_settings": {
+                    "description": "Configuration settings for payment collection when the invoice is finalized.",
+                    "type": "object",
+                    "properties": {
+                      "default_mandate": {
+                        "description": "ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's `default_payment_method` or `default_source`, if set.",
+                        "type": "string"
+                      },
+                      "payment_method_options": {
+                        "description": "Payment-method-specific configuration to provide when collecting payment for the invoice.",
+                        "type": "object",
+                        "properties": {
+                          "crypto": {
+                            "description": "Configuration for USDC wallet payments.",
+                            "type": "object",
+                            "properties": {
+                              "setup_future_usage": {
+                                "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
+                                "type": "string",
+                                "enum": ["none"]
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "payment_method_types": {
+                        "description": "The list of payment method types to provide when collecting payment for the invoice. If not set, the types to use are determined automatically.",
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["crypto"]
+                        }
+                      }
+                    }
+                  },
+                  "pending_invoice_items_behavior": {
+                    "description": "How to handle pending invoice items on invoice creation. `exclude` always creates an empty invoice draft. `include` adds any pending invoice items, and creates an empty draft if none exist. Defaults to `exclude`.",
+                    "type": "string",
+                    "enum": ["exclude", "include"]
+                  },
+                  "rendering": {
+                    "description": "The rendering-related settings that control how the invoice is displayed on customer-facing surfaces such as the PDF and hosted invoice page.",
+                    "type": "object",
+                    "properties": {
+                      "amount_tax_display": {
+                        "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`.",
+                        "type": "string",
+                        "enum": ["exclude_tax", "include_inclusive_tax"]
+                      },
+                      "pdf": {
+                        "description": "Invoice PDF rendering options.",
+                        "type": "object",
+                        "properties": {
+                          "page_size": {
+                            "description": "Page size of the invoice PDF. If set to `auto`, page size switches to `a4` or `letter` based on customer locale.",
+                            "type": "string",
+                            "enum": ["a4", "auto", "letter"]
+                          }
+                        }
+                      },
+                      "template": {
+                        "description": "ID of the rendering template that the invoice is formatted by.",
+                        "type": "string"
+                      },
+                      "template_version": {
+                        "description": "Version of the rendering template that the invoice is using.",
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "shipping_cost": {
+                    "description": "Settings for the cost of shipping for this invoice.",
+                    "type": "object",
+                    "properties": {
+                      "shipping_rate": {
+                        "description": "The ID of the shipping rate to use for this invoice. Pass this or `shipping_rate_data`.",
+                        "type": "string"
+                      },
+                      "shipping_rate_data": {
+                        "description": "Parameters to create a new ad-hoc shipping rate for this invoice.",
+                        "type": "object",
+                        "properties": {
+                          "delivery_estimate": {
+                            "description": "The estimated range for how long shipping will take.",
+                            "type": "object",
+                            "properties": {
+                              "maximum": {
+                                "description": "The upper bound of the estimated range. If empty, represents no upper bound.",
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "enum": [
+                                      "business_day",
+                                      "day",
+                                      "hour",
+                                      "month",
+                                      "week"
+                                    ],
+                                    "description": "A unit of time."
+                                  },
+                                  "value": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Must be greater than 0."
+                                  }
+                                },
+                                "required": ["unit", "value"]
+                              },
+                              "minimum": {
+                                "description": "The lower bound of the estimated range. If empty, represents no lower bound.",
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "enum": [
+                                      "business_day",
+                                      "day",
+                                      "hour",
+                                      "month",
+                                      "week"
+                                    ],
+                                    "description": "A unit of time."
+                                  },
+                                  "value": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Must be greater than 0."
+                                  }
+                                },
+                                "required": ["unit", "value"]
+                              }
+                            }
+                          },
+                          "display_name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "The name of the shipping rate, meant to be displayable to the customer. Maximum length is 100 characters."
+                          },
+                          "fixed_amount": {
+                            "description": "Describes a fixed amount to charge for shipping. Must be present when `type` is `fixed_amount`.",
+                            "type": "object",
+                            "properties": {
+                              "amount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "A non-negative integer in the smallest currency unit representing how much to charge."
+                              },
+                              "currency": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4,
+                                "description": "Currency code, in lowercase. Use `usdc`."
+                              },
+                              "currency_options": {
+                                "description": "Shipping rates defined in each available currency option, keyed by currency code.",
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "description": "A non-negative integer in the smallest currency unit representing how much to charge."
+                                    },
+                                    "tax_behavior": {
+                                      "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`.",
+                                      "type": "string",
+                                      "enum": [
+                                        "exclusive",
+                                        "inclusive",
+                                        "unspecified"
+                                      ]
+                                    }
+                                  },
+                                  "required": ["amount"]
+                                }
+                              }
+                            },
+                            "required": ["amount", "currency"]
+                          },
+                          "metadata": {
+                            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "tax_behavior": {
+                            "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`.",
+                            "type": "string",
+                            "enum": ["exclusive", "inclusive", "unspecified"]
+                          },
+                          "tax_code": {
+                            "description": "A tax code ID.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "fixed_amount",
+                            "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported."
+                          }
+                        },
+                        "required": ["display_name", "type"]
+                      }
+                    }
+                  },
+                  "shipping_details": {
+                    "description": "Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.",
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                            "type": "string"
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "type": "string"
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "type": "string"
+                          }
+                        },
+                        "description": "Shipping address."
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Recipient name."
+                      },
+                      "phone": {
+                        "description": "Recipient phone (including extension).",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["address", "name"]
+                  },
+                  "statement_descriptor": {
+                    "description": "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter.",
+                    "type": "string",
+                    "pattern": "[a-zA-Z]"
+                  },
+                  "subscription": {
+                    "description": "The ID of the subscription to invoice, if any. If set, the created invoice only includes pending invoice items for that subscription. The subscription's billing cycle and regular subscription events aren't affected.",
+                    "type": "string"
+                  },
+                  "transfer_data": {
+                    "description": "If specified, the funds from the invoice will be transferred to the destination and the ID of the resulting transfer will be found on the invoice's charge.",
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "description": "The amount that will be transferred automatically when the payment succeeds. If no amount is set, the full amount is transferred. For USDC this is cents (100 = 1 USDC).",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "destination": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "ID of an existing connected account where funds from the payment will be transferred."
+                      }
+                    },
+                    "required": ["destination"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetInvoices",
+        "summary": "List all invoices",
+        "description": "Lists all invoices, or the invoices for a specific customer. The invoices are returned sorted by creation date, with the most recently created invoices appearing first.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "collection_method",
+            "in": "query",
+            "required": false,
+            "description": "The collection method of the invoice to retrieve. Either `charge_automatically` or `send_invoice`.",
+            "schema": {
+              "type": "string",
+              "enum": ["charge_automatically", "send_invoice"]
+            }
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoices that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoices for the customer specified by this customer ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_account",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoices for the account representing the customer specified by this account ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`.",
+            "schema": {
+              "type": "string",
+              "enum": ["draft", "open", "paid", "uncollectible", "void"]
+            }
+          },
+          {
+            "name": "subscription",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoices for the subscription specified by this subscription ID.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Invoice"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice}/finalize": {
+      "post": {
+        "operationId": "PostInvoicesInvoiceFinalize",
+        "summary": "Finalize an invoice",
+        "description": "Drafts are finalized automatically before sending and attempting payment on invoices. Use this method to finalize a draft invoice manually.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "auto_advance": {
+                    "description": "Controls whether automatic collection of the invoice is performed. If `false`, the invoice's state doesn't automatically advance without an explicit action.",
+                    "type": "boolean"
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice}/mark_uncollectible": {
+      "post": {
+        "operationId": "PostInvoicesInvoiceMarkUncollectible",
+        "summary": "Mark an invoice as uncollectible",
+        "description": "Marking an invoice as uncollectible is useful for keeping track of bad debts that can be written off for accounting purposes.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice}/pay": {
+      "post": {
+        "operationId": "PostInvoicesInvoicePay",
+        "summary": "Pay an invoice",
+        "description": "Payment is collected automatically on invoices for customers on subscriptions. Use this endpoint to attempt payment on an invoice outside of the normal collection schedule. Collection settles in USDC on Solana.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "forgive": {
+                    "description": "When the source used to pay the invoice has insufficient funds, `forgive=true` attempts a charge for the full amount available on the source, up to the amount needed to fully pay the invoice. `forgive=false` fails the charge if the source hasn't been pre-funded with the right amount. Defaults to `false`.",
+                    "type": "boolean"
+                  },
+                  "mandate": {
+                    "description": "ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the `payment_method` param or the invoice's `default_payment_method` or `default_source`, if set.",
+                    "type": "string"
+                  },
+                  "off_session": {
+                    "description": "Indicates if a customer is on or off-session while an invoice payment is attempted. Defaults to `true` (off-session).",
+                    "type": "boolean"
+                  },
+                  "paid_out_of_band": {
+                    "description": "Whether the invoice is paid outside of Zoneless. This results in no on-chain collection being made. Defaults to `false`.",
+                    "type": "boolean"
+                  },
+                  "payment_method": {
+                    "description": "A PaymentMethod to be charged. The PaymentMethod must belong to the customer associated with the invoice being paid.",
+                    "type": "string"
+                  },
+                  "settlement_signature": {
+                    "description": "When set, skips on-chain collection and records settlement with this Solana transaction signature (for example, when checkout already collected the first period).",
+                    "x-zoneless-extension": true,
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "A payment source to be charged. The source must belong to the customer associated with the invoice being paid.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice}/void": {
+      "post": {
+        "operationId": "PostInvoicesInvoiceVoid",
+        "summary": "Void an invoice",
+        "description": "Marks a finalized invoice as void. This cannot be undone. Voiding an invoice is similar to deletion, but it only applies to finalized invoices and maintains a papertrail where the invoice can still be found.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/invoices/{invoice}": {
+      "post": {
+        "operationId": "PostInvoicesInvoice",
+        "summary": "Update an invoice",
+        "description": "Draft invoices are fully editable. Once an invoice is finalized, monetary values and `collection_method` become uneditable. To stop automatic finalization, payment reattempts and reminders, pass `auto_advance=false`.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account_tax_ids": {
+                    "description": "The account tax IDs associated with the invoice. Only editable when the invoice is a draft.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "application_fee_amount": {
+                    "description": "A fee in the smallest currency unit that will be applied to the invoice and transferred to the application owner's account.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "auto_advance": {
+                    "description": "Controls whether automatic collection of the invoice is performed. If `false`, the invoice's state doesn't automatically advance without an explicit action.",
+                    "type": "boolean"
+                  },
+                  "automatic_tax": {
+                    "description": "Settings for automatic tax lookup for this invoice.",
+                    "type": "object",
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Whether tax is computed automatically."
+                      },
+                      "liability": {
+                        "description": "The account that's liable for tax.",
+                        "type": "object",
+                        "properties": {
+                          "account": {
+                            "description": "The connected account being referenced when `type` is `account`.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["account", "self"],
+                            "description": "Type of the account referenced."
+                          }
+                        },
+                        "required": ["type"]
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "automatically_finalizes_at": {
+                    "description": "The time when this invoice should be scheduled to finalize (up to 5 years in the future). The invoice is finalized at this time if it's still in draft state.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "collection_method": {
+                    "description": "Either `charge_automatically` or `send_invoice`. When charging automatically, the invoice is paid using the default payment method attached to the customer. When sending an invoice, the customer is emailed payment instructions. Defaults to `charge_automatically`.",
+                    "type": "string",
+                    "enum": ["charge_automatically", "send_invoice"]
+                  },
+                  "custom_fields": {
+                    "description": "A list of up to 4 custom fields to be displayed on the invoice. The list replaces the existing custom fields on this invoice. Pass an empty string to remove previously-defined fields.",
+                    "anyOf": [
+                      {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40,
+                              "description": "The name of the custom field. Maximum length is 40 characters."
+                            },
+                            "value": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 140,
+                              "description": "The value of the custom field. Maximum length is 140 characters."
+                            }
+                          },
+                          "required": ["name", "value"]
+                        }
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "days_until_due": {
+                    "description": "The number of days from when the invoice is created until it is due. Valid only for invoices where `collection_method=send_invoice`.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "default_payment_method": {
+                    "description": "ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.",
+                    "type": "string"
+                  },
+                  "default_source": {
+                    "description": "ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.",
+                    "type": "string"
+                  },
+                  "default_tax_rates": {
+                    "description": "The tax rates that will apply to any line item that does not have `tax_rates` set. Pass an empty string to remove previously-defined tax rates.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users. Referenced as \"memo\" in the dashboard.",
+                    "type": "string"
+                  },
+                  "discounts": {
+                    "description": "The discounts that will apply to the invoice. Pass an empty string to remove previously-defined discounts.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "coupon": {
+                              "description": "ID of the coupon to create a new discount for.",
+                              "type": "string"
+                            },
+                            "discount": {
+                              "description": "ID of an existing discount on the object (or one of its ancestors) to reuse.",
+                              "type": "string"
+                            },
+                            "promotion_code": {
+                              "description": "ID of the promotion code to create a new discount for.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  },
+                  "due_date": {
+                    "description": "The date on which payment for this invoice is due. Valid only for invoices where `collection_method=send_invoice`.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "effective_at": {
+                    "description": "The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated \"Date of issue\" printed on the invoice PDF and receipt.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "footer": {
+                    "description": "Footer to be displayed on the invoice.",
+                    "type": "string"
+                  },
+                  "issuer": {
+                    "description": "The connected account that issues the invoice. The invoice is presented with the branding and support information of the specified account.",
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "description": "The connected account being referenced when `type` is `account`.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["account", "self"],
+                        "description": "Type of the account referenced. `account` is a connected account related to the account making the request; `self` is the account making the request."
+                      }
+                    },
+                    "required": ["type"]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "number": {
+                    "description": "Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.",
+                    "type": "string",
+                    "maxLength": 26
+                  },
+                  "on_behalf_of": {
+                    "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.",
+                    "type": "string"
+                  },
+                  "payment_settings": {
+                    "description": "Configuration settings for payment collection when the invoice is finalized.",
+                    "type": "object",
+                    "properties": {
+                      "default_mandate": {
+                        "description": "ID of the mandate to be used for this invoice. It must correspond to the payment method used to pay the invoice, including the invoice's `default_payment_method` or `default_source`, if set.",
+                        "type": "string"
+                      },
+                      "payment_method_options": {
+                        "description": "Payment-method-specific configuration to provide when collecting payment for the invoice.",
+                        "type": "object",
+                        "properties": {
+                          "crypto": {
+                            "description": "Configuration for USDC wallet payments.",
+                            "type": "object",
+                            "properties": {
+                              "setup_future_usage": {
+                                "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
+                                "type": "string",
+                                "enum": ["none"]
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "payment_method_types": {
+                        "description": "The list of payment method types to provide when collecting payment for the invoice. If not set, the types to use are determined automatically.",
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["crypto"]
+                        }
+                      }
+                    }
+                  },
+                  "rendering": {
+                    "description": "The rendering-related settings that control how the invoice is displayed on customer-facing surfaces such as the PDF and hosted invoice page.",
+                    "type": "object",
+                    "properties": {
+                      "amount_tax_display": {
+                        "description": "How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`.",
+                        "type": "string",
+                        "enum": ["exclude_tax", "include_inclusive_tax"]
+                      },
+                      "pdf": {
+                        "description": "Invoice PDF rendering options.",
+                        "type": "object",
+                        "properties": {
+                          "page_size": {
+                            "description": "Page size of the invoice PDF. If set to `auto`, page size switches to `a4` or `letter` based on customer locale.",
+                            "type": "string",
+                            "enum": ["a4", "auto", "letter"]
+                          }
+                        }
+                      },
+                      "template": {
+                        "description": "ID of the rendering template that the invoice is formatted by.",
+                        "type": "string"
+                      },
+                      "template_version": {
+                        "description": "Version of the rendering template that the invoice is using.",
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "shipping_cost": {
+                    "description": "Settings for the cost of shipping for this invoice.",
+                    "type": "object",
+                    "properties": {
+                      "shipping_rate": {
+                        "description": "The ID of the shipping rate to use for this invoice. Pass this or `shipping_rate_data`.",
+                        "type": "string"
+                      },
+                      "shipping_rate_data": {
+                        "description": "Parameters to create a new ad-hoc shipping rate for this invoice.",
+                        "type": "object",
+                        "properties": {
+                          "delivery_estimate": {
+                            "description": "The estimated range for how long shipping will take.",
+                            "type": "object",
+                            "properties": {
+                              "maximum": {
+                                "description": "The upper bound of the estimated range. If empty, represents no upper bound.",
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "enum": [
+                                      "business_day",
+                                      "day",
+                                      "hour",
+                                      "month",
+                                      "week"
+                                    ],
+                                    "description": "A unit of time."
+                                  },
+                                  "value": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Must be greater than 0."
+                                  }
+                                },
+                                "required": ["unit", "value"]
+                              },
+                              "minimum": {
+                                "description": "The lower bound of the estimated range. If empty, represents no lower bound.",
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "enum": [
+                                      "business_day",
+                                      "day",
+                                      "hour",
+                                      "month",
+                                      "week"
+                                    ],
+                                    "description": "A unit of time."
+                                  },
+                                  "value": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "description": "Must be greater than 0."
+                                  }
+                                },
+                                "required": ["unit", "value"]
+                              }
+                            }
+                          },
+                          "display_name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "The name of the shipping rate, meant to be displayable to the customer. Maximum length is 100 characters."
+                          },
+                          "fixed_amount": {
+                            "description": "Describes a fixed amount to charge for shipping. Must be present when `type` is `fixed_amount`.",
+                            "type": "object",
+                            "properties": {
+                              "amount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "description": "A non-negative integer in the smallest currency unit representing how much to charge."
+                              },
+                              "currency": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4,
+                                "description": "Currency code, in lowercase. Use `usdc`."
+                              },
+                              "currency_options": {
+                                "description": "Shipping rates defined in each available currency option, keyed by currency code.",
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "description": "A non-negative integer in the smallest currency unit representing how much to charge."
+                                    },
+                                    "tax_behavior": {
+                                      "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`.",
+                                      "type": "string",
+                                      "enum": [
+                                        "exclusive",
+                                        "inclusive",
+                                        "unspecified"
+                                      ]
+                                    }
+                                  },
+                                  "required": ["amount"]
+                                }
+                              }
+                            },
+                            "required": ["amount", "currency"]
+                          },
+                          "metadata": {
+                            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "tax_behavior": {
+                            "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`.",
+                            "type": "string",
+                            "enum": ["exclusive", "inclusive", "unspecified"]
+                          },
+                          "tax_code": {
+                            "description": "A tax code ID.",
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "const": "fixed_amount",
+                            "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported."
+                          }
+                        },
+                        "required": ["display_name", "type"]
+                      }
+                    }
+                  },
+                  "shipping_details": {
+                    "description": "Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.",
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                            "type": "string"
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "type": "string"
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "type": "string"
+                          }
+                        },
+                        "description": "Shipping address."
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Recipient name."
+                      },
+                      "phone": {
+                        "description": "Recipient phone (including extension).",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["address", "name"]
+                  },
+                  "statement_descriptor": {
+                    "description": "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter.",
+                    "type": "string",
+                    "pattern": "[a-zA-Z]"
+                  },
+                  "transfer_data": {
+                    "description": "If specified, the funds from the invoice will be transferred to the destination and the ID of the resulting transfer will be found on the invoice's charge. Pass an empty string to unset.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "description": "The amount that will be transferred automatically when the payment succeeds. If no amount is set, the full amount is transferred. For USDC this is cents (100 = 1 USDC).",
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "destination": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "ID of an existing connected account where funds from the payment will be transferred."
+                          }
+                        },
+                        "required": ["destination"]
+                      },
+                      {
+                        "type": "string",
+                        "const": ""
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetInvoicesInvoice",
+        "summary": "Retrieve an invoice",
+        "description": "Retrieves the invoice with the given ID.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteInvoicesInvoice",
+        "summary": "Delete a draft invoice",
+        "description": "Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized, or if it is for a subscription, it must be voided.",
+        "tags": ["Invoices"],
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/prices": {
       "post": {
         "operationId": "PostPrices",
@@ -7757,6 +10029,28 @@
         },
         "required": ["type", "value"]
       },
+      "InvoiceDeleted": {
+        "description": "Deleted invoice response object.",
+        "title": "InvoiceDeleted",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type.",
+            "type": "string",
+            "enum": ["invoice"]
+          },
+          "deleted": {
+            "description": "Always true for a deleted object.",
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["id", "object", "deleted"]
+      },
       "InvoiceDiscountAmount": {
         "description": "The amount of discount calculated for a single discount.",
         "title": "InvoiceDiscountAmount",
@@ -8011,6 +10305,28 @@
           "test_clock",
           "platform_account"
         ]
+      },
+      "InvoiceItemDeleted": {
+        "description": "Deleted invoice item response object.",
+        "title": "InvoiceItemDeleted",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type.",
+            "type": "string",
+            "enum": ["invoiceitem"]
+          },
+          "deleted": {
+            "description": "Always true for a deleted object.",
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["id", "object", "deleted"]
       },
       "InvoiceItemParent": {
         "description": "The parent that generated this invoice item.",
