@@ -18,13 +18,15 @@ export const CreatePayoutSchema = z.object({
   currency: z
     .string()
     .default('usdc')
-    .describe('Currency code, in lowercase. Defaults to `usdc`.'),
+    .describe(
+      'Currency code, in lowercase. Defaults to `usdc`.\n\n**Difference from Stripe:** Zoneless uses `usdc` for USDC stablecoin payouts.'
+    ),
   destination: z
     .string()
     .min(1, 'Destination wallet ID is required')
     .optional()
     .describe(
-      "The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used."
+      "The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used.\n\n**Difference from Stripe:** Stripe uses bank account or card IDs. Zoneless uses external wallet IDs (`wa_z_` prefix)."
     ),
   description: z
     .string()
@@ -36,7 +38,14 @@ export const CreatePayoutSchema = z.object({
     .enum(['standard', 'instant'])
     .default('instant')
     .optional()
-    .describe('The method used to send this payout. Defaults to `instant`.'),
+    .meta({
+      description:
+        'The method used to send this payout. Defaults to `instant`.',
+      'x-enumDescriptions': {
+        standard: 'Standard transfer timing.',
+        instant: 'Immediate transfer to the destination wallet.',
+      },
+    }),
   metadata: MetadataSchema,
   statement_descriptor: z
     .string()

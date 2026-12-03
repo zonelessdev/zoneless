@@ -45,58 +45,83 @@ export type PayoutDestinationType = 'wallet';
 export type PayoutSourceType = 'wallet';
 
 export interface Payout {
-  /** Unique identifier for the object */
+  /** Unique identifier for the object. Zoneless payout IDs are prefixed with `po_z_`. */
   id: string;
 
-  /** String representing the object's type */
+  /** String representing the object's type. Objects of the same type share the same value. */
   object: 'payout';
 
-  /** The connected account ID this payout belongs to */
+  /** The connected account ID this payout belongs to. */
   account: string;
 
   /**
-   * The amount (in cents) that transfers to the external wallet
+   * The amount (in cents) that transfers to the connected account's wallet.
    * @integer
    */
   amount: number;
 
   /**
-   * Unix timestamp in seconds when the payout is expected to arrive
+   * Date when the payout arrived at the destination wallet. Until the payout is paid, this is the time it was created.
    * @timestamp
+   * @remarks **Difference from Stripe:** Stripe payouts can take days to arrive at a bank account. Zoneless payouts on Solana typically complete within seconds.
    */
   arrival_date: number;
 
-  /** Returns true if the payout is created by an automated payout schedule */
+  /**
+   * Returns `true` if the payout is created by an automated payout schedule and `false` if it's requested manually via the API.
+   */
   automatic: boolean;
 
-  /** ID of the balance transaction that describes the impact of this payout */
+  /**
+   * ID of the balance transaction that describes the impact of this payout on the connected account's balance.
+   */
   balance_transaction: string | null;
 
   /**
-   * Unix timestamp in seconds when the payout was created
+   * Time at which the object was created. Measured in seconds since the Unix epoch.
    * @timestamp
    */
   created: number;
 
-  /** Three-letter ISO currency code, in lowercase */
+  /**
+   * Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
+   * @remarks **Difference from Stripe:** Stripe uses ISO currency codes like `usd`. Zoneless uses `usdc` for USDC stablecoin payouts.
+   */
   currency: string;
 
-  /** An arbitrary string attached to the object */
+  /** An arbitrary string attached to the object. Often useful for displaying to users. */
   description: string | null;
 
-  /** ID of the external wallet the payout is sent to */
+  /**
+   * ID of the external wallet the payout is sent to.
+   * @remarks **Difference from Stripe:** Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (`wa_z_` prefix) representing a Solana wallet address.
+   */
   destination: string;
 
-  /** Error code that provides a reason for a payout failure, if available */
+  /**
+   * Error code that provides a reason for a payout failure, if available.
+   * @value insufficient_funds The connected account has insufficient funds in their balance.
+   * @value wallet_not_found The destination wallet could not be found or is invalid.
+   * @value sanctioned_address The destination wallet is on a sanctions list.
+   * @value blockchain_error The Solana blockchain returned an error during transfer.
+   * @value could_not_process The payout could not be processed.
+   * @value declined The payout was declined.
+   * @value invalid_currency The currency is not supported.
+   */
   failure_code?: PayoutFailureCode | null;
 
-  /** Message that provides the reason for a payout failure, if available */
+  /** Message that provides the reason for a payout failure, if available. */
   failure_message?: string | null;
 
-  /** Has the value true if the object exists in live mode or false if in test mode */
+  /**
+   * Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
+   */
   livemode: boolean;
 
-  /** Set of key-value pairs for storing additional information */
+  /**
+   * Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+   * @remarks After a successful payout, this object also holds the details of the blockchain transaction: `network`, `blockchain_tx`, `viewer_url`, `gas_fee` and `gas_fee_currency`.
+   */
   metadata: {
     /** Signature of the on-chain transaction that paid the payout. */
     blockchain_tx?: string;
@@ -111,25 +136,45 @@ export interface Payout {
     [key: string]: string | number | undefined;
   };
 
-  /** The method used to send this payout: standard or instant */
+  /**
+   * The method used to send this payout.
+   * @value instant Immediate transfer to the destination wallet. Default for Zoneless.
+   * @value standard Standard transfer timing.
+   * @remarks **Difference from Stripe:** Zoneless defaults to `instant` since Solana transactions settle in seconds. Stripe defaults to `standard` for bank transfers.
+   */
   method: PayoutMethod;
 
-  /** The source balance this payout came from */
+  /**
+   * The source balance this payout came from. Always `wallet` for Zoneless.
+   * @remarks **Difference from Stripe:** Stripe uses `card`, `bank_account`, or `fpx`. Zoneless uses `wallet` representing the USDC balance.
+   */
   source_type: PayoutSourceType;
 
-  /** Extra information about a payout that displays on the user's statement */
+  /**
+   * Extra information about the payout for internal reference. This is stored for record-keeping but does not appear on blockchain transactions.
+   * @remarks **Difference from Stripe:** Bank statement descriptors don't apply to blockchain transactions. This field is retained for API compatibility.
+   */
   statement_descriptor?: string | null;
 
-  /** Current status of the payout */
+  /**
+   * Current status of the payout.
+   * @value pending The payout has been created and is waiting to be sent.
+   * @value processing The payout is being prepared for blockchain submission.
+   * @value in_transit The payout has been submitted to the Solana blockchain and is awaiting confirmation.
+   * @value paid The payout has been confirmed on the blockchain.
+   * @value failed The payout failed. Check `failure_code` and `failure_message` for details.
+   * @value canceled The payout was canceled before it was sent.
+   */
   status: PayoutStatus;
 
-  /** Can be 'wallet' for crypto payouts (equivalent to Stripe's 'bank_account' or 'card') */
+  /**
+   * The destination type. Always `wallet` for Zoneless USDC payouts.
+   * @remarks **Difference from Stripe:** Stripe uses `bank_account` or `card`. Zoneless uses `wallet` for Solana wallets.
+   */
   type: PayoutDestinationType;
 
   /**
-   * The platform account that owns this resource.
-   * For connected account resources, this is the platform's account ID.
-   * For platform's own resources, this equals the account field (self-referential).
+   * The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).
    * @zoneless_extension
    */
   platform_account: string;

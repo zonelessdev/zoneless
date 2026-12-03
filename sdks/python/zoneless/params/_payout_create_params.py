@@ -13,6 +13,8 @@ class PayoutCreateParams(TypedDict):
     currency: NotRequired[str]
     """
     Currency code, in lowercase. Defaults to `usdc`.
+    
+    **Difference from Stripe:** Zoneless uses `usdc` for USDC stablecoin payouts.
     """
     description: NotRequired[str]
     """
@@ -21,6 +23,8 @@ class PayoutCreateParams(TypedDict):
     destination: NotRequired[str]
     """
     The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used.
+    
+    **Difference from Stripe:** Stripe uses bank account or card IDs. Zoneless uses external wallet IDs (`wa_z_` prefix).
     """
     metadata: NotRequired[Dict[str, str]]
     """

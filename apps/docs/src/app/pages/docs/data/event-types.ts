@@ -1,4 +1,4 @@
-import { Attribute } from './types';
+import { Attribute, DocPage } from './types';
 
 /**
  * Canonical list of webhook/API event types documented on the site.
@@ -679,3 +679,23 @@ export function GetResourceEventAttributes(resource: string): Attribute[] {
     })
   );
 }
+
+/** Listed with the generated pages of the Events resource. */
+export const EVENT_TYPES_PAGE: DocPage = {
+  id: 'types',
+  title: 'Types of events',
+  description:
+    'This is a list of all the event types currently supported by Zoneless. Events use the resource.event naming convention.',
+  sections: [
+    {
+      left: [
+        { type: 'heading', level: 2, text: 'Event types' },
+        {
+          type: 'attributes',
+          title: 'Event types',
+          attributes: GetEventTypesListAttributes(),
+        },
+      ],
+    },
+  ],
+};

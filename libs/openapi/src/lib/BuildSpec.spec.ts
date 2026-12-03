@@ -99,6 +99,14 @@ describe('BuildSpec', () => {
     );
   });
 
+  it('carries the connected account an example request acts as', () => {
+    const create = spec.paths['/v1/payouts'].post;
+
+    expect(Parameter(create, 'Zoneless-Account')?.example).toBe(
+      'acct_z_1Nv0FGQ9RKHgCVdK'
+    );
+  });
+
   it('carries further examples and a sample response', () => {
     const balance = spec.paths['/v1/balance'].get;
     const deposits = spec.paths['/v1/topups/check-deposits'].post;
