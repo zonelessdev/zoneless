@@ -6,6 +6,671 @@
     "description": "Stripe-compatible payments API that settles in USDC on Solana."
   },
   "paths": {
+    "/v1/charges": {
+      "post": {
+        "operationId": "PostCharges",
+        "summary": "Create a charge",
+        "description": "Creates a charge directly. This is retained for API compatibility; for new integrations, create and confirm a PaymentIntent, which creates the Charge for you.",
+        "tags": ["Charges"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 99999999,
+                    "description": "Amount intended to be collected by this payment. A positive integer in the smallest currency unit. For USDC this is cents (100 = 1 USDC). Supports up to eight digits."
+                  },
+                  "application_fee_amount": {
+                    "description": "A fee in the smallest currency unit that will be applied to the charge and transferred to the application owner's account. The request must be made on behalf of a connected account.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "capture": {
+                    "description": "Whether to immediately capture the charge. Defaults to `true`. When `false`, the charge issues an authorization and must be captured later. Uncaptured charges expire after a set number of days (7 by default).",
+                    "type": "boolean"
+                  },
+                  "currency": {
+                    "default": "usdc",
+                    "description": "Currency code, in lowercase. Defaults to `usdc`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "customer": {
+                    "description": "The ID of an existing customer that will be charged in this request.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "description": {
+                    "description": "An arbitrary string which you can attach to a Charge object. It is displayed in the dashboard alongside the charge.",
+                    "type": "string"
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "on_behalf_of": {
+                    "description": "The connected account ID for which these funds are intended. Use this to set the business of record without triggering an automatic transfer.",
+                    "type": "string"
+                  },
+                  "radar_options": {
+                    "description": "Options to configure risk assessment.",
+                    "type": "object",
+                    "properties": {
+                      "session": {
+                        "description": "A session snapshot of browser and device details used for risk assessment.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "receipt_email": {
+                    "description": "The email address to which this charge's receipt will be sent. The receipt is not sent until the charge is paid. Receipts are not sent for test mode charges.",
+                    "type": "string",
+                    "maxLength": 800,
+                    "format": "email"
+                  },
+                  "shipping": {
+                    "description": "Shipping information for the charge. Helps prevent fraud on charges for physical goods.",
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                            "type": "string"
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "type": "string"
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "type": "string"
+                          }
+                        },
+                        "description": "Shipping address."
+                      },
+                      "carrier": {
+                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Recipient name."
+                      },
+                      "phone": {
+                        "description": "Recipient phone (including extension).",
+                        "type": "string"
+                      },
+                      "tracking_number": {
+                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["address", "name"]
+                  },
+                  "source": {
+                    "description": "A payment source to be charged, such as a payment method or wallet ID. For new integrations, prefer PaymentIntents with `payment_method`.",
+                    "type": "string"
+                  },
+                  "statement_descriptor": {
+                    "description": "Text that appears as the statement descriptor. Limited to 22 characters. Retained for API compatibility; blockchain transfers do not display bank statement descriptors.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "statement_descriptor_suffix": {
+                    "description": "Suffix concatenated with the account statement descriptor prefix. Retained for API compatibility.",
+                    "type": "string"
+                  },
+                  "transfer_data": {
+                    "description": "An optional dictionary including the account to automatically transfer to as part of a destination charge.",
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "description": "The amount transferred to the destination account, if specified. By default, the entire charge amount is transferred.",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": {
+                        "description": "An arbitrary string attached to the transfer.",
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "ID of an existing connected account."
+                      }
+                    },
+                    "required": ["destination"]
+                  },
+                  "transfer_group": {
+                    "description": "A string that identifies this transaction as part of a group.",
+                    "type": "string"
+                  }
+                },
+                "required": ["amount"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetCharges",
+        "summary": "List all charges",
+        "description": "Returns a list of charges you've previously created. The charges are returned in sorted order, with the most recent charges appearing first.",
+        "tags": ["Charges"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return charges that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "Only return charges for the customer specified by this customer ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "payment_intent",
+            "in": "query",
+            "required": false,
+            "description": "Only return charges that were created by the PaymentIntent specified by this PaymentIntent ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transfer_group",
+            "in": "query",
+            "required": false,
+            "description": "Only return charges for this transfer group, limited to 100.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Charge"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/charges/{charge}/capture": {
+      "post": {
+        "operationId": "PostChargesChargeCapture",
+        "summary": "Capture a charge",
+        "description": "Captures the payment of an existing, uncaptured charge that was created with `capture` set to `false`. Uncaptured payments expire a set number of days after they are created (7 by default), after which capture attempts fail.",
+        "tags": ["Charges"],
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "The amount to capture, which must be less than or equal to the original amount.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 99999999
+                  },
+                  "application_fee_amount": {
+                    "description": "An application fee amount to add on to this charge, which must be less than or equal to the capture amount.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "receipt_email": {
+                    "description": "The email address to send this charge's receipt to. This overrides the previously specified email address for this charge, if one was set. Receipts are not sent in test mode.",
+                    "type": "string",
+                    "maxLength": 800,
+                    "format": "email"
+                  },
+                  "statement_descriptor": {
+                    "description": "Text that appears as the statement descriptor. Limited to 22 characters. Retained for API compatibility; blockchain transfers do not display bank statement descriptors.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "statement_descriptor_suffix": {
+                    "description": "Suffix concatenated with the account statement descriptor prefix. Retained for API compatibility.",
+                    "type": "string"
+                  },
+                  "transfer_data": {
+                    "description": "An optional dictionary including the account to automatically transfer to as part of a destination charge.",
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "description": "The amount transferred to the destination account, if specified. By default, the entire charge amount is transferred.",
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "transfer_group": {
+                    "description": "A string that identifies this transaction as part of a group. `transfer_group` may only be provided if it has not already been set.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/charges/{charge}": {
+      "post": {
+        "operationId": "PostChargesCharge",
+        "summary": "Update a charge",
+        "description": "Updates the specified charge by setting the values of the parameters passed. Any parameters not provided are left unchanged.",
+        "tags": ["Charges"],
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customer": {
+                    "description": "The ID of an existing customer that will be associated with this request. This field may only be updated if there is no existing associated customer with this charge.",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "description": {
+                    "description": "An arbitrary string which you can attach to a charge object. It is displayed in the dashboard alongside the charge.",
+                    "type": "string"
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fraud_details": {
+                    "description": "A set of key-value pairs you can attach to a charge giving information about its riskiness. If you believe a charge is fraudulent, include a `user_report` key with a value of `fraudulent`. If you believe a charge is safe, use `safe`.",
+                    "type": "object",
+                    "properties": {
+                      "user_report": {
+                        "type": "string",
+                        "enum": ["safe", "fraudulent"],
+                        "description": "Either `safe` or `fraudulent`."
+                      }
+                    },
+                    "required": ["user_report"]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "receipt_email": {
+                    "description": "The email address that the receipt for this charge will be sent to. If this field is updated, a new email receipt is sent to the updated address.",
+                    "type": "string",
+                    "maxLength": 800,
+                    "format": "email"
+                  },
+                  "shipping": {
+                    "description": "Shipping information for the charge. Helps prevent fraud on charges for physical goods.",
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                            "type": "string"
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "type": "string"
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "type": "string"
+                          }
+                        },
+                        "description": "Shipping address."
+                      },
+                      "carrier": {
+                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Recipient name."
+                      },
+                      "phone": {
+                        "description": "Recipient phone (including extension).",
+                        "type": "string"
+                      },
+                      "tracking_number": {
+                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["address", "name"]
+                  },
+                  "transfer_group": {
+                    "description": "A string that identifies this transaction as part of a group. `transfer_group` may only be provided if it has not already been set.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetChargesCharge",
+        "summary": "Retrieve a charge",
+        "description": "Retrieves the details of a charge that has previously been created.",
+        "tags": ["Charges"],
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/customers": {
       "post": {
         "operationId": "PostCustomers",
@@ -3100,6 +3765,1494 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvoiceDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment_intents": {
+      "post": {
+        "operationId": "PostPaymentIntents",
+        "summary": "Create a PaymentIntent",
+        "description": "Creates a PaymentIntent object. After creation, attach a payment method and confirm the PaymentIntent to continue the payment. Create exactly one PaymentIntent per order or checkout session.",
+        "tags": ["Payment Intents"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 99999999,
+                    "description": "Amount intended to be collected by this PaymentIntent. A positive integer in the smallest currency unit. For USDC this is cents (100 = 1 USDC). Supports up to eight digits."
+                  },
+                  "amount_details": {
+                    "description": "Provides industry-specific information about the amount.",
+                    "type": "object",
+                    "properties": {
+                      "discount_amount": {
+                        "description": "The total discount applied on the transaction, in the smallest currency unit. An integer greater than 0. Mutually exclusive with per-line-item `discount_amount`.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "enforce_arithmetic_validation": {
+                        "description": "Set to `false` to return arithmetic validation errors in the response without failing the request. Omit or set to `true` to return a 400 error when validation fails.",
+                        "type": "boolean"
+                      },
+                      "line_items": {
+                        "description": "A list of line items for the PaymentIntent. Maximum of 200 line items.",
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "discount_amount": {
+                              "description": "The discount applied on this line item in the smallest currency unit. Mutually exclusive with top-level `amount_details.discount_amount`.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "product_code": {
+                              "description": "The product code of the line item, such as an SKU. At most 12 characters.",
+                              "type": "string",
+                              "maxLength": 12
+                            },
+                            "product_name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "The product name of the line item. At most 1024 characters."
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The quantity of items. An integer greater than 0."
+                            },
+                            "tax": {
+                              "description": "Contains information about the tax on the item.",
+                              "type": "object",
+                              "properties": {
+                                "total_tax_amount": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "description": "The total amount of tax on this line item in the smallest currency unit. Mutually exclusive with top-level `amount_details.tax.total_tax_amount`."
+                                }
+                              },
+                              "required": ["total_tax_amount"]
+                            },
+                            "unit_cost": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "The unit cost of the line item in the smallest currency unit. An integer greater than or equal to 0."
+                            },
+                            "unit_of_measure": {
+                              "description": "A unit of measure for the line item, such as gallons or meters. At most 12 characters.",
+                              "type": "string",
+                              "maxLength": 12
+                            }
+                          },
+                          "required": ["product_name", "quantity", "unit_cost"]
+                        }
+                      },
+                      "shipping": {
+                        "description": "Contains information about the shipping portion of the amount.",
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "description": "The cost of shipping in the smallest currency unit.",
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "from_postal_code": {
+                            "description": "Postal code of where the good is being shipped from. At most 10 characters.",
+                            "type": "string",
+                            "maxLength": 10
+                          },
+                          "to_postal_code": {
+                            "description": "Postal code of where the good is being shipped to. At most 10 characters.",
+                            "type": "string",
+                            "maxLength": 10
+                          }
+                        }
+                      },
+                      "tax": {
+                        "description": "Contains information about the tax portion of the amount.",
+                        "type": "object",
+                        "properties": {
+                          "total_tax_amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "The total amount of tax on the transaction in the smallest currency unit. Mutually exclusive with per-line-item tax amounts."
+                          }
+                        },
+                        "required": ["total_tax_amount"]
+                      }
+                    }
+                  },
+                  "application_fee_amount": {
+                    "description": "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "automatic_payment_methods": {
+                    "description": "When enabled, this PaymentIntent accepts payment methods that are compatible with its other parameters.",
+                    "type": "object",
+                    "properties": {
+                      "allow_redirects": {
+                        "description": "Controls whether this PaymentIntent accepts redirect-based payment methods. Defaults to `always`.",
+                        "type": "string",
+                        "enum": ["always", "never"]
+                      },
+                      "enabled": {
+                        "type": "boolean",
+                        "description": "Whether this feature is enabled."
+                      }
+                    },
+                    "required": ["enabled"]
+                  },
+                  "capture_method": {
+                    "description": "Controls when funds are captured from the customer's account. `automatic` captures when the customer authorizes the payment. `automatic_async` (the default) captures asynchronously on authorization. `manual` places a hold and captures later.",
+                    "type": "string",
+                    "enum": ["automatic", "automatic_async", "manual"]
+                  },
+                  "confirm": {
+                    "description": "Set to `true` to attempt to confirm this PaymentIntent immediately. Defaults to `false`.",
+                    "type": "boolean"
+                  },
+                  "confirmation_method": {
+                    "description": "Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation. `automatic` (the default) is confirmable with a publishable key. `manual` requires secret-key confirmation for each attempt.",
+                    "type": "string",
+                    "enum": ["automatic", "manual"]
+                  },
+                  "confirmation_token": {
+                    "description": "ID of the ConfirmationToken used to confirm this PaymentIntent.",
+                    "type": "string"
+                  },
+                  "currency": {
+                    "default": "usdc",
+                    "description": "Currency code, in lowercase. Defaults to `usdc`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "customer": {
+                    "description": "ID of the Customer this PaymentIntent belongs to, if one exists. Payment methods attached to other Customers cannot be used with this PaymentIntent.",
+                    "type": "string"
+                  },
+                  "customer_account": {
+                    "description": "ID of the Account representing the customer that this PaymentIntent belongs to, if one exists.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "type": "string"
+                  },
+                  "error_on_requires_action": {
+                    "description": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`. Accepted for API compatibility; it currently has no effect.",
+                    "type": "boolean"
+                  },
+                  "excluded_payment_method_types": {
+                    "description": "The list of payment method types to exclude from use with this payment.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "hooks": {
+                    "description": "Automations to run during the PaymentIntent lifecycle.",
+                    "type": "object",
+                    "properties": {
+                      "inputs": {
+                        "description": "Arguments passed into automations.",
+                        "type": "object",
+                        "properties": {
+                          "tax": {
+                            "description": "Tax arguments for automations.",
+                            "type": "object",
+                            "properties": {
+                              "calculation": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The TaxCalculation ID."
+                              }
+                            },
+                            "required": ["calculation"]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "mandate": {
+                    "description": "ID of the mandate to be used for this payment. Accepted for API compatibility; it currently has no effect.",
+                    "type": "string"
+                  },
+                  "mandate_data": {
+                    "description": "Details about the mandate to create. Accepted for API compatibility; it currently has no effect.",
+                    "type": "object",
+                    "properties": {
+                      "customer_acceptance": {
+                        "type": "object",
+                        "properties": {
+                          "accepted_at": {
+                            "description": "The time at which the customer accepted the mandate.",
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "offline": {
+                            "description": "Details of a mandate accepted offline. Takes no fields.",
+                            "type": "object",
+                            "properties": {}
+                          },
+                          "online": {
+                            "description": "Details of a mandate accepted online.",
+                            "type": "object",
+                            "properties": {
+                              "ip_address": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The IP address from which the mandate was accepted by the customer."
+                              },
+                              "user_agent": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The user agent of the browser from which the mandate was accepted by the customer."
+                              }
+                            },
+                            "required": ["ip_address", "user_agent"]
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["online", "offline"],
+                            "description": "The type of customer acceptance information included with the mandate. One of `online` or `offline`."
+                          }
+                        },
+                        "required": ["type"],
+                        "description": "Details about the customer's acceptance of the mandate."
+                      }
+                    },
+                    "required": ["customer_acceptance"]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "off_session": {
+                    "description": "Set to `true` to indicate that the customer isn't in your checkout flow during this payment attempt. Accepted for API compatibility; it currently has no effect.",
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "on_behalf_of": {
+                    "description": "The connected account ID for which these funds are intended.",
+                    "type": "string"
+                  },
+                  "payment_details": {
+                    "description": "Provides industry-specific information about the charge.",
+                    "type": "object",
+                    "properties": {
+                      "customer_reference": {
+                        "description": "A unique value to identify the customer.",
+                        "type": "string"
+                      },
+                      "order_reference": {
+                        "description": "A unique value assigned by the business to identify the transaction.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "payment_method": {
+                    "description": "ID of the payment method to attach to this PaymentIntent. If the payment method is attached to a Customer, you must also provide that Customer's ID.",
+                    "type": "string"
+                  },
+                  "payment_method_configuration": {
+                    "description": "The ID of the payment method configuration to use with this PaymentIntent.",
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "payment_method_data": {
+                    "description": "If provided, this hash is used to create a PaymentMethod, which is set as the `payment_method` of this PaymentIntent.",
+                    "type": "object",
+                    "properties": {
+                      "allow_redisplay": {
+                        "description": "Indicates whether this payment method can be shown again to its customer in a checkout flow. Accepted for API compatibility; it currently has no effect.",
+                        "type": "string",
+                        "enum": ["always", "limited", "unspecified"]
+                      },
+                      "billing_details": {
+                        "description": "Billing information associated with the PaymentMethod.",
+                        "type": "object",
+                        "properties": {
+                          "address": {
+                            "description": "Billing address.",
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "email": {
+                            "description": "Email address.",
+                            "type": "string",
+                            "maxLength": 800,
+                            "format": "email"
+                          },
+                          "name": {
+                            "description": "Full name.",
+                            "type": "string"
+                          },
+                          "phone": {
+                            "description": "Billing phone number (including extension).",
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "description": "Taxpayer identification number.",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "crypto": {
+                        "description": "Options for a `crypto` PaymentMethod. Takes no fields.",
+                        "type": "object",
+                        "properties": {}
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "shared_payment_granted_token": {
+                        "description": "ID of a granted shared payment token to pay with.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "The type of the PaymentMethod. Use `crypto`.",
+                        "type": "string",
+                        "enum": ["crypto"]
+                      }
+                    }
+                  },
+                  "payment_method_options": {
+                    "description": "Payment-method-specific configuration for this PaymentIntent.",
+                    "type": "object",
+                    "properties": {
+                      "crypto": {
+                        "description": "If this PaymentIntent's `payment_method_types` includes `crypto`, this hash contains configuration applied to each payment attempt of that type.",
+                        "type": "object",
+                        "properties": {
+                          "setup_future_usage": {
+                            "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method. Use `none` to override a top-level `setup_future_usage` value for this payment method.",
+                            "type": "string",
+                            "enum": ["none"]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "payment_method_types": {
+                    "description": "The list of payment method types that this PaymentIntent can use. Pass `crypto`.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["crypto"]
+                    }
+                  },
+                  "radar_options": {
+                    "description": "Options to configure risk assessment.",
+                    "type": "object",
+                    "properties": {
+                      "session": {
+                        "description": "A session snapshot of browser and device details used for risk assessment.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "receipt_email": {
+                    "description": "Email address to send the receipt to.",
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "return_url": {
+                    "description": "The URL to redirect your customer back to after they authenticate or cancel their payment.",
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "setup_future_usage": {
+                    "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
+                    "type": "string",
+                    "enum": ["off_session", "on_session"]
+                  },
+                  "shipping": {
+                    "description": "Shipping information for this PaymentIntent.",
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                            "type": "string"
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "type": "string"
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "type": "string"
+                          }
+                        },
+                        "description": "Shipping address."
+                      },
+                      "carrier": {
+                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Recipient name."
+                      },
+                      "phone": {
+                        "description": "Recipient phone (including extension).",
+                        "type": "string"
+                      },
+                      "tracking_number": {
+                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["address", "name"]
+                  },
+                  "statement_descriptor": {
+                    "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "statement_descriptor_suffix": {
+                    "description": "Suffix retained for API compatibility with statement descriptors.",
+                    "type": "string"
+                  },
+                  "transfer_data": {
+                    "description": "Parameters used to automatically create a Transfer when the payment succeeds. Used with connected accounts.",
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "description": "The amount transferred automatically when the payment succeeds. Capped at the total transaction amount. If omitted, the full amount is transferred.",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": {
+                        "description": "An arbitrary string attached to the transfer.",
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "If specified, successful payments are attributed to the destination account for tax reporting, and funds are transferred to that account after payment success."
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs attached to the transfer.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "payment_data": {
+                        "description": "Data used to populate the destination payment.",
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "description": "An arbitrary string attached to the destination payment.",
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "description": "Set of key-value pairs attached to the destination payment.",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": ["destination"]
+                  },
+                  "transfer_group": {
+                    "description": "A string that identifies the resulting payment as part of a group.",
+                    "type": "string"
+                  },
+                  "use_stripe_sdk": {
+                    "description": "Accepted for API compatibility; it currently has no effect.",
+                    "type": "boolean"
+                  }
+                },
+                "required": ["amount"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetPaymentIntents",
+        "summary": "List all PaymentIntents",
+        "description": "Returns a list of PaymentIntents.",
+        "tags": ["Payment Intents"],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return PaymentIntents that were created during the given date interval.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "Only return PaymentIntents for the customer specified by this customer ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customer_account",
+            "in": "query",
+            "required": false,
+            "description": "Only return PaymentIntents for the account representing the customer specified by this ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only return PaymentIntents with this status. `incomplete` matches every status other than `succeeded` and `canceled`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "canceled",
+                "processing",
+                "requires_action",
+                "requires_capture",
+                "requires_confirmation",
+                "requires_payment_method",
+                "succeeded",
+                "incomplete"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentIntent"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment_intents/{intent}": {
+      "post": {
+        "operationId": "PostPaymentIntentsIntent",
+        "summary": "Update a PaymentIntent",
+        "description": "Updates properties on a PaymentIntent object without confirming. A PaymentIntent can only be updated while its status is `requires_payment_method`, `requires_confirmation`, or `requires_action`.",
+        "tags": ["Payment Intents"],
+        "parameters": [
+          {
+            "name": "intent",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "Amount intended to be collected by this PaymentIntent. A positive integer in the smallest currency unit. For USDC this is cents (100 = 1 USDC). Supports up to eight digits.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 99999999
+                  },
+                  "amount_details": {
+                    "description": "Provides industry-specific information about the amount.",
+                    "type": "object",
+                    "properties": {
+                      "discount_amount": {
+                        "description": "The total discount applied on the transaction, in the smallest currency unit. An integer greater than 0. Mutually exclusive with per-line-item `discount_amount`.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "enforce_arithmetic_validation": {
+                        "description": "Set to `false` to return arithmetic validation errors in the response without failing the request. Omit or set to `true` to return a 400 error when validation fails.",
+                        "type": "boolean"
+                      },
+                      "line_items": {
+                        "description": "A list of line items for the PaymentIntent. Maximum of 200 line items.",
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "discount_amount": {
+                              "description": "The discount applied on this line item in the smallest currency unit. Mutually exclusive with top-level `amount_details.discount_amount`.",
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "product_code": {
+                              "description": "The product code of the line item, such as an SKU. At most 12 characters.",
+                              "type": "string",
+                              "maxLength": 12
+                            },
+                            "product_name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "The product name of the line item. At most 1024 characters."
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "description": "The quantity of items. An integer greater than 0."
+                            },
+                            "tax": {
+                              "description": "Contains information about the tax on the item.",
+                              "type": "object",
+                              "properties": {
+                                "total_tax_amount": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "description": "The total amount of tax on this line item in the smallest currency unit. Mutually exclusive with top-level `amount_details.tax.total_tax_amount`."
+                                }
+                              },
+                              "required": ["total_tax_amount"]
+                            },
+                            "unit_cost": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "description": "The unit cost of the line item in the smallest currency unit. An integer greater than or equal to 0."
+                            },
+                            "unit_of_measure": {
+                              "description": "A unit of measure for the line item, such as gallons or meters. At most 12 characters.",
+                              "type": "string",
+                              "maxLength": 12
+                            }
+                          },
+                          "required": ["product_name", "quantity", "unit_cost"]
+                        }
+                      },
+                      "shipping": {
+                        "description": "Contains information about the shipping portion of the amount.",
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "description": "The cost of shipping in the smallest currency unit.",
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "from_postal_code": {
+                            "description": "Postal code of where the good is being shipped from. At most 10 characters.",
+                            "type": "string",
+                            "maxLength": 10
+                          },
+                          "to_postal_code": {
+                            "description": "Postal code of where the good is being shipped to. At most 10 characters.",
+                            "type": "string",
+                            "maxLength": 10
+                          }
+                        }
+                      },
+                      "tax": {
+                        "description": "Contains information about the tax portion of the amount.",
+                        "type": "object",
+                        "properties": {
+                          "total_tax_amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "The total amount of tax on the transaction in the smallest currency unit. Mutually exclusive with per-line-item tax amounts."
+                          }
+                        },
+                        "required": ["total_tax_amount"]
+                      }
+                    }
+                  },
+                  "application_fee_amount": {
+                    "description": "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "capture_method": {
+                    "description": "Controls when funds are captured from the customer's account. `automatic` captures when the customer authorizes the payment. `automatic_async` (the default) captures asynchronously on authorization. `manual` places a hold and captures later.",
+                    "type": "string",
+                    "enum": ["automatic", "automatic_async", "manual"]
+                  },
+                  "currency": {
+                    "description": "Currency code, in lowercase. Use `usdc`.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "customer": {
+                    "description": "ID of the Customer this PaymentIntent belongs to, if one exists. Payment methods attached to other Customers cannot be used with this PaymentIntent.",
+                    "type": "string"
+                  },
+                  "customer_account": {
+                    "description": "ID of the Account representing the customer that this PaymentIntent belongs to, if one exists.",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
+                    "type": "string"
+                  },
+                  "excluded_payment_method_types": {
+                    "description": "The list of payment method types to exclude from use with this payment.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "hooks": {
+                    "description": "Automations to run during the PaymentIntent lifecycle.",
+                    "type": "object",
+                    "properties": {
+                      "inputs": {
+                        "description": "Arguments passed into automations.",
+                        "type": "object",
+                        "properties": {
+                          "tax": {
+                            "description": "Tax arguments for automations.",
+                            "type": "object",
+                            "properties": {
+                              "calculation": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The TaxCalculation ID."
+                              }
+                            },
+                            "required": ["calculation"]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "payment_details": {
+                    "description": "Provides industry-specific information about the charge.",
+                    "type": "object",
+                    "properties": {
+                      "customer_reference": {
+                        "description": "A unique value to identify the customer.",
+                        "type": "string"
+                      },
+                      "order_reference": {
+                        "description": "A unique value assigned by the business to identify the transaction.",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "payment_method": {
+                    "description": "ID of the payment method to attach to this PaymentIntent. If the payment method is attached to a Customer, you must also provide that Customer's ID.",
+                    "type": "string"
+                  },
+                  "payment_method_configuration": {
+                    "description": "The ID of the payment method configuration to use with this PaymentIntent.",
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "payment_method_data": {
+                    "description": "If provided, this hash is used to create a PaymentMethod, which is set as the `payment_method` of this PaymentIntent.",
+                    "type": "object",
+                    "properties": {
+                      "allow_redisplay": {
+                        "description": "Indicates whether this payment method can be shown again to its customer in a checkout flow. Accepted for API compatibility; it currently has no effect.",
+                        "type": "string",
+                        "enum": ["always", "limited", "unspecified"]
+                      },
+                      "billing_details": {
+                        "description": "Billing information associated with the PaymentMethod.",
+                        "type": "object",
+                        "properties": {
+                          "address": {
+                            "description": "Billing address.",
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "email": {
+                            "description": "Email address.",
+                            "type": "string",
+                            "maxLength": 800,
+                            "format": "email"
+                          },
+                          "name": {
+                            "description": "Full name.",
+                            "type": "string"
+                          },
+                          "phone": {
+                            "description": "Billing phone number (including extension).",
+                            "type": "string"
+                          },
+                          "tax_id": {
+                            "description": "Taxpayer identification number.",
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "crypto": {
+                        "description": "Options for a `crypto` PaymentMethod. Takes no fields.",
+                        "type": "object",
+                        "properties": {}
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "shared_payment_granted_token": {
+                        "description": "ID of a granted shared payment token to pay with.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "The type of the PaymentMethod. Use `crypto`.",
+                        "type": "string",
+                        "enum": ["crypto"]
+                      }
+                    }
+                  },
+                  "payment_method_options": {
+                    "description": "Payment-method-specific configuration for this PaymentIntent.",
+                    "type": "object",
+                    "properties": {
+                      "crypto": {
+                        "description": "If this PaymentIntent's `payment_method_types` includes `crypto`, this hash contains configuration applied to each payment attempt of that type.",
+                        "type": "object",
+                        "properties": {
+                          "setup_future_usage": {
+                            "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method. Use `none` to override a top-level `setup_future_usage` value for this payment method.",
+                            "type": "string",
+                            "enum": ["none"]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "payment_method_types": {
+                    "description": "The list of payment method types that this PaymentIntent can use. Pass `crypto`.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["crypto"]
+                    }
+                  },
+                  "receipt_email": {
+                    "description": "Email address to send the receipt to.",
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "setup_future_usage": {
+                    "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
+                    "type": "string",
+                    "enum": ["off_session", "on_session"]
+                  },
+                  "shipping": {
+                    "description": "Shipping information for this PaymentIntent.",
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "type": "string"
+                          },
+                          "country": {
+                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                            "type": "string"
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "type": "string"
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "type": "string"
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "type": "string"
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "type": "string"
+                          }
+                        },
+                        "description": "Shipping address."
+                      },
+                      "carrier": {
+                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Recipient name."
+                      },
+                      "phone": {
+                        "description": "Recipient phone (including extension).",
+                        "type": "string"
+                      },
+                      "tracking_number": {
+                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["address", "name"]
+                  },
+                  "statement_descriptor": {
+                    "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.",
+                    "type": "string",
+                    "maxLength": 22
+                  },
+                  "statement_descriptor_suffix": {
+                    "description": "Suffix retained for API compatibility with statement descriptors.",
+                    "type": "string"
+                  },
+                  "transfer_data": {
+                    "description": "Updates transfer data when a Transfer will be created after payment success. `destination` can only be set at create time.",
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "description": "The amount transferred automatically when the payment succeeds. Capped at the total transaction amount. If omitted, the full amount is transferred.",
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "description": {
+                        "description": "An arbitrary string attached to the transfer.",
+                        "type": "string"
+                      },
+                      "metadata": {
+                        "description": "Set of key-value pairs attached to the transfer.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "payment_data": {
+                        "description": "Data used to populate the destination payment.",
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "description": "An arbitrary string attached to the destination payment.",
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "description": "Set of key-value pairs attached to the destination payment.",
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "transfer_group": {
+                    "description": "A string that identifies the resulting payment as part of a group.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "GetPaymentIntentsIntent",
+        "summary": "Retrieve a PaymentIntent",
+        "description": "Retrieves the details of a PaymentIntent that has previously been created.",
+        "tags": ["Payment Intents"],
+        "parameters": [
+          {
+            "name": "intent",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_secret",
+            "in": "query",
+            "required": false,
+            "description": "The client secret of the PaymentIntent. Required when retrieving with a publishable key.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment_intents/{intent}/cancel": {
+      "post": {
+        "operationId": "PostPaymentIntentsIntentCancel",
+        "summary": "Cancel a PaymentIntent",
+        "description": "Cancels a PaymentIntent whose status is `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action`, or (in rare cases) `processing`. After cancellation, no additional charges are made and operations on the PaymentIntent fail with an error.",
+        "tags": ["Payment Intents"],
+        "parameters": [
+          {
+            "name": "intent",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cancellation_reason": {
+                    "description": "Reason for canceling this PaymentIntent.",
+                    "type": "string",
+                    "enum": [
+                      "abandoned",
+                      "duplicate",
+                      "fraudulent",
+                      "requested_by_customer"
+                    ]
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment_intents/{intent}/amount_details_line_items": {
+      "get": {
+        "operationId": "GetPaymentIntentsIntentAmountDetailsLineItems",
+        "summary": "List amount details line items",
+        "description": "Lists all line items under `amount_details` for a given PaymentIntent.",
+        "tags": ["Payment Intents"],
+        "parameters": [
+          {
+            "name": "intent",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentIntentAmountDetailsLineItem"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
                 }
               }
             }
@@ -7802,7 +9955,7 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "failed", "succeeded"]
+            "enum": ["pending", "succeeded", "failed"]
           },
           "transfer": {
             "type": ["string", "null"]
@@ -8234,8 +10387,8 @@
           "token_currency": {
             "type": ["string", "null"],
             "enum": [
-              "usdc",
               "phantom_cash",
+              "usdc",
               "usdg",
               "usdp",
               "usdsui",
@@ -8388,9 +10541,9 @@
             "type": ["string", "null"],
             "enum": [
               "pending",
-              "failed",
               "requires_action",
               "succeeded",
+              "failed",
               "canceled",
               null
             ]
@@ -9223,7 +11376,7 @@
               "status": {
                 "description": "Verification status, one of pending, verified, unverified, or unavailable.",
                 "type": "string",
-                "enum": ["verified", "pending", "unavailable", "unverified"]
+                "enum": ["pending", "verified", "unavailable", "unverified"]
               },
               "verified_address": {
                 "description": "Verified address.",
@@ -9985,7 +12138,7 @@
           "status": {
             "description": "The status of the most recent automated tax calculation for this invoice.",
             "type": ["string", "null"],
-            "enum": ["requires_location_inputs", "complete", "failed", null]
+            "enum": ["failed", "requires_location_inputs", "complete", null]
           }
         },
         "required": [
@@ -11006,7 +13159,7 @@
           "type": {
             "description": "Type of payment object associated with this invoice payment.",
             "type": "string",
-            "enum": ["payment_intent", "charge", "payment_record"]
+            "enum": ["charge", "payment_intent", "payment_record"]
           }
         },
         "required": ["charge", "payment_intent", "payment_record", "type"]
@@ -11832,10 +13985,10 @@
           "cancellation_reason": {
             "type": ["string", "null"],
             "enum": [
-              "automatic",
               "fraudulent",
               "duplicate",
               "requested_by_customer",
+              "automatic",
               "abandoned",
               "expired",
               "failed_invoice",

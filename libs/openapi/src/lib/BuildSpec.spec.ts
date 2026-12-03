@@ -56,6 +56,9 @@ describe('BuildSpec', () => {
 
   it('describes every declared endpoint', () => {
     expect(Object.keys(spec.paths)).toEqual([
+      '/v1/charges',
+      '/v1/charges/{charge}/capture',
+      '/v1/charges/{charge}',
       '/v1/customers',
       '/v1/customers/{customer}',
       '/v1/invoiceitems',
@@ -66,6 +69,10 @@ describe('BuildSpec', () => {
       '/v1/invoices/{invoice}/pay',
       '/v1/invoices/{invoice}/void',
       '/v1/invoices/{invoice}',
+      '/v1/payment_intents',
+      '/v1/payment_intents/{intent}',
+      '/v1/payment_intents/{intent}/cancel',
+      '/v1/payment_intents/{intent}/amount_details_line_items',
       '/v1/prices',
       '/v1/prices/{price}',
       '/v1/products',

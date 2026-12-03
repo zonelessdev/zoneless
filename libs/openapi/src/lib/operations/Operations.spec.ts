@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApiOperation } from '../OpenApi';
+import { CHARGE_OPERATIONS } from './charges';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { INVOICE_ITEM_OPERATIONS } from './invoiceItems';
 import { INVOICE_OPERATIONS } from './invoices';
+import { PAYMENT_INTENT_OPERATIONS } from './paymentIntents';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
@@ -16,6 +18,16 @@ const RESOURCES: {
   mountPath: string;
   operations: ApiOperation[];
 }[] = [
+  {
+    routeFile: 'charges.routes.ts',
+    mountPath: '/v1/charges',
+    operations: CHARGE_OPERATIONS,
+  },
+  {
+    routeFile: 'paymentIntents.routes.ts',
+    mountPath: '/v1/payment_intents',
+    operations: PAYMENT_INTENT_OPERATIONS,
+  },
   {
     routeFile: 'customers.routes.ts',
     mountPath: '/v1/customers',

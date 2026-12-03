@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AddressSchema } from './AddressSchema';
 import {
   CheckoutSessionAutomaticTaxSchema,
   CheckoutSessionTransferDataSchema,
@@ -255,34 +256,8 @@ const InvoiceShippingCostSchema = z
     }
   );
 
-const InvoiceAddressSchema = z.object({
-  city: z
-    .string()
-    .optional()
-    .describe('City, district, suburb, town, or village.'),
-  country: z
-    .string()
-    .optional()
-    .describe('Two-letter country code (ISO 3166-1 alpha-2).'),
-  line1: z
-    .string()
-    .optional()
-    .describe('Address line 1, such as the street, PO Box, or company name.'),
-  line2: z
-    .string()
-    .optional()
-    .describe(
-      'Address line 2, such as the apartment, suite, unit, or building.'
-    ),
-  postal_code: z.string().optional().describe('ZIP or postal code.'),
-  state: z
-    .string()
-    .optional()
-    .describe('State, county, province, or region (ISO 3166-2).'),
-});
-
 const InvoiceShippingDetailsSchema = z.object({
-  address: InvoiceAddressSchema.describe('Shipping address.'),
+  address: AddressSchema.describe('Shipping address.'),
   name: z.string().min(1).describe('Recipient name.'),
   phone: z
     .string()
