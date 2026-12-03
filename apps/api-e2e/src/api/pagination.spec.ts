@@ -1,0 +1,103 @@
+import { AxiosInstance } from 'axios';
+import { CreatePlatform, Platform } from '../support/Api';
+
+const CUSTOMERS = 7;
+
+interface Page {
+  data: { id: string }[];
+  has_more: boolean;
+}
+
+/** Follows `starting_after` from the first page to the last. */
+async function PageForwards(
+  api: AxiosInstance,
+  path: string,
+  limit: number
+): Promise<string[]> {
+  const ids: string[] = [];
+  let page: Page = { data: [], has_more: true };
+  while (page.has_more) {
+    ({ data: page } = await api.get<Page>(path, {
+      params: { limit, starting_after: ids[ids.length - 1] },
+    }));
+    ids.push(...page.data.map((item) => item.id));
+  }
+  return ids;
+}
+
+async function ListAll(api: AxiosInstance, path: string): Promise<string[]> {
+  const { data } = await api.get<Page>(path, { params: { limit: 100 } });
+  expect(data.has_more).toBe(false);
+  return data.data.map((item) => item.id);
+}
+
+// The customers are created within a second or two, so most of them share a
+// `created` timestamp. A cursor has to tell them apart.
+describe('Paging through objects created in the same second', () => {
+  let platform: Platform;
+  let created: string[];
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Pagination E2E');
+    created = [];
+    for (let index = 0; index < CUSTOMERS; index++) {
+      const { data } = await platform.api.post('/customers', {
+        email: `customer${index}@example.com`,
+      });
+      created.push(data.id);
+    }
+  });
+
+  it('lists the newest first', async () => {
+    expect(await ListAll(platform.api, '/customers')).toEqual(
+      [...created].reverse()
+    );
+  });
+
+  it.each([1, 2, 3])(
+    'reaches every customer once, %i at a time',
+    async (limit) => {
+      expect(await PageForwards(platform.api, '/customers', limit)).toEqual(
+        [...created].reverse()
+      );
+    }
+  );
+
+  it('returns the page just before an ending_before cursor', async () => {
+    const all = await ListAll(platform.api, '/customers');
+
+    const { data: middle } = await platform.api.get<Page>('/customers', {
+      params: { limit: 2, ending_before: all[4] },
+    });
+    const { data: first } = await platform.api.get<Page>('/customers', {
+      params: { limit: 2, ending_before: all[2] },
+    });
+    const { data: none } = await platform.api.get<Page>('/customers', {
+      params: { limit: 2, ending_before: all[0] },
+    });
+
+    expect(middle.data.map((item) => item.id)).toEqual([all[2], all[3]]);
+    expect(middle.has_more).toBe(true);
+    expect(first.data.map((item) => item.id)).toEqual([all[0], all[1]]);
+    expect(first.has_more).toBe(false);
+    expect(none).toMatchObject({ data: [], has_more: false });
+  });
+
+  it('reaches every event once', async () => {
+    const all = await ListAll(platform.api, '/events');
+
+    expect(all).toHaveLength(CUSTOMERS);
+    expect(await PageForwards(platform.api, '/events', 2)).toEqual(all);
+  });
+
+  it('keeps a filter while paging', async () => {
+    const { data } = await platform.api.get<Page>('/customers', {
+      params: { limit: 100, email: 'customer3@example.com' },
+    });
+
+    expect(data.data.map((item) => item.id)).toEqual([created[3]]);
+    expect(
+      await PageForwards(platform.api, '/events?type=customer.created', 3)
+    ).toHaveLength(CUSTOMERS);
+  });
+});

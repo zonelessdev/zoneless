@@ -18,7 +18,6 @@ export interface QueryParameters {
   orderBy?: { key: string; direction?: 'asc' | 'desc' }[];
   data?: { [key: string]: any };
   limit?: number;
-  startAfter?: number;
-  startAt?: number;
-  endAt?: number;
+  /** ID of the document to start after, in the order `orderBy` gives. */
+  startAfter?: string;
 }
