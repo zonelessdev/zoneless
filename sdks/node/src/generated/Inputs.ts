@@ -1544,6 +1544,70 @@ export type CreateSubscriptionInput = {
     quantity?: number | undefined;
     tax_rates?: string[] | undefined;
   }[];
+  backdate_start_date?: number | undefined;
+  billing_cycle_anchor?: number | undefined;
+  billing_cycle_anchor_config?:
+    | {
+        day_of_month: number;
+        hour?: number | undefined;
+        minute?: number | undefined;
+        month?: number | undefined;
+        second?: number | undefined;
+      }
+    | undefined;
+  billing_mode?:
+    | {
+        type: 'classic' | 'flexible';
+        flexible?:
+          | { proration_discounts?: 'included' | 'itemized' | undefined }
+          | undefined;
+      }
+    | undefined;
+  billing_schedules?:
+    | {
+        bill_until: {
+          type: 'duration' | 'timestamp';
+          duration?:
+            | {
+                interval: 'hour' | 'day' | 'week' | 'month' | 'year';
+                interval_count?: number | undefined;
+              }
+            | undefined;
+          timestamp?: number | undefined;
+        };
+        applies_to?:
+          | { type: 'price'; price?: string | undefined }[]
+          | undefined;
+        key?: string | undefined;
+      }[]
+    | undefined;
+  billing_thresholds?:
+    | {
+        amount_gte?: number | undefined;
+        reset_billing_cycle_anchor?: boolean | undefined;
+      }
+    | undefined;
+  currency?: string | undefined;
+  customer?: string | undefined;
+  customer_account?: string | undefined;
+  default_tax_rates?: string[] | undefined;
+  discounts?:
+    | {
+        coupon?: string | undefined;
+        discount?: string | undefined;
+        promotion_code?: string | undefined;
+      }[]
+    | undefined;
+  payment_behavior?:
+    | 'allow_incomplete'
+    | 'default_incomplete'
+    | 'error_if_incomplete'
+    | undefined;
+  proration_behavior?: 'none' | 'create_prorations' | undefined;
+  transfer_data?:
+    | { destination: string; amount_percent?: number | undefined }
+    | undefined;
+  trial_period_days?: number | undefined;
   add_invoice_items?:
     | {
         discountable?: boolean | undefined;
@@ -1594,49 +1658,6 @@ export type CreateSubscriptionInput = {
           | undefined;
       }
     | undefined;
-  backdate_start_date?: number | undefined;
-  billing_cycle_anchor?: number | undefined;
-  billing_cycle_anchor_config?:
-    | {
-        day_of_month: number;
-        hour?: number | undefined;
-        minute?: number | undefined;
-        month?: number | undefined;
-        second?: number | undefined;
-      }
-    | undefined;
-  billing_mode?:
-    | {
-        type: 'classic' | 'flexible';
-        flexible?:
-          | { proration_discounts?: 'included' | 'itemized' | undefined }
-          | undefined;
-      }
-    | undefined;
-  billing_schedules?:
-    | {
-        bill_until: {
-          type: 'duration' | 'timestamp';
-          duration?:
-            | {
-                interval: 'hour' | 'day' | 'week' | 'month' | 'year';
-                interval_count?: number | undefined;
-              }
-            | undefined;
-          timestamp?: number | undefined;
-        };
-        applies_to?:
-          | { type: 'price'; price?: string | undefined }[]
-          | undefined;
-        key?: string | undefined;
-      }[]
-    | undefined;
-  billing_thresholds?:
-    | {
-        amount_gte?: number | undefined;
-        reset_billing_cycle_anchor?: boolean | undefined;
-      }
-    | undefined;
   cancel_at?:
     | number
     | 'max_billed_until'
@@ -1645,21 +1666,10 @@ export type CreateSubscriptionInput = {
     | undefined;
   cancel_at_period_end?: boolean | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
-  currency?: string | undefined;
-  customer?: string | undefined;
-  customer_account?: string | undefined;
   days_until_due?: number | undefined;
   default_payment_method?: string | undefined;
   default_source?: string | undefined;
-  default_tax_rates?: string[] | undefined;
   description?: string | undefined;
-  discounts?:
-    | {
-        coupon?: string | undefined;
-        discount?: string | undefined;
-        promotion_code?: string | undefined;
-      }[]
-    | undefined;
   invoice_settings?:
     | {
         account_tax_ids?: string[] | undefined;
@@ -1674,11 +1684,6 @@ export type CreateSubscriptionInput = {
   metadata?: Record<string, string> | undefined;
   off_session?: boolean | undefined;
   on_behalf_of?: string | undefined;
-  payment_behavior?:
-    | 'allow_incomplete'
-    | 'default_incomplete'
-    | 'error_if_incomplete'
-    | undefined;
   payment_settings?:
     | {
         payment_method_options?:
@@ -1694,13 +1699,8 @@ export type CreateSubscriptionInput = {
         interval_count?: number | undefined;
       }
     | undefined;
-  proration_behavior?: 'none' | 'create_prorations' | undefined;
-  transfer_data?:
-    | { destination: string; amount_percent?: number | undefined }
-    | undefined;
   trial_end?: number | 'now' | undefined;
   trial_from_plan?: boolean | undefined;
-  trial_period_days?: number | undefined;
   trial_settings?:
     | {
         end_behavior: {
@@ -2167,8 +2167,6 @@ export type ListSubscriptionItemsInput = {
 };
 
 export type ListSubscriptionsInput = {
-  automatic_tax?: { enabled: boolean } | undefined;
-  collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   created?:
     | {
         gt?: number | undefined;
@@ -2193,12 +2191,14 @@ export type ListSubscriptionsInput = {
         lte?: number | undefined;
       }
     | undefined;
-  customer?: string | undefined;
-  customer_account?: string | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
-  price?: string | undefined;
   starting_after?: string | undefined;
+  automatic_tax?: { enabled: boolean } | undefined;
+  collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
+  customer?: string | undefined;
+  customer_account?: string | undefined;
+  price?: string | undefined;
   status?:
     | 'all'
     | 'active'
@@ -3271,6 +3271,118 @@ export type UpdateProductInput = {
 };
 
 export type UpdateSubscriptionInput = {
+  billing_cycle_anchor?: 'now' | 'unchanged' | undefined;
+  billing_schedules?:
+    | {
+        applies_to?:
+          | { type: 'price'; price?: string | undefined }[]
+          | undefined;
+        key?: string | undefined;
+        bill_until?:
+          | {
+              type: 'duration' | 'timestamp';
+              duration?:
+                | {
+                    interval: 'hour' | 'day' | 'week' | 'month' | 'year';
+                    interval_count?: number | undefined;
+                  }
+                | undefined;
+              timestamp?: number | undefined;
+            }
+          | undefined;
+      }[]
+    | undefined;
+  billing_thresholds?:
+    | ''
+    | {
+        amount_gte?: number | undefined;
+        reset_billing_cycle_anchor?: boolean | undefined;
+      }
+    | undefined;
+  cancellation_details?:
+    | {
+        comment?: string | undefined;
+        feedback?:
+          | 'other'
+          | 'customer_service'
+          | 'low_quality'
+          | 'missing_features'
+          | 'switched_service'
+          | 'too_complex'
+          | 'too_expensive'
+          | 'unused'
+          | undefined;
+      }
+    | undefined;
+  default_tax_rates?: '' | string[] | undefined;
+  discounts?:
+    | ''
+    | {
+        coupon?: string | undefined;
+        discount?: string | undefined;
+        promotion_code?: string | undefined;
+      }[]
+    | undefined;
+  items?:
+    | {
+        id?: string | undefined;
+        billing_thresholds?: '' | { usage_gte: number } | undefined;
+        clear_usage?: boolean | undefined;
+        deleted?: boolean | undefined;
+        discounts?:
+          | ''
+          | {
+              coupon?: string | undefined;
+              discount?: string | undefined;
+              promotion_code?: string | undefined;
+            }[]
+          | undefined;
+        metadata?: Record<string, string> | undefined;
+        price?: string | undefined;
+        price_data?:
+          | {
+              currency: string;
+              product: string;
+              recurring: {
+                interval: 'hour' | 'day' | 'week' | 'month' | 'year';
+                interval_count?: number | undefined;
+              };
+              tax_behavior?:
+                | 'inclusive'
+                | 'exclusive'
+                | 'unspecified'
+                | undefined;
+              unit_amount?: number | undefined;
+              unit_amount_decimal?: string | undefined;
+            }
+          | undefined;
+        quantity?: number | undefined;
+        tax_rates?: '' | string[] | undefined;
+      }[]
+    | undefined;
+  pause_collection?:
+    | ''
+    | {
+        behavior: 'void' | 'keep_as_draft' | 'mark_uncollectible';
+        resumes_at?: number | undefined;
+      }
+    | undefined;
+  payment_behavior?:
+    | 'allow_incomplete'
+    | 'default_incomplete'
+    | 'error_if_incomplete'
+    | 'pending_if_incomplete'
+    | undefined;
+  proration_behavior?:
+    | 'none'
+    | 'create_prorations'
+    | 'always_invoice'
+    | undefined;
+  proration_date?: number | undefined;
+  transfer_data?:
+    | ''
+    | { destination: string; amount_percent?: number | undefined }
+    | undefined;
   add_invoice_items?:
     | {
         discountable?: boolean | undefined;
@@ -3321,34 +3433,6 @@ export type UpdateSubscriptionInput = {
           | undefined;
       }
     | undefined;
-  billing_cycle_anchor?: 'now' | 'unchanged' | undefined;
-  billing_schedules?:
-    | {
-        bill_until?:
-          | {
-              type: 'duration' | 'timestamp';
-              duration?:
-                | {
-                    interval: 'hour' | 'day' | 'week' | 'month' | 'year';
-                    interval_count?: number | undefined;
-                  }
-                | undefined;
-              timestamp?: number | undefined;
-            }
-          | undefined;
-        applies_to?:
-          | { type: 'price'; price?: string | undefined }[]
-          | undefined;
-        key?: string | undefined;
-      }[]
-    | undefined;
-  billing_thresholds?:
-    | ''
-    | {
-        amount_gte?: number | undefined;
-        reset_billing_cycle_anchor?: boolean | undefined;
-      }
-    | undefined;
   cancel_at?:
     | number
     | 'max_billed_until'
@@ -3356,35 +3440,11 @@ export type UpdateSubscriptionInput = {
     | 'min_period_end'
     | undefined;
   cancel_at_period_end?: boolean | undefined;
-  cancellation_details?:
-    | {
-        comment?: string | undefined;
-        feedback?:
-          | 'other'
-          | 'customer_service'
-          | 'low_quality'
-          | 'missing_features'
-          | 'switched_service'
-          | 'too_complex'
-          | 'too_expensive'
-          | 'unused'
-          | undefined;
-      }
-    | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   days_until_due?: number | undefined;
   default_payment_method?: string | undefined;
   default_source?: string | undefined;
-  default_tax_rates?: '' | string[] | undefined;
   description?: string | undefined;
-  discounts?:
-    | ''
-    | {
-        coupon?: string | undefined;
-        discount?: string | undefined;
-        promotion_code?: string | undefined;
-      }[]
-    | undefined;
   invoice_settings?:
     | {
         account_tax_ids?: string[] | undefined;
@@ -3396,59 +3456,9 @@ export type UpdateSubscriptionInput = {
           | undefined;
       }
     | undefined;
-  items?:
-    | {
-        id?: string | undefined;
-        billing_thresholds?: '' | { usage_gte: number } | undefined;
-        clear_usage?: boolean | undefined;
-        deleted?: boolean | undefined;
-        discounts?:
-          | ''
-          | {
-              coupon?: string | undefined;
-              discount?: string | undefined;
-              promotion_code?: string | undefined;
-            }[]
-          | undefined;
-        metadata?: Record<string, string> | undefined;
-        price?: string | undefined;
-        price_data?:
-          | {
-              currency: string;
-              product: string;
-              recurring: {
-                interval: 'hour' | 'day' | 'week' | 'month' | 'year';
-                interval_count?: number | undefined;
-              };
-              tax_behavior?:
-                | 'inclusive'
-                | 'exclusive'
-                | 'unspecified'
-                | undefined;
-              unit_amount?: number | undefined;
-              unit_amount_decimal?: string | undefined;
-            }
-          | undefined;
-        quantity?: number | undefined;
-        tax_rates?: '' | string[] | undefined;
-      }[]
-    | undefined;
   metadata?: Record<string, string> | undefined;
   off_session?: boolean | undefined;
   on_behalf_of?: string | undefined;
-  pause_collection?:
-    | ''
-    | {
-        behavior: 'void' | 'keep_as_draft' | 'mark_uncollectible';
-        resumes_at?: number | undefined;
-      }
-    | undefined;
-  payment_behavior?:
-    | 'allow_incomplete'
-    | 'default_incomplete'
-    | 'error_if_incomplete'
-    | 'pending_if_incomplete'
-    | undefined;
   payment_settings?:
     | {
         payment_method_options?:
@@ -3463,16 +3473,6 @@ export type UpdateSubscriptionInput = {
         interval: 'hour' | 'day' | 'week' | 'month' | 'year';
         interval_count?: number | undefined;
       }
-    | undefined;
-  proration_behavior?:
-    | 'none'
-    | 'create_prorations'
-    | 'always_invoice'
-    | undefined;
-  proration_date?: number | undefined;
-  transfer_data?:
-    | ''
-    | { destination: string; amount_percent?: number | undefined }
     | undefined;
   trial_end?: number | 'now' | undefined;
   trial_from_plan?: boolean | undefined;

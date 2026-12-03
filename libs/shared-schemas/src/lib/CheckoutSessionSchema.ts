@@ -18,13 +18,21 @@ const CheckoutSessionAfterExpirationSchema = z.object({
 });
 
 export const CheckoutSessionAutomaticTaxSchema = z.object({
-  enabled: z.boolean(),
+  enabled: z.boolean().describe('Whether tax is computed automatically.'),
   liability: z
     .object({
-      type: z.enum(['account', 'self']),
-      account: z.string().optional(),
+      type: z
+        .enum(['account', 'self'])
+        .describe('Type of the account referenced.'),
+      account: z
+        .string()
+        .optional()
+        .describe(
+          'The connected account being referenced when `type` is `account`.'
+        ),
     })
-    .optional(),
+    .optional()
+    .describe("The account that's liable for tax."),
 });
 
 const CheckoutSessionBrandingImageSchema = z.object({

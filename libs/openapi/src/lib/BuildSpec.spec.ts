@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BuildSpec, OperationId } from './BuildSpec';
-import type { OpenApiOperation, OpenApiParameter } from './OpenApi';
+import type { JsonSchema, OpenApiOperation, OpenApiParameter } from './OpenApi';
 
 describe('OperationId', () => {
   it('names operations the way Stripe does', () => {
@@ -25,6 +25,22 @@ function Parameter(
   );
 }
 
+/** Paths of the fields under a request schema that have no description. */
+function Undescribed(schema: JsonSchema, path: string): string[] {
+  const { additionalProperties, items, properties = {} } = schema;
+  return [
+    ...(schema.anyOf ?? []).flatMap((variant) => Undescribed(variant, path)),
+    ...(items ? Undescribed(items, `${path}[]`) : []),
+    ...(typeof additionalProperties === 'object'
+      ? Undescribed(additionalProperties, `${path}.*`)
+      : []),
+    ...Object.entries(properties).flatMap(([name, property]) => [
+      ...(property.description ? [] : [`${path}.${name}`]),
+      ...Undescribed(property, `${path}.${name}`),
+    ]),
+  ];
+}
+
 describe('BuildSpec', () => {
   const spec = BuildSpec();
   const customers = spec.paths['/v1/customers'];
@@ -46,10 +62,38 @@ describe('BuildSpec', () => {
       '/v1/prices/{price}',
       '/v1/products',
       '/v1/products/{id}',
+      '/v1/subscription_items',
+      '/v1/subscription_items/{item}',
+      '/v1/subscriptions',
+      '/v1/subscriptions/{subscription}/migrate',
+      '/v1/subscriptions/{subscription}/resume',
+      '/v1/subscriptions/{subscription_exposed_id}',
     ]);
     expect(Object.keys(customers)).toEqual(['post', 'get']);
     expect(Object.keys(customer)).toEqual(['post', 'get', 'delete']);
     expect(customer.get?.operationId).toBe('GetCustomersCustomer');
+  });
+
+  it('describes every request parameter and body field', () => {
+    const undescribed = Object.entries(spec.paths).flatMap(([path, methods]) =>
+      Object.entries(methods).flatMap(([method, operation]) => {
+        const name = `${method.toUpperCase()} ${path}`;
+        const body = operation.requestBody?.content['application/json'].schema;
+        const query = (operation.parameters ?? []).filter(
+          (parameter): parameter is OpenApiParameter =>
+            'in' in parameter && parameter.in === 'query'
+        );
+        return [
+          ...(body ? Undescribed(body, name) : []),
+          ...query.flatMap((parameter) => [
+            ...(parameter.description ? [] : [`${name} ?${parameter.name}`]),
+            ...Undescribed(parameter.schema, `${name} ?${parameter.name}`),
+          ]),
+        ];
+      })
+    );
+
+    expect(undescribed).toEqual([]);
   });
 
   it('builds the request body from the Zod schema', () => {

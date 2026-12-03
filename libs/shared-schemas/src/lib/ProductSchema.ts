@@ -2,11 +2,11 @@ import { z } from 'zod';
 import type { MarketingFeature } from '@zoneless/shared-types';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { MetadataSchema } from './MetadataSchema';
 import {
   PriceCurrencyOptionsSchema,
   PriceCurrencySchema,
   PriceCustomUnitAmountSchema,
-  PriceMetadataSchema,
   PriceRecurringSchema,
   PriceTaxBehaviorSchema,
   ProductTaxDetailsSchema,
@@ -41,7 +41,7 @@ const ProductWritableFields = {
     .describe(
       "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes."
     ),
-  metadata: PriceMetadataSchema,
+  metadata: MetadataSchema,
   tax_code: z.string().optional().describe('A tax code ID.'),
   images: z
     .array(z.string())
@@ -129,7 +129,7 @@ export const CreateProductSchema = z
           .describe('The ID of the product this price is associated with.'),
         currency_options: PriceCurrencyOptionsSchema,
         custom_unit_amount: PriceCustomUnitAmountSchema,
-        metadata: PriceMetadataSchema,
+        metadata: MetadataSchema,
         recurring: PriceRecurringSchema,
         tax_behavior: PriceTaxBehaviorSchema,
         unit_amount: z
