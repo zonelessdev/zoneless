@@ -918,6 +918,43 @@ export type CreateInvoiceItemInput = {
 export type CreatePaymentIntentInput = {
   amount: number;
   currency: string;
+  automatic_payment_methods?:
+    | { enabled: boolean; allow_redirects?: 'never' | 'always' | undefined }
+    | undefined;
+  confirm?: boolean | undefined;
+  confirmation_method?: 'manual' | 'automatic' | undefined;
+  confirmation_token?: string | undefined;
+  error_on_requires_action?: boolean | undefined;
+  mandate?: string | undefined;
+  mandate_data?:
+    | {
+        customer_acceptance: {
+          type: 'online' | 'offline';
+          accepted_at?: number | undefined;
+          offline?: Record<string, never> | undefined;
+          online?: { ip_address: string; user_agent: string } | undefined;
+        };
+      }
+    | undefined;
+  off_session?: string | boolean | undefined;
+  on_behalf_of?: string | undefined;
+  radar_options?: { session?: string | undefined } | undefined;
+  return_url?: string | undefined;
+  transfer_data?:
+    | {
+        destination: string;
+        amount?: number | undefined;
+        description?: string | undefined;
+        metadata?: Record<string, string> | undefined;
+        payment_data?:
+          | {
+              description?: string | undefined;
+              metadata?: Record<string, string> | undefined;
+            }
+          | undefined;
+      }
+    | undefined;
+  use_stripe_sdk?: boolean | undefined;
   amount_details?:
     | {
         discount_amount?: number | undefined;
@@ -944,35 +981,15 @@ export type CreatePaymentIntentInput = {
       }
     | undefined;
   application_fee_amount?: number | undefined;
-  automatic_payment_methods?:
-    | { enabled: boolean; allow_redirects?: 'never' | 'always' | undefined }
-    | undefined;
   capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
-  confirm?: boolean | undefined;
-  confirmation_method?: 'manual' | 'automatic' | undefined;
-  confirmation_token?: string | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
   description?: string | undefined;
-  error_on_requires_action?: boolean | undefined;
   excluded_payment_method_types?: string[] | undefined;
   hooks?:
     | { inputs?: { tax?: { calculation: string } | undefined } | undefined }
     | undefined;
-  mandate?: string | undefined;
-  mandate_data?:
-    | {
-        customer_acceptance: {
-          type: 'online' | 'offline';
-          accepted_at?: number | undefined;
-          offline?: Record<string, never> | undefined;
-          online?: { ip_address: string; user_agent: string } | undefined;
-        };
-      }
-    | undefined;
   metadata?: Record<string, string> | undefined;
-  off_session?: string | boolean | undefined;
-  on_behalf_of?: string | undefined;
   payment_details?:
     | {
         customer_reference?: string | undefined;
@@ -1012,9 +1029,7 @@ export type CreatePaymentIntentInput = {
     | { crypto?: { setup_future_usage?: 'none' | undefined } | undefined }
     | undefined;
   payment_method_types?: 'crypto'[] | undefined;
-  radar_options?: { session?: string | undefined } | undefined;
   receipt_email?: string | undefined;
-  return_url?: string | undefined;
   setup_future_usage?: 'off_session' | 'on_session' | undefined;
   shipping?:
     | {
@@ -1034,22 +1049,7 @@ export type CreatePaymentIntentInput = {
     | undefined;
   statement_descriptor?: string | undefined;
   statement_descriptor_suffix?: string | undefined;
-  transfer_data?:
-    | {
-        destination: string;
-        amount?: number | undefined;
-        description?: string | undefined;
-        metadata?: Record<string, string> | undefined;
-        payment_data?:
-          | {
-              description?: string | undefined;
-              metadata?: Record<string, string> | undefined;
-            }
-          | undefined;
-      }
-    | undefined;
   transfer_group?: string | undefined;
-  use_stripe_sdk?: boolean | undefined;
   expand?: string[] | undefined;
 };
 
@@ -1878,11 +1878,11 @@ export type ListChargesInput = {
         lte?: number | undefined;
       }
     | undefined;
-  customer?: string | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
-  payment_intent?: string | undefined;
   starting_after?: string | undefined;
+  customer?: string | undefined;
+  payment_intent?: string | undefined;
   transfer_group?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -2033,11 +2033,11 @@ export type ListPaymentIntentsInput = {
         lte?: number | undefined;
       }
     | undefined;
-  customer?: string | undefined;
-  customer_account?: string | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  customer?: string | undefined;
+  customer_account?: string | undefined;
   status?:
     | 'processing'
     | 'requires_action'
@@ -2869,6 +2869,20 @@ export type UpdateInvoiceItemInput = {
 
 export type UpdatePaymentIntentInput = {
   amount?: number | undefined;
+  currency?: string | undefined;
+  transfer_data?:
+    | {
+        amount?: number | undefined;
+        description?: string | undefined;
+        metadata?: Record<string, string> | undefined;
+        payment_data?:
+          | {
+              description?: string | undefined;
+              metadata?: Record<string, string> | undefined;
+            }
+          | undefined;
+      }
+    | undefined;
   amount_details?:
     | {
         discount_amount?: number | undefined;
@@ -2896,7 +2910,6 @@ export type UpdatePaymentIntentInput = {
     | undefined;
   application_fee_amount?: number | undefined;
   capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
-  currency?: string | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
   description?: string | undefined;
@@ -2964,19 +2977,6 @@ export type UpdatePaymentIntentInput = {
     | undefined;
   statement_descriptor?: string | undefined;
   statement_descriptor_suffix?: string | undefined;
-  transfer_data?:
-    | {
-        amount?: number | undefined;
-        description?: string | undefined;
-        metadata?: Record<string, string> | undefined;
-        payment_data?:
-          | {
-              description?: string | undefined;
-              metadata?: Record<string, string> | undefined;
-            }
-          | undefined;
-      }
-    | undefined;
   transfer_group?: string | undefined;
   expand?: string[] | undefined;
 };
