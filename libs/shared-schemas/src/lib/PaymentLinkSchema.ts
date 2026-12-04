@@ -261,6 +261,7 @@ const PaymentLinkWritableFields = {
   custom_fields: z
     .array(CheckoutSessionCustomFieldSchema)
     .max(3)
+    .nullable()
     .optional()
     .describe(
       'Collect additional information from your customer using custom fields. Up to 3 fields are supported.'
@@ -286,12 +287,13 @@ const PaymentLinkWritableFields = {
     'Generate a post-purchase Invoice for one-time payments.'
   ),
   metadata: MetadataSchema,
-  name_collection: CheckoutSessionNameCollectionSchema.optional().describe(
-    "Controls settings applied for collecting the customer's name."
-  ),
+  name_collection: CheckoutSessionNameCollectionSchema.nullable()
+    .optional()
+    .describe("Controls settings applied for collecting the customer's name."),
   optional_items: z
     .array(CheckoutSessionOptionalItemSchema)
     .max(10)
+    .nullable()
     .optional()
     .describe(
       'A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.'
@@ -302,12 +304,12 @@ const PaymentLinkWritableFields = {
     .describe(
       'Specify whether Checkout should collect a payment method. When set to `if_required`, Checkout does not collect a payment method when the total due is 0. Can only be set in subscription mode. Defaults to `always`.'
     ),
-  payment_method_options:
-    PaymentLinkPaymentMethodOptionsSchema.optional().describe(
-      'Payment-method-specific configuration.'
-    ),
+  payment_method_options: PaymentLinkPaymentMethodOptionsSchema.nullable()
+    .optional()
+    .describe('Payment-method-specific configuration.'),
   payment_method_types: z
     .array(z.enum(['crypto']))
+    .nullable()
     .optional()
     .describe(
       'The list of payment method types that customers can use. Defaults to your payment method settings when omitted.'
@@ -316,13 +318,15 @@ const PaymentLinkWritableFields = {
     CheckoutSessionPhoneNumberCollectionSchema.optional().describe(
       'Controls phone number collection settings during checkout.'
     ),
-  restrictions: PaymentLinkRestrictionsSchema.optional().describe(
-    'Settings that restrict the usage of a payment link.'
-  ),
+  restrictions: PaymentLinkRestrictionsSchema.nullable()
+    .optional()
+    .describe('Settings that restrict the usage of a payment link.'),
   shipping_address_collection:
-    CheckoutSessionShippingAddressCollectionSchema.optional().describe(
-      "Configuration for collecting the customer's shipping address."
-    ),
+    CheckoutSessionShippingAddressCollectionSchema.nullable()
+      .optional()
+      .describe(
+        "Configuration for collecting the customer's shipping address."
+      ),
   submit_type: z
     .enum(['auto', 'book', 'donate', 'pay', 'subscribe'])
     .optional()

@@ -287,6 +287,31 @@ describe('PaymentLinkModule', () => {
       );
     });
 
+    it('should unset the options given as null', async () => {
+      const existing = BuildPaymentLink();
+      mockDb.Get = jest.fn().mockResolvedValue(existing);
+
+      await module.UpdatePaymentLink(existing.id, {
+        custom_fields: null,
+        name_collection: null,
+        optional_items: null,
+        payment_method_options: null,
+        payment_method_types: null,
+        restrictions: null,
+        shipping_address_collection: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('PaymentLinks', existing.id, {
+        custom_fields: [],
+        name_collection: null,
+        optional_items: null,
+        payment_method_options: null,
+        payment_method_types: null,
+        restrictions: null,
+        shipping_address_collection: null,
+      });
+    });
+
     it('should update metadata and emit payment_link.updated', async () => {
       const existing = BuildPaymentLink();
       mockDb.Get = jest.fn().mockResolvedValue(existing);

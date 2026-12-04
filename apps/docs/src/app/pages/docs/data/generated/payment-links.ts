@@ -1749,6 +1749,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'The list of payment method types that customers can use. Defaults to your payment method settings when omitted.',
+                nullable: true,
               },
             ],
             moreAttributes: [
@@ -1847,6 +1848,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'array of objects',
                 description:
                   'Collect additional information from your customer using custom fields. Up to 3 fields are supported.',
+                nullable: true,
                 children: [
                   {
                     name: 'dropdown',
@@ -2201,6 +2203,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "Controls settings applied for collecting the customer's name.",
+                nullable: true,
                 children: [
                   {
                     name: 'business',
@@ -2255,6 +2258,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'array of objects',
                 description:
                   'A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.',
+                nullable: true,
                 children: [
                   {
                     name: 'adjustable_quantity',
@@ -2365,6 +2369,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 name: 'payment_method_options',
                 type: 'object',
                 description: 'Payment-method-specific configuration.',
+                nullable: true,
                 children: [
                   {
                     name: 'card',
@@ -2429,6 +2434,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Settings that restrict the usage of a payment link.',
+                nullable: true,
                 children: [
                   {
                     name: 'completed_sessions',
@@ -2453,6 +2459,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "Configuration for collecting the customer's shipping address.",
+                nullable: true,
                 children: [
                   {
                     name: 'allowed_countries',
@@ -2819,6 +2826,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'array of objects',
                 description:
                   'Collect additional information from your customer using custom fields. Up to 3 fields are supported.',
+                nullable: true,
                 children: [
                   {
                     name: 'dropdown',
@@ -3159,6 +3167,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "Controls settings applied for collecting the customer's name.",
+                nullable: true,
                 children: [
                   {
                     name: 'business',
@@ -3208,6 +3217,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'array of objects',
                 description:
                   'A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.',
+                nullable: true,
                 children: [
                   {
                     name: 'adjustable_quantity',
@@ -3304,6 +3314,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 name: 'payment_method_options',
                 type: 'object',
                 description: 'Payment-method-specific configuration.',
+                nullable: true,
                 children: [
                   {
                     name: 'card',
@@ -3353,6 +3364,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'The list of payment method types that customers can use. Defaults to your payment method settings when omitted.',
+                nullable: true,
               },
               {
                 name: 'phone_number_collection',
@@ -3374,6 +3386,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Settings that restrict the usage of a payment link.',
+                nullable: true,
                 children: [
                   {
                     name: 'completed_sessions',
@@ -3398,6 +3411,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "Configuration for collecting the customer's shipping address.",
+                nullable: true,
                 children: [
                   {
                     name: 'allowed_countries',

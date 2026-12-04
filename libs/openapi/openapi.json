@@ -5330,159 +5330,170 @@
                   },
                   "shipping_options": {
                     "description": "The shipping rate options to apply to this Session. Maximum of 5.",
-                    "maxItems": 5,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "shipping_rate": {
-                          "description": "The ID of the ShippingRate to use for this shipping option. Pass this or `shipping_rate_data`.",
-                          "type": "string"
-                        },
-                        "shipping_rate_data": {
-                          "description": "Data used to generate a new ShippingRate object inline.",
+                    "anyOf": [
+                      {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
                           "type": "object",
                           "properties": {
-                            "delivery_estimate": {
-                              "description": "The estimated range for how long shipping will take.",
+                            "shipping_rate": {
+                              "description": "The ID of the ShippingRate to use for this shipping option. Pass this or `shipping_rate_data`.",
+                              "type": "string"
+                            },
+                            "shipping_rate_data": {
+                              "description": "Data used to generate a new ShippingRate object inline.",
                               "type": "object",
                               "properties": {
-                                "maximum": {
-                                  "description": "The upper bound of the estimated range. If empty, represents no upper bound.",
+                                "delivery_estimate": {
+                                  "description": "The estimated range for how long shipping will take.",
                                   "type": "object",
                                   "properties": {
-                                    "unit": {
-                                      "type": "string",
-                                      "enum": [
-                                        "business_day",
-                                        "day",
-                                        "hour",
-                                        "month",
-                                        "week"
-                                      ],
-                                      "description": "A unit of time."
+                                    "maximum": {
+                                      "description": "The upper bound of the estimated range. If empty, represents no upper bound.",
+                                      "type": "object",
+                                      "properties": {
+                                        "unit": {
+                                          "type": "string",
+                                          "enum": [
+                                            "business_day",
+                                            "day",
+                                            "hour",
+                                            "month",
+                                            "week"
+                                          ],
+                                          "description": "A unit of time."
+                                        },
+                                        "value": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "description": "Must be greater than 0."
+                                        }
+                                      },
+                                      "required": ["unit", "value"]
                                     },
-                                    "value": {
-                                      "type": "integer",
-                                      "exclusiveMinimum": 0,
-                                      "description": "Must be greater than 0."
+                                    "minimum": {
+                                      "description": "The lower bound of the estimated range. If empty, represents no lower bound.",
+                                      "type": "object",
+                                      "properties": {
+                                        "unit": {
+                                          "type": "string",
+                                          "enum": [
+                                            "business_day",
+                                            "day",
+                                            "hour",
+                                            "month",
+                                            "week"
+                                          ],
+                                          "description": "A unit of time."
+                                        },
+                                        "value": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "description": "Must be greater than 0."
+                                        }
+                                      },
+                                      "required": ["unit", "value"]
                                     }
-                                  },
-                                  "required": ["unit", "value"]
+                                  }
                                 },
-                                "minimum": {
-                                  "description": "The lower bound of the estimated range. If empty, represents no lower bound.",
-                                  "type": "object",
-                                  "properties": {
-                                    "unit": {
-                                      "type": "string",
-                                      "enum": [
-                                        "business_day",
-                                        "day",
-                                        "hour",
-                                        "month",
-                                        "week"
-                                      ],
-                                      "description": "A unit of time."
-                                    },
-                                    "value": {
-                                      "type": "integer",
-                                      "exclusiveMinimum": 0,
-                                      "description": "Must be greater than 0."
-                                    }
-                                  },
-                                  "required": ["unit", "value"]
-                                }
-                              }
-                            },
-                            "display_name": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 100,
-                              "description": "The name of the shipping rate, meant to be displayable to the customer. Maximum length is 100 characters."
-                            },
-                            "fixed_amount": {
-                              "description": "Describes a fixed amount to charge for shipping.",
-                              "type": "object",
-                              "properties": {
-                                "amount": {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "description": "A non-negative integer in the smallest currency unit representing the shipping charge."
-                                },
-                                "currency": {
+                                "display_name": {
                                   "type": "string",
                                   "minLength": 1,
-                                  "maxLength": 4,
-                                  "description": "Currency code, in lowercase. Use `usdc`."
+                                  "maxLength": 100,
+                                  "description": "The name of the shipping rate, meant to be displayable to the customer. Maximum length is 100 characters."
                                 },
-                                "currency_options": {
-                                  "description": "Shipping rates defined in each available currency option, keyed by currency code.",
+                                "fixed_amount": {
+                                  "description": "Describes a fixed amount to charge for shipping.",
                                   "type": "object",
-                                  "additionalProperties": {
-                                    "type": "object",
-                                    "properties": {
-                                      "amount": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "description": "A non-negative integer in the smallest currency unit representing the shipping charge."
-                                      },
-                                      "tax_behavior": {
-                                        "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes.",
-                                        "type": "string",
-                                        "enum": [
-                                          "exclusive",
-                                          "inclusive",
-                                          "unspecified"
+                                  "properties": {
+                                    "amount": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "description": "A non-negative integer in the smallest currency unit representing the shipping charge."
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 4,
+                                      "description": "Currency code, in lowercase. Use `usdc`."
+                                    },
+                                    "currency_options": {
+                                      "description": "Shipping rates defined in each available currency option, keyed by currency code.",
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "description": "A non-negative integer in the smallest currency unit representing the shipping charge."
+                                          },
+                                          "tax_behavior": {
+                                            "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes.",
+                                            "type": "string",
+                                            "enum": [
+                                              "exclusive",
+                                              "inclusive",
+                                              "unspecified"
+                                            ]
+                                          }
+                                        },
+                                        "required": ["amount"]
+                                      }
+                                    }
+                                  },
+                                  "required": ["amount", "currency"]
+                                },
+                                "metadata": {
+                                  "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
                                         ]
                                       }
                                     },
-                                    "required": ["amount"]
-                                  }
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "tax_behavior": {
+                                  "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes.",
+                                  "type": "string",
+                                  "enum": [
+                                    "exclusive",
+                                    "inclusive",
+                                    "unspecified"
+                                  ]
+                                },
+                                "tax_code": {
+                                  "description": "A tax code ID.",
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported.",
+                                  "type": "string",
+                                  "const": "fixed_amount"
                                 }
                               },
-                              "required": ["amount", "currency"]
-                            },
-                            "metadata": {
-                              "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
-                              "anyOf": [
-                                {
-                                  "type": "object",
-                                  "additionalProperties": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  }
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "tax_behavior": {
-                              "description": "Specifies whether the rate is considered inclusive of taxes or exclusive of taxes.",
-                              "type": "string",
-                              "enum": ["exclusive", "inclusive", "unspecified"]
-                            },
-                            "tax_code": {
-                              "description": "A tax code ID.",
-                              "type": "string"
-                            },
-                            "type": {
-                              "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported.",
-                              "type": "string",
-                              "const": "fixed_amount"
+                              "required": ["display_name"]
                             }
-                          },
-                          "required": ["display_name"]
+                          }
                         }
+                      },
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   }
                 }
               },
@@ -12922,125 +12933,132 @@
                   },
                   "custom_fields": {
                     "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported.",
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "dropdown": {
-                          "description": "Configuration for `type=dropdown` fields.",
+                    "anyOf": [
+                      {
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
                           "type": "object",
                           "properties": {
-                            "default_value": {
-                              "description": "The value that prefills the field on the payment page. Must match a `value` in the `options` array.",
-                              "type": "string",
-                              "maxLength": 100
-                            },
-                            "options": {
-                              "maxItems": 200,
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "label": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 100,
-                                    "description": "The label for the option, displayed to the customer. Up to 100 characters."
-                                  },
-                                  "value": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 100,
-                                    "description": "The value for this option, not displayed to the customer. Up to 100 characters."
-                                  }
+                            "dropdown": {
+                              "description": "Configuration for `type=dropdown` fields.",
+                              "type": "object",
+                              "properties": {
+                                "default_value": {
+                                  "description": "The value that prefills the field on the payment page. Must match a `value` in the `options` array.",
+                                  "type": "string",
+                                  "maxLength": 100
                                 },
-                                "required": ["label", "value"]
+                                "options": {
+                                  "maxItems": 200,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100,
+                                        "description": "The label for the option, displayed to the customer. Up to 100 characters."
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100,
+                                        "description": "The value for this option, not displayed to the customer. Up to 100 characters."
+                                      }
+                                    },
+                                    "required": ["label", "value"]
+                                  },
+                                  "description": "The options available for the customer to select. Up to 200 options."
+                                }
                               },
-                              "description": "The options available for the customer to select. Up to 200 options."
-                            }
-                          },
-                          "required": ["options"]
-                        },
-                        "key": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "pattern": "^[a-zA-Z0-9_-]+$",
-                          "description": "String of your choice that your integration can use to reconcile this field. Must be unique to this field, alphanumeric, and up to 200 characters."
-                        },
-                        "label": {
-                          "type": "object",
-                          "properties": {
-                            "custom": {
+                              "required": ["options"]
+                            },
+                            "key": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 50,
-                              "description": "Custom text for the label, displayed to the customer. Up to 50 characters."
+                              "maxLength": 200,
+                              "pattern": "^[a-zA-Z0-9_-]+$",
+                              "description": "String of your choice that your integration can use to reconcile this field. Must be unique to this field, alphanumeric, and up to 200 characters."
+                            },
+                            "label": {
+                              "type": "object",
+                              "properties": {
+                                "custom": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 50,
+                                  "description": "Custom text for the label, displayed to the customer. Up to 50 characters."
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "custom",
+                                  "description": "The type of the label. Only `custom` is supported."
+                                }
+                              },
+                              "required": ["custom", "type"],
+                              "description": "The label for the field, displayed to the customer."
+                            },
+                            "numeric": {
+                              "description": "Configuration for `type=numeric` fields.",
+                              "type": "object",
+                              "properties": {
+                                "default_value": {
+                                  "description": "The value that prefills the field on the payment page.",
+                                  "type": "string",
+                                  "maxLength": 255
+                                },
+                                "maximum_length": {
+                                  "description": "The maximum character length constraint for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                },
+                                "minimum_length": {
+                                  "description": "The minimum character length requirement for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              }
+                            },
+                            "optional": {
+                              "description": "Whether the customer can complete the Checkout Session without filling in this field. Defaults to `false`.",
+                              "type": "boolean"
+                            },
+                            "text": {
+                              "description": "Configuration for `type=text` fields.",
+                              "type": "object",
+                              "properties": {
+                                "default_value": {
+                                  "description": "The value that prefills the field on the payment page.",
+                                  "type": "string",
+                                  "maxLength": 255
+                                },
+                                "maximum_length": {
+                                  "description": "The maximum character length constraint for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                },
+                                "minimum_length": {
+                                  "description": "The minimum character length requirement for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              }
                             },
                             "type": {
                               "type": "string",
-                              "const": "custom",
-                              "description": "The type of the label. Only `custom` is supported."
+                              "enum": ["dropdown", "numeric", "text"],
+                              "description": "The type of the field. One of `dropdown`, `numeric`, or `text`."
                             }
                           },
-                          "required": ["custom", "type"],
-                          "description": "The label for the field, displayed to the customer."
-                        },
-                        "numeric": {
-                          "description": "Configuration for `type=numeric` fields.",
-                          "type": "object",
-                          "properties": {
-                            "default_value": {
-                              "description": "The value that prefills the field on the payment page.",
-                              "type": "string",
-                              "maxLength": 255
-                            },
-                            "maximum_length": {
-                              "description": "The maximum character length constraint for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            },
-                            "minimum_length": {
-                              "description": "The minimum character length requirement for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            }
-                          }
-                        },
-                        "optional": {
-                          "description": "Whether the customer can complete the Checkout Session without filling in this field. Defaults to `false`.",
-                          "type": "boolean"
-                        },
-                        "text": {
-                          "description": "Configuration for `type=text` fields.",
-                          "type": "object",
-                          "properties": {
-                            "default_value": {
-                              "description": "The value that prefills the field on the payment page.",
-                              "type": "string",
-                              "maxLength": 255
-                            },
-                            "maximum_length": {
-                              "description": "The maximum character length constraint for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            },
-                            "minimum_length": {
-                              "description": "The minimum character length requirement for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            }
-                          }
-                        },
-                        "type": {
-                          "type": "string",
-                          "enum": ["dropdown", "numeric", "text"],
-                          "description": "The type of the field. One of `dropdown`, `numeric`, or `text`."
+                          "required": ["key", "label", "type"]
                         }
                       },
-                      "required": ["key", "label", "type"]
-                    }
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "custom_text": {
                     "description": "Display additional text for your customers using custom text.",
@@ -13429,39 +13447,46 @@
                   },
                   "name_collection": {
                     "description": "Controls settings applied for collecting the customer's name.",
-                    "type": "object",
-                    "properties": {
-                      "business": {
-                        "description": "Settings for collecting a business's name.",
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "enabled": {
-                            "type": "boolean",
-                            "description": "Set to `true` to collect this name."
+                          "business": {
+                            "description": "Settings for collecting a business's name.",
+                            "type": "object",
+                            "properties": {
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "Set to `true` to collect this name."
+                              },
+                              "optional": {
+                                "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": ["enabled"]
                           },
-                          "optional": {
-                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
-                            "type": "boolean"
+                          "individual": {
+                            "description": "Settings for collecting an individual's name.",
+                            "type": "object",
+                            "properties": {
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "Set to `true` to collect this name."
+                              },
+                              "optional": {
+                                "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": ["enabled"]
                           }
-                        },
-                        "required": ["enabled"]
+                        }
                       },
-                      "individual": {
-                        "description": "Settings for collecting an individual's name.",
-                        "type": "object",
-                        "properties": {
-                          "enabled": {
-                            "type": "boolean",
-                            "description": "Set to `true` to collect this name."
-                          },
-                          "optional": {
-                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
-                            "type": "boolean"
-                          }
-                        },
-                        "required": ["enabled"]
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "on_behalf_of": {
                     "description": "The account on behalf of which to charge.",
@@ -13469,46 +13494,53 @@
                   },
                   "optional_items": {
                     "description": "A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.",
-                    "maxItems": 10,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "adjustable_quantity": {
-                          "description": "When set, provides configuration for the customer to adjust the quantity of the item.",
+                    "anyOf": [
+                      {
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
                           "type": "object",
                           "properties": {
-                            "enabled": {
-                              "type": "boolean",
-                              "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                            "adjustable_quantity": {
+                              "description": "When set, provides configuration for the customer to adjust the quantity of the item.",
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean",
+                                  "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                                },
+                                "maximum": {
+                                  "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 999999
+                                },
+                                "minimum": {
+                                  "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": ["enabled"]
                             },
-                            "maximum": {
-                              "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 999999
+                            "price": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The ID of the price object."
                             },
-                            "minimum": {
-                              "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                            "quantity": {
                               "type": "integer",
-                              "minimum": 0
+                              "minimum": 0,
+                              "description": "The initial quantity of the line item created when the item is checked out."
                             }
                           },
-                          "required": ["enabled"]
-                        },
-                        "price": {
-                          "type": "string",
-                          "minLength": 1,
-                          "description": "The ID of the price object."
-                        },
-                        "quantity": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "description": "The initial quantity of the line item created when the item is checked out."
+                          "required": ["price", "quantity"]
                         }
                       },
-                      "required": ["price", "quantity"]
-                    }
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "payment_intent_data": {
                     "description": "A subset of parameters passed to PaymentIntent creation for Checkout Sessions in `payment` mode.",
@@ -13585,53 +13617,67 @@
                   },
                   "payment_method_options": {
                     "description": "Payment-method-specific configuration.",
-                    "type": "object",
-                    "properties": {
-                      "card": {
-                        "description": "Configuration for `card` payment methods, retained for API parity.",
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "restrictions": {
-                            "description": "Restrictions to apply to the card payment method.",
+                          "card": {
+                            "description": "Configuration for `card` payment methods, retained for API parity.",
                             "type": "object",
                             "properties": {
-                              "brands_blocked": {
-                                "description": "The card brands to block.",
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "enum": [
-                                    "american_express",
-                                    "discover_global_network",
-                                    "mastercard",
-                                    "visa"
-                                  ]
+                              "restrictions": {
+                                "description": "Restrictions to apply to the card payment method.",
+                                "type": "object",
+                                "properties": {
+                                  "brands_blocked": {
+                                    "description": "The card brands to block.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "american_express",
+                                        "discover_global_network",
+                                        "mastercard",
+                                        "visa"
+                                      ]
+                                    }
+                                  }
                                 }
+                              }
+                            }
+                          },
+                          "crypto": {
+                            "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
+                            "type": "object",
+                            "properties": {
+                              "setup_future_usage": {
+                                "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
+                                "type": "string",
+                                "enum": ["none"]
                               }
                             }
                           }
                         }
                       },
-                      "crypto": {
-                        "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
-                        "type": "object",
-                        "properties": {
-                          "setup_future_usage": {
-                            "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
-                            "type": "string",
-                            "enum": ["none"]
-                          }
-                        }
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "payment_method_types": {
                     "description": "The list of payment method types that customers can use. Defaults to your payment method settings when omitted.",
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": ["crypto"]
-                    }
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["crypto"]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "phone_number_collection": {
                     "description": "Controls phone number collection settings during checkout.",
@@ -13646,39 +13692,53 @@
                   },
                   "restrictions": {
                     "description": "Settings that restrict the usage of a payment link.",
-                    "type": "object",
-                    "properties": {
-                      "completed_sessions": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "limit": {
-                            "type": "integer",
-                            "exclusiveMinimum": 0,
-                            "description": "The maximum number of checkout sessions that can be completed for this restriction."
+                          "completed_sessions": {
+                            "type": "object",
+                            "properties": {
+                              "limit": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "The maximum number of checkout sessions that can be completed for this restriction."
+                              }
+                            },
+                            "required": ["limit"],
+                            "description": "Configuration for the `completed_sessions` restriction type."
                           }
                         },
-                        "required": ["limit"],
-                        "description": "Configuration for the `completed_sessions` restriction type."
+                        "required": ["completed_sessions"]
+                      },
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["completed_sessions"]
+                    ]
                   },
                   "shipping_address_collection": {
                     "description": "Configuration for collecting the customer's shipping address.",
-                    "type": "object",
-                    "properties": {
-                      "allowed_countries": {
-                        "minItems": 1,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "allowed_countries": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            },
+                            "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations."
+                          }
                         },
-                        "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations."
+                        "required": ["allowed_countries"]
+                      },
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["allowed_countries"]
+                    ]
                   },
                   "shipping_options": {
                     "description": "The shipping rate options to apply to Checkout Sessions created by this payment link.",
@@ -14206,125 +14266,132 @@
                   },
                   "custom_fields": {
                     "description": "Collect additional information from your customer using custom fields. Up to 3 fields are supported.",
-                    "maxItems": 3,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "dropdown": {
-                          "description": "Configuration for `type=dropdown` fields.",
+                    "anyOf": [
+                      {
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
                           "type": "object",
                           "properties": {
-                            "default_value": {
-                              "description": "The value that prefills the field on the payment page. Must match a `value` in the `options` array.",
-                              "type": "string",
-                              "maxLength": 100
-                            },
-                            "options": {
-                              "maxItems": 200,
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "label": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 100,
-                                    "description": "The label for the option, displayed to the customer. Up to 100 characters."
-                                  },
-                                  "value": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 100,
-                                    "description": "The value for this option, not displayed to the customer. Up to 100 characters."
-                                  }
+                            "dropdown": {
+                              "description": "Configuration for `type=dropdown` fields.",
+                              "type": "object",
+                              "properties": {
+                                "default_value": {
+                                  "description": "The value that prefills the field on the payment page. Must match a `value` in the `options` array.",
+                                  "type": "string",
+                                  "maxLength": 100
                                 },
-                                "required": ["label", "value"]
+                                "options": {
+                                  "maxItems": 200,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100,
+                                        "description": "The label for the option, displayed to the customer. Up to 100 characters."
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100,
+                                        "description": "The value for this option, not displayed to the customer. Up to 100 characters."
+                                      }
+                                    },
+                                    "required": ["label", "value"]
+                                  },
+                                  "description": "The options available for the customer to select. Up to 200 options."
+                                }
                               },
-                              "description": "The options available for the customer to select. Up to 200 options."
-                            }
-                          },
-                          "required": ["options"]
-                        },
-                        "key": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "pattern": "^[a-zA-Z0-9_-]+$",
-                          "description": "String of your choice that your integration can use to reconcile this field. Must be unique to this field, alphanumeric, and up to 200 characters."
-                        },
-                        "label": {
-                          "type": "object",
-                          "properties": {
-                            "custom": {
+                              "required": ["options"]
+                            },
+                            "key": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 50,
-                              "description": "Custom text for the label, displayed to the customer. Up to 50 characters."
+                              "maxLength": 200,
+                              "pattern": "^[a-zA-Z0-9_-]+$",
+                              "description": "String of your choice that your integration can use to reconcile this field. Must be unique to this field, alphanumeric, and up to 200 characters."
+                            },
+                            "label": {
+                              "type": "object",
+                              "properties": {
+                                "custom": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 50,
+                                  "description": "Custom text for the label, displayed to the customer. Up to 50 characters."
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "const": "custom",
+                                  "description": "The type of the label. Only `custom` is supported."
+                                }
+                              },
+                              "required": ["custom", "type"],
+                              "description": "The label for the field, displayed to the customer."
+                            },
+                            "numeric": {
+                              "description": "Configuration for `type=numeric` fields.",
+                              "type": "object",
+                              "properties": {
+                                "default_value": {
+                                  "description": "The value that prefills the field on the payment page.",
+                                  "type": "string",
+                                  "maxLength": 255
+                                },
+                                "maximum_length": {
+                                  "description": "The maximum character length constraint for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                },
+                                "minimum_length": {
+                                  "description": "The minimum character length requirement for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              }
+                            },
+                            "optional": {
+                              "description": "Whether the customer can complete the Checkout Session without filling in this field. Defaults to `false`.",
+                              "type": "boolean"
+                            },
+                            "text": {
+                              "description": "Configuration for `type=text` fields.",
+                              "type": "object",
+                              "properties": {
+                                "default_value": {
+                                  "description": "The value that prefills the field on the payment page.",
+                                  "type": "string",
+                                  "maxLength": 255
+                                },
+                                "maximum_length": {
+                                  "description": "The maximum character length constraint for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                },
+                                "minimum_length": {
+                                  "description": "The minimum character length requirement for the customer's input.",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0
+                                }
+                              }
                             },
                             "type": {
                               "type": "string",
-                              "const": "custom",
-                              "description": "The type of the label. Only `custom` is supported."
+                              "enum": ["dropdown", "numeric", "text"],
+                              "description": "The type of the field. One of `dropdown`, `numeric`, or `text`."
                             }
                           },
-                          "required": ["custom", "type"],
-                          "description": "The label for the field, displayed to the customer."
-                        },
-                        "numeric": {
-                          "description": "Configuration for `type=numeric` fields.",
-                          "type": "object",
-                          "properties": {
-                            "default_value": {
-                              "description": "The value that prefills the field on the payment page.",
-                              "type": "string",
-                              "maxLength": 255
-                            },
-                            "maximum_length": {
-                              "description": "The maximum character length constraint for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            },
-                            "minimum_length": {
-                              "description": "The minimum character length requirement for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            }
-                          }
-                        },
-                        "optional": {
-                          "description": "Whether the customer can complete the Checkout Session without filling in this field. Defaults to `false`.",
-                          "type": "boolean"
-                        },
-                        "text": {
-                          "description": "Configuration for `type=text` fields.",
-                          "type": "object",
-                          "properties": {
-                            "default_value": {
-                              "description": "The value that prefills the field on the payment page.",
-                              "type": "string",
-                              "maxLength": 255
-                            },
-                            "maximum_length": {
-                              "description": "The maximum character length constraint for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            },
-                            "minimum_length": {
-                              "description": "The minimum character length requirement for the customer's input.",
-                              "type": "integer",
-                              "exclusiveMinimum": 0
-                            }
-                          }
-                        },
-                        "type": {
-                          "type": "string",
-                          "enum": ["dropdown", "numeric", "text"],
-                          "description": "The type of the field. One of `dropdown`, `numeric`, or `text`."
+                          "required": ["key", "label", "type"]
                         }
                       },
-                      "required": ["key", "label", "type"]
-                    }
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "custom_text": {
                     "description": "Display additional text for your customers using custom text.",
@@ -14580,82 +14647,96 @@
                   },
                   "name_collection": {
                     "description": "Controls settings applied for collecting the customer's name.",
-                    "type": "object",
-                    "properties": {
-                      "business": {
-                        "description": "Settings for collecting a business's name.",
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "enabled": {
-                            "type": "boolean",
-                            "description": "Set to `true` to collect this name."
+                          "business": {
+                            "description": "Settings for collecting a business's name.",
+                            "type": "object",
+                            "properties": {
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "Set to `true` to collect this name."
+                              },
+                              "optional": {
+                                "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": ["enabled"]
                           },
-                          "optional": {
-                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
-                            "type": "boolean"
+                          "individual": {
+                            "description": "Settings for collecting an individual's name.",
+                            "type": "object",
+                            "properties": {
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "Set to `true` to collect this name."
+                              },
+                              "optional": {
+                                "description": "Whether the customer can leave the field empty. Defaults to `false`.",
+                                "type": "boolean"
+                              }
+                            },
+                            "required": ["enabled"]
                           }
-                        },
-                        "required": ["enabled"]
+                        }
                       },
-                      "individual": {
-                        "description": "Settings for collecting an individual's name.",
-                        "type": "object",
-                        "properties": {
-                          "enabled": {
-                            "type": "boolean",
-                            "description": "Set to `true` to collect this name."
-                          },
-                          "optional": {
-                            "description": "Whether the customer can leave the field empty. Defaults to `false`.",
-                            "type": "boolean"
-                          }
-                        },
-                        "required": ["enabled"]
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "optional_items": {
                     "description": "A list of optional items the customer can add to their order at checkout. Maximum of 10 optional items, and a maximum of 20 combined line items and optional items.",
-                    "maxItems": 10,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "adjustable_quantity": {
-                          "description": "When set, provides configuration for the customer to adjust the quantity of the item.",
+                    "anyOf": [
+                      {
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
                           "type": "object",
                           "properties": {
-                            "enabled": {
-                              "type": "boolean",
-                              "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                            "adjustable_quantity": {
+                              "description": "When set, provides configuration for the customer to adjust the quantity of the item.",
+                              "type": "object",
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean",
+                                  "description": "Set to `true` to allow the customer to adjust the line item quantity at checkout."
+                                },
+                                "maximum": {
+                                  "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 999999
+                                },
+                                "minimum": {
+                                  "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": ["enabled"]
                             },
-                            "maximum": {
-                              "description": "The maximum quantity the customer can purchase. Must be between 1 and 999999.",
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 999999
+                            "price": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The ID of the price object."
                             },
-                            "minimum": {
-                              "description": "The minimum quantity the customer can purchase. Must be 0 or greater.",
+                            "quantity": {
                               "type": "integer",
-                              "minimum": 0
+                              "minimum": 0,
+                              "description": "The initial quantity of the line item created when the item is checked out."
                             }
                           },
-                          "required": ["enabled"]
-                        },
-                        "price": {
-                          "type": "string",
-                          "minLength": 1,
-                          "description": "The ID of the price object."
-                        },
-                        "quantity": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "description": "The initial quantity of the line item created when the item is checked out."
+                          "required": ["price", "quantity"]
                         }
                       },
-                      "required": ["price", "quantity"]
-                    }
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "payment_intent_data": {
                     "description": "A subset of parameters passed to PaymentIntent creation for Checkout Sessions in `payment` mode.",
@@ -14722,53 +14803,67 @@
                   },
                   "payment_method_options": {
                     "description": "Payment-method-specific configuration.",
-                    "type": "object",
-                    "properties": {
-                      "card": {
-                        "description": "Configuration for `card` payment methods, retained for API parity.",
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "restrictions": {
-                            "description": "Restrictions to apply to the card payment method.",
+                          "card": {
+                            "description": "Configuration for `card` payment methods, retained for API parity.",
                             "type": "object",
                             "properties": {
-                              "brands_blocked": {
-                                "description": "The card brands to block.",
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "enum": [
-                                    "american_express",
-                                    "discover_global_network",
-                                    "mastercard",
-                                    "visa"
-                                  ]
+                              "restrictions": {
+                                "description": "Restrictions to apply to the card payment method.",
+                                "type": "object",
+                                "properties": {
+                                  "brands_blocked": {
+                                    "description": "The card brands to block.",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "american_express",
+                                        "discover_global_network",
+                                        "mastercard",
+                                        "visa"
+                                      ]
+                                    }
+                                  }
                                 }
+                              }
+                            }
+                          },
+                          "crypto": {
+                            "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
+                            "type": "object",
+                            "properties": {
+                              "setup_future_usage": {
+                                "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
+                                "type": "string",
+                                "enum": ["none"]
                               }
                             }
                           }
                         }
                       },
-                      "crypto": {
-                        "description": "Configuration applied to crypto (USDC wallet) payment attempts.",
-                        "type": "object",
-                        "properties": {
-                          "setup_future_usage": {
-                            "description": "Indicates that you intend to make future payments with this payment method. `none` uses it for a single payment.",
-                            "type": "string",
-                            "enum": ["none"]
-                          }
-                        }
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "payment_method_types": {
                     "description": "The list of payment method types that customers can use. Defaults to your payment method settings when omitted.",
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": ["crypto"]
-                    }
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["crypto"]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "phone_number_collection": {
                     "description": "Controls phone number collection settings during checkout.",
@@ -14783,39 +14878,53 @@
                   },
                   "restrictions": {
                     "description": "Settings that restrict the usage of a payment link.",
-                    "type": "object",
-                    "properties": {
-                      "completed_sessions": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "limit": {
-                            "type": "integer",
-                            "exclusiveMinimum": 0,
-                            "description": "The maximum number of checkout sessions that can be completed for this restriction."
+                          "completed_sessions": {
+                            "type": "object",
+                            "properties": {
+                              "limit": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "description": "The maximum number of checkout sessions that can be completed for this restriction."
+                              }
+                            },
+                            "required": ["limit"],
+                            "description": "Configuration for the `completed_sessions` restriction type."
                           }
                         },
-                        "required": ["limit"],
-                        "description": "Configuration for the `completed_sessions` restriction type."
+                        "required": ["completed_sessions"]
+                      },
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["completed_sessions"]
+                    ]
                   },
                   "shipping_address_collection": {
                     "description": "Configuration for collecting the customer's shipping address.",
-                    "type": "object",
-                    "properties": {
-                      "allowed_countries": {
-                        "minItems": 1,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "allowed_countries": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            },
+                            "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations."
+                          }
                         },
-                        "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations."
+                        "required": ["allowed_countries"]
+                      },
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["allowed_countries"]
+                    ]
                   },
                   "submit_type": {
                     "description": "Describes the type of transaction being performed in order to customize relevant text on the page, such as the submit button.",

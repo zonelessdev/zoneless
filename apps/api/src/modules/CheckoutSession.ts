@@ -504,7 +504,7 @@ export class CheckoutSessionModule {
 
     if (validatedUpdate.shipping_options !== undefined) {
       updatePayload.shipping_options = this.ToShippingOptions(
-        validatedUpdate.shipping_options
+        validatedUpdate.shipping_options ?? []
       );
     }
 

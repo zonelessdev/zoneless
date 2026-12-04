@@ -1480,6 +1480,7 @@ export const UpdateCheckoutSessionSchema = z
     shipping_options: z
       .array(CheckoutSessionShippingOptionSchema)
       .max(5)
+      .nullable()
       .optional()
       .describe(SHIPPING_OPTIONS_DESCRIPTION),
   })

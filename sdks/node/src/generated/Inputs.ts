@@ -1198,6 +1198,7 @@ export type CreatePaymentLinkInput = {
             }
           | undefined;
       }[]
+    | null
     | undefined;
   custom_text?:
     | {
@@ -1245,6 +1246,7 @@ export type CreatePaymentLinkInput = {
           | { enabled: boolean; optional?: boolean | undefined }
           | undefined;
       }
+    | null
     | undefined;
   optional_items?:
     | {
@@ -1258,6 +1260,7 @@ export type CreatePaymentLinkInput = {
             }
           | undefined;
       }[]
+    | null
     | undefined;
   payment_method_collection?: 'always' | 'if_required' | undefined;
   payment_method_options?:
@@ -1280,11 +1283,15 @@ export type CreatePaymentLinkInput = {
           | undefined;
         crypto?: { setup_future_usage?: 'none' | undefined } | undefined;
       }
+    | null
     | undefined;
-  payment_method_types?: 'crypto'[] | undefined;
+  payment_method_types?: 'crypto'[] | null | undefined;
   phone_number_collection?: { enabled: boolean } | undefined;
-  restrictions?: { completed_sessions: { limit: number } } | undefined;
-  shipping_address_collection?: { allowed_countries: string[] } | undefined;
+  restrictions?: { completed_sessions: { limit: number } } | null | undefined;
+  shipping_address_collection?:
+    | { allowed_countries: string[] }
+    | null
+    | undefined;
   submit_type?: 'auto' | 'book' | 'donate' | 'pay' | 'subscribe' | undefined;
   tax_id_collection?:
     | { enabled: boolean; required?: 'never' | 'if_supported' | undefined }
@@ -2611,6 +2618,7 @@ export type UpdateCheckoutSessionInput = {
             }
           | undefined;
       }[]
+    | null
     | undefined;
   expand?: string[] | undefined;
 };
@@ -3098,6 +3106,7 @@ export type UpdatePaymentLinkInput = {
             }
           | undefined;
       }[]
+    | null
     | undefined;
   custom_text?:
     | {
@@ -3145,6 +3154,7 @@ export type UpdatePaymentLinkInput = {
           | { enabled: boolean; optional?: boolean | undefined }
           | undefined;
       }
+    | null
     | undefined;
   optional_items?:
     | {
@@ -3158,6 +3168,7 @@ export type UpdatePaymentLinkInput = {
             }
           | undefined;
       }[]
+    | null
     | undefined;
   payment_method_collection?: 'always' | 'if_required' | undefined;
   payment_method_options?:
@@ -3180,11 +3191,15 @@ export type UpdatePaymentLinkInput = {
           | undefined;
         crypto?: { setup_future_usage?: 'none' | undefined } | undefined;
       }
+    | null
     | undefined;
-  payment_method_types?: 'crypto'[] | undefined;
+  payment_method_types?: 'crypto'[] | null | undefined;
   phone_number_collection?: { enabled: boolean } | undefined;
-  restrictions?: { completed_sessions: { limit: number } } | undefined;
-  shipping_address_collection?: { allowed_countries: string[] } | undefined;
+  restrictions?: { completed_sessions: { limit: number } } | null | undefined;
+  shipping_address_collection?:
+    | { allowed_countries: string[] }
+    | null
+    | undefined;
   submit_type?: 'auto' | 'book' | 'donate' | 'pay' | 'subscribe' | undefined;
   tax_id_collection?:
     | { enabled: boolean; required?: 'never' | 'if_supported' | undefined }
