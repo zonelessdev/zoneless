@@ -172,6 +172,14 @@ describe('PersonModule', () => {
       });
     });
 
+    it('should change the lines of the address that are given, and keep the others', async () => {
+      await module.UpdatePerson('person_z_1', { address: { city: 'Braga' } });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Persons', 'person_z_1', {
+        address: { ...existingPerson.address, city: 'Braga' },
+      });
+    });
+
     it('should unset a line of the address given as null, and keep the others', async () => {
       await module.UpdatePerson('person_z_1', {
         address: {

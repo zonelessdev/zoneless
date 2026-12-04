@@ -1150,8 +1150,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         name: 'payer',
                         type: 'enum',
                         description:
-                          'The party responsible for paying fees on this account.',
-                        required: true,
+                          'The party responsible for paying fees on this account. Defaults to the payer for the type of the account.',
                         enumValues: [
                           'account',
                           'application',
@@ -1171,7 +1170,6 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           'Who is liable for negative balances. Defaults to <code>application</code> (your platform).',
-                        required: true,
                         enumValues: [
                           'application',
                           {

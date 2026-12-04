@@ -609,7 +609,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     description:
                       'City, district, suburb, town, or village. Maximum 100 characters.',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'country',
@@ -617,7 +616,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     description:
                       'Two-letter country code (ISO 3166-1 alpha-2).',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'line1',
@@ -625,7 +623,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     description:
                       'Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'line2',
@@ -639,7 +636,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     type: 'string',
                     description: 'ZIP or postal code.',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'state',
@@ -909,7 +905,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     description:
                       'City, district, suburb, town, or village. Maximum 100 characters.',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'country',
@@ -917,7 +912,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     description:
                       'Two-letter country code (ISO 3166-1 alpha-2).',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'line1',
@@ -925,7 +919,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     description:
                       'Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'line2',
@@ -939,7 +932,6 @@ export const PERSONS_PAGES: DocPage[] = [
                     type: 'string',
                     description: 'ZIP or postal code.',
                     nullable: true,
-                    required: true,
                   },
                   {
                     name: 'state',

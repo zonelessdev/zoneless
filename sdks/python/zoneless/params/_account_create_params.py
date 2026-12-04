@@ -130,14 +130,14 @@ class AccountCreateParamsController(TypedDict):
 
 
 class AccountCreateParamsControllerFees(TypedDict):
-    payer: Literal["account", "application", "application_custom", "application_express"]
+    payer: NotRequired[Literal["account", "application", "application_custom", "application_express"]]
     """
-    The party responsible for paying fees on this account.
+    The party responsible for paying fees on this account. Defaults to the payer for the type of the account.
     """
 
 
 class AccountCreateParamsControllerLosses(TypedDict):
-    payments: Literal["application", "zoneless"]
+    payments: NotRequired[Literal["application", "zoneless"]]
     """
     Who is liable for negative balances. Defaults to `application` (your platform).
     """
