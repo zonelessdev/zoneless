@@ -86,6 +86,35 @@ const zoneless = new Zoneless(apiKey, apiUrl);`,
               code: `export ZONELESS_API_KEY="sk_live_z_YOUR_API_KEY"
 export ZONELESS_API_URL="https://api.zoneless.com"`,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import os
+
+from zoneless import ZonelessClient
+
+client = ZonelessClient(
+  os.environ["ZONELESS_API_KEY"],
+  base_url=os.environ["ZONELESS_API_URL"],
+)`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `require 'vendor/autoload.php';
+
+$apiKey = getenv('ZONELESS_API_KEY');
+$apiUrl = getenv('ZONELESS_API_URL');
+
+if (!$apiKey || !$apiUrl) {
+  throw new RuntimeException('Missing Zoneless configuration');
+}
+
+$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => $apiKey,
+  'api_base' => $apiUrl,
+]);`,
+            },
           ],
         },
       ],
@@ -181,6 +210,23 @@ if (!onboardedAccount.payouts_enabled) {
               label: 'cURL',
               code: `curl "$ZONELESS_API_URL/v1/accounts/acct_z_1234..." \\
   -H "x-api-key: $ZONELESS_API_KEY"`,
+            },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `onboarded_account = client.v1.accounts.retrieve(account.id)
+
+if not onboarded_account.payouts_enabled:
+  raise RuntimeError("Seller has not finished onboarding")`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `$onboardedAccount = $zoneless->accounts->retrieve($account->id);
+
+if (!$onboardedAccount->payouts_enabled) {
+  throw new RuntimeException('Seller has not finished onboarding');
+}`,
             },
           ],
         },

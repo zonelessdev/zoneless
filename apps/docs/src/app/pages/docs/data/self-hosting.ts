@@ -153,6 +153,31 @@ const zoneless = new Zoneless(apiKey, 'http://localhost');`,
 curl http://localhost/v1/balance \\
   -H "x-api-key: $ZONELESS_API_KEY"`,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import os
+
+from zoneless import ZonelessClient
+
+client = ZonelessClient(os.environ["ZONELESS_API_KEY"], base_url="http://localhost")`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `require 'vendor/autoload.php';
+
+$apiKey = getenv('ZONELESS_API_KEY');
+
+if (!$apiKey) {
+  throw new RuntimeException('Missing Zoneless API key');
+}
+
+$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => $apiKey,
+  'api_base' => 'http://localhost',
+]);`,
+            },
           ],
         },
       ],

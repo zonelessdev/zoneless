@@ -82,6 +82,23 @@ export ZONELESS_API_KEY="sk_live_z_YOUR_API_KEY"
 curl https://api.zoneless.com/v1/balance \\
   -H "x-api-key: $ZONELESS_API_KEY"`,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `from zoneless import ZonelessClient
+
+client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `require 'vendor/autoload.php';
+
+$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => 'sk_live_z_YOUR_API_KEY',
+  'api_base' => 'https://api.zoneless.com',
+]);`,
+            },
           ],
         },
       ],

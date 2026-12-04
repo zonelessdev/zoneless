@@ -157,6 +157,39 @@ const zoneless = new Zoneless(apiKey, apiUrl);
 
 const balance = await zoneless.balance.retrieve();`,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import os
+
+from zoneless import ZonelessClient
+
+client = ZonelessClient(
+  os.environ["ZONELESS_API_KEY"],
+  base_url=os.environ["ZONELESS_API_URL"],
+)
+
+balance = client.v1.balance.retrieve()`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `require 'vendor/autoload.php';
+
+$apiKey = getenv('ZONELESS_API_KEY');
+$apiUrl = getenv('ZONELESS_API_URL');
+
+if (!$apiKey || !$apiUrl) {
+  throw new RuntimeException('Missing Zoneless configuration');
+}
+
+$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => $apiKey,
+  'api_base' => $apiUrl,
+]);
+
+$balance = $zoneless->balance->retrieve();`,
+            },
           ],
         },
       ],
