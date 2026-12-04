@@ -606,7 +606,7 @@ export const TRANSFERS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return transfers that were created during the given date interval.',
                 children: [

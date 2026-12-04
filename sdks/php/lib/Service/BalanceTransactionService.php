@@ -17,7 +17,7 @@ class BalanceTransactionService extends AbstractService
      * returned in sorted order, with the most recent transactions appearing
      * first.
      *
-     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, currency?: string, ending_before?: string, limit?: int, payout?: string, source?: string, starting_after?: string, type?: string} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, currency?: string, ending_before?: string, limit?: int, payout?: string, source?: string, starting_after?: string, type?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\BalanceTransaction>

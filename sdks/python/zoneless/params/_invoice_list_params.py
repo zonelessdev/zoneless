@@ -10,7 +10,7 @@ class InvoiceListParams(TypedDict):
     """
     The collection method of the invoice to retrieve. Either `charge_automatically` or `send_invoice`.
     """
-    created: NotRequired["InvoiceListParamsCreated"]
+    created: NotRequired[Union[int, "InvoiceListParamsCreated"]]
     """
     Only return invoices that were created during the given date interval.
     """

@@ -15,7 +15,7 @@ class ProductService extends AbstractService
      * Returns a list of your products. The products are returned sorted by
      * creation date, with the most recently created products appearing first.
      *
-     * @param null|array{active?: bool, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, ending_before?: string, expand?: string[], ids?: string[], limit?: int, shippable?: bool, starting_after?: string, url?: string} $params
+     * @param null|array{active?: bool, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], ids?: string[], limit?: int, shippable?: bool, starting_after?: string, url?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Product>

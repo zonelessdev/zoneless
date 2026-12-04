@@ -952,7 +952,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return products that were created during the given date interval.',
                 children: [

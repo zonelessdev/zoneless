@@ -1643,7 +1643,7 @@ export const CHARGES_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return charges that were created during the given date interval.',
                 children: [

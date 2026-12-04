@@ -10,7 +10,7 @@ class ProductListParams(TypedDict):
     """
     Only return products that are active or inactive (for example, pass `false` to list all inactive products).
     """
-    created: NotRequired["ProductListParamsCreated"]
+    created: NotRequired[Union[int, "ProductListParamsCreated"]]
     """
     Only return products that were created during the given date interval.
     """

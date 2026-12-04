@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class EventListParams(TypedDict):
-    created: NotRequired["EventListParamsCreated"]
+    created: NotRequired[Union[int, "EventListParamsCreated"]]
     """
     Only return events that were created during the given date interval.
     """

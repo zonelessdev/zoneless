@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class CustomerListParams(TypedDict):
-    created: NotRequired["CustomerListParamsCreated"]
+    created: NotRequired[Union[int, "CustomerListParamsCreated"]]
     """
     Only return customers that were created during the given date interval.
     """

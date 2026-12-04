@@ -5008,7 +5008,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return Checkout Sessions that were created during the given date interval.',
                 children: [

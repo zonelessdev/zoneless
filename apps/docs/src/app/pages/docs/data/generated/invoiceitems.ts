@@ -1022,7 +1022,7 @@ export const INVOICEITEMS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return invoice items that were created during the given date interval.',
                 children: [

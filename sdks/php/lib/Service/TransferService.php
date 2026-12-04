@@ -16,7 +16,7 @@ class TransferService extends AbstractService
      * transfers are returned in sorted order, with the most recently created
      * transfers appearing first.
      *
-     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, destination?: string, ending_before?: string, limit?: int, starting_after?: string, transfer_group?: string} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, destination?: string, ending_before?: string, limit?: int, starting_after?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Transfer>

@@ -6,11 +6,11 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class TopupListParams(TypedDict):
-    amount: NotRequired["TopupListParamsAmount"]
+    amount: NotRequired[Union[int, "TopupListParamsAmount"]]
     """
     Only return top-ups whose `amount` falls in the given range.
     """
-    created: NotRequired["TopupListParamsCreated"]
+    created: NotRequired[Union[int, "TopupListParamsCreated"]]
     """
     Only return top-ups that were created during the given date interval.
     """

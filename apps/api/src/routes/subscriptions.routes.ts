@@ -12,7 +12,7 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { ParseCreatedFilter } from '../utils/ListHelper';
+import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
 
 import { db } from '../modules/Database';
 import { EventService } from '../modules/EventService';
@@ -296,7 +296,8 @@ router.get(
       : 10;
     const startingAfter = req.query.starting_after as string | undefined;
     const endingBefore = req.query.ending_before as string | undefined;
-    const created = ParseCreatedFilter(req.query as Record<string, unknown>);
+    const query = req.query as Record<string, unknown>;
+    const created = ParseCreatedFilter(query);
 
     const collectionMethod = req.query.collection_method as
       | 'charge_automatically'
@@ -333,6 +334,8 @@ router.get(
       startingAfter,
       endingBefore,
       created,
+      current_period_end: ParseTimestampFilter(query, 'current_period_end'),
+      current_period_start: ParseTimestampFilter(query, 'current_period_start'),
       automatic_tax: automaticTax,
       collection_method: collectionMethod,
       customer,

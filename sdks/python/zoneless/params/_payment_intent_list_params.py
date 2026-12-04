@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class PaymentIntentListParams(TypedDict):
-    created: NotRequired["PaymentIntentListParamsCreated"]
+    created: NotRequired[Union[int, "PaymentIntentListParamsCreated"]]
     """
     Only return PaymentIntents that were created during the given date interval.
     """

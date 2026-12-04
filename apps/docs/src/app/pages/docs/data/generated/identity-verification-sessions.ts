@@ -757,7 +757,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
             attributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return sessions that were created during the given date interval.',
                 children: [

@@ -14,15 +14,15 @@ class SubscriptionListParams(TypedDict):
     """
     The collection method of the subscriptions to retrieve.
     """
-    created: NotRequired["SubscriptionListParamsCreated"]
+    created: NotRequired[Union[int, "SubscriptionListParamsCreated"]]
     """
     Only return subscriptions that were created during the given date interval.
     """
-    current_period_end: NotRequired["SubscriptionListParamsCurrentPeriodEnd"]
+    current_period_end: NotRequired[Union[int, "SubscriptionListParamsCurrentPeriodEnd"]]
     """
     A filter on the list based on the subscription's `current_period_end` field.
     """
-    current_period_start: NotRequired["SubscriptionListParamsCurrentPeriodStart"]
+    current_period_start: NotRequired[Union[int, "SubscriptionListParamsCurrentPeriodStart"]]
     """
     A filter on the list based on the subscription's `current_period_start` field.
     """

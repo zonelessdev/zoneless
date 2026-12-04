@@ -2580,7 +2580,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return PaymentIntents that were created during the given date interval.',
                 children: [

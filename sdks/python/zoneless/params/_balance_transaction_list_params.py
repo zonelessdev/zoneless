@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class BalanceTransactionListParams(TypedDict):
-    created: NotRequired["BalanceTransactionListParamsCreated"]
+    created: NotRequired[Union[int, "BalanceTransactionListParamsCreated"]]
     """
     Only return transactions that were created during the given date interval.
     """

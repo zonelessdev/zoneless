@@ -303,11 +303,17 @@ class Attributes {
     // A field that holds any one of several objects has no fields of its own.
     const isAnyObject =
       values.filter((option) => this.IsApiObject(option)).length > 1;
+    // A filter that takes one number or a range of them: the range has the
+    // fields to show.
+    const range =
+      values.length === 2 &&
+      values.some((option) => option.type === 'integer') &&
+      values.find((option) => this.Resolve(option).properties);
     const value: Schema = isExpandable
       ? { type: 'string' }
       : isAnyObject
       ? { type: 'object' }
-      : values[0] ?? {};
+      : range || (values[0] ?? {});
     const resolved = this.Resolve(value);
     // `string | integer`, for a field that takes a keyword or a number.
     const labels = [
@@ -342,7 +348,10 @@ class Attributes {
 
     return {
       name,
-      type: isEitherPrimitive ? labels.join(' | ') : this.TypeLabel(resolved),
+      type:
+        isEitherPrimitive || range
+          ? labels.join(' | ')
+          : this.TypeLabel(resolved),
       description: `${
         property['x-zoneless-extension'] ? `${EXTENSION_LABEL} ` : ''
       }${description}`,

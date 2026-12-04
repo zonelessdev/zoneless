@@ -16,7 +16,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * sessions are returned sorted by creation date, with the most recent
      * appearing first.
      *
-     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, ending_before?: string, limit?: int, related_account?: string, starting_after?: string, status?: string} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, limit?: int, related_account?: string, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Identity\VerificationSession>

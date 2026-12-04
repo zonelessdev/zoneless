@@ -1809,6 +1809,7 @@ export type FinalizeInvoiceInput = {
 export type ListAccountsInput = {
   status?: 'restricted' | 'in_review' | 'rejected' | 'enabled' | undefined;
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1823,6 +1824,7 @@ export type ListAccountsInput = {
 
 export type ListBalanceTransactionsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1871,6 +1873,7 @@ export type ListBalanceTransactionsInput = {
 
 export type ListChargesInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1896,6 +1899,7 @@ export type ListCheckoutSessionLineItemsInput = {
 
 export type ListCheckoutSessionsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1918,6 +1922,7 @@ export type ListCheckoutSessionsInput = {
 
 export type ListCustomersInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1935,6 +1940,7 @@ export type ListCustomersInput = {
 
 export type ListEventsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1952,6 +1958,7 @@ export type ListEventsInput = {
 
 export type ListExternalWalletsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1974,6 +1981,7 @@ export type ListIdentityVerificationSessionsInput = {
     | 'requires_input'
     | undefined;
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -1988,6 +1996,7 @@ export type ListIdentityVerificationSessionsInput = {
 
 export type ListInvoiceItemsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2007,6 +2016,7 @@ export type ListInvoiceItemsInput = {
 
 export type ListInvoicesInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2034,6 +2044,7 @@ export type ListPaymentIntentLineItemsInput = {
 
 export type ListPaymentIntentsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2084,6 +2095,7 @@ export type ListPayoutsInput = {
     | 'in_transit'
     | undefined;
   arrival_date?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2092,6 +2104,7 @@ export type ListPayoutsInput = {
       }
     | undefined;
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2122,6 +2135,7 @@ export type ListPersonsInput = {
 
 export type ListPricesInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2149,6 +2163,7 @@ export type ListPricesInput = {
 
 export type ListProductsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2176,6 +2191,7 @@ export type ListSubscriptionItemsInput = {
 
 export type ListSubscriptionsInput = {
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2184,6 +2200,7 @@ export type ListSubscriptionsInput = {
       }
     | undefined;
   current_period_end?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2192,6 +2209,7 @@ export type ListSubscriptionsInput = {
       }
     | undefined;
   current_period_start?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2232,6 +2250,7 @@ export type ListTopUpsInput = {
     | 'reversed'
     | undefined;
   amount?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2240,6 +2259,7 @@ export type ListTopUpsInput = {
       }
     | undefined;
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;
@@ -2256,6 +2276,7 @@ export type ListTransfersInput = {
   destination?: string | undefined;
   transfer_group?: string | undefined;
   created?:
+    | number
     | {
         gt?: number | undefined;
         gte?: number | undefined;

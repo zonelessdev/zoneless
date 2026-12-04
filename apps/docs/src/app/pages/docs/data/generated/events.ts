@@ -262,7 +262,7 @@ export const EVENTS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return events that were created during the given date interval.',
                 children: [

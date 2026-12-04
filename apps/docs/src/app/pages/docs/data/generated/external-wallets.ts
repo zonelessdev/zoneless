@@ -682,7 +682,7 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
             attributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   '<strong>Zoneless extension:</strong> Only return external accounts that were created during the given date interval.',
                 children: [

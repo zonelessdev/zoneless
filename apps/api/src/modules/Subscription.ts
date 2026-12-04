@@ -17,7 +17,12 @@ import type { InvoiceModule } from './Invoice';
 import { GenerateId } from '../utils/IdGenerator';
 import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
-import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
+import {
+  ListHelper,
+  ListOptions,
+  ListResult,
+  TimestampFilter,
+} from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
@@ -397,11 +402,17 @@ export class SubscriptionModule {
    * List subscriptions for a platform account.
    */
   async ListSubscriptions(
-    options: ListOptions & ListSubscriptionsFiltersInput
+    options: ListOptions &
+      ListSubscriptionsFiltersInput & {
+        current_period_end?: TimestampFilter;
+        current_period_start?: TimestampFilter;
+      }
   ): Promise<ListResult<SubscriptionType>> {
     const {
       automatic_tax,
       collection_method,
+      current_period_end,
+      current_period_start,
       customer,
       customer_account,
       price,
@@ -452,6 +463,12 @@ export class SubscriptionModule {
 
     const result = await this.listHelper.List({
       ...listOptions,
+      // The current period of a subscription is that of its items.
+      ranges: {
+        ...listOptions.ranges,
+        'items.data.current_period_end': current_period_end,
+        'items.data.current_period_start': current_period_start,
+      },
       filters: {
         ...listOptions.filters,
         ...filters,

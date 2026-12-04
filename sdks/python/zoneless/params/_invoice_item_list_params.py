@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class InvoiceItemListParams(TypedDict):
-    created: NotRequired["InvoiceItemListParamsCreated"]
+    created: NotRequired[Union[int, "InvoiceItemListParamsCreated"]]
     """
     Only return invoice items that were created during the given date interval.
     """
