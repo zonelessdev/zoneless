@@ -1,6 +1,6 @@
 import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
-import { NODE_INIT } from './shared';
+import { INSTALL_TABS, NODE_INIT } from './shared';
 
 export const MIGRATE_FROM_STRIPE_PAGE: DocPage = {
   id: 'migrate-from-stripe',
@@ -27,7 +27,7 @@ export const MIGRATE_FROM_STRIPE_PAGE: DocPage = {
         { type: 'heading', level: 2, text: '1. Install the Zoneless SDK' },
         {
           type: 'paragraph',
-          text: 'Install <code>@zoneless/node</code>. Keep the Stripe SDK if you still use it to collect customer payments.',
+          text: 'Install the Zoneless SDK for your language. Keep the Stripe SDK if you still use it to collect customer payments.',
           html: true,
         },
       ],
@@ -35,10 +35,7 @@ export const MIGRATE_FROM_STRIPE_PAGE: DocPage = {
         {
           type: 'code',
           title: 'Install',
-          tabs: [
-            { id: 'npm', label: 'npm', code: 'npm install @zoneless/node' },
-            { id: 'yarn', label: 'yarn', code: 'yarn add @zoneless/node' },
-          ],
+          tabs: INSTALL_TABS,
         },
       ],
     },

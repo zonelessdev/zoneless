@@ -5,6 +5,11 @@ export interface CodeTab {
   id: string;
   label: string;
   code: string;
+  /**
+   * The language of the code, where it is not the language of the tab: the
+   * step that installs an SDK is a shell command. The Markdown docs use it.
+   */
+  language?: string;
 }
 
 export interface CodeEndpoint {

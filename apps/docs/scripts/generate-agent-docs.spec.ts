@@ -7,6 +7,7 @@ import {
   type DocRoute,
 } from '../src/app/pages/docs/docs-catalog';
 import type { DocPage } from '../src/app/pages/docs/data';
+import { INSTALL_TABS } from '../src/app/pages/docs/data/shared';
 import {
   GeneratePageMarkdown,
   HtmlToText,
@@ -266,4 +267,25 @@ it('writes the title of a note in bold', () => {
   const markdown = GeneratePageMarkdown(AttributesPage(true));
 
   expect(markdown).toContain('> **Tip:** Use a lookup key.');
+});
+
+it('writes the step that installs an SDK as a shell command', () => {
+  const markdown = GeneratePageMarkdown(
+    {
+      ...testPage,
+      sections: [
+        {
+          left: [],
+          right: [{ type: 'code', title: 'Install', tabs: INSTALL_TABS }],
+        },
+      ],
+    },
+    { includeAllCodeTabs: true }
+  );
+
+  expect(markdown).toContain('### Install — Python');
+  expect(markdown).toContain('```bash\npip install zoneless\n```');
+  expect(markdown).toContain(
+    '```bash\ncomposer require zoneless/zoneless-php\n```'
+  );
 });
