@@ -155,8 +155,9 @@ describe('BuildSpec', () => {
       if (['example', 'examples', 'x-zoneless-examples'].includes(key)) {
         return undefined;
       }
-      // A security scheme has a `type` of another kind.
-      if (key === 'securitySchemes') {
+      // A security scheme has a `type` of another kind, and so has a rule
+      // for which error a response is.
+      if (['securitySchemes', 'x-zoneless-errors'].includes(key)) {
         return undefined;
       }
       if (

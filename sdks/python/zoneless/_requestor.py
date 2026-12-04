@@ -4,21 +4,11 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from zoneless import _error as error
 from zoneless._encode import encode_query
+from zoneless._error_rules import ERROR_RULES, FALLBACK_ERROR
 from zoneless._http_client import HTTPClient
 from zoneless._request_options import RequestOptions
 from zoneless._version import VERSION
 from zoneless._zoneless_object import ZonelessObject, _convert
-
-_ERRORS_BY_TYPE = {
-    "invalid_request_error": error.InvalidRequestError,
-    "validation_error": error.InvalidRequestError,
-    "idempotency_error": error.IdempotencyError,
-}
-_ERRORS_BY_STATUS = {
-    401: error.AuthenticationError,
-    403: error.PermissionError,
-    429: error.RateLimitError,
-}
 
 
 class APIRequestor:
@@ -143,11 +133,16 @@ class APIRequestor:
     ) -> error.ZonelessError:
         details = decoded.get("error") if isinstance(decoded, dict) else None
         details = details if isinstance(details, dict) else {}
-        klass = (
-            _ERRORS_BY_STATUS.get(status)
-            or _ERRORS_BY_TYPE.get(details.get("type"))
-            or (error.InvalidRequestError if status in (400, 404) else error.APIError)
+        # The rules come from the OpenAPI spec, as they do in every SDK.
+        name = next(
+            (
+                name
+                for rule_status, rule_type, name in ERROR_RULES
+                if rule_status in (None, status) and rule_type in (None, details.get("type"))
+            ),
+            FALLBACK_ERROR,
         )
+        klass = getattr(error, name)
         common = dict(
             http_body=content,
             http_status=status,

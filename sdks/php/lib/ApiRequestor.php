@@ -2,6 +2,7 @@
 
 namespace Zoneless;
 
+use Zoneless\Util\ErrorRules;
 use Zoneless\Util\QueryArrays;
 use Zoneless\Util\Util;
 
@@ -10,20 +11,6 @@ use Zoneless\Util\Util;
  */
 class ApiRequestor
 {
-    /** The classes of the errors the API tells apart by status. */
-    private const ERRORS_BY_STATUS = [
-        401 => Exception\AuthenticationException::class,
-        403 => Exception\PermissionException::class,
-        429 => Exception\RateLimitException::class,
-    ];
-
-    /** The classes of the errors the API tells apart by type. */
-    private const ERRORS_BY_TYPE = [
-        'invalid_request_error' => Exception\InvalidRequestException::class,
-        'validation_error' => Exception\InvalidRequestException::class,
-        'idempotency_error' => Exception\IdempotencyException::class,
-    ];
-
     /** The first pause between two attempts of a request, in seconds. */
     public const INITIAL_NETWORK_RETRY_DELAY = 0.5;
 
@@ -259,11 +246,15 @@ class ApiRequestor
         }
 
         $error = $resp['error'];
-        $class = self::ERRORS_BY_STATUS[$rcode]
-            ?? self::ERRORS_BY_TYPE[$error['type'] ?? '']
-            ?? (\in_array($rcode, [400, 404], true)
-                ? Exception\InvalidRequestException::class
-                : Exception\UnknownApiErrorException::class);
+        // The rules come from the OpenAPI spec, as they do in every SDK.
+        $class = ErrorRules::FALLBACK;
+        foreach (ErrorRules::RULES as [$status, $type, $matching]) {
+            if (\in_array($status, [null, $rcode], true) && \in_array($type, [null, $error['type'] ?? null], true)) {
+                $class = $matching;
+
+                break;
+            }
+        }
 
         return $class::factory(
             $error['message'] ?? null,

@@ -1,6 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { BuildSdkServices, SdkService } from '@zoneless/openapi';
+import {
+  BuildSdkServices,
+  PythonError,
+  SdkErrorRules,
+  SdkService,
+} from '@zoneless/openapi';
 
 /**
  * Generates the Python SDK's services, parameter types and resource classes
@@ -43,6 +48,7 @@ interface Operation {
 }
 
 interface Spec {
+  'x-zoneless-errors': SdkErrorRules;
   paths: Record<string, Record<string, Operation>>;
   components: { schemas: Record<string, Schema> };
 }
@@ -914,6 +920,7 @@ function Build(): Map<string, string> {
       ParamsInitFile(paramsModules.get(namespace) ?? new Map(), [])
     );
   }
+  files.set('_error_rules.py', ErrorRulesFile(spec['x-zoneless-errors']));
   files.set('_v1_services.py', V1ServicesFile(services));
   files.set('_object_classes.py', ObjectClassesFile(resources));
   files.set(
@@ -922,6 +929,28 @@ function Build(): Map<string, string> {
   );
   files.set('__init__.py', InitFile(classes.get('') ?? [], namespaces));
   return files;
+}
+
+/** The rules that say which error a response is, with the names of the SDK's classes. */
+function ErrorRulesFile({ rules, fallback }: SdkErrorRules): string {
+  const Value = (value: number | string | undefined): string =>
+    value === undefined ? 'None' : JSON.stringify(value);
+  return [
+    HEADER,
+    '# Which error a response is, by its status and the type of its error:',
+    '# (status, type, the name of the class). None stands for any status or',
+    '# any type. The first rule that matches a response says so.',
+    'ERROR_RULES = (',
+    ...rules.map(
+      ({ status, type, error }) =>
+        `    (${Value(status)}, ${Value(type)}, "${PythonError(error)}"),`
+    ),
+    ')',
+    '',
+    '# The error for a response that no rule matches.',
+    `FALLBACK_ERROR = "${PythonError(fallback)}"`,
+    '',
+  ].join('\n');
 }
 
 const check = process.argv.includes('--check');

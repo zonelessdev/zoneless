@@ -1,4 +1,5 @@
 import type { ZodObject } from 'zod';
+import type { SdkErrorRules } from './SdkErrors';
 
 export type HttpMethod = 'get' | 'post' | 'delete';
 
@@ -146,6 +147,8 @@ export interface OpenApiDocument {
   info: { title: string; version: string; description?: string };
   /** The resources whose reference pages are generated from the spec. */
   tags?: OpenApiTag[];
+  /** Which error an SDK raises for a response. */
+  'x-zoneless-errors'?: SdkErrorRules;
   paths: Record<string, Partial<Record<HttpMethod, OpenApiOperation>>>;
   /** Requests the API sends to a webhook endpoint, keyed by event type. */
   webhooks?: Record<string, { post: OpenApiOperation }>;

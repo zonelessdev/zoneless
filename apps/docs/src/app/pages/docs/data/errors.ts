@@ -1,3 +1,4 @@
+import { SDK_ERRORS } from './generated/sdk-errors';
 import { DocPage } from './types';
 
 const ERROR_RESPONSE_JSON = `{
@@ -227,12 +228,12 @@ export const ERRORS_PAGE: DocPage = {
         { type: 'heading', level: 2, text: 'Handling errors' },
         {
           type: 'paragraph',
-          text: 'The Node.js SDK throws an error for a request that fails. Its class says what went wrong: <code>ZonelessInvalidRequestError</code>, <code>ZonelessAuthenticationError</code>, <code>ZonelessPermissionError</code>, <code>ZonelessRateLimitError</code>, <code>ZonelessIdempotencyError</code>, <code>ZonelessAPIError</code>, or <code>ZonelessConnectionError</code> when the request never reached the API. All of them extend <code>ZonelessError</code>. The error has the <code>statusCode</code> and <code>requestId</code> of the response, and the type the API returned as <code>rawType</code>.',
-          html: true,
+          text: 'Each SDK raises an error for a request that fails, and the class of the error says what went wrong. An SDK works through the classes below in order and raises the first that fits the response. They are named here as the Node.js SDK names them.',
         },
+        { type: 'attributes', attributes: SDK_ERRORS },
         {
           type: 'paragraph',
-          text: 'The Python and PHP SDKs do the same with classes of their own, such as <code>zoneless.InvalidRequestError</code> and <code>\\Zoneless\\Exception\\InvalidRequestException</code>.',
+          text: 'A request that never reached the API raises <code>ZonelessConnectionError</code>, which is <code>zoneless.APIConnectionError</code> in Python and <code>\\Zoneless\\Exception\\ApiConnectionException</code> in PHP. In Node.js, all of them extend <code>ZonelessError</code>, and an error has the <code>statusCode</code> and <code>requestId</code> of the response, and the type the API returned as <code>rawType</code>.',
           html: true,
         },
       ],

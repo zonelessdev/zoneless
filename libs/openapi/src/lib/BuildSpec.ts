@@ -12,6 +12,7 @@ import type {
 } from './OpenApi';
 import { OPERATIONS } from './operations';
 import { RESOURCES } from './resources';
+import { SDK_ERROR_RULES } from './SdkErrors';
 import { TypeSchemas } from './TypeSchemas';
 import { WEBHOOK_EVENTS, type WebhookEvent } from './Webhooks';
 
@@ -391,6 +392,7 @@ export function BuildSpec(
         'Stripe-compatible payments API that settles in USDC on Solana.',
     },
     tags: resources.map(BuildTag),
+    'x-zoneless-errors': SDK_ERROR_RULES,
     paths,
     webhooks,
     components: {

@@ -3,6 +3,12 @@
  * `StripeInvalidRequestError` there is a `ZonelessInvalidRequestError` here.
  */
 
+import {
+  ERROR_RULES,
+  FALLBACK_ERROR,
+  type ResponseError,
+} from './generated/ErrorRules';
+
 /** What an error is built from: the `error` object of a response, and the response it came in. */
 export interface ZonelessRawError {
   message?: string;
@@ -51,15 +57,17 @@ export class ZonelessError extends Error {
     this.detail = raw.detail;
   }
 
-  /** The error for a response the API gave, chosen by its status and its type. */
+  /**
+   * The error for a response the API gave, chosen by its status and its type.
+   * The rules come from the OpenAPI spec, as they do in every SDK.
+   */
   static generate(raw: ZonelessRawError): ZonelessError {
-    const Generated =
-      STATUS_ERRORS[raw.statusCode ?? 0] ??
-      TYPE_ERRORS[raw.type ?? ''] ??
-      (raw.statusCode === 400 || raw.statusCode === 404
-        ? ZonelessInvalidRequestError
-        : ZonelessAPIError);
-    return new Generated(raw);
+    const rule = ERROR_RULES.find(
+      ({ status, type }) =>
+        (status === undefined || status === raw.statusCode) &&
+        (type === undefined || type === raw.type)
+    );
+    return new RESPONSE_ERRORS[rule?.error ?? FALLBACK_ERROR](raw);
   }
 }
 
@@ -135,18 +143,17 @@ export class ZonelessIdempotencyError extends ZonelessError {
   }
 }
 
-type GeneratedError = new (raw: ZonelessRawError) => ZonelessError;
-
-const STATUS_ERRORS: Partial<Record<number, GeneratedError>> = {
-  401: ZonelessAuthenticationError,
-  403: ZonelessPermissionError,
-  429: ZonelessRateLimitError,
-};
-
-const TYPE_ERRORS: Partial<Record<string, GeneratedError>> = {
-  invalid_request_error: ZonelessInvalidRequestError,
-  validation_error: ZonelessInvalidRequestError,
-  idempotency_error: ZonelessIdempotencyError,
+/** The class of each error the rules name. */
+const RESPONSE_ERRORS: Record<
+  ResponseError,
+  new (raw: ZonelessRawError) => ZonelessError
+> = {
+  ZonelessAPIError,
+  ZonelessAuthenticationError,
+  ZonelessIdempotencyError,
+  ZonelessInvalidRequestError,
+  ZonelessPermissionError,
+  ZonelessRateLimitError,
 };
 
 /** The classes at `Zoneless.errors`, where Stripe's SDK has its own at `Stripe.errors`. */
