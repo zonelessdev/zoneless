@@ -1484,6 +1484,8 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'If provided, this hash is used to create a PaymentMethod, which is set as the <code>payment_method</code> of this PaymentIntent.',
+                enumNote:
+                  'Creating a PaymentMethod this way is not yet supported, and a request that includes this hash is rejected. Pass the ID of an existing PaymentMethod in <code>payment_method</code> instead.',
                 children: [
                   {
                     name: 'allow_redisplay',
@@ -2175,6 +2177,8 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'If provided, this hash is used to create a PaymentMethod, which is set as the <code>payment_method</code> of this PaymentIntent.',
+                enumNote:
+                  'Creating a PaymentMethod this way is not yet supported, and a request that includes this hash is rejected. Pass the ID of an existing PaymentMethod in <code>payment_method</code> instead.',
                 children: [
                   {
                     name: 'allow_redisplay',

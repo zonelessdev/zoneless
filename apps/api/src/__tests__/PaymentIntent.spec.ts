@@ -212,6 +212,48 @@ describe('PaymentIntentModule', () => {
       ).rejects.toThrow(/not yet supported/);
     });
 
+    it('should reject payment_method_data', async () => {
+      await expect(
+        module.CreatePaymentIntent('acct_z_platform', {
+          amount: 1000,
+          currency: 'usdc',
+          payment_method_data: { type: 'crypto', allow_redisplay: 'always' },
+        })
+      ).rejects.toThrow(/payment_method_data/);
+    });
+
+    it('should accept and ignore the parameters kept for compatibility', async () => {
+      const input = { amount: 1000, currency: 'usdc' };
+      const expected = await module.CreatePaymentIntent(
+        'acct_z_platform',
+        input
+      );
+
+      const paymentIntent = await module.CreatePaymentIntent(
+        'acct_z_platform',
+        {
+          ...input,
+          error_on_requires_action: true,
+          mandate: 'mandate_z_1',
+          mandate_data: {
+            customer_acceptance: {
+              type: 'online',
+              online: { ip_address: '203.0.113.7', user_agent: 'Mozilla/5.0' },
+            },
+          },
+          off_session: true,
+          use_stripe_sdk: true,
+        }
+      );
+
+      expect(paymentIntent).toEqual({
+        ...expected,
+        id: expect.any(String),
+        client_secret: expect.any(String),
+        created: expect.any(Number),
+      });
+    });
+
     it('should reject application_fee_amount greater than amount', async () => {
       await expect(
         module.CreatePaymentIntent('acct_z_platform', {
