@@ -15,7 +15,10 @@ import { ValidateOperatorKey } from '../middleware/OperatorMiddleware';
 import { ValidateApiKey } from '../middleware/AuthMiddleware';
 import { RequirePlatform } from '../middleware/Authorization';
 import { ValidateRequest } from '../middleware/ValidateRequest';
-import { RunBillingForPlatformSchema } from '@zoneless/shared-schemas';
+import {
+  RunBillingForPlatformInput,
+  RunBillingForPlatformSchema,
+} from '@zoneless/shared-schemas';
 
 const router = express.Router();
 const billingModule = CreateSubscriptionBilling(db);
@@ -60,7 +63,7 @@ router.post(
     });
     const result = await billingModule.Run({
       platformAccountId,
-      batchSize: ParseBatchSize(req.body),
+      batchSize: (req.body as RunBillingForPlatformInput).batch_size,
     });
     res.json({ object: 'billing.run', ...result });
   })
