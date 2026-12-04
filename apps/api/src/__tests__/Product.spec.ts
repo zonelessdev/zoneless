@@ -1,3 +1,5 @@
+import { CreateProductSchema } from '@zoneless/shared-schemas';
+import { PriceModule } from '../modules/Price';
 import { ProductModule } from '../modules/Product';
 import { Database } from '../modules/Database';
 import { Product, QueryOperators } from '@zoneless/shared-types';
@@ -94,6 +96,59 @@ describe('ProductModule', () => {
       });
       expect(mockDb.Set).toHaveBeenCalledTimes(1);
       expect(mockDb.Set).toHaveBeenCalledWith('Products', product.id, product);
+    });
+
+    it('should create the default price for the product, with what Stripe takes for one', async () => {
+      const priceModule = {
+        CreatePrice: jest.fn().mockResolvedValue({ id: 'price_z_1' }),
+      } as unknown as PriceModule;
+      module = new ProductModule(mockDb, undefined, priceModule);
+
+      const product = await module.CreateProduct('acct_z_platform', {
+        name: 'Studio Plan',
+        default_price_data: {
+          currency: 'usdc',
+          unit_amount: 1800,
+          recurring: { interval: 'month', interval_count: 3 },
+        },
+      });
+
+      expect(priceModule.CreatePrice).toHaveBeenCalledWith(
+        'acct_z_platform',
+        {
+          currency: 'usdc',
+          unit_amount: 1800,
+          recurring: { interval: 'month', interval_count: 3 },
+          product: product.id,
+        },
+        true
+      );
+      expect(product.default_price).toBe('price_z_1');
+    });
+
+    it('should leave out the parameters Stripe does not have', () => {
+      const parsed = CreateProductSchema.parse({
+        name: 'Studio Plan',
+        identifiers: { ean: '4006381333931' },
+        tax_details: { performance_location: 'txloc_z_1' },
+        default_price_data: {
+          currency: 'usdc',
+          unit_amount: 1800,
+          product: 'prod_z_other',
+          recurring: { interval: 'month', usage_type: 'metered', meter: 'm_1' },
+        },
+      });
+
+      expect(parsed).toEqual({
+        name: 'Studio Plan',
+        active: true,
+        tax_details: { performance_location: 'txloc_z_1' },
+        default_price_data: {
+          currency: 'usdc',
+          unit_amount: 1800,
+          recurring: { interval: 'month' },
+        },
+      });
     });
   });
 

@@ -204,7 +204,7 @@ class PriceCreateParamsProductData(TypedDict):
 
 
 class PriceCreateParamsProductDataTaxDetails(TypedDict):
-    performance_locations: NotRequired[str]
+    performance_location: NotRequired[str]
     """
     A tax location ID. Depending on the tax code, this is required, optional, or not supported.
     """

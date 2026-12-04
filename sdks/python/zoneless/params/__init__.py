@@ -508,7 +508,6 @@ from zoneless.params._product_create_params import (
     ProductCreateParamsDefaultPriceDataCurrencyOptionsTier as ProductCreateParamsDefaultPriceDataCurrencyOptionsTier,
     ProductCreateParamsDefaultPriceDataCustomUnitAmount as ProductCreateParamsDefaultPriceDataCustomUnitAmount,
     ProductCreateParamsDefaultPriceDataRecurring as ProductCreateParamsDefaultPriceDataRecurring,
-    ProductCreateParamsIdentifiers as ProductCreateParamsIdentifiers,
     ProductCreateParamsMarketingFeature as ProductCreateParamsMarketingFeature,
     ProductCreateParamsPackageDimensions as ProductCreateParamsPackageDimensions,
     ProductCreateParamsTaxDetails as ProductCreateParamsTaxDetails,

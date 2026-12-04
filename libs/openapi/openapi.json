@@ -17293,7 +17293,7 @@
                         "description": "Tax details for this product, including the tax code and an optional performance location.",
                         "type": "object",
                         "properties": {
-                          "performance_locations": {
+                          "performance_location": {
                             "description": "A tax location ID. Depending on the tax code, this is required, optional, or not supported.",
                             "type": "string"
                           },
@@ -18104,40 +18104,20 @@
                           }
                         ]
                       },
-                      "product": {
-                        "description": "The ID of the product this price is associated with.",
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 32
-                      },
                       "recurring": {
-                        "description": "The recurring components of a price such as `interval` and `usage_type`.",
+                        "description": "The recurring components of a price such as `interval`.",
                         "type": "object",
                         "properties": {
                           "interval": {
                             "type": "string",
                             "enum": ["hour", "day", "week", "month", "year"],
                             "x-zoneless-extension-values": ["hour"],
-                            "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`."
+                            "description": "Specifies billing frequency. Either `hour`, `day`, `week`, `month` or `year`."
                           },
                           "interval_count": {
-                            "description": "The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.",
+                            "description": "The number of intervals between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.",
                             "type": "integer",
                             "exclusiveMinimum": 0
-                          },
-                          "meter": {
-                            "description": "The meter tracking the usage of a metered price.",
-                            "type": "string"
-                          },
-                          "trial_period_days": {
-                            "description": "The number of trial days before the customer is charged for the first time.",
-                            "type": "integer",
-                            "exclusiveMinimum": 0
-                          },
-                          "usage_type": {
-                            "description": "Configures how the quantity per period should be determined. `licensed` automatically bills the quantity set when adding it to a subscription. `metered` aggregates the total usage based on usage records. Defaults to `licensed`.",
-                            "type": "string",
-                            "enum": ["metered", "licensed"]
                           }
                         },
                         "required": ["interval"]
@@ -18183,47 +18163,6 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 32
-                  },
-                  "identifiers": {
-                    "description": "Standard identifiers for this product.",
-                    "type": "object",
-                    "properties": {
-                      "ean": {
-                        "description": "European Article Number (EAN).",
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "gtin": {
-                        "description": "Global Trade Item Number (GTIN).",
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "isbn": {
-                        "description": "International Standard Book Number (ISBN).",
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "jan": {
-                        "description": "Japanese Article Number (JAN).",
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "mpn": {
-                        "description": "Manufacturer Part Number (MPN).",
-                        "type": "string",
-                        "maxLength": 70
-                      },
-                      "nsn": {
-                        "description": "National Stock Number (NSN).",
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "upc": {
-                        "description": "Universal Product Code (UPC).",
-                        "type": "string",
-                        "maxLength": 500
-                      }
-                    }
                   },
                   "images": {
                     "description": "A list of up to 8 URLs of images for this product, meant to be displayable to the customer.",
@@ -18366,7 +18305,7 @@
                     "description": "Tax details for this product, including the tax code and an optional performance location.",
                     "type": "object",
                     "properties": {
-                      "performance_locations": {
+                      "performance_location": {
                         "description": "A tax location ID. Depending on the tax code, this is required, optional, or not supported.",
                         "type": "string"
                       },
