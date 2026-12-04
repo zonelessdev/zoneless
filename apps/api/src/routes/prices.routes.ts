@@ -16,6 +16,7 @@ import { CreatePriceSchema, UpdatePriceSchema } from '@zoneless/shared-schemas';
 import {
   ParseCreatedFilter,
   ParseOptionalQueryBoolean,
+  ParseQueryArray,
 } from '../utils/ListHelper';
 import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
 import type { RecurringInterval } from '@zoneless/shared-types';
@@ -167,10 +168,7 @@ router.get(
     const currency = req.query.currency as string | undefined;
     const product = req.query.product as string | undefined;
     const type = req.query.type as 'recurring' | 'one_time' | undefined;
-    let lookup_keys: string[] | undefined = undefined;
-    if (req.query.lookup_keys) {
-      lookup_keys = (req.query.lookup_keys as string).split(',');
-    }
+    const lookup_keys = ParseQueryArray(req.query.lookup_keys);
     const recurring = req.query.recurring as
       | {
           interval: RecurringInterval;

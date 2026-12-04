@@ -334,6 +334,30 @@ export function ParseCreatedFilter(
 }
 
 /**
+ * The list a query parameter gives, in any of the forms Stripe accepts:
+ * `ids=a,b`, `ids[]=a&ids[]=b` or `ids[0]=a&ids[1]=b`. Undefined when the
+ * parameter gives no item.
+ */
+export function ParseQueryArray(value: unknown): string[] | undefined {
+  // The query parser gives a list as an array, or as an object when its
+  // indexes are far apart.
+  const entries =
+    typeof value === 'string'
+      ? [value]
+      : Array.isArray(value)
+      ? value
+      : typeof value === 'object' && value !== null
+      ? Object.values(value)
+      : [];
+  const items = entries
+    .filter((entry): entry is string => typeof entry === 'string')
+    .flatMap((entry) => entry.split(','))
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return items.length > 0 ? [...new Set(items)] : undefined;
+}
+
+/**
  * Parse optional boolean from Express query values (strings or string[]).
  * Supports ?key=true and ?key=false. Unknown or empty values yield undefined.
  */

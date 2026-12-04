@@ -1,5 +1,5 @@
 import { Database } from '../modules/Database';
-import { ListHelper } from '../utils/ListHelper';
+import { ListHelper, ParseQueryArray } from '../utils/ListHelper';
 
 jest.mock('../modules/Database');
 
@@ -98,5 +98,37 @@ describe('ListHelper', () => {
     db.Get.mockResolvedValue(null);
 
     await expect(helper.List(options)).rejects.toThrow(message);
+  });
+});
+
+describe('ParseQueryArray', () => {
+  it.each([
+    ['separated by commas', 'prod_1,prod_2'],
+    [
+      'in brackets, which the query parser gives as an array',
+      ['prod_1', 'prod_2'],
+    ],
+    [
+      'with indexes far apart, which it gives as an object',
+      { 0: 'prod_1', 40: 'prod_2' },
+    ],
+    ['partly in brackets and partly separated by commas', ['prod_1,prod_2']],
+    ['with spaces and an item given twice', ' prod_1 , prod_2,prod_1,'],
+  ])('reads a list %s', (_, value) => {
+    expect(ParseQueryArray(value)).toEqual(['prod_1', 'prod_2']);
+  });
+
+  it('reads a single value as a list of one', () => {
+    expect(ParseQueryArray('prod_1')).toEqual(['prod_1']);
+  });
+
+  it.each([
+    ['is missing', undefined],
+    ['is empty', ''],
+    ['is only commas', ' , '],
+    ['is an empty list', []],
+    ['holds no text', [{ nested: 'prod_1' }, 5]],
+  ])('reads nothing from a parameter that %s', (_, value) => {
+    expect(ParseQueryArray(value)).toBeUndefined();
   });
 });

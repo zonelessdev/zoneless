@@ -10,6 +10,7 @@
 
 import * as express from 'express';
 import { AppError } from './AppError';
+import { ParseQueryArray } from './ListHelper';
 import { ERRORS } from '../utils/Errors';
 
 /** Allows list paths such as `data.items.data.price.product`. */
@@ -64,19 +65,7 @@ function GetExpansion(
  * Pull `expand` from query (`?expand[]=foo`, `?expand=foo`) or JSON body.
  */
 export function ParseExpand(req: express.Request): string[] {
-  const raw = (req.query?.expand ?? req.body?.expand) as unknown;
-  if (raw === undefined || raw === null) return [];
-
-  const list = Array.isArray(raw) ? raw : [raw];
-  const paths: string[] = [];
-  for (const entry of list) {
-    if (typeof entry !== 'string') continue;
-    for (const part of entry.split(',')) {
-      const trimmed = part.trim();
-      if (trimmed && !paths.includes(trimmed)) paths.push(trimmed);
-    }
-  }
-  return paths;
+  return ParseQueryArray(req.query?.expand ?? req.body?.expand) ?? [];
 }
 
 /**

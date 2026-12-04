@@ -6,6 +6,7 @@ import { Logger } from '../utils/Logger';
 import {
   ParseCreatedFilter,
   ParseOptionalQueryBoolean,
+  ParseQueryArray,
 } from '../utils/ListHelper';
 
 import { db } from '../modules/Database';
@@ -210,10 +211,7 @@ router.get(
     const active = ParseOptionalQueryBoolean(req.query.active);
     const shippable = ParseOptionalQueryBoolean(req.query.shippable);
     const url = req.query.url as string | undefined;
-    let ids: string[] | undefined = undefined;
-    if (req.query.ids) {
-      ids = (req.query.ids as string).split(',');
-    }
+    const ids = ParseQueryArray(req.query.ids);
 
     const result = await productModule.ListProducts({
       account: platformAccountId,
