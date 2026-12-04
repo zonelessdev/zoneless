@@ -60,6 +60,16 @@ const IDEMPOTENCY_KEY: OpenApiParameter = {
   schema: { type: 'string' },
 };
 
+const STRIPE_ACCOUNT_REF = '#/components/parameters/StripeAccount';
+
+const STRIPE_ACCOUNT: OpenApiParameter = {
+  name: 'Stripe-Account',
+  in: 'header',
+  required: false,
+  description: `Another name for \`${CONNECTED_ACCOUNT_HEADER}\`, the one Stripe's clients send. It is read when a request has no \`${CONNECTED_ACCOUNT_HEADER}\` header.`,
+  schema: { type: 'string' },
+};
+
 function ConnectedAccountHeader(
   required: boolean,
   example?: string
@@ -208,6 +218,7 @@ function BuildOperation(
             operation.connectedAccount === 'required',
             example?.account
           ),
+          { $ref: STRIPE_ACCOUNT_REF },
         ]
       : []),
     ...(method === 'post' && operation.idempotent !== false
@@ -386,6 +397,7 @@ export function BuildSpec(
       schemas: SortKeys(schemas) as Record<string, JsonSchema>,
       parameters: {
         IdempotencyKey: IDEMPOTENCY_KEY,
+        StripeAccount: STRIPE_ACCOUNT,
         ZonelessSignature: SIGNATURE_HEADER,
       },
       securitySchemes: {

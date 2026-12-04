@@ -2036,6 +2036,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
           }
         ],
         "responses": {
@@ -2223,6 +2226,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
           }
         ],
         "responses": {
@@ -13710,6 +13716,9 @@
             "example": "acct_z_1Nv0FGQ9RKHgCVdK"
           },
           {
+            "$ref": "#/components/parameters/StripeAccount"
+          },
+          {
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
@@ -13919,6 +13928,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
           }
         ],
         "responses": {
@@ -20558,6 +20570,9 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -38981,6 +38996,15 @@
         "in": "header",
         "required": false,
         "description": "A unique key, such as a V4 UUID, that lets you safely retry the request. Repeating a request with the same key returns the result of the first one.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "StripeAccount": {
+        "name": "Stripe-Account",
+        "in": "header",
+        "required": false,
+        "description": "Another name for `Zoneless-Account`, the one Stripe's clients send. It is read when a request has no `Zoneless-Account` header.",
         "schema": {
           "type": "string"
         }

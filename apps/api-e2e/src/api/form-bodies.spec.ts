@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { CreatePlatform, Platform } from '../support/Api';
 import { API_URL } from '../support/Config';
 import { FORM_CONTENT_TYPE } from '../support/FormBody';
+import { StripeClient } from '../support/StripeClient';
 
 const UNIT_AMOUNT = 2500;
 const QUANTITY = 2;
@@ -25,14 +26,7 @@ describe('A form-encoded request', () => {
         'Content-Type': FORM_CONTENT_TYPE,
       },
     });
-    const { hostname, port, protocol } = new URL(API_URL);
-    stripe = new Stripe(platform.apiKey, {
-      host: hostname,
-      port,
-      protocol: protocol === 'https:' ? 'https' : 'http',
-      maxNetworkRetries: 0,
-      telemetry: false,
-    });
+    stripe = StripeClient(platform.apiKey);
   });
 
   it('is read with its numbers, its booleans and what it nests', async () => {

@@ -19,7 +19,7 @@ export const CONNECTED_ACCOUNTS_PAGE: DocPage = {
           type: 'callout',
           variant: 'info',
           title: 'Stripe equivalent: ',
-          text: "The <code>Zoneless-Account</code> header is the equivalent of Stripe's <code>Stripe-Account</code> header, and <code>zonelessAccount</code> replaces <code>stripeAccount</code> in the Node.js SDK.",
+          text: "The <code>Zoneless-Account</code> header is the equivalent of Stripe's <code>Stripe-Account</code> header. The API reads <code>Stripe-Account</code> too, and uses <code>Zoneless-Account</code> when a request has both. In the same way, each SDK takes Stripe's name for its option, such as <code>stripeAccount</code> for <code>zonelessAccount</code> in Node.js.",
           html: true,
         },
         {

@@ -126,11 +126,11 @@ $account = $zoneless->accounts->create([
         {
           type: 'heading',
           level: 2,
-          text: '3. Rename the connected account context',
+          text: '3. Keep the connected account context',
         },
         {
           type: 'paragraph',
-          text: 'Requests made on behalf of a connected account need one naming change. Replace the <code>Stripe-Account</code> header with <code>Zoneless-Account</code>. In the Node.js SDK, replace <code>stripeAccount</code> with <code>zonelessAccount</code>. See <a href="/connected-accounts">Connected Accounts</a> for both examples.',
+          text: 'Requests made on behalf of a connected account name it in the <code>Zoneless-Account</code> header, or in the <code>zonelessAccount</code> option of an SDK. The <code>Stripe-Account</code> header and the name the Stripe SDK has for the option, such as <code>stripeAccount</code> in Node.js, are read as well, so code that sets them needs no change. See <a href="/connected-accounts">Connected Accounts</a> for examples.',
           html: true,
         },
         {

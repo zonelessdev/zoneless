@@ -69,6 +69,35 @@ export async function CreatePlatform(name: string): Promise<Platform> {
   };
 }
 
+/** Onboards a connected account far enough for payouts to be enabled. */
+export async function CreatePayableAccount(
+  api: AxiosInstance
+): Promise<string> {
+  const { data: account } = await api.post('/accounts', {
+    type: 'express',
+    email: 'tomas.reyes@example.com',
+    country: 'US',
+  });
+  const { data: persons } = await api.get(`/accounts/${account.id}/persons`);
+  await api.post(`/accounts/${account.id}/persons/${persons.data[0].id}`, {
+    first_name: 'Tomas',
+    last_name: 'Reyes',
+    dob: { day: 9, month: 6, year: 1988 },
+    address: {
+      line1: '418 Alder Street',
+      city: 'Portland',
+      state: 'OR',
+      postal_code: '97204',
+      country: 'US',
+    },
+    phone: '+14155552671',
+  });
+  await api.post(`/accounts/${account.id}/external_accounts`, {
+    wallet_address: NewWalletAddress(),
+  });
+  return account.id;
+}
+
 /** Acts on a connected account with the platform's key. */
 export function AsAccount(accountId: string) {
   return { headers: { 'Zoneless-Account': accountId } };

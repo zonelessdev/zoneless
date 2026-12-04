@@ -65,7 +65,7 @@ declare global {
 router.post(
   '/',
   RequirePlatform(),
-  RequireConnectedAccountOwnership('zoneless-account', 'header'),
+  RequireConnectedAccountOwnership(),
   ValidateRequest(CreatePayoutSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     // The connected account is verified by RequireConnectedAccountOwnership middleware
@@ -290,7 +290,7 @@ router.get(
  */
 router.get(
   '/',
-  OptionalConnectedAccount('zoneless-account'),
+  OptionalConnectedAccount(),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const limit = req.query.limit
       ? parseInt(req.query.limit as string, 10)
