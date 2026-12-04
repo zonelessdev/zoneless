@@ -211,6 +211,109 @@ export const WEBHOOKS_PAGE: DocPage = {
               label: 'Node.js',
               code: WEBHOOK_EVENT_HANDLER,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import os
+
+import zoneless
+from flask import Flask, jsonify, request
+from zoneless import ZonelessClient
+
+app = Flask(__name__)
+client = ZonelessClient(
+  os.environ["ZONELESS_API_KEY"],
+  base_url=os.environ["ZONELESS_API_URL"],
+)
+endpoint_secret = os.environ["ZONELESS_WEBHOOK_SECRET"]
+
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+  signature = request.headers.get("Zoneless-Signature")
+
+  try:
+    event = client.construct_event(request.data, signature, endpoint_secret)
+  except zoneless.SignatureVerificationError as error:
+    print("Webhook signature verification failed.", error)
+    return "", 400
+
+  if event.type == "checkout.session.completed":
+    session = event.data.object
+    # Resolve your billing subject from session.client_reference_id.
+    # Store session.subscription and grant the paid entitlement.
+  elif event.type == "invoice.paid":
+    invoice = event.data.object
+    # Extend the entitlement using invoice.period_start and period_end.
+  elif event.type == "customer.subscription.updated":
+    subscription = event.data.object
+    # Apply status, cancellation, and item period changes.
+  elif event.type == "account.updated":
+    account = event.data.object
+    if account.payouts_enabled:
+      pass  # The connected account has completed onboarding
+  elif event.type == "payout.paid":
+    payout = event.data.object
+    # The payout was sent to the wallet
+  elif event.type == "transfer.created":
+    transfer = event.data.object
+    # A transfer was created to a connected account
+  else:
+    print("Unhandled event type", event.type)
+
+  return jsonify(received=True)`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `require 'vendor/autoload.php';
+
+$endpointSecret = getenv('ZONELESS_WEBHOOK_SECRET');
+$payload = file_get_contents('php://input');
+$signature = $_SERVER['HTTP_ZONELESS_SIGNATURE'] ?? '';
+
+try {
+  $event = \\Zoneless\\Webhook::constructEvent($payload, $signature, $endpointSecret);
+} catch (\\Zoneless\\Exception\\SignatureVerificationException $e) {
+  error_log('Webhook signature verification failed. ' . $e->getMessage());
+  http_response_code(400);
+  exit();
+}
+
+switch ($event->type) {
+  case 'checkout.session.completed':
+    $session = $event->data->object;
+    // Resolve your billing subject from $session->client_reference_id.
+    // Store $session->subscription and grant the paid entitlement.
+    break;
+  case 'invoice.paid':
+    $invoice = $event->data->object;
+    // Extend the entitlement using $invoice->period_start and period_end.
+    break;
+  case 'customer.subscription.updated':
+    $subscription = $event->data->object;
+    // Apply status, cancellation, and item period changes.
+    break;
+  case 'account.updated':
+    $account = $event->data->object;
+    if ($account->payouts_enabled) {
+      // The connected account has completed onboarding
+    }
+    break;
+  case 'payout.paid':
+    $payout = $event->data->object;
+    // The payout was sent to the wallet
+    break;
+  case 'transfer.created':
+    $transfer = $event->data->object;
+    // A transfer was created to a connected account
+    break;
+  default:
+    error_log('Unhandled event type ' . $event->type);
+}
+
+echo json_encode(['received' => true]);`,
+            },
           ],
         },
       ],
@@ -257,6 +360,70 @@ export const WEBHOOKS_PAGE: DocPage = {
 # 2. Build the signed payload: "{t}.{request_body}"
 # 3. Compute HMAC-SHA256 with your endpoint secret
 # 4. Compare with v1 using constant-time comparison`,
+            },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import os
+
+import zoneless
+from flask import Flask, jsonify, request
+from zoneless import ZonelessClient
+
+app = Flask(__name__)
+client = ZonelessClient(
+  os.environ["ZONELESS_API_KEY"],
+  base_url=os.environ["ZONELESS_API_URL"],
+)
+endpoint_secret = os.environ["ZONELESS_WEBHOOK_SECRET"]
+
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+  signature = request.headers.get("Zoneless-Signature")
+
+  try:
+    event = client.construct_event(request.data, signature, endpoint_secret)
+  except zoneless.SignatureVerificationError as error:
+    return "Webhook Error: {0}".format(error), 400
+
+  # Handle the event
+  if event.type == "account.updated":
+    account = event.data.object
+    print("Account updated:", account.id)
+  else:
+    print("Unhandled event type", event.type)
+
+  return jsonify(received=True)`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `require 'vendor/autoload.php';
+
+$endpointSecret = getenv('ZONELESS_WEBHOOK_SECRET');
+$payload = file_get_contents('php://input');
+$signature = $_SERVER['HTTP_ZONELESS_SIGNATURE'] ?? '';
+
+try {
+  $event = \\Zoneless\\Webhook::constructEvent($payload, $signature, $endpointSecret);
+} catch (\\Zoneless\\Exception\\SignatureVerificationException $e) {
+  http_response_code(400);
+  echo 'Webhook Error: ' . $e->getMessage();
+  exit();
+}
+
+// Handle the event
+switch ($event->type) {
+  case 'account.updated':
+    $account = $event->data->object;
+    error_log('Account updated: ' . $account->id);
+    break;
+  default:
+    error_log('Unhandled event type ' . $event->type);
+}
+
+echo json_encode(['received' => true]);`,
             },
           ],
         },

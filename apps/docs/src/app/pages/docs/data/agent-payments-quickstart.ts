@@ -284,6 +284,31 @@ export const AGENT_PAYMENTS_QUICKSTART_PAGE: DocPage = {
   success_url: 'https://example.com/billing/success',
 });`,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `session = client.v1.checkout.sessions.create({
+  "mode": "subscription",
+  "line_items": [{"price": plan.zoneless_price_id, "quantity": 1}],
+  "client_reference_id": billing_subject.id,
+  "success_url": "https://example.com/billing/success",
+})`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `$session = $zoneless->checkout->sessions->create([
+  'mode' => 'subscription',
+  'line_items' => [
+    [
+      'price' => $plan->zonelessPriceId,
+      'quantity' => 1,
+    ],
+  ],
+  'client_reference_id' => $billingSubject->id,
+  'success_url' => 'https://example.com/billing/success',
+]);`,
+            },
           ],
         },
       ],

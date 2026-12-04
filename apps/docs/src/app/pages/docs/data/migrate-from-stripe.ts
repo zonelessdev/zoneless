@@ -81,6 +81,45 @@ const account = await zoneless.accounts.create({
   email: 'seller@example.com',
 });`,
             },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `# Before
+from stripe import StripeClient
+
+client = StripeClient(os.environ["STRIPE_SECRET_KEY"])
+
+# After
+from zoneless import ZonelessClient
+
+client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
+
+# The API call stays the same
+account = client.v1.accounts.create({
+  "type": "express",
+  "country": "US",
+  "email": "seller@example.com",
+})`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `// Before
+$stripe = new \\Stripe\\StripeClient(getenv('STRIPE_SECRET_KEY'));
+
+// After
+$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => 'sk_live_z_YOUR_API_KEY',
+  'api_base' => 'https://api.zoneless.com',
+]);
+
+// The API call stays the same
+$account = $zoneless->accounts->create([
+  'type' => 'express',
+  'country' => 'US',
+  'email' => 'seller@example.com',
+]);`,
+            },
           ],
         },
       ],
@@ -208,6 +247,40 @@ const event = zoneless.webhooks.constructEvent(
   req.rawBody,
   req.headers['zoneless-signature'],
   webhookSecret
+);`,
+            },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `# Before:
+# event = client.construct_event(
+#   payload,
+#   request.headers["Stripe-Signature"],
+#   webhook_secret,
+# )
+
+# After:
+event = client.construct_event(
+  payload,
+  request.headers["Zoneless-Signature"],
+  webhook_secret,
+)`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `// Before:
+// $event = \\Stripe\\Webhook::constructEvent(
+//   $payload,
+//   $_SERVER['HTTP_STRIPE_SIGNATURE'],
+//   $webhookSecret
+// );
+
+// After:
+$event = \\Zoneless\\Webhook::constructEvent(
+  $payload,
+  $_SERVER['HTTP_ZONELESS_SIGNATURE'],
+  $webhookSecret
 );`,
             },
           ],
