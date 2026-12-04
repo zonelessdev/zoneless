@@ -69,7 +69,7 @@ class Collection extends ZonelessObject implements \IteratorAggregate
 
         $opts = $this->_opts->merge($opts);
         $requestor = new ApiRequestor($opts->apiKey, (string) $opts->apiBase);
-        list($response, $opts->apiKey) = $requestor->request('get', $path, $params, $opts->headers);
+        list($response, $opts->apiKey) = $requestor->request('get', $path, $params, $opts->headers, $opts->maxNetworkRetries);
         $opts->discardNonPersistentHeaders();
 
         $obj = Util::convertToZonelessObject($response->json, $opts);

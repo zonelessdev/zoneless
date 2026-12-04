@@ -7,9 +7,9 @@ use Zoneless\Exception\InvalidArgumentException;
 /**
  * The options of one request: the last argument of every method.
  *
- * @phpstan-type RequestOptionsArray array{api_key?: string, idempotency_key?: string, zoneless_account?: null|string, stripe_account?: null|string, api_base?: string, headers?: array<string, string>}
+ * @phpstan-type RequestOptionsArray array{api_key?: string, idempotency_key?: string, zoneless_account?: null|string, stripe_account?: null|string, max_network_retries?: null|int, api_base?: string, headers?: array<string, string>}
  *
- * @psalm-type RequestOptionsArray = array{api_key?: string, idempotency_key?: string, zoneless_account?: null|string, stripe_account?: null|string, api_base?: string, headers?: array<string, string>}
+ * @psalm-type RequestOptionsArray = array{api_key?: string, idempotency_key?: string, zoneless_account?: null|string, stripe_account?: null|string, max_network_retries?: null|int, api_base?: string, headers?: array<string, string>}
  */
 class RequestOptions
 {
@@ -25,16 +25,21 @@ class RequestOptions
     /** @var null|string */
     public $apiBase;
 
+    /** @var null|int */
+    public $maxNetworkRetries;
+
     /**
      * @param null|string $key
      * @param array<string, string> $headers
      * @param null|string $base
+     * @param null|int $maxNetworkRetries
      */
-    public function __construct($key = null, $headers = [], $base = null)
+    public function __construct($key = null, $headers = [], $base = null, $maxNetworkRetries = null)
     {
         $this->apiKey = $key;
         $this->headers = $headers;
         $this->apiBase = $base;
+        $this->maxNetworkRetries = $maxNetworkRetries;
     }
 
     /**
@@ -46,6 +51,7 @@ class RequestOptions
             'apiKey' => self::redactApiKey($this->apiKey),
             'headers' => $this->headers,
             'apiBase' => $this->apiBase,
+            'maxNetworkRetries' => $this->maxNetworkRetries,
         ];
     }
 
@@ -62,6 +68,7 @@ class RequestOptions
         $other = self::parse($options, $strict);
         $other->apiKey = $other->apiKey ?? $this->apiKey;
         $other->apiBase = $other->apiBase ?? $this->apiBase;
+        $other->maxNetworkRetries = $other->maxNetworkRetries ?? $this->maxNetworkRetries;
         $other->headers = \array_merge($this->headers, $other->headers);
 
         return $other;
@@ -116,12 +123,12 @@ class RequestOptions
         }
         $headers = \array_merge($headers, $options['headers'] ?? []);
 
-        $unknown = \array_diff(\array_keys($options), ['api_key', 'api_base', 'idempotency_key', 'stripe_account', 'zoneless_account', 'headers']);
+        $unknown = \array_diff(\array_keys($options), ['api_key', 'api_base', 'idempotency_key', 'stripe_account', 'zoneless_account', 'max_network_retries', 'headers']);
         if ($strict && !empty($unknown)) {
             throw new InvalidArgumentException('Got unexpected keys in options array: ' . \implode(', ', $unknown));
         }
 
-        return new self($options['api_key'] ?? null, $headers, $options['api_base'] ?? null);
+        return new self($options['api_key'] ?? null, $headers, $options['api_base'] ?? null, $options['max_network_retries'] ?? null);
     }
 
     /**
