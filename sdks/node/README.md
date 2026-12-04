@@ -69,18 +69,7 @@ try {
 }
 ```
 
-| Class                                | Thrown when                                                       |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `ZonelessInvalidRequestError`        | A parameter is missing or not valid, or the object does not exist |
-| `ZonelessAuthenticationError`        | The API key is missing or not valid                               |
-| `ZonelessPermissionError`            | The API key is not allowed to make the request                    |
-| `ZonelessRateLimitError`             | Too many requests arrived too quickly                             |
-| `ZonelessIdempotencyError`           | An idempotency key was used again with other parameters           |
-| `ZonelessAPIError`                   | Something went wrong on the API's side                            |
-| `ZonelessConnectionError`            | The request did not reach the API, or timed out                   |
-| `ZonelessSignatureVerificationError` | The signature of a webhook does not match its payload             |
-
-All of them extend `ZonelessError`. An error has the `statusCode` and `requestId` of the response, the `code` and `param` the API gave, the name of its class as `type`, and the API's own type as `rawType`.
+All of the classes extend `ZonelessError`. An error has the `statusCode` and `requestId` of the response, the `code` and `param` the API gave, the name of its class as `type`, and the API's own type as `rawType`. The [errors page](https://docs.zoneless.com/errors) of the docs lists the classes.
 
 ## Coming from Stripe's SDK
 
