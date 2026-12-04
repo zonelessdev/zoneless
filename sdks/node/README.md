@@ -109,4 +109,4 @@ Full API documentation is available at [docs.zoneless.com](https://docs.zoneless
 
 ## License
 
-[Apache-2.0](../../LICENSE)
+[MIT](LICENSE)
