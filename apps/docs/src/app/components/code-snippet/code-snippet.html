@@ -10,19 +10,29 @@
     } @else if (title) {
     <span class="code-title">{{ title }}</span>
     }
-    <div class="code-tabs">
-      @for (tab of tabs; track tab.id) {
-      <button
-        class="code-tab"
-        [class.active]="activeTab() === tab.id"
-        (click)="SetActiveTab(tab.id)"
-      >
-        {{ tab.label }}
-      </button>
-      }
-    </div>
     <div class="code-actions">
-      @if (filename) {
+      @if (tabs.length > 1) {
+      <label class="code-language">
+        <select
+          class="code-language-select"
+          aria-label="Language"
+          (change)="SetActiveTab($any($event.target).value)"
+        >
+          @for (tab of tabs; track tab.id) {
+          <option [value]="tab.id" [selected]="activeTab() === tab.id">
+            {{ tab.label }}
+          </option>
+          }
+        </select>
+        <img
+          src="/assets/icons/unfold_more.svg"
+          alt=""
+          class="code-language-icon"
+        />
+      </label>
+      } @else if (tabs.length === 1) {
+      <span class="code-language-label">{{ tabs[0].label }}</span>
+      } @if (filename) {
       <span class="code-filename">{{ filename }}</span>
       }
       <button class="copy-btn" (click)="CopyCode()" title="Copy code">

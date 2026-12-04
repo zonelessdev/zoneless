@@ -21,6 +21,8 @@ $dark-text-muted: rgba(#e6e6e6, 0.6);
   display: flex;
   align-items: center;
   gap: $spacing-small;
+  // A long path is cut short before it pushes the language off the panel.
+  min-width: 0;
 }
 
 .method-badge {
@@ -49,39 +51,59 @@ $dark-text-muted: rgba(#e6e6e6, 0.6);
   color: rgba($text-color, 0.85);
   background: none;
   padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.code-tabs {
+// The language of the example: a select that looks like a small button.
+.code-language {
+  position: relative;
   display: flex;
-  gap: $spacing-extra-small;
+  align-items: center;
 }
 
-.code-tab {
-  padding: $spacing-extra-small $spacing;
-  background: transparent;
+.code-language-select {
+  appearance: none;
+  padding: $spacing-extra-small 26px $spacing-extra-small $spacing-small;
+  background: rgba(0, 0, 0, 0.06);
   border: none;
   border-radius: $border-radius-small;
   font-family: $text-font;
   font-size: $font-size-small;
-  color: rgba($text-color, 0.6);
+  font-weight: 600;
+  letter-spacing: normal;
+  color: $text-color;
   cursor: pointer;
-  transition: all $transition-fast;
+  transition: background $transition-fast;
 
   &:hover {
-    background: rgba(0, 0, 0, 0.05);
-    color: $text-color;
+    background: rgba(0, 0, 0, 0.1);
   }
+}
 
-  &.active {
-    background: rgba(0, 0, 0, 0.08);
-    color: $text-color;
-  }
+.code-language-icon {
+  position: absolute;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.code-language-label {
+  font-family: $text-font;
+  font-size: $font-size-small;
+  letter-spacing: normal;
+  color: rgba($text-color, 0.6);
 }
 
 .code-actions {
   display: flex;
   align-items: center;
-  gap: $spacing;
+  flex-shrink: 0;
+  gap: $spacing-small;
+  margin-left: auto;
 }
 
 .code-filename {
@@ -156,18 +178,21 @@ $dark-text-muted: rgba(#e6e6e6, 0.6);
     color: $dark-text;
   }
 
-  .code-tab {
-    color: $dark-text-muted;
+  .code-language-select {
+    background: rgba(255, 255, 255, 0.1);
+    color: $dark-text;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: $dark-text;
+      background: rgba(255, 255, 255, 0.16);
     }
+  }
 
-    &.active {
-      background: rgba(255, 255, 255, 0.12);
-      color: $dark-text;
-    }
+  .code-language-icon {
+    filter: invert(1);
+  }
+
+  .code-language-label {
+    color: $dark-text-muted;
   }
 
   .copy-btn {
