@@ -30,9 +30,11 @@ import { RequirePlatform } from '../middleware/Authorization';
 
 import {
   CreateInvoiceSchema,
-  UpdateInvoiceSchema,
   FinalizeInvoiceSchema,
+  MarkInvoiceUncollectibleSchema,
   PayInvoiceSchema,
+  UpdateInvoiceSchema,
+  VoidInvoiceSchema,
 } from '@zoneless/shared-schemas';
 import { Invoice } from '@zoneless/shared-types';
 import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
@@ -164,6 +166,7 @@ router.post(
 router.post(
   '/:id/mark_uncollectible',
   RequirePlatform(),
+  ValidateRequest(MarkInvoiceUncollectibleSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const platformAccountId = req.user.account;
     const id = req.params.id;
@@ -211,6 +214,7 @@ router.post(
 router.post(
   '/:id/void',
   RequirePlatform(),
+  ValidateRequest(VoidInvoiceSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const platformAccountId = req.user.account;
     const id = req.params.id;
