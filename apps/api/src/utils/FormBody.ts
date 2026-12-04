@@ -9,8 +9,9 @@
  * stands for.
  *
  * An empty value is how Stripe unsets a field. It is read as null where the
- * schema lets the field be null, in a form and in a JSON body. Nothing else
- * of a JSON body is touched.
+ * schema lets the field be null, in a form and in a JSON body, and a null is
+ * read as an empty string where the schema takes that and not null. Nothing
+ * else of a JSON body is touched.
  */
 
 import { z, ZodType } from 'zod';
@@ -22,6 +23,8 @@ interface JsonSchema {
   properties?: Record<string, JsonSchema>;
   additionalProperties?: boolean | JsonSchema;
   items?: JsonSchema;
+  const?: unknown;
+  enum?: unknown[];
   anyOf?: JsonSchema[];
   oneOf?: JsonSchema[];
   allOf?: JsonSchema[];
@@ -70,6 +73,11 @@ function Alternatives(schema: JsonSchema, root: JsonSchema): JsonSchema[] {
     : [schema];
 }
 
+/** Whether a schema is the empty string that unsets a field. */
+function TakesEmpty(schema: JsonSchema): boolean {
+  return schema.const === '' || (schema.enum ?? []).includes('');
+}
+
 function IsPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -103,6 +111,12 @@ function Coerce(
     items.map((item) =>
       list?.items ? Coerce(item, list.items, root, text) : item
     );
+
+  // Some fields are unset by an empty string and cannot be null. Null is
+  // read as the empty string for those.
+  if (value === null && !types.has('null') && alternatives.some(TakesEmpty)) {
+    return '';
+  }
 
   if (typeof value === 'string') {
     // An empty value unsets a field.

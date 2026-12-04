@@ -1151,7 +1151,7 @@ export class InvoiceModule {
       };
     }
     if (input.shipping_details !== undefined) {
-      payload.shipping_details = {
+      payload.shipping_details = input.shipping_details && {
         address: {
           city: input.shipping_details.address.city ?? null,
           country: input.shipping_details.address.country ?? null,

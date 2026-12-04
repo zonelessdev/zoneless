@@ -755,7 +755,7 @@ export type CreateInvoiceInput = {
   transfer_data?:
     | { destination: string; amount?: number | undefined }
     | undefined;
-  account_tax_ids?: string[] | undefined;
+  account_tax_ids?: string[] | null | undefined;
   application_fee_amount?: number | undefined;
   auto_advance?: boolean | undefined;
   automatic_tax?:
@@ -769,18 +769,18 @@ export type CreateInvoiceInput = {
   automatically_finalizes_at?: number | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   days_until_due?: number | undefined;
-  default_payment_method?: string | undefined;
-  default_source?: string | undefined;
-  description?: string | undefined;
+  default_payment_method?: string | null | undefined;
+  default_source?: string | null | undefined;
+  description?: string | null | undefined;
   due_date?: number | undefined;
-  effective_at?: number | undefined;
-  footer?: string | undefined;
+  effective_at?: number | null | undefined;
+  footer?: string | null | undefined;
   issuer?:
     | { type: 'account' | 'self'; account?: string | undefined }
     | undefined;
   metadata?: Record<string, string> | undefined;
-  number?: string | undefined;
-  on_behalf_of?: string | undefined;
+  number?: string | null | undefined;
+  on_behalf_of?: string | null | undefined;
   payment_settings?:
     | {
         default_mandate?: string | undefined;
@@ -877,8 +877,9 @@ export type CreateInvoiceInput = {
         name: string;
         phone?: string | undefined;
       }
+    | null
     | undefined;
-  statement_descriptor?: string | undefined;
+  statement_descriptor?: string | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -897,7 +898,7 @@ export type CreateInvoiceItemInput = {
   subscription?: string | undefined;
   tax_rates?: string[] | undefined;
   amount?: number | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   discountable?: boolean | undefined;
   metadata?: Record<string, string> | undefined;
   period?: { end: number; start: number } | undefined;
@@ -914,7 +915,7 @@ export type CreateInvoiceItemInput = {
   quantity?: number | undefined;
   quantity_decimal?: string | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
-  tax_code?: string | undefined;
+  tax_code?: string | null | undefined;
   unit_amount_decimal?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -1655,7 +1656,7 @@ export type CreateSubscriptionInput = {
         tax_rates?: string[] | undefined;
       }[]
     | undefined;
-  application_fee_percent?: number | undefined;
+  application_fee_percent?: number | null | undefined;
   automatic_tax?:
     | {
         enabled: boolean;
@@ -1669,13 +1670,14 @@ export type CreateSubscriptionInput = {
     | 'max_billed_until'
     | 'max_period_end'
     | 'min_period_end'
+    | null
     | undefined;
   cancel_at_period_end?: boolean | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   days_until_due?: number | undefined;
-  default_payment_method?: string | undefined;
-  default_source?: string | undefined;
-  description?: string | undefined;
+  default_payment_method?: string | null | undefined;
+  default_source?: string | null | undefined;
+  description?: string | null | undefined;
   invoice_settings?:
     | {
         account_tax_ids?: string[] | undefined;
@@ -1689,7 +1691,7 @@ export type CreateSubscriptionInput = {
     | undefined;
   metadata?: Record<string, string> | undefined;
   off_session?: boolean | undefined;
-  on_behalf_of?: string | undefined;
+  on_behalf_of?: string | null | undefined;
   payment_settings?:
     | {
         payment_method_options?:
@@ -1704,6 +1706,7 @@ export type CreateSubscriptionInput = {
         interval: 'hour' | 'day' | 'week' | 'month' | 'year';
         interval_count?: number | undefined;
       }
+    | null
     | undefined;
   trial_end?: number | 'now' | undefined;
   trial_from_plan?: boolean | undefined;
@@ -2727,7 +2730,7 @@ export type UpdateInvoiceInput = {
     | ''
     | { destination: string; amount?: number | undefined }
     | undefined;
-  account_tax_ids?: string[] | undefined;
+  account_tax_ids?: string[] | null | undefined;
   application_fee_amount?: number | undefined;
   auto_advance?: boolean | undefined;
   automatic_tax?:
@@ -2741,18 +2744,18 @@ export type UpdateInvoiceInput = {
   automatically_finalizes_at?: number | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   days_until_due?: number | undefined;
-  default_payment_method?: string | undefined;
-  default_source?: string | undefined;
-  description?: string | undefined;
+  default_payment_method?: string | null | undefined;
+  default_source?: string | null | undefined;
+  description?: string | null | undefined;
   due_date?: number | undefined;
-  effective_at?: number | undefined;
-  footer?: string | undefined;
+  effective_at?: number | null | undefined;
+  footer?: string | null | undefined;
   issuer?:
     | { type: 'account' | 'self'; account?: string | undefined }
     | undefined;
   metadata?: Record<string, string> | undefined;
-  number?: string | undefined;
-  on_behalf_of?: string | undefined;
+  number?: string | null | undefined;
+  on_behalf_of?: string | null | undefined;
   payment_settings?:
     | {
         default_mandate?: string | undefined;
@@ -2849,8 +2852,9 @@ export type UpdateInvoiceInput = {
         name: string;
         phone?: string | undefined;
       }
+    | null
     | undefined;
-  statement_descriptor?: string | undefined;
+  statement_descriptor?: string | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -2865,7 +2869,7 @@ export type UpdateInvoiceItemInput = {
     | undefined;
   tax_rates?: '' | string[] | undefined;
   amount?: number | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   discountable?: boolean | undefined;
   metadata?: Record<string, string> | undefined;
   period?: { end: number; start: number } | undefined;
@@ -2882,7 +2886,7 @@ export type UpdateInvoiceItemInput = {
   quantity?: number | undefined;
   quantity_decimal?: string | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
-  tax_code?: string | undefined;
+  tax_code?: string | null | undefined;
   unit_amount_decimal?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -3446,7 +3450,7 @@ export type UpdateSubscriptionInput = {
         tax_rates?: string[] | undefined;
       }[]
     | undefined;
-  application_fee_percent?: number | undefined;
+  application_fee_percent?: number | null | undefined;
   automatic_tax?:
     | {
         enabled: boolean;
@@ -3460,13 +3464,14 @@ export type UpdateSubscriptionInput = {
     | 'max_billed_until'
     | 'max_period_end'
     | 'min_period_end'
+    | null
     | undefined;
   cancel_at_period_end?: boolean | undefined;
   collection_method?: 'charge_automatically' | 'send_invoice' | undefined;
   days_until_due?: number | undefined;
-  default_payment_method?: string | undefined;
-  default_source?: string | undefined;
-  description?: string | undefined;
+  default_payment_method?: string | null | undefined;
+  default_source?: string | null | undefined;
+  description?: string | null | undefined;
   invoice_settings?:
     | {
         account_tax_ids?: string[] | undefined;
@@ -3480,7 +3485,7 @@ export type UpdateSubscriptionInput = {
     | undefined;
   metadata?: Record<string, string> | undefined;
   off_session?: boolean | undefined;
-  on_behalf_of?: string | undefined;
+  on_behalf_of?: string | null | undefined;
   payment_settings?:
     | {
         payment_method_options?:
@@ -3495,6 +3500,7 @@ export type UpdateSubscriptionInput = {
         interval: 'hour' | 'day' | 'week' | 'month' | 'year';
         interval_count?: number | undefined;
       }
+    | null
     | undefined;
   trial_end?: number | 'now' | undefined;
   trial_from_plan?: boolean | undefined;

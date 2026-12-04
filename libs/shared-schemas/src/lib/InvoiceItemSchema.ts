@@ -133,6 +133,7 @@ const InvoiceItemWritableFields = {
     ),
   description: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.'
@@ -171,7 +172,7 @@ const InvoiceItemWritableFields = {
     .enum(TAX_BEHAVIOR_VALUES)
     .optional()
     .describe(TAX_BEHAVIOR_DESCRIPTION),
-  tax_code: z.string().optional().describe('A tax code ID.'),
+  tax_code: z.string().nullable().optional().describe('A tax code ID.'),
   unit_amount_decimal: z
     .string()
     .optional()

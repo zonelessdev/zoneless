@@ -159,6 +159,53 @@ describe('A field given an empty value', () => {
     expect(updatedTransfer).toMatchObject({ amount: 1500, description: null });
   });
 
+  it('unsets fields of an invoice and a subscription', async () => {
+    const { data: customer } = await json.post('/customers', {
+      email: 'billing.unset@example.com',
+    });
+    const { data: price } = await json.post('/prices', {
+      currency: 'usdc',
+      unit_amount: 900,
+      recurring: { interval: 'month' },
+      product_data: { name: 'Seat' },
+    });
+    const { data: invoice } = await json.post('/invoices', {
+      customer: customer.id,
+      collection_method: 'send_invoice',
+      days_until_due: 14,
+      description: 'April retainer',
+      footer: 'Thank you',
+    });
+    const { data: subscription } = await json.post('/subscriptions', {
+      customer: customer.id,
+      items: [{ price: price.id }],
+      collection_method: 'send_invoice',
+      days_until_due: 14,
+      description: 'Studio plan',
+    });
+
+    const { data: updatedInvoice } = await forms.post(
+      `/invoices/${invoice.id}`,
+      'description=&footer='
+    );
+    // `default_tax_rates` is unset by an empty string. Null is read as one.
+    const { data: updatedSubscription } = await json.post(
+      `/subscriptions/${subscription.id}`,
+      { description: null, default_tax_rates: null }
+    );
+
+    expect(invoice).toMatchObject({
+      description: 'April retainer',
+      footer: 'Thank you',
+    });
+    expect(updatedInvoice).toMatchObject({ description: null, footer: null });
+    expect(subscription.description).toBe('Studio plan');
+    expect(updatedSubscription).toMatchObject({
+      status: 'active',
+      description: null,
+    });
+  });
+
   it("unsets fields through Stripe's own Node client", async () => {
     const product = await stripe.products.create({
       name: 'Enamel Mug',

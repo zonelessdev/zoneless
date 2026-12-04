@@ -30,7 +30,7 @@ class SubscriptionUpdateParams(TypedDict):
     """
     Define thresholds at which an invoice is sent, and the subscription advanced to a new billing period. Pass an empty string to remove previously-defined thresholds.
     """
-    cancel_at: NotRequired[Union[int, Literal["max_billed_until", "max_period_end", "min_period_end"]]]
+    cancel_at: NotRequired[object]
     """
     A timestamp at which the subscription should cancel, or one of the special values `max_billed_until`, `max_period_end` or `min_period_end`.
     """

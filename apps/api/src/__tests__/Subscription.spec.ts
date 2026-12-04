@@ -332,6 +332,28 @@ describe('SubscriptionModule', () => {
       );
     });
 
+    it('should unset the fields given as null', async () => {
+      const created = await module.CreateSubscription(PLATFORM, {
+        customer: CUSTOMER_ID,
+        items: [{ price: PRICE_ID }],
+        description: 'Studio plan',
+        pending_invoice_item_interval: { interval: 'month' },
+      });
+
+      const updated = await module.UpdateSubscription(created.id, {
+        description: null,
+        pending_invoice_item_interval: null,
+        application_fee_percent: null,
+      });
+
+      expect(created.description).toBe('Studio plan');
+      expect(updated).toMatchObject({
+        description: null,
+        pending_invoice_item_interval: null,
+        application_fee_percent: null,
+      });
+    });
+
     it('should schedule cancel at period end without changing status', async () => {
       const created = await module.CreateSubscription(PLATFORM, {
         customer: CUSTOMER_ID,

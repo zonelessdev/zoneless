@@ -269,6 +269,7 @@ const InvoiceShippingDetailsSchema = z.object({
 const InvoiceWritableFields = {
   account_tax_ids: z
     .array(z.string())
+    .nullable()
     .optional()
     .describe(
       'The account tax IDs associated with the invoice. Only editable when the invoice is a draft.'
@@ -309,18 +310,21 @@ const InvoiceWritableFields = {
     ),
   default_payment_method: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.'
     ),
   default_source: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.'
     ),
   description: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'An arbitrary string attached to the object. Often useful for displaying to users. Referenced as "memo" in the dashboard.'
@@ -337,12 +341,14 @@ const InvoiceWritableFields = {
     .number()
     .int()
     .positive()
+    .nullable()
     .optional()
     .describe(
       'The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated "Date of issue" printed on the invoice PDF and receipt.'
     ),
   footer: z
     .string()
+    .nullable()
     .optional()
     .describe('Footer to be displayed on the invoice.'),
   issuer: InvoiceIssuerSchema.optional().describe(
@@ -352,12 +358,14 @@ const InvoiceWritableFields = {
   number: z
     .string()
     .max(26)
+    .nullable()
     .optional()
     .describe(
       'Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.'
     ),
   on_behalf_of: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.'
@@ -371,12 +379,15 @@ const InvoiceWritableFields = {
   shipping_cost: InvoiceShippingCostSchema.optional().describe(
     'Settings for the cost of shipping for this invoice.'
   ),
-  shipping_details: InvoiceShippingDetailsSchema.optional().describe(
-    'Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.'
-  ),
+  shipping_details: InvoiceShippingDetailsSchema.nullable()
+    .optional()
+    .describe(
+      'Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.'
+    ),
   statement_descriptor: z
     .string()
     .regex(/[a-zA-Z]/, 'Statement descriptor must contain at least one letter')
+    .nullable()
     .optional()
     .describe(
       "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter."
