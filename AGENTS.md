@@ -76,7 +76,7 @@ After changing the spec, run `npx nx run python-sdk:generate`, then `npx nx run 
 
 ## PHP SDK
 
-[`sdks/php`](sdks/php) has the same shape as Stripe's PHP SDK: `$client->customers->all()`, `\Zoneless\Customer`, `\Zoneless\Exception\InvalidRequestException`. Its services and resource classes are generated from the OpenAPI spec; do not edit files that start with `// File generated from the OpenAPI spec`. It has the customers service so far: the services to generate are listed in [`Generate.ts`](sdks/php/generator/Generate.ts). The client, the requests, the objects, the exceptions and the webhook verifier are written by hand.
+[`sdks/php`](sdks/php) has the same shape as Stripe's PHP SDK: `$client->customers->all()`, `$client->accounts->createPerson()`, `\Zoneless\Checkout\Session`, `\Zoneless\Exception\InvalidRequestException`. Its services and resource classes are generated from the OpenAPI spec; do not edit files that start with `// File generated from the OpenAPI spec`. It covers every operation in the spec. The client, the requests, the objects, the exceptions and the webhook verifier are written by hand.
 
 After changing the spec, run `npx nx run php-sdk:generate`, then `npx nx run php-sdk:check`. CI runs the check. The tests call every method and compare its request with the spec, and compare the library with Stripe's own, a dev dependency: a method, an argument or an exception Stripe does not have fails them. An endpoint flagged as an extension in the spec is left out. The check needs PHP and Composer; the [README](sdks/php/README.md) says how to run it in Docker without them.
 

@@ -2,6 +2,7 @@
 
 namespace Zoneless;
 
+use Zoneless\Util\QueryArrays;
 use Zoneless\Util\Util;
 
 /**
@@ -72,7 +73,7 @@ class ApiRequestor
         $absUrl = \rtrim($this->apiBase, '/') . $path;
         $body = null;
         if ('get' === $method) {
-            $query = Util::encodeParameters($params);
+            $query = Util::encodeParameters($params, QueryArrays::BRACKETED[$path] ?? []);
             $absUrl .= '' === $query ? '' : "?{$query}";
         } elseif ([] !== $params) {
             $body = \json_encode($params, \JSON_THROW_ON_ERROR);

@@ -22,6 +22,7 @@ import { dirname, join, relative } from 'node:path';
 import {
   BuildSdkServices,
   Camel,
+  LowerCamel,
   PhpCall,
   Singular,
   type SdkMethod,
@@ -66,6 +67,21 @@ interface Spec {
 type Service = SdkService<Operation>;
 type Method = SdkMethod<Operation>;
 
+/** A PHP class: `Checkout` and `Session` for `\Zoneless\Checkout\Session`. */
+interface PhpClass {
+  namespace: string;
+  name: string;
+}
+
+/** One service class, with the methods of the services placed on it. */
+interface Group {
+  service: Service;
+  namespace: string;
+  methods: { service: Service; method: Method }[];
+}
+
+type Resources = Map<string, PhpClass>;
+
 const ROOT = join(__dirname, '../../..');
 const LIB = join(ROOT, 'sdks/php/lib');
 const HEADER =
@@ -73,11 +89,17 @@ const HEADER =
 const JSON_CONTENT = 'application/json';
 const LINE_WIDTH = 80;
 
-/** The services generated so far. The others follow. */
-const SERVICES = ['customers'];
+/** The classes Stripe's SDK names otherwise than the spec names the component. */
+const CLASS_NAMES: Record<string, string> = {
+  CheckoutSessionLineItem: 'LineItem',
+  TopUp: 'Topup',
+};
 
-/** Resources no generated service returns: a webhook delivers an event. */
-const OTHER_RESOURCES = ['Event'];
+/**
+ * The lists below a resource whose ID Stripe's SDK calls `$parentId`. For the
+ * others it is `$id`, as for a method of the resource itself.
+ */
+const PARENT_ID_LISTS = ['amount_details_line_items'];
 
 const PRIMITIVES: Record<string, string> = {
   string: 'string',
@@ -224,23 +246,61 @@ function ParamType(schema: Schema): string {
 // Resources
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The components that get a class, by their name in the spec. */
-function Resources(services: Service[]): string[] {
-  const returned = services.flatMap((service) =>
-    service.methods.map((method) => method.component)
+/** `\Zoneless\Checkout\Session` */
+function FullName({ namespace, name }: PhpClass, root = 'Zoneless'): string {
+  return ['', root, ...(namespace ? [namespace] : []), name].join('\\');
+}
+
+/** `Checkout/Session.php` */
+function FileOf({ namespace, name }: PhpClass): string {
+  return `${namespace ? `${namespace}/` : ''}${name}.php`;
+}
+
+/**
+ * The class of a component a service returns. One returned below a namespace
+ * and named for it sits in that namespace: `CheckoutSession` is
+ * `Checkout\Session`.
+ */
+function ResourceClass(component: string, namespace: string): PhpClass {
+  if (CLASS_NAMES[component]) {
+    return { namespace: '', name: CLASS_NAMES[component] };
+  }
+  return namespace && component.startsWith(namespace)
+    ? { namespace, name: component.slice(namespace.length) }
+    : { namespace: '', name: component };
+}
+
+/** The components that get a class: the ones a method returns that say what object they are. */
+function BuildResources(groups: Group[]): Resources {
+  const resources: Resources = new Map();
+  for (const group of groups) {
+    for (const { method } of group.methods) {
+      const { component } = method;
+      if (
+        ObjectName(spec.components.schemas[component]) &&
+        !resources.has(component)
+      ) {
+        resources.set(component, ResourceClass(component, group.namespace));
+      }
+    }
+  }
+  const names = [...resources.keys()].map((component) =>
+    ObjectName(spec.components.schemas[component])
   );
-  return [...new Set([...returned, ...OTHER_RESOURCES])]
-    .filter((component) => ObjectName(spec.components.schemas[component]))
-    .sort();
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
+  if (repeated) {
+    throw new Error(`Two resources are the object ${repeated}`);
+  }
+  return new Map([...resources].sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** The PHPDoc type of a field of a resource. */
-function PropertyType(schema: Schema, resources: string[]): string {
+function PropertyType(schema: Schema, resources: Resources): string {
   const { options, nullable } = Alternatives(schema);
   const types = options.map((option) => {
-    const component = RefName(option);
-    if (component && resources.includes(component)) {
-      return `\\Zoneless\\${component}`;
+    const resource = resources.get(RefName(option) ?? '');
+    if (resource) {
+      return FullName(resource);
     }
     const resolved = Resolve(option);
     if (resolved.type === 'array') {
@@ -251,30 +311,31 @@ function PropertyType(schema: Schema, resources: string[]): string {
   return Union(types, nullable);
 }
 
-function ResourceFile(component: string, resources: string[]): string {
+function ResourceFile(component: string, resources: Resources): string {
   const schema = spec.components.schemas[component];
+  const { namespace, name } = resources.get(component) as PhpClass;
   const properties = Object.entries(schema.properties ?? {})
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, property]) => {
+    .map(([field, property]) => {
       const description = (Resolve(property).description ?? '')
         .split(/\n\s*\n/)[0]
         .replace(/\s+/g, ' ')
         .trim();
       const type = PropertyType(property, resources);
-      return ` * @property ${type} $${name}${
+      return ` * @property ${type} $${field}${
         description ? ` ${description}` : ''
       }`;
     });
   return [
     HEADER,
-    'namespace Zoneless;',
+    `namespace Zoneless${namespace ? `\\${namespace}` : ''};`,
     '',
     '/**',
     ...DocLines(schema.description, ''),
     ...(schema.description ? [' *'] : []),
     ...properties,
     ' */',
-    `class ${component} extends ApiResource`,
+    `class ${name} extends ${namespace ? '\\Zoneless\\' : ''}ApiResource`,
     '{',
     `    public const OBJECT_NAME = '${ObjectName(schema)}';`,
     '}',
@@ -282,12 +343,12 @@ function ResourceFile(component: string, resources: string[]): string {
   ].join('\n');
 }
 
-function ObjectTypesFile(resources: string[]): string {
+function ObjectTypesFile(resources: Resources): string {
   const classes = [
-    ['list', 'Collection'],
-    ...resources.map((component) => [
+    ['list', '\\Zoneless\\Collection'],
+    ...[...resources].map(([component, resource]) => [
       ObjectName(spec.components.schemas[component]),
-      component,
+      FullName(resource),
     ]),
   ].sort(([a], [b]) => String(a).localeCompare(String(b)));
   return [
@@ -299,8 +360,7 @@ function ObjectTypesFile(resources: string[]): string {
     "    /** The class for each value of an object's `object` field. */",
     '    public const MAPPING = [',
     ...classes.map(
-      ([name, className]) =>
-        `        '${name}' => \\Zoneless\\${className}::class,`
+      ([name, className]) => `        '${name}' => ${className}::class,`
     ),
     '    ];',
     '}',
@@ -312,8 +372,38 @@ function ObjectTypesFile(resources: string[]): string {
 // Services
 // ─────────────────────────────────────────────────────────────────────────────
 
-function ServiceClass(service: Service): string {
-  return `${Camel(Singular(service.attribute))}Service`;
+/**
+ * One group for each service class. A service below a resource has no class
+ * of its own: its methods are on the class of that resource, as
+ * `accounts->createPerson` is.
+ */
+function BuildGroups(): Group[] {
+  const groups = new Map<Service, Group>();
+  for (const service of BuildSdkServices(spec).all) {
+    if (service.kind === 'namespace') {
+      continue;
+    }
+    const parent = service.parent && groups.get(service.parent);
+    const group = parent ?? {
+      service,
+      namespace: service.parent ? Camel(service.parent.attribute) : '',
+      methods: [],
+    };
+    groups.set(parent ? group.service : service, group);
+    group.methods.push(
+      ...service.methods.map((method) => ({ service, method }))
+    );
+  }
+  return [...groups.values()];
+}
+
+function ServiceClass({ service, namespace }: Group): PhpClass {
+  return { namespace, name: `${Camel(Singular(service.attribute))}Service` };
+}
+
+/** `Checkout` and `CheckoutServiceFactory` for the services below `checkout`. */
+function FactoryClass(namespace: string): PhpClass {
+  return { namespace, name: `${namespace}ServiceFactory` };
 }
 
 /** `create` in `customers->create`. */
@@ -321,93 +411,163 @@ function MethodName(service: Service, method: Method): string {
   return PhpCall(service, method).split('->').pop() as string;
 }
 
-function MethodSource(
-  service: Service,
-  method: Method,
-  resources: string[]
-): string {
-  const ids = method.pathParams.map((_, index) =>
-    index === method.pathParams.length - 1 ? '$id' : '$parentId'
-  );
+/** `customers` in `$client->customers`, or `sessions` in `$client->checkout->sessions`. */
+function PropertyName({ service }: Group): string {
+  return LowerCamel(service.attribute);
+}
+
+/** The IDs a method takes, as Stripe's SDK names them. */
+function Ids(group: Group, service: Service, method: Method): string[] {
+  const count = method.pathParams.length;
+  if (count > 2 || (count === 2 && service === group.service)) {
+    throw new Error(`No names for the IDs of ${method.path}`);
+  }
+  if (count === 0) {
+    return [];
+  }
+  if (count === 2) {
+    return ['$parentId', '$id'];
+  }
+  const isBelow =
+    service !== group.service &&
+    (service.kind === 'resource' ||
+      PARENT_ID_LISTS.includes(service.attribute));
+  return [isBelow ? '$parentId' : '$id'];
+}
+
+function RequestCall(method: Method, ids: string[]): string {
   const path = `'${method.path.replace(/\{\w+\}/g, '%s')}'`;
-  const resource = resources.includes(method.component)
-    ? `\\Zoneless\\${method.component}`
-    : '\\Zoneless\\ZonelessObject';
   const args = [
     `'${method.httpMethod}'`,
     ids.length > 0 ? `$this->buildPath(${[path, ...ids].join(', ')})` : path,
     '$params',
     '$opts',
   ];
+  return `return $this->${
+    method.isList ? 'requestCollection' : 'request'
+  }(${args.join(', ')});`;
+}
+
+function MethodSource(
+  group: Group,
+  service: Service,
+  method: Method,
+  resources: Resources
+): string {
+  const ids = Ids(group, service, method);
+  const resource = resources.get(method.component);
+  const returned = resource ? FullName(resource) : '\\Zoneless\\ZonelessObject';
+  // As in Stripe's SDK, `retrieve()` with no ID retrieves the current one.
+  const current =
+    service === group.service && method.name === 'retrieve'
+      ? service.methods.find((each) => each.name === 'retrieve_current')
+      : undefined;
   return [
     '    /**',
     ...DocLines(method.operation.description, '    '),
+    ...(current
+      ? [
+          '     *',
+          `     * Without an ID, it does what \`${MethodName(
+            service,
+            current
+          )}\` does.`,
+        ]
+      : []),
     '     *',
-    ...ids.map((id) => `     * @param string ${id}`),
+    ...ids.map((id) => `     * @param ${current ? 'null|' : ''}string ${id}`),
     `     * @param null|${ParamsType(method.operation)} $params`,
     '     * @param null|RequestOptionsArray|\\Zoneless\\Util\\RequestOptions $opts',
     '     *',
     `     * @return ${
-      method.isList ? `\\Zoneless\\Collection<${resource}>` : resource
+      method.isList ? `\\Zoneless\\Collection<${returned}>` : returned
     }`,
     '     *',
     '     * @throws \\Zoneless\\Exception\\ApiErrorException if the request fails',
     '     */',
     `    public function ${MethodName(service, method)}(${[
-      ...ids,
+      ...ids.map((id) => (current ? `${id} = null` : id)),
       '$params = null',
       '$opts = null',
     ].join(', ')})`,
     '    {',
-    `        return $this->${
-      method.isList ? 'requestCollection' : 'request'
-    }(${args.join(', ')});`,
+    ...(current
+      ? [
+          '        if (null === $id) {',
+          `            ${RequestCall(current, [])}`,
+          '        }',
+          '',
+        ]
+      : []),
+    `        ${RequestCall(method, ids)}`,
     '    }',
   ].join('\n');
 }
 
-function ServiceFile(service: Service, resources: string[]): string {
-  const methods = [...service.methods]
-    .sort((a, b) =>
-      MethodName(service, a).localeCompare(MethodName(service, b))
-    )
-    .map((method) => MethodSource(service, method, resources));
+function ServiceFile(group: Group, resources: Resources): string {
+  const { namespace, name } = ServiceClass(group);
+  const methods = group.methods
+    .map(({ service, method }) => ({
+      name: MethodName(service, method),
+      source: MethodSource(group, service, method, resources),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   return [
     HEADER,
-    'namespace Zoneless\\Service;',
+    `namespace Zoneless\\Service${namespace ? `\\${namespace}` : ''};`,
     '',
     '/**',
     ' * @phpstan-import-type RequestOptionsArray from \\Zoneless\\Util\\RequestOptions',
     ' *',
     ' * @psalm-import-type RequestOptionsArray from \\Zoneless\\Util\\RequestOptions',
     ' */',
-    `class ${ServiceClass(service)} extends AbstractService`,
+    `class ${name} extends ${
+      namespace ? '\\Zoneless\\Service\\' : ''
+    }AbstractService`,
     '{',
-    methods.join('\n\n'),
+    methods.map(({ source }) => source).join('\n\n'),
     '}',
     '',
   ].join('\n');
 }
 
-function CoreServiceFactoryFile(services: Service[]): string {
+/** A property of the client or of a namespace, and the class it gives out. */
+type Entry = [property: string, className: PhpClass];
+
+/** A factory: the class that gives out the services of the client, or of a namespace. */
+function FactoryFile(
+  factory: PhpClass,
+  description: string,
+  entries: Entry[]
+): string {
+  const Relative = (target: PhpClass): string =>
+    target.namespace === factory.namespace
+      ? target.name
+      : FullName(target, 'Zoneless\\Service').replace(
+          '\\Zoneless\\Service\\',
+          ''
+        );
   return [
     HEADER,
-    'namespace Zoneless\\Service;',
+    `namespace Zoneless\\Service${
+      factory.namespace ? `\\${factory.namespace}` : ''
+    };`,
     '',
     '/**',
-    ' * Gives out the services of the client.',
+    ` * ${description}`,
     ' *',
-    ...services.map(
-      (service) =>
-        ` * @property ${ServiceClass(service)} $${PropertyName(service)}`
+    ...entries.map(
+      ([property, target]) => ` * @property ${Relative(target)} $${property}`
     ),
     ' */',
-    'class CoreServiceFactory extends AbstractServiceFactory',
+    `class ${factory.name} extends ${
+      factory.namespace ? '\\Zoneless\\Service\\' : ''
+    }AbstractServiceFactory`,
     '{',
     '    private const CLASS_MAP = [',
-    ...services.map(
-      (service) =>
-        `        '${PropertyName(service)}' => ${ServiceClass(service)}::class,`
+    ...entries.map(
+      ([property, target]) =>
+        `        '${property}' => ${Relative(target)}::class,`
     ),
     '    ];',
     '',
@@ -420,12 +580,7 @@ function CoreServiceFactoryFile(services: Service[]): string {
   ].join('\n');
 }
 
-/** `customers` in `$client->customers`. */
-function PropertyName(service: Service): string {
-  return PhpCall(service, service.methods[0]).split('->')[0];
-}
-
-function ClientFile(services: Service[]): string {
+function ClientFile(entries: Entry[]): string {
   return [
     HEADER,
     'namespace Zoneless;',
@@ -434,11 +589,9 @@ function ClientFile(services: Service[]): string {
     ' * The client of the Zoneless API. Each of its properties is a service:',
     ' * `$client->customers->create([...])`.',
     ' *',
-    ...services.map(
-      (service) =>
-        ` * @property \\Zoneless\\Service\\${ServiceClass(
-          service
-        )} $${PropertyName(service)}`
+    ...entries.map(
+      ([property, target]) =>
+        ` * @property ${FullName(target, 'Zoneless\\Service')} $${property}`
     ),
     ' */',
     'class ZonelessClient extends BaseZonelessClient',
@@ -474,29 +627,103 @@ function ClientFile(services: Service[]): string {
   ].join('\n');
 }
 
+/**
+ * The query parameters a route reads as `types[]=a&types[]=b`, by the path of
+ * the route. Every other list in a query is separated by commas.
+ */
+function QueryArraysFile(groups: Group[]): string {
+  const bracketed = groups
+    .flatMap(({ methods }) => methods)
+    .map(({ method }) => ({
+      path: method.path,
+      names: (method.operation.parameters ?? [])
+        .filter(
+          (parameter) =>
+            parameter.in === 'query' &&
+            parameter.schema.type === 'array' &&
+            parameter.style === 'deepObject'
+        )
+        .map((parameter) => `'${parameter.name}'`),
+    }))
+    .filter(({ names }) => names.length > 0);
+  const withId = bracketed.find(({ path }) => path.includes('{'));
+  if (withId) {
+    throw new Error(`No way yet to send the lists of ${withId.path}`);
+  }
+  return [
+    HEADER,
+    'namespace Zoneless\\Util;',
+    '',
+    'class QueryArrays',
+    '{',
+    '    /** The lists a route reads as `types[]=a&types[]=b`, by its path. */',
+    '    public const BRACKETED = [',
+    ...bracketed.map(
+      ({ path, names }) => `        '${path}' => [${names.join(', ')}],`
+    ),
+    '    ];',
+    '}',
+    '',
+  ].join('\n');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Files
 // ─────────────────────────────────────────────────────────────────────────────
 
 function Build(): Map<string, string> {
-  const services = BuildSdkServices(spec)
-    .roots.filter((service) => SERVICES.includes(service.attribute))
-    .sort((a, b) => PropertyName(a).localeCompare(PropertyName(b)));
-  const resources = Resources(services);
+  const groups = BuildGroups();
+  const resources = BuildResources(groups);
+  const ByProperty = (a: Entry, b: Entry): number => a[0].localeCompare(b[0]);
 
   const files = new Map<string, string>();
-  for (const service of services) {
+  for (const group of groups) {
     files.set(
-      `Service/${ServiceClass(service)}.php`,
-      ServiceFile(service, resources)
+      `Service/${FileOf(ServiceClass(group))}`,
+      ServiceFile(group, resources)
     );
   }
-  for (const component of resources) {
-    files.set(`${component}.php`, ResourceFile(component, resources));
+  for (const [component, resource] of resources) {
+    files.set(FileOf(resource), ResourceFile(component, resources));
   }
-  files.set('Service/CoreServiceFactory.php', CoreServiceFactoryFile(services));
+
+  const namespaces = [
+    ...new Set(groups.map(({ namespace }) => namespace).filter(Boolean)),
+  ];
+  for (const namespace of namespaces) {
+    const factory = FactoryClass(namespace);
+    files.set(
+      `Service/${FileOf(factory)}`,
+      FactoryFile(
+        factory,
+        `Gives out the services below \`${LowerCamel(namespace)}\`.`,
+        groups
+          .filter((group) => group.namespace === namespace)
+          .map((group): Entry => [PropertyName(group), ServiceClass(group)])
+          .sort(ByProperty)
+      )
+    );
+  }
+
+  const roots = [
+    ...groups
+      .filter(({ namespace }) => !namespace)
+      .map((group): Entry => [PropertyName(group), ServiceClass(group)]),
+    ...namespaces.map(
+      (namespace): Entry => [LowerCamel(namespace), FactoryClass(namespace)]
+    ),
+  ].sort(ByProperty);
+  files.set(
+    'Service/CoreServiceFactory.php',
+    FactoryFile(
+      { namespace: '', name: 'CoreServiceFactory' },
+      'Gives out the services of the client.',
+      roots
+    )
+  );
   files.set('Util/ObjectTypes.php', ObjectTypesFile(resources));
-  files.set('ZonelessClient.php', ClientFile(services));
+  files.set('Util/QueryArrays.php', QueryArraysFile(groups));
+  files.set('ZonelessClient.php', ClientFile(roots));
   return files;
 }
 

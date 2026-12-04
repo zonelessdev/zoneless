@@ -4,7 +4,7 @@ The PHP client for the [Zoneless](https://docs.zoneless.com) API. Zoneless is an
 
 The SDK has the same shape as Stripe's PHP SDK: the same services, method names, arguments, objects and exceptions. An integration written for `\Stripe\StripeClient` moves over by changing `Stripe` to `Zoneless` in the names it uses, and how it builds the client.
 
-This is an early version. It has the customers service, and is not on Packagist yet. The other services follow.
+This is an early version. It covers every operation of the API, and is not on Packagist yet.
 
 It needs PHP 8.1 or later, with the `curl` and `json` extensions.
 
@@ -25,6 +25,21 @@ foreach ($client->customers->all(['limit' => 50])->autoPagingIterator() as $cust
 ```
 
 `api_base` is the address of your Zoneless API. There is no default.
+
+Services sit where they do in Stripe's SDK. The ones below a resource are methods of that resource, and the namespaces are properties of the client:
+
+```php
+$person = $client->accounts->createPerson('acct_z_...', ['first_name' => 'Ana']);
+
+$session = $client->checkout->sessions->create([
+    'mode' => 'payment',
+    'line_items' => [['price' => 'price_z_...', 'quantity' => 2]],
+    'success_url' => 'https://example.com/thanks',
+]);
+$items = $client->checkout->sessions->allLineItems($session->id);
+```
+
+The endpoints Stripe does not have are methods of the service their path belongs to, such as `$client->payouts->build()`.
 
 Every method takes its IDs, then an array of parameters, then an array of options. An object reads by property (`$customer->email`) or by key (`$customer['email']`), and `toArray()` gives it as plain arrays.
 
