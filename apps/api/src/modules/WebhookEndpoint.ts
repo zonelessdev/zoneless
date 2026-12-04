@@ -247,10 +247,6 @@ export class WebhookEndpointModule {
     options: { includeSecret?: boolean } = {}
   ): WebhookEndpointType {
     const { account, secret, ...publicFields } = record;
-    return {
-      ...publicFields,
-      // Secret is only included on creation
-      secret: options.includeSecret ? secret : '',
-    };
+    return options.includeSecret ? { ...publicFields, secret } : publicFields;
   }
 }

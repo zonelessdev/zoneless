@@ -33,9 +33,9 @@ export interface WebhookEndpoint {
   /** Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. */
   metadata: Record<string, string>;
   /**
-   * The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** In every later response it is an empty string. See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.
+   * The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.
    */
-  secret: string;
+  secret?: string;
   /**
    * The status of the webhook.
    * @value enabled The webhook endpoint is active and will receive events.
@@ -59,6 +59,8 @@ export interface WebhookEndpoint {
 export interface WebhookEndpointRecord extends WebhookEndpoint {
   /** The account this webhook endpoint belongs to (internal field, not returned in API) */
   account: string;
+  /** The endpoint's signing secret, kept for signing deliveries. */
+  secret: string;
 }
 
 /**

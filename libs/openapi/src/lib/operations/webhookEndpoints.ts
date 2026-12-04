@@ -66,7 +66,7 @@ export const WEBHOOK_ENDPOINT_OPERATIONS: ApiOperation[] = [
       {
         variant: 'info',
         title: 'Note:',
-        text: 'The `secret` is only returned once, when the webhook endpoint is created. In every later response it is an empty string.',
+        text: 'The `secret` is only returned once, when the webhook endpoint is created. Every later response leaves it out.',
       },
     ],
     example: { path: { webhook_endpoint: 'we_z_1Mr5jULkdIwHu7ix' } },
