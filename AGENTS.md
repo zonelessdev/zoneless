@@ -86,7 +86,7 @@ Keep diffs small and focused. Add tests for behaviour you change. Do not produce
 
 When you change how money moves (checkout, balances, transfers, payouts), run `npx nx e2e api-e2e` and extend [`apps/api-e2e`](apps/api-e2e) to cover the new behaviour.
 
-The API reads a request body as JSON or as a form, the way Stripe's clients send theirs. A form's values are text, and [`ValidateRequest`](apps/api/src/middleware/ValidateRequest.ts) turns them into what the route's schema says they are, so give a route that reads a body a schema. CI runs the end-to-end tests a second time with every body sent as a form: `E2E_FORM_BODIES=true npx nx e2e api-e2e`.
+The API reads a request body as JSON or as a form, the way Stripe's clients send theirs. A form's values are text, and [`ValidateRequest`](apps/api/src/middleware/ValidateRequest.ts) turns them into what the route's schema says they are, so give a route that reads a body a schema. It reads the parameters of a DELETE from the query string too, where Stripe's clients put them. CI runs the end-to-end tests a second time with every body sent as a form: `E2E_FORM_BODIES=true npx nx e2e api-e2e`.
 
 When you change a public API, update docs and the Node SDK in the same PR.
 

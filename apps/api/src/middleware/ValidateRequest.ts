@@ -5,9 +5,12 @@ import { CoerceFormBody, FORM_CONTENT_TYPE } from '../utils/FormBody';
 
 export const ValidateRequest =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
-    // The values of a form are text. The schema says what each stands for.
-    if (req.is(FORM_CONTENT_TYPE)) {
-      req.body = CoerceFormBody(req.body, schema);
+    // Stripe's clients send the parameters of a DELETE in the query string.
+    const inQuery =
+      req.method === 'DELETE' && Object.keys(req.body ?? {}).length === 0;
+    // The values of a form or a query are text. The schema says what each stands for.
+    if (inQuery || req.is(FORM_CONTENT_TYPE)) {
+      req.body = CoerceFormBody(inQuery ? req.query : req.body, schema);
     }
     const result = schema.safeParse(req.body);
 
