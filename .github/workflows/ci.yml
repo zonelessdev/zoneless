@@ -113,6 +113,9 @@ jobs:
           python -m venv sdks/python/.venv
           sdks/python/.venv/bin/pip install -e "sdks/python[dev]"
 
+      - name: Install the PHP SDK
+        run: composer install --working-dir=sdks/php --no-interaction --no-progress
+
       - name: Start MongoDB
         run: docker compose up mongodb -d --wait
 

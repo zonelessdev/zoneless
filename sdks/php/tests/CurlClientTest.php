@@ -11,17 +11,21 @@ use Zoneless\HttpClient\CurlClient;
  */
 final class CurlClientTest extends \PHPUnit\Framework\TestCase
 {
+    /** @var LocalServer */
+    private static $server;
+
     /** @var string */
     private static $base;
 
     public static function setUpBeforeClass(): void
     {
-        self::$base = LocalServer::start();
+        self::$server = LocalServer::echoing();
+        self::$base = self::$server->url;
     }
 
     public static function tearDownAfterClass(): void
     {
-        LocalServer::stop();
+        self::$server->stop();
     }
 
     public function testSendsAPostWithItsHeadersAndBody(): void

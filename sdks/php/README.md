@@ -115,7 +115,9 @@ composer install --working-dir=sdks/php
 npx nx run php-sdk:check
 ```
 
-Without PHP installed, Docker can stand in for both commands:
+`npx nx e2e api-e2e` also runs the tests in [`e2e`](e2e) against a running API. It skips them on a machine without PHP.
+
+Without PHP installed, Docker can stand in for the first two commands:
 
 ```sh
 docker run --rm -v "$PWD/sdks/php":/app -w /app composer:2 composer install
