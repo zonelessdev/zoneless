@@ -98,7 +98,7 @@ ZONELESS_API_URL=https://api-test.zoneless.com`,
         { type: 'heading', level: 2, text: 'Authenticate a request' },
         {
           type: 'paragraph',
-          text: 'Send your secret key in the <code>x-api-key</code> header with every direct API request.',
+          text: 'Send your secret key in the <code>x-api-key</code> header with every direct API request. The API also accepts it as a bearer token, <code>Authorization: Bearer sk_live_z_...</code>, so a client written for Stripe can send its key the way it already does.',
           html: true,
         },
         {
@@ -218,7 +218,7 @@ $balance = $zoneless->balance->retrieve();`,
           type: 'list',
           items: [
             {
-              text: 'The <code>x-api-key</code> header is present.',
+              text: 'The key is in the <code>x-api-key</code> header, or in <code>Authorization</code> as a bearer token.',
               html: true,
             },
             {

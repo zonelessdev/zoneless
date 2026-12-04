@@ -4,6 +4,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
+import { ReadCredential } from '../utils/Credential';
 import { ERRORS } from '../utils/Errors';
 
 interface RateLimitStore {
@@ -115,8 +116,12 @@ export const RateLimiters = {
     windowMs: 15 * 60 * 1000,
     maxRequests: 10000,
     keyGenerator: (req: Request) => {
-      const apiKey = req.headers['x-api-key'] as string;
-      return apiKey || req.ip || 'unknown';
+      const credential = ReadCredential(req);
+      return (
+        (credential?.type === 'api_key' && credential.token) ||
+        req.ip ||
+        'unknown'
+      );
     },
   }),
 };

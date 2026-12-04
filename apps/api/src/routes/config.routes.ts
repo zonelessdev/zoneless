@@ -18,6 +18,7 @@ import { ValidateApiKey } from '../middleware/AuthMiddleware';
 import { RequirePlatform } from '../middleware/Authorization';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
+import { ReadCredential } from '../utils/Credential';
 import { ERRORS } from '../utils/Errors';
 import { VerifyToken } from '../utils/Token';
 import { GetJwtSecret, GetAppConfig } from '../modules/AppConfig';
@@ -107,24 +108,21 @@ router.get(
 
     // Priority 2: Auth header (for authenticated dashboard)
     if (!platformAccount) {
-      const authHeader =
-        (req.headers['x-api-key'] as string) ||
-        (req.headers['authorization'] as string);
+      const credential = ReadCredential(req);
 
-      if (authHeader) {
+      if (credential) {
         try {
           let accountId: string | null = null;
 
-          if (authHeader.startsWith('Bearer ')) {
-            const decoded = VerifyToken(
-              authHeader.slice(7),
-              GetJwtSecret()
-            ) as {
+          if (credential.type === 'session') {
+            const decoded = VerifyToken(credential.token, GetJwtSecret()) as {
               account_id: string;
             };
             accountId = decoded.account_id;
           } else {
-            const apiKey = await apiKeyModule.GetApiKeyByToken(authHeader);
+            const apiKey = await apiKeyModule.GetApiKeyByToken(
+              credential.token
+            );
             if (apiKey?.status === 'active') {
               accountId = apiKey.account;
             }

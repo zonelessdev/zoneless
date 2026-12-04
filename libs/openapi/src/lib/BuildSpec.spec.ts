@@ -155,6 +155,10 @@ describe('BuildSpec', () => {
       if (['example', 'examples', 'x-zoneless-examples'].includes(key)) {
         return undefined;
       }
+      // A security scheme has a `type` of another kind.
+      if (key === 'securitySchemes') {
+        return undefined;
+      }
       if (
         key === 'type' &&
         (typeof value === 'string' || Array.isArray(value))
@@ -164,9 +168,15 @@ describe('BuildSpec', () => {
       return value;
     });
 
-    // Security schemes also have a `type`.
-    types.delete('apiKey');
     expect(allowed).toEqual(expect.arrayContaining([...types]));
+  });
+
+  it('declares both ways to send an API key', () => {
+    expect(spec.security).toEqual([{ apiKey: [] }, { bearer: [] }]);
+    expect(spec.components.securitySchemes).toMatchObject({
+      apiKey: { type: 'apiKey', in: 'header', name: 'x-api-key' },
+      bearer: { type: 'http', scheme: 'bearer' },
+    });
   });
 
   it('gives every operation a unique operationId', () => {
