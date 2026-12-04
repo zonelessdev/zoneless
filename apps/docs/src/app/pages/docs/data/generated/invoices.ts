@@ -3788,6 +3788,34 @@ export const INVOICES_PAGES: DocPage[] = [
                   'Only return invoices for the account representing the customer specified by this account ID.',
               },
               {
+                name: 'due_date',
+                type: 'integer | object',
+                description:
+                  'Only return invoices that are due during the given date interval.',
+                children: [
+                  {
+                    name: 'gt',
+                    type: 'integer',
+                    description: 'Minimum value to filter by (exclusive).',
+                  },
+                  {
+                    name: 'gte',
+                    type: 'integer',
+                    description: 'Minimum value to filter by (inclusive).',
+                  },
+                  {
+                    name: 'lt',
+                    type: 'integer',
+                    description: 'Maximum value to filter by (exclusive).',
+                  },
+                  {
+                    name: 'lte',
+                    type: 'integer',
+                    description: 'Maximum value to filter by (inclusive).',
+                  },
+                ],
+              },
+              {
                 name: 'ending_before',
                 type: 'string',
                 description:

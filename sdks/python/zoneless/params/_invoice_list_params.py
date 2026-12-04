@@ -22,6 +22,10 @@ class InvoiceListParams(TypedDict):
     """
     Only return invoices for the account representing the customer specified by this account ID.
     """
+    due_date: NotRequired[Union[int, "InvoiceListParamsDueDate"]]
+    """
+    Only return invoices that are due during the given date interval.
+    """
     ending_before: NotRequired[str]
     """
     A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.
@@ -49,6 +53,25 @@ class InvoiceListParams(TypedDict):
 
 
 class InvoiceListParamsCreated(TypedDict):
+    gt: NotRequired[int]
+    """
+    Minimum value to filter by (exclusive).
+    """
+    gte: NotRequired[int]
+    """
+    Minimum value to filter by (inclusive).
+    """
+    lt: NotRequired[int]
+    """
+    Maximum value to filter by (exclusive).
+    """
+    lte: NotRequired[int]
+    """
+    Maximum value to filter by (inclusive).
+    """
+
+
+class InvoiceListParamsDueDate(TypedDict):
     gt: NotRequired[int]
     """
     Minimum value to filter by (exclusive).

@@ -8,6 +8,7 @@ namespace Zoneless\Identity;
  * Identity VerificationSession — tracks a KYC check from create through result.
  * The `url` field is the provider-hosted verification link (e.g. Didit).
  *
+ * @property null|string $client_reference_id A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.
  * @property null|string $client_secret A short-lived secret that lets your client open the verification flow without your secret key. Zoneless returns the provider session token, or `null` once the session is canceled or redacted.
  * @property int $created Time at which the object was created. Measured in seconds since the Unix epoch.
  * @property string $id Unique identifier for the object. Zoneless verification session IDs are prefixed with `vs_z_`.

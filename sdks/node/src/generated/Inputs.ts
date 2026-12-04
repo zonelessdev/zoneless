@@ -715,6 +715,7 @@ export type CreateIdentityVerificationSessionInput = {
   type: 'address' | 'document' | 'id_number' | 'verification_flow';
   related_account: string;
   related_person?: string | undefined;
+  client_reference_id?: string | undefined;
   metadata?: Record<string, string> | null | undefined;
   options?:
     | {
@@ -1972,6 +1973,7 @@ export type ListExternalWalletsInput = {
 };
 
 export type ListIdentityVerificationSessionsInput = {
+  client_reference_id?: string | undefined;
   related_account?: string | undefined;
   status?:
     | 'verified'
@@ -2016,6 +2018,15 @@ export type ListInvoiceItemsInput = {
 
 export type ListInvoicesInput = {
   created?:
+    | number
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
+    | undefined;
+  due_date?:
     | number
     | {
         gt?: number | undefined;

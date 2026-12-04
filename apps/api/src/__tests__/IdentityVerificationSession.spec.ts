@@ -4,6 +4,7 @@ import { Database } from '../modules/Database';
 import { IdentityLiteModule } from '../modules/identity/IdentityLite';
 import { IdentityVerificationSessionModule } from '../modules/IdentityVerificationSession';
 import { DiditProvider } from '../modules/identity/DiditProvider';
+import { ListHelper } from '../utils/ListHelper';
 import {
   EncryptIdentitySettings,
   RedactAccountIdentitySecrets,
@@ -488,6 +489,38 @@ describe('IdentityVerificationSessionModule', () => {
     );
     expect(createBody.workflow_id).toBe('wf_test');
     expect(createBody.expected_details).toBeUndefined();
+  });
+
+  it('keeps the reference the client gives a session, and lists by it', async () => {
+    const list = jest.spyOn(ListHelper.prototype, 'List').mockResolvedValue({
+      object: 'list',
+      data: [],
+      has_more: false,
+      url: '',
+    });
+
+    const referenced = await sessionModule.Create(platformId, {
+      type: 'document',
+      related_account: connectedId,
+      client_reference_id: 'seller_4521',
+    });
+    const plain = await sessionModule.Create(platformId, {
+      type: 'document',
+      related_account: connectedId,
+    });
+    await sessionModule.List({
+      account: platformId,
+      clientReferenceId: 'seller_4521',
+    });
+
+    expect(referenced.client_reference_id).toBe('seller_4521');
+    expect(plain.client_reference_id).toBeNull();
+    expect(list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: { client_reference_id: 'seller_4521' },
+      })
+    );
+    list.mockRestore();
   });
 
   it('uses the KYB workflow and expected_details for company accounts', async () => {

@@ -123,6 +123,7 @@ export class IdentityVerificationSessionModule {
     const session: IdentityVerificationSessionType = {
       id: sessionId,
       object: 'identity.verification_session',
+      client_reference_id: validated.client_reference_id ?? null,
       client_secret: providerSession.sessionToken ?? null,
       created: Now(),
       last_error: null,
@@ -212,6 +213,7 @@ export class IdentityVerificationSessionModule {
 
   async List(
     options: ListOptions & {
+      clientReferenceId?: string;
       relatedAccount?: string;
       status?: IdentityVerificationSessionStatus;
     }
@@ -220,6 +222,9 @@ export class IdentityVerificationSessionModule {
       ...(options.filters || {}),
     };
 
+    if (options.clientReferenceId) {
+      filters.client_reference_id = options.clientReferenceId;
+    }
     if (options.relatedAccount) {
       filters.related_account = options.relatedAccount;
     }

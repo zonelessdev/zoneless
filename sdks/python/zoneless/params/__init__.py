@@ -248,6 +248,7 @@ from zoneless.params._invoice_item_update_params import (
 from zoneless.params._invoice_list_params import (
     InvoiceListParams as InvoiceListParams,
     InvoiceListParamsCreated as InvoiceListParamsCreated,
+    InvoiceListParamsDueDate as InvoiceListParamsDueDate,
 )
 from zoneless.params._invoice_mark_uncollectible_params import (
     InvoiceMarkUncollectibleParams as InvoiceMarkUncollectibleParams,
