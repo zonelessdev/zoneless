@@ -211,7 +211,7 @@ See [SECURITY.md](./SECURITY.md) to report vulnerabilities.
 
 ## License
 
-[Apache License 2.0](./LICENSE)
+[Apache License 2.0](./LICENSE). The SDKs in [`sdks`](./sdks) are under the MIT License.
 
 ---
 

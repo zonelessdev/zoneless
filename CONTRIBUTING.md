@@ -99,7 +99,7 @@ CI also runs `npm run format:check` and `npx nx run-many --target=test --all`. R
 - [ ] Formatting passes (`npm run format:check`)
 - [ ] No merge conflicts with `main`
 
-By contributing, you agree that your contributions are licensed under the [Apache License 2.0](./LICENSE).
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](./LICENSE), and those to the SDKs in [`sdks`](./sdks) under the MIT License of each SDK.
 
 ## Style
 
