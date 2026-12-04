@@ -11,35 +11,17 @@ use Zoneless\HttpClient\CurlClient;
  */
 final class CurlClientTest extends \PHPUnit\Framework\TestCase
 {
-    /** @var resource */
-    private static $server;
-
     /** @var string */
     private static $base;
 
     public static function setUpBeforeClass(): void
     {
-        $socket = \stream_socket_server('tcp://127.0.0.1:0');
-        $port = (int) \substr(\strrchr((string) \stream_socket_get_name($socket, false), ':'), 1);
-        \fclose($socket);
-
-        self::$base = "http://127.0.0.1:{$port}";
-        self::$server = \proc_open(
-            [\PHP_BINARY, '-S', "127.0.0.1:{$port}", __DIR__ . '/fixtures/echo.php'],
-            [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']],
-            $pipes
-        );
-
-        $deadline = \microtime(true) + 5;
-        while (!@\fsockopen('127.0.0.1', $port) && \microtime(true) < $deadline) {
-            \usleep(20000);
-        }
+        self::$base = LocalServer::start();
     }
 
     public static function tearDownAfterClass(): void
     {
-        \proc_terminate(self::$server);
-        \proc_close(self::$server);
+        LocalServer::stop();
     }
 
     public function testSendsAPostWithItsHeadersAndBody(): void

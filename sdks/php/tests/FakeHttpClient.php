@@ -2,6 +2,7 @@
 
 namespace Zoneless\Tests;
 
+use Zoneless\Exception\ApiConnectionException;
 use Zoneless\HttpClient\ClientInterface;
 
 /**
@@ -15,7 +16,7 @@ class FakeHttpClient implements ClientInterface
     /** @var array<int, array{method: string, url: string, path: string, query: array<string, mixed>, headers: array<string, string>, body: mixed}> */
     public $requests = [];
 
-    /** @var array<int, array{0: string, 1: int, 2: array<string, string>}> */
+    /** @var array<int, null|array{0: string, 1: int, 2: array<string, string>}> */
     private $responses = [];
 
     /**
@@ -26,6 +27,14 @@ class FakeHttpClient implements ClientInterface
     public function respond($body, $status = 200, $headers = [])
     {
         $this->responses[] = [\is_string($body) ? $body : \json_encode($body), $status, $headers];
+    }
+
+    /**
+     * Makes the next request fail as one does that never reaches the API.
+     */
+    public function failToConnect()
+    {
+        $this->responses[] = null;
     }
 
     public function request($method, $absUrl, $headers, $body)
@@ -40,6 +49,12 @@ class FakeHttpClient implements ClientInterface
             'headers' => $headers,
             'body' => null === $body ? null : \json_decode($body, true),
         ];
+
+        if ([] !== $this->responses && null === $this->responses[0]) {
+            \array_shift($this->responses);
+
+            throw ApiConnectionException::factory('Could not connect to the Zoneless API.');
+        }
 
         return \array_shift($this->responses) ?? [self::EMPTY_LIST, 200, []];
     }

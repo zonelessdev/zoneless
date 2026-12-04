@@ -14,6 +14,7 @@ class BaseZonelessClient implements ZonelessClientInterface
         'api_key' => null,
         'api_base' => null,
         'zoneless_account' => null,
+        'max_network_retries' => 0,
     ];
 
     /** @var array<string, mixed> */
@@ -31,6 +32,9 @@ class BaseZonelessClient implements ZonelessClientInterface
      *   `https://api.example.com`.
      * - zoneless_account (null|string): a connected account to make every
      *   request as. `stripe_account` is accepted as another name for it.
+     * - max_network_retries (int): how many times to send a request again
+     *   when it fails to connect, or the API answers with a 409 or a 5xx.
+     *   Defaults to 0.
      *
      * @param array<string, mixed> $config
      */
@@ -52,6 +56,7 @@ class BaseZonelessClient implements ZonelessClientInterface
         $this->config = $config;
         $this->defaultOpts = RequestOptions::parse([
             'zoneless_account' => $config['zoneless_account'],
+            'max_network_retries' => $config['max_network_retries'],
         ]);
     }
 
@@ -70,12 +75,20 @@ class BaseZonelessClient implements ZonelessClientInterface
         return $this->config['zoneless_account'];
     }
 
+    /**
+     * @return int how many times the client sends a failed request again
+     */
+    public function getMaxNetworkRetries()
+    {
+        return $this->config['max_network_retries'];
+    }
+
     public function request($method, $path, $params, $opts)
     {
         $opts = $this->defaultOpts->merge($opts, true);
         $opts->apiBase = $opts->apiBase ?: $this->getApiBase();
         $requestor = new ApiRequestor($this->apiKeyForRequest($opts), $opts->apiBase);
-        list($response, $opts->apiKey) = $requestor->request($method, $path, $params, $opts->headers);
+        list($response, $opts->apiKey) = $requestor->request($method, $path, $params, $opts->headers, $opts->maxNetworkRetries);
         $opts->discardNonPersistentHeaders();
 
         $obj = Util::convertToZonelessObject($response->json, $opts);
@@ -133,6 +146,10 @@ class BaseZonelessClient implements ZonelessClientInterface
 
         if (null !== $config['api_key'] && \preg_match('/\s/', $config['api_key'])) {
             throw new Exception\InvalidArgumentException('api_key cannot contain whitespace');
+        }
+
+        if (!\is_int($config['max_network_retries'])) {
+            throw new Exception\InvalidArgumentException('max_network_retries must be an integer');
         }
 
         if (!\is_string($config['api_base']) || '' === $config['api_base']) {

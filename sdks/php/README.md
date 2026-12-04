@@ -56,6 +56,22 @@ $client->customers->create(
 
 `stripe_account` is accepted as another name for `zoneless_account`, in the options and in the settings of the client.
 
+## Retries
+
+A request is sent once unless you ask for more. With `max_network_retries`, a request that fails to connect, or that the API answers with a `409` or a `5xx`, is sent again after a pause that doubles each time:
+
+```php
+$client = new \Zoneless\ZonelessClient([
+    'api_key' => 'sk_z_...',
+    'api_base' => 'https://api.example.com',
+    'max_network_retries' => 2,
+]);
+
+$client->payouts->create(['amount' => 1200], ['max_network_retries' => 0]); // this request only
+```
+
+Every attempt of a `POST` carries the same idempotency key, so a request that did reach the API is not carried out twice.
+
 ## Errors
 
 A request that fails throws an exception whose class says what went wrong. All of them extend `\Zoneless\Exception\ApiErrorException`:
