@@ -85,7 +85,7 @@ describe('The generated API reference', () => {
   });
 
   it.each(MethodPages())('%s calls a method the PHP SDK has', (_, page) => {
-    const [, call] = /= \$client->([\w>-]+)\(/.exec(Tabs(page)['php']) ?? [];
+    const [, call] = /= \$zoneless->([\w>-]+)\(/.exec(Tabs(page)['php']) ?? [];
 
     expect(PhpMethods()).toContain(call);
   });

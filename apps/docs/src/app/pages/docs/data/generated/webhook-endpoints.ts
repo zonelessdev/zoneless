@@ -269,12 +269,12 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoint = client.v1.webhook_endpoints.create(\n    {\n        "enabled_events": ["payout.paid", "payout.failed"],\n        "url": "https://example.com/my/webhook/endpoint",\n    }\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoint = client.v1.webhook_endpoints.create({\n  "enabled_events": ["payout.paid", "payout.failed"],\n  "url": "https://example.com/my/webhook/endpoint",\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoint = $client->webhookEndpoints->create([\n    'enabled_events' => ['payout.paid', 'payout.failed'],\n    'url' => 'https://example.com/my/webhook/endpoint',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoint = $zoneless->webhookEndpoints->create([\n  'enabled_events' => [\n    'payout.paid',\n    'payout.failed',\n  ],\n  'url' => 'https://example.com/my/webhook/endpoint',\n]);",
               },
             ],
           },
@@ -365,12 +365,12 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoint = client.v1.webhook_endpoints.update(\n    "we_z_1Mr5jULkdIwHu7ix",\n    {\n        "enabled_events": ["payout.paid", "payout.failed", "payout.created"],\n        "url": "https://example.com/new_endpoint",\n    },\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoint = client.v1.webhook_endpoints.update(\n  "we_z_1Mr5jULkdIwHu7ix",\n  {\n    "enabled_events": ["payout.paid", "payout.failed", "payout.created"],\n    "url": "https://example.com/new_endpoint",\n  },\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoint = $client->webhookEndpoints->update('we_z_1Mr5jULkdIwHu7ix', [\n    'enabled_events' => ['payout.paid', 'payout.failed', 'payout.created'],\n    'url' => 'https://example.com/new_endpoint',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoint = $zoneless->webhookEndpoints->update(\n  'we_z_1Mr5jULkdIwHu7ix',\n  [\n    'enabled_events' => [\n      'payout.paid',\n      'payout.failed',\n      'payout.created',\n    ],\n    'url' => 'https://example.com/new_endpoint',\n  ]\n);",
               },
             ],
           },
@@ -431,12 +431,12 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoint = client.v1.webhook_endpoints.retrieve("we_z_1Mr5jULkdIwHu7ix")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoint = client.v1.webhook_endpoints.retrieve("we_z_1Mr5jULkdIwHu7ix")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoint = $client->webhookEndpoints->retrieve('we_z_1Mr5jULkdIwHu7ix');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoint = $zoneless->webhookEndpoints->retrieve(\n  'we_z_1Mr5jULkdIwHu7ix'\n);",
               },
             ],
           },
@@ -504,17 +504,17 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst webhookEndpoints = await zoneless.webhookEndpoints.list({ limit: 3 });",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst webhookEndpoints = await zoneless.webhookEndpoints.list({\n  limit: 3,\n});",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoints = client.v1.webhook_endpoints.list({"limit": 3})',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nwebhook_endpoints = client.v1.webhook_endpoints.list({"limit": 3})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoints = $client->webhookEndpoints->all(['limit' => 3]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$webhookEndpoints = $zoneless->webhookEndpoints->all(['limit' => 3]);",
               },
             ],
           },
@@ -569,12 +569,12 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.webhook_endpoints.delete("we_z_1Mr5jULkdIwHu7ix")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.webhook_endpoints.delete("we_z_1Mr5jULkdIwHu7ix")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $client->webhookEndpoints->delete('we_z_1Mr5jULkdIwHu7ix');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $zoneless->webhookEndpoints->delete('we_z_1Mr5jULkdIwHu7ix');",
               },
             ],
           },

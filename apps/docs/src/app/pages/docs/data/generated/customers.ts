@@ -1465,12 +1465,12 @@ export const CUSTOMERS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.create(\n    {"name": "Tom Jones", "email": "tomjones@example.com"}\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.create({\n  "name": "Tom Jones",\n  "email": "tomjones@example.com",\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $client->customers->create([\n    'name' => 'Tom Jones',\n    'email' => 'tomjones@example.com',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $zoneless->customers->create([\n  'name' => 'Tom Jones',\n  'email' => 'tomjones@example.com',\n]);",
               },
             ],
           },
@@ -1850,17 +1850,17 @@ export const CUSTOMERS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customer = await zoneless.customers.update('cus_z_NffrFeUfNV2Hib', {\n  metadata: { order_id: '6735' },\n});",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customer = await zoneless.customers.update(\n  'cus_z_NffrFeUfNV2Hib',\n  {\n    metadata: {\n      order_id: '6735',\n    },\n  }\n);",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.update(\n    "cus_z_NffrFeUfNV2Hib",\n    {"metadata": {"order_id": "6735"}},\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.update(\n  "cus_z_NffrFeUfNV2Hib",\n  {"metadata": {"order_id": "6735"}},\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $client->customers->update('cus_z_NffrFeUfNV2Hib', [\n    'metadata' => ['order_id' => '6735'],\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $zoneless->customers->update(\n  'cus_z_NffrFeUfNV2Hib',\n  ['metadata' => ['order_id' => '6735']]\n);",
               },
             ],
           },
@@ -1919,12 +1919,12 @@ export const CUSTOMERS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.retrieve("cus_z_NffrFeUfNV2Hib")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.retrieve("cus_z_NffrFeUfNV2Hib")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $client->customers->retrieve('cus_z_NffrFeUfNV2Hib');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $zoneless->customers->retrieve('cus_z_NffrFeUfNV2Hib');",
               },
             ],
           },
@@ -2039,17 +2039,17 @@ export const CUSTOMERS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customers = await zoneless.customers.list({ limit: 3 });",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customers = await zoneless.customers.list({\n  limit: 3,\n});",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomers = client.v1.customers.list({"limit": 3})',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomers = client.v1.customers.list({"limit": 3})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$customers = $client->customers->all(['limit' => 3]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$customers = $zoneless->customers->all(['limit' => 3]);",
               },
             ],
           },
@@ -2103,12 +2103,12 @@ export const CUSTOMERS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.customers.delete("cus_z_NffrFeUfNV2Hib")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.customers.delete("cus_z_NffrFeUfNV2Hib")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $client->customers->delete('cus_z_NffrFeUfNV2Hib');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $zoneless->customers->delete('cus_z_NffrFeUfNV2Hib');",
               },
             ],
           },

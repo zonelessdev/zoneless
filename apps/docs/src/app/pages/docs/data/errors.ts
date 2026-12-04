@@ -283,26 +283,26 @@ from zoneless import ZonelessClient
 client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
 
 try:
-    account = client.v1.accounts.retrieve("acct_z_invalid")
+  account = client.v1.accounts.retrieve("acct_z_invalid")
 except zoneless.InvalidRequestError as error:
-    print(error.http_status)    # 404
-    print(error.error["type"])  # "resource_missing"
-    print(error.user_message)   # "Account not found"`,
+  print(error.http_status)    # 404
+  print(error.error["type"])  # "resource_missing"
+  print(error.user_message)   # "Account not found"`,
             },
             {
               id: 'php',
               label: 'PHP',
-              code: `$client = new \\Zoneless\\ZonelessClient([
-    'api_key' => 'sk_live_z_YOUR_API_KEY',
-    'api_base' => 'https://api.zoneless.com',
+              code: `$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => 'sk_live_z_YOUR_API_KEY',
+  'api_base' => 'https://api.zoneless.com',
 ]);
 
 try {
-    $account = $client->accounts->retrieve('acct_z_invalid');
+  $account = $zoneless->accounts->retrieve('acct_z_invalid');
 } catch (\\Zoneless\\Exception\\InvalidRequestException $error) {
-    echo $error->getHttpStatus();   // 404
-    echo $error->getError()->type;  // "resource_missing"
-    echo $error->getMessage();      // "Account not found"
+  echo $error->getHttpStatus();   // 404
+  echo $error->getError()->type;  // "resource_missing"
+  echo $error->getMessage();      // "Account not found"
 }`,
             },
           ],

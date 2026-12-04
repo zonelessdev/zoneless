@@ -342,12 +342,12 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transaction = client.v1.balance_transactions.retrieve(\n    "txn_z_1MiN3gLkdIwHu7ixxapQrznl"\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transaction = client.v1.balance_transactions.retrieve(\n  "txn_z_1MiN3gLkdIwHu7ixxapQrznl",\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransaction = $client->balanceTransactions->retrieve(\n    'txn_z_1MiN3gLkdIwHu7ixxapQrznl'\n);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransaction = $zoneless->balanceTransactions->retrieve(\n  'txn_z_1MiN3gLkdIwHu7ixxapQrznl'\n);",
               },
             ],
           },
@@ -502,12 +502,12 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transactions = client.v1.balance_transactions.list({"limit": 3})',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transactions = client.v1.balance_transactions.list({"limit": 3})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransactions = $client->balanceTransactions->all(['limit' => 3]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransactions = $zoneless->balanceTransactions->all(['limit' => 3]);",
               },
             ],
           },
@@ -545,12 +545,12 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transactions = client.v1.balance_transactions.list(\n    {"type": "transfer", "limit": 10}\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transactions = client.v1.balance_transactions.list({\n  "type": "transfer",\n  "limit": 10,\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransactions = $client->balanceTransactions->all([\n    'type' => 'transfer',\n    'limit' => 10,\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransactions = $zoneless->balanceTransactions->all([\n  'type' => 'transfer',\n  'limit' => 10,\n]);",
               },
             ],
           },
@@ -578,17 +578,17 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst balanceTransactions = await zoneless.balanceTransactions.list({\n  created: { gte: 1704067200, lt: 1706745600 },\n});",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst balanceTransactions = await zoneless.balanceTransactions.list({\n  created: {\n    gte: 1704067200,\n    lt: 1706745600,\n  },\n});",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transactions = client.v1.balance_transactions.list(\n    {"created": {"gte": 1704067200, "lt": 1706745600}}\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance_transactions = client.v1.balance_transactions.list({\n  "created": {"gte": 1704067200, "lt": 1706745600},\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransactions = $client->balanceTransactions->all([\n    'created' => ['gte' => 1704067200, 'lt' => 1706745600],\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$balanceTransactions = $zoneless->balanceTransactions->all([\n  'created' => [\n    'gte' => 1704067200,\n    'lt' => 1706745600,\n  ],\n]);",
               },
             ],
           },

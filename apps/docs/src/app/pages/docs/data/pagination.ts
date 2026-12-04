@@ -163,24 +163,22 @@ const accounts = await zoneless.accounts
             {
               id: 'python',
               label: 'Python',
-              code: `from zoneless import ZonelessClient
-
-client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
+              code: `client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
 
 for account in client.v1.accounts.list({"limit": 100}).auto_paging_iter():
-    print(account.id)`,
+  print(account.id)`,
             },
             {
               id: 'php',
               label: 'PHP',
-              code: `$client = new \\Zoneless\\ZonelessClient([
-    'api_key' => 'sk_live_z_YOUR_API_KEY',
-    'api_base' => 'https://api.zoneless.com',
+              code: `$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => 'sk_live_z_YOUR_API_KEY',
+  'api_base' => 'https://api.zoneless.com',
 ]);
 
-$accounts = $client->accounts->all(['limit' => 100]);
+$accounts = $zoneless->accounts->all(['limit' => 100]);
 foreach ($accounts->autoPagingIterator() as $account) {
-    echo $account->id;
+  echo $account->id;
 }`,
             },
           ],

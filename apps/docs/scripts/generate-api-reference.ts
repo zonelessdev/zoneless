@@ -514,10 +514,53 @@ function Query(params: object, prefix = ''): string {
     .join('&');
 }
 
+const INDENT = '  ';
+const NODE_LINE_LENGTH = 80;
+
+/** A string or a number as JavaScript writes it. */
+function NodeScalar(value: unknown): string {
+  return typeof value === 'string'
+    ? `'${value.replace(/[\\']/g, '\\$&')}'`
+    : JSON.stringify(value);
+}
+
+/**
+ * A value as JavaScript writes it at an indent, laid out as the examples of
+ * Stripe's docs are: an object has a key on each line, and a list has an
+ * item on each line when it holds objects.
+ */
+function NodeLiteral(value: unknown, indent: string): string {
+  if (typeof value !== 'object' || value === null) {
+    return NodeScalar(value);
+  }
+  const inner = `${indent}${INDENT}`;
+  const isList = Array.isArray(value);
+  const items = isList
+    ? value.map((item) => NodeLiteral(item, inner))
+    : Object.entries(value).map(([key, item]) => {
+        const name = /^[A-Za-z_$][\w$]*$/.test(key) ? key : NodeScalar(key);
+        return `${name}: ${NodeLiteral(item, inner)}`;
+      });
+  const [open, close] = isList ? '[]' : '{}';
+  if (items.length === 0) {
+    return `${open}${close}`;
+  }
+  if (isList && items.every((item) => !item.includes('\n'))) {
+    return `[${items.join(', ')}]`;
+  }
+  return [
+    open,
+    ...items.map((item) => `${inner}${item},`),
+    `${indent}${close}`,
+  ].join('\n');
+}
+
 /**
  * The Node SDK takes the IDs, then the parameters where the method has any,
  * then the options. A method that takes parameters needs them, even empty,
- * before it can be given options.
+ * before it can be given options. A call with its parameters alone opens
+ * their object, and a call that does not fit on a line has an argument on
+ * each line.
  */
 function NodeExample(
   call: string,
@@ -529,21 +572,32 @@ function NodeExample(
     method.httpMethod === 'post'
       ? Boolean(method.operation.requestBody)
       : method.isList;
-  const args = [
-    ...ids.map((id) => JSON.stringify(id)),
-    ...(params || (account && takesParams)
-      ? [JSON.stringify(params ?? {})]
-      : []),
-    ...(account ? [JSON.stringify({ zonelessAccount: account })] : []),
+  const args: unknown[] = [
+    ...ids,
+    ...(params || (account && takesParams) ? [params ?? {}] : []),
+    ...(account ? [{ zonelessAccount: account }] : []),
   ];
-  const statement = `const ${LowerCamel(
-    variable
-  )} = await zoneless.${call}(${args.join(', ')});`;
-  return [NODE_INIT, '', Format(statement).trim()].join('\n');
+  const start = `const ${LowerCamel(variable)} = await zoneless.${call}(`;
+  const together = `${start}${args
+    .map((arg) => NodeLiteral(arg, ''))
+    .join(', ')});`;
+  const fits =
+    together.split('\n')[0].length <= NODE_LINE_LENGTH &&
+    (args.length === 1 || !together.includes('\n'));
+  const statement = fits
+    ? together
+    : [
+        start,
+        args.map((arg) => `${INDENT}${NodeLiteral(arg, INDENT)}`).join(',\n'),
+        ');',
+      ].join('\n');
+  return [NODE_INIT, '', statement].join('\n');
 }
 
-/** A value as Python writes it. With an indent, a dictionary has a line for each key. */
-function PythonLiteral(value: unknown, indent?: string): string {
+const PYTHON_LINE_LENGTH = 88;
+
+/** A value as Python writes it, on one line. */
+function PythonInline(value: unknown): string {
   if (value === null) {
     return 'None';
   }
@@ -551,147 +605,168 @@ function PythonLiteral(value: unknown, indent?: string): string {
     return value ? 'True' : 'False';
   }
   if (Array.isArray(value)) {
-    return `[${value.map((item) => PythonLiteral(item)).join(', ')}]`;
+    return `[${value.map(PythonInline).join(', ')}]`;
   }
   if (typeof value !== 'object') {
     return JSON.stringify(value);
   }
-  const inner = indent === undefined ? undefined : `${indent}    `;
   const entries = Object.entries(value).map(
-    ([key, item]) => `${JSON.stringify(key)}: ${PythonLiteral(item, inner)}`
+    ([key, item]) => `${JSON.stringify(key)}: ${PythonInline(item)}`
   );
-  return inner === undefined
-    ? `{${entries.join(', ')}}`
-    : ['{', ...entries.map((entry) => `${inner}${entry},`), `${indent}}`].join(
-        '\n'
-      );
+  return `{${entries.join(', ')}}`;
 }
 
 /**
- * Laid out the way Black would: on one line if it fits, then with an argument
- * on each line, then with each dictionary key on its own line.
+ * A value as Python writes it at an indent: on one line if what comes before
+ * it on the line leaves room, and otherwise with an item on each line.
+ */
+function PythonLiteral(value: unknown, indent: string, before = 0): string {
+  const inline = PythonInline(value);
+  const isCollection = typeof value === 'object' && value !== null;
+  // The comma after the value is on its line too.
+  return !isCollection ||
+    indent.length + before + inline.length < PYTHON_LINE_LENGTH
+    ? inline
+    : PythonOpened(value, indent);
+}
+
+/** A dictionary or a list with an item on each line. */
+function PythonOpened(value: object, indent: string): string {
+  const inner = `${indent}${INDENT}`;
+  const items = Array.isArray(value)
+    ? value.map((item) => PythonLiteral(item, inner))
+    : Object.entries(value).map(([key, item]) => {
+        const start = `${JSON.stringify(key)}: `;
+        return `${start}${PythonLiteral(item, inner, start.length)}`;
+      });
+  const [open, close] = Array.isArray(value) ? '[]' : '{}';
+  return [
+    open,
+    ...items.map((item) => `${inner}${item},`),
+    `${indent}${close}`,
+  ].join('\n');
+}
+
+/**
+ * Laid out as the examples of Stripe's docs are: on one line if it fits.
+ * Otherwise a call with its parameters alone opens their dictionary, and a
+ * call with more has an argument on each line.
  */
 function PythonExample(
   call: string,
   variable: string,
   { ids, params, account }: Request
 ): string {
-  const lineLength = 88;
   const start = `${variable} = client.v1.${call}(`;
-  const options = account && PythonLiteral({ zoneless_account: account });
-  const Arguments = (indent?: string): string[] => [
+  const options = account && PythonInline({ zoneless_account: account });
+  const args = [
     ...ids.map((id) => JSON.stringify(id)),
-    ...(params ? [PythonLiteral(params, indent)] : []),
+    ...(params ? [PythonInline(params)] : []),
     // Options follow the parameters, or are passed by name when there are none.
     ...(options ? [params ? options : `options=${options}`] : []),
   ];
-  const Stacked = (args: string[]): string =>
-    [
-      start,
-      ...args.map((arg) => `    ${arg}${args.length > 1 ? ',' : ''}`),
-      ')',
-    ].join('\n');
-  const layouts = [
-    `${start}${Arguments().join(', ')})`,
-    Stacked(Arguments()),
-    Stacked(Arguments('    ')),
-  ];
+  const oneLine = `${start}${args.join(', ')})`;
+  const opened = `${start}${PythonOpened(params ?? {}, '')})`;
+  const stacked = [
+    start,
+    ...ids.map((id) => `${INDENT}${JSON.stringify(id)},`),
+    ...(params ? [`${INDENT}${PythonLiteral(params, INDENT)},`] : []),
+    ...(options
+      ? [`${INDENT}${params ? options : `options=${options}`},`]
+      : []),
+    ')',
+  ].join('\n');
   const statement =
-    layouts.find((layout) =>
-      layout.split('\n').every((line) => line.length <= lineLength)
-    ) ?? layouts[2];
+    oneLine.length <= PYTHON_LINE_LENGTH
+      ? oneLine
+      : params && args.length === 1
+      ? opened
+      : stacked;
   return [
-    'from zoneless import ZonelessClient',
-    '',
     `client = ZonelessClient("${API_KEY}", base_url="${SDK_URL}")`,
     '',
     statement,
   ].join('\n');
 }
 
-/** A value as PHP writes it, on one line. */
-function PhpInline(value: unknown): string {
-  if (typeof value === 'string') {
-    return `'${value.replace(/[\\']/g, '\\$&')}'`;
-  }
-  if (typeof value !== 'object' || value === null) {
-    return JSON.stringify(value);
-  }
-  const items = Array.isArray(value)
-    ? value.map(PhpInline)
-    : Object.entries(value).map(
-        ([key, item]) => `${PhpInline(key)} => ${PhpInline(item)}`
-      );
-  return `[${items.join(', ')}]`;
-}
-
 const PHP_LINE_LENGTH = 80;
 
-/**
- * A value as PHP writes it at an indent: on one line if what comes before it
- * on the line leaves room, and otherwise with an item on each line.
- */
-function PhpLiteral(value: unknown, indent: string, before = 0): string {
-  const inline = PhpInline(value);
-  if (
-    typeof value !== 'object' ||
-    value === null ||
-    inline === '[]' ||
-    indent.length + before + inline.length < PHP_LINE_LENGTH
-  ) {
-    return inline;
-  }
-  return PhpStacked(value, indent);
+/** A string or a number as PHP writes it. */
+function PhpScalar(value: unknown): string {
+  return typeof value === 'string'
+    ? `'${value.replace(/[\\']/g, '\\$&')}'`
+    : JSON.stringify(value);
 }
 
-/** An array with an item on each line. */
-function PhpStacked(value: object, indent: string): string {
-  const inner = `${indent}    `;
-  const items = Array.isArray(value)
-    ? value.map((item) => PhpLiteral(item, inner))
-    : Object.entries(value).map(([key, item]) => {
-        const start = `${PhpInline(key)} => `;
-        return `${start}${PhpLiteral(item, inner, start.length)}`;
-      });
-  return ['[', ...items.map((item) => `${inner}${item},`), `${indent}]`].join(
-    '\n'
-  );
+/**
+ * A value as PHP writes it at an indent, laid out as the examples of
+ * Stripe's docs are: an array with more than one item has an item on each
+ * line, and so has an array that holds one, or that does not fit on its line.
+ */
+function PhpLiteral(value: unknown, indent: string, before = 0): string {
+  if (typeof value !== 'object' || value === null) {
+    return PhpScalar(value);
+  }
+  const inner = `${indent}${INDENT}`;
+  const Items = (at: string, taken: number): string[] =>
+    Array.isArray(value)
+      ? value.map((item) => PhpLiteral(item, at, taken))
+      : Object.entries(value).map(([key, item]) => {
+          const start = `${PhpScalar(key)} => `;
+          return `${start}${PhpLiteral(item, at, taken + start.length)}`;
+        });
+  // The brackets and what follows the array are on its line too.
+  const [only, ...others] = Items(indent, before + 1);
+  if (only === undefined) {
+    return '[]';
+  }
+  const fits =
+    indent.length + before + only.length + 4 <= PHP_LINE_LENGTH &&
+    !only.includes('\n');
+  return others.length === 0 && fits
+    ? `[${only}]`
+    : [
+        '[',
+        ...Items(inner, 0).map((item) => `${inner}${item},`),
+        `${indent}]`,
+      ].join('\n');
 }
 
 /**
  * The PHP SDK takes the IDs, then an array of parameters, then an array of
- * options. A call that does not fit on a line opens the array of its
- * parameters, or has an argument on each line when it has options too.
+ * options. A call that does not fit on a line has an argument on each line.
  */
 function PhpExample(
   call: string,
   variable: string,
   { ids, params, account }: Request
 ): string {
-  const start = `$${LowerCamel(variable)} = $client->${call}(`;
+  const start = `$${LowerCamel(variable)} = $zoneless->${call}(`;
   const args: unknown[] = [
     ...ids,
     ...(params || account ? [params ?? {}] : []),
     ...(account ? [{ zoneless_account: account }] : []),
   ];
-  const oneLine = `${start}${args.map(PhpInline).join(', ')});`;
-  const opened = `${start}${[
-    ...ids.map(PhpInline),
-    PhpStacked(params ?? {}, ''),
-  ].join(', ')});`;
-  const stacked = [
-    start,
-    args.map((arg) => `    ${PhpLiteral(arg, '    ')}`).join(',\n'),
-    ');',
-  ].join('\n');
-  const canOpen = params && !account && opened.indexOf('\n') <= PHP_LINE_LENGTH;
-  const statement =
-    oneLine.length <= PHP_LINE_LENGTH ? oneLine : canOpen ? opened : stacked;
+  const together = `${start}${args
+    .map((arg) => PhpLiteral(arg, '', start.length))
+    .join(', ')});`;
+  const firstLine = together.split('\n')[0];
+  // A call with its parameters alone opens their array on its own line.
+  const fits =
+    firstLine.length <= PHP_LINE_LENGTH &&
+    (args.length === 1 || !together.includes('\n'));
+  const statement = fits
+    ? together
+    : [
+        start,
+        args.map((arg) => `${INDENT}${PhpLiteral(arg, INDENT)}`).join(',\n'),
+        ');',
+      ].join('\n');
   return [
-    '$client = new \\Zoneless\\ZonelessClient([',
-    `    'api_key' => '${API_KEY}',`,
-    `    'api_base' => '${SDK_URL}',`,
-    ']);',
+    `$zoneless = new \\Zoneless\\ZonelessClient(${PhpLiteral(
+      { api_key: API_KEY, api_base: SDK_URL },
+      ''
+    )});`,
     '',
     statement,
   ].join('\n');

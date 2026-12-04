@@ -391,12 +391,12 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.create(\n    {"amount": 200000, "currency": "usdc", "description": "Platform balance top-up"}\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.create({\n  "amount": 200000,\n  "currency": "usdc",\n  "description": "Platform balance top-up",\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $client->topups->create([\n    'amount' => 200000,\n    'currency' => 'usdc',\n    'description' => 'Platform balance top-up',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $zoneless->topups->create([\n  'amount' => 200000,\n  'currency' => 'usdc',\n  'description' => 'Platform balance top-up',\n]);",
               },
             ],
           },
@@ -457,17 +457,17 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst topUp = await zoneless.topups.update('tu_z_1NG6yj2eZvKYlo2C1FOBiHya', {\n  description: 'Q1 2024 operating funds',\n  metadata: { order_id: '6735' },\n});",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst topUp = await zoneless.topups.update(\n  'tu_z_1NG6yj2eZvKYlo2C1FOBiHya',\n  {\n    description: 'Q1 2024 operating funds',\n    metadata: {\n      order_id: '6735',\n    },\n  }\n);",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.update(\n    "tu_z_1NG6yj2eZvKYlo2C1FOBiHya",\n    {"description": "Q1 2024 operating funds", "metadata": {"order_id": "6735"}},\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.update(\n  "tu_z_1NG6yj2eZvKYlo2C1FOBiHya",\n  {"description": "Q1 2024 operating funds", "metadata": {"order_id": "6735"}},\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $client->topups->update('tu_z_1NG6yj2eZvKYlo2C1FOBiHya', [\n    'description' => 'Q1 2024 operating funds',\n    'metadata' => ['order_id' => '6735'],\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $zoneless->topups->update(\n  'tu_z_1NG6yj2eZvKYlo2C1FOBiHya',\n  [\n    'description' => 'Q1 2024 operating funds',\n    'metadata' => ['order_id' => '6735'],\n  ]\n);",
               },
             ],
           },
@@ -516,12 +516,12 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.retrieve("tu_z_1NG6yj2eZvKYlo2C1FOBiHya")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.retrieve("tu_z_1NG6yj2eZvKYlo2C1FOBiHya")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $client->topups->retrieve('tu_z_1NG6yj2eZvKYlo2C1FOBiHya');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $zoneless->topups->retrieve('tu_z_1NG6yj2eZvKYlo2C1FOBiHya');",
               },
             ],
           },
@@ -658,17 +658,17 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst topUps = await zoneless.topups.list({ limit: 3 });",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst topUps = await zoneless.topups.list({\n  limit: 3,\n});",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_ups = client.v1.topups.list({"limit": 3})',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_ups = client.v1.topups.list({"limit": 3})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUps = $client->topups->all(['limit' => 3]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUps = $zoneless->topups->all(['limit' => 3]);",
               },
             ],
           },
@@ -723,12 +723,12 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.cancel("tu_z_1NG6yj2eZvKYlo2C1FOBiHya")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntop_up = client.v1.topups.cancel("tu_z_1NG6yj2eZvKYlo2C1FOBiHya")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $client->topups->cancel('tu_z_1NG6yj2eZvKYlo2C1FOBiHya');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$topUp = $zoneless->topups->cancel('tu_z_1NG6yj2eZvKYlo2C1FOBiHya');",
               },
             ],
           },
@@ -823,12 +823,12 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nresult = client.v1.topups.check_deposits()',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nresult = client.v1.topups.check_deposits()',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$result = $client->topups->checkDeposits();",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$result = $zoneless->topups->checkDeposits();",
               },
             ],
           },
