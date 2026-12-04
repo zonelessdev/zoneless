@@ -2617,6 +2617,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_link = client.v1.payment_links.create(\n    {"line_items": [{"price": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl", "quantity": 1}]}\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentLink = $client->paymentLinks->create([\n    'line_items' => [\n        ['price' => 'price_z_1RqEsLkdIwHu7ix7Ssho8Cl', 'quantity' => 1],\n    ],\n]);",
+              },
             ],
           },
           {
@@ -3512,6 +3517,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_link = client.v1.payment_links.update(\n    "plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA",\n    {"metadata": {"order_id": "8492"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentLink = $client->paymentLinks->update(\n    'plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA',\n    ['metadata' => ['order_id' => '8492']]\n);",
+              },
             ],
           },
           {
@@ -3570,6 +3580,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_link = client.v1.payment_links.retrieve("plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentLink = $client->paymentLinks->retrieve(\n    'plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA'\n);",
               },
             ],
           },
@@ -3656,6 +3671,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_links = client.v1.payment_links.list({"limit": 3})',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentLinks = $client->paymentLinks->all(['limit' => 3]);",
               },
             ],
           },
@@ -4072,6 +4092,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nline_items = client.v1.payment_links.line_items.list("plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$lineItems = $client->paymentLinks->allLineItems(\n    'plink_z_7nQ2wKpR9xVmHc4bYtLsJ8fA'\n);",
               },
             ],
           },

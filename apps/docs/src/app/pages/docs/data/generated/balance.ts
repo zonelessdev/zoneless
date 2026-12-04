@@ -213,6 +213,11 @@ export const BALANCE_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance = client.v1.balance.retrieve()',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$balance = $client->balance->retrieve();",
+              },
             ],
           },
           {
@@ -254,6 +259,11 @@ export const BALANCE_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nbalance = client.v1.balance.retrieve(\n    options={"zoneless_account": "acct_z_1Nv0FGQ9RKHgCVdK"}\n)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$balance = $client->balance->retrieve(\n    [],\n    ['zoneless_account' => 'acct_z_1Nv0FGQ9RKHgCVdK']\n);",
               },
             ],
           },

@@ -230,6 +230,11 @@ export const ERRORS_PAGE: DocPage = {
           text: 'The Node.js SDK throws an error for a request that fails. Its class says what went wrong: <code>ZonelessInvalidRequestError</code>, <code>ZonelessAuthenticationError</code>, <code>ZonelessPermissionError</code>, <code>ZonelessRateLimitError</code>, <code>ZonelessIdempotencyError</code>, <code>ZonelessAPIError</code>, or <code>ZonelessConnectionError</code> when the request never reached the API. All of them extend <code>ZonelessError</code>. The error has the <code>statusCode</code> and <code>requestId</code> of the response, and the type the API returned as <code>rawType</code>.',
           html: true,
         },
+        {
+          type: 'paragraph',
+          text: 'The Python and PHP SDKs do the same with classes of their own, such as <code>zoneless.InvalidRequestError</code> and <code>\\Zoneless\\Exception\\InvalidRequestException</code>.',
+          html: true,
+        },
       ],
       right: [
         {
@@ -267,6 +272,37 @@ try {
   } else {
     throw error;
   }
+}`,
+            },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import zoneless
+from zoneless import ZonelessClient
+
+client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
+
+try:
+    account = client.v1.accounts.retrieve("acct_z_invalid")
+except zoneless.InvalidRequestError as error:
+    print(error.http_status)    # 404
+    print(error.error["type"])  # "resource_missing"
+    print(error.user_message)   # "Account not found"`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `$client = new \\Zoneless\\ZonelessClient([
+    'api_key' => 'sk_live_z_YOUR_API_KEY',
+    'api_base' => 'https://api.zoneless.com',
+]);
+
+try {
+    $account = $client->accounts->retrieve('acct_z_invalid');
+} catch (\\Zoneless\\Exception\\InvalidRequestException $error) {
+    echo $error->getHttpStatus();   // 404
+    echo $error->getError()->type;  // "resource_missing"
+    echo $error->getMessage();      // "Account not found"
 }`,
             },
           ],

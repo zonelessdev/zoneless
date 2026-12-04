@@ -2982,6 +2982,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.create({"customer": "cus_z_TpL8wQkR3nVmY"})',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->create(['customer' => 'cus_z_TpL8wQkR3nVmY']);",
+              },
             ],
           },
           {
@@ -3580,6 +3585,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.update(\n    "in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c",\n    {"metadata": {"order_id": "9284"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->update('in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c', [\n    'metadata' => ['order_id' => '9284'],\n]);",
+              },
             ],
           },
           {
@@ -3644,6 +3654,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.retrieve("in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->retrieve('in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c');",
               },
             ],
           },
@@ -3786,6 +3801,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoices = client.v1.invoices.list({"limit": 3})',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoices = $client->invoices->all(['limit' => 3]);",
+              },
             ],
           },
           {
@@ -3835,6 +3855,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.invoices.delete("in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $client->invoices->delete('in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c');",
               },
             ],
           },
@@ -3906,6 +3931,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.finalize_invoice("in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c")',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->finalizeInvoice('in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c');",
+              },
             ],
           },
           {
@@ -3971,6 +4001,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.mark_uncollectible("in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->markUncollectible(\n    'in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c'\n);",
               },
             ],
           },
@@ -4077,6 +4112,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.pay("in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c")',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->pay('in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c');",
+              },
             ],
           },
           {
@@ -4137,6 +4177,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ninvoice = client.v1.invoices.void_invoice("in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$invoice = $client->invoices->voidInvoice('in_z_1RvK8pQ2eZvKYlo2Hn4mWx9c');",
               },
             ],
           },

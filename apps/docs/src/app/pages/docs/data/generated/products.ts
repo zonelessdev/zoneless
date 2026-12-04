@@ -700,6 +700,11 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nproduct = client.v1.products.create({"name": "Pro Plan"})',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$product = $client->products->create(['name' => 'Pro Plan']);",
+              },
             ],
           },
           {
@@ -875,6 +880,11 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nproduct = client.v1.products.update("prod_z_r3CvnB12vYj7exHh", {"name": "Pro Plan"})',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$product = $client->products->update('prod_z_r3CvnB12vYj7exHh', [\n    'name' => 'Pro Plan',\n]);",
+              },
             ],
           },
           {
@@ -935,6 +945,11 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nproduct = client.v1.products.retrieve("prod_z_r3CvnB12vYj7exHh")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$product = $client->products->retrieve('prod_z_r3CvnB12vYj7exHh');",
               },
             ],
           },
@@ -1067,6 +1082,11 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nproducts = client.v1.products.list({"limit": 3})',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$products = $client->products->all(['limit' => 3]);",
+              },
             ],
           },
           {
@@ -1114,6 +1134,11 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.products.delete("prod_z_r3CvnB12vYj7exHh")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $client->products->delete('prod_z_r3CvnB12vYj7exHh');",
               },
             ],
           },

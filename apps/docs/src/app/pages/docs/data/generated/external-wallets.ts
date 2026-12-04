@@ -489,6 +489,11 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nexternal_wallet = client.v1.accounts.external_accounts.create(\n    "acct_z_1Nv0FGQ9RKHgCVdK",\n    {"wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsD"},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$externalWallet = $client->accounts->createExternalAccount(\n    'acct_z_1Nv0FGQ9RKHgCVdK',\n    ['wallet_address' => '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsD']\n);",
+              },
             ],
           },
           {
@@ -577,6 +582,11 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nexternal_wallet = client.v1.accounts.external_accounts.update(\n    "acct_z_1Nv0FGQ9RKHgCVdK",\n    "wa_z_1Nv0FGQ9RKHgCVdK",\n    {"account_holder_name": "Tom Jones", "metadata": {"order_id": "6735"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$externalWallet = $client->accounts->updateExternalAccount(\n    'acct_z_1Nv0FGQ9RKHgCVdK',\n    'wa_z_1Nv0FGQ9RKHgCVdK',\n    [\n        'account_holder_name' => 'Tom Jones',\n        'metadata' => ['order_id' => '6735'],\n    ]\n);",
+              },
             ],
           },
           {
@@ -630,6 +640,11 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nexternal_wallet = client.v1.accounts.external_accounts.retrieve(\n    "acct_z_1Nv0FGQ9RKHgCVdK",\n    "wa_z_1Nv0FGQ9RKHgCVdK",\n)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$externalWallet = $client->accounts->retrieveExternalAccount(\n    'acct_z_1Nv0FGQ9RKHgCVdK',\n    'wa_z_1Nv0FGQ9RKHgCVdK'\n);",
               },
             ],
           },
@@ -709,6 +724,11 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nexternal_accounts = client.v1.accounts.external_accounts.list(\n    "acct_z_1Nv0FGQ9RKHgCVdK",\n    {"limit": 3},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$externalAccounts = $client->accounts->allExternalAccounts(\n    'acct_z_1Nv0FGQ9RKHgCVdK',\n    ['limit' => 3]\n);",
+              },
             ],
           },
           {
@@ -770,6 +790,11 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.accounts.external_accounts.delete(\n    "acct_z_1Nv0FGQ9RKHgCVdK",\n    "wa_z_1Nv0FGQ9RKHgCVdK",\n)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $client->accounts->deleteExternalAccount(\n    'acct_z_1Nv0FGQ9RKHgCVdK',\n    'wa_z_1Nv0FGQ9RKHgCVdK'\n);",
               },
             ],
           },

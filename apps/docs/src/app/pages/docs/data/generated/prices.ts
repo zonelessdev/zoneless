@@ -953,6 +953,11 @@ export const PRICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nprice = client.v1.prices.create(\n    {\n        "currency": "usdc",\n        "unit_amount": 1000,\n        "recurring": {\n            "interval": "month",\n        },\n        "product_data": {\n            "name": "Pro Plan Price",\n        },\n    }\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$price = $client->prices->create([\n    'currency' => 'usdc',\n    'unit_amount' => 1000,\n    'recurring' => ['interval' => 'month'],\n    'product_data' => ['name' => 'Pro Plan Price'],\n]);",
+              },
             ],
           },
           {
@@ -1153,6 +1158,11 @@ export const PRICES_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nprice = client.v1.prices.update(\n    "price_z_yXmLn04Bpw9Wbjx2",\n    {"metadata": {"order_id": "1234"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$price = $client->prices->update('price_z_yXmLn04Bpw9Wbjx2', [\n    'metadata' => ['order_id' => '1234'],\n]);",
+              },
             ],
           },
           {
@@ -1212,6 +1222,11 @@ export const PRICES_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nprice = client.v1.prices.retrieve("price_z_yXmLn04Bpw9Wbjx2")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$price = $client->prices->retrieve('price_z_yXmLn04Bpw9Wbjx2');",
               },
             ],
           },
@@ -1375,6 +1390,11 @@ export const PRICES_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nprices = client.v1.prices.list({"limit": 3})',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$prices = $client->prices->all(['limit' => 3]);",
               },
             ],
           },

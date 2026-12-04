@@ -1824,6 +1824,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_intent = client.v1.payment_intents.create(\n    {"amount": 3500, "currency": "usdc", "automatic_payment_methods": {"enabled": True}}\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentIntent = $client->paymentIntents->create([\n    'amount' => 3500,\n    'currency' => 'usdc',\n    'automatic_payment_methods' => ['enabled' => true],\n]);",
+              },
             ],
           },
           {
@@ -2413,6 +2418,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_intent = client.v1.payment_intents.update(\n    "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b",\n    {"metadata": {"order_id": "9142"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentIntent = $client->paymentIntents->update(\n    'pi_z_3PqK8mLkdIwHu7ix2nR5wT9b',\n    ['metadata' => ['order_id' => '9142']]\n);",
+              },
             ],
           },
           {
@@ -2482,6 +2492,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_intent = client.v1.payment_intents.retrieve("pi_z_3PqK8mLkdIwHu7ix2nR5wT9b")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentIntent = $client->paymentIntents->retrieve(\n    'pi_z_3PqK8mLkdIwHu7ix2nR5wT9b'\n);",
               },
             ],
           },
@@ -2618,6 +2633,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_intents = client.v1.payment_intents.list({"limit": 3})',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentIntents = $client->paymentIntents->all(['limit' => 3]);",
               },
             ],
           },
@@ -2781,6 +2801,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\namount_details_line_items = client.v1.payment_intents.amount_details_line_items.list(\n    "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b"\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$amountDetailsLineItems = $client->paymentIntents->allAmountDetailsLineItems(\n    'pi_z_3PqK8mLkdIwHu7ix2nR5wT9b'\n);",
+              },
             ],
           },
           {
@@ -2857,6 +2882,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\npayment_intent = client.v1.payment_intents.cancel(\n    "pi_z_3PqK8mLkdIwHu7ix2nR5wT9b",\n    {"cancellation_reason": "requested_by_customer"},\n)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$paymentIntent = $client->paymentIntents->cancel(\n    'pi_z_3PqK8mLkdIwHu7ix2nR5wT9b',\n    ['cancellation_reason' => 'requested_by_customer']\n);",
               },
             ],
           },

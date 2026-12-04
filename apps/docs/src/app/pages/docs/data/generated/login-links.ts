@@ -130,6 +130,11 @@ export const LOGIN_LINKS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nlogin_link = client.v1.accounts.login_links.create("acct_z_1Nv0FGQ9RKHgCVdK")',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$loginLink = $client->accounts->createLoginLink('acct_z_1Nv0FGQ9RKHgCVdK');",
+              },
             ],
           },
           {
