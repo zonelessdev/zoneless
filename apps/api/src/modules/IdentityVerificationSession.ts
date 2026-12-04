@@ -110,7 +110,7 @@ export class IdentityVerificationSessionModule {
         callbackUrl: validated.return_url,
         email: validated.provided_details?.email,
         phone: validated.provided_details?.phone,
-        metadata: validated.metadata,
+        metadata: validated.metadata ?? undefined,
         expectedDetails: selected.isKyb
           ? {
               company_name: relatedAccount.business_profile?.name ?? undefined,

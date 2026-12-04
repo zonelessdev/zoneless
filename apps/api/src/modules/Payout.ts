@@ -236,7 +236,7 @@ export class PayoutModule {
           amount,
           currency: currency ?? 'usdc',
           destination: wallet.id,
-          description,
+          description: description ?? undefined,
           method: method ?? 'instant',
           metadata: metadata ?? {},
           statementDescriptor: statement_descriptor,

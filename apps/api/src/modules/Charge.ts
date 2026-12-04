@@ -832,12 +832,18 @@ export class ChargeModule {
     previous: ChargeType,
     input: UpdateChargeInput
   ): Partial<ChargeType> {
-    const { shipping, fraud_details, expand: _expand, ...rest } = input;
+    const {
+      shipping,
+      fraud_details,
+      metadata,
+      expand: _expand,
+      ...rest
+    } = input;
 
     const payload: Partial<ChargeType> = { ...rest };
 
-    if (rest.metadata !== undefined) {
-      payload.metadata = MergeMetadata(previous.metadata, rest.metadata);
+    if (metadata !== undefined) {
+      payload.metadata = MergeMetadata(previous.metadata, metadata);
     }
 
     if (shipping !== undefined) {

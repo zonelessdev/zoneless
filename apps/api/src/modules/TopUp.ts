@@ -64,7 +64,7 @@ export class TopUpModule {
       input.currency,
       platformAccountId,
       {
-        description: input.description,
+        description: input.description ?? undefined,
         statementDescriptor: input.statement_descriptor,
         transferGroup: input.transfer_group,
         metadata: input.metadata || {},

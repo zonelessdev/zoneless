@@ -541,10 +541,11 @@ export class PaymentIntentModule {
       eventType: 'payment_intent.updated',
       allowedFromStatuses: REQUIRES_CONFIRMATION_FROM,
       updatePayload,
-      previousAttributes: ExtractChangedFields(
-        previous as unknown as Record<string, unknown>,
-        updatePayload as Record<string, unknown>
-      ),
+      previousAttributes:
+        ExtractChangedFields(
+          previous as unknown as Record<string, unknown>,
+          updatePayload as Record<string, unknown>
+        ) ?? undefined,
     });
   }
 
@@ -850,6 +851,7 @@ export class PaymentIntentModule {
     const {
       amount_details,
       hooks,
+      metadata,
       payment_details,
       payment_method,
       payment_method_configuration,
@@ -863,8 +865,8 @@ export class PaymentIntentModule {
 
     const payload: Partial<PaymentIntentType> = { ...rest };
 
-    if (rest.metadata !== undefined) {
-      payload.metadata = MergeMetadata(previous.metadata, rest.metadata);
+    if (metadata !== undefined) {
+      payload.metadata = MergeMetadata(previous.metadata, metadata);
     }
 
     if (amount_details !== undefined) {

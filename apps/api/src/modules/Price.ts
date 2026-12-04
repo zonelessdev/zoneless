@@ -226,9 +226,9 @@ export class PriceModule {
 
     // The previous state, for the event and to merge metadata into
     const previousPrice = await this.GetPrice(id);
-    const { metadata } = validatedUpdate;
+    const { metadata, ...rest } = validatedUpdate;
     const updatePayload = {
-      ...validatedUpdate,
+      ...rest,
       ...(metadata !== undefined && {
         metadata: MergeMetadata(previousPrice?.metadata, metadata),
       }),

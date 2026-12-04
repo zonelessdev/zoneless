@@ -45,6 +45,11 @@ function StartApi(): ChildProcess {
   });
 }
 
+declare global {
+  // The API under test, kept for the teardown to stop.
+  var __API_PROCESS__: ChildProcess | undefined;
+}
+
 module.exports = async function () {
   await killPort(API_PORT);
   await ResetDatabase();

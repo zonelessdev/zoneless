@@ -352,6 +352,7 @@ export class CustomerModule {
       address,
       cash_balance,
       invoice_settings,
+      metadata,
       shipping,
       source,
       tax,
@@ -364,11 +365,8 @@ export class CustomerModule {
       ...(rest.tax_exempt === null && { tax_exempt: 'none' }),
     };
 
-    if (rest.metadata !== undefined) {
-      payload.metadata = MergeMetadata(
-        previousCustomer.metadata,
-        rest.metadata
-      );
+    if (metadata !== undefined) {
+      payload.metadata = MergeMetadata(previousCustomer.metadata, metadata);
     }
 
     if (address !== undefined) {
@@ -393,6 +391,11 @@ export class CustomerModule {
       const usingMerchantDefault =
         requestedReconciliationMode === 'merchant_default';
       payload.cash_balance = {
+        object: 'cash_balance',
+        available: {},
+        customer: previousCustomer.id,
+        customer_account: null,
+        livemode: previousCustomer.livemode,
         ...previousCustomer.cash_balance,
         settings: {
           reconciliation_mode: usingMerchantDefault

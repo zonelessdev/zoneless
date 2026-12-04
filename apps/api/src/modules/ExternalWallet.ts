@@ -103,7 +103,7 @@ export class ExternalWalletModule {
     await this.db.Set('ExternalWallets', externalWallet.id, externalWallet);
 
     // Emit external_account.created event (routed to platform via EventService)
-    if (this.eventService) {
+    if (this.eventService && externalWallet.account) {
       await this.eventService.Emit(
         'external_account.created',
         externalWallet.account,
@@ -188,7 +188,7 @@ export class ExternalWalletModule {
     }
 
     // Emit external_account.updated event (routed to platform via EventService)
-    if (this.eventService) {
+    if (this.eventService && wallet.account) {
       const previousAttributes = previousWallet
         ? ExtractChangedFields(
             previousWallet as unknown as Record<string, unknown>,
@@ -315,7 +315,7 @@ export class ExternalWalletModule {
       status: 'archived',
     });
 
-    if (this.eventService) {
+    if (this.eventService && wallet.account) {
       await this.eventService.Emit(
         'external_account.deleted',
         wallet.account,

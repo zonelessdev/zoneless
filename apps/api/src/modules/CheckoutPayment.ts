@@ -604,7 +604,12 @@ export class CheckoutPaymentModule {
       latestCharge: charge?.id ?? null,
     });
 
-    if (this.ShouldCreateCheckoutCustomer(session) && this.customerModule) {
+    // A payment that was verified has the address of its payer.
+    if (
+      this.ShouldCreateCheckoutCustomer(session) &&
+      this.customerModule &&
+      verification.payer_address
+    ) {
       await this.EnsureCheckoutCustomer(session, verification.payer_address);
     }
 
