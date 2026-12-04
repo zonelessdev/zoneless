@@ -65,3 +65,8 @@ deploy-local.sh
 __pycache__
 *.egg-info
 .pytest_cache
+
+# PHP SDK
+sdks/php/vendor
+sdks/php/composer.lock
+sdks/php/.phpunit.cache

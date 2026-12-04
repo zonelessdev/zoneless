@@ -74,6 +74,12 @@ To see where the API differs from Stripe, run `npx nx run openapi:compare-stripe
 
 After changing the spec, run `npx nx run python-sdk:generate`, then `npx nx run python-sdk:check`. CI runs the check, so a spec change that is not followed by `generate` fails there. `npx nx e2e api-e2e` also runs [`sdks/python/e2e`](sdks/python/e2e) against the API. The tests compare the SDK against Stripe's own, so a name or signature Stripe does not have fails them. If the API is meant to differ from Stripe's there, flag the field as an extension in the spec, or add it to [`known_differences.py`](sdks/python/tests/known_differences.py). Setup is in the [README](sdks/python/README.md). To release the SDK to PyPI, change `VERSION` in [`_version.py`](sdks/python/zoneless/_version.py); the Publish workflow publishes a version that is not on PyPI yet.
 
+## PHP SDK
+
+[`sdks/php`](sdks/php) has the same shape as Stripe's PHP SDK: `$client->customers->all()`, `\Zoneless\Customer`, `\Zoneless\Exception\InvalidRequestException`. Its services and resource classes are generated from the OpenAPI spec; do not edit files that start with `// File generated from the OpenAPI spec`. It has the customers service so far: the services to generate are listed in [`Generate.ts`](sdks/php/generator/Generate.ts). The client, the requests, the objects, the exceptions and the webhook verifier are written by hand.
+
+After changing the spec, run `npx nx run php-sdk:generate`, then `npx nx run php-sdk:check`. CI runs the check. The tests call every method and compare its request with the spec, and compare the library with Stripe's own, a dev dependency: a method, an argument or an exception Stripe does not have fails them. An endpoint flagged as an extension in the spec is left out. The check needs PHP and Composer; the [README](sdks/php/README.md) says how to run it in Docker without them.
+
 ## Changes
 
 Keep diffs small and focused. Add tests for behaviour you change. Do not produce one large untested patch.

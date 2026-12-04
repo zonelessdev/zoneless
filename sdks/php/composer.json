@@ -1,0 +1,32 @@
+{
+  "name": "zoneless/zoneless-php",
+  "description": "PHP library for the Zoneless API",
+  "keywords": [
+    "zoneless",
+    "payments",
+    "usdc",
+    "solana",
+    "api"
+  ],
+  "homepage": "https://zoneless.com",
+  "license": "Apache-2.0",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0",
+    "stripe/stripe-php": "23.1.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Zoneless\\": "lib/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Zoneless\\Tests\\": "tests/"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "php-sdk",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "sdks/php/lib",
+  "projectType": "library",
+  "tags": ["scope:sdk", "type:client"],
+  "implicitDependencies": ["openapi"],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json sdks/php/generator/Generate.ts"
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "npx tsx --tsconfig tsconfig.base.json sdks/php/generator/Generate.ts --check",
+          "sdks/php/vendor/bin/phpunit --configuration sdks/php/phpunit.xml"
+        ],
+        "parallel": false
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
