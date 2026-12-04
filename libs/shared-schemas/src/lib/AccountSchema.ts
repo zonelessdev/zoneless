@@ -502,16 +502,28 @@ export type UpdateAccountInput = z.infer<typeof UpdateAccountSchema>;
 // Reject Account Schema
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Why a platform rejects a connected account. */
+const REJECTION_REASONS = [
+  'credit',
+  'fraud',
+  'fraud_no_intent_to_fulfill',
+  'fraud_other',
+  'fraud_payment_method_casher',
+  'fraud_payment_method_tester',
+  'other',
+  'terms_of_service',
+] as const;
+
 /**
  * Schema for rejecting an account.
  * @see https://docs.stripe.com/api/account/reject
  */
 export const RejectAccountSchema = z.object({
-  reason: z
-    .enum(['fraud', 'terms_of_service', 'other'])
-    .describe(
-      'The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`.'
-    ),
+  reason: z.enum(REJECTION_REASONS).meta({
+    description:
+      'The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`.',
+    'x-zoneless-extension-values': ['fraud'],
+  }),
   pause_payouts: z.boolean().optional().meta({
     description:
       'When `true` (the default), payouts are paused as well. Payments are always paused on reject.',
@@ -540,11 +552,9 @@ export const SetPayoutsEnabledSchema = z.object({
 export type SetPayoutsEnabledInput = z.infer<typeof SetPayoutsEnabledSchema>;
 
 /** disabled_reason values written by RejectAccount */
-export const REJECTED_DISABLED_REASONS = [
-  'rejected.fraud',
-  'rejected.terms_of_service',
-  'rejected.other',
-] as const;
+export const REJECTED_DISABLED_REASONS = REJECTION_REASONS.map(
+  (reason) => `rejected.${reason}` as const
+);
 
 /** Status values accepted by GET /v1/accounts?status= (excluding "all") */
 export const CONNECTED_ACCOUNT_STATUS_FILTERS = [

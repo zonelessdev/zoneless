@@ -117,6 +117,26 @@ export class Accounts extends BaseResource {
     );
   }
 
+  /** Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused. */
+  unreject(id: string, options?: RequestExtraOptions): Promise<Account>;
+  unreject(
+    id: string,
+    params?: NoParameters,
+    options?: RequestExtraOptions
+  ): Promise<Account>;
+  unreject(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<Account> {
+    return this.Send<Account>(
+      'POST',
+      `/accounts/${id}/unreject`,
+      params,
+      options
+    );
+  }
+
   /** Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added. */
   createExternalAccount(
     id: string,

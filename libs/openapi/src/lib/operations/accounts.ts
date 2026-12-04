@@ -126,4 +126,17 @@ export const ACCOUNT_OPERATIONS: ApiOperation[] = [
       'Returns an `Account` object with `payouts_enabled` and `charges_enabled` set to `false` on success. `requirements.disabled_reason` is set to `rejected.` followed by the reason, for example `rejected.fraud`. If the account ID does not exist, this call raises an error.',
     stripeDocsUrl: 'https://docs.stripe.com/api/accounts/reject',
   },
+  {
+    method: 'post',
+    path: '/v1/accounts/{account}/unreject',
+    tag: TAG,
+    summary: 'Unreject an account',
+    description:
+      'Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.',
+    response: { type: 'Account' },
+    example: { path: EXAMPLE_PATH },
+    returns:
+      'Returns an `Account` object with `requirements.disabled_reason` no longer set to a rejection. If the account was not rejected by your platform, or the account ID does not exist, this call raises an error.',
+    stripeDocsUrl: 'https://docs.stripe.com/api/accounts/unreject',
+  },
 ];

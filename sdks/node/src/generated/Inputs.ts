@@ -2319,7 +2319,15 @@ export type PayInvoiceInput = {
 };
 
 export type RejectAccountInput = {
-  reason: 'fraud' | 'terms_of_service' | 'other';
+  reason:
+    | 'credit'
+    | 'fraud'
+    | 'fraud_no_intent_to_fulfill'
+    | 'fraud_other'
+    | 'fraud_payment_method_casher'
+    | 'fraud_payment_method_tester'
+    | 'other'
+    | 'terms_of_service';
   pause_payouts?: boolean | undefined;
 };
 

@@ -89,6 +89,9 @@ from zoneless.params._account_retrieve_current_params import (
 from zoneless.params._account_retrieve_params import (
     AccountRetrieveParams as AccountRetrieveParams,
 )
+from zoneless.params._account_unreject_params import (
+    AccountUnrejectParams as AccountUnrejectParams,
+)
 from zoneless.params._account_update_params import (
     AccountUpdateParams as AccountUpdateParams,
     AccountUpdateParamsBusinessProfile as AccountUpdateParamsBusinessProfile,

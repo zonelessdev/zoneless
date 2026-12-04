@@ -2068,8 +2068,18 @@
                   },
                   "reason": {
                     "type": "string",
-                    "enum": ["fraud", "terms_of_service", "other"],
-                    "description": "The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`."
+                    "enum": [
+                      "credit",
+                      "fraud",
+                      "fraud_no_intent_to_fulfill",
+                      "fraud_other",
+                      "fraud_payment_method_casher",
+                      "fraud_payment_method_tester",
+                      "other",
+                      "terms_of_service"
+                    ],
+                    "description": "The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`.",
+                    "x-zoneless-extension-values": ["fraud"]
                   }
                 },
                 "required": ["reason"]
@@ -2083,6 +2093,54 @@
         "responses": {
           "200": {
             "description": "Returns an `Account` object with `payouts_enabled` and `charges_enabled` set to `false` on success. `requirements.disabled_reason` is set to `rejected.` followed by the reason, for example `rejected.fraud`. If the account ID does not exist, this call raises an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account}/unreject": {
+      "post": {
+        "operationId": "PostAccountsAccountUnreject",
+        "summary": "Unreject an account",
+        "description": "Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.",
+        "tags": ["Accounts"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/accounts/unreject"
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "acct_z_1Nv0FGQ9RKHgCVdK"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns an `Account` object with `requirements.disabled_reason` no longer set to a rejection. If the account was not rejected by your platform, or the account ID does not exist, this call raises an error.",
             "content": {
               "application/json": {
                 "schema": {

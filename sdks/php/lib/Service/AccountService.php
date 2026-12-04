@@ -281,6 +281,24 @@ class AccountService extends AbstractService
     }
 
     /**
+     * Unrejects an account that your platform rejected before. Payments and
+     * payouts are enabled again only if nothing else restricts them: one that
+     * you paused apart from the rejection stays paused.
+     *
+     * @param string $id
+     * @param null|array $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\Account
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function unreject($id, $params = null, $opts = null)
+    {
+        return $this->request('post', $this->buildPath('/v1/accounts/%s/unreject', $id), $params, $opts);
+    }
+
+    /**
      * Updates a connected account by setting the values of the parameters
      * passed. Any parameters not provided are left unchanged.
      *
