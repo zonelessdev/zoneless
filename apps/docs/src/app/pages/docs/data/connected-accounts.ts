@@ -1,5 +1,5 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
-import { NODE_INIT } from './shared';
 
 export const CONNECTED_ACCOUNTS_PAGE: DocPage = {
   id: 'connected-accounts',
@@ -44,25 +44,7 @@ export const CONNECTED_ACCOUNTS_PAGE: DocPage = {
         {
           type: 'code',
           title: 'Acting as a connected account',
-          tabs: [
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl https://api.yourdomain.com/v1/balance \\
-  -H "x-api-key: sk_live_z_YOUR_API_KEY" \\
-  -H "Zoneless-Account: acct_z_1Nv0FGQ9RKHgCVdK" \\
-  -G`,
-            },
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `${NODE_INIT}
-
-const balance = await zoneless.balance.retrieve({
-  zonelessAccount: 'acct_z_1Nv0FGQ9RKHgCVdK',
-});`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['retrieve-balance-as-account'],
         },
       ],
     },

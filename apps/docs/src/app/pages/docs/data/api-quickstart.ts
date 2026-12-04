@@ -1,3 +1,4 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
 import { NODE_INIT } from './shared';
 
@@ -102,47 +103,7 @@ curl https://api.zoneless.com/v1/balance \\
         {
           type: 'code',
           title: 'Create Checkout Session',
-          tabs: [
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `${NODE_INIT}
-
-const session = await zoneless.checkout.sessions.create({
-  success_url: 'https://yoursite.com/success',
-  cancel_url: 'https://yoursite.com/cancel',
-  line_items: [
-    {
-      price_data: {
-        currency: 'usdc',
-        unit_amount: 1000, // $10.00
-        product_data: {
-          name: 'My first product',
-        },
-      },
-      quantity: 1,
-    },
-  ],
-  mode: 'payment',
-});
-
-// Redirect the customer to session.url
-console.log(session.url);`,
-            },
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl https://api.zoneless.com/v1/checkout/sessions \\
-  -H "x-api-key: $ZONELESS_API_KEY" \\
-  -d success_url="https://yoursite.com/success" \\
-  -d cancel_url="https://yoursite.com/cancel" \\
-  -d "line_items[0][price_data][currency]"=usdc \\
-  -d "line_items[0][price_data][unit_amount]"=1000 \\
-  -d "line_items[0][price_data][product_data][name]"="My first product" \\
-  -d "line_items[0][quantity]"=1 \\
-  -d mode=payment`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['create-checkout-session'],
         },
       ],
     },
