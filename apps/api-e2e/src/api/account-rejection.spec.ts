@@ -1,9 +1,5 @@
 import Stripe from 'stripe';
-import {
-  CreatePayableAccount,
-  CreatePlatform,
-  Platform,
-} from '../support/Api';
+import { CreatePayableAccount, CreatePlatform, Platform } from '../support/Api';
 import { StripeClient } from '../support/StripeClient';
 
 /**
