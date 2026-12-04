@@ -1,0 +1,9 @@
+# What Composer does not need to install the library is left out of the
+# archive it downloads.
+/.gitattributes export-ignore
+/e2e export-ignore
+/eslint.config.mjs export-ignore
+/generator export-ignore
+/phpunit.xml export-ignore
+/project.json export-ignore
+/tests export-ignore

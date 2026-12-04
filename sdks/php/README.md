@@ -4,7 +4,13 @@ The PHP client for the [Zoneless](https://docs.zoneless.com) API. Zoneless is an
 
 The SDK has the same shape as Stripe's PHP SDK: the same services, method names, arguments, objects and exceptions. An integration written for `\Stripe\StripeClient` moves over by changing `Stripe` to `Zoneless` in the names it uses, and how it builds the client.
 
-This is an early version. It covers every operation of the API, and is not on Packagist yet.
+This is an early release. It covers every operation of the API.
+
+## Install
+
+```sh
+composer require zoneless/zoneless-php
+```
 
 It needs PHP 8.1 or later, with the `curl` and `json` extensions.
 
@@ -121,6 +127,8 @@ if ('customer.created' === $event->type) {
 
 ## Development
 
+The library is developed in [`sdks/php`](https://github.com/zonelessdev/zoneless/tree/main/sdks/php) of the Zoneless repository, and `zonelessdev/zoneless-php` is a mirror of that folder for Composer. Open issues and pull requests in the Zoneless repository. The commands below are run from its root.
+
 The services and resource classes are generated from the OpenAPI spec. After changing the spec, run `npx nx run php-sdk:generate`.
 
 The tests need PHP and [Composer](https://getcomposer.org):
@@ -141,4 +149,4 @@ docker run --rm -v "$PWD":/repo -w /repo composer:2 sdks/php/vendor/bin/phpunit 
 
 ## License
 
-Apache-2.0
+[MIT](LICENSE)
