@@ -71,6 +71,18 @@ try {
 
 All of the classes extend `ZonelessError`. An error has the `statusCode` and `requestId` of the response, the `code` and `param` the API gave, the name of its class as `type`, and the API's own type as `rawType`. The [errors page](https://docs.zoneless.com/errors) of the docs lists the classes.
 
+## Retries
+
+A request that fails to connect, or that the API answers with a `409` or a `5xx`, is sent again up to twice, after a pause that doubles each time. Change how many times with `maxNetworkRetries`:
+
+```typescript
+const zoneless = new Zoneless('sk_live_z_...', 'https://api.yourdomain.com', { maxNetworkRetries: 4 });
+
+await zoneless.payouts.create({ amount: 1200, currency: 'usdc' }, { maxNetworkRetries: 0 }); // this request only
+```
+
+Every attempt of a `POST` carries the same idempotency key, so a request that did reach the API is not carried out twice.
+
 ## Coming from Stripe's SDK
 
 The SDK has the methods of Stripe's Node SDK, with the same names and the same arguments in the same order. An integration written for it moves over by changing its import and how it builds the client:

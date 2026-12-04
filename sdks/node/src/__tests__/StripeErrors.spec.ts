@@ -74,7 +74,9 @@ describe("The errors of the Node SDK and of Stripe's", () => {
     maxNetworkRetries: 0,
     telemetry: false,
   });
-  const zoneless = new Zoneless('sk_test_z_key', 'https://api.example.com');
+  const zoneless = new Zoneless('sk_test_z_key', 'https://api.example.com', {
+    maxNetworkRetries: 0,
+  });
 
   beforeEach(() => {
     jest.spyOn(globalThis, 'fetch').mockImplementation(Fetch);
