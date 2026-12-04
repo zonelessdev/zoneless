@@ -217,6 +217,12 @@ $account = $zoneless->accounts->create([
           text: 'Replace <code>stripe.webhooks</code> with <code>zoneless.webhooks</code>, and read the signature from the <code>Zoneless-Signature</code> header. The raw request body and endpoint signing secret are used in the same way. See <a href="/webhooks">Webhooks</a> for a complete Express handler.',
           html: true,
         },
+        { type: 'heading', level: 3, text: 'Requests without an SDK' },
+        {
+          type: 'paragraph',
+          text: 'Code that calls the API directly can keep the form of its requests. The API reads a form-encoded body as Stripe does, with brackets for what is nested, such as <code>line_items[0][quantity]=2</code>, and it reads a JSON body too. The key can stay in <code>Authorization: Bearer</code>.',
+          html: true,
+        },
         { type: 'heading', level: 3, text: 'Cloud or self-hosted' },
         {
           type: 'paragraph',

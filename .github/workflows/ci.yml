@@ -122,6 +122,12 @@ jobs:
       - name: End-to-end tests
         run: npx nx e2e api-e2e
 
+      # The same tests, with every request body sent as a form in place of JSON.
+      - name: End-to-end tests with form-encoded requests
+        run: npx nx e2e api-e2e
+        env:
+          E2E_FORM_BODIES: 'true'
+
       - name: Print API log
         if: failure()
         run: cat tmp/api-e2e/api.log
