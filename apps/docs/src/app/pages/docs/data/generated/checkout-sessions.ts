@@ -2649,6 +2649,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'object',
                     description:
                       'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                    nullable: true,
+                    enumNote:
+                      'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                   },
                   {
                     name: 'price',
@@ -2701,6 +2704,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                             type: 'object',
                             description:
                               'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                            nullable: true,
+                            enumNote:
+                              'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                           },
                           {
                             name: 'name',
@@ -2842,6 +2848,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                nullable: true,
+                enumNote:
+                  'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
               },
               {
                 name: 'expires_at',
@@ -2879,6 +2888,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'object',
                     description:
                       'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                    nullable: true,
+                    enumNote:
+                      'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                   },
                   {
                     name: 'on_behalf_of',
@@ -3072,6 +3084,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'object',
                     description:
                       'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                    nullable: true,
+                    enumNote:
+                      'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                   },
                   {
                     name: 'on_behalf_of',
@@ -3791,6 +3806,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'rendering_options',
@@ -4061,6 +4079,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'object',
                     description:
                       'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                    nullable: true,
+                    enumNote:
+                      'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                   },
                   {
                     name: 'on_behalf_of',
@@ -4225,6 +4246,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'tax_behavior',
@@ -4485,6 +4509,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'object',
                     description:
                       'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                    nullable: true,
+                    enumNote:
+                      'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                   },
                   {
                     name: 'price',
@@ -4534,6 +4561,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                             type: 'object',
                             description:
                               'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                            nullable: true,
+                            enumNote:
+                              'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                           },
                           {
                             name: 'name',
@@ -4642,6 +4672,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                nullable: true,
+                enumNote:
+                  'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
               },
               {
                 name: 'shipping_options',
@@ -4783,6 +4816,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'tax_behavior',

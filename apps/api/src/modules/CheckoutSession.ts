@@ -14,7 +14,7 @@ import {
   CheckoutSessionLineItem,
   Price as PriceType,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import type { PriceModule } from './Price';
 import type { ProductModule } from './Product';
 import type { CustomerModule } from './Customer';
@@ -496,7 +496,10 @@ export class CheckoutSessionModule {
     const updatePayload: Partial<CheckoutSessionType> = {};
 
     if (validatedUpdate.metadata !== undefined) {
-      updatePayload.metadata = validatedUpdate.metadata;
+      updatePayload.metadata = MergeMetadata(
+        previousSession.metadata,
+        validatedUpdate.metadata
+      );
     }
 
     if (validatedUpdate.shipping_options !== undefined) {

@@ -58,6 +58,23 @@ export function ValidateUpdate<T extends z.ZodTypeAny>(
 }
 
 /**
+ * The metadata of an object after an update, merged as Stripe merges it: a
+ * key that is given is set, a key that is not given is kept, and a key given
+ * an empty value is removed. Null removes every key.
+ */
+export function MergeMetadata<
+  T extends Record<string, unknown> = Record<string, string>
+>(
+  existing: T | null | undefined,
+  given: Record<string, string | null> | null
+): T {
+  const merged = given === null ? {} : { ...existing, ...given };
+  return Object.fromEntries(
+    Object.entries(merged).filter(([, value]) => value !== '' && value !== null)
+  ) as T;
+}
+
+/**
  * Strips undefined values from an object, returning only defined fields.
  * Useful for building partial update objects.
  */

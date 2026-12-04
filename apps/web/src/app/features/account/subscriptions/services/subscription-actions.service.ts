@@ -5,6 +5,7 @@ import { SubscriptionService } from '../../../../data';
 import type { PopupMenuAction } from '../../../../shared';
 import type { SubscriptionCancelMode } from '../components/subscription-cancel-modal/subscription-cancel-modal.component';
 import { IsSubscriptionCancelingAtPeriodEnd } from '../util/subscription-display';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type SubscriptionActionEvent =
   | { type: 'updated'; subscription: Subscription }
@@ -74,7 +75,9 @@ export class SubscriptionActionsService {
     try {
       const updated = await this.subscriptionService.UpdateSubscription(
         subscription.id,
-        { metadata: this.metadataDraft() }
+        {
+          metadata: MetadataUpdate(subscription.metadata, this.metadataDraft()),
+        }
       );
       this.events$.next({ type: 'updated', subscription: updated });
       this.metadataDialogOpen.set(false);

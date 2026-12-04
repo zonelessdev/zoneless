@@ -4,6 +4,7 @@ import {
   ValidStringLength,
   ValidateUpdate,
   StripUndefined,
+  MergeMetadata,
 } from '../modules/Util';
 
 describe('Util', () => {
@@ -72,6 +73,33 @@ describe('Util', () => {
       expect(() =>
         ValidateUpdate(testSchema, { email: 'not-an-email' })
       ).toThrow();
+    });
+  });
+
+  describe('MergeMetadata', () => {
+    const existing = { order: '6735', tier: 'gold' };
+
+    it('sets the keys given and keeps the others', () => {
+      expect(MergeMetadata(existing, { tier: 'silver', region: 'eu' })).toEqual(
+        { order: '6735', tier: 'silver', region: 'eu' }
+      );
+    });
+
+    it('removes a key given an empty value or null', () => {
+      expect(MergeMetadata(existing, { order: '' })).toEqual({ tier: 'gold' });
+      expect(MergeMetadata(existing, { tier: null })).toEqual({
+        order: '6735',
+      });
+    });
+
+    it('removes every key when given null', () => {
+      expect(MergeMetadata(existing, null)).toEqual({});
+    });
+
+    it('starts from nothing when the object has no metadata', () => {
+      expect(MergeMetadata(null, { order: '6735', note: '' })).toEqual({
+        order: '6735',
+      });
     });
   });
 

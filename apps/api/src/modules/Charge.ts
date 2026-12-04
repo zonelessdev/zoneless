@@ -20,7 +20,7 @@ import {
   EventType,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
 import {
   CreateChargeSchema,
@@ -835,6 +835,10 @@ export class ChargeModule {
     const { shipping, fraud_details, expand: _expand, ...rest } = input;
 
     const payload: Partial<ChargeType> = { ...rest };
+
+    if (rest.metadata !== undefined) {
+      payload.metadata = MergeMetadata(previous.metadata, rest.metadata);
+    }
 
     if (shipping !== undefined) {
       payload.shipping = shipping && ToChargeShipping(shipping);

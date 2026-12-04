@@ -10,6 +10,7 @@ import {
   ExportDataset,
   FetchAllPages,
 } from '../util/transaction-export';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type PaymentIntentActionEvent = {
   type: 'updated';
@@ -98,7 +99,12 @@ export class PaymentIntentActionsService {
     try {
       const updated = await this.paymentIntentService.UpdatePaymentIntent(
         paymentIntent.id,
-        { metadata: this.metadataDraft() }
+        {
+          metadata: MetadataUpdate(
+            paymentIntent.metadata,
+            this.metadataDraft()
+          ),
+        }
       );
       this.events$.next({ type: 'updated', paymentIntent: updated });
       this.metadataDialogOpen.set(false);

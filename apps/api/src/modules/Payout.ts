@@ -33,7 +33,7 @@ import {
   ListResult,
   TimestampFilter,
 } from '../utils/ListHelper';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import {
   CreatePayoutSchema,
   CreatePayoutInput,
@@ -343,17 +343,17 @@ export class PayoutModule {
   ): Promise<PayoutType> {
     const validatedUpdate = ValidateUpdate(UpdatePayoutSchema, input);
 
-    // Get previous state for the event
-    const previousPayout = this.eventService
-      ? await this.GetPayout(payoutId)
-      : null;
+    // The previous state, for the event and to merge metadata into
+    const previousPayout = await this.GetPayout(payoutId);
+    const { metadata } = validatedUpdate;
+    const update: Partial<PayoutType> = {
+      ...(metadata !== undefined && {
+        metadata: MergeMetadata(previousPayout?.metadata, metadata),
+      }),
+    };
 
-    if (Object.keys(validatedUpdate).length > 0) {
-      await this.db.Update<PayoutType>(
-        'Payouts',
-        payoutId,
-        validatedUpdate as Partial<PayoutType>
-      );
+    if (Object.keys(update).length > 0) {
+      await this.db.Update<PayoutType>('Payouts', payoutId, update);
     }
 
     const payout = await this.GetPayout(payoutId);
@@ -366,11 +366,11 @@ export class PayoutModule {
     }
 
     // Emit payout.updated event
-    if (this.eventService && Object.keys(validatedUpdate).length > 0) {
+    if (this.eventService && Object.keys(update).length > 0) {
       const previousAttributes = previousPayout
         ? ExtractChangedFields(
             previousPayout as unknown as Record<string, unknown>,
-            validatedUpdate as Record<string, unknown>
+            update as Record<string, unknown>
           )
         : null;
 

@@ -32,7 +32,7 @@ class WebhookEndpointService extends AbstractService
      * returned in this response; store it securely to verify webhook
      * signatures.
      *
-     * @param null|array{api_version?: string, connect?: bool, description?: string, enabled_events: string[], metadata?: array<string, string>, url: string} $params
+     * @param null|array{api_version?: string, connect?: bool, description?: string, enabled_events: string[], metadata?: null|array<string, null|string>, url: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\WebhookEndpoint
@@ -83,7 +83,7 @@ class WebhookEndpointService extends AbstractService
      * must be provided.
      *
      * @param string $id
-     * @param null|array{description?: null|string, disabled?: bool, enabled_events?: string[], metadata?: array<string, string>, url?: string} $params
+     * @param null|array{description?: null|string, disabled?: bool, enabled_events?: string[], metadata?: null|array<string, null|string>, url?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\WebhookEndpoint

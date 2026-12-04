@@ -23,3 +23,16 @@ export function MetadataFromArray(
   }
   return metadata;
 }
+
+/**
+ * The metadata to send so that an object's metadata becomes `next`. An update
+ * keeps the keys it does not name, so a key that was removed is sent with an
+ * empty value, which removes it.
+ */
+export function MetadataUpdate(
+  previous: Record<string, string> | null | undefined,
+  next: Record<string, string>
+): Record<string, string> {
+  const removed = Object.keys(previous ?? {}).filter((key) => !(key in next));
+  return { ...Object.fromEntries(removed.map((key) => [key, ''])), ...next };
+}

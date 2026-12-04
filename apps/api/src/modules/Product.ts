@@ -14,7 +14,7 @@ import {
   ProductDeleted,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import {
   CreateProductSchema,
   CreateProductInput,
@@ -165,15 +165,16 @@ export class ProductModule {
   ): Promise<ProductType> {
     const validatedUpdate = ValidateUpdate(UpdateProductSchema, input);
 
-    // Get previous state for the event (before update)
-    const previousProduct = this.eventService
-      ? await this.GetProduct(id)
-      : null;
+    // The previous state, for the event and to merge metadata into
+    const previousProduct = await this.GetProduct(id);
 
     // A field given as null is unset. Unset, a list is empty.
-    const { images, marketing_features } = validatedUpdate;
+    const { images, marketing_features, metadata } = validatedUpdate;
     const updatePayload = {
       ...validatedUpdate,
+      ...(metadata !== undefined && {
+        metadata: MergeMetadata(previousProduct?.metadata, metadata),
+      }),
       ...(images === null && { images: [] }),
       ...(marketing_features === null && { marketing_features: [] }),
       updated: Now(),

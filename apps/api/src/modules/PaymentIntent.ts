@@ -21,7 +21,7 @@ import {
   QueryOperators,
   INCOMPLETE_PAYMENT_INTENT_STATUSES,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
 import {
   CreatePaymentIntentSchema,
@@ -862,6 +862,10 @@ export class PaymentIntentModule {
     } = input;
 
     const payload: Partial<PaymentIntentType> = { ...rest };
+
+    if (rest.metadata !== undefined) {
+      payload.metadata = MergeMetadata(previous.metadata, rest.metadata);
+    }
 
     if (amount_details !== undefined) {
       payload.amount_details = ToAmountDetails(amount_details);

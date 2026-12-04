@@ -51,7 +51,7 @@ class ChargeService extends AbstractService
      * new integrations, create and confirm a PaymentIntent, which creates the
      * Charge for you.
      *
-     * @param null|array{amount: int, application_fee_amount?: int, capture?: bool, currency?: string, customer?: string, description?: string, expand?: string[], metadata?: array<string, string>, on_behalf_of?: string, radar_options?: array{session?: string}, receipt_email?: string, shipping?: array{address: array{city?: string, country?: string, line1?: string, line2?: string, postal_code?: string, state?: string}, carrier?: string, name: string, phone?: string, tracking_number?: string}, source?: string, statement_descriptor?: string, statement_descriptor_suffix?: string, transfer_data?: array{amount?: int, description?: string, destination: string}, transfer_group?: string} $params
+     * @param null|array{amount: int, application_fee_amount?: int, capture?: bool, currency?: string, customer?: string, description?: string, expand?: string[], metadata?: null|array<string, null|string>, on_behalf_of?: string, radar_options?: array{session?: string}, receipt_email?: string, shipping?: array{address: array{city?: string, country?: string, line1?: string, line2?: string, postal_code?: string, state?: string}, carrier?: string, name: string, phone?: string, tracking_number?: string}, source?: string, statement_descriptor?: string, statement_descriptor_suffix?: string, transfer_data?: array{amount?: int, description?: string, destination: string}, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Charge
@@ -84,7 +84,7 @@ class ChargeService extends AbstractService
      * passed. Any parameters not provided are left unchanged.
      *
      * @param string $id
-     * @param null|array{customer?: string, description?: null|string, expand?: string[], fraud_details?: array{user_report: string}, metadata?: array<string, string>, receipt_email?: null|string, shipping?: null|array{address: array{city?: string, country?: string, line1?: string, line2?: string, postal_code?: string, state?: string}, carrier?: string, name: string, phone?: string, tracking_number?: string}, transfer_group?: string} $params
+     * @param null|array{customer?: string, description?: null|string, expand?: string[], fraud_details?: array{user_report: string}, metadata?: null|array<string, null|string>, receipt_email?: null|string, shipping?: null|array{address: array{city?: string, country?: string, line1?: string, line2?: string, postal_code?: string, state?: string}, carrier?: string, name: string, phone?: string, tracking_number?: string}, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Charge

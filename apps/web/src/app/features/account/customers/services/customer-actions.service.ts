@@ -7,6 +7,7 @@ import {
   CreateCustomerInput,
   UpdateCustomerInput,
 } from '@zoneless/shared-schemas';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type CustomerActionEvent =
   | { type: 'created'; customer: Customer }
@@ -139,7 +140,7 @@ export class CustomerActionsService {
     this.metadataSaving.set(true);
     try {
       const updated = await this.customerService.UpdateCustomer(customer.id, {
-        metadata: this.metadataDraft(),
+        metadata: MetadataUpdate(customer.metadata, this.metadataDraft()),
       });
       this.CreateEvent({ type: 'updated', customer: updated });
       this.metadataDialogOpen.set(false);

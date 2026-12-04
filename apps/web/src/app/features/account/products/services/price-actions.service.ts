@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { Router } from '@angular/router';
 import { PriceService } from '../../../../data';
 import { CreatePriceInput, UpdatePriceInput } from '@zoneless/shared-schemas';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type PriceActionEvent =
   | { type: 'created'; price: Price }
@@ -185,7 +186,7 @@ export class PriceActionsService {
     this.metadataSaving.set(true);
     try {
       const updated = await this.priceService.UpdatePrice(price.id, {
-        metadata: this.metadataDraft(),
+        metadata: MetadataUpdate(price.metadata, this.metadataDraft()),
       });
       this.CreateEvent({ type: 'updated', price: updated });
       this.metadataDialogOpen.set(false);

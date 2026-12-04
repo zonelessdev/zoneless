@@ -29,6 +29,7 @@ import {
 } from '../../../../data';
 import { SolanaWalletService } from '../../../../core';
 import { FormatBusinessType, GetCountryName } from '../../../../utils';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type CreateConnectedAccountStep = 'summary' | 'edit-details' | 'success';
 
@@ -837,7 +838,7 @@ export class ConnectedAccountActionsService {
     this.metadataSaving.set(true);
     try {
       const updated = await this.accountService.UpdateAccount(account.id, {
-        metadata: this.metadataDraft(),
+        metadata: MetadataUpdate(account.metadata, this.metadataDraft()),
       });
       this.activeAccount.set(updated);
       this.events$.next({ type: 'updated', account: updated });

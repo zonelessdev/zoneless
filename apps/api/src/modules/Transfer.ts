@@ -27,7 +27,7 @@ import {
   TransferSourceType,
 } from '@zoneless/shared-types';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import {
   CreateTransferSchema,
   CreateTransferInput,
@@ -86,17 +86,18 @@ export class TransferModule {
   ): Promise<TransferType> {
     const validatedInput = ValidateUpdate(UpdateTransferSchema, input);
 
-    // Get previous state for the event
-    const previousTransfer = this.eventService
-      ? await this.GetTransfer(id)
-      : null;
+    // The previous state, for the event and to merge metadata into
+    const previousTransfer = await this.GetTransfer(id);
 
     const update: Partial<TransferType> = {};
     if (validatedInput.description !== undefined) {
       update.description = validatedInput.description;
     }
     if (validatedInput.metadata !== undefined) {
-      update.metadata = validatedInput.metadata;
+      update.metadata = MergeMetadata(
+        previousTransfer?.metadata,
+        validatedInput.metadata
+      );
     }
 
     if (Object.keys(update).length > 0) {

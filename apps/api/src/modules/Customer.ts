@@ -14,7 +14,7 @@ import {
   CustomerDeleted,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { StripUndefined, ValidateUpdate } from './Util';
+import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
 import {
   CreateCustomerSchema,
@@ -363,6 +363,13 @@ export class CustomerModule {
       ...rest,
       ...(rest.tax_exempt === null && { tax_exempt: 'none' }),
     };
+
+    if (rest.metadata !== undefined) {
+      payload.metadata = MergeMetadata(
+        previousCustomer.metadata,
+        rest.metadata
+      );
+    }
 
     if (address !== undefined) {
       payload.address = address && ToCustomerAddress(address);

@@ -31,7 +31,7 @@ class SubscriptionItemService extends AbstractService
      * Adds a new item to an existing subscription. No existing items will be
      * changed or replaced.
      *
-     * @param null|array{billing_thresholds?: array{usage_gte: int}|string, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[], expand?: string[], metadata?: array<string, string>, payment_behavior?: string, price?: string, price_data?: array{currency: string, product: string, recurring: array{interval: string, interval_count?: int}, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, proration_behavior?: string, proration_date?: int, quantity?: int, subscription: string, tax_rates?: string[]} $params
+     * @param null|array{billing_thresholds?: array{usage_gte: int}|string, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[], expand?: string[], metadata?: null|array<string, null|string>, payment_behavior?: string, price?: string, price_data?: array{currency: string, product: string, recurring: array{interval: string, interval_count?: int}, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, proration_behavior?: string, proration_date?: int, quantity?: int, subscription: string, tax_rates?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\SubscriptionItem
@@ -82,7 +82,7 @@ class SubscriptionItemService extends AbstractService
      * is replaced.
      *
      * @param string $id
-     * @param null|array{billing_thresholds?: array{usage_gte: int}|string, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[]|string, expand?: string[], metadata?: array<string, string>, off_session?: bool, payment_behavior?: string, price?: string, price_data?: array{currency: string, product: string, recurring: array{interval: string, interval_count?: int}, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, proration_behavior?: string, proration_date?: int, quantity?: int, tax_rates?: string|string[]} $params
+     * @param null|array{billing_thresholds?: array{usage_gte: int}|string, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[]|string, expand?: string[], metadata?: null|array<string, null|string>, off_session?: bool, payment_behavior?: string, price?: string, price_data?: array{currency: string, product: string, recurring: array{interval: string, interval_count?: int}, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, proration_behavior?: string, proration_date?: int, quantity?: int, tax_rates?: string|string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\SubscriptionItem
