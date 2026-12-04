@@ -29,6 +29,7 @@ import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
 import {
+  CancelSubscriptionSchema,
   CreateSubscriptionSchema,
   MigrateSubscriptionSchema,
   ResumeSubscriptionSchema,
@@ -258,6 +259,7 @@ router.post(
 router.delete(
   '/:id',
   RequirePlatform(),
+  ValidateRequest(CancelSubscriptionSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const platformAccountId = req.user.account;
     const id = req.params.id;

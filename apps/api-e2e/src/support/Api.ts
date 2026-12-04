@@ -2,6 +2,7 @@ import axios, { AxiosError, AxiosInstance } from 'axios';
 import { Keypair } from '@solana/web3.js';
 import { SetupResponse } from '@zoneless/shared-types';
 import { API_URL } from './Config';
+import { FORM_CONTENT_TYPE, FormEncode, SENDS_FORMS } from './FormBody';
 
 export interface Platform {
   id: string;
@@ -34,7 +35,21 @@ export function CreateClient(
   baseURL: string,
   headers: Record<string, string> = {}
 ): AxiosInstance {
-  const client = axios.create({ baseURL, headers });
+  const client = axios.create({
+    baseURL,
+    headers,
+    transformRequest: [
+      // Before axios writes the body as JSON, write it as a form if asked to.
+      (data, requestHeaders) => {
+        if (!SENDS_FORMS || !data || typeof data !== 'object') {
+          return data;
+        }
+        requestHeaders.setContentType(FORM_CONTENT_TYPE);
+        return FormEncode(data);
+      },
+      ...[axios.defaults.transformRequest ?? []].flat(),
+    ],
+  });
   client.interceptors.response.use(undefined, DescribeApiError);
   return client;
 }

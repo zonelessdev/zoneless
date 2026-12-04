@@ -14,6 +14,8 @@ import { GetBillingMonitor, BillingMonitor } from '../modules/BillingMonitor';
 import { ValidateOperatorKey } from '../middleware/OperatorMiddleware';
 import { ValidateApiKey } from '../middleware/AuthMiddleware';
 import { RequirePlatform } from '../middleware/Authorization';
+import { ValidateRequest } from '../middleware/ValidateRequest';
+import { RunBillingForPlatformSchema } from '@zoneless/shared-schemas';
 
 const router = express.Router();
 const billingModule = CreateSubscriptionBilling(db);
@@ -50,6 +52,7 @@ router.post(
   '/run_for_platform',
   ValidateApiKey,
   RequirePlatform(),
+  ValidateRequest(RunBillingForPlatformSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const platformAccountId = req.user.account;
     Logger.info('Subscription billing run triggered (platform)', {

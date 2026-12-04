@@ -1,9 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodSchema } from 'zod';
 import { AppError } from '../utils/AppError';
+import { CoerceFormBody, FORM_CONTENT_TYPE } from '../utils/FormBody';
 
 export const ValidateRequest =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
+    // The values of a form are text. The schema says what each stands for.
+    if (req.is(FORM_CONTENT_TYPE)) {
+      req.body = CoerceFormBody(req.body, schema);
+    }
     const result = schema.safeParse(req.body);
 
     if (!result.success) {

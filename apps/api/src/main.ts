@@ -76,6 +76,9 @@ app.use(
 // Didit identity webhooks can include large decision/document payloads.
 app.use('/v1/identity/webhooks', express.json({ limit: '5mb' }));
 app.use(express.json({ limit: '10kb' })); // Default API body size
+// Stripe's clients send forms, with brackets for what is nested. A route
+// that validates its body reads one as the JSON body it stands for.
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 // Request context (idempotency key, request ID) - must be before routes
