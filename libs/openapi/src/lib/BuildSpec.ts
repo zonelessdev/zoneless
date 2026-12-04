@@ -395,8 +395,15 @@ export function BuildSpec(
           name: 'x-api-key',
           description: 'Your secret API key.',
         },
+        bearer: {
+          type: 'http',
+          scheme: 'bearer',
+          description:
+            'Your secret API key, as a bearer token: `Authorization: Bearer sk_live_z_...`.',
+        },
       },
     },
-    security: [{ apiKey: [] }],
+    // Either one authenticates a request.
+    security: [{ apiKey: [] }, { bearer: [] }],
   };
 }

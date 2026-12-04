@@ -7,6 +7,7 @@ import { GetJwtSecret, IsOperatorMode } from '../modules/AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { AsyncHandler } from '../utils/AsyncHandler';
+import { ReadCredential } from '../utils/Credential';
 import { Logger } from '../utils/Logger';
 import { VerifyToken } from '../utils/Token';
 
@@ -84,23 +85,21 @@ async function GetAuthenticatedUser(
 
 export const ValidateApiKey = AsyncHandler(
   async (req: Request, res: Response, next: NextFunction) => {
-    const token =
-      (req.headers['x-api-key'] as string) ||
-      (req.headers['authorization'] as string);
+    const credential = ReadCredential(req);
 
-    if (!token || typeof token !== 'string') {
+    if (!credential) {
       throw new AppError(
         ERRORS.UNAUTHORIZED.message,
         ERRORS.UNAUTHORIZED.status,
         ERRORS.UNAUTHORIZED.type
       );
     }
+    const { token } = credential;
 
     // JWT Handling
-    if (token.startsWith('Bearer ')) {
-      const jwtToken = token.slice(7);
+    if (credential.type === 'session') {
       try {
-        const decoded = VerifyToken(jwtToken, GetJwtSecret());
+        const decoded = VerifyToken(token, GetJwtSecret());
 
         if (!IsValidJwtPayload(decoded)) {
           throw new AppError(
