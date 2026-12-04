@@ -47,6 +47,8 @@ import {
   CreateSubscriptionItemSchema,
   UpdateSubscriptionItemSchema,
   DeleteSubscriptionItemSchema,
+  SubscriptionCreateItemSchema,
+  SubscriptionUpdateItemSchema,
 } from '@zoneless/shared-schemas';
 import { z } from 'zod';
 import {
@@ -54,12 +56,8 @@ import {
   SECONDS_PER_DAY,
 } from '../utils/RecurringInterval';
 
-type CreateItemInput = z.infer<
-  typeof import('@zoneless/shared-schemas').SubscriptionCreateItemSchema
->;
-type UpdateItemInput = z.infer<
-  typeof import('@zoneless/shared-schemas').SubscriptionUpdateItemSchema
->;
+type CreateItemInput = z.infer<typeof SubscriptionCreateItemSchema>;
+type UpdateItemInput = z.infer<typeof SubscriptionUpdateItemSchema>;
 
 const THREE_DAYS_SECONDS = 3 * SECONDS_PER_DAY;
 

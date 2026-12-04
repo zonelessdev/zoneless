@@ -20,7 +20,7 @@ const accountModule = new AccountModule(db);
  *
  * @param paramName - The route parameter name containing the account ID (default: 'id')
  */
-export function RequireAccountOwnership(paramName: string = 'id') {
+export function RequireAccountOwnership(paramName = 'id') {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const accountId = req.params[paramName];

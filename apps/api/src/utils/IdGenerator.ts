@@ -14,7 +14,7 @@ const INVOICE_PREFIX_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
  * @param length The length of the random part (default 16)
  * @returns The generated ID string
  */
-export function GenerateId(prefix: string, length: number = 16): string {
+export function GenerateId(prefix: string, length = 16): string {
   return `${prefix}_${RandomFromCharset(URL_SAFE_CHARS, length)}`;
 }
 
@@ -25,10 +25,7 @@ export function GenerateId(prefix: string, length: number = 16): string {
  *
  * Test mode slugs are prefixed with `test_`, matching Stripe.
  */
-export function GenerateUrlSlug(
-  livemode: boolean = false,
-  length: number = 18
-): string {
+export function GenerateUrlSlug(livemode = false, length = 18): string {
   const slug = RandomFromCharset(URL_SAFE_CHARS, length);
   return livemode ? slug : `test_${slug}`;
 }
@@ -37,7 +34,7 @@ export function GenerateUrlSlug(
  * Generates a customer invoice prefix (3–12 uppercase letters/numbers).
  * Matches Stripe's default 8-character customer-level invoice prefixes.
  */
-export function GenerateInvoicePrefix(length: number = 8): string {
+export function GenerateInvoicePrefix(length = 8): string {
   const clamped = Math.min(12, Math.max(3, length));
   return RandomFromCharset(INVOICE_PREFIX_CHARS, clamped);
 }

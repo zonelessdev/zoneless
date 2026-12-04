@@ -21,7 +21,7 @@ export class Database {
       if (session) query.session(session);
       const doc = await query.lean().exec();
       return doc ? this.StripMongoFields(doc as T) : null;
-    } catch (error) {
+    } catch {
       return null;
     }
   }

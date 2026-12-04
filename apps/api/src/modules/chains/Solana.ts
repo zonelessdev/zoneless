@@ -229,7 +229,7 @@ export class Solana {
     try {
       const publicKey = new PublicKey(address);
       return PublicKey.isOnCurve(publicKey.toBytes());
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -636,7 +636,7 @@ export class Solana {
    */
   async GetRecentSignatures(
     walletPublicKey: string,
-    limit: number = 100,
+    limit = 100,
     beforeSignature?: string
   ): Promise<ConfirmedSignatureInfo[]> {
     const tokenAccount = await this.GetUSDCTokenAccount(walletPublicKey);
@@ -714,7 +714,7 @@ export class Solana {
    */
   async GetIncomingDeposits(
     walletPublicKey: string,
-    limit: number = 50,
+    limit = 50,
     processedSignatures: Set<string> = new Set()
   ): Promise<IncomingDeposit[]> {
     const signatures = await this.GetRecentSignatures(walletPublicKey, limit);

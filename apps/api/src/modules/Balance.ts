@@ -164,7 +164,7 @@ export class BalanceModule {
    */
   async SaveBalance(
     balance: BalanceType,
-    emitEvent: boolean = true,
+    emitEvent = true,
     session?: ClientSession
   ): Promise<void> {
     await this.db.Update(
