@@ -13,7 +13,7 @@ import {
   QueryOperators,
   RecurringInterval,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
 import { GetSettlement, IsSimulatedSettlement } from './chains/Settlement';
 import { ExternalWalletModule } from './ExternalWallet';
@@ -224,10 +224,17 @@ export class PriceModule {
   async UpdatePrice(id: string, input: UpdatePriceInput): Promise<PriceType> {
     const validatedUpdate = ValidateUpdate(UpdatePriceSchema, input);
 
-    // Get previous state for the event (before update)
-    const previousPrice = this.eventService ? await this.GetPrice(id) : null;
+    // The previous state, for the event and to merge metadata into
+    const previousPrice = await this.GetPrice(id);
+    const { metadata } = validatedUpdate;
+    const updatePayload = {
+      ...validatedUpdate,
+      ...(metadata !== undefined && {
+        metadata: MergeMetadata(previousPrice?.metadata, metadata),
+      }),
+    };
 
-    await this.db.Update<PriceType>('Prices', id, validatedUpdate);
+    await this.db.Update<PriceType>('Prices', id, updatePayload);
 
     const price = await this.GetPrice(id);
     if (!price) {
@@ -242,7 +249,7 @@ export class PriceModule {
     if (this.eventService && previousPrice) {
       const previousAttributes = ExtractChangedFields(
         previousPrice as unknown as Record<string, unknown>,
-        validatedUpdate as Record<string, unknown>
+        updatePayload as Record<string, unknown>
       );
 
       await this.eventService.Emit(

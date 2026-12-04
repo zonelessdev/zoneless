@@ -20,6 +20,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { MetadataEditorComponent } from '../../../components';
 import { ISO_CODES, GetCountryDialCode } from '../../../../../utils';
+import { MetadataUpdate } from '../../../util/metadata';
 
 export type CustomerFormMode = 'create' | 'edit';
 export type CustomerAccountType = 'individual' | 'company';
@@ -605,7 +606,10 @@ export class CustomerFormComponent implements OnInit, OnChanges {
   }
 
   UpdateCustomerFormData(): UpdateCustomerInput {
-    return this.BuildSharedFormData();
+    return {
+      ...this.BuildSharedFormData(),
+      metadata: MetadataUpdate(this.customer?.metadata, this.metadata()),
+    };
   }
 
   private BuildSharedFormData(): {

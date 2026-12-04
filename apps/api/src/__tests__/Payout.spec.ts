@@ -160,6 +160,27 @@ describe('PayoutModule', () => {
       expect(result).toEqual(existingPayout);
     });
 
+    it('should keep the keys of the settlement when metadata is updated', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'po_z_1',
+        object: 'payout',
+        account: 'acct_z_1',
+        metadata: { network: 'solana', blockchain_tx: '5Kd3', batch: 'march' },
+      } as unknown as Payout);
+
+      await module.UpdatePayout('po_z_1', {
+        metadata: { batch: '', tracking: '12345' },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Payouts', 'po_z_1', {
+        metadata: {
+          network: 'solana',
+          blockchain_tx: '5Kd3',
+          tracking: '12345',
+        },
+      });
+    });
+
     it('should throw when payout not found', async () => {
       await expect(
         module.UpdatePayout('nonexistent', { metadata: {} })

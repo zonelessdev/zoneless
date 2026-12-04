@@ -18,7 +18,7 @@ import {
   WebhookEndpoint as WebhookEndpointType,
   WebhookEndpointRecord,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { GetAppConfig } from './AppConfig';
 import {
@@ -198,7 +198,12 @@ export class WebhookEndpointModule {
     const validatedUpdate = ValidateUpdate(UpdateWebhookEndpointSchema, input);
 
     // Handle disabled -> status conversion (Stripe API uses `disabled` param)
-    const update: Partial<WebhookEndpointRecord> = { ...validatedUpdate };
+    const { metadata, ...rest } = validatedUpdate;
+    const update: Partial<WebhookEndpointRecord> = { ...rest };
+    if (metadata !== undefined) {
+      const existing = await this.GetWebhookEndpoint(id);
+      update.metadata = MergeMetadata(existing?.metadata, metadata);
+    }
     if ('disabled' in validatedUpdate) {
       update.status = validatedUpdate.disabled ? 'disabled' : 'enabled';
       delete (update as Record<string, unknown>).disabled;

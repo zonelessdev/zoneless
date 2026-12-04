@@ -117,6 +117,8 @@ class SessionCreateParams(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     mode: Literal["payment", "setup", "subscription"]
     """
@@ -569,6 +571,8 @@ class SessionCreateParamsInvoiceCreationInvoiceData(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     rendering_options: NotRequired["SessionCreateParamsInvoiceCreationInvoiceDataRenderingOptions"]
     """
@@ -621,6 +625,8 @@ class SessionCreateParamsLineItem(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     price: NotRequired[str]
     """
@@ -698,6 +704,8 @@ class SessionCreateParamsLineItemPriceDataProductData(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     name: str
     """
@@ -825,6 +833,8 @@ class SessionCreateParamsPaymentIntentData(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     on_behalf_of: NotRequired[str]
     """
@@ -972,6 +982,8 @@ class SessionCreateParamsSetupIntentData(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     on_behalf_of: NotRequired[str]
     """
@@ -1013,6 +1025,8 @@ class SessionCreateParamsShippingOptionShippingRateData(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     tax_behavior: NotRequired[Literal["exclusive", "inclusive", "unspecified"]]
     """
@@ -1107,6 +1121,8 @@ class SessionCreateParamsSubscriptionData(TypedDict):
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
+    
+    To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
     on_behalf_of: NotRequired[str]
     """

@@ -2,6 +2,7 @@ import { inject, Injectable, signal, WritableSignal } from '@angular/core';
 import type { Invoice } from '@zoneless/shared-types';
 import { Subject } from 'rxjs';
 import { InvoiceService } from '../../../../data';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type InvoiceActionEvent = {
   type: 'updated';
@@ -35,7 +36,7 @@ export class InvoiceActionsService {
     this.metadataSaving.set(true);
     try {
       const updated = await this.invoiceService.UpdateInvoice(invoice.id, {
-        metadata: this.metadataDraft(),
+        metadata: MetadataUpdate(invoice.metadata, this.metadataDraft()),
       });
       this.events$.next({ type: 'updated', invoice: updated });
       this.metadataDialogOpen.set(false);

@@ -22,7 +22,7 @@ import {
   Price as PriceType,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { StripUndefined, ValidateUpdate } from './Util';
+import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
 import {
   CreateInvoiceItemSchema,
   CreateInvoiceItemInput,
@@ -504,7 +504,7 @@ export class InvoiceItemModule {
       payload.discountable = input.discountable;
     }
     if (input.metadata !== undefined) {
-      payload.metadata = input.metadata;
+      payload.metadata = MergeMetadata(existing.metadata, input.metadata);
     }
     if (input.period !== undefined) {
       payload.period = this.ResolvePeriod(input.period, existing.date);

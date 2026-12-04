@@ -383,6 +383,31 @@ describe('CustomerModule', () => {
       expect(mockDb.Update).not.toHaveBeenCalled();
     });
 
+    it('should merge metadata into what the customer has', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        ...BuildExistingCustomer(),
+        metadata: { order: '6735', tier: 'gold' },
+      });
+
+      await module.UpdateCustomer('cus_z_1', {
+        metadata: { tier: '', region: 'eu' },
+      });
+      await module.UpdateCustomer('cus_z_1', { metadata: null });
+
+      expect(mockDb.Update).toHaveBeenNthCalledWith(
+        1,
+        'Customers',
+        'cus_z_1',
+        expect.objectContaining({ metadata: { order: '6735', region: 'eu' } })
+      );
+      expect(mockDb.Update).toHaveBeenNthCalledWith(
+        2,
+        'Customers',
+        'cus_z_1',
+        expect.objectContaining({ metadata: {} })
+      );
+    });
+
     it('should fill missing address fields with null when updating the address', async () => {
       const existingCustomer = BuildExistingCustomer();
       mockDb.Get = jest

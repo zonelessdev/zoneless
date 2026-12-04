@@ -7,6 +7,7 @@ import {
   CreateProductInput,
   UpdateProductInput,
 } from '@zoneless/shared-schemas';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type ProductActionEvent =
   | { type: 'created'; product: Product }
@@ -188,7 +189,7 @@ export class ProductActionsService {
     this.metadataSaving.set(true);
     try {
       const updated = await this.productService.UpdateProduct(product.id, {
-        metadata: this.metadataDraft(),
+        metadata: MetadataUpdate(product.metadata, this.metadataDraft()),
       });
       this.CreateEvent({ type: 'updated', product: updated });
       this.metadataDialogOpen.set(false);

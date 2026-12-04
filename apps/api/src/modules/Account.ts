@@ -21,7 +21,7 @@ import {
   AccountBusinessProfile,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import {
   CreateAccountSchema,
   CreateAccountInput,
@@ -660,7 +660,9 @@ export class AccountModule {
       result.business_type = input.business_type;
     if (input.default_currency !== undefined)
       result.default_currency = input.default_currency;
-    if (input.metadata !== undefined) result.metadata = input.metadata;
+    if (input.metadata !== undefined) {
+      result.metadata = MergeMetadata(account?.metadata, input.metadata);
+    }
 
     // Handle nested objects with proper merging
     if (input.business_profile !== undefined) {

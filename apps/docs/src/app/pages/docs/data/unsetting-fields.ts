@@ -25,6 +25,12 @@ export const UNSETTING_FIELDS_PAGE: DocPage = {
           text: 'A field inside another is unset in the same way, as in <code>address[line2]=</code>. Unsetting the field that holds it, as in <code>address=</code>, unsets all of it. Unsetting a list that cannot be <code>null</code>, such as the <code>images</code> of a product, empties it.',
           html: true,
         },
+        { type: 'heading', level: 2, text: 'Metadata' },
+        {
+          type: 'paragraph',
+          text: 'An update merges <code>metadata</code> into what the object has. A key that the request names is set, and the other keys are kept. To remove a key, give it an empty value, as in <code>metadata[tier]=</code>. To remove every key, give <code>metadata</code> itself an empty value.',
+          html: true,
+        },
         { type: 'heading', level: 2, text: 'In the SDKs' },
         {
           type: 'paragraph',

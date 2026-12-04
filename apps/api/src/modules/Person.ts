@@ -24,7 +24,7 @@ import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
-import { StripUndefined, ValidateUpdate } from './Util';
+import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
 import { ListHelper, ListResult, ListOptions } from '../utils/ListHelper';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -383,7 +383,9 @@ export class PersonModule {
     if (input.first_name !== undefined) result.first_name = input.first_name;
     if (input.last_name !== undefined) result.last_name = input.last_name;
     if (input.phone !== undefined) result.phone = input.phone;
-    if (input.metadata !== undefined) result.metadata = input.metadata;
+    if (input.metadata !== undefined) {
+      result.metadata = MergeMetadata(person?.metadata, input.metadata);
+    }
 
     // Handle dob with proper conversion
     if (input.dob !== undefined) {

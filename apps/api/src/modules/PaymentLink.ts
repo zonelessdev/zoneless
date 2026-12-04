@@ -13,7 +13,7 @@ import {
   PaymentLink as PaymentLinkType,
   Price as PriceType,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import type { PriceModule } from './Price';
 import type { ProductModule } from './Product';
 import type { CheckoutSessionModule } from './CheckoutSession';
@@ -556,7 +556,10 @@ export class PaymentLinkModule {
       };
     }
     if (validatedUpdate.metadata !== undefined) {
-      updatePayload.metadata = validatedUpdate.metadata;
+      updatePayload.metadata = MergeMetadata(
+        existing.metadata,
+        validatedUpdate.metadata
+      );
     }
     if (validatedUpdate.name_collection !== undefined) {
       updatePayload.name_collection = {

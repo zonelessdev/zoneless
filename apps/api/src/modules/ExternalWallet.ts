@@ -17,7 +17,7 @@ import {
   ExternalWallet as ExternalWalletType,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import { SanctionsScreeningModule } from './SanctionsScreening';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -160,16 +160,21 @@ export class ExternalWalletModule {
   ): Promise<ExternalWalletType> {
     const validatedUpdate = ValidateUpdate(UpdateExternalWalletSchema, input);
 
-    // Get previous state for the event (before update)
-    const previousWallet = this.eventService
-      ? await this.GetExternalWallet(walletId)
-      : null;
+    // The previous state, for the event and to merge metadata into
+    const previousWallet = await this.GetExternalWallet(walletId);
+    const { metadata } = validatedUpdate;
+    const update: Partial<ExternalWalletType> = {
+      ...validatedUpdate,
+      ...(metadata !== undefined && {
+        metadata: MergeMetadata(previousWallet?.metadata, metadata),
+      }),
+    };
 
-    if (Object.keys(validatedUpdate).length > 0) {
+    if (Object.keys(update).length > 0) {
       await this.db.Update<ExternalWalletType>(
         'ExternalWallets',
         walletId,
-        validatedUpdate as Partial<ExternalWalletType>
+        update
       );
     }
 
@@ -187,7 +192,7 @@ export class ExternalWalletModule {
       const previousAttributes = previousWallet
         ? ExtractChangedFields(
             previousWallet as unknown as Record<string, unknown>,
-            validatedUpdate as Record<string, unknown>
+            update as Record<string, unknown>
           )
         : null;
 

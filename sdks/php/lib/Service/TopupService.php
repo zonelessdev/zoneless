@@ -69,7 +69,7 @@ class TopupService extends AbstractService
      * automatically when the check-deposits endpoint detects incoming USDC
      * transfers to your platform wallet.
      *
-     * @param null|array{amount: int, currency: string, description?: null|string, metadata?: array<string, string>, source?: string, statement_descriptor?: string, transfer_group?: string} $params
+     * @param null|array{amount: int, currency: string, description?: null|string, metadata?: null|array<string, null|string>, source?: string, statement_descriptor?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Topup
@@ -102,7 +102,7 @@ class TopupService extends AbstractService
      * are not editable by design.
      *
      * @param string $id
-     * @param null|array{description?: null|string, metadata?: array<string, string>} $params
+     * @param null|array{description?: null|string, metadata?: null|array<string, null|string>} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Topup

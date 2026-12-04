@@ -15,7 +15,7 @@ import { CustomerModule } from './Customer';
 import { PriceModule } from './Price';
 import type { InvoiceModule } from './Invoice';
 import { GenerateId } from '../utils/IdGenerator';
-import { StripUndefined, ValidateUpdate } from './Util';
+import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
@@ -1209,7 +1209,7 @@ export class SubscriptionModule {
       };
     }
     if (input.metadata !== undefined) {
-      payload.metadata = { ...existing.metadata, ...input.metadata };
+      payload.metadata = MergeMetadata(existing.metadata, input.metadata);
     }
     if (input.on_behalf_of !== undefined) {
       payload.on_behalf_of = input.on_behalf_of;
@@ -1403,7 +1403,7 @@ export class SubscriptionModule {
 
       const payload: Partial<SubscriptionItemType> = {};
       if (itemInput.metadata !== undefined) {
-        payload.metadata = { ...existing.metadata, ...itemInput.metadata };
+        payload.metadata = MergeMetadata(existing.metadata, itemInput.metadata);
       }
       if (itemInput.quantity !== undefined) {
         payload.quantity = itemInput.quantity;

@@ -33,7 +33,7 @@ class InvoiceItemService extends AbstractService
      * invoice). If no invoice is specified, the item will be on the next
      * invoice created for the customer specified.
      *
-     * @param null|array{amount?: int, currency?: string, customer?: string, customer_account?: string, description?: null|string, discountable?: bool, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[], expand?: string[], invoice?: string, metadata?: array<string, string>, period?: array{end: int, start: int}, price_data?: array{currency: string, product: string, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, pricing?: array{price?: string}, quantity?: int, quantity_decimal?: string, subscription?: string, tax_behavior?: string, tax_code?: null|string, tax_rates?: string[], unit_amount_decimal?: string} $params
+     * @param null|array{amount?: int, currency?: string, customer?: string, customer_account?: string, description?: null|string, discountable?: bool, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[], expand?: string[], invoice?: string, metadata?: null|array<string, null|string>, period?: array{end: int, start: int}, price_data?: array{currency: string, product: string, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, pricing?: array{price?: string}, quantity?: int, quantity_decimal?: string, subscription?: string, tax_behavior?: string, tax_code?: null|string, tax_rates?: string[], unit_amount_decimal?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\InvoiceItem
@@ -85,7 +85,7 @@ class InvoiceItemService extends AbstractService
      * it's attached to is closed.
      *
      * @param string $id
-     * @param null|array{amount?: int, description?: null|string, discountable?: bool, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[]|string, expand?: string[], metadata?: array<string, string>, period?: array{end: int, start: int}, price_data?: array{currency: string, product: string, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, pricing?: array{price?: string}, quantity?: int, quantity_decimal?: string, tax_behavior?: string, tax_code?: null|string, tax_rates?: string|string[], unit_amount_decimal?: string} $params
+     * @param null|array{amount?: int, description?: null|string, discountable?: bool, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[]|string, expand?: string[], metadata?: null|array<string, null|string>, period?: array{end: int, start: int}, price_data?: array{currency: string, product: string, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, pricing?: array{price?: string}, quantity?: int, quantity_decimal?: string, tax_behavior?: string, tax_code?: null|string, tax_rates?: string|string[], unit_amount_decimal?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\InvoiceItem

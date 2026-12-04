@@ -3,6 +3,7 @@ import type { PaymentLink } from '@zoneless/shared-types';
 import { Subject } from 'rxjs';
 import { PaymentLinkService, PriceService } from '../../../../data';
 import { CreatePaymentLinkInput } from '@zoneless/shared-schemas';
+import { MetadataUpdate } from '../../util/metadata';
 
 export type PaymentLinkActionEvent =
   | { type: 'created'; paymentLink: PaymentLink }
@@ -163,7 +164,7 @@ export class PaymentLinkActionsService {
     try {
       const updated = await this.paymentLinkService.UpdatePaymentLink(
         paymentLink.id,
-        { metadata: this.metadataDraft() }
+        { metadata: MetadataUpdate(paymentLink.metadata, this.metadataDraft()) }
       );
       this.events$.next({ type: 'updated', paymentLink: updated });
       this.metadataDialogOpen.set(false);

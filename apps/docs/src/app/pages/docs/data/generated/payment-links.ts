@@ -1579,6 +1579,9 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                             type: 'object',
                             description:
                               'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                            nullable: true,
+                            enumNote:
+                              'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                           },
                           {
                             name: 'name',
@@ -1737,6 +1740,9 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                nullable: true,
+                enumNote:
+                  'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
               },
               {
                 name: 'payment_method_types',
@@ -2145,6 +2151,9 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'rendering_options',
@@ -2759,6 +2768,9 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                nullable: true,
+                enumNote:
+                  'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
               },
             ],
             moreAttributes: [
@@ -3111,6 +3123,9 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'rendering_options',

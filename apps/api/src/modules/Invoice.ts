@@ -38,7 +38,12 @@ import {
   Subscription as SubscriptionType,
   SubscriptionItem as SubscriptionItemType,
 } from '@zoneless/shared-types';
-import { StripUndefined, ValidateUpdate, ExpandableId } from './Util';
+import {
+  ExpandableId,
+  MergeMetadata,
+  StripUndefined,
+  ValidateUpdate,
+} from './Util';
 import {
   CreateInvoiceSchema,
   CreateInvoiceInput,
@@ -1119,7 +1124,7 @@ export class InvoiceModule {
       };
     }
     if (input.metadata !== undefined) {
-      payload.metadata = input.metadata;
+      payload.metadata = MergeMetadata(existing.metadata, input.metadata);
     }
     if (input.number !== undefined) {
       payload.number = input.number;

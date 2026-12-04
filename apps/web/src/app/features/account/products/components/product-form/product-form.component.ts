@@ -33,6 +33,7 @@ import { PriceActionsService } from '../../services/price-actions.service';
 import { MetadataEditorComponent } from '../../../components';
 import { Subscription } from 'rxjs';
 import { FormatPriceDisplay } from '../../util/price-display';
+import { MetadataUpdate } from '../../../util/metadata';
 export type ProductFormMode = 'create' | 'edit';
 
 @Component({
@@ -260,7 +261,7 @@ export class ProductFormComponent implements OnInit, OnChanges {
       images: this.image() ? [this.image()] : [],
       statement_descriptor: this.statementDescriptor(),
       unit_label: this.unitLabel(),
-      metadata: this.metadata(),
+      metadata: MetadataUpdate(this.product?.metadata, this.metadata()),
       marketing_features: this.marketingFeatures(),
     };
   }

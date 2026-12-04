@@ -28,6 +28,7 @@ import {
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { IncomingDeposit, SolanaExplorerUrl } from './chains/Solana';
 import { CreateTopUpInput, UpdateTopUpInput } from '@zoneless/shared-schemas';
+import { MergeMetadata } from './Util';
 
 export class TopUpModule {
   private readonly db: Database;
@@ -441,16 +442,7 @@ export class TopUpModule {
     }
 
     if (input.metadata !== undefined) {
-      // Merge metadata - empty string values unset the key
-      const newMetadata = { ...topUp.metadata };
-      for (const [key, value] of Object.entries(input.metadata)) {
-        if (value === '') {
-          delete newMetadata[key];
-        } else {
-          newMetadata[key] = value;
-        }
-      }
-      update.metadata = newMetadata;
+      update.metadata = MergeMetadata(topUp.metadata, input.metadata);
     }
 
     if (Object.keys(update).length > 0) {

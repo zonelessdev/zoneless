@@ -25,7 +25,7 @@ import { Now } from '../utils/Timestamp';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { ValidateUpdate } from './Util';
+import { MergeMetadata, ValidateUpdate } from './Util';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import {
   Account as AccountType,
@@ -254,7 +254,7 @@ export class IdentityVerificationSessionModule {
 
     const update: Partial<IdentityVerificationSessionType> = {};
     if (validated.metadata !== undefined) {
-      update.metadata = { ...session.metadata, ...validated.metadata };
+      update.metadata = MergeMetadata(session.metadata, validated.metadata);
     }
     if (validated.provided_details !== undefined) {
       update.provided_details = {

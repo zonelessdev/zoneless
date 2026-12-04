@@ -2386,6 +2386,9 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                nullable: true,
+                enumNote:
+                  'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
               },
             ],
             moreAttributes: [
@@ -2841,6 +2844,9 @@ export const INVOICES_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'tax_behavior',
@@ -3047,6 +3053,9 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                nullable: true,
+                enumNote:
+                  'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
               },
             ],
             moreAttributes: [
@@ -3460,6 +3469,9 @@ export const INVOICES_PAGES: DocPage[] = [
                         type: 'object',
                         description:
                           'Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.',
+                        nullable: true,
+                        enumNote:
+                          'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                       },
                       {
                         name: 'tax_behavior',
