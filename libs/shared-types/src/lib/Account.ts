@@ -86,6 +86,7 @@ export interface Account {
   /**
    * Login links for accessing the Express dashboard. Only returned for Express accounts when `controller.is_controller` is true.
    * @remarks **Difference from Stripe:** This is included in the account response for convenience. In Stripe's API, login links must be created separately.
+   * @zoneless_extension
    */
   login_links?: AccountLoginLinks;
 
@@ -255,7 +256,10 @@ export interface AccountController {
    */
   requirement_collection?: 'application' | 'zoneless';
 
-  /** Dashboard access configuration. */
+  /**
+   * Dashboard access configuration.
+   * @zoneless_extension
+   */
   zoneless_dashboard?: {
     /**
      * The dashboard this account has access to.
@@ -581,6 +585,7 @@ export interface AccountExternalAccounts {
   /**
    * The total number of external accounts attached to the account.
    * @integer
+   * @zoneless_extension
    */
   total_count: number;
 

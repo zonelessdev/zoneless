@@ -805,7 +805,8 @@ export const INVOICES_PAGES: DocPage[] = [
                   {
                     name: 'total_count',
                     type: 'integer',
-                    description: 'Total number of line items on the invoice.',
+                    description:
+                      '<strong>Zoneless extension:</strong> Total number of line items on the invoice.',
                   },
                   {
                     name: 'url',
@@ -1751,7 +1752,8 @@ export const INVOICES_PAGES: DocPage[] = [
                   {
                     name: 'total_count',
                     type: 'integer',
-                    description: 'Total number of payments on the invoice.',
+                    description:
+                      '<strong>Zoneless extension:</strong> Total number of payments on the invoice.',
                   },
                   {
                     name: 'url',
@@ -2296,7 +2298,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 name: 'transfer_data',
                 type: 'object',
                 description:
-                  'The account (if any) the payment will be attributed to for tax reporting, and where funds from the payment will be transferred to.',
+                  '<strong>Zoneless extension:</strong> The account (if any) the payment will be attributed to for tax reporting, and where funds from the payment will be transferred to.',
                 nullable: true,
                 children: [
                   {

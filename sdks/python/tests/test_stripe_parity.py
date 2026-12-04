@@ -6,8 +6,6 @@ under the same name and with the same signature.
 """
 
 import inspect
-import json
-from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 import pytest
@@ -22,17 +20,14 @@ from zoneless._object_classes import _OBJECT_CLASSES
 
 from .conftest import resolve, service_methods, services
 from .known_differences import (
-    EXTRA_FIELDS,
     EXTRA_PARAMS,
     PARAMS_REQUIRED,
     SAME_NAME,
     ZONELESS_ONLY,
     ZONELESS_ONLY_METHODS,
 )
+from .spec_extensions import EXTENSION_FIELDS, EXTENSION_PARAMS
 
-SPEC = json.loads(
-    (Path(__file__).parents[3] / "libs/openapi/openapi.json").read_text()
-)
 ZONELESS = zoneless.ZonelessClient("sk_z_test", base_url="https://api.example.com")
 STRIPE = stripe.StripeClient("sk_test")
 NAMESPACES = [
@@ -66,19 +61,6 @@ def signature(function) -> List[Tuple[str, str, bool]]:
         (name, parameter.kind.name, parameter.default is inspect.Parameter.empty)
         for name, parameter in inspect.signature(function).parameters.items()
     ]
-
-
-def extensions(object_name: str) -> Set[str]:
-    """Fields the spec declares as Zoneless-only, which Stripe will not have."""
-    properties = next(
-        schema["properties"]
-        for schema in SPEC["components"]["schemas"].values()
-        if schema.get("properties", {}).get("object", {}).get("enum") == [object_name]
-        and "deleted" not in schema["properties"]
-    )
-    return {
-        name for name, field in properties.items() if field.get("x-zoneless-extension")
-    }
 
 
 def counterpart(root: object, path: str) -> Optional[type]:
@@ -139,16 +121,28 @@ def test_each_params_class_has_only_stripes_keys(name):
     ours = resolve(zoneless.params, name).__annotations__
     theirs = getattr(counterpart(stripe.params, name), "__annotations__", {})
 
-    assert set(ours) - set(theirs) == EXTRA_PARAMS.get(name, set())
+    # What Stripe lacks is what the spec flags as an extension, or is listed.
+    flagged = EXTENSION_PARAMS.get(name, set()) - SAME_NAME.get(name, set())
+    expected = EXTRA_PARAMS.get(name, set()) | flagged
+
+    assert set(ours) - set(theirs) == expected
+
+
+def test_no_known_difference_is_one_the_spec_flags():
+    assert {
+        name: keys & EXTENSION_PARAMS[name]
+        for name, keys in EXTRA_PARAMS.items()
+        if keys & EXTENSION_PARAMS.get(name, set())
+    } == {}
 
 
 @pytest.mark.parametrize("name", sorted(set(RESOURCES) - ZONELESS_ONLY))
 def test_each_resource_class_has_stripes_fields_and_nested_classes(name):
     ours, theirs = resolve(zoneless, name), resolve(stripe, name)
-    flagged = {name: extensions(ours.OBJECT_NAME) - SAME_NAME.get(name, set())}
+    # Every field Stripe lacks is one the spec flags as an extension.
     expected = {
-        path: fields | flagged.get(path, set())
-        for path, fields in {**flagged, **EXTRA_FIELDS}.items()
+        path: fields - SAME_NAME.get(path, set())
+        for path, fields in EXTENSION_FIELDS.items()
         if (path + ".").startswith(name + ".")
     }
 
@@ -161,11 +155,13 @@ def test_each_resource_class_has_stripes_fields_and_nested_classes(name):
 def test_the_known_differences_name_things_that_exist():
     assert PARAMS_REQUIRED | ZONELESS_ONLY_METHODS <= set(service_methods())
     assert set(EXTRA_PARAMS) <= set(PARAMS)
+    assert ZONELESS_ONLY <= set(RESOURCES)
+    # A class of a resource, or a class of parameters.
     assert all(
-        any((path + ".").startswith(name + ".") for name in RESOURCES)
-        for path in EXTRA_FIELDS
+        name in PARAMS
+        or any((name + ".").startswith(resource + ".") for resource in RESOURCES)
+        for name in SAME_NAME
     )
-    assert ZONELESS_ONLY | set(SAME_NAME) <= set(RESOURCES)
 
 
 @pytest.mark.parametrize(

@@ -44,6 +44,7 @@ export interface BalanceSourceTypes {
    * Amount from wallet-based payments (USDC transfers).
    * @integer
    * @remarks **Difference from Stripe:** Zoneless uses `wallet` instead of Stripe's `card`, `bank_account`, and `fpx` source types.
+   * @zoneless_extension
    */
   wallet?: number;
 }

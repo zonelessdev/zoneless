@@ -53,7 +53,10 @@ export interface PaymentIntentAmountDetails {
    * @integer
    */
   discount_amount?: number;
-  /** Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it. */
+  /**
+   * Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it.
+   * @zoneless_extension
+   */
   enforce_arithmetic_validation?: boolean;
   /** A list of line items for products in the PaymentIntent. Maximum of 200 line items. */
   line_items?: PaymentIntentAmountDetailsLineItem[];
@@ -449,7 +452,10 @@ export interface PaymentIntent {
   } | null;
   /** ID of the review associated with this PaymentIntent, if any. */
   review: string | null;
-  /** ID of the shared payment token granted for use with this PaymentIntent. */
+  /**
+   * ID of the shared payment token granted for use with this PaymentIntent.
+   * @zoneless_extension
+   */
   shared_payment_granted_token: string | null;
   /**
    * The data that automatically creates a Transfer after the payment finalizes. Used with

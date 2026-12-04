@@ -268,7 +268,7 @@ export const PRICES_PAGES: DocPage[] = [
                         name: 'enabled',
                         type: 'boolean',
                         description:
-                          'Whether the custom unit amount is enabled.',
+                          '<strong>Zoneless extension:</strong> Whether the custom unit amount is enabled.',
                       },
                       {
                         name: 'maximum',
@@ -366,7 +366,8 @@ export const PRICES_PAGES: DocPage[] = [
                   {
                     name: 'enabled',
                     type: 'boolean',
-                    description: 'Whether the custom unit amount is enabled.',
+                    description:
+                      '<strong>Zoneless extension:</strong> Whether the custom unit amount is enabled.',
                   },
                   {
                     name: 'maximum',

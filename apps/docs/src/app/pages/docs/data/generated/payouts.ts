@@ -141,7 +141,8 @@ export const PAYOUTS_PAGES: DocPage[] = [
               {
                 name: 'account',
                 type: 'string',
-                description: 'The connected account ID this payout belongs to.',
+                description:
+                  '<strong>Zoneless extension:</strong> The connected account ID this payout belongs to.',
               },
               {
                 name: 'amount',
@@ -267,28 +268,31 @@ export const PAYOUTS_PAGES: DocPage[] = [
                     name: 'blockchain_tx',
                     type: 'string',
                     description:
-                      'Signature of the on-chain transaction that paid the payout.',
+                      '<strong>Zoneless extension:</strong> Signature of the on-chain transaction that paid the payout.',
                   },
                   {
                     name: 'network',
                     type: 'string',
                     description:
-                      'The blockchain network the payout was sent on.',
+                      '<strong>Zoneless extension:</strong> The blockchain network the payout was sent on.',
                   },
                   {
                     name: 'viewer_url',
                     type: 'string',
-                    description: 'URL of the transaction in a block explorer.',
+                    description:
+                      '<strong>Zoneless extension:</strong> URL of the transaction in a block explorer.',
                   },
                   {
                     name: 'gas_fee',
                     type: 'float',
-                    description: 'The network fee paid for the transaction.',
+                    description:
+                      '<strong>Zoneless extension:</strong> The network fee paid for the transaction.',
                   },
                   {
                     name: 'gas_fee_currency',
                     type: 'string',
-                    description: 'The currency the network fee was paid in.',
+                    description:
+                      '<strong>Zoneless extension:</strong> The currency the network fee was paid in.',
                   },
                 ],
               },

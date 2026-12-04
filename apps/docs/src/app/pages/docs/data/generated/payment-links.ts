@@ -582,7 +582,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 name: 'created',
                 type: 'timestamp',
                 description:
-                  'Time at which the object was created. Measured in seconds since the Unix epoch.',
+                  '<strong>Zoneless extension:</strong> Time at which the object was created. Measured in seconds since the Unix epoch.',
                 enumNote:
                   "Not documented on Stripe's Payment Link object; stored for list pagination.",
               },

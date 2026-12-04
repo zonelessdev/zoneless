@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PaginationFields } from './ListSchema';
+import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 
 const HOLDER_TYPE_VALUES = ['individual', 'company'] as const;
@@ -37,17 +37,18 @@ export const CreateExternalWalletSchema = z.object({
     .min(3, 'Currency must be at least 3 characters')
     .max(4, 'Currency must be at most 4 characters')
     .optional()
-    .describe('Currency code. Defaults to `usdc`.'),
-  account_holder_name: z
-    .string()
-    .nullable()
-    .optional()
-    .describe(HOLDER_NAME_DESCRIPTION),
-  account_holder_type: z
-    .enum(HOLDER_TYPE_VALUES)
-    .nullable()
-    .optional()
-    .describe(HOLDER_TYPE_DESCRIPTION),
+    .meta({
+      description: 'Currency code. Defaults to `usdc`.',
+      'x-zoneless-extension': true,
+    }),
+  account_holder_name: z.string().nullable().optional().meta({
+    description: HOLDER_NAME_DESCRIPTION,
+    'x-zoneless-extension': true,
+  }),
+  account_holder_type: z.enum(HOLDER_TYPE_VALUES).nullable().optional().meta({
+    description: HOLDER_TYPE_DESCRIPTION,
+    'x-zoneless-extension': true,
+  }),
   default_for_currency: z
     .boolean()
     .nullable()
@@ -93,7 +94,14 @@ export type UpdateExternalWalletInput = z.infer<
 /**
  * Schema for listing external wallets with pagination.
  */
-export const ListExternalWalletsSchema = z.object(PaginationFields);
+export const ListExternalWalletsSchema = z.object({
+  ...PaginationFields,
+  created: CreatedFilterSchema.optional().meta({
+    description:
+      'Only return external accounts that were created during the given date interval.',
+    'x-zoneless-extension': true,
+  }),
+});
 
 export type ListExternalWalletsInput = z.infer<
   typeof ListExternalWalletsSchema

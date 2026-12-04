@@ -2642,7 +2642,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     name: 'dynamic_tax_rates',
                     type: 'array of strings',
                     description:
-                      'The dynamic tax rate IDs that apply to this line item.',
+                      '<strong>Zoneless extension:</strong> The dynamic tax rate IDs that apply to this line item.',
                   },
                   {
                     name: 'metadata',
@@ -3179,7 +3179,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 name: 'after_completion',
                 type: 'object',
                 description:
-                  'Behavior after the purchase is complete: a hosted confirmation page or a redirect.',
+                  '<strong>Zoneless extension:</strong> Behavior after the purchase is complete: a hosted confirmation page or a redirect.',
                 children: [
                   {
                     name: 'hosted_confirmation',

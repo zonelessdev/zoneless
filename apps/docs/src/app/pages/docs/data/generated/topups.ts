@@ -268,13 +268,14 @@ export const TOPUPS_PAGES: DocPage[] = [
               {
                 name: 'account',
                 type: 'string',
-                description: 'The platform account this top-up belongs to.',
+                description:
+                  '<strong>Zoneless extension:</strong> The platform account this top-up belongs to.',
               },
               {
                 name: 'arrival_date',
                 type: 'timestamp',
                 description:
-                  'Unix timestamp in seconds when funds actually arrived. <code>null</code> if the top-up is still pending.',
+                  '<strong>Zoneless extension:</strong> Unix timestamp in seconds when funds actually arrived. <code>null</code> if the top-up is still pending.',
                 nullable: true,
               },
               {

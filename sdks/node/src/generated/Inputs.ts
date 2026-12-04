@@ -1966,6 +1966,14 @@ export type ListEventsInput = {
 };
 
 export type ListExternalWalletsInput = {
+  created?:
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
+    | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;

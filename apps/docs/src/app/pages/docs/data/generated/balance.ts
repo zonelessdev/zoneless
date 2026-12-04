@@ -85,7 +85,7 @@ export const BALANCE_PAGES: DocPage[] = [
                         name: 'wallet',
                         type: 'integer',
                         description:
-                          'Amount from wallet-based payments (USDC transfers).',
+                          '<strong>Zoneless extension:</strong> Amount from wallet-based payments (USDC transfers).',
                         enumNote:
                           "<strong>Difference from Stripe:</strong> Zoneless uses <code>wallet</code> instead of Stripe's <code>card</code>, <code>bank_account</code>, and <code>fpx</code> source types.",
                       },
@@ -129,7 +129,7 @@ export const BALANCE_PAGES: DocPage[] = [
                         name: 'wallet',
                         type: 'integer',
                         description:
-                          'Amount from wallet-based payments (USDC transfers).',
+                          '<strong>Zoneless extension:</strong> Amount from wallet-based payments (USDC transfers).',
                         enumNote:
                           "<strong>Difference from Stripe:</strong> Zoneless uses <code>wallet</code> instead of Stripe's <code>card</code>, <code>bank_account</code>, and <code>fpx</code> source types.",
                       },

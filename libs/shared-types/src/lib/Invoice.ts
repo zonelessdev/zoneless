@@ -330,6 +330,7 @@ export interface Invoice {
   /**
    * The account (if any) the payment will be attributed to for tax reporting, and where funds
    * from the payment will be transferred to.
+   * @zoneless_extension
    */
   transfer_data: InvoiceTransferData | null;
   /**
@@ -514,6 +515,7 @@ export interface InvoiceLinesList {
   /**
    * Total number of line items on the invoice.
    * @integer
+   * @zoneless_extension
    */
   total_count: number;
   /** The URL where this list can be accessed. */

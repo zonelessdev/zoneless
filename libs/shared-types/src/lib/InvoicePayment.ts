@@ -71,6 +71,7 @@ export interface InvoicePaymentsList {
   /**
    * Total number of payments on the invoice.
    * @integer
+   * @zoneless_extension
    */
   total_count: number;
   /** The URL where this list can be accessed. */

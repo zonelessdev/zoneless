@@ -34,6 +34,7 @@ from zoneless.params._account_external_account_delete_params import (
 )
 from zoneless.params._account_external_account_list_params import (
     AccountExternalAccountListParams as AccountExternalAccountListParams,
+    AccountExternalAccountListParamsCreated as AccountExternalAccountListParamsCreated,
 )
 from zoneless.params._account_external_account_retrieve_params import (
     AccountExternalAccountRetrieveParams as AccountExternalAccountRetrieveParams,

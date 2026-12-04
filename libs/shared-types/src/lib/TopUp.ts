@@ -70,11 +70,15 @@ export interface TopUp {
   transfer_group: string | null;
 
   // Zoneless extensions (not in Stripe)
-  /** The platform account this top-up belongs to. */
+  /**
+   * The platform account this top-up belongs to.
+   * @zoneless_extension
+   */
   account: string;
   /**
    * Unix timestamp in seconds when funds actually arrived. `null` if the top-up is still pending.
    * @timestamp
+   * @zoneless_extension
    */
   arrival_date: number | null;
 

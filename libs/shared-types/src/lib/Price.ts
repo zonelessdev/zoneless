@@ -170,7 +170,10 @@ export interface PriceTier {
 }
 
 export interface PriceCustomUnitAmount {
-  /** Whether the custom unit amount is enabled. */
+  /**
+   * Whether the custom unit amount is enabled.
+   * @zoneless_extension
+   */
   enabled: boolean;
   /**
    * The maximum unit amount the customer can specify for this item.

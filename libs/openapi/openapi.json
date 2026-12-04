@@ -853,7 +853,8 @@
                             "description": "The timezone used in the dashboard for this account, as an IANA Time Zone Database name."
                           }
                         },
-                        "description": "Settings used to configure the account within the dashboard."
+                        "description": "Settings used to configure the account within the dashboard.",
+                        "x-zoneless-extension": true
                       },
                       "identity": {
                         "anyOf": [
@@ -1666,7 +1667,8 @@
                             "description": "The timezone used in the dashboard for this account, as an IANA Time Zone Database name."
                           }
                         },
-                        "description": "Settings used to configure the account within the dashboard."
+                        "description": "Settings used to configure the account within the dashboard.",
+                        "x-zoneless-extension": true
                       },
                       "identity": {
                         "anyOf": [
@@ -3300,6 +3302,7 @@
                   },
                   "after_completion": {
                     "description": "Behavior after the purchase is complete: a hosted confirmation page or a redirect.",
+                    "x-zoneless-extension": true,
                     "type": "object",
                     "properties": {
                       "hosted_confirmation": {
@@ -3906,6 +3909,7 @@
                         },
                         "dynamic_tax_rates": {
                           "description": "The dynamic tax rate IDs that apply to this line item.",
+                          "x-zoneless-extension": true,
                           "type": "array",
                           "items": {
                             "type": "string"
@@ -7389,6 +7393,7 @@
                 "properties": {
                   "account_holder_name": {
                     "description": "The name of the person or business that owns the wallet.",
+                    "x-zoneless-extension": true,
                     "anyOf": [
                       {
                         "type": "string"
@@ -7400,6 +7405,7 @@
                   },
                   "account_holder_type": {
                     "description": "The type of entity that holds the wallet: `individual` or `company`.",
+                    "x-zoneless-extension": true,
                     "anyOf": [
                       {
                         "type": "string",
@@ -7412,6 +7418,7 @@
                   },
                   "currency": {
                     "description": "Currency code. Defaults to `usdc`.",
+                    "x-zoneless-extension": true,
                     "type": "string",
                     "minLength": 3,
                     "maxLength": 4
@@ -7512,6 +7519,36 @@
               "type": "string"
             },
             "example": "acct_z_1Nv0FGQ9RKHgCVdK"
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return external accounts that were created during the given date interval.",
+            "schema": {
+              "x-zoneless-extension": true,
+              "type": "object",
+              "properties": {
+                "gt": {
+                  "description": "Minimum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "gte": {
+                  "description": "Minimum value to filter by (inclusive).",
+                  "type": "integer"
+                },
+                "lt": {
+                  "description": "Maximum value to filter by (exclusive).",
+                  "type": "integer"
+                },
+                "lte": {
+                  "description": "Maximum value to filter by (inclusive).",
+                  "type": "integer"
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
           },
           {
             "name": "ending_before",
@@ -11910,6 +11947,7 @@
             "required": false,
             "description": "Only return PaymentIntents with this status. `incomplete` matches every status other than `succeeded` and `canceled`.",
             "schema": {
+              "x-zoneless-extension": true,
               "type": "string",
               "enum": [
                 "canceled",
@@ -27472,7 +27510,8 @@
           },
           "login_links": {
             "description": "Login links for accessing the Express dashboard. Only returned for Express accounts when `controller.is_controller` is true.\n\n**Difference from Stripe:** This is included in the account response for convenience. In Stripe's API, login links must be created separately.",
-            "$ref": "#/components/schemas/AccountLoginLinks"
+            "$ref": "#/components/schemas/AccountLoginLinks",
+            "x-zoneless-extension": true
           },
           "metadata": {
             "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -27852,7 +27891,8 @@
                 }
               }
             },
-            "required": ["type"]
+            "required": ["type"],
+            "x-zoneless-extension": true
           }
         }
       },
@@ -27913,7 +27953,8 @@
           },
           "total_count": {
             "description": "The total number of external accounts attached to the account.",
-            "type": "integer"
+            "type": "integer",
+            "x-zoneless-extension": true
           },
           "url": {
             "description": "The URL where this list can be accessed.",
@@ -28113,79 +28154,6 @@
             "expires_at": 1704070800,
             "url": "https://dashboard.yourdomain.com/onboard?token=al_z_abc123..."
           }
-        ]
-      },
-      "AccountLinkRecord": {
-        "description": "Internal storage record for AccountLink.\n\nThis extends the API response with additional fields needed for internal processing (token validation, tracking consumption, etc.). These fields are NOT returned in the API response.",
-        "title": "AccountLinkRecord",
-        "type": "object",
-        "properties": {
-          "id": {
-            "description": "Internal unique identifier for storage",
-            "type": "string"
-          },
-          "token": {
-            "description": "Token used to authenticate the link (embedded in URL)",
-            "type": "string"
-          },
-          "account": {
-            "description": "The account this link was created for",
-            "type": "string"
-          },
-          "type": {
-            "description": "The type of account link",
-            "type": "string",
-            "enum": ["account_onboarding", "account_update"]
-          },
-          "refresh_url": {
-            "description": "URL to redirect to if link is expired or invalid",
-            "type": "string"
-          },
-          "return_url": {
-            "description": "URL to redirect to when user completes or leaves the flow",
-            "type": "string"
-          },
-          "consumed": {
-            "description": "Whether this link has been used",
-            "type": "boolean"
-          },
-          "consumed_at": {
-            "description": "Unix timestamp in seconds when the link was consumed",
-            "type": "integer",
-            "format": "unix-time"
-          },
-          "object": {
-            "description": "String representing the object's type. Objects of the same type share the same value. Always `account_link`.",
-            "type": "string",
-            "enum": ["account_link"]
-          },
-          "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "integer",
-            "format": "unix-time"
-          },
-          "expires_at": {
-            "description": "The timestamp at which this account link will expire. Account links expire after 1 hour.",
-            "type": "integer",
-            "format": "unix-time"
-          },
-          "url": {
-            "description": "The URL for the account link. Redirect the connected account holder to this URL to take them through the onboarding flow.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "token",
-          "account",
-          "type",
-          "refresh_url",
-          "return_url",
-          "consumed",
-          "object",
-          "created",
-          "expires_at",
-          "url"
         ]
       },
       "AccountLoginLinks": {
@@ -28642,7 +28610,8 @@
         "properties": {
           "wallet": {
             "description": "Amount from wallet-based payments (USDC transfers).\n\n**Difference from Stripe:** Zoneless uses `wallet` instead of Stripe's `card`, `bank_account`, and `fpx` source types.",
-            "type": "integer"
+            "type": "integer",
+            "x-zoneless-extension": true
           }
         }
       },
@@ -29871,7 +29840,8 @@
           },
           "fingerprint": {
             "description": "A unique fingerprint of the crypto wallet used for this payment.",
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "x-zoneless-extension": true
           },
           "network": {
             "description": "The blockchain network that the transaction was sent on.\n\n**Difference from Stripe:** Zoneless settles on Solana. Other networks are accepted for schema compatibility.",
@@ -33106,13 +33076,7 @@
                     "$ref": "#/components/schemas/CheckoutSession"
                   },
                   {
-                    "$ref": "#/components/schemas/AccountLinkRecord"
-                  },
-                  {
                     "$ref": "#/components/schemas/ApiKey"
-                  },
-                  {
-                    "$ref": "#/components/schemas/IdempotencyKey"
                   },
                   {
                     "$ref": "#/components/schemas/IdentityVerificationSession"
@@ -33583,75 +33547,6 @@
           "past_due",
           "pending_verification"
         ]
-      },
-      "IdempotencyKey": {
-        "title": "IdempotencyKey",
-        "type": "object",
-        "properties": {
-          "id": {
-            "description": "The idempotency key sent with the request.",
-            "type": "string"
-          },
-          "status": {
-            "description": "Whether the first request with this key is still running, completed, or failed.",
-            "type": "string",
-            "enum": ["processing", "completed", "error"]
-          },
-          "statusCode": {
-            "description": "HTTP status code of the saved response.",
-            "type": "integer"
-          },
-          "headers": {
-            "description": "Headers of the saved response.",
-            "type": "object",
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              ]
-            }
-          },
-          "responseBody": {
-            "description": "Body of the saved response."
-          },
-          "createdAt": {
-            "description": "Unix timestamp in seconds when the idempotency key was created",
-            "type": "integer",
-            "format": "unix-time"
-          },
-          "completedAt": {
-            "description": "Unix timestamp in seconds when processing completed",
-            "type": "integer",
-            "format": "unix-time"
-          },
-          "path": {
-            "description": "Path of the request the key was used with.",
-            "type": "string"
-          },
-          "method": {
-            "description": "HTTP method of the request the key was used with.",
-            "type": "string"
-          },
-          "account": {
-            "description": "The account that made the request.",
-            "type": "string"
-          },
-          "error": {
-            "description": "The error message, when the request failed.",
-            "type": "string"
-          }
-        },
-        "required": ["id", "status", "createdAt", "path", "method"]
       },
       "IdentityVerificationSession": {
         "description": "Identity VerificationSession — tracks a KYC check from create through result. The `url` field is the provider-hosted verification link (e.g. Didit).",
@@ -34385,7 +34280,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "x-zoneless-extension": true
           },
           "webhooks_delivered_at": {
             "description": "Invoices are automatically paid or sent after webhooks are delivered, or until all webhook delivery attempts have been exhausted. This field tracks when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this is set while the invoice is being created.",
@@ -35506,7 +35402,8 @@
           },
           "total_count": {
             "description": "Total number of line items on the invoice.",
-            "type": "integer"
+            "type": "integer",
+            "x-zoneless-extension": true
           },
           "url": {
             "description": "The URL where this list can be accessed.",
@@ -35738,7 +35635,8 @@
           },
           "total_count": {
             "description": "Total number of payments on the invoice.",
-            "type": "integer"
+            "type": "integer",
+            "x-zoneless-extension": true
           },
           "url": {
             "description": "The URL where this list can be accessed.",
@@ -36817,7 +36715,8 @@
           },
           "shared_payment_granted_token": {
             "description": "ID of the shared payment token granted for use with this PaymentIntent.",
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "x-zoneless-extension": true
           },
           "transfer_data": {
             "description": "The data that automatically creates a Transfer after the payment finalizes. Used with connected accounts.",
@@ -37000,7 +36899,8 @@
           },
           "enforce_arithmetic_validation": {
             "description": "Whether arithmetic validation errors fail the request. When `false`, they are returned in the response without failing it.",
-            "type": "boolean"
+            "type": "boolean",
+            "x-zoneless-extension": true
           },
           "line_items": {
             "description": "A list of line items for products in the PaymentIntent. Maximum of 200 line items.",
@@ -37129,7 +37029,8 @@
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.\n\nNot documented on Stripe's Payment Link object; stored for list pagination.",
             "type": "integer",
-            "format": "unix-time"
+            "format": "unix-time",
+            "x-zoneless-extension": true
           },
           "after_completion": {
             "description": "Behavior after the purchase is complete.",
@@ -37962,7 +37863,8 @@
           },
           "account": {
             "description": "The connected account ID this payout belongs to.",
-            "type": "string"
+            "type": "string",
+            "x-zoneless-extension": true
           },
           "amount": {
             "description": "The amount (in cents) that transfers to the connected account's wallet.",
@@ -38038,23 +37940,28 @@
             "properties": {
               "blockchain_tx": {
                 "description": "Signature of the on-chain transaction that paid the payout.",
-                "type": "string"
+                "type": "string",
+                "x-zoneless-extension": true
               },
               "network": {
                 "description": "The blockchain network the payout was sent on.",
-                "type": "string"
+                "type": "string",
+                "x-zoneless-extension": true
               },
               "viewer_url": {
                 "description": "URL of the transaction in a block explorer.",
-                "type": "string"
+                "type": "string",
+                "x-zoneless-extension": true
               },
               "gas_fee": {
                 "description": "The network fee paid for the transaction.",
-                "type": "number"
+                "type": "number",
+                "x-zoneless-extension": true
               },
               "gas_fee_currency": {
                 "description": "The currency the network fee was paid in.",
-                "type": "string"
+                "type": "string",
+                "x-zoneless-extension": true
               }
             },
             "additionalProperties": {
@@ -39041,7 +38948,8 @@
         "properties": {
           "enabled": {
             "description": "Whether the custom unit amount is enabled.",
-            "type": "boolean"
+            "type": "boolean",
+            "x-zoneless-extension": true
           },
           "maximum": {
             "description": "The maximum unit amount the customer can specify for this item.",
@@ -40660,12 +40568,14 @@
           },
           "account": {
             "description": "The platform account this top-up belongs to.",
-            "type": "string"
+            "type": "string",
+            "x-zoneless-extension": true
           },
           "arrival_date": {
             "description": "Unix timestamp in seconds when funds actually arrived. `null` if the top-up is still pending.",
             "type": ["integer", "null"],
-            "format": "unix-time"
+            "format": "unix-time",
+            "x-zoneless-extension": true
           },
           "platform_account": {
             "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",

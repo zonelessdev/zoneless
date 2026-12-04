@@ -166,7 +166,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                     name: 'enforce_arithmetic_validation',
                     type: 'boolean',
                     description:
-                      'Whether arithmetic validation errors fail the request. When <code>false</code>, they are returned in the response without failing it.',
+                      '<strong>Zoneless extension:</strong> Whether arithmetic validation errors fail the request. When <code>false</code>, they are returned in the response without failing it.',
                   },
                   {
                     name: 'line_items',
@@ -1067,7 +1067,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 name: 'shared_payment_granted_token',
                 type: 'string',
                 description:
-                  'ID of the shared payment token granted for use with this PaymentIntent.',
+                  '<strong>Zoneless extension:</strong> ID of the shared payment token granted for use with this PaymentIntent.',
                 nullable: true,
               },
               {
@@ -2564,7 +2564,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 name: 'status',
                 type: 'enum',
                 description:
-                  'Only return PaymentIntents with this status. <code>incomplete</code> matches every status other than <code>succeeded</code> and <code>canceled</code>.',
+                  '<strong>Zoneless extension:</strong> Only return PaymentIntents with this status. <code>incomplete</code> matches every status other than <code>succeeded</code> and <code>canceled</code>.',
                 enumValues: [
                   'canceled',
                   'processing',

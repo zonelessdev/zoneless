@@ -6,6 +6,10 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class AccountExternalAccountListParams(TypedDict):
+    created: NotRequired["AccountExternalAccountListParamsCreated"]
+    """
+    Only return external accounts that were created during the given date interval.
+    """
     ending_before: NotRequired[str]
     """
     A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.
@@ -17,4 +21,23 @@ class AccountExternalAccountListParams(TypedDict):
     starting_after: NotRequired[str]
     """
     A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.
+    """
+
+
+class AccountExternalAccountListParamsCreated(TypedDict):
+    gt: NotRequired[int]
+    """
+    Minimum value to filter by (exclusive).
+    """
+    gte: NotRequired[int]
+    """
+    Minimum value to filter by (inclusive).
+    """
+    lt: NotRequired[int]
+    """
+    Maximum value to filter by (exclusive).
+    """
+    lte: NotRequired[int]
+    """
+    Maximum value to filter by (inclusive).
     """

@@ -1,5 +1,4 @@
 import { Account } from './Account';
-import { AccountLinkRecord } from './AccountLink';
 import { ApiKey } from './ApiKey';
 import { Balance } from './Balance';
 import { BalanceTransaction } from './BalanceTransaction';
@@ -7,7 +6,6 @@ import { Charge } from './Charge';
 import { CheckoutSession } from './CheckoutSession';
 import { Customer } from './Customer';
 import { ExternalWallet } from './ExternalWallet';
-import { IdempotencyKey } from './IdempotencyKey';
 import { IdentityVerificationSession } from './IdentityVerificationSession';
 import { Invoice } from './Invoice';
 import { InvoiceItem } from './InvoiceItem';
@@ -158,7 +156,6 @@ export type EventType = (typeof EVENT_TYPES)[number];
 
 export type EventDataObject =
   | Account
-  | AccountLinkRecord
   | ApiKey
   | Balance
   | BalanceTransaction
@@ -166,7 +163,6 @@ export type EventDataObject =
   | CheckoutSession
   | Customer
   | ExternalWallet
-  | IdempotencyKey
   | IdentityVerificationSession
   | Invoice
   | InvoiceItem
