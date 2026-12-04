@@ -257,7 +257,7 @@ describe('InvoiceModule', () => {
         quantity: 1,
         quantity_decimal: '1',
         platform_account: PLATFORM,
-      } as InvoiceItem;
+      } as unknown as InvoiceItem;
 
       invoiceItemModule.ListAllPendingInvoiceItems = jest
         .fn()
