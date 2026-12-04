@@ -10,6 +10,7 @@ import { BalanceTransactionModule } from '../modules/BalanceTransaction';
 import { AccountModule } from '../modules/Account';
 import { CanAccessAccount } from '../modules/PlatformAccess';
 import { OptionalConnectedAccount } from '../middleware/Authorization';
+import { BalanceTransactionType } from '@zoneless/shared-types';
 
 const router = express.Router();
 
@@ -50,7 +51,7 @@ router.get(
       : 10;
     const startingAfter = req.query.starting_after as string | undefined;
     const endingBefore = req.query.ending_before as string | undefined;
-    const type = req.query.type as string | undefined;
+    const type = req.query.type as BalanceTransactionType | undefined;
     const source = req.query.source as string | undefined;
     const currency = req.query.currency as string | undefined;
     const payout = req.query.payout as string | undefined;
@@ -62,7 +63,7 @@ router.get(
       startingAfter,
       endingBefore,
       created,
-      type: type as any,
+      type,
       source,
       currency,
       payout,

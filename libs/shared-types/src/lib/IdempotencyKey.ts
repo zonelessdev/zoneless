@@ -9,9 +9,9 @@ export interface IdempotencyKey {
    */
   statusCode?: number;
   /** Headers of the saved response. */
-  headers?: Record<string, any>;
+  headers?: Record<string, number | string | string[] | undefined>;
   /** Body of the saved response. */
-  responseBody?: any;
+  responseBody?: unknown;
   /**
    * Unix timestamp in seconds when the idempotency key was created
    * @timestamp

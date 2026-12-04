@@ -33604,7 +33604,22 @@
           "headers": {
             "description": "Headers of the saved response.",
             "type": "object",
-            "additionalProperties": {}
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
           },
           "responseBody": {
             "description": "Body of the saved response."

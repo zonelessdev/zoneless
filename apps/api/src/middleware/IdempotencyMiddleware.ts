@@ -45,7 +45,7 @@ async function AcquireIdempotencyLock(
           createdAt: Now(),
           path: req.path,
           method: req.method,
-          account: (req as any).user?.account,
+          account: req.user?.account,
         },
       },
       {
@@ -104,13 +104,13 @@ export const IdempotencyMiddleware = AsyncHandler(
     // --- Response Interception ---
     const originalJson = res.json;
 
-    res.json = function (body: any): Response {
+    res.json = function (body: unknown): Response {
       res.json = originalJson;
 
       const updateData: Partial<IdempotencyKey> = {
         status: 'completed',
         statusCode: res.statusCode,
-        headers: res.getHeaders() as Record<string, any>,
+        headers: res.getHeaders(),
         responseBody: body,
         completedAt: Now(),
       };
