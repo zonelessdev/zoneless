@@ -240,6 +240,14 @@ def test_an_invoice_is_finalized_then_voided(client):
     assert finalized.total == 1800
 
 
+def test_the_billing_monitor_status_is_typed(client):
+    status = client.v1.billing.monitor_status()
+
+    assert isinstance(status, zoneless.BillingMonitorStatus)
+    assert status.object == "billing.monitor_status"
+    assert isinstance(status.poll_interval_ms, int)
+
+
 def test_a_delivered_webhook_verifies_with_construct_event(client, listener):
     endpoint = client.v1.webhook_endpoints.create(
         {"url": listener.url, "enabled_events": ["customer.created"]}

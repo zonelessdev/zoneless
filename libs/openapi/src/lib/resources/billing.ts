@@ -16,6 +16,7 @@ const EXAMPLE: BillingRun = {
 };
 
 export const BILLING_MONITOR_STATUS_EXAMPLE: BillingMonitorStatus = {
+  object: 'billing.monitor_status',
   running: false,
   enabled: false,
   poll_interval_ms: 60000,

@@ -19,6 +19,7 @@ ZONELESS_ONLY_METHODS = {
 # Resources Stripe does not have: what those methods return, and a wallet. An
 # external account is a bank account or a card there, and a wallet here.
 ZONELESS_ONLY = {
+    "BillingMonitorStatus",
     "BillingRun",
     "CheckDepositsResponse",
     "ExternalWallet",

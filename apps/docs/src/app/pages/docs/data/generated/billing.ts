@@ -218,13 +218,19 @@ export const BILLING_PAGES: DocPage[] = [
           { type: 'heading', level: 2, text: 'Returns' },
           {
             type: 'paragraph',
-            text: 'Returns the billing monitor status for this API instance.',
+            text: 'Returns a <code>billing.monitor_status</code> object for this API instance.',
             html: true,
           },
           { type: 'heading', level: 3, text: 'Response attributes' },
           {
             type: 'attributes',
             attributes: [
+              {
+                name: 'object',
+                type: 'string',
+                description:
+                  "String representing the object's type. Always <code>billing.monitor_status</code>.",
+              },
               {
                 name: 'running',
                 type: 'boolean',
@@ -276,7 +282,7 @@ export const BILLING_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "running": false,\n  "enabled": false,\n  "poll_interval_ms": 60000,\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "object": "billing.monitor_status",\n  "running": false,\n  "enabled": false,\n  "poll_interval_ms": 60000,\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
