@@ -701,8 +701,15 @@
                     "description": "Currency code representing the default currency for the account. This is typically `usdc`."
                   },
                   "email": {
-                    "type": "string",
-                    "format": "email",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
                     "description": "The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts."
                   },
                   "metadata": {
@@ -1493,8 +1500,15 @@
                     "description": "Currency code representing the default currency for the account. This is typically `usdc`."
                   },
                   "email": {
-                    "type": "string",
-                    "format": "email",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
                     "description": "The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts."
                   },
                   "metadata": {
@@ -14153,7 +14167,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "destination": {
                     "description": "The ID of an external wallet to send the payout to. If not provided, the account's default external wallet is used.\n\n**Difference from Stripe:** Stripe uses bank account or card IDs. Zoneless uses external wallet IDs (`wa_z_` prefix).",
@@ -14963,60 +14984,81 @@
                   },
                   "dob": {
                     "description": "The person's date of birth.",
-                    "type": "object",
-                    "properties": {
-                      "day": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 31
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The day of birth, between 1 and 31."
                           },
-                          {
-                            "type": "null"
+                          "month": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The month of birth, between 1 and 12."
+                          },
+                          "year": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1900,
+                                "maximum": 2026
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The four-digit year of birth."
                           }
-                        ],
-                        "description": "The day of birth, between 1 and 31."
+                        },
+                        "required": ["day", "month", "year"]
                       },
-                      "month": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 12
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "description": "The month of birth, between 1 and 12."
-                      },
-                      "year": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1900,
-                            "maximum": 2026
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "description": "The four-digit year of birth."
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["day", "month", "year"]
+                    ]
                   },
                   "email": {
                     "description": "The person's email address. Maximum 800 characters.",
-                    "type": "string",
-                    "maxLength": 800,
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 800,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "first_name": {
                     "description": "The person's first name. Maximum 100 characters.",
-                    "type": "string",
-                    "maxLength": 100
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "id_number": {
                     "description": "The person's ID number, as appropriate for their country, such as a social security number in the U.S. The value is not stored; only a flag indicating it was provided is set.",
@@ -15024,8 +15066,15 @@
                   },
                   "last_name": {
                     "description": "The person's last name. Maximum 100 characters.",
-                    "type": "string",
-                    "maxLength": 100
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -15528,60 +15577,81 @@
                   },
                   "dob": {
                     "description": "The person's date of birth.",
-                    "type": "object",
-                    "properties": {
-                      "day": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 31
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The day of birth, between 1 and 31."
                           },
-                          {
-                            "type": "null"
+                          "month": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The month of birth, between 1 and 12."
+                          },
+                          "year": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1900,
+                                "maximum": 2026
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The four-digit year of birth."
                           }
-                        ],
-                        "description": "The day of birth, between 1 and 31."
+                        },
+                        "required": ["day", "month", "year"]
                       },
-                      "month": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 12
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "description": "The month of birth, between 1 and 12."
-                      },
-                      "year": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1900,
-                            "maximum": 2026
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "description": "The four-digit year of birth."
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["day", "month", "year"]
+                    ]
                   },
                   "email": {
                     "description": "The person's email address. Maximum 800 characters.",
-                    "type": "string",
-                    "maxLength": 800,
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 800,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "first_name": {
                     "description": "The person's first name. Maximum 100 characters.",
-                    "type": "string",
-                    "maxLength": 100
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "id_number": {
                     "description": "The person's ID number, as appropriate for their country, such as a social security number in the U.S. The value is not stored; only a flag indicating it was provided is set.",
@@ -15589,8 +15659,15 @@
                   },
                   "last_name": {
                     "description": "The person's last name. Maximum 100 characters.",
-                    "type": "string",
-                    "maxLength": 100
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -20725,8 +20802,15 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string",
-                    "maxLength": 500
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -21004,8 +21088,15 @@
                 "properties": {
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string",
-                    "maxLength": 500
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -21149,7 +21240,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "destination": {
                     "type": "string",
@@ -21371,7 +21469,14 @@
                 "properties": {
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",

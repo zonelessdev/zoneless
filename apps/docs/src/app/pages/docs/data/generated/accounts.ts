@@ -1216,6 +1216,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -1691,6 +1692,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts.',
+                nullable: true,
               },
               {
                 name: 'metadata',

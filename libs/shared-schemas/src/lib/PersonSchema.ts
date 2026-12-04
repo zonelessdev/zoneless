@@ -172,21 +172,26 @@ const VerificationSchema = z.object({
 /** Parameters accepted when both creating and updating a person. */
 const PersonWritableFields = {
   address: PersonAddressSchema.optional().describe("The person's address."),
-  dob: PersonDobSchema.optional().describe("The person's date of birth."),
+  dob: PersonDobSchema.nullable()
+    .optional()
+    .describe("The person's date of birth."),
   email: z
     .string()
     .email('Email must be valid')
     .max(800)
+    .nullable()
     .optional()
     .describe("The person's email address. Maximum 800 characters."),
   first_name: z
     .string()
     .max(100)
+    .nullable()
     .optional()
     .describe("The person's first name. Maximum 100 characters."),
   last_name: z
     .string()
     .max(100)
+    .nullable()
     .optional()
     .describe("The person's last name. Maximum 100 characters."),
   phone: PersonPhoneSchema.optional().describe("The person's phone number."),

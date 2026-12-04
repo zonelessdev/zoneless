@@ -33,7 +33,7 @@ class TransferService extends AbstractService
      * platform balance must have sufficient funds to cover the transfer amount,
      * or you receive an "Insufficient Funds" error.
      *
-     * @param null|array{amount: int, currency: string, description?: string, destination: string, metadata?: array<string, string>, source_transaction?: string, source_type?: string, transfer_group?: string} $params
+     * @param null|array{amount: int, currency: string, description?: null|string, destination: string, metadata?: array<string, string>, source_transaction?: string, source_type?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Transfer
@@ -68,7 +68,7 @@ class TransferService extends AbstractService
      * is created.
      *
      * @param string $id
-     * @param null|array{description?: string, metadata?: array<string, string>} $params
+     * @param null|array{description?: null|string, metadata?: array<string, string>} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Transfer

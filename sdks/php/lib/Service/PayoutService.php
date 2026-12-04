@@ -88,7 +88,7 @@ class PayoutService extends AbstractService
      * The connected account's balance must cover the payout amount, or you
      * receive an "Insufficient Funds" error.
      *
-     * @param null|array{amount: int, currency?: string, description?: string, destination?: string, metadata?: array<string, string>, method?: string, statement_descriptor?: string} $params
+     * @param null|array{amount: int, currency?: string, description?: null|string, destination?: string, metadata?: array<string, string>, method?: string, statement_descriptor?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Payout

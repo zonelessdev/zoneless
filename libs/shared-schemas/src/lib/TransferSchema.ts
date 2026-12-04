@@ -26,7 +26,11 @@ export const CreateTransferSchema = z.object({
     .describe(
       'The ID of a connected account. The destination account must belong to your platform.'
     ),
-  description: z.string().optional().describe(DESCRIPTION_DESCRIPTION),
+  description: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(DESCRIPTION_DESCRIPTION),
   metadata: MetadataSchema,
   source_transaction: z
     .string()
@@ -56,7 +60,11 @@ export type CreateTransferInput = z.infer<typeof CreateTransferSchema>;
  * @see https://docs.stripe.com/api/transfers/update
  */
 export const UpdateTransferSchema = z.object({
-  description: z.string().optional().describe(DESCRIPTION_DESCRIPTION),
+  description: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(DESCRIPTION_DESCRIPTION),
   metadata: MetadataSchema,
 });
 

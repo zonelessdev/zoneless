@@ -360,6 +360,7 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string attached to the object. Often useful for displaying to users.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -454,6 +455,7 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string attached to the object. Often useful for displaying to users.',
+                nullable: true,
               },
               {
                 name: 'metadata',

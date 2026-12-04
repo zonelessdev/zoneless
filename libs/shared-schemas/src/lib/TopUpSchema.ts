@@ -24,7 +24,12 @@ export const CreateTopUpSchema = z.object({
     .max(4)
     .transform((val) => val.toLowerCase())
     .describe('Currency code, in lowercase. Use `usdc`.'),
-  description: z.string().max(500).optional().describe(DESCRIPTION_DESCRIPTION),
+  description: z
+    .string()
+    .max(500)
+    .nullable()
+    .optional()
+    .describe(DESCRIPTION_DESCRIPTION),
   metadata: MetadataSchema,
   source: z
     .string()
@@ -53,7 +58,12 @@ export type CreateTopUpInput = z.infer<typeof CreateTopUpSchema>;
  * @see https://docs.stripe.com/api/topups/update
  */
 export const UpdateTopUpSchema = z.object({
-  description: z.string().max(500).optional().describe(DESCRIPTION_DESCRIPTION),
+  description: z
+    .string()
+    .max(500)
+    .nullable()
+    .optional()
+    .describe(DESCRIPTION_DESCRIPTION),
   metadata: MetadataSchema,
 });
 

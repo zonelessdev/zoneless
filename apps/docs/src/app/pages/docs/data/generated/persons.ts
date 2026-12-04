@@ -654,6 +654,7 @@ export const PERSONS_PAGES: DocPage[] = [
                 name: 'dob',
                 type: 'object',
                 description: "The person's date of birth.",
+                nullable: true,
                 children: [
                   {
                     name: 'day',
@@ -683,11 +684,13 @@ export const PERSONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The person's email address. Maximum 800 characters.",
+                nullable: true,
               },
               {
                 name: 'first_name',
                 type: 'string',
                 description: "The person's first name. Maximum 100 characters.",
+                nullable: true,
               },
               {
                 name: 'id_number',
@@ -699,6 +702,7 @@ export const PERSONS_PAGES: DocPage[] = [
                 name: 'last_name',
                 type: 'string',
                 description: "The person's last name. Maximum 100 characters.",
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -947,6 +951,7 @@ export const PERSONS_PAGES: DocPage[] = [
                 name: 'dob',
                 type: 'object',
                 description: "The person's date of birth.",
+                nullable: true,
                 children: [
                   {
                     name: 'day',
@@ -976,11 +981,13 @@ export const PERSONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The person's email address. Maximum 800 characters.",
+                nullable: true,
               },
               {
                 name: 'first_name',
                 type: 'string',
                 description: "The person's first name. Maximum 100 characters.",
+                nullable: true,
               },
               {
                 name: 'id_number',
@@ -992,6 +999,7 @@ export const PERSONS_PAGES: DocPage[] = [
                 name: 'last_name',
                 type: 'string',
                 description: "The person's last name. Maximum 100 characters.",
+                nullable: true,
               },
               {
                 name: 'metadata',

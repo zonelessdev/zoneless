@@ -78,7 +78,7 @@ export type CreateAccountInput = {
         zoneless_dashboard?: { type: 'express' | 'none' | 'full' } | undefined;
       }
     | undefined;
-  email?: string | undefined;
+  email?: string | null | undefined;
   business_type?:
     | 'individual'
     | 'company'
@@ -1294,7 +1294,7 @@ export type CreatePayoutInput = {
   amount: number;
   currency: string;
   destination?: string | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   method?: 'standard' | 'instant' | undefined;
   metadata?: Record<string, string> | undefined;
   statement_descriptor?: string | undefined;
@@ -1313,10 +1313,11 @@ export type CreatePersonInput = {
     | undefined;
   dob?:
     | { day: number | null; month: number | null; year: number | null }
+    | null
     | undefined;
-  email?: string | undefined;
-  first_name?: string | undefined;
-  last_name?: string | undefined;
+  email?: string | null | undefined;
+  first_name?: string | null | undefined;
+  last_name?: string | null | undefined;
   phone?: string | null | undefined;
   relationship?:
     | {
@@ -1761,7 +1762,7 @@ export type CreateSubscriptionItemInput = {
 export type CreateTopUpInput = {
   amount: number;
   currency: string;
-  description?: string | undefined;
+  description?: string | null | undefined;
   metadata?: Record<string, string> | undefined;
   source?: string | undefined;
   statement_descriptor?: string | undefined;
@@ -1772,7 +1773,7 @@ export type CreateTransferInput = {
   amount: number;
   currency: string;
   destination: string;
-  description?: string | undefined;
+  description?: string | null | undefined;
   metadata?: Record<string, string> | undefined;
   source_transaction?: string | undefined;
   source_type?: 'wallet' | 'card' | 'fpx' | 'bank_account' | undefined;
@@ -2336,7 +2337,7 @@ export type RetrieveSubscriptionItemInput = { expand?: string[] | undefined };
 export type RunBillingForPlatformInput = { batch_size?: number | undefined };
 
 export type UpdateAccountInput = {
-  email?: string | undefined;
+  email?: string | null | undefined;
   business_type?:
     | 'individual'
     | 'company'
@@ -3201,10 +3202,11 @@ export type UpdatePersonInput = {
     | undefined;
   dob?:
     | { day: number | null; month: number | null; year: number | null }
+    | null
     | undefined;
-  email?: string | undefined;
-  first_name?: string | undefined;
-  last_name?: string | undefined;
+  email?: string | null | undefined;
+  first_name?: string | null | undefined;
+  last_name?: string | null | undefined;
   phone?: string | null | undefined;
   relationship?:
     | {
@@ -3550,12 +3552,12 @@ export type UpdateSubscriptionItemInput = {
 };
 
 export type UpdateTopUpInput = {
-  description?: string | undefined;
+  description?: string | null | undefined;
   metadata?: Record<string, string> | undefined;
 };
 
 export type UpdateTransferInput = {
-  description?: string | undefined;
+  description?: string | null | undefined;
   metadata?: Record<string, string> | undefined;
 };
 

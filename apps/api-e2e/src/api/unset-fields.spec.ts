@@ -1,6 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
 import Stripe from 'stripe';
-import { CreatePlatform, Platform } from '../support/Api';
+import { CreatePayableAccount, CreatePlatform, Platform } from '../support/Api';
 import { API_URL } from '../support/Config';
 import { FORM_CONTENT_TYPE } from '../support/FormBody';
 import { StripeClient } from '../support/StripeClient';
@@ -122,6 +122,41 @@ describe('A field given an empty value', () => {
       description: null,
       phone: null,
     });
+  });
+
+  it('unsets fields of an account, a person and a transfer', async () => {
+    await json.post('/test_helpers/treasury/topups', { amount: 5000 });
+    const account = await CreatePayableAccount(json);
+    const { data: persons } = await json.get(`/accounts/${account}/persons`);
+    const person = `/accounts/${account}/persons/${persons.data[0].id}`;
+    const { data: transfer } = await json.post('/transfers', {
+      amount: 1500,
+      currency: 'usdc',
+      destination: account,
+      description: 'March commission',
+    });
+
+    const { data: updatedAccount } = await forms.post(
+      `/accounts/${account}`,
+      'email='
+    );
+    const { data: updatedPerson } = await forms.post(
+      person,
+      'first_name=&dob='
+    );
+    const { data: updatedTransfer } = await json.post(
+      `/transfers/${transfer.id}`,
+      { description: '' }
+    );
+
+    expect(transfer.description).toBe('March commission');
+    expect(updatedAccount.email).toBeNull();
+    expect(updatedPerson).toMatchObject({
+      first_name: null,
+      last_name: 'Reyes',
+      dob: null,
+    });
+    expect(updatedTransfer).toMatchObject({ amount: 1500, description: null });
   });
 
   it("unsets fields through Stripe's own Node client", async () => {
