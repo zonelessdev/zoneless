@@ -458,6 +458,7 @@ export const INVOICEITEMS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.',
+                nullable: true,
               },
               {
                 name: 'pricing',
@@ -616,6 +617,7 @@ export const INVOICEITEMS_PAGES: DocPage[] = [
                 name: 'tax_code',
                 type: 'string',
                 description: 'A tax code ID.',
+                nullable: true,
               },
               {
                 name: 'tax_rates',
@@ -700,6 +702,7 @@ export const INVOICEITEMS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -846,6 +849,7 @@ export const INVOICEITEMS_PAGES: DocPage[] = [
                 name: 'tax_code',
                 type: 'string',
                 description: 'A tax code ID.',
+                nullable: true,
               },
               {
                 name: 'tax_rates',

@@ -1523,12 +1523,14 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over <code>default_source</code>.',
+                nullable: true,
               },
               {
                 name: 'description',
                 type: 'string',
                 description:
                   "The subscription's description, meant to be displayable to the customer. Maximum length is 500 characters.",
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -1736,6 +1738,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'float',
                 description:
                   "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account.",
+                nullable: true,
               },
               {
                 name: 'automatic_tax',
@@ -1959,9 +1962,10 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
               },
               {
                 name: 'cancel_at',
-                type: 'integer | enum',
+                type: 'object',
                 description:
                   'A timestamp at which the subscription should cancel, or one of the special values <code>max_billed_until</code>, <code>max_period_end</code> or <code>min_period_end</code>.',
+                nullable: true,
               },
               {
                 name: 'cancel_at_period_end',
@@ -1986,6 +1990,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state.',
+                nullable: true,
               },
               {
                 name: 'default_tax_rates',
@@ -2102,6 +2107,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The account on behalf of which to charge, for each of the subscription's invoices.",
+                nullable: true,
               },
               {
                 name: 'payment_settings',
@@ -2161,6 +2167,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Specifies an interval for how often to bill for any pending invoice items.',
+                nullable: true,
                 children: [
                   {
                     name: 'interval',
@@ -2477,6 +2484,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The subscription's description, meant to be displayable to the customer. Maximum length is 500 characters.",
+                nullable: true,
               },
               {
                 name: 'cancel_at_period_end',
@@ -2489,6 +2497,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over <code>default_source</code>.',
+                nullable: true,
               },
               {
                 name: 'collection_method',
@@ -2751,6 +2760,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'float',
                 description:
                   "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account.",
+                nullable: true,
               },
               {
                 name: 'automatic_tax',
@@ -2890,9 +2900,10 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
               },
               {
                 name: 'cancel_at',
-                type: 'integer | enum',
+                type: 'object',
                 description:
                   'A timestamp at which the subscription should cancel, or one of the special values <code>max_billed_until</code>, <code>max_period_end</code> or <code>min_period_end</code>.',
+                nullable: true,
               },
               {
                 name: 'days_until_due',
@@ -2905,6 +2916,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state.',
+                nullable: true,
               },
               {
                 name: 'default_tax_rates',
@@ -3021,6 +3033,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The account on behalf of which to charge, for each of the subscription's invoices.",
+                nullable: true,
               },
               {
                 name: 'payment_settings',
@@ -3080,6 +3093,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Specifies an interval for how often to bill for any pending invoice items.',
+                nullable: true,
                 children: [
                   {
                     name: 'interval',

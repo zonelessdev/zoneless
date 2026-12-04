@@ -1236,10 +1236,12 @@ export class SubscriptionModule {
       };
     }
     if (input.pending_invoice_item_interval !== undefined) {
-      payload.pending_invoice_item_interval = {
-        interval: input.pending_invoice_item_interval.interval,
-        interval_count: input.pending_invoice_item_interval.interval_count ?? 1,
-      };
+      payload.pending_invoice_item_interval =
+        input.pending_invoice_item_interval && {
+          interval: input.pending_invoice_item_interval.interval,
+          interval_count:
+            input.pending_invoice_item_interval.interval_count ?? 1,
+        };
     }
     if (input.transfer_data !== undefined) {
       payload.transfer_data =

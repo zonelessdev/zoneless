@@ -222,6 +222,20 @@ describe('UnsetEmptyValues', () => {
     ).toEqual({ address: { line2: null }, notes: [null, 'Kept'] });
   });
 
+  it('reads null as an empty string where the field takes that and not null', () => {
+    const Emptyable = z.object({
+      tax_rates: z.union([z.array(z.string()), z.literal('')]).optional(),
+      amount: z.number().optional(),
+    });
+
+    expect(
+      UnsetEmptyValues({ tax_rates: null, amount: null }, Emptyable)
+    ).toEqual({ tax_rates: '', amount: null });
+    expect(UnsetEmptyValues({ tax_rates: '' }, Emptyable)).toEqual({
+      tax_rates: '',
+    });
+  });
+
   it('leaves everything else of a JSON body as it is', () => {
     const body = {
       amount: '1200',

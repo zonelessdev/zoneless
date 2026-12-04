@@ -2379,6 +2379,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string attached to the object. Often useful for displaying to users. Referenced as "memo" in the dashboard.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -2393,6 +2394,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'The account tax IDs associated with the invoice. Only editable when the invoice is a draft.',
+                nullable: true,
               },
               {
                 name: 'application_fee_amount',
@@ -2484,12 +2486,14 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.',
+                nullable: true,
               },
               {
                 name: 'default_source',
                 type: 'string',
                 description:
                   'ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.',
+                nullable: true,
               },
               {
                 name: 'default_tax_rates',
@@ -2534,6 +2538,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'integer',
                 description:
                   'The date when this invoice is in effect. Same as <code>finalized_at</code> unless overwritten. When defined, this value replaces the system-generated "Date of issue" printed on the invoice PDF and receipt.',
+                nullable: true,
               },
               {
                 name: 'expand',
@@ -2545,6 +2550,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 name: 'footer',
                 type: 'string',
                 description: 'Footer to be displayed on the invoice.',
+                nullable: true,
               },
               {
                 name: 'from_invoice',
@@ -2597,12 +2603,14 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.',
+                nullable: true,
               },
               {
                 name: 'on_behalf_of',
                 type: 'string',
                 description:
                   'The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.',
+                nullable: true,
               },
               {
                 name: 'payment_settings',
@@ -2862,6 +2870,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Shipping details for the invoice. The invoice PDF uses <code>shipping_details</code> if set; otherwise it renders the shipping address from the customer.',
+                nullable: true,
                 children: [
                   {
                     name: 'address',
@@ -2924,6 +2933,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter.",
+                nullable: true,
               },
               {
                 name: 'subscription',
@@ -3030,6 +3040,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string attached to the object. Often useful for displaying to users. Referenced as "memo" in the dashboard.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -3044,6 +3055,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'The account tax IDs associated with the invoice. Only editable when the invoice is a draft.',
+                nullable: true,
               },
               {
                 name: 'application_fee_amount',
@@ -3124,12 +3136,14 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.',
+                nullable: true,
               },
               {
                 name: 'default_source',
                 type: 'string',
                 description:
                   'ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.',
+                nullable: true,
               },
               {
                 name: 'default_tax_rates',
@@ -3174,6 +3188,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'integer',
                 description:
                   'The date when this invoice is in effect. Same as <code>finalized_at</code> unless overwritten. When defined, this value replaces the system-generated "Date of issue" printed on the invoice PDF and receipt.',
+                nullable: true,
               },
               {
                 name: 'expand',
@@ -3185,6 +3200,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 name: 'footer',
                 type: 'string',
                 description: 'Footer to be displayed on the invoice.',
+                nullable: true,
               },
               {
                 name: 'issuer',
@@ -3213,12 +3229,14 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.',
+                nullable: true,
               },
               {
                 name: 'on_behalf_of',
                 type: 'string',
                 description:
                   'The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.',
+                nullable: true,
               },
               {
                 name: 'payment_settings',
@@ -3471,6 +3489,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'Shipping details for the invoice. The invoice PDF uses <code>shipping_details</code> if set; otherwise it renders the shipping address from the customer.',
+                nullable: true,
                 children: [
                   {
                     name: 'address',
@@ -3533,6 +3552,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter.",
+                nullable: true,
               },
               {
                 name: 'transfer_data',

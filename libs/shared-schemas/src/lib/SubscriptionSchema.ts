@@ -769,6 +769,7 @@ const SubscriptionWritableFields = {
     .number()
     .min(0)
     .max(100)
+    .nullable()
     .optional()
     .describe(
       "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account."
@@ -776,9 +777,11 @@ const SubscriptionWritableFields = {
   automatic_tax: CheckoutSessionAutomaticTaxSchema.optional().describe(
     'Automatic tax settings for this subscription.'
   ),
-  cancel_at: SubscriptionCancelAtSchema.optional().describe(
-    'A timestamp at which the subscription should cancel, or one of the special values `max_billed_until`, `max_period_end` or `min_period_end`.'
-  ),
+  cancel_at: SubscriptionCancelAtSchema.nullable()
+    .optional()
+    .describe(
+      'A timestamp at which the subscription should cancel, or one of the special values `max_billed_until`, `max_period_end` or `min_period_end`.'
+    ),
   cancel_at_period_end: z
     .boolean()
     .optional()
@@ -801,12 +804,14 @@ const SubscriptionWritableFields = {
     ),
   default_payment_method: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over `default_source`.'
     ),
   default_source: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state.'
@@ -814,6 +819,7 @@ const SubscriptionWritableFields = {
   description: z
     .string()
     .max(500)
+    .nullable()
     .optional()
     .describe(
       "The subscription's description, meant to be displayable to the customer. Maximum length is 500 characters."
@@ -830,6 +836,7 @@ const SubscriptionWritableFields = {
     ),
   on_behalf_of: z
     .string()
+    .nullable()
     .optional()
     .describe(
       "The account on behalf of which to charge, for each of the subscription's invoices."
@@ -838,9 +845,11 @@ const SubscriptionWritableFields = {
     'Payment settings to pass to invoices created by the subscription.'
   ),
   pending_invoice_item_interval:
-    SubscriptionPendingInvoiceItemIntervalSchema.optional().describe(
-      'Specifies an interval for how often to bill for any pending invoice items.'
-    ),
+    SubscriptionPendingInvoiceItemIntervalSchema.nullable()
+      .optional()
+      .describe(
+        'Specifies an interval for how often to bill for any pending invoice items.'
+      ),
   trial_end: SubscriptionTrialEndSchema.optional().describe(
     'Unix timestamp representing the end of the trial period the customer gets before being charged for the first time. Can also be the string `now` to end the trial immediately. Mutually exclusive with `trial_from_plan=true`.'
   ),

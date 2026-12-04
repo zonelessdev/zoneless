@@ -8111,7 +8111,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "discountable": {
                     "description": "Controls whether discounts apply to this invoice item. Defaults to false for prorations or negative invoice items, and true for all other invoice items.",
@@ -8234,7 +8241,14 @@
                   },
                   "tax_code": {
                     "description": "A tax code ID.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_rates": {
                     "description": "The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.",
@@ -8485,7 +8499,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string which you can attach to the invoice item. The description is displayed in the invoice for easy tracking.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "discountable": {
                     "description": "Controls whether discounts apply to this invoice item. Defaults to false for prorations or negative invoice items, and true for all other invoice items.",
@@ -8608,7 +8629,14 @@
                   },
                   "tax_code": {
                     "description": "A tax code ID.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_rates": {
                     "description": "The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item. Pass an empty string to remove previously-defined tax rates.",
@@ -8787,10 +8815,17 @@
                 "properties": {
                   "account_tax_ids": {
                     "description": "The account tax IDs associated with the invoice. Only editable when the invoice is a draft.",
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "application_fee_amount": {
                     "description": "A fee in the smallest currency unit that will be applied to the invoice and transferred to the application owner's account.",
@@ -8884,11 +8919,25 @@
                   },
                   "default_payment_method": {
                     "description": "ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_source": {
                     "description": "ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_tax_rates": {
                     "description": "The tax rates that will apply to any line item that does not have `tax_rates` set.",
@@ -8899,7 +8948,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users. Referenced as \"memo\" in the dashboard.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "discounts": {
                     "description": "The coupons and promotion codes to redeem into discounts for the invoice. If not specified, inherits the discount from the invoice's customer. Pass an empty string to avoid inheriting any discounts.",
@@ -8937,8 +8993,15 @@
                   },
                   "effective_at": {
                     "description": "The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated \"Date of issue\" printed on the invoice PDF and receipt.",
-                    "type": "integer",
-                    "exclusiveMinimum": 0
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -8949,7 +9012,14 @@
                   },
                   "footer": {
                     "description": "Footer to be displayed on the invoice.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "from_invoice": {
                     "description": "Revise an existing invoice. The new invoice will be created in `status=draft`.",
@@ -8994,12 +9064,26 @@
                   },
                   "number": {
                     "description": "Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.",
-                    "type": "string",
-                    "maxLength": 26
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 26
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "on_behalf_of": {
                     "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "payment_settings": {
                     "description": "Configuration settings for payment collection when the invoice is finalized.",
@@ -9211,54 +9295,68 @@
                   },
                   "shipping_details": {
                     "description": "Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
-                            "type": "string"
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            },
+                            "description": "Shipping address."
                           },
-                          "country": {
-                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
-                            "type": "string"
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Recipient name."
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
+                          "phone": {
+                            "description": "Recipient phone (including extension).",
                             "type": "string"
                           }
                         },
-                        "description": "Shipping address."
+                        "required": ["address", "name"]
                       },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Recipient name."
-                      },
-                      "phone": {
-                        "description": "Recipient phone (including extension).",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "statement_descriptor": {
                     "description": "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter.",
-                    "type": "string",
-                    "pattern": "[a-zA-Z]"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "[a-zA-Z]"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "subscription": {
                     "description": "The ID of the subscription to invoice, if any. If set, the created invoice only includes pending invoice items for that subscription. The subscription's billing cycle and regular subscription events aren't affected.",
@@ -9824,10 +9922,17 @@
                 "properties": {
                   "account_tax_ids": {
                     "description": "The account tax IDs associated with the invoice. Only editable when the invoice is a draft.",
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "application_fee_amount": {
                     "description": "A fee in the smallest currency unit that will be applied to the invoice and transferred to the application owner's account.",
@@ -9913,11 +10018,25 @@
                   },
                   "default_payment_method": {
                     "description": "ID of the default payment method for the invoice. It must belong to the customer associated with the invoice.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_source": {
                     "description": "ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_tax_rates": {
                     "description": "The tax rates that will apply to any line item that does not have `tax_rates` set. Pass an empty string to remove previously-defined tax rates.",
@@ -9936,7 +10055,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users. Referenced as \"memo\" in the dashboard.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "discounts": {
                     "description": "The discounts that will apply to the invoice. Pass an empty string to remove previously-defined discounts.",
@@ -9974,8 +10100,15 @@
                   },
                   "effective_at": {
                     "description": "The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated \"Date of issue\" printed on the invoice PDF and receipt.",
-                    "type": "integer",
-                    "exclusiveMinimum": 0
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -9986,7 +10119,14 @@
                   },
                   "footer": {
                     "description": "Footer to be displayed on the invoice.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "issuer": {
                     "description": "The connected account that issues the invoice. The invoice is presented with the branding and support information of the specified account.",
@@ -10013,12 +10153,26 @@
                   },
                   "number": {
                     "description": "Set the number for this invoice. If no number is present, one is assigned automatically when the invoice is finalized. Maximum length is 26 characters.",
-                    "type": "string",
-                    "maxLength": 26
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 26
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "on_behalf_of": {
                     "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "payment_settings": {
                     "description": "Configuration settings for payment collection when the invoice is finalized.",
@@ -10225,54 +10379,68 @@
                   },
                   "shipping_details": {
                     "description": "Shipping details for the invoice. The invoice PDF uses `shipping_details` if set; otherwise it renders the shipping address from the customer.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
-                            "type": "string"
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            },
+                            "description": "Shipping address."
                           },
-                          "country": {
-                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
-                            "type": "string"
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Recipient name."
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
+                          "phone": {
+                            "description": "Recipient phone (including extension).",
                             "type": "string"
                           }
                         },
-                        "description": "Shipping address."
+                        "required": ["address", "name"]
                       },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Recipient name."
-                      },
-                      "phone": {
-                        "description": "Recipient phone (including extension).",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "statement_descriptor": {
                     "description": "Extra information about a charge for the customer's payment statement or receipt. It must contain at least one letter.",
-                    "type": "string",
-                    "pattern": "[a-zA-Z]"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "[a-zA-Z]"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "transfer_data": {
                     "description": "If specified, the funds from the invoice will be transferred to the destination and the ID of the resulting transfer will be found on the invoice's charge. Pass an empty string to unset.",
@@ -18568,9 +18736,16 @@
                   },
                   "application_fee_percent": {
                     "description": "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account.",
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "automatic_tax": {
                     "description": "Automatic tax settings for this subscription.",
@@ -18758,15 +18933,22 @@
                     "description": "A timestamp at which the subscription should cancel, or one of the special values `max_billed_until`, `max_period_end` or `min_period_end`.",
                     "anyOf": [
                       {
-                        "type": "integer"
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "max_billed_until",
+                              "max_period_end",
+                              "min_period_end"
+                            ]
+                          }
+                        ]
                       },
                       {
-                        "type": "string",
-                        "enum": [
-                          "max_billed_until",
-                          "max_period_end",
-                          "min_period_end"
-                        ]
+                        "type": "null"
                       }
                     ]
                   },
@@ -18803,11 +18985,25 @@
                   },
                   "default_payment_method": {
                     "description": "ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over `default_source`.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_source": {
                     "description": "ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_tax_rates": {
                     "description": "The tax rates that will apply to any subscription item that does not have `tax_rates` set.",
@@ -18818,8 +19014,15 @@
                   },
                   "description": {
                     "description": "The subscription's description, meant to be displayable to the customer. Maximum length is 500 characters.",
-                    "type": "string",
-                    "maxLength": 500
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "discounts": {
                     "description": "The coupons, promotion codes, or existing discounts to apply to this subscription. Pass exactly one of `coupon`, `discount`, or `promotion_code` per entry.",
@@ -19054,7 +19257,14 @@
                   },
                   "on_behalf_of": {
                     "description": "The account on behalf of which to charge, for each of the subscription's invoices.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "payment_behavior": {
                     "description": "Only applies when `collection_method` is `charge_automatically`. Controls how to handle the initial payment. `allow_incomplete` creates the subscription in `incomplete` status if the first payment fails. `default_incomplete` creates it in `incomplete` status if the first payment requires action or fails. `error_if_incomplete` returns an HTTP 402 error if the first payment fails.",
@@ -19107,20 +19317,27 @@
                   },
                   "pending_invoice_item_interval": {
                     "description": "Specifies an interval for how often to bill for any pending invoice items.",
-                    "type": "object",
-                    "properties": {
-                      "interval": {
-                        "type": "string",
-                        "enum": ["hour", "day", "week", "month", "year"],
-                        "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "interval": {
+                            "type": "string",
+                            "enum": ["hour", "day", "week", "month", "year"],
+                            "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
+                          },
+                          "interval_count": {
+                            "description": "The number of intervals between invoices.",
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": ["interval"]
                       },
-                      "interval_count": {
-                        "description": "The number of intervals between invoices.",
-                        "type": "integer",
-                        "exclusiveMinimum": 0
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["interval"]
+                    ]
                   },
                   "proration_behavior": {
                     "description": "Determines how to handle prorations when `billing_cycle_anchor` is set or when the subscription start date is backdated. Defaults to `create_prorations`.",
@@ -19905,9 +20122,16 @@
                   },
                   "application_fee_percent": {
                     "description": "A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's account.",
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "automatic_tax": {
                     "description": "Automatic tax settings for this subscription.",
@@ -20039,15 +20263,22 @@
                     "description": "A timestamp at which the subscription should cancel, or one of the special values `max_billed_until`, `max_period_end` or `min_period_end`.",
                     "anyOf": [
                       {
-                        "type": "integer"
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "max_billed_until",
+                              "max_period_end",
+                              "min_period_end"
+                            ]
+                          }
+                        ]
                       },
                       {
-                        "type": "string",
-                        "enum": [
-                          "max_billed_until",
-                          "max_period_end",
-                          "min_period_end"
-                        ]
+                        "type": "null"
                       }
                     ]
                   },
@@ -20091,11 +20322,25 @@
                   },
                   "default_payment_method": {
                     "description": "ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over `default_source`.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_source": {
                     "description": "ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "default_tax_rates": {
                     "description": "The tax rates that will apply to any subscription item that does not have `tax_rates` set. Pass an empty string to remove previously-defined tax rates.",
@@ -20114,8 +20359,15 @@
                   },
                   "description": {
                     "description": "The subscription's description, meant to be displayable to the customer. Maximum length is 500 characters.",
-                    "type": "string",
-                    "maxLength": 500
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "discounts": {
                     "description": "The coupons, promotion codes, or existing discounts to apply to this subscription. Pass exactly one of `coupon`, `discount`, or `promotion_code` per entry. Pass an empty string to clear the subscription's discounts. An empty array leaves discounts unchanged; a populated array overwrites them.",
@@ -20383,7 +20635,14 @@
                   },
                   "on_behalf_of": {
                     "description": "The account on behalf of which to charge, for each of the subscription's invoices.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "pause_collection": {
                     "description": "If specified, payment collection for this subscription is paused. Pass an empty string to resume payment collection.",
@@ -20465,20 +20724,27 @@
                   },
                   "pending_invoice_item_interval": {
                     "description": "Specifies an interval for how often to bill for any pending invoice items.",
-                    "type": "object",
-                    "properties": {
-                      "interval": {
-                        "type": "string",
-                        "enum": ["hour", "day", "week", "month", "year"],
-                        "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "interval": {
+                            "type": "string",
+                            "enum": ["hour", "day", "week", "month", "year"],
+                            "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
+                          },
+                          "interval_count": {
+                            "description": "The number of intervals between invoices.",
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": ["interval"]
                       },
-                      "interval_count": {
-                        "description": "The number of intervals between invoices.",
-                        "type": "integer",
-                        "exclusiveMinimum": 0
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["interval"]
+                    ]
                   },
                   "proration_behavior": {
                     "description": "Determines how to handle prorations when the billing cycle changes or when items are updated.",

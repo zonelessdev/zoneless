@@ -339,6 +339,28 @@ describe('InvoiceModule', () => {
       );
     });
 
+    it('should unset the fields given as null', async () => {
+      const existing = DraftInvoice({
+        description: 'April retainer',
+        footer: 'Thank you',
+      });
+      mockDb.Get = jest.fn().mockResolvedValue(existing);
+
+      await module.UpdateInvoice(existing.id, {
+        description: null,
+        footer: null,
+        shipping_details: null,
+        effective_at: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Invoices', existing.id, {
+        description: null,
+        footer: null,
+        shipping_details: null,
+        effective_at: null,
+      });
+    });
+
     it('should reject draft-only fields on a finalized invoice', async () => {
       mockDb.Get = jest
         .fn()
