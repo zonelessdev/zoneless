@@ -459,14 +459,14 @@
                     "description": "The identifier of the account to create an account link for."
                   },
                   "refresh_url": {
+                    "description": "The URL the user will be redirected to if the account link is expired, has been previously visited, or is otherwise invalid. It should generate a new account link with the same parameters and redirect the user to that link's URL.",
                     "type": "string",
-                    "format": "uri",
-                    "description": "The URL the user will be redirected to if the account link is expired, has been previously visited, or is otherwise invalid. It should generate a new account link with the same parameters and redirect the user to that link's URL."
+                    "format": "uri"
                   },
                   "return_url": {
+                    "description": "The URL that the user will be redirected to upon leaving or completing the linked flow.",
                     "type": "string",
-                    "format": "uri",
-                    "description": "The URL that the user will be redirected to upon leaving or completing the linked flow."
+                    "format": "uri"
                   },
                   "type": {
                     "type": "string",
@@ -478,7 +478,7 @@
                     }
                   }
                 },
-                "required": ["account", "type", "refresh_url", "return_url"]
+                "required": ["account", "type"]
               },
               "example": {
                 "account": "acct_z_1Nv0FGQ9RKHgCVdK",

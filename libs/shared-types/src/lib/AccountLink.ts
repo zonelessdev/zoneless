@@ -60,11 +60,11 @@ export interface AccountLinkRecord extends AccountLink {
   /** The type of account link */
   type: AccountLinkType;
 
-  /** URL to redirect to if link is expired or invalid */
-  refresh_url: string;
+  /** URL to redirect to if link is expired or invalid, if one was given */
+  refresh_url: string | null;
 
-  /** URL to redirect to when user completes or leaves the flow */
-  return_url: string;
+  /** URL to redirect to when user completes or leaves the flow, if one was given */
+  return_url: string | null;
 
   /** Whether this link has been used */
   consumed: boolean;

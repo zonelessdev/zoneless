@@ -141,8 +141,8 @@ router.post(
     if (linkType === 'account_link') {
       const accountLink = link as AccountLinkRecord;
       context.link_type = accountLink.type;
-      context.return_url = accountLink.return_url;
-      context.refresh_url = accountLink.refresh_url;
+      context.return_url = accountLink.return_url ?? undefined;
+      context.refresh_url = accountLink.refresh_url ?? undefined;
     }
 
     res.json({ token: sessionToken, context });

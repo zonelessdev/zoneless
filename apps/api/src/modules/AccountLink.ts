@@ -45,15 +45,15 @@ export class AccountLinkModule {
    *
    * @param account - The identifier of the account to create an account link for
    * @param type - The type of account link (account_onboarding or account_update)
-   * @param refreshUrl - URL to redirect to if link is expired/invalid
-   * @param returnUrl - URL to redirect to upon leaving or completing the flow
+   * @param refreshUrl - URL to redirect to if link is expired/invalid, if any
+   * @param returnUrl - URL to redirect to upon leaving or completing the flow, if any
    * @returns The AccountLink API response (Stripe-compatible)
    */
   async CreateAccountLink(
     account: string,
     type: AccountLinkType,
-    refreshUrl: string,
-    returnUrl: string
+    refreshUrl?: string,
+    returnUrl?: string
   ): Promise<AccountLink> {
     const record = this.CreateAccountLinkRecord(
       account,
@@ -72,8 +72,8 @@ export class AccountLinkModule {
   CreateAccountLinkRecord(
     account: string,
     type: AccountLinkType,
-    refreshUrl: string,
-    returnUrl: string
+    refreshUrl?: string,
+    returnUrl?: string
   ): AccountLinkRecord {
     const { dashboardUrl } = GetAppConfig();
     const timestamp = Now();
@@ -90,8 +90,8 @@ export class AccountLinkModule {
       token: token,
       account: account,
       type: type,
-      refresh_url: refreshUrl,
-      return_url: returnUrl,
+      refresh_url: refreshUrl ?? null,
+      return_url: returnUrl ?? null,
       consumed: false,
     };
 

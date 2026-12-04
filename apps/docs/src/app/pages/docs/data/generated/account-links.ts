@@ -115,14 +115,12 @@ export const ACCOUNT_LINKS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The URL the user will be redirected to if the account link is expired, has been previously visited, or is otherwise invalid. It should generate a new account link with the same parameters and redirect the user to that link's URL.",
-                required: true,
               },
               {
                 name: 'return_url',
                 type: 'string',
                 description:
                   'The URL that the user will be redirected to upon leaving or completing the linked flow.',
-                required: true,
               },
               {
                 name: 'type',
