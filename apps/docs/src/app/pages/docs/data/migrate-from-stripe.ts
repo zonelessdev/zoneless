@@ -220,7 +220,7 @@ $account = $zoneless->accounts->create([
         { type: 'heading', level: 3, text: 'Requests without an SDK' },
         {
           type: 'paragraph',
-          text: 'Code that calls the API directly can keep the form of its requests. The API reads a form-encoded body as Stripe does, with brackets for what is nested, such as <code>line_items[0][quantity]=2</code>, and it reads a JSON body too. The key can stay in <code>Authorization: Bearer</code>.',
+          text: 'Code that calls the API directly can keep the form of its requests. The API reads a form-encoded body as Stripe does, with brackets for what is nested, such as <code>line_items[0][quantity]=2</code>, and it reads a JSON body too. It reads the parameters of a <code>DELETE</code> from the query string or from a body. The key can stay in <code>Authorization: Bearer</code>.',
           html: true,
         },
         { type: 'heading', level: 3, text: 'Cloud or self-hosted' },
