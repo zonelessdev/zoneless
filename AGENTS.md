@@ -50,9 +50,9 @@ A Node example calls the method the Node SDK has for the operation, and a test f
 
 After changing the spec, run `npx nx run node-sdk:generate`. `npx nx test node-sdk` fails when the generated files are out of date. It also calls the method of every operation in the spec and checks the request it sends. `npx nx e2e api-e2e` runs the SDK against the API in [`node-sdk.spec.ts`](apps/api-e2e/src/api/node-sdk.spec.ts).
 
-The tests also make each call through Stripe's own SDK, a dev dependency, and compare the two requests, so a method name or an argument order Stripe does not have fails them. An endpoint flagged as an extension in the spec is left out.
+The tests also make each call through Stripe's own SDK, a dev dependency, and compare the two requests, so a method name or an argument order Stripe does not have fails them. They compare the errors the two SDKs throw for the same response as well. An endpoint flagged as an extension in the spec is left out.
 
-What the spec has no place for is written by hand in [`src/resources`](sdks/node/src/resources): a class there with the name of a generated one extends it, as [`Payouts.ts`](sdks/node/src/resources/Payouts.ts) does with the helpers that sign a batch. The HTTP client, the paging of lists, the webhook verifier and the `Zoneless` class are hand-written too.
+What the spec has no place for is written by hand in [`src/resources`](sdks/node/src/resources): a class there with the name of a generated one extends it, as [`Payouts.ts`](sdks/node/src/resources/Payouts.ts) does with the helpers that sign a batch. The HTTP client, the paging of lists, the error classes, the webhook verifier and the `Zoneless` class are hand-written too.
 
 Docs Node snippets are generated from the same method names, so they match the SDK.
 

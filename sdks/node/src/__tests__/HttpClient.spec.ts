@@ -1,4 +1,4 @@
-import { HttpClient, ZonelessApiError } from '../HttpClient';
+import { HttpClient } from '../HttpClient';
 
 describe('HttpClient', () => {
   const originalFetch = global.fetch;
@@ -77,37 +77,5 @@ describe('HttpClient', () => {
       'types[1]': 'payout.failed',
       active: 'false',
     });
-  });
-
-  it('throws ZonelessApiError for JSON error responses', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      json: async () => ({
-        error: {
-          type: 'invalid_request_error',
-          message: 'Email is required',
-          code: 'parameter_missing',
-          param: 'email',
-        },
-      }),
-    });
-
-    const client = new HttpClient({
-      apiKey: 'sk_test_z_key',
-      baseUrl: 'https://api.example.com',
-    });
-
-    await expect(client.Get('/accounts/acct_1')).rejects.toMatchObject({
-      name: 'ZonelessApiError',
-      type: 'invalid_request_error',
-      message: 'Email is required',
-      code: 'parameter_missing',
-      param: 'email',
-      statusCode: 400,
-    });
-    await expect(client.Get('/accounts/acct_1')).rejects.toBeInstanceOf(
-      ZonelessApiError
-    );
   });
 });

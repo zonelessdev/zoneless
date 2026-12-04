@@ -227,7 +227,7 @@ export const ERRORS_PAGE: DocPage = {
         { type: 'heading', level: 2, text: 'Handling errors' },
         {
           type: 'paragraph',
-          text: 'The Zoneless Node.js SDK raises exceptions for API errors, letting you handle them with <code>try/catch</code>. The error object contains <code>message</code>, <code>type</code>, and <code>statusCode</code> properties.',
+          text: 'The Node.js SDK throws an error for a request that fails. Its class says what went wrong: <code>ZonelessInvalidRequestError</code>, <code>ZonelessAuthenticationError</code>, <code>ZonelessPermissionError</code>, <code>ZonelessRateLimitError</code>, <code>ZonelessIdempotencyError</code>, <code>ZonelessAPIError</code>, or <code>ZonelessConnectionError</code> when the request never reached the API. All of them extend <code>ZonelessError</code>. The error has the <code>statusCode</code> and <code>requestId</code> of the response, and the type the API returned as <code>rawType</code>.',
           html: true,
         },
       ],
@@ -260,9 +260,13 @@ const zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.co
 try {
   const account = await zoneless.accounts.retrieve('acct_z_invalid');
 } catch (error) {
-  console.log(error.statusCode); // 404
-  console.log(error.type);       // "resource_missing"
-  console.log(error.message);    // "Account not found"
+  if (error instanceof Zoneless.errors.ZonelessInvalidRequestError) {
+    console.log(error.statusCode); // 404
+    console.log(error.rawType);    // "resource_missing"
+    console.log(error.message);    // "Account not found"
+  } else {
+    throw error;
+  }
 }`,
             },
           ],

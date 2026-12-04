@@ -1,8 +1,6 @@
 import crypto from 'node:crypto';
-import {
-  Webhooks,
-  WebhookSignatureVerificationError,
-} from '../resources/Webhooks';
+import { ZonelessSignatureVerificationError } from '../Error';
+import { Webhooks } from '../resources/Webhooks';
 
 function SignPayload(
   payload: string,
@@ -36,9 +34,10 @@ describe('Webhooks', () => {
   });
 
   it('rejects an invalid signature', () => {
-    const timestamp = Math.floor(Date.now() / 1000);
-    expect(() =>
-      webhooks.constructEvent(payload, `t=${timestamp},v1=deadbeef`, secret)
-    ).toThrow(WebhookSignatureVerificationError);
+    const header = `t=${Math.floor(Date.now() / 1000)},v1=deadbeef`;
+    const Construct = () => webhooks.constructEvent(payload, header, secret);
+
+    expect(Construct).toThrow(ZonelessSignatureVerificationError);
+    expect(Construct).toThrow(expect.objectContaining({ header, payload }));
   });
 });

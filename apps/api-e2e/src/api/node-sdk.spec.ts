@@ -1,4 +1,4 @@
-import { Zoneless, ZonelessApiError } from '@zoneless/node';
+import { Zoneless } from '@zoneless/node';
 import { CreatePlatform, NewWalletAddress, Platform } from '../support/Api';
 import { API_URL } from '../support/Config';
 import { WebhookListener } from '../support/WebhookListener';
@@ -109,9 +109,15 @@ describe('Node SDK', () => {
       new Zoneless('sk_z_wrong', API_URL).customers.list()
     );
 
-    expect(missing).toBeInstanceOf(ZonelessApiError);
-    expect(missing).toMatchObject({ statusCode: 404 });
+    const { errors } = Zoneless;
+    expect(missing).toBeInstanceOf(errors.ZonelessInvalidRequestError);
+    expect(missing).toMatchObject({
+      statusCode: 404,
+      requestId: expect.any(String),
+    });
+    expect(invalid).toBeInstanceOf(errors.ZonelessInvalidRequestError);
     expect(invalid).toMatchObject({ statusCode: 400 });
+    expect(unauthorized).toBeInstanceOf(errors.ZonelessAuthenticationError);
     expect(unauthorized).toMatchObject({ statusCode: 401 });
   });
 
