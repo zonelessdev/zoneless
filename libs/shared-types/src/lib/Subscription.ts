@@ -376,7 +376,7 @@ export interface SubscriptionBillingScheduleBillUntil {
 export interface SubscriptionBillingScheduleDuration {
   /**
    * Specifies billing duration. One of `hour`, `day`, `week`, `month`, or `year`.
-   * @zoneless_extension
+   * @zoneless_extension_value hour
    * @value hour Billed every hour.
    * @value day Billed daily.
    * @value week Billed weekly.
@@ -555,7 +555,7 @@ export interface SubscriptionPaymentSettings {
 export interface SubscriptionPendingInvoiceItemInterval {
   /**
    * Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`.
-   * @zoneless_extension
+   * @zoneless_extension_value hour
    * @value hour Billed every hour.
    * @value day Billed daily.
    * @value week Billed weekly.

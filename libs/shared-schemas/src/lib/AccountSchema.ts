@@ -378,18 +378,18 @@ const ControllerSchema = z
       .describe('Configuration for who pays fees for this account.'),
     losses: z
       .object({
-        payments: z
-          .enum(['application', 'zoneless'])
-          .describe(
-            'Who is liable for negative balances. Defaults to `application` (your platform).'
-          ),
+        payments: z.enum(['application', 'zoneless']).meta({
+          description:
+            'Who is liable for negative balances. Defaults to `application` (your platform).',
+          'x-zoneless-extension-values': ['zoneless'],
+        }),
       })
       .describe('Negative balance liability configuration.'),
-    requirement_collection: z
-      .enum(['application', 'zoneless'])
-      .describe(
-        'Who is responsible for collecting the information this account is required to provide: your platform (`application`) or Zoneless (`zoneless`).'
-      ),
+    requirement_collection: z.enum(['application', 'zoneless']).meta({
+      description:
+        'Who is responsible for collecting the information this account is required to provide: your platform (`application`) or Zoneless (`zoneless`).',
+      'x-zoneless-extension-values': ['zoneless'],
+    }),
     zoneless_dashboard: z
       .object({
         type: z.enum(['express', 'full', 'none']).meta({

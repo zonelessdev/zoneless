@@ -1,8 +1,8 @@
 import { Product } from './Product';
 
 /**
- * Billing frequency for a recurring price.
- * @zoneless_extension Includes `hour` (not in Stripe) for Solana subscription periods.
+ * Billing frequency for a recurring price. Stripe has no `hour`: it is for
+ * subscription periods on Solana.
  */
 export type RecurringInterval = 'hour' | 'day' | 'week' | 'month' | 'year';
 
@@ -29,11 +29,12 @@ export interface Price {
   recurring: {
     /**
      * The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`.
-     * @value hour Billed hourly. A Zoneless extension, for subscription periods on Solana.
+     * @value hour Billed hourly, for subscription periods on Solana.
      * @value day Billed daily.
      * @value week Billed weekly.
      * @value month Billed monthly.
      * @value year Billed yearly.
+     * @zoneless_extension_value hour
      */
     interval: RecurringInterval;
     /**

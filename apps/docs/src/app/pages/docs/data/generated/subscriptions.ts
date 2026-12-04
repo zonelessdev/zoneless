@@ -512,11 +512,12 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                             name: 'interval',
                             type: 'enum',
                             description:
-                              '<strong>Zoneless extension:</strong> Specifies billing duration. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
+                              'Specifies billing duration. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                             enumValues: [
                               {
                                 value: 'hour',
-                                description: 'Billed every hour.',
+                                description:
+                                  '<strong>Zoneless extension:</strong> Billed every hour.',
                               },
                               { value: 'day', description: 'Billed daily.' },
                               { value: 'week', description: 'Billed weekly.' },
@@ -1016,9 +1017,13 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                     name: 'interval',
                     type: 'enum',
                     description:
-                      '<strong>Zoneless extension:</strong> Specifies invoicing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
+                      'Specifies invoicing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                     enumValues: [
-                      { value: 'hour', description: 'Billed every hour.' },
+                      {
+                        value: 'hour',
+                        description:
+                          '<strong>Zoneless extension:</strong> Billed every hour.',
+                      },
                       { value: 'day', description: 'Billed daily.' },
                       { value: 'week', description: 'Billed weekly.' },
                       { value: 'month', description: 'Billed monthly.' },
@@ -1448,7 +1453,11 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                               'Specifies billing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                             required: true,
                             enumValues: [
-                              'hour',
+                              {
+                                value: 'hour',
+                                description:
+                                  '<strong>Zoneless extension:</strong>',
+                              },
                               'day',
                               'week',
                               'month',
@@ -1910,7 +1919,11 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                               'Specifies billing duration. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                             required: true,
                             enumValues: [
-                              'hour',
+                              {
+                                value: 'hour',
+                                description:
+                                  '<strong>Zoneless extension:</strong>',
+                              },
                               'day',
                               'week',
                               'month',
@@ -2184,7 +2197,16 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                     description:
                       'Specifies invoicing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                     required: true,
-                    enumValues: ['hour', 'day', 'week', 'month', 'year'],
+                    enumValues: [
+                      {
+                        value: 'hour',
+                        description: '<strong>Zoneless extension:</strong>',
+                      },
+                      'day',
+                      'week',
+                      'month',
+                      'year',
+                    ],
                   },
                   {
                     name: 'interval_count',
@@ -2434,7 +2456,11 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                               'Specifies billing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                             required: true,
                             enumValues: [
-                              'hour',
+                              {
+                                value: 'hour',
+                                description:
+                                  '<strong>Zoneless extension:</strong>',
+                              },
                               'day',
                               'week',
                               'month',
@@ -2857,7 +2883,11 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                               'Specifies billing duration. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                             required: true,
                             enumValues: [
-                              'hour',
+                              {
+                                value: 'hour',
+                                description:
+                                  '<strong>Zoneless extension:</strong>',
+                              },
                               'day',
                               'week',
                               'month',
@@ -3119,7 +3149,16 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                     description:
                       'Specifies invoicing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                     required: true,
-                    enumValues: ['hour', 'day', 'week', 'month', 'year'],
+                    enumValues: [
+                      {
+                        value: 'hour',
+                        description: '<strong>Zoneless extension:</strong>',
+                      },
+                      'day',
+                      'week',
+                      'month',
+                      'year',
+                    ],
                   },
                   {
                     name: 'interval_count',

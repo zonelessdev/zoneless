@@ -207,7 +207,11 @@ const zoneless = Spec(
       limits: {
         anyOf: [{ $ref: '#/components/schemas/Limits' }, { type: 'null' }],
       },
-      status: { type: ['string', 'null'], enum: ['new', 'verified', null] },
+      status: {
+        type: ['string', 'null'],
+        enum: ['new', 'verified', 'archived', null],
+        'x-zoneless-extension-values': ['archived'],
+      },
       chain: { type: 'string', 'x-zoneless-extension': true },
       nickname: { type: 'string' },
     }),
@@ -222,6 +226,12 @@ const Sent = (operationId: string) => ({
 zoneless.webhooks = {
   'wallet.created': Sent('WebhookWalletCreated'),
   'wallet.synced': Sent('WebhookWalletSynced'),
+  'wallet.drained': {
+    post: {
+      ...Sent('WebhookWalletDrained').post,
+      'x-zoneless-extension': true,
+    },
+  },
 };
 
 describe('CompareSpecs', () => {
@@ -250,6 +260,7 @@ describe('CompareSpecs', () => {
     expect(report.events).toEqual({
       stripeOnly: ['wallet.frozen'],
       zonelessOnly: ['wallet.synced'],
+      extensions: ['wallet.drained'],
     });
   });
 
@@ -286,7 +297,8 @@ describe('CompareSpecs', () => {
           stripeOnly: ['limits.monthly'],
           notApplicable: 0,
           zonelessOnly: ['nickname'],
-          extensions: ['chain'],
+          // A value flagged as an extension is declared, and is not a difference.
+          extensions: ['status: archived', 'chain'],
           changed: [
             {
               path: 'status',

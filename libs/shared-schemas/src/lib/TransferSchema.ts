@@ -41,9 +41,11 @@ export const CreateTransferSchema = z.object({
   source_type: z
     .enum(['bank_account', 'card', 'fpx', 'wallet'])
     .optional()
-    .describe(
-      "The source balance to use for this transfer. Defaults to `wallet`, the platform's USDC wallet balance.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx`. Zoneless only uses `wallet`. The other values are accepted for migration compatibility but should not be used."
-    ),
+    .meta({
+      description:
+        "The source balance to use for this transfer. Defaults to `wallet`, the platform's USDC wallet balance.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx`. Zoneless only uses `wallet`. The other values are accepted for migration compatibility but should not be used.",
+      'x-zoneless-extension-values': ['wallet'],
+    }),
   transfer_group: z
     .string()
     .optional()

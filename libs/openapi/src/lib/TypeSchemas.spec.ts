@@ -115,6 +115,13 @@ describe('TypeSchemas', () => {
     expect(properties['mode']['x-enumDescriptions']).toBeUndefined();
   });
 
+  it('flags the values of an enum that Stripe does not have', () => {
+    expect(properties['status']['x-zoneless-extension-values']).toEqual([
+      'verified',
+    ]);
+    expect(properties['mode']['x-zoneless-extension-values']).toBeUndefined();
+  });
+
   it('flags Zoneless extensions', () => {
     expect(properties['network']).toEqual({
       description: 'The Solana network the wallet is on.',

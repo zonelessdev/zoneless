@@ -4,16 +4,12 @@ import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 
 /**
- * Billing frequency for a recurring price.
- * @zoneless_extension Includes `hour` (not in Stripe) for Solana subscription periods.
+ * Billing frequency for a recurring price. Stripe has no `hour`: it is for
+ * subscription periods on Solana.
  */
-export const RecurringIntervalSchema = z.enum([
-  'hour',
-  'day',
-  'week',
-  'month',
-  'year',
-]);
+export const RecurringIntervalSchema = z
+  .enum(['hour', 'day', 'week', 'month', 'year'])
+  .meta({ 'x-zoneless-extension-values': ['hour'] });
 export type RecurringIntervalInput = z.infer<typeof RecurringIntervalSchema>;
 
 const UNIT_AMOUNT_DESCRIPTION =

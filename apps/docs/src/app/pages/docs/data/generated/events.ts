@@ -387,7 +387,7 @@ export const EVENTS_PAGES: DocPage[] = [
                 name: 'account.created',
                 type: 'Account',
                 description:
-                  'Occurs whenever a connected account is created. <code>data.object</code> is an <a href="/accounts/object">Account</a>.',
+                  '<strong>Zoneless extension:</strong> Occurs whenever a connected account is created. <code>data.object</code> is an <a href="/accounts/object">Account</a>.',
               },
               {
                 name: 'account.updated',
@@ -399,18 +399,19 @@ export const EVENTS_PAGES: DocPage[] = [
                 name: 'api_key.created',
                 type: 'ApiKey',
                 description:
-                  'Occurs whenever a new API key is created for the platform.',
+                  '<strong>Zoneless extension:</strong> Occurs whenever a new API key is created for the platform.',
               },
               {
                 name: 'api_key.updated',
                 type: 'ApiKey',
                 description:
-                  'Occurs whenever an API key is updated (e.g., name changed or rolled).',
+                  '<strong>Zoneless extension:</strong> Occurs whenever an API key is updated (e.g., name changed or rolled).',
               },
               {
                 name: 'api_key.deleted',
                 type: 'ApiKey',
-                description: 'Occurs whenever an API key is deleted.',
+                description:
+                  '<strong>Zoneless extension:</strong> Occurs whenever an API key is deleted.',
               },
               {
                 name: 'balance.available',
@@ -422,7 +423,7 @@ export const EVENTS_PAGES: DocPage[] = [
                 name: 'balance_transaction.created',
                 type: 'Balance Transaction',
                 description:
-                  'Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.). <code>data.object</code> is a <a href="/balance-transactions/object">Balance Transaction</a>.',
+                  '<strong>Zoneless extension:</strong> Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.). <code>data.object</code> is a <a href="/balance-transactions/object">Balance Transaction</a>.',
               },
               {
                 name: 'charge.captured',
@@ -686,7 +687,7 @@ export const EVENTS_PAGES: DocPage[] = [
                 name: 'payment_intent.updated',
                 type: 'PaymentIntent',
                 description:
-                  'Occurs when a PaymentIntent is updated. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
+                  '<strong>Zoneless extension:</strong> Occurs when a PaymentIntent is updated. <code>data.object</code> is a <a href="/payment-intents/object">PaymentIntent</a>.',
               },
               {
                 name: 'payment_intent.canceled',

@@ -102,7 +102,10 @@ export const ListTopUpsSchema = z.object({
   status: z
     .enum(['canceled', 'failed', 'pending', 'reversed', 'succeeded'])
     .optional()
-    .describe('Only return top-ups that have the given status.'),
+    .meta({
+      description: 'Only return top-ups that have the given status.',
+      'x-zoneless-extension-values': ['reversed'],
+    }),
   amount: CreatedFilterSchema.optional().describe(
     'Only return top-ups whose `amount` falls in the given range.'
   ),

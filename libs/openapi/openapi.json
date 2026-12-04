@@ -695,7 +695,8 @@
                           "payments": {
                             "type": "string",
                             "enum": ["application", "zoneless"],
-                            "description": "Who is liable for negative balances. Defaults to `application` (your platform)."
+                            "description": "Who is liable for negative balances. Defaults to `application` (your platform).",
+                            "x-zoneless-extension-values": ["zoneless"]
                           }
                         },
                         "required": ["payments"],
@@ -704,7 +705,8 @@
                       "requirement_collection": {
                         "type": "string",
                         "enum": ["application", "zoneless"],
-                        "description": "Who is responsible for collecting the information this account is required to provide: your platform (`application`) or Zoneless (`zoneless`)."
+                        "description": "Who is responsible for collecting the information this account is required to provide: your platform (`application`) or Zoneless (`zoneless`).",
+                        "x-zoneless-extension-values": ["zoneless"]
                       },
                       "zoneless_dashboard": {
                         "type": "object",
@@ -4038,6 +4040,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -5306,6 +5309,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -13452,6 +13456,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -17313,6 +17318,7 @@
                       "interval": {
                         "type": "string",
                         "enum": ["hour", "day", "week", "month", "year"],
+                        "x-zoneless-extension-values": ["hour"],
                         "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`."
                       },
                       "interval_count": {
@@ -17575,7 +17581,8 @@
                 "interval": {
                   "description": "Filter by billing frequency. One of `hour`, `day`, `week`, `month` or `year`.",
                   "type": "string",
-                  "enum": ["hour", "day", "week", "month", "year"]
+                  "enum": ["hour", "day", "week", "month", "year"],
+                  "x-zoneless-extension-values": ["hour"]
                 },
                 "meter": {
                   "description": "Filter by the price's meter.",
@@ -18110,6 +18117,7 @@
                           "interval": {
                             "type": "string",
                             "enum": ["hour", "day", "week", "month", "year"],
+                            "x-zoneless-extension-values": ["hour"],
                             "description": "The frequency at which a subscription is billed. One of `hour`, `day`, `week`, `month` or `year`."
                           },
                           "interval_count": {
@@ -19064,6 +19072,7 @@
                           "interval": {
                             "type": "string",
                             "enum": ["hour", "day", "week", "month", "year"],
+                            "x-zoneless-extension-values": ["hour"],
                             "description": "Specifies billing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
                           },
                           "interval_count": {
@@ -19412,6 +19421,7 @@
                           "interval": {
                             "type": "string",
                             "enum": ["hour", "day", "week", "month", "year"],
+                            "x-zoneless-extension-values": ["hour"],
                             "description": "Specifies billing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
                           },
                           "interval_count": {
@@ -19956,6 +19966,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "Specifies billing duration. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -20286,6 +20297,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "Specifies billing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -20425,6 +20437,7 @@
                           "interval": {
                             "type": "string",
                             "enum": ["hour", "day", "week", "month", "year"],
+                            "x-zoneless-extension-values": ["hour"],
                             "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
                           },
                           "interval_count": {
@@ -21322,6 +21335,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "Specifies billing duration. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -21699,6 +21713,7 @@
                                     "month",
                                     "year"
                                   ],
+                                  "x-zoneless-extension-values": ["hour"],
                                   "description": "Specifies billing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
                                 },
                                 "interval_count": {
@@ -21874,6 +21889,7 @@
                           "interval": {
                             "type": "string",
                             "enum": ["hour", "day", "week", "month", "year"],
+                            "x-zoneless-extension-values": ["hour"],
                             "description": "Specifies invoicing frequency. One of `hour`, `day`, `week`, `month`, or `year`."
                           },
                           "interval_count": {
@@ -22391,6 +22407,7 @@
             "required": false,
             "description": "Only return top-ups that have the given status.",
             "schema": {
+              "x-zoneless-extension-values": ["reversed"],
               "type": "string",
               "enum": ["canceled", "failed", "pending", "reversed", "succeeded"]
             }
@@ -22718,6 +22735,7 @@
                   },
                   "source_type": {
                     "description": "The source balance to use for this transfer. Defaults to `wallet`, the platform's USDC wallet balance.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx`. Zoneless only uses `wallet`. The other values are accepted for migration compatibility but should not be used.",
+                    "x-zoneless-extension-values": ["wallet"],
                     "type": "string",
                     "enum": ["bank_account", "card", "fpx", "wallet"]
                   },
@@ -23491,6 +23509,7 @@
         "operationId": "WebhookAccountCreated",
         "summary": "account.created",
         "description": "Occurs whenever a connected account is created.",
+        "x-zoneless-extension": true,
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -23589,6 +23608,7 @@
         "operationId": "WebhookApiKeyCreated",
         "summary": "api_key.created",
         "description": "Occurs whenever a new API key is created for the platform.",
+        "x-zoneless-extension": true,
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -23638,6 +23658,7 @@
         "operationId": "WebhookApiKeyUpdated",
         "summary": "api_key.updated",
         "description": "Occurs whenever an API key is updated (e.g., name changed or rolled).",
+        "x-zoneless-extension": true,
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -23687,6 +23708,7 @@
         "operationId": "WebhookApiKeyDeleted",
         "summary": "api_key.deleted",
         "description": "Occurs whenever an API key is deleted.",
+        "x-zoneless-extension": true,
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -23785,6 +23807,7 @@
         "operationId": "WebhookBalanceTransactionCreated",
         "summary": "balance_transaction.created",
         "description": "Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.).",
+        "x-zoneless-extension": true,
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -25941,6 +25964,7 @@
         "operationId": "WebhookPaymentIntentUpdated",
         "summary": "payment_intent.updated",
         "description": "Occurs when a PaymentIntent is updated.",
+        "x-zoneless-extension": true,
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -27863,7 +27887,8 @@
               "payments": {
                 "description": "A value indicating who is liable for losses",
                 "type": "string",
-                "enum": ["application", "zoneless"]
+                "enum": ["application", "zoneless"],
+                "x-zoneless-extension-values": ["zoneless"]
               }
             },
             "required": ["payments"]
@@ -27875,7 +27900,8 @@
             "x-enumDescriptions": {
               "zoneless": "Requirements are collected via the Zoneless Express dashboard (recommended).",
               "application": "Your platform collects requirements via its own UI."
-            }
+            },
+            "x-zoneless-extension-values": ["zoneless"]
           },
           "zoneless_dashboard": {
             "description": "Dashboard access configuration.",
@@ -32732,7 +32758,8 @@
           "provider": {
             "description": "The tax calculation provider used for location resolution.\n\n**Difference from Stripe:** Stripe supports third-party tax providers. Zoneless doesn't, so this is always `zoneless`.",
             "type": "string",
-            "enum": ["zoneless"]
+            "enum": ["zoneless"],
+            "x-zoneless-extension-values": ["zoneless"]
           }
         },
         "required": ["automatic_tax", "ip_address", "location", "provider"]
@@ -38016,7 +38043,8 @@
           "type": {
             "description": "The destination type. Always `wallet` for Zoneless USDC payouts.\n\n**Difference from Stripe:** Stripe uses `bank_account` or `card`. Zoneless uses `wallet` for Solana wallets.",
             "type": "string",
-            "enum": ["wallet"]
+            "enum": ["wallet"],
+            "x-zoneless-extension-values": ["wallet"]
           },
           "platform_account": {
             "description": "The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).",
@@ -38699,12 +38727,13 @@
                 "type": "string",
                 "enum": ["hour", "day", "week", "month", "year"],
                 "x-enumDescriptions": {
-                  "hour": "Billed hourly. A Zoneless extension, for subscription periods on Solana.",
+                  "hour": "Billed hourly, for subscription periods on Solana.",
                   "day": "Billed daily.",
                   "week": "Billed weekly.",
                   "month": "Billed monthly.",
                   "year": "Billed yearly."
-                }
+                },
+                "x-zoneless-extension-values": ["hour"]
               },
               "interval_count": {
                 "description": "The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.",
@@ -39886,7 +39915,7 @@
               "month": "Billed monthly.",
               "year": "Billed yearly."
             },
-            "x-zoneless-extension": true
+            "x-zoneless-extension-values": ["hour"]
           },
           "interval_count": {
             "description": "The multiplier applied to the interval.",
@@ -40324,7 +40353,7 @@
               "month": "Billed monthly.",
               "year": "Billed yearly."
             },
-            "x-zoneless-extension": true
+            "x-zoneless-extension-values": ["hour"]
           },
           "interval_count": {
             "description": "The number of intervals between invoices. Maximum of one year interval allowed (1 year, 12 months, or 52 weeks).",

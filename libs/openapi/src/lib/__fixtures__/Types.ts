@@ -16,6 +16,7 @@ export interface Wallet {
    * @value new Nothing has checked the wallet yet.
    * @value verified Its owner has
    *   proved they hold it.
+   * @zoneless_extension_value verified
    */
   status: 'new' | 'verified';
   nickname: string | null;
