@@ -362,6 +362,22 @@ describe('ChargeModule', () => {
       return stored;
     }
 
+    it('should unset the fields given as null', async () => {
+      const stored = SeedCharge({ description: 'Order 6735' });
+
+      await module.UpdateCharge(stored.id, {
+        description: null,
+        receipt_email: null,
+        shipping: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Charges', stored.id, {
+        description: null,
+        receipt_email: null,
+        shipping: null,
+      });
+    });
+
     it('should update metadata and emit charge.updated', async () => {
       const stored = SeedCharge();
       const updated = {

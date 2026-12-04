@@ -268,6 +268,25 @@ describe('PaymentLinkModule', () => {
   });
 
   describe('UpdatePaymentLink', () => {
+    it('should unset the fields given as null', async () => {
+      const existing = BuildPaymentLink();
+      mockDb.Get = jest.fn().mockResolvedValue(existing);
+
+      await module.UpdatePaymentLink(existing.id, {
+        inactive_message: null,
+        payment_intent_data: { description: null },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'PaymentLinks',
+        existing.id,
+        expect.objectContaining({
+          inactive_message: null,
+          payment_intent_data: expect.objectContaining({ description: null }),
+        })
+      );
+    });
+
     it('should update metadata and emit payment_link.updated', async () => {
       const existing = BuildPaymentLink();
       mockDb.Get = jest.fn().mockResolvedValue(existing);

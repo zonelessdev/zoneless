@@ -206,6 +206,45 @@ describe('A field given an empty value', () => {
     });
   });
 
+  it('unsets fields of a payment intent and a payment link', async () => {
+    const { data: paymentIntent } = await json.post('/payment_intents', {
+      amount: 3200,
+      currency: 'usdc',
+      description: 'Order 6735',
+      receipt_email: 'buyer@example.com',
+    });
+    const { data: price } = await json.post('/prices', {
+      currency: 'usdc',
+      unit_amount: 3200,
+      product_data: { name: 'Poster' },
+    });
+    const { data: paymentLink } = await json.post('/payment_links', {
+      line_items: [{ price: price.id, quantity: 1 }],
+      inactive_message: 'Sold out',
+    });
+
+    const { data: updatedIntent } = await forms.post(
+      `/payment_intents/${paymentIntent.id}`,
+      'description=&receipt_email='
+    );
+    const { data: updatedLink } = await json.post(
+      `/payment_links/${paymentLink.id}`,
+      { inactive_message: '' }
+    );
+
+    expect(paymentIntent).toMatchObject({
+      description: 'Order 6735',
+      receipt_email: 'buyer@example.com',
+    });
+    expect(updatedIntent).toMatchObject({
+      amount: 3200,
+      description: null,
+      receipt_email: null,
+    });
+    expect(paymentLink.inactive_message).toBe('Sold out');
+    expect(updatedLink.inactive_message).toBeNull();
+  });
+
   it("unsets fields through Stripe's own Node client", async () => {
     const product = await stripe.products.create({
       name: 'Enamel Mug',

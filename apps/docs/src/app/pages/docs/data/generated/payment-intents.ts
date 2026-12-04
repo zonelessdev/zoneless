@@ -1156,6 +1156,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string attached to the object. Often useful for displaying to users.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -1305,6 +1306,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'integer',
                 description:
                   "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
+                nullable: true,
               },
               {
                 name: 'capture_method',
@@ -1630,6 +1632,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 name: 'receipt_email',
                 type: 'string',
                 description: 'Email address to send the receipt to.',
+                nullable: true,
               },
               {
                 name: 'return_url',
@@ -1642,12 +1645,14 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'enum',
                 description:
                   "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
+                nullable: true,
                 enumValues: ['off_session', 'on_session'],
               },
               {
                 name: 'shipping',
                 type: 'object',
                 description: 'Shipping information for this PaymentIntent.',
+                nullable: true,
                 children: [
                   {
                     name: 'address',
@@ -1722,12 +1727,14 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.',
+                nullable: true,
               },
               {
                 name: 'statement_descriptor_suffix',
                 type: 'string',
                 description:
                   'Suffix retained for API compatibility with statement descriptors.',
+                nullable: true,
               },
               {
                 name: 'transfer_data',
@@ -1877,6 +1884,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string attached to the object. Often useful for displaying to users.',
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -1894,11 +1902,13 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 name: 'receipt_email',
                 type: 'string',
                 description: 'Email address to send the receipt to.',
+                nullable: true,
               },
               {
                 name: 'shipping',
                 type: 'object',
                 description: 'Shipping information for this PaymentIntent.',
+                nullable: true,
                 children: [
                   {
                     name: 'address',
@@ -2098,6 +2108,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'integer',
                 description:
                   "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
+                nullable: true,
               },
               {
                 name: 'capture_method',
@@ -2322,6 +2333,7 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'enum',
                 description:
                   "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
+                nullable: true,
                 enumValues: ['off_session', 'on_session'],
               },
               {
@@ -2329,12 +2341,14 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.',
+                nullable: true,
               },
               {
                 name: 'statement_descriptor_suffix',
                 type: 'string',
                 description:
                   'Suffix retained for API compatibility with statement descriptors.',
+                nullable: true,
               },
               {
                 name: 'transfer_data',

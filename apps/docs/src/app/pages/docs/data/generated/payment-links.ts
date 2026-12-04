@@ -2059,6 +2059,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.',
+                nullable: true,
               },
               {
                 name: 'invoice_creation',
@@ -2306,6 +2307,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'An arbitrary string attached to the object. Often useful for displaying to users.',
+                    nullable: true,
                   },
                   {
                     name: 'metadata',
@@ -2325,18 +2327,21 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'Text retained for API compatibility as a statement descriptor. Limited to 22 characters.',
+                    nullable: true,
                   },
                   {
                     name: 'statement_descriptor_suffix',
                     type: 'string',
                     description:
                       'Suffix retained for API compatibility with statement descriptors.',
+                    nullable: true,
                   },
                   {
                     name: 'transfer_group',
                     type: 'string',
                     description:
                       'A string that identifies the resulting payment as part of a group.',
+                    nullable: true,
                   },
                 ],
               },
@@ -3020,6 +3025,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.',
+                nullable: true,
               },
               {
                 name: 'invoice_creation',
@@ -3241,6 +3247,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'An arbitrary string attached to the object. Often useful for displaying to users.',
+                    nullable: true,
                   },
                   {
                     name: 'metadata',
@@ -3253,18 +3260,21 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'Text retained for API compatibility as a statement descriptor. Limited to 22 characters.',
+                    nullable: true,
                   },
                   {
                     name: 'statement_descriptor_suffix',
                     type: 'string',
                     description:
                       'Suffix retained for API compatibility with statement descriptors.',
+                    nullable: true,
                   },
                   {
                     name: 'transfer_group',
                     type: 'string',
                     description:
                       'A string that identifies the resulting payment as part of a group.',
+                    nullable: true,
                   },
                 ],
               },

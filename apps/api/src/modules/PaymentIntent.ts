@@ -915,7 +915,7 @@ export class PaymentIntentModule {
     }
 
     if (shipping !== undefined) {
-      payload.shipping = ToPaymentIntentShipping(shipping);
+      payload.shipping = shipping && ToPaymentIntentShipping(shipping);
     }
 
     if (transfer_data !== undefined) {

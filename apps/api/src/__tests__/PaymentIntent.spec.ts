@@ -518,6 +518,31 @@ describe('PaymentIntentModule', () => {
       return stored;
     }
 
+    it('should unset the fields given as null', async () => {
+      const stored = SeedPaymentIntent({
+        description: 'Order 6735',
+        receipt_email: 'buyer@example.com',
+      });
+
+      await module.UpdatePaymentIntent(stored.id, {
+        description: null,
+        receipt_email: null,
+        shipping: null,
+        application_fee_amount: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'PaymentIntents',
+        stored.id,
+        expect.objectContaining({
+          description: null,
+          receipt_email: null,
+          shipping: null,
+          application_fee_amount: null,
+        })
+      );
+    });
+
     it('should update metadata and persist the change', async () => {
       const stored = SeedPaymentIntent();
       const updated = {

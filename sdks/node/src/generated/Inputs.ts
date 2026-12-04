@@ -985,11 +985,11 @@ export type CreatePaymentIntentInput = {
         tax?: { total_tax_amount: number } | undefined;
       }
     | undefined;
-  application_fee_amount?: number | undefined;
+  application_fee_amount?: number | null | undefined;
   capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   excluded_payment_method_types?: string[] | undefined;
   hooks?:
     | { inputs?: { tax?: { calculation: string } | undefined } | undefined }
@@ -1034,8 +1034,8 @@ export type CreatePaymentIntentInput = {
     | { crypto?: { setup_future_usage?: 'none' | undefined } | undefined }
     | undefined;
   payment_method_types?: 'crypto'[] | undefined;
-  receipt_email?: string | undefined;
-  setup_future_usage?: 'off_session' | 'on_session' | undefined;
+  receipt_email?: string | null | undefined;
+  setup_future_usage?: 'off_session' | 'on_session' | null | undefined;
   shipping?:
     | {
         address: {
@@ -1051,9 +1051,10 @@ export type CreatePaymentIntentInput = {
         phone?: string | undefined;
         tracking_number?: string | undefined;
       }
+    | null
     | undefined;
-  statement_descriptor?: string | undefined;
-  statement_descriptor_suffix?: string | undefined;
+  statement_descriptor?: string | null | undefined;
+  statement_descriptor_suffix?: string | null | undefined;
   transfer_group?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -1119,11 +1120,11 @@ export type CreatePaymentLinkInput = {
     | {
         capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
         setup_future_usage?: 'off_session' | 'on_session' | undefined;
-        description?: string | undefined;
+        description?: string | null | undefined;
         metadata?: Record<string, string> | undefined;
-        statement_descriptor?: string | undefined;
-        statement_descriptor_suffix?: string | undefined;
-        transfer_group?: string | undefined;
+        statement_descriptor?: string | null | undefined;
+        statement_descriptor_suffix?: string | null | undefined;
+        transfer_group?: string | null | undefined;
       }
     | undefined;
   shipping_options?: { shipping_rate?: string | undefined }[] | undefined;
@@ -1207,7 +1208,7 @@ export type CreatePaymentLinkInput = {
       }
     | undefined;
   customer_creation?: 'always' | 'if_required' | undefined;
-  inactive_message?: string | undefined;
+  inactive_message?: string | null | undefined;
   invoice_creation?:
     | {
         enabled: boolean;
@@ -2453,10 +2454,10 @@ export type UpdateAccountInput = {
 
 export type UpdateChargeInput = {
   customer?: string | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   fraud_details?: { user_report: 'safe' | 'fraudulent' } | undefined;
   metadata?: Record<string, string> | undefined;
-  receipt_email?: string | undefined;
+  receipt_email?: string | null | undefined;
   shipping?:
     | {
         address: {
@@ -2472,6 +2473,7 @@ export type UpdateChargeInput = {
         phone?: string | undefined;
         tracking_number?: string | undefined;
       }
+    | null
     | undefined;
   transfer_group?: string | undefined;
   expand?: string[] | undefined;
@@ -2932,11 +2934,11 @@ export type UpdatePaymentIntentInput = {
         tax?: { total_tax_amount: number } | undefined;
       }
     | undefined;
-  application_fee_amount?: number | undefined;
+  application_fee_amount?: number | null | undefined;
   capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
   customer?: string | undefined;
   customer_account?: string | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   excluded_payment_method_types?: string[] | undefined;
   hooks?:
     | { inputs?: { tax?: { calculation: string } | undefined } | undefined }
@@ -2981,8 +2983,8 @@ export type UpdatePaymentIntentInput = {
     | { crypto?: { setup_future_usage?: 'none' | undefined } | undefined }
     | undefined;
   payment_method_types?: 'crypto'[] | undefined;
-  receipt_email?: string | undefined;
-  setup_future_usage?: 'off_session' | 'on_session' | undefined;
+  receipt_email?: string | null | undefined;
+  setup_future_usage?: 'off_session' | 'on_session' | null | undefined;
   shipping?:
     | {
         address: {
@@ -2998,9 +3000,10 @@ export type UpdatePaymentIntentInput = {
         phone?: string | undefined;
         tracking_number?: string | undefined;
       }
+    | null
     | undefined;
-  statement_descriptor?: string | undefined;
-  statement_descriptor_suffix?: string | undefined;
+  statement_descriptor?: string | null | undefined;
+  statement_descriptor_suffix?: string | null | undefined;
   transfer_group?: string | undefined;
   expand?: string[] | undefined;
 };
@@ -3022,11 +3025,11 @@ export type UpdatePaymentLinkInput = {
     | undefined;
   payment_intent_data?:
     | {
-        description?: string | undefined;
+        description?: string | null | undefined;
         metadata?: Record<string, string> | undefined;
-        statement_descriptor?: string | undefined;
-        statement_descriptor_suffix?: string | undefined;
-        transfer_group?: string | undefined;
+        statement_descriptor?: string | null | undefined;
+        statement_descriptor_suffix?: string | null | undefined;
+        transfer_group?: string | null | undefined;
       }
     | undefined;
   subscription_data?:
@@ -3105,7 +3108,7 @@ export type UpdatePaymentLinkInput = {
       }
     | undefined;
   customer_creation?: 'always' | 'if_required' | undefined;
-  inactive_message?: string | undefined;
+  inactive_message?: string | null | undefined;
   invoice_creation?:
     | {
         enabled: boolean;

@@ -16,7 +16,7 @@ export const UNSETTING_FIELDS_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
-          text: 'The API reference marks each parameter that can be unset as <code>nullable</code>. An empty string for any other parameter is not read as unsetting it.',
+          text: 'The API reference marks a parameter that can be unset as <code>nullable</code>, or says in its description that it takes an empty string. An empty string for any other parameter is not read as unsetting it.',
           html: true,
         },
         { type: 'heading', level: 2, text: 'Nested fields and lists' },
