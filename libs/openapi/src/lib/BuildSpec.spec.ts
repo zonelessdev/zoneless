@@ -374,6 +374,23 @@ describe('BuildSpec', () => {
     expect(Header(customers.post)).toBeUndefined();
   });
 
+  it("documents Stripe's name for that header beside it", () => {
+    const stripeAccount = { $ref: '#/components/parameters/StripeAccount' };
+
+    expect(spec.paths['/v1/payouts'].post?.parameters).toContainEqual(
+      stripeAccount
+    );
+    expect(spec.paths['/v1/balance'].get?.parameters).toContainEqual(
+      stripeAccount
+    );
+    expect(customers.post?.parameters).not.toContainEqual(stripeAccount);
+    expect(spec.components.parameters?.['StripeAccount']).toMatchObject({
+      name: 'Stripe-Account',
+      in: 'header',
+      required: false,
+    });
+  });
+
   it('adds a path parameter for each placeholder', () => {
     expect(customer.delete?.parameters).toEqual([
       {

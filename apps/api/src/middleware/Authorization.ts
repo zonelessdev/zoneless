@@ -188,16 +188,22 @@ export function RequireResourceOwnership<T extends { account: string }>(
 }
 
 /**
+ * The connected account a request names. `Stripe-Account` is the header
+ * Stripe's clients name it in; `Zoneless-Account` is read first.
+ */
+function ConnectedAccountId(req: Request): string | undefined {
+  const { headers } = req;
+  const id = headers['zoneless-account'] || headers['stripe-account'];
+  return typeof id === 'string' ? id : undefined;
+}
+
+/**
  * Middleware to verify a connected account belongs to the requesting platform.
  * Used for platform-only operations that require specifying a connected account.
  *
- * @param paramName - The route parameter or header containing the connected account ID
- * @param source - Where to get the account ID from ('param' | 'header')
+ * The connected account is the one the request names in its header.
  */
-export function RequireConnectedAccountOwnership(
-  paramName: string = 'id',
-  source: 'param' | 'header' = 'param'
-) {
+export function RequireConnectedAccountOwnership() {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!req.user?.platform) {
@@ -208,16 +214,11 @@ export function RequireConnectedAccountOwnership(
         );
       }
 
-      const connectedAccountId =
-        source === 'param'
-          ? req.params[paramName]
-          : (req.headers[paramName.toLowerCase()] as string);
+      const connectedAccountId = ConnectedAccountId(req);
 
       if (!connectedAccountId) {
         throw new AppError(
-          `${
-            source === 'param' ? 'Parameter' : 'Header'
-          } ${paramName} is required`,
+          'Header Zoneless-Account is required',
           400,
           'invalid_request_error'
         );
@@ -262,17 +263,11 @@ export function RequireConnectedAccountOwnership(
  * If the header is present and valid, attaches the connected account to req.connectedAccount.
  * If the header is missing, continues without error.
  * If the header is present but invalid (account not found or not owned), throws an error.
- *
- * @param headerName - The header name containing the connected account ID (default: 'zoneless-account')
  */
-export function OptionalConnectedAccount(
-  headerName: string = 'zoneless-account'
-) {
+export function OptionalConnectedAccount() {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const connectedAccountId = req.headers[
-        headerName.toLowerCase()
-      ] as string;
+      const connectedAccountId = ConnectedAccountId(req);
 
       // If no header provided, continue without setting connectedAccount
       if (!connectedAccountId) {

@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { CreatePlatform, Platform } from '../support/Api';
-import { API_URL } from '../support/Config';
+import { StripeClient } from '../support/StripeClient';
 
 const COMMENT = 'Moving to a yearly plan';
 const FEEDBACK = 'too_expensive';
@@ -35,14 +35,7 @@ describe('The parameters of a DELETE', () => {
 
   beforeAll(async () => {
     platform = await CreatePlatform('Delete parameters E2E');
-    const { hostname, port, protocol } = new URL(API_URL);
-    stripe = new Stripe(platform.apiKey, {
-      host: hostname,
-      port,
-      protocol: protocol === 'https:' ? 'https' : 'http',
-      maxNetworkRetries: 0,
-      telemetry: false,
-    });
+    stripe = StripeClient(platform.apiKey);
 
     const { data: created } = await platform.api.post('/customers', {
       email: 'delete.parameters@example.com',

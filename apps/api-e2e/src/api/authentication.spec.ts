@@ -1,6 +1,6 @@
-import Stripe from 'stripe';
 import { CreateClient, CreatePlatform, Platform } from '../support/Api';
 import { API_URL } from '../support/Config';
+import { StripeClient } from '../support/StripeClient';
 
 function ClientWith(headers: Record<string, string>) {
   return CreateClient(`${API_URL}/v1`, headers);
@@ -26,14 +26,7 @@ describe('Authenticating a request', () => {
   });
 
   it("authenticates Stripe's own Node client, which sends its key as a bearer token", async () => {
-    const { hostname, port, protocol } = new URL(API_URL);
-    const stripe = new Stripe(platform.apiKey, {
-      host: hostname,
-      port,
-      protocol: protocol === 'https:' ? 'https' : 'http',
-      maxNetworkRetries: 0,
-      telemetry: false,
-    });
+    const stripe = StripeClient(platform.apiKey);
     const { data: customer } = await platform.api.post('/customers', {
       email: 'stripe.client@example.com',
     });
