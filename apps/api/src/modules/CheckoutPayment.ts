@@ -19,6 +19,7 @@ import type { SubscriptionModule } from './Subscription';
 import type { PaymentIntentModule } from './PaymentIntent';
 import type { ChargeModule } from './Charge';
 import type { PaymentLinkModule } from './PaymentLink';
+import { ExpandableId } from './Util';
 import { SolanaExplorerUrl } from './chains/Solana';
 import {
   GetSettlement,
@@ -865,9 +866,10 @@ export class CheckoutPaymentModule {
       return session.payment_details.payer_wallet;
     }
 
-    if (session.payment_intent && this.paymentIntentModule) {
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    if (paymentIntentId && this.paymentIntentModule) {
       const paymentIntent = await this.paymentIntentModule.GetPaymentIntent(
-        session.payment_intent
+        paymentIntentId
       );
       if (paymentIntent?.payment_method) {
         return paymentIntent.payment_method;
@@ -894,7 +896,8 @@ export class CheckoutPaymentModule {
     session: CheckoutSession,
     payerWallet: string
   ): Promise<string> {
-    if (session.customer) return session.customer;
+    const customerId = ExpandableId(session.customer);
+    if (customerId) return customerId;
     if (!this.customerModule) {
       throw new AppError(
         'Customer module is not configured',
@@ -1289,31 +1292,33 @@ export class CheckoutPaymentModule {
       },
     });
 
-    if (!session.payment_intent || !this.paymentIntentModule) return;
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    if (!paymentIntentId || !this.paymentIntentModule) return;
 
     // Until crypto PaymentMethods exist, store the payer wallet address as
     // the payment_method stand-in so the PI reflects that details were
     // collected (Stripe: attach PM → requires_confirmation).
-    await this.paymentIntentModule.MarkRequiresConfirmation(
-      session.payment_intent,
-      { paymentMethod: payerWallet }
-    );
+    await this.paymentIntentModule.MarkRequiresConfirmation(paymentIntentId, {
+      paymentMethod: payerWallet,
+    });
   }
 
   private async MarkPaymentIntentProcessing(
     session: CheckoutSession
   ): Promise<void> {
-    if (!session.payment_intent || !this.paymentIntentModule) return;
-    await this.paymentIntentModule.MarkProcessing(session.payment_intent);
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    if (!paymentIntentId || !this.paymentIntentModule) return;
+    await this.paymentIntentModule.MarkProcessing(paymentIntentId);
   }
 
   private async MarkPaymentIntentSucceeded(
     session: CheckoutSession,
     details: { amountReceived: number; latestCharge: string | null }
   ): Promise<void> {
-    if (!session.payment_intent || !this.paymentIntentModule) return;
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    if (!paymentIntentId || !this.paymentIntentModule) return;
 
-    await this.paymentIntentModule.MarkSucceeded(session.payment_intent, {
+    await this.paymentIntentModule.MarkSucceeded(paymentIntentId, {
       amountReceived: details.amountReceived,
       latestCharge: details.latestCharge,
     });
@@ -1324,9 +1329,10 @@ export class CheckoutPaymentModule {
     message: string,
     chargeId: string | null = null
   ): Promise<void> {
-    if (!session.payment_intent || !this.paymentIntentModule) return;
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    if (!paymentIntentId || !this.paymentIntentModule) return;
 
-    await this.paymentIntentModule.MarkPaymentFailed(session.payment_intent, {
+    await this.paymentIntentModule.MarkPaymentFailed(paymentIntentId, {
       advice_code: null,
       charge: chargeId,
       code: 'payment_intent_payment_attempt_failed',
@@ -1357,10 +1363,11 @@ export class CheckoutPaymentModule {
       failureMessage?: string;
     }
   ): Promise<Charge | null> {
-    if (!session.payment_intent || !this.chargeModule) return null;
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    if (!paymentIntentId || !this.chargeModule) return null;
 
     const paymentIntent = this.paymentIntentModule
-      ? await this.paymentIntentModule.GetPaymentIntent(session.payment_intent)
+      ? await this.paymentIntentModule.GetPaymentIntent(paymentIntentId)
       : null;
 
     return this.chargeModule.CreateFromPaymentAttempt(
@@ -1368,10 +1375,10 @@ export class CheckoutPaymentModule {
       {
         amount: details.amount,
         currency: session.currency ?? 'usdc',
-        payment_intent: session.payment_intent,
+        payment_intent: paymentIntentId,
         payment_method:
           paymentIntent?.payment_method ?? details.payerAddress ?? null,
-        customer: session.customer,
+        customer: ExpandableId(session.customer),
         description: paymentIntent?.description ?? session.id,
         metadata: paymentIntent?.metadata ?? {},
         receipt_email:

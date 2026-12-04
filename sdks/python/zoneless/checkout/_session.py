@@ -8,7 +8,9 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._customer import Customer
     from zoneless._line_item import LineItem
+    from zoneless._payment_intent import PaymentIntent
 
 
 class Session(ZonelessObject):
@@ -910,11 +912,9 @@ class Session(ZonelessObject):
     """
     Display additional text for your customers using custom text.
     """
-    customer: Optional[str]
+    customer: Optional[Union[str, "Customer"]]
     """
     The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.
-    
-    This can be expanded into an object with the `expand` request parameter.
     """
     customer_account: Optional[str]
     """
@@ -996,11 +996,9 @@ class Session(ZonelessObject):
     """
     Where the user is coming from. This informs the optimizations that are applied to the session.
     """
-    payment_intent: Optional[str]
+    payment_intent: Optional[Union[str, "PaymentIntent"]]
     """
     The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.
-    
-    This can be expanded into an object with the `expand` request parameter.
     """
     payment_link: Optional[str]
     """

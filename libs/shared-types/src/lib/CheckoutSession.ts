@@ -1,5 +1,11 @@
 import { Price } from './Price';
-import { CustomerAddress, CustomerDiscount, CustomerTaxRate } from './Customer';
+import {
+  Customer,
+  CustomerAddress,
+  CustomerDiscount,
+  CustomerTaxRate,
+} from './Customer';
+import { PaymentIntent } from './PaymentIntent';
 
 /**
  * Stripe-compatible Checkout Session object for Zoneless.
@@ -198,9 +204,8 @@ export interface CheckoutSession {
   };
   /**
    * The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.
-   * @remarks This can be expanded into an object with the `expand` request parameter.
    */
-  customer: string | null;
+  customer: string | Customer | null;
   /** The ID of the Account for this Session. */
   customer_account: string | null;
   /**
@@ -360,9 +365,8 @@ export interface CheckoutSession {
   origin_context: 'mobile_app' | 'web' | null;
   /**
    * The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.
-   * @remarks This can be expanded into an object with the `expand` request parameter.
    */
-  payment_intent: string | null;
+  payment_intent: string | PaymentIntent | null;
   /** The ID of the Payment Link that created this Session. */
   payment_link: string | null;
   /** Configures whether a Checkout Session should collect a payment method. Defaults to `always`. */
