@@ -14,7 +14,7 @@ import {
   CheckoutSessionLineItem,
   Price as PriceType,
 } from '@zoneless/shared-types';
-import { MergeMetadata, ValidateUpdate } from './Util';
+import { ExpandableId, MergeMetadata, ValidateUpdate } from './Util';
 import type { PriceModule } from './Price';
 import type { ProductModule } from './Product';
 import type { CustomerModule } from './Customer';
@@ -559,15 +559,15 @@ export class CheckoutSessionModule {
       updatePayload.amount_total = totals.amount_total;
 
       // Keep the linked PaymentIntent amount in sync (Stripe does the same).
+      const paymentIntentId = ExpandableId(previousSession.payment_intent);
       if (
-        previousSession.payment_intent &&
+        paymentIntentId &&
         this.paymentIntentModule &&
         totals.amount_total !== previousSession.amount_total
       ) {
-        await this.paymentIntentModule.UpdatePaymentIntent(
-          previousSession.payment_intent,
-          { amount: totals.amount_total }
-        );
+        await this.paymentIntentModule.UpdatePaymentIntent(paymentIntentId, {
+          amount: totals.amount_total,
+        });
       }
     }
 
@@ -616,11 +616,11 @@ export class CheckoutSessionModule {
       );
     }
 
-    if (previousSession.payment_intent && this.paymentIntentModule) {
-      await this.paymentIntentModule.CancelPaymentIntent(
-        previousSession.payment_intent,
-        { cancellation_reason: 'abandoned' }
-      );
+    const paymentIntentId = ExpandableId(previousSession.payment_intent);
+    if (paymentIntentId && this.paymentIntentModule) {
+      await this.paymentIntentModule.CancelPaymentIntent(paymentIntentId, {
+        cancellation_reason: 'abandoned',
+      });
     }
 
     // The session url is only present while the session is active.
@@ -1228,7 +1228,7 @@ export class CheckoutSessionModule {
     return {
       amount: session.amount_total!,
       currency: session.currency ?? 'usdc',
-      customer: session.customer ?? undefined,
+      customer: ExpandableId(session.customer) ?? undefined,
       customer_account: session.customer_account ?? undefined,
       payment_method_types: ['crypto'],
       receipt_email:

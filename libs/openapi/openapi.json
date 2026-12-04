@@ -30852,8 +30852,18 @@
             ]
           },
           "customer": {
-            "description": "The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.\n\nThis can be expanded into an object with the `expand` request parameter.",
-            "type": ["string", "null"]
+            "description": "The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Customer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "customer_account": {
             "description": "The ID of the Account for this Session.",
@@ -31173,8 +31183,18 @@
             "enum": ["mobile_app", "web", null]
           },
           "payment_intent": {
-            "description": "The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.\n\nThis can be expanded into an object with the `expand` request parameter.",
-            "type": ["string", "null"]
+            "description": "The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "payment_link": {
             "description": "The ID of the Payment Link that created this Session.",

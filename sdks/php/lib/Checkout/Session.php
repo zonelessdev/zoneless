@@ -28,7 +28,7 @@ namespace Zoneless\Checkout;
  * @property null|\Zoneless\ZonelessObject $currency_conversion Currency conversion details for Adaptive Pricing sessions.
  * @property \Zoneless\ZonelessObject[] $custom_fields Collect additional information from your customer using custom fields. Up to 3 fields are supported.
  * @property \Zoneless\ZonelessObject $custom_text Display additional text for your customers using custom text.
- * @property null|string $customer The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.
+ * @property null|\Zoneless\Customer|string $customer The ID of the Customer for this Session. For Checkout Sessions in `subscription` mode, or in `payment` mode with `customer_creation` set to `always`, Checkout creates a new Customer unless an existing one was provided.
  * @property null|string $customer_account The ID of the Account for this Session.
  * @property null|string $customer_creation Configures whether a Checkout Session creates a Customer when it completes.
  * @property null|\Zoneless\ZonelessObject $customer_details The customer details, including tax exempt status and tax IDs. Not present on Sessions in `setup` mode.
@@ -53,7 +53,7 @@ namespace Zoneless\Checkout;
  * @property null|\Zoneless\ZonelessObject[] $optional_items The optional items presented to the customer at checkout.
  * @property null|string $origin_context Where the user is coming from. This informs the optimizations that are applied to the session.
  * @property null|\Zoneless\ZonelessObject $payment_details On-chain payment details recorded when the session is completed.
- * @property null|string $payment_intent The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.
+ * @property null|\Zoneless\PaymentIntent|string $payment_intent The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.
  * @property null|string $payment_link The ID of the Payment Link that created this Session.
  * @property null|string $payment_method_collection Configures whether a Checkout Session should collect a payment method. Defaults to `always`.
  * @property null|\Zoneless\ZonelessObject $payment_method_configuration_details Information about the payment method configuration used for this Checkout Session, if using dynamic payment methods.

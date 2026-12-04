@@ -162,8 +162,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   'The ID of the Customer for this Session. For Checkout Sessions in <code>subscription</code> mode, or in <code>payment</code> mode with <code>customer_creation</code> set to <code>always</code>, Checkout creates a new Customer unless an existing one was provided.',
                 nullable: true,
-                enumNote:
-                  'This can be expanded into an object with the <code>expand</code> request parameter.',
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'customer_email',
@@ -583,8 +586,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   "The ID of the PaymentIntent for Checkout Sessions in <code>payment</code> mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.",
                 nullable: true,
-                enumNote:
-                  'This can be expanded into an object with the <code>expand</code> request parameter.',
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'payment_method_options',
