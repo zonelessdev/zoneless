@@ -52,7 +52,10 @@ final class Services
                 return 'id_' . $index++;
             }, $path);
             foreach ($methods as $method => $operation) {
-                $operations["{$method} {$filled}"] = $operation;
+                // A path Stripe also serves an endpoint at has no method of its own.
+                if (!isset($operation['x-zoneless-alternative-to'])) {
+                    $operations["{$method} {$filled}"] = $operation;
+                }
             }
         }
 

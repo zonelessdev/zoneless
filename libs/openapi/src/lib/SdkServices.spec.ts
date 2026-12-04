@@ -21,8 +21,11 @@ describe('BuildSdkServices', () => {
   const calls = Calls(roots);
 
   it('gives every operation of the spec one method', () => {
+    // A path Stripe also serves an endpoint at has no method of its own.
     const operations = Object.entries(spec.paths).flatMap(([path, methods]) =>
-      Object.keys(methods as object).map((method) => `${method} ${path}`)
+      Object.entries(methods as Record<string, object>)
+        .filter(([, operation]) => !('x-zoneless-alternative-to' in operation))
+        .map(([method]) => `${method} ${path}`)
     );
     const placed = all.flatMap((service) =>
       service.methods.map((method) => `${method.httpMethod} ${method.path}`)

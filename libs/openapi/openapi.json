@@ -23645,6 +23645,1347 @@
           }
         }
       }
+    },
+    "/v1/accounts/{account}/people": {
+      "post": {
+        "operationId": "PostAccountsAccountPeople",
+        "summary": "Create a person",
+        "description": "Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.",
+        "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/create"
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "description": "The person's address.",
+                    "type": "object",
+                    "properties": {
+                      "city": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "City, district, suburb, town, or village. Maximum 100 characters."
+                      },
+                      "country": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 2
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+                      },
+                      "line1": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters."
+                      },
+                      "line2": {
+                        "description": "Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "postal_code": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "ZIP or postal code."
+                      },
+                      "state": {
+                        "description": "State, county, province, or region (ISO 3166-2).",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["line1", "city", "postal_code", "country"]
+                  },
+                  "dob": {
+                    "description": "The person's date of birth.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The day of birth, between 1 and 31."
+                          },
+                          "month": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The month of birth, between 1 and 12."
+                          },
+                          "year": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1900,
+                                "maximum": 2026
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The four-digit year of birth."
+                          }
+                        },
+                        "required": ["day", "month", "year"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "description": "The person's email address. Maximum 800 characters.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 800,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "first_name": {
+                    "description": "The person's first name. Maximum 100 characters.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "id_number": {
+                    "description": "The person's ID number, as appropriate for their country, such as a social security number in the U.S. The value is not stored; only a flag indicating it was provided is set.",
+                    "type": "string"
+                  },
+                  "last_name": {
+                    "description": "The person's last name. Maximum 100 characters.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phone": {
+                    "description": "The person's phone number.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 30
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "relationship": {
+                    "description": "The relationship that this person has with the account's legal entity.",
+                    "type": "object",
+                    "properties": {
+                      "authorizer": {
+                        "description": "Whether the person is the authorizer of the account's representative.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "director": {
+                        "description": "Whether the person is a director of the account's legal entity.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "executive": {
+                        "description": "Whether the person has significant responsibility to control, manage, or direct the organization.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "legal_guardian": {
+                        "description": "Whether the person is the legal guardian of the account's representative.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "owner": {
+                        "description": "Whether the person is an owner of the account's legal entity.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "percent_ownership": {
+                        "description": "The percent owned by the person of the account's legal entity.",
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "representative": {
+                        "description": "Whether the person is authorized as the primary representative of the account. There can only be one representative at any given time.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "description": "The person's title, for example CEO or Support Engineer. Maximum 100 characters.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "ssn_last_4": {
+                    "description": "The last four digits of the person's Social Security number (U.S. only). The value is not stored; only a flag indicating it was provided is set.",
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 4
+                  },
+                  "verification": {
+                    "description": "The person's verification documents.",
+                    "type": "object",
+                    "properties": {
+                      "additional_document": {
+                        "description": "A document showing address, either a passport, local ID card, or utility bill.",
+                        "type": "object",
+                        "properties": {
+                          "back": {
+                            "description": "The back of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "front": {
+                            "description": "The front of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        }
+                      },
+                      "document": {
+                        "description": "An identifying document, either a passport or local ID card.",
+                        "type": "object",
+                        "properties": {
+                          "back": {
+                            "description": "The back of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "front": {
+                            "description": "The front of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "first_name": "Tom",
+                "last_name": "Jones"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returns a `Person` object if the call succeeds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons"
+      },
+      "get": {
+        "operationId": "GetAccountsAccountPeople",
+        "summary": "List all persons",
+        "description": "Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first.",
+        "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/list"
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 3
+          },
+          {
+            "name": "relationship",
+            "in": "query",
+            "required": false,
+            "description": "Filters on the list of people returned based on the person's relationship to the account's company.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "authorizer": {
+                  "type": "boolean",
+                  "description": "Only return people who are authorizers of the account's representative."
+                },
+                "director": {
+                  "type": "boolean",
+                  "description": "Only return people who are directors of the account's company."
+                },
+                "executive": {
+                  "type": "boolean",
+                  "description": "Only return people who are executives of the account's company."
+                },
+                "legal_guardian": {
+                  "type": "boolean",
+                  "description": "Only return people who are legal guardians of the account's representative."
+                },
+                "owner": {
+                  "type": "boolean",
+                  "description": "Only return people who are owners of the account's company."
+                },
+                "representative": {
+                  "type": "boolean",
+                  "description": "Only return the person who is the representative of the account's company."
+                }
+              }
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` people, starting after person `starting_after`. Each entry in the array is a separate `Person` object. If no more people are available, the resulting array is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons"
+      }
+    },
+    "/v1/accounts/{account}/people/{person}": {
+      "get": {
+        "operationId": "GetAccountsAccountPeoplePerson",
+        "summary": "Retrieve a person",
+        "description": "Retrieves an existing person.",
+        "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/retrieve"
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
+          },
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "person_z_1MqjB62eZvKYlo2CaeEJzKVR"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a `Person` object if the call succeeds. If the person ID does not exist or does not belong to the account, this call raises an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}"
+      },
+      "post": {
+        "operationId": "PostAccountsAccountPeoplePerson",
+        "summary": "Update a person",
+        "description": "Updates an existing person. Any parameters not provided are left unchanged.",
+        "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/update"
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
+          },
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "person_z_1MqjB62eZvKYlo2CaeEJzKVR"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "description": "The person's address.",
+                    "type": "object",
+                    "properties": {
+                      "city": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "City, district, suburb, town, or village. Maximum 100 characters."
+                      },
+                      "country": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 2
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+                      },
+                      "line1": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters."
+                      },
+                      "line2": {
+                        "description": "Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "postal_code": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "ZIP or postal code."
+                      },
+                      "state": {
+                        "description": "State, county, province, or region (ISO 3166-2).",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["line1", "city", "postal_code", "country"]
+                  },
+                  "dob": {
+                    "description": "The person's date of birth.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The day of birth, between 1 and 31."
+                          },
+                          "month": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The month of birth, between 1 and 12."
+                          },
+                          "year": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1900,
+                                "maximum": 2026
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The four-digit year of birth."
+                          }
+                        },
+                        "required": ["day", "month", "year"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "email": {
+                    "description": "The person's email address. Maximum 800 characters.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 800,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "first_name": {
+                    "description": "The person's first name. Maximum 100 characters.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "id_number": {
+                    "description": "The person's ID number, as appropriate for their country, such as a social security number in the U.S. The value is not stored; only a flag indicating it was provided is set.",
+                    "type": "string"
+                  },
+                  "last_name": {
+                    "description": "The person's last name. Maximum 100 characters.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "phone": {
+                    "description": "The person's phone number.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 30
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "relationship": {
+                    "description": "The relationship that this person has with the account's legal entity.",
+                    "type": "object",
+                    "properties": {
+                      "authorizer": {
+                        "description": "Whether the person is the authorizer of the account's representative.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "director": {
+                        "description": "Whether the person is a director of the account's legal entity.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "executive": {
+                        "description": "Whether the person has significant responsibility to control, manage, or direct the organization.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "legal_guardian": {
+                        "description": "Whether the person is the legal guardian of the account's representative.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "owner": {
+                        "description": "Whether the person is an owner of the account's legal entity.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "percent_ownership": {
+                        "description": "The percent owned by the person of the account's legal entity.",
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "representative": {
+                        "description": "Whether the person is authorized as the primary representative of the account. There can only be one representative at any given time.",
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "description": "The person's title, for example CEO or Support Engineer. Maximum 100 characters.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "ssn_last_4": {
+                    "description": "The last four digits of the person's Social Security number (U.S. only). The value is not stored; only a flag indicating it was provided is set.",
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 4
+                  },
+                  "verification": {
+                    "description": "The person's verification documents.",
+                    "type": "object",
+                    "properties": {
+                      "additional_document": {
+                        "description": "A document showing address, either a passport, local ID card, or utility bill.",
+                        "type": "object",
+                        "properties": {
+                          "back": {
+                            "description": "The back of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "front": {
+                            "description": "The front of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        }
+                      },
+                      "document": {
+                        "description": "An identifying document, either a passport or local ID card.",
+                        "type": "object",
+                        "properties": {
+                          "back": {
+                            "description": "The back of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "front": {
+                            "description": "The front of an ID returned by a file upload with a `purpose` value of `identity_document`. Maximum 500 characters.",
+                            "type": "string",
+                            "maxLength": 500
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "6735"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns a `Person` object if the call succeeds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}"
+      },
+      "delete": {
+        "operationId": "DeleteAccountsAccountPeoplePerson",
+        "summary": "Delete a person",
+        "description": "Deletes an existing person's relationship to the account's legal entity.",
+        "tags": ["Persons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/persons/delete"
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "acct_z_1032D82eZvKYlo2C"
+          },
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "person_z_1MqjB62eZvKYlo2CaeEJzKVR"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the ID of the deleted person, with a `deleted` property set to `true`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}"
+      }
+    },
+    "/v1/balance/history": {
+      "get": {
+        "operationId": "GetBalanceHistory",
+        "summary": "List all balance transactions",
+        "description": "Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.",
+        "tags": ["Balance Transactions"],
+        "x-zoneless-examples": [
+          {
+            "title": "Filtering by type",
+            "description": "You can filter balance transactions by type to see only specific kinds of transactions, such as all transfers or all payouts.",
+            "params": {
+              "type": "transfer",
+              "limit": 10
+            }
+          },
+          {
+            "title": "Filtering by date range",
+            "description": "Use the `created` parameter to filter transactions by their creation date. This is useful for generating reports or reconciling balances for a specific time period.",
+            "params": {
+              "created": {
+                "gte": 1704067200,
+                "lt": 1706745600
+              }
+            }
+          }
+        ],
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions that were created during the given date interval.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions in a certain currency. Use `usdc`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 3
+          },
+          {
+            "name": "payout",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions that were paid out on the specified payout ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions associated with the given source object, such as a Transfer or Payout ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only return transactions of the given type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "adjustment",
+                "advance",
+                "advance_funding",
+                "anticipation_repayment",
+                "application_fee",
+                "application_fee_refund",
+                "charge",
+                "connect_collection_transfer",
+                "contribution",
+                "payment",
+                "payment_failure_refund",
+                "payment_refund",
+                "payment_reversal",
+                "payout",
+                "payout_cancel",
+                "payout_failure",
+                "refund",
+                "refund_failure",
+                "reserve_transaction",
+                "reserved_funds",
+                "stripe_fee",
+                "stripe_fx_fee",
+                "tax_fee",
+                "topup",
+                "topup_reversal",
+                "transfer",
+                "transfer_cancel",
+                "transfer_failure",
+                "transfer_refund"
+              ]
+            }
+          },
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` transactions, starting after transaction `starting_after`. Each entry in the array is a separate balance transaction object. If no more transactions are available, the resulting array is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BalanceTransaction"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/balance_transactions"
+      }
+    },
+    "/v1/balance/history/{id}": {
+      "get": {
+        "operationId": "GetBalanceHistoryId",
+        "summary": "Retrieve a balance transaction",
+        "description": "Retrieves the balance transaction with the given ID.",
+        "tags": ["Balance Transactions"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "txn_z_1MiN3gLkdIwHu7ixxapQrznl"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a balance transaction if a valid balance transaction ID was provided. Raises an error otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceTransaction"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-alternative-to": "/v1/balance_transactions/{id}"
+      }
     }
   },
   "webhooks": {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z, type ZodObject } from 'zod';
+import { ALTERNATIVE_PATHS } from '@zoneless/shared-types';
 import type {
   ApiOperation,
   ApiResource,
@@ -363,6 +364,26 @@ export function BuildSpec(
       ...paths[operation.path],
       [operation.method]: BuildOperation(operation, types),
     };
+  }
+  // A path Stripe also serves a resource at has the operations of the path
+  // the API serves it at.
+  for (const { path, servedBy } of ALTERNATIVE_PATHS) {
+    const served = Object.keys(paths).filter(
+      (each) => each === servedBy || each.startsWith(`${servedBy}/`)
+    );
+    for (const each of served) {
+      const alternative = `${path}${each.slice(servedBy.length)}`;
+      paths[alternative] = Object.fromEntries(
+        Object.entries(paths[each]).map(([method, operation]) => [
+          method,
+          {
+            ...operation,
+            operationId: OperationId(method, alternative),
+            'x-zoneless-alternative-to': each,
+          },
+        ])
+      );
+    }
   }
 
   const webhooks = Object.fromEntries(
