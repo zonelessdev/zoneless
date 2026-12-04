@@ -1,14 +1,6 @@
 import * as crypto from 'crypto';
 import { Event } from '@zoneless/shared-types';
-/**
- * Error thrown when webhook signature verification fails.
- */
-export class WebhookSignatureVerificationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'WebhookSignatureVerificationError';
-  }
-}
+import { ZonelessSignatureVerificationError } from '../Error';
 
 /**
  * Webhooks utility for verifying webhook signatures and constructing events.
@@ -48,9 +40,9 @@ export class Webhooks {
     const signatureValue = details['v1'];
 
     if (!timestampValue || !signatureValue) {
-      throw new WebhookSignatureVerificationError(
-        'Unable to extract timestamp and signatures from header'
-      );
+      throw new ZonelessSignatureVerificationError(header, payload, {
+        message: 'Unable to extract timestamp and signatures from header',
+      });
     }
 
     const timestampStr = Array.isArray(timestampValue)
@@ -60,9 +52,9 @@ export class Webhooks {
     const now = Math.floor(Date.now() / 1000);
 
     if (tolerance > 0 && now - timestamp > tolerance) {
-      throw new WebhookSignatureVerificationError(
-        'Timestamp outside the tolerance zone'
-      );
+      throw new ZonelessSignatureVerificationError(header, payload, {
+        message: 'Timestamp outside the tolerance zone',
+      });
     }
 
     const signedPayload = `${timestamp}.${payload}`;
@@ -82,9 +74,10 @@ export class Webhooks {
     });
 
     if (!match) {
-      throw new WebhookSignatureVerificationError(
-        'No signatures found matching the expected signature for payload'
-      );
+      throw new ZonelessSignatureVerificationError(header, payload, {
+        message:
+          'No signatures found matching the expected signature for payload',
+      });
     }
   }
 

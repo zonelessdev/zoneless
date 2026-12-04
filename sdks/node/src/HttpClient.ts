@@ -1,3 +1,10 @@
+import {
+  ZonelessAPIError,
+  ZonelessConnectionError,
+  ZonelessError,
+  type ZonelessRawError,
+} from './Error';
+
 export interface HttpClientConfig {
   apiKey: string;
   baseUrl: string;
@@ -32,30 +39,6 @@ export interface RequestExtraOptions {
   zonelessAccount?: string;
   /** The name Stripe's SDK gives `zonelessAccount`, accepted so that calls written for it keep working. */
   stripeAccount?: string;
-}
-
-export interface ZonelessError {
-  type: string;
-  message: string;
-  code?: string;
-  param?: string;
-  statusCode: number;
-}
-
-export class ZonelessApiError extends Error {
-  readonly type: string;
-  readonly code?: string;
-  readonly param?: string;
-  readonly statusCode: number;
-
-  constructor(error: ZonelessError) {
-    super(error.message);
-    this.name = 'ZonelessApiError';
-    this.type = error.type;
-    this.code = error.code;
-    this.param = error.param;
-    this.statusCode = error.statusCode;
-  }
 }
 
 /**
@@ -109,31 +92,35 @@ export class HttpClient {
       fetchOptions.body = JSON.stringify(options.body);
     }
 
-    const response = await fetch(url, fetchOptions);
+    const response = await fetch(url, fetchOptions).catch((error: unknown) => {
+      throw new ZonelessConnectionError({
+        message:
+          (error as { name?: string } | null)?.name === 'TimeoutError'
+            ? `Request aborted due to timeout being reached (${this.config.timeout}ms)`
+            : 'An error occurred with our connection to Zoneless.',
+        detail: error,
+      });
+    });
 
-    // Handle non-JSON responses gracefully
     let data: Record<string, unknown>;
     try {
       data = (await response.json()) as Record<string, unknown>;
     } catch {
-      throw new ZonelessApiError({
-        type: 'api_error',
+      throw new ZonelessAPIError({
+        ...ResponseDetails(response),
         message: `Invalid response from API: ${response.status} ${response.statusText}`,
-        statusCode: response.status,
       });
     }
 
     if (!response.ok) {
-      const errorData = data['error'] as Record<string, unknown> | undefined;
-      throw new ZonelessApiError({
-        type: (errorData?.['type'] as string) || 'api_error',
+      const error = (data['error'] ?? {}) as ZonelessRawError;
+      throw ZonelessError.generate({
+        ...ResponseDetails(response),
+        type: error.type,
+        code: error.code,
+        param: error.param,
         message:
-          (errorData?.['message'] as string) ||
-          (data['message'] as string) ||
-          'An error occurred',
-        code: errorData?.['code'] as string | undefined,
-        param: errorData?.['param'] as string | undefined,
-        statusCode: response.status,
+          error.message || (data['message'] as string) || 'An error occurred',
       });
     }
 
@@ -209,6 +196,19 @@ export class HttpClient {
 
     return url.toString();
   }
+}
+
+/** What an error keeps of the response it came in. */
+function ResponseDetails(response: Response): ZonelessRawError {
+  const headers: Record<string, string> = {};
+  response.headers.forEach((value, name) => {
+    headers[name] = value;
+  });
+  return {
+    statusCode: response.status,
+    headers,
+    requestId: headers['x-request-id'],
+  };
 }
 
 /**

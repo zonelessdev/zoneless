@@ -51,6 +51,37 @@ for await (const customer of zoneless.customers.list({ limit: 100 })) {
 const customers = await zoneless.customers.list({ limit: 100 }).autoPagingToArray({ limit: 1000 });
 ```
 
+## Errors
+
+A request that fails throws an error whose class says what went wrong. The classes are at `Zoneless.errors`, and each is also exported by name:
+
+```typescript
+try {
+  await zoneless.customers.retrieve('cus_z_missing');
+} catch (error) {
+  if (error instanceof Zoneless.errors.ZonelessInvalidRequestError) {
+    console.log(error.statusCode); // 404
+    console.log(error.rawType); // "resource_missing"
+    console.log(error.message); // "Customer not found"
+  } else {
+    throw error;
+  }
+}
+```
+
+| Class                                | Thrown when                                                       |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `ZonelessInvalidRequestError`        | A parameter is missing or not valid, or the object does not exist |
+| `ZonelessAuthenticationError`        | The API key is missing or not valid                               |
+| `ZonelessPermissionError`            | The API key is not allowed to make the request                    |
+| `ZonelessRateLimitError`             | Too many requests arrived too quickly                             |
+| `ZonelessIdempotencyError`           | An idempotency key was used again with other parameters           |
+| `ZonelessAPIError`                   | Something went wrong on the API's side                            |
+| `ZonelessConnectionError`            | The request did not reach the API, or timed out                   |
+| `ZonelessSignatureVerificationError` | The signature of a webhook does not match its payload             |
+
+All of them extend `ZonelessError`. An error has the `statusCode` and `requestId` of the response, the `code` and `param` the API gave, the name of its class as `type`, and the API's own type as `rawType`.
+
 ## Coming from Stripe's SDK
 
 The SDK has the methods of Stripe's Node SDK, with the same names and the same arguments in the same order. An integration written for it moves over by changing its import and how it builds the client:
@@ -66,6 +97,8 @@ const zoneless = new Zoneless('sk_live_z_...', 'https://api.yourdomain.com');
 ```
 
 The calls stay as they are. `stripeAccount` is accepted as another name for `zonelessAccount`, so the options of existing calls keep working.
+
+The errors have the classes of Stripe's SDK under the name of Zoneless: a check for `Stripe.errors.StripeInvalidRequestError` becomes one for `Zoneless.errors.ZonelessInvalidRequestError`.
 
 Payments are in USDC, so there are no cards or bank accounts: an account's external account is a wallet. The endpoints Stripe does not have are methods of the resource their path belongs to, such as `payouts.build` and `payouts.broadcast`.
 

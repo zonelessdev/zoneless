@@ -1,3 +1,4 @@
+import { errors, ZonelessError } from './Error';
 import { Services } from './generated/Services';
 import { HttpClient } from './HttpClient';
 import { LoginLinks } from './resources/LoginLinks';
@@ -30,6 +31,10 @@ export interface ZonelessConfig {
  * ```
  */
 export class Zoneless extends Services {
+  /** The classes of the errors the SDK throws. */
+  static readonly errors = errors;
+  readonly errors = errors;
+
   /** @deprecated Use `accounts.createLoginLink`. */
   readonly loginLinks: LoginLinks;
 
@@ -62,8 +67,14 @@ export class Zoneless extends Services {
 export default Zoneless;
 
 // Named exports
-export { ZonelessApiError } from './HttpClient';
+export * from './Error';
+/** @deprecated Use `ZonelessError`, or the class of the error you mean to catch. */
+export const ZonelessApiError = ZonelessError;
+/** @deprecated Use `ZonelessError`. */
+export type ZonelessApiError = ZonelessError;
+/** @deprecated Use `ZonelessSignatureVerificationError`. */
+export const WebhookSignatureVerificationError =
+  errors.ZonelessSignatureVerificationError;
 export type { RequestExtraOptions } from './HttpClient';
 export type { ApiListPromise, AutoPagingHandler } from './ListPromise';
-export { WebhookSignatureVerificationError } from './resources/Webhooks';
 export * from '@zoneless/shared-types';
