@@ -26,7 +26,8 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Zoneless\\Tests\\": "tests/"
+      "Zoneless\\Tests\\": "tests/",
+      "Zoneless\\E2e\\": "e2e/"
     }
   }
 }

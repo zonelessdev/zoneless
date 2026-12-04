@@ -10,12 +10,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 final class StripeRetryParityTest extends \PHPUnit\Framework\TestCase
 {
+    /** @var LocalServer */
+    private static $server;
+
     /** @var string */
     private static $base;
 
     public static function setUpBeforeClass(): void
     {
-        self::$base = LocalServer::start();
+        self::$server = LocalServer::echoing();
+        self::$base = self::$server->url;
         // Neither library waits between its attempts here.
         \Zoneless\ApiRequestor::setSleeper(static function () {});
         (new \ReflectionClass(\Stripe\Stripe::class))->setStaticPropertyValue('initialNetworkRetryDelay', 0.0);
@@ -23,7 +27,7 @@ final class StripeRetryParityTest extends \PHPUnit\Framework\TestCase
 
     public static function tearDownAfterClass(): void
     {
-        LocalServer::stop();
+        self::$server->stop();
         \Zoneless\ApiRequestor::setSleeper(null);
         (new \ReflectionClass(\Stripe\Stripe::class))->setStaticPropertyValue('initialNetworkRetryDelay', 0.5);
     }
