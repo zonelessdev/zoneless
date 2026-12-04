@@ -314,7 +314,7 @@ if (!$onboardedAccount->payouts_enabled) {
         },
         {
           type: 'paragraph',
-          text: '<code>processAll()</code> processes every pending payout for the platform. Use <code>processBatch()</code> if you want to process one batch at a time. See <a href="/payouts">Payouts</a> for both helpers and the lower-level signing flow.',
+          text: '<code>processAll()</code> processes every pending payout for the platform. Use <code>processBatch()</code> if you want to process one batch at a time. In Python they are <code>process_all()</code> and <code>process_batch()</code>, and signing needs the SDK\'s <code>solana</code> extra: <code>pip install "zoneless[solana]"</code>. See <a href="/payouts">Payouts</a> for both helpers and the lower-level signing flow.',
           html: true,
         },
         {
@@ -366,6 +366,24 @@ curl "$ZONELESS_API_URL/v1/payouts/broadcast" \\
     "blockhash": "<blockhash-from-build>",
     "last_valid_block_height": 158436852
   }'`,
+            },
+            {
+              id: 'python',
+              label: 'Python',
+              code: `import os
+
+client.v1.payouts.process_all(os.environ["SOLANA_SECRET_KEY"])`,
+            },
+            {
+              id: 'php',
+              label: 'PHP',
+              code: `$solanaSecretKey = getenv('SOLANA_SECRET_KEY');
+
+if (!$solanaSecretKey) {
+  throw new RuntimeException('Missing Solana secret key');
+}
+
+$zoneless->payouts->processAll($solanaSecretKey);`,
             },
           ],
         },
