@@ -1,5 +1,5 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
-import { NODE_INIT } from './shared';
 
 const EXPANDED_RESPONSE_JSON = `{
   "id": "price_z_yXmLn04Bpw9Wbjx2",
@@ -91,29 +91,7 @@ export const EXPANDING_RESPONSES_PAGE: DocPage = {
           type: 'code',
           title: 'Expanded request',
           endpoint: { method: 'GET', path: '/v1/prices/:id' },
-          tabs: [
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl https://api.yourdomain.com/v1/prices/price_z_yXmLn04Bpw9Wbjx2 \\
-  -H "x-api-key: sk_live_z_YOUR_API_KEY" \\
-  -d "expand[]"=product \\
-  -d "expand[]"="product.default_price" \\
-  -G`,
-            },
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `${NODE_INIT}
-
-const price = await zoneless.prices.retrieve(
-  'price_z_yXmLn04Bpw9Wbjx2',
-  {
-    expand: ['product', 'product.default_price'],
-  }
-);`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['expanded-request'],
         },
         {
           type: 'object',

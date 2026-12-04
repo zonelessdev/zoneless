@@ -1,3 +1,4 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
 
 export const API_QUICKSTART_PAGE: DocPage = {
@@ -110,37 +111,7 @@ export ZONELESS_API_URL="https://api.zoneless.com"`,
         {
           type: 'code',
           title: 'Create account',
-          tabs: [
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `const account = await zoneless.accounts.create({
-  type: 'express',
-  country: 'US',
-  email: 'seller@example.com',
-  capabilities: {
-    transfers: { requested: true },
-  },
-});
-
-console.log(account.id); // acct_z_1234...`,
-            },
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl "$ZONELESS_API_URL/v1/accounts" \\
-  -H "x-api-key: $ZONELESS_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "type": "express",
-    "country": "US",
-    "email": "seller@example.com",
-    "capabilities": {
-      "transfers": { "requested": true }
-    }
-  }'`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['create-account'],
         },
       ],
     },
@@ -167,34 +138,7 @@ console.log(account.id); // acct_z_1234...`,
         {
           type: 'code',
           title: 'Create account link',
-          tabs: [
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `const accountLink = await zoneless.accountLinks.create({
-  account: account.id,
-  refresh_url: 'https://yoursite.com/reauth',
-  return_url: 'https://yoursite.com/return',
-  type: 'account_onboarding',
-});
-
-// Redirect the seller to accountLink.url
-console.log(accountLink.url);`,
-            },
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl "$ZONELESS_API_URL/v1/account_links" \\
-  -H "x-api-key: $ZONELESS_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "account": "acct_z_1234...",
-    "refresh_url": "https://yoursite.com/reauth",
-    "return_url": "https://yoursite.com/return",
-    "type": "account_onboarding"
-  }'`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['create-account-link'],
         },
       ],
     },
@@ -280,33 +224,7 @@ if (!onboardedAccount.payouts_enabled) {
         {
           type: 'code',
           title: 'Create transfer',
-          tabs: [
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `const transfer = await zoneless.transfers.create({
-  amount: 1, // $0.01
-  currency: 'usdc',
-  destination: account.id,
-  description: 'Payment for services',
-});
-
-console.log(transfer.id); // tr_z_1234...`,
-            },
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl "$ZONELESS_API_URL/v1/transfers" \\
-  -H "x-api-key: $ZONELESS_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "amount": 1,
-    "currency": "usdc",
-    "destination": "acct_z_1234...",
-    "description": "Payment for services"
-  }'`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['create-transfer'],
         },
       ],
     },
@@ -332,29 +250,7 @@ console.log(transfer.id); // tr_z_1234...`,
         {
           type: 'code',
           title: 'Create payout',
-          tabs: [
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `const payout = await zoneless.payouts.create({
-  amount: 1, // $0.01
-  currency: 'usdc',
-}, {
-  zonelessAccount: account.id,
-});
-
-console.log(payout.id); // po_z_1234...`,
-            },
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl "$ZONELESS_API_URL/v1/payouts" \\
-  -H "x-api-key: $ZONELESS_API_KEY" \\
-  -H "Zoneless-Account: acct_z_1234..." \\
-  -d amount=1 \\
-  -d currency=usdc`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['create-payout'],
         },
       ],
     },

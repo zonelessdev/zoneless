@@ -1,3 +1,4 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
 import { NODE_INIT } from './shared';
 
@@ -106,22 +107,7 @@ const account = await zoneless.accounts.create({
         {
           type: 'code',
           title: 'Connected account context',
-          tabs: [
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl https://api.zoneless.com/v1/balance \\
-  -H "x-api-key: $ZONELESS_API_KEY" \\
-  -H "Zoneless-Account: acct_z_1234..."`,
-            },
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `const balance = await zoneless.balance.retrieve({
-  zonelessAccount: 'acct_z_1234...',
-});`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['retrieve-balance-as-account'],
         },
       ],
     },

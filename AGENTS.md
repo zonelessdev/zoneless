@@ -36,7 +36,7 @@ To add the pages of a new resource:
 3. Run the two generate commands
 4. Re-export the generated file from [`data/index.ts`](apps/docs/src/app/pages/docs/data/index.ts), add its subsection to the appropriate API section in [`data/connect.ts`](apps/docs/src/app/pages/docs/data/connect.ts), and map the slug in [`docs-catalog.ts`](apps/docs/src/app/pages/docs/docs-catalog.ts)
 
-Guides are written by hand, in [`data`](apps/docs/src/app/pages/docs/data). Copy a similar one.
+Guides are written by hand, in [`data`](apps/docs/src/app/pages/docs/data). Copy a similar one. Do not write by hand a guide's example that is one request to the API: declare it in [`guide-examples.ts`](apps/docs/scripts/guide-examples.ts), run `npx nx run docs:generate-reference`, and give the code block `tabs: GUIDE_EXAMPLES['its-name']`. The generator then writes it in cURL and for every SDK.
 
 Keep copy close to Stripe, but not identical. Shorten wordy Stripe prose. Write as Zoneless, not as a Stripe comparison. Mention Stripe rarely.
 

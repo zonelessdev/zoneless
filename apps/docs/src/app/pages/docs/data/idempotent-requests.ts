@@ -1,5 +1,5 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
-import { NODE_INIT } from './shared';
 
 export const IDEMPOTENT_REQUESTS_PAGE: DocPage = {
   id: 'idempotent-requests',
@@ -44,37 +44,7 @@ export const IDEMPOTENT_REQUESTS_PAGE: DocPage = {
         {
           type: 'code',
           title: 'Idempotent request',
-          tabs: [
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl https://api.yourdomain.com/v1/accounts \\
-  -H "x-api-key: sk_live_z_YOUR_API_KEY" \\
-  -H "Idempotency-Key: KG5LxwFBepaKHyUD" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "type": "express",
-    "country": "US",
-    "email": "seller@example.com"
-  }'`,
-            },
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `${NODE_INIT}
-
-const account = await zoneless.accounts.create(
-  {
-    type: 'express',
-    country: 'US',
-    email: 'seller@example.com',
-  },
-  {
-    idempotencyKey: 'KG5LxwFBepaKHyUD',
-  }
-);`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['idempotent-request'],
         },
       ],
     },

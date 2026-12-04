@@ -1,5 +1,5 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
-import { NODE_INIT } from './shared';
 
 const WEBHOOK_EVENT_HANDLER = `import express from 'express';
 import { Zoneless } from '@zoneless/node';
@@ -165,35 +165,7 @@ export const WEBHOOKS_PAGE: DocPage = {
         {
           type: 'code',
           title: 'Create with the API',
-          tabs: [
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl https://api.zoneless.com/v1/webhook_endpoints \\
-  -H "x-api-key: sk_live_z_YOUR_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "url": "https://yoursite.com/webhook",
-    "enabled_events": ["checkout.session.completed", "invoice.paid", "customer.subscription.updated"]
-  }'`,
-            },
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `${NODE_INIT}
-
-const webhookEndpoint = await zoneless.webhookEndpoints.create({
-  url: 'https://yoursite.com/webhook',
-  enabled_events: [
-    'checkout.session.completed',
-    'invoice.paid',
-    'customer.subscription.updated',
-  ],
-});
-
-// Store webhookEndpoint.secret securely; it is returned only on creation.`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['create-webhook-endpoint'],
         },
       ],
     },

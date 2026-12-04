@@ -1,3 +1,4 @@
+import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
 import { NODE_INIT } from './shared';
 
@@ -64,26 +65,7 @@ export const PAGINATION_PAGE: DocPage = {
         {
           type: 'code',
           title: 'Paginated request',
-          tabs: [
-            {
-              id: 'curl',
-              label: 'cURL',
-              code: `curl -G https://api.yourdomain.com/v1/accounts \\
-  -H "x-api-key: sk_live_z_YOUR_API_KEY" \\
-  -d limit=3 \\
-  -d starting_after=acct_z_1Nv0FGQ9RKHgCVdK`,
-            },
-            {
-              id: 'node',
-              label: 'Node.js',
-              code: `${NODE_INIT}
-
-const accounts = await zoneless.accounts.list({
-  limit: 3,
-  starting_after: 'acct_z_1Nv0FGQ9RKHgCVdK',
-});`,
-            },
-          ],
+          tabs: GUIDE_EXAMPLES['paginated-request'],
         },
       ],
     },

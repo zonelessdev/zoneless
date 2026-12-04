@@ -23,6 +23,7 @@ import type {
   EnumValue,
   LeftContentBlock,
 } from '../src/app/pages/docs/data/types';
+import { GUIDE_EXAMPLES } from './guide-examples';
 import {
   EXTRA_SECTIONS,
   PAGE_IDS,
@@ -75,11 +76,27 @@ interface Parameter {
 
 type Content = Record<string, { schema: Schema; example?: unknown }>;
 
-/** A request to show: its IDs in path order, its parameters, and who it acts as. */
+/**
+ * A request to show: its IDs in path order, its parameters, who it acts as,
+ * and the key that makes it safe to send again.
+ */
 interface Request {
   ids: string[];
   params?: object;
   account?: string;
+  idempotencyKey?: string;
+}
+
+/** The options of a request, under the names one SDK gives them. */
+function Options(
+  { account, idempotencyKey }: Request,
+  names: { account: string; idempotencyKey: string }
+): Record<string, string> | undefined {
+  const options = {
+    ...(account && { [names.account]: account }),
+    ...(idempotencyKey && { [names.idempotencyKey]: idempotencyKey }),
+  };
+  return Object.keys(options).length > 0 ? options : undefined;
 }
 
 interface TitledExample {
@@ -126,6 +143,8 @@ const OUTPUT = join(ROOT, 'apps/docs/src/app/pages/docs/data/generated');
 const HEADER = `// File generated from the OpenAPI spec. Do not edit.
 // Run \`npx nx run docs:generate-reference\` after the spec changes.
 `;
+/** The file of the examples the guides show. The others are a resource's pages. */
+export const GUIDE_EXAMPLES_FILE = 'guide-examples.ts';
 const JSON_CONTENT = 'application/json';
 const ACCOUNT_HEADER = 'Zoneless-Account';
 /** The schema of an event. Its resource has a page that lists the types of event. */
@@ -475,7 +494,7 @@ function RequestOf(method: Method, example: TitledExample): Request {
 
 function CurlExample(
   method: Method,
-  { ids, params, account }: Request
+  { ids, params, account, idempotencyKey }: Request
 ): string {
   const verb = method.httpMethod.toUpperCase();
   const isGet = method.httpMethod === 'get';
@@ -491,6 +510,7 @@ function CurlExample(
     `curl ${needsVerb ? `-X ${verb} ` : ''}${query ? `"${url}"` : url}`,
     `  -H "x-api-key: ${API_KEY}"`,
     ...(account ? [`  -H "${ACCOUNT_HEADER}: ${account}"`] : []),
+    ...(idempotencyKey ? [`  -H "Idempotency-Key: ${idempotencyKey}"`] : []),
   ];
   if (!isGet && params) {
     const body = JSON.stringify(params, null, 2).replace(/\n/g, '\n  ');
@@ -566,16 +586,21 @@ function NodeExample(
   call: string,
   variable: string,
   method: Method,
-  { ids, params, account }: Request
+  request: Request
 ): string {
+  const { ids, params } = request;
+  const options = Options(request, {
+    account: 'zonelessAccount',
+    idempotencyKey: 'idempotencyKey',
+  });
   const takesParams =
     method.httpMethod === 'post'
       ? Boolean(method.operation.requestBody)
       : method.isList;
   const args: unknown[] = [
     ...ids,
-    ...(params || (account && takesParams) ? [params ?? {}] : []),
-    ...(account ? [{ zonelessAccount: account }] : []),
+    ...(params || (options && takesParams) ? [params ?? {}] : []),
+    ...(options ? [options] : []),
   ];
   const start = `const ${LowerCamel(variable)} = await zoneless.${call}(`;
   const together = `${start}${args
@@ -655,10 +680,15 @@ function PythonOpened(value: object, indent: string): string {
 function PythonExample(
   call: string,
   variable: string,
-  { ids, params, account }: Request
+  request: Request
 ): string {
+  const { ids, params } = request;
   const start = `${variable} = client.v1.${call}(`;
-  const options = account && PythonInline({ zoneless_account: account });
+  const given = Options(request, {
+    account: 'zoneless_account',
+    idempotencyKey: 'idempotency_key',
+  });
+  const options = given && PythonInline(given);
   const args = [
     ...ids.map((id) => JSON.stringify(id)),
     ...(params ? [PythonInline(params)] : []),
@@ -736,16 +766,17 @@ function PhpLiteral(value: unknown, indent: string, before = 0): string {
  * The PHP SDK takes the IDs, then an array of parameters, then an array of
  * options. A call that does not fit on a line has an argument on each line.
  */
-function PhpExample(
-  call: string,
-  variable: string,
-  { ids, params, account }: Request
-): string {
+function PhpExample(call: string, variable: string, request: Request): string {
+  const { ids, params } = request;
+  const options = Options(request, {
+    account: 'zoneless_account',
+    idempotencyKey: 'idempotency_key',
+  });
   const start = `$${LowerCamel(variable)} = $zoneless->${call}(`;
   const args: unknown[] = [
     ...ids,
-    ...(params || account ? [params ?? {}] : []),
-    ...(account ? [{ zoneless_account: account }] : []),
+    ...(params || options ? [params ?? {}] : []),
+    ...(options ? [options] : []),
   ];
   const together = `${start}${args
     .map((arg) => PhpLiteral(arg, '', start.length))
@@ -770,6 +801,33 @@ function PhpExample(
     '',
     statement,
   ].join('\n');
+}
+
+/** One request in every language the docs show: cURL, and each SDK. */
+function ExampleTabs(
+  service: Service,
+  method: Method,
+  variable: string,
+  request: Request
+): CodeBlock['tabs'] {
+  return [
+    { id: 'curl', label: 'cURL', code: CurlExample(method, request) },
+    {
+      id: 'node',
+      label: 'Node.js',
+      code: NodeExample(NodeCall(service, method), variable, method, request),
+    },
+    {
+      id: 'python',
+      label: 'Python',
+      code: PythonExample(PythonCall(service, method), variable, request),
+    },
+    {
+      id: 'php',
+      label: 'PHP',
+      code: PhpExample(PhpCall(service, method), variable, request),
+    },
+  ];
 }
 
 function Format(code: string): string {
@@ -816,10 +874,68 @@ class Reference {
     };
   }
 
-  /** One file of pages for each resource the spec describes. */
+  /**
+   * One file of pages for each resource the spec describes, and one of the
+   * examples the guides show.
+   */
   Files(): Map<string, string> {
-    return new Map(
-      this.spec.tags.map((tag) => [`${GroupId(tag.name)}.ts`, this.File(tag)])
+    return new Map([
+      ...this.spec.tags.map((tag): [string, string] => [
+        `${GroupId(tag.name)}.ts`,
+        this.File(tag),
+      ]),
+      [GUIDE_EXAMPLES_FILE, this.GuideExamplesFile()],
+    ]);
+  }
+
+  /** The requests of `guide-examples.ts`, each in every language. */
+  private GuideExamplesFile(): string {
+    const examples = Object.entries(GUIDE_EXAMPLES).map(([id, example]) => {
+      const [httpMethod, path] = example.operation.split(' ');
+      const found = this.services
+        .flatMap((service) =>
+          service.methods.map((method) => ({ service, method }))
+        )
+        .find(
+          ({ method }) =>
+            method.httpMethod === httpMethod && method.path === path
+        );
+      if (!found) {
+        throw new Error(
+          `${id} is for ${example.operation}, which is not in the spec`
+        );
+      }
+      const { service, method } = found;
+      if ((example.ids ?? []).length !== method.pathParams.length) {
+        throw new Error(`${id} needs an ID for each of ${method.pathParams}`);
+      }
+      const { variable, ids = [], params, account, idempotencyKey } = example;
+      const request = { ids, params, account, idempotencyKey };
+      const tabs = ExampleTabs(service, method, variable, request);
+      // An SDK's example builds the client, leaves a line empty, then calls.
+      const CallAlone = (code: string): string =>
+        code.slice(code.indexOf('\n\n') + 2);
+      return [
+        id,
+        tabs.map((tab) => ({
+          ...tab,
+          code:
+            example.continues && tab.id !== 'curl'
+              ? CallAlone(tab.code)
+              : tab.code,
+        })),
+      ] as const;
+    });
+    return Format(
+      [
+        HEADER,
+        `import type { CodeTab } from '../../../../components/code-snippet/code-snippet';`,
+        '',
+        '/** The examples of the guides that are one request, by the name each has in `guide-examples.ts`. */',
+        `export const GUIDE_EXAMPLES = ${JSON.stringify(
+          Object.fromEntries(examples)
+        )} satisfies Record<string, CodeTab[]>;`,
+      ].join('\n')
     );
   }
 
@@ -945,29 +1061,7 @@ class Reference {
     const Code = (request: Request): CodeBlock => ({
       type: 'code',
       endpoint,
-      tabs: [
-        { id: 'curl', label: 'cURL', code: CurlExample(method, request) },
-        {
-          id: 'node',
-          label: 'Node.js',
-          code: NodeExample(
-            NodeCall(service, method),
-            variable,
-            method,
-            request
-          ),
-        },
-        {
-          id: 'python',
-          label: 'Python',
-          code: PythonExample(PythonCall(service, method), variable, request),
-        },
-        {
-          id: 'php',
-          label: 'PHP',
-          code: PhpExample(PhpCall(service, method), variable, request),
-        },
-      ],
+      tabs: ExampleTabs(service, method, variable, request),
     });
     const more = (operation['x-zoneless-examples'] ?? []).map(
       (example): DocPageSection => ({

@@ -1,12 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Zoneless } from '@zoneless/node';
-import { GenerateApiReference } from '../../../../../../scripts/generate-api-reference';
+import {
+  GenerateApiReference,
+  GUIDE_EXAMPLES_FILE,
+} from '../../../../../../scripts/generate-api-reference';
 import { docPageGroups } from '../../docs-catalog';
+import { GUIDE_EXAMPLES } from './guide-examples';
 import type { CodeBlock, DocPage } from '../types';
 
 const generated = GenerateApiReference();
-const groups = [...generated.keys()].map((file) => file.replace('.ts', ''));
+const groups = [...generated.keys()]
+  .filter((file) => file !== GUIDE_EXAMPLES_FILE)
+  .map((file) => file.replace('.ts', ''));
 
 /** The pages of an endpoint. The events resource also has a page that lists the types of event. */
 function MethodPages(): [string, DocPage][] {
@@ -83,6 +89,25 @@ describe('The generated API reference', () => {
   it.each(MethodPages())('%s has an example in every language', (_, page) => {
     expect(Object.keys(Tabs(page))).toEqual(['curl', 'node', 'python', 'php']);
   });
+
+  it.each(Object.entries(GUIDE_EXAMPLES))(
+    'the guide example %s is in every language, and a guide shows it',
+    (id, tabs) => {
+      const guides = readdirSync(join(__dirname, '..'))
+        .filter((file) => file.endsWith('.ts'))
+        .map((file) => readFileSync(join(__dirname, '..', file), 'utf8'));
+
+      expect(tabs.map((tab) => tab.id)).toEqual([
+        'curl',
+        'node',
+        'python',
+        'php',
+      ]);
+      expect(
+        guides.some((guide) => guide.includes(`GUIDE_EXAMPLES['${id}']`))
+      ).toBe(true);
+    }
+  );
 
   it.each(MethodPages())('%s calls a method the PHP SDK has', (_, page) => {
     const [, call] = /= \$zoneless->([\w>-]+)\(/.exec(Tabs(page)['php']) ?? [];
