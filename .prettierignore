@@ -7,3 +7,5 @@
 .angular
 .venv
 .pytest_cache
+sdks/php/vendor
+sdks/php/.phpunit.cache

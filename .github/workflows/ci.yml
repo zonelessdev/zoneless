@@ -81,6 +81,12 @@ jobs:
       - name: Test the Python SDK
         run: npx nx run python-sdk:check
 
+      - name: Install the PHP SDK
+        run: composer install --working-dir=sdks/php --no-interaction --no-progress
+
+      - name: Test the PHP SDK
+        run: npx nx run php-sdk:check
+
   e2e:
     name: End-to-End
     runs-on: ubuntu-latest
