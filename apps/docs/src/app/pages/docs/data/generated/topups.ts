@@ -564,7 +564,10 @@ export const TOPUPS_PAGES: DocPage[] = [
                   'canceled',
                   'failed',
                   'pending',
-                  'reversed',
+                  {
+                    value: 'reversed',
+                    description: '<strong>Zoneless extension:</strong>',
+                  },
                   'succeeded',
                 ],
               },

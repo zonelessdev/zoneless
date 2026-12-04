@@ -45,7 +45,12 @@ export interface ParityReport {
   zonelessOnly: string[];
   /** Zoneless-only endpoints that are declared as extensions. */
   extensions: string[];
-  events: { stripeOnly: string[]; zonelessOnly: string[] };
+  events: {
+    stripeOnly: string[];
+    zonelessOnly: string[];
+    /** Zoneless-only events that are declared as extensions. */
+    extensions: string[];
+  };
 }
 
 /**
@@ -102,6 +107,8 @@ interface Field {
   nullable: boolean;
   required: boolean;
   extension: boolean;
+  /** Values of the enum that are declared as extensions. */
+  extensionValues: string[];
 }
 
 /** One alternative of a schema, with `source` kept for identity checks. */
@@ -230,6 +237,13 @@ function Flatten(spec: OpenApiDocument, root: JsonSchema): Map<string, Field> {
         nullable,
         required,
         extension: schema['x-zoneless-extension'] === true,
+        extensionValues: [
+          ...new Set(
+            [schema, ...variants.map(({ source }) => source)]
+              .flatMap((each) => each['x-zoneless-extension-values'] ?? [])
+              .map(String)
+          ),
+        ],
       });
     }
   };
@@ -272,8 +286,11 @@ function Differences(
   const missingValues = stripe.enumValues.filter(
     (value) => !zoneless.enumValues.includes(value)
   );
+  // A value declared as an extension is expected, and listed with the others.
   const extraValues = zoneless.enumValues.filter(
-    (value) => !stripe.enumValues.includes(value)
+    (value) =>
+      !stripe.enumValues.includes(value) &&
+      !zoneless.extensionValues.includes(value)
   );
   if (missingValues.length > 0 && zoneless.enumValues.length > 0) {
     differences.push(`missing enum values: ${Preview(missingValues)}`);
@@ -335,6 +352,11 @@ function DiffShapes(
       }
       continue;
     }
+    diff.extensions.push(
+      ...other.extensionValues
+        .filter((value) => !field.enumValues.includes(value))
+        .map((value) => `${path}: ${value}`)
+    );
     const differences = Differences(field, other, kind);
     if (differences.length === 0) {
       continue;
@@ -509,6 +531,8 @@ export function CompareSpecs(
     .map(([, entry]) => entry);
   const zonelessEvents = EventTypes(zoneless);
   const stripeEvents = EventTypes(stripe);
+  const IsExtensionEvent = (event: string): boolean =>
+    zoneless.webhooks?.[event]?.post['x-zoneless-extension'] === true;
   // Stripe events are only a gap for resources Zoneless emits events about.
   const eventResources = new Set(
     zonelessEvents.map((event) => event.split('.')[0])
@@ -542,7 +566,10 @@ export function CompareSpecs(
           eventResources.has(event.split('.')[0])
       ),
       zonelessOnly: zonelessEvents.filter(
-        (event) => !stripeEvents.includes(event)
+        (event) => !stripeEvents.includes(event) && !IsExtensionEvent(event)
+      ),
+      extensions: zonelessEvents.filter(
+        (event) => !stripeEvents.includes(event) && IsExtensionEvent(event)
       ),
     },
   };
@@ -728,6 +755,10 @@ export function FormatReport(report: ParityReport): string {
     '',
     ...Bullets('Only in Stripe', report.events.stripeOnly.map(Code)),
     ...Bullets('Only in Zoneless', report.events.zonelessOnly.map(Code)),
+    ...Bullets(
+      'Declared Zoneless extensions',
+      report.events.extensions.map(Code)
+    ),
     '## Stripe resources with no Zoneless endpoint',
     '',
     ...report.missingResources.map(

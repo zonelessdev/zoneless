@@ -502,7 +502,16 @@ export const PRODUCTS_PAGES: DocPage[] = [
                         description:
                           'The frequency at which a subscription is billed. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>.',
                         required: true,
-                        enumValues: ['hour', 'day', 'week', 'month', 'year'],
+                        enumValues: [
+                          {
+                            value: 'hour',
+                            description: '<strong>Zoneless extension:</strong>',
+                          },
+                          'day',
+                          'week',
+                          'month',
+                          'year',
+                        ],
                       },
                       {
                         name: 'interval_count',

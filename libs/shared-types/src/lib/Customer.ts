@@ -386,6 +386,7 @@ export interface CustomerTax {
   /**
    * The tax calculation provider used for location resolution.
    * @remarks **Difference from Stripe:** Stripe supports third-party tax providers. Zoneless doesn't, so this is always `zoneless`.
+   * @zoneless_extension_value zoneless
    */
   provider: 'zoneless';
 }

@@ -30,11 +30,8 @@ ZONELESS_ONLY = {
 }
 
 # Extensions that share a name with a Stripe field of another shape. A
-# verification session's `related_person` is an ID here and an object there,
-# and an interval of a subscription can be `hour` here.
+# verification session's `related_person` is an ID here and an object there.
 SAME_NAME = {
-    "Subscription.BillingSchedule.BillUntil.Duration": {"interval"},
-    "Subscription.PendingInvoiceItemInterval": {"interval"},
     "identity.VerificationSession": {"related_person"},
     "identity.VerificationSessionCreateParams": {"related_person"},
 }

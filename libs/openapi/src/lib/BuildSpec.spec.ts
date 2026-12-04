@@ -355,6 +355,14 @@ describe('BuildSpec', () => {
     });
   });
 
+  it('flags an event Stripe does not send', () => {
+    const Flag = (event: string) =>
+      spec.webhooks?.[event].post['x-zoneless-extension'];
+
+    expect(Flag('api_key.created')).toBe(true);
+    expect(Flag('invoice.paid')).toBeUndefined();
+  });
+
   it('flags an endpoint Stripe does not have', () => {
     const me = spec.paths['/v1/accounts/me'].get;
 

@@ -13,6 +13,8 @@ const INTEGER_TAG = 'integer';
 const TIMESTAMP_TAG = 'timestamp';
 /** `@value name What the value means.` describes one value of an enum. */
 const VALUE_TAG = 'value';
+/** `@zoneless_extension_value name` says Stripe's enum does not have the value. */
+const EXTENSION_VALUE_TAG = 'zoneless_extension_value';
 
 /**
  * Turns the response interfaces in `@zoneless/shared-types` into JSON Schema
@@ -231,6 +233,7 @@ export class TypeSchemas {
       const described = {
         ...WithDescription(converted, this.Description(property)),
         ...this.EnumDescriptions(property),
+        ...this.ExtensionValues(property),
       };
       properties[property.name] = this.IsExtension(property)
         ? { ...described, 'x-zoneless-extension': true }
@@ -305,6 +308,14 @@ export class TypeSchemas {
     return values.length > 0
       ? { 'x-enumDescriptions': Object.fromEntries(values) }
       : {};
+  }
+
+  private ExtensionValues(symbol: ts.Symbol): JsonSchema {
+    const values = symbol
+      .getJsDocTags(this.checker)
+      .filter((tag) => tag.name === EXTENSION_VALUE_TAG)
+      .map((tag) => ts.displayPartsToString(tag.text).trim());
+    return values.length > 0 ? { 'x-zoneless-extension-values': values } : {};
   }
 
   private IsExtension(symbol: ts.Symbol): boolean {

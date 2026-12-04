@@ -62,6 +62,8 @@ interface Schema {
   /** When a parameter is needed only some of the time: `Required unless …`. */
   'x-zoneless-required'?: string;
   'x-enumDescriptions'?: Record<string, string>;
+  /** Values of the enum that Stripe does not have. */
+  'x-zoneless-extension-values'?: string[];
 }
 
 interface Note {
@@ -151,6 +153,9 @@ const HEADER = `// File generated from the OpenAPI spec. Do not edit.
 // Run \`npx nx run docs:generate-reference\` after the spec changes.
 `;
 /** The file of the examples the guides show. The others are a resource's pages. */
+/** What a field, a value or an event that Stripe does not have is marked with. */
+const EXTENSION_LABEL = '<strong>Zoneless extension:</strong>';
+
 export const GUIDE_EXAMPLES_FILE = 'guide-examples.ts';
 export const SDK_ERRORS_FILE = 'sdk-errors.ts';
 const JSON_CONTENT = 'application/json';
@@ -339,9 +344,7 @@ class Attributes {
       name,
       type: isEitherPrimitive ? labels.join(' | ') : this.TypeLabel(resolved),
       description: `${
-        property['x-zoneless-extension']
-          ? '<strong>Zoneless extension:</strong> '
-          : ''
+        property['x-zoneless-extension'] ? `${EXTENSION_LABEL} ` : ''
       }${description}`,
       ...(values.length < options.length && { nullable: true }),
       ...(showRequired && isRequired && { required: true }),
@@ -355,7 +358,8 @@ class Attributes {
         enumValues.length <= MAX_ENUM_VALUES && {
           enumValues: this.EnumValues(
             enumValues,
-            property['x-enumDescriptions']
+            property['x-enumDescriptions'],
+            property['x-zoneless-extension-values']
           ),
         }),
       ...(notes.length > 0 && { enumNote: notes.join('<br/><br/>') }),
@@ -392,13 +396,16 @@ class Attributes {
 
   private EnumValues(
     values: string[],
-    descriptions: Record<string, string> = {}
+    descriptions: Record<string, string> = {},
+    extensions: string[] = []
   ): (string | EnumValue)[] {
-    return values.map((value) =>
-      descriptions[value]
-        ? { value, description: Html(descriptions[value]) }
-        : value
-    );
+    return values.map((value) => {
+      const description = [
+        ...(extensions.includes(value) ? [EXTENSION_LABEL] : []),
+        ...(descriptions[value] ? [Html(descriptions[value])] : []),
+      ].join(' ');
+      return description ? { value, description } : value;
+    });
   }
 
   private TypeLabel(schema: Schema): string {
@@ -1233,7 +1240,9 @@ class Reference {
         return {
           name,
           type: page?.name ?? payload,
-          description: `${Html(post.description)}${carries}`,
+          description: `${
+            post['x-zoneless-extension'] ? `${EXTENSION_LABEL} ` : ''
+          }${Html(post.description)}${carries}`,
         };
       }
     );

@@ -4,6 +4,8 @@ export interface WebhookEvent {
   /** The shared type that the event carries in `data.object`. */
   payload: string;
   description: string;
+  /** True for an event Stripe does not send. */
+  extension?: true;
 }
 
 /**
@@ -14,6 +16,7 @@ export interface WebhookEvent {
 export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   'account.created': {
     payload: 'Account',
+    extension: true,
     description: 'Occurs whenever a connected account is created.',
   },
   'account.updated': {
@@ -22,15 +25,18 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   },
   'api_key.created': {
     payload: 'ApiKey',
+    extension: true,
     description: 'Occurs whenever a new API key is created for the platform.',
   },
   'api_key.updated': {
     payload: 'ApiKey',
+    extension: true,
     description:
       'Occurs whenever an API key is updated (e.g., name changed or rolled).',
   },
   'api_key.deleted': {
     payload: 'ApiKey',
+    extension: true,
     description: 'Occurs whenever an API key is deleted.',
   },
   'balance.available': {
@@ -40,6 +46,7 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   },
   'balance_transaction.created': {
     payload: 'BalanceTransaction',
+    extension: true,
     description:
       'Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.).',
   },
@@ -235,6 +242,7 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   },
   'payment_intent.updated': {
     payload: 'PaymentIntent',
+    extension: true,
     description: 'Occurs when a PaymentIntent is updated.',
   },
   'payment_intent.canceled': {

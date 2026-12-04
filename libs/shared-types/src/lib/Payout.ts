@@ -188,6 +188,7 @@ export interface Payout {
   /**
    * The destination type. Always `wallet` for Zoneless USDC payouts.
    * @remarks **Difference from Stripe:** Stripe uses `bank_account` or `card`. Zoneless uses `wallet` for Solana wallets.
+   * @zoneless_extension_value wallet
    */
   type: PayoutDestinationType;
 

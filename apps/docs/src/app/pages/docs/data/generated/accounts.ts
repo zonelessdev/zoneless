@@ -269,7 +269,13 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           'A value indicating who is liable for losses',
-                        enumValues: ['application', 'zoneless'],
+                        enumValues: [
+                          'application',
+                          {
+                            value: 'zoneless',
+                            description: '<strong>Zoneless extension:</strong>',
+                          },
+                        ],
                       },
                     ],
                   },
@@ -286,7 +292,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                       {
                         value: 'zoneless',
                         description:
-                          'Requirements are collected via the Zoneless Express dashboard (recommended).',
+                          '<strong>Zoneless extension:</strong> Requirements are collected via the Zoneless Express dashboard (recommended).',
                       },
                     ],
                   },
@@ -1159,7 +1165,13 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         description:
                           'Who is liable for negative balances. Defaults to <code>application</code> (your platform).',
                         required: true,
-                        enumValues: ['application', 'zoneless'],
+                        enumValues: [
+                          'application',
+                          {
+                            value: 'zoneless',
+                            description: '<strong>Zoneless extension:</strong>',
+                          },
+                        ],
                       },
                     ],
                   },
@@ -1168,7 +1180,13 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                     type: 'enum',
                     description:
                       'Who is responsible for collecting the information this account is required to provide: your platform (<code>application</code>) or Zoneless (<code>zoneless</code>).',
-                    enumValues: ['application', 'zoneless'],
+                    enumValues: [
+                      'application',
+                      {
+                        value: 'zoneless',
+                        description: '<strong>Zoneless extension:</strong>',
+                      },
+                    ],
                   },
                   {
                     name: 'zoneless_dashboard',

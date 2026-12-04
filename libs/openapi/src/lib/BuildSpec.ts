@@ -317,6 +317,7 @@ function BuildWebhook(
       operationId: OperationId('webhook', eventType),
       summary: eventType,
       description: event.description,
+      ...(event.extension && { 'x-zoneless-extension': true }),
       tags: ['Webhooks'],
       parameters: [{ $ref: SIGNATURE_HEADER_REF }],
       requestBody: {

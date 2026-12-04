@@ -129,7 +129,7 @@ export const PRICES_PAGES: DocPage[] = [
                       {
                         value: 'hour',
                         description:
-                          'Billed hourly. A Zoneless extension, for subscription periods on Solana.',
+                          '<strong>Zoneless extension:</strong> Billed hourly, for subscription periods on Solana.',
                       },
                       { value: 'day', description: 'Billed daily.' },
                       { value: 'week', description: 'Billed weekly.' },
@@ -584,7 +584,16 @@ export const PRICES_PAGES: DocPage[] = [
                     description:
                       'The frequency at which a subscription is billed. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>.',
                     required: true,
-                    enumValues: ['hour', 'day', 'week', 'month', 'year'],
+                    enumValues: [
+                      {
+                        value: 'hour',
+                        description: '<strong>Zoneless extension:</strong>',
+                      },
+                      'day',
+                      'week',
+                      'month',
+                      'year',
+                    ],
                   },
                   {
                     name: 'interval_count',
@@ -1353,7 +1362,16 @@ export const PRICES_PAGES: DocPage[] = [
                     type: 'enum',
                     description:
                       'Filter by billing frequency. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>.',
-                    enumValues: ['hour', 'day', 'week', 'month', 'year'],
+                    enumValues: [
+                      {
+                        value: 'hour',
+                        description: '<strong>Zoneless extension:</strong>',
+                      },
+                      'day',
+                      'week',
+                      'month',
+                      'year',
+                    ],
                   },
                   {
                     name: 'meter',

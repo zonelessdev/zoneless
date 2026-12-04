@@ -245,7 +245,10 @@ export interface AccountController {
    * A hash of configuration for products that have negative balance liability.
    */
   losses?: {
-    /** A value indicating who is liable for losses */
+    /**
+     * A value indicating who is liable for losses
+     * @zoneless_extension_value zoneless
+     */
     payments: 'application' | 'zoneless';
   };
 
@@ -253,6 +256,7 @@ export interface AccountController {
    * Who collects onboarding requirements.
    * @value zoneless Requirements are collected via the Zoneless Express dashboard (recommended).
    * @value application Your platform collects requirements via its own UI.
+   * @zoneless_extension_value zoneless
    */
   requirement_collection?: 'application' | 'zoneless';
 

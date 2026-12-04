@@ -1635,7 +1635,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                               'The frequency at which a subscription is billed. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code>, or <code>year</code>.',
                             required: true,
                             enumValues: [
-                              'hour',
+                              {
+                                value: 'hour',
+                                description:
+                                  '<strong>Zoneless extension:</strong>',
+                              },
                               'day',
                               'week',
                               'month',

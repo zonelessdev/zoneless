@@ -72,8 +72,6 @@ EXTENSION_FIELDS = {
     "Price.CustomUnitAmount": {"enabled"},
     "Product": {"platform_account"},
     "Subscription": {"billing_lock_until", "platform_account", "subscription_delegation_pda"},
-    "Subscription.BillingSchedule.BillUntil.Duration": {"interval"},
-    "Subscription.PendingInvoiceItemInterval": {"interval"},
     "SubscriptionItem": {"platform_account"},
     "Topup": {"account", "arrival_date", "platform_account"},
     "Transfer": {"account", "platform_account"},

@@ -384,7 +384,15 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 type: 'enum',
                 description:
                   "The source balance to use for this transfer. Defaults to <code>wallet</code>, the platform's USDC wallet balance.",
-                enumValues: ['bank_account', 'card', 'fpx', 'wallet'],
+                enumValues: [
+                  'bank_account',
+                  'card',
+                  'fpx',
+                  {
+                    value: 'wallet',
+                    description: '<strong>Zoneless extension:</strong>',
+                  },
+                ],
                 enumNote:
                   '<strong>Difference from Stripe:</strong> Stripe supports <code>card</code>, <code>bank_account</code>, and <code>fpx</code>. Zoneless only uses <code>wallet</code>. The other values are accepted for migration compatibility but should not be used.',
               },
