@@ -517,12 +517,12 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.create(\n    {\n        "type": "document",\n        "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n        "return_url": "https://example.com/identity/return",\n    }\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.create({\n  "type": "document",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "return_url": "https://example.com/identity/return",\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $client->identity->verificationSessions->create([\n    'type' => 'document',\n    'related_account' => 'acct_z_1Nv0FGQ9RKHgCVdK',\n    'return_url' => 'https://example.com/identity/return',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $zoneless->identity->verificationSessions->create([\n  'type' => 'document',\n  'related_account' => 'acct_z_1Nv0FGQ9RKHgCVdK',\n  'return_url' => 'https://example.com/identity/return',\n]);",
               },
             ],
           },
@@ -644,17 +644,17 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst verificationSession = await zoneless.identity.verificationSessions.update(\n  'vs_z_7Kd2mQxT4Rb9LpVn',\n  { metadata: { order_id: '6735' } }\n);",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst verificationSession = await zoneless.identity.verificationSessions.update(\n  'vs_z_7Kd2mQxT4Rb9LpVn',\n  {\n    metadata: {\n      order_id: '6735',\n    },\n  }\n);",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.update(\n    "vs_z_7Kd2mQxT4Rb9LpVn",\n    {"metadata": {"order_id": "6735"}},\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.update(\n  "vs_z_7Kd2mQxT4Rb9LpVn",\n  {"metadata": {"order_id": "6735"}},\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $client->identity->verificationSessions->update(\n    'vs_z_7Kd2mQxT4Rb9LpVn',\n    ['metadata' => ['order_id' => '6735']]\n);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $zoneless->identity->verificationSessions->update(\n  'vs_z_7Kd2mQxT4Rb9LpVn',\n  ['metadata' => ['order_id' => '6735']]\n);",
               },
             ],
           },
@@ -704,17 +704,17 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst verificationSession =\n  await zoneless.identity.verificationSessions.retrieve(\n    'vs_z_7Kd2mQxT4Rb9LpVn'\n  );",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst verificationSession = await zoneless.identity.verificationSessions.retrieve(\n  'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.retrieve(\n    "vs_z_7Kd2mQxT4Rb9LpVn"\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.retrieve(\n  "vs_z_7Kd2mQxT4Rb9LpVn",\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $client->identity->verificationSessions->retrieve(\n    'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $zoneless->identity->verificationSessions->retrieve(\n  'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
               },
             ],
           },
@@ -839,17 +839,17 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst identityVerificationSessions =\n  await zoneless.identity.verificationSessions.list({\n    limit: 3,\n    status: 'verified',\n  });",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst identityVerificationSessions = await zoneless.identity.verificationSessions.list(\n  {\n    limit: 3,\n    status: 'verified',\n  }\n);",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nidentity_verification_sessions = client.v1.identity.verification_sessions.list(\n    {"limit": 3, "status": "verified"}\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nidentity_verification_sessions = client.v1.identity.verification_sessions.list({\n  "limit": 3,\n  "status": "verified",\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$identityVerificationSessions = $client->identity->verificationSessions->all([\n    'limit' => 3,\n    'status' => 'verified',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$identityVerificationSessions = $zoneless->identity->verificationSessions->all([\n  'limit' => 3,\n  'status' => 'verified',\n]);",
               },
             ],
           },
@@ -908,12 +908,12 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.cancel(\n    "vs_z_7Kd2mQxT4Rb9LpVn"\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.cancel(\n  "vs_z_7Kd2mQxT4Rb9LpVn",\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $client->identity->verificationSessions->cancel(\n    'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $zoneless->identity->verificationSessions->cancel(\n  'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
               },
             ],
           },
@@ -984,12 +984,12 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.redact(\n    "vs_z_7Kd2mQxT4Rb9LpVn"\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nverification_session = client.v1.identity.verification_sessions.redact(\n  "vs_z_7Kd2mQxT4Rb9LpVn",\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $client->identity->verificationSessions->redact(\n    'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$verificationSession = $zoneless->identity->verificationSessions->redact(\n  'vs_z_7Kd2mQxT4Rb9LpVn'\n);",
               },
             ],
           },

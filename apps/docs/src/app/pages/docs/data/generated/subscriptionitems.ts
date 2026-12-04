@@ -403,12 +403,12 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_item = client.v1.subscription_items.create(\n    {\n        "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n        "price": "price_z_yXmLn04Bpw9Wbjx2",\n        "quantity": 3,\n    }\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_item = client.v1.subscription_items.create({\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "price": "price_z_yXmLn04Bpw9Wbjx2",\n  "quantity": 3,\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItem = $client->subscriptionItems->create([\n    'subscription' => 'sub_z_1QvK9mR2eZvKYlo2CxH4pN8w',\n    'price' => 'price_z_yXmLn04Bpw9Wbjx2',\n    'quantity' => 3,\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItem = $zoneless->subscriptionItems->create([\n  'subscription' => 'sub_z_1QvK9mR2eZvKYlo2CxH4pN8w',\n  'price' => 'price_z_yXmLn04Bpw9Wbjx2',\n  'quantity' => 3,\n]);",
               },
             ],
           },
@@ -632,17 +632,17 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
               {
                 id: 'node',
                 label: 'Node.js',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst subscriptionItem = await zoneless.subscriptionItems.update(\n  'si_z_9Km2pQxR4vL8nHw',\n  { quantity: 3 }\n);",
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst subscriptionItem = await zoneless.subscriptionItems.update(\n  'si_z_9Km2pQxR4vL8nHw',\n  {\n    quantity: 3,\n  }\n);",
               },
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_item = client.v1.subscription_items.update(\n    "si_z_9Km2pQxR4vL8nHw",\n    {"quantity": 3},\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_item = client.v1.subscription_items.update(\n  "si_z_9Km2pQxR4vL8nHw",\n  {"quantity": 3},\n)',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItem = $client->subscriptionItems->update('si_z_9Km2pQxR4vL8nHw', [\n    'quantity' => 3,\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItem = $zoneless->subscriptionItems->update(\n  'si_z_9Km2pQxR4vL8nHw',\n  ['quantity' => 3]\n);",
               },
             ],
           },
@@ -702,12 +702,12 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_item = client.v1.subscription_items.retrieve("si_z_9Km2pQxR4vL8nHw")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_item = client.v1.subscription_items.retrieve("si_z_9Km2pQxR4vL8nHw")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItem = $client->subscriptionItems->retrieve(\n    'si_z_9Km2pQxR4vL8nHw'\n);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItem = $zoneless->subscriptionItems->retrieve(\n  'si_z_9Km2pQxR4vL8nHw'\n);",
               },
             ],
           },
@@ -795,12 +795,12 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_items = client.v1.subscription_items.list(\n    {"limit": 3, "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w"}\n)',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nsubscription_items = client.v1.subscription_items.list({\n  "limit": 3,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n})',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItems = $client->subscriptionItems->all([\n    'limit' => 3,\n    'subscription' => 'sub_z_1QvK9mR2eZvKYlo2CxH4pN8w',\n]);",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$subscriptionItems = $zoneless->subscriptionItems->all([\n  'limit' => 3,\n  'subscription' => 'sub_z_1QvK9mR2eZvKYlo2CxH4pN8w',\n]);",
               },
             ],
           },
@@ -893,12 +893,12 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
               {
                 id: 'python',
                 label: 'Python',
-                code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.subscription_items.delete("si_z_9Km2pQxR4vL8nHw")',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ndeleted = client.v1.subscription_items.delete("si_z_9Km2pQxR4vL8nHw")',
               },
               {
                 id: 'php',
                 label: 'PHP',
-                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $client->subscriptionItems->delete('si_z_9Km2pQxR4vL8nHw');",
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$deleted = $zoneless->subscriptionItems->delete('si_z_9Km2pQxR4vL8nHw');",
               },
             ],
           },
