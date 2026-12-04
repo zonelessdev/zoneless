@@ -9,6 +9,7 @@ import type {
 const CODE_LANGUAGES: Record<string, string> = {
   curl: 'bash',
   python: 'python',
+  php: 'php',
 };
 
 export interface MarkdownOptions {

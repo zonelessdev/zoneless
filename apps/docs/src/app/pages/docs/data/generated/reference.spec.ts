@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Zoneless } from '@zoneless/node';
 import { GenerateApiReference } from '../../../../../../scripts/generate-api-reference';
 import { docPageGroups } from '../../docs-catalog';
@@ -27,6 +27,37 @@ function Tabs(page: DocPage): Record<string, string> {
   );
 }
 
+const PHP_SERVICES = join(
+  __dirname,
+  '../../../../../../../../sdks/php/lib/Service'
+);
+
+/**
+ * The methods of the PHP SDK's services, as `accounts->createPerson`, read
+ * from the classes its factories give out.
+ */
+function PhpMethods(
+  factory = 'CoreServiceFactory.php',
+  owner: string[] = []
+): string[] {
+  const source = readFileSync(join(PHP_SERVICES, factory), 'utf8');
+  return [...source.matchAll(/'(\w+)' => ([\w\\]+)::class/g)].flatMap(
+    ([, name, className]) => {
+      const file = join(
+        dirname(factory),
+        `${className.replace(/\\/g, '/')}.php`
+      );
+      if (className.endsWith('ServiceFactory')) {
+        return PhpMethods(file, [...owner, name]);
+      }
+      const service = readFileSync(join(PHP_SERVICES, file), 'utf8');
+      return [...service.matchAll(/public function (\w+)\(/g)].map(
+        ([, method]) => [...owner, name, method].join('->')
+      );
+    }
+  );
+}
+
 describe('The generated API reference', () => {
   it('is current with the spec', () => {
     const onDisk = readdirSync(__dirname).filter(
@@ -50,7 +81,13 @@ describe('The generated API reference', () => {
   });
 
   it.each(MethodPages())('%s has an example in every language', (_, page) => {
-    expect(Object.keys(Tabs(page))).toEqual(['curl', 'node', 'python']);
+    expect(Object.keys(Tabs(page))).toEqual(['curl', 'node', 'python', 'php']);
+  });
+
+  it.each(MethodPages())('%s calls a method the PHP SDK has', (_, page) => {
+    const [, call] = /= \$client->([\w>-]+)\(/.exec(Tabs(page)['php']) ?? [];
+
+    expect(PhpMethods()).toContain(call);
   });
 
   it.each(MethodPages())('%s calls a method the Node SDK has', (_, page) => {

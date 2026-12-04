@@ -4337,6 +4337,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncheckout_session = client.v1.checkout.sessions.create(\n    {\n        "success_url": "https://shop.example.com/order/complete",\n        "line_items": [{"price": "price_z_1RqEsLkdIwHu7ix7Ssho8Cl", "quantity": 2}],\n        "mode": "payment",\n    }\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$checkoutSession = $client->checkout->sessions->create([\n    'success_url' => 'https://shop.example.com/order/complete',\n    'line_items' => [\n        ['price' => 'price_z_1RqEsLkdIwHu7ix7Ssho8Cl', 'quantity' => 2],\n    ],\n    'mode' => 'payment',\n]);",
+              },
             ],
           },
           {
@@ -4842,6 +4847,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncheckout_session = client.v1.checkout.sessions.update(\n    "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY",\n    {"metadata": {"order_id": "8841"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$checkoutSession = $client->checkout->sessions->update(\n    'cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY',\n    ['metadata' => ['order_id' => '8841']]\n);",
+              },
             ],
           },
           {
@@ -4901,6 +4911,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncheckout_session = client.v1.checkout.sessions.retrieve(\n    "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY"\n)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$checkoutSession = $client->checkout->sessions->retrieve(\n    'cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY'\n);",
               },
             ],
           },
@@ -5060,6 +5075,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncheckout_sessions = client.v1.checkout.sessions.list({"limit": 3})',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$checkoutSessions = $client->checkout->sessions->all(['limit' => 3]);",
               },
             ],
           },
@@ -5476,6 +5496,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nline_items = client.v1.checkout.sessions.line_items.list(\n    "cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY"\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$lineItems = $client->checkout->sessions->allLineItems(\n    'cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY'\n);",
+              },
             ],
           },
           {
@@ -5537,6 +5562,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncheckout_session = client.v1.checkout.sessions.expire("cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$checkoutSession = $client->checkout->sessions->expire(\n    'cs_z_a8KmQ2vLpR5wT9bHxJcFnW4uY'\n);",
               },
             ],
           },

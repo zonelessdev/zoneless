@@ -172,6 +172,11 @@ export const ACCOUNT_LINKS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\naccount_link = client.v1.account_links.create(\n    {\n        "account": "acct_z_1Nv0FGQ9RKHgCVdK",\n        "refresh_url": "https://example.com/reauth",\n        "return_url": "https://example.com/return",\n        "type": "account_onboarding",\n    }\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$accountLink = $client->accountLinks->create([\n    'account' => 'acct_z_1Nv0FGQ9RKHgCVdK',\n    'refresh_url' => 'https://example.com/reauth',\n    'return_url' => 'https://example.com/return',\n    'type' => 'account_onboarding',\n]);",
+              },
             ],
           },
           {

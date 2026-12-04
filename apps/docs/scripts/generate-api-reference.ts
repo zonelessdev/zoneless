@@ -6,6 +6,7 @@ import {
   Camel,
   LowerCamel,
   NodeCall,
+  PhpCall,
   PythonCall,
   Singular,
   type SdkMethod,
@@ -608,6 +609,94 @@ function PythonExample(
   ].join('\n');
 }
 
+/** A value as PHP writes it, on one line. */
+function PhpInline(value: unknown): string {
+  if (typeof value === 'string') {
+    return `'${value.replace(/[\\']/g, '\\$&')}'`;
+  }
+  if (typeof value !== 'object' || value === null) {
+    return JSON.stringify(value);
+  }
+  const items = Array.isArray(value)
+    ? value.map(PhpInline)
+    : Object.entries(value).map(
+        ([key, item]) => `${PhpInline(key)} => ${PhpInline(item)}`
+      );
+  return `[${items.join(', ')}]`;
+}
+
+const PHP_LINE_LENGTH = 80;
+
+/**
+ * A value as PHP writes it at an indent: on one line if what comes before it
+ * on the line leaves room, and otherwise with an item on each line.
+ */
+function PhpLiteral(value: unknown, indent: string, before = 0): string {
+  const inline = PhpInline(value);
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    inline === '[]' ||
+    indent.length + before + inline.length < PHP_LINE_LENGTH
+  ) {
+    return inline;
+  }
+  return PhpStacked(value, indent);
+}
+
+/** An array with an item on each line. */
+function PhpStacked(value: object, indent: string): string {
+  const inner = `${indent}    `;
+  const items = Array.isArray(value)
+    ? value.map((item) => PhpLiteral(item, inner))
+    : Object.entries(value).map(([key, item]) => {
+        const start = `${PhpInline(key)} => `;
+        return `${start}${PhpLiteral(item, inner, start.length)}`;
+      });
+  return ['[', ...items.map((item) => `${inner}${item},`), `${indent}]`].join(
+    '\n'
+  );
+}
+
+/**
+ * The PHP SDK takes the IDs, then an array of parameters, then an array of
+ * options. A call that does not fit on a line opens the array of its
+ * parameters, or has an argument on each line when it has options too.
+ */
+function PhpExample(
+  call: string,
+  variable: string,
+  { ids, params, account }: Request
+): string {
+  const start = `$${LowerCamel(variable)} = $client->${call}(`;
+  const args: unknown[] = [
+    ...ids,
+    ...(params || account ? [params ?? {}] : []),
+    ...(account ? [{ zoneless_account: account }] : []),
+  ];
+  const oneLine = `${start}${args.map(PhpInline).join(', ')});`;
+  const opened = `${start}${[
+    ...ids.map(PhpInline),
+    PhpStacked(params ?? {}, ''),
+  ].join(', ')});`;
+  const stacked = [
+    start,
+    args.map((arg) => `    ${PhpLiteral(arg, '    ')}`).join(',\n'),
+    ');',
+  ].join('\n');
+  const canOpen = params && !account && opened.indexOf('\n') <= PHP_LINE_LENGTH;
+  const statement =
+    oneLine.length <= PHP_LINE_LENGTH ? oneLine : canOpen ? opened : stacked;
+  return [
+    '$client = new \\Zoneless\\ZonelessClient([',
+    `    'api_key' => '${API_KEY}',`,
+    `    'api_base' => '${SDK_URL}',`,
+    ']);',
+    '',
+    statement,
+  ].join('\n');
+}
+
 function Format(code: string): string {
   return prettier.format(code, { parser: 'typescript', singleQuote: true });
 }
@@ -797,6 +886,11 @@ class Reference {
           id: 'python',
           label: 'Python',
           code: PythonExample(PythonCall(service, method), variable, request),
+        },
+        {
+          id: 'php',
+          label: 'PHP',
+          code: PhpExample(PhpCall(service, method), variable, request),
         },
       ],
     });

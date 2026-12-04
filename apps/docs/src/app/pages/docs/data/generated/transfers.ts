@@ -420,6 +420,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntransfer = client.v1.transfers.create(\n    {\n        "amount": 40000,\n        "currency": "usdc",\n        "destination": "acct_z_1MTfjCQ9PRzxEwkZ",\n        "transfer_group": "ORDER_95",\n    }\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$transfer = $client->transfers->create([\n    'amount' => 40000,\n    'currency' => 'usdc',\n    'destination' => 'acct_z_1MTfjCQ9PRzxEwkZ',\n    'transfer_group' => 'ORDER_95',\n]);",
+              },
             ],
           },
           {
@@ -486,6 +491,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntransfer = client.v1.transfers.update(\n    "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA",\n    {"metadata": {"order_id": "6735"}},\n)',
               },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$transfer = $client->transfers->update('tr_z_1MiN3gLkdIwHu7ixNCZvFdgA', [\n    'metadata' => ['order_id' => '6735'],\n]);",
+              },
             ],
           },
           {
@@ -534,6 +544,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntransfer = client.v1.transfers.retrieve("tr_z_1MiN3gLkdIwHu7ixNCZvFdgA")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$transfer = $client->transfers->retrieve('tr_z_1MiN3gLkdIwHu7ixNCZvFdgA');",
               },
             ],
           },
@@ -648,6 +663,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 id: 'python',
                 label: 'Python',
                 code: 'from zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ntransfers = client.v1.transfers.list({"limit": 3})',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$client = new \\Zoneless\\ZonelessClient([\n    'api_key' => 'sk_live_z_YOUR_API_KEY',\n    'api_base' => 'https://api.zoneless.com',\n]);\n\n$transfers = $client->transfers->all(['limit' => 3]);",
               },
             ],
           },
