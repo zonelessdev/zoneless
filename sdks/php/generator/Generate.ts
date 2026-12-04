@@ -525,6 +525,10 @@ function ServiceFile(group: Group, resources: Resources): string {
       namespace ? '\\Zoneless\\Service\\' : ''
     }AbstractService`,
     '{',
+    // What a service has beyond its endpoints is written by hand, in a trait.
+    ...(existsSync(join(LIB, 'Service', namespace, `${name}Trait.php`))
+      ? [`    use ${name}Trait;`, '']
+      : []),
     methods.map(({ source }) => source).join('\n\n'),
     '}',
     '',
