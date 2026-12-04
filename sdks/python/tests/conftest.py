@@ -65,8 +65,12 @@ def services(subservices: dict = _subservices, prefix: str = "") -> Iterator[str
 def service_methods() -> Iterator[Tuple[str, str]]:
     """Every generated method, as its service's path and its own name."""
     for service in services():
-        for method, member in inspect.getmembers(type(resolve(_V1, service))):
-            if inspect.isfunction(member) and not method.startswith("_"):
+        klass = type(resolve(_V1, service))
+        for method, member in inspect.getmembers(klass):
+            if not inspect.isfunction(member) or method.startswith("_"):
+                continue
+            # A method the class inherits is a helper written by hand.
+            if member.__qualname__.startswith(klass.__name__ + "."):
                 yield service, method
 
 
