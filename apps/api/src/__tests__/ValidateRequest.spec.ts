@@ -8,6 +8,9 @@ const Schema = z.object({
   invoice_now: z.boolean().optional(),
   details: z.object({ comment: z.string().optional() }).optional(),
   note: z.string().nullable().optional(),
+  name: z.string().min(1).optional(),
+  amount: z.number().int().optional(),
+  items: z.array(z.object({ price: z.string().min(1) })).optional(),
 });
 
 interface Sent {
@@ -87,6 +90,46 @@ describe('ValidateRequest', () => {
 
     expect(error).toBeUndefined();
     expect(req.body).toEqual({ note: null, details: { comment: '' } });
+  });
+
+  it.each([
+    ['an empty string in JSON', { name: '' }, undefined],
+    ['null in JSON', { name: null }, undefined],
+    ['an empty value in a form', { name: '' }, FORM_CONTENT_TYPE],
+  ])(
+    'says a field cannot be unset when it is given %s',
+    (_, body, contentType) => {
+      const { error } = Validate({ method: 'POST', body, contentType });
+
+      expect(error).toMatchObject({
+        statusCode: 400,
+        type: 'invalid_request_error',
+        message: expect.stringContaining("'name' cannot be unset"),
+      });
+    }
+  );
+
+  it('names a nested field that cannot be unset as a form writes it', () => {
+    const { error } = Validate({
+      method: 'POST',
+      body: { amount: '', items: [{ price: 'price_z_1' }, { price: '' }] },
+      contentType: FORM_CONTENT_TYPE,
+    });
+    const nested = Validate({
+      method: 'POST',
+      body: { items: [{ price: 'price_z_1' }, { price: '' }] },
+    });
+
+    expect(error?.message).toContain("'amount' cannot be unset");
+    expect(nested.error?.message).toContain(
+      "'items[1][price]' cannot be unset"
+    );
+  });
+
+  it('says what a value lacks when the value is not empty', () => {
+    const { error } = Validate({ method: 'POST', body: { amount: 'plenty' } });
+
+    expect(error?.message).toContain('Validation Error: amount:');
   });
 
   it('reads the text of a form as what the schema says it is', () => {
