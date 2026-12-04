@@ -14,7 +14,7 @@ import {
   CustomerDeleted,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { ValidateUpdate } from './Util';
+import { StripUndefined, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
 import {
   CreateCustomerSchema,
@@ -358,14 +358,18 @@ export class CustomerModule {
       ...rest
     } = input;
 
-    const payload: Partial<CustomerType> = { ...rest };
+    // A field given as null is unset. Unset, `tax_exempt` is `none`.
+    const payload: Partial<CustomerType> = {
+      ...rest,
+      ...(rest.tax_exempt === null && { tax_exempt: 'none' }),
+    };
 
     if (address !== undefined) {
-      payload.address = ToCustomerAddress(address);
+      payload.address = address && ToCustomerAddress(address);
     }
 
     if (shipping !== undefined) {
-      payload.shipping = {
+      payload.shipping = shipping && {
         address: ToCustomerAddress(shipping.address),
         name: shipping.name,
         phone: shipping.phone ?? null,
@@ -393,29 +397,23 @@ export class CustomerModule {
     }
 
     if (invoice_settings !== undefined) {
+      const { rendering_options, ...settings } = invoice_settings;
       payload.invoice_settings = {
-        custom_fields:
-          invoice_settings.custom_fields ??
-          previousCustomer.invoice_settings.custom_fields,
-        default_payment_method:
-          invoice_settings.default_payment_method ??
-          previousCustomer.invoice_settings.default_payment_method,
-        footer:
-          invoice_settings.footer ?? previousCustomer.invoice_settings.footer,
-        rendering_options: invoice_settings.rendering_options
-          ? {
-              amount_tax_display:
-                invoice_settings.rendering_options.amount_tax_display ?? null,
-              template: invoice_settings.rendering_options.template ?? null,
-            }
-          : previousCustomer.invoice_settings.rendering_options,
+        ...previousCustomer.invoice_settings,
+        ...StripUndefined(settings),
+        ...(rendering_options !== undefined && {
+          rendering_options: rendering_options && {
+            amount_tax_display: rendering_options.amount_tax_display ?? null,
+            template: rendering_options.template ?? null,
+          },
+        }),
       };
     }
 
     if (tax !== undefined) {
       payload.tax = {
         ...previousCustomer.tax,
-        ip_address: tax.ip_address ?? previousCustomer.tax.ip_address,
+        ...(tax.ip_address !== undefined && { ip_address: tax.ip_address }),
       };
     }
 

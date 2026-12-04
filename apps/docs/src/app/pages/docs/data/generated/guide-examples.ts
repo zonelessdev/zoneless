@@ -203,6 +203,28 @@ export const GUIDE_EXAMPLES = {
       code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$price = $zoneless->prices->retrieve(\n  'price_z_yXmLn04Bpw9Wbjx2',\n  [\n    'expand' => [\n      'product',\n      'product.default_price',\n    ],\n  ]\n);",
     },
   ],
+  'unset-field': [
+    {
+      id: 'curl',
+      label: 'cURL',
+      code: 'curl https://api.yourdomain.com/v1/customers/cus_z_Hk2pV8sQ4nTbW7dM \\\n  -H "x-api-key: sk_live_z_YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "description": ""\n  }\'',
+    },
+    {
+      id: 'node',
+      label: 'Node.js',
+      code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst customer = await zoneless.customers.update(\n  'cus_z_Hk2pV8sQ4nTbW7dM',\n  {\n    description: '',\n  }\n);",
+    },
+    {
+      id: 'python',
+      label: 'Python',
+      code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\ncustomer = client.v1.customers.update("cus_z_Hk2pV8sQ4nTbW7dM", {"description": ""})',
+    },
+    {
+      id: 'php',
+      label: 'PHP',
+      code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$customer = $zoneless->customers->update(\n  'cus_z_Hk2pV8sQ4nTbW7dM',\n  ['description' => '']\n);",
+    },
+  ],
   'create-webhook-endpoint': [
     {
       id: 'curl',

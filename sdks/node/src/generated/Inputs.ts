@@ -628,7 +628,7 @@ export type CreateCustomerInput = {
   payment_method?: string | undefined;
   tax?:
     | {
-        ip_address?: string | undefined;
+        ip_address?: string | null | undefined;
         validate_location?: 'deferred' | 'immediately' | undefined;
       }
     | undefined;
@@ -636,16 +636,17 @@ export type CreateCustomerInput = {
   test_clock?: string | undefined;
   address?:
     | {
-        city?: string | undefined;
-        country?: string | undefined;
-        line1?: string | undefined;
-        line2?: string | undefined;
-        postal_code?: string | undefined;
-        state?: string | undefined;
+        city?: string | null | undefined;
+        country?: string | null | undefined;
+        line1?: string | null | undefined;
+        line2?: string | null | undefined;
+        postal_code?: string | null | undefined;
+        state?: string | null | undefined;
       }
+    | null
     | undefined;
   balance?: number | undefined;
-  business_name?: string | undefined;
+  business_name?: string | null | undefined;
   cash_balance?:
     | {
         settings?:
@@ -653,47 +654,50 @@ export type CreateCustomerInput = {
           | undefined;
       }
     | undefined;
-  description?: string | undefined;
-  email?: string | undefined;
-  individual_name?: string | undefined;
+  description?: string | null | undefined;
+  email?: string | null | undefined;
+  individual_name?: string | null | undefined;
   invoice_prefix?: string | undefined;
   invoice_settings?:
     | {
-        custom_fields?: { name: string; value: string }[] | undefined;
-        default_payment_method?: string | undefined;
-        footer?: string | undefined;
+        custom_fields?: { name: string; value: string }[] | null | undefined;
+        default_payment_method?: string | null | undefined;
+        footer?: string | null | undefined;
         rendering_options?:
           | {
               amount_tax_display?:
                 | 'exclude_tax'
                 | 'include_inclusive_tax'
+                | null
                 | undefined;
-              template?: string | undefined;
+              template?: string | null | undefined;
             }
+          | null
           | undefined;
       }
     | undefined;
   metadata?: Record<string, string> | undefined;
-  name?: string | undefined;
+  name?: string | null | undefined;
   next_invoice_sequence?: number | undefined;
-  phone?: string | undefined;
+  phone?: string | null | undefined;
   preferred_locales?: string[] | undefined;
   shipping?:
     | {
         address: {
-          city?: string | undefined;
-          country?: string | undefined;
-          line1?: string | undefined;
-          line2?: string | undefined;
-          postal_code?: string | undefined;
-          state?: string | undefined;
+          city?: string | null | undefined;
+          country?: string | null | undefined;
+          line1?: string | null | undefined;
+          line2?: string | null | undefined;
+          postal_code?: string | null | undefined;
+          state?: string | null | undefined;
         };
         name: string;
-        phone?: string | undefined;
+        phone?: string | null | undefined;
       }
+    | null
     | undefined;
   source?: string | undefined;
-  tax_exempt?: 'none' | 'exempt' | 'reverse' | undefined;
+  tax_exempt?: 'none' | 'exempt' | 'reverse' | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -1346,7 +1350,7 @@ export type CreatePriceInput = {
   unit_amount: number;
   active?: boolean | undefined;
   metadata?: Record<string, string> | undefined;
-  nickname?: string | undefined;
+  nickname?: string | null | undefined;
   product?: string | undefined;
   recurring?:
     | {
@@ -1389,7 +1393,7 @@ export type CreatePriceInput = {
   custom_unit_amount?:
     | { enabled: boolean; maximum: number; minimum: number; preset: number }
     | undefined;
-  lookup_key?: string | undefined;
+  lookup_key?: string | null | undefined;
   product_data?:
     | {
         name: string;
@@ -1501,18 +1505,19 @@ export type CreateProductInput = {
         upc?: string | undefined;
       }
     | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   metadata?: Record<string, string> | undefined;
-  tax_code?: string | undefined;
-  images?: string[] | undefined;
-  marketing_features?: MarketingFeature[] | undefined;
+  tax_code?: string | null | undefined;
+  images?: string[] | null | undefined;
+  marketing_features?: MarketingFeature[] | null | undefined;
   package_dimensions?:
     | { height: number; length: number; weight: number; width: number }
+    | null
     | undefined;
   shippable?: boolean | undefined;
-  statement_descriptor?: string | undefined;
-  unit_label?: string | undefined;
-  url?: string | undefined;
+  statement_descriptor?: string | null | undefined;
+  unit_label?: string | null | undefined;
+  url?: string | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -2608,22 +2613,23 @@ export type UpdateCustomerInput = {
   default_source?: string | undefined;
   tax?:
     | {
-        ip_address?: string | undefined;
+        ip_address?: string | null | undefined;
         validate_location?: 'auto' | 'deferred' | 'immediately' | undefined;
       }
     | undefined;
   address?:
     | {
-        city?: string | undefined;
-        country?: string | undefined;
-        line1?: string | undefined;
-        line2?: string | undefined;
-        postal_code?: string | undefined;
-        state?: string | undefined;
+        city?: string | null | undefined;
+        country?: string | null | undefined;
+        line1?: string | null | undefined;
+        line2?: string | null | undefined;
+        postal_code?: string | null | undefined;
+        state?: string | null | undefined;
       }
+    | null
     | undefined;
   balance?: number | undefined;
-  business_name?: string | undefined;
+  business_name?: string | null | undefined;
   cash_balance?:
     | {
         settings?:
@@ -2631,47 +2637,50 @@ export type UpdateCustomerInput = {
           | undefined;
       }
     | undefined;
-  description?: string | undefined;
-  email?: string | undefined;
-  individual_name?: string | undefined;
+  description?: string | null | undefined;
+  email?: string | null | undefined;
+  individual_name?: string | null | undefined;
   invoice_prefix?: string | undefined;
   invoice_settings?:
     | {
-        custom_fields?: { name: string; value: string }[] | undefined;
-        default_payment_method?: string | undefined;
-        footer?: string | undefined;
+        custom_fields?: { name: string; value: string }[] | null | undefined;
+        default_payment_method?: string | null | undefined;
+        footer?: string | null | undefined;
         rendering_options?:
           | {
               amount_tax_display?:
                 | 'exclude_tax'
                 | 'include_inclusive_tax'
+                | null
                 | undefined;
-              template?: string | undefined;
+              template?: string | null | undefined;
             }
+          | null
           | undefined;
       }
     | undefined;
   metadata?: Record<string, string> | undefined;
-  name?: string | undefined;
+  name?: string | null | undefined;
   next_invoice_sequence?: number | undefined;
-  phone?: string | undefined;
+  phone?: string | null | undefined;
   preferred_locales?: string[] | undefined;
   shipping?:
     | {
         address: {
-          city?: string | undefined;
-          country?: string | undefined;
-          line1?: string | undefined;
-          line2?: string | undefined;
-          postal_code?: string | undefined;
-          state?: string | undefined;
+          city?: string | null | undefined;
+          country?: string | null | undefined;
+          line1?: string | null | undefined;
+          line2?: string | null | undefined;
+          postal_code?: string | null | undefined;
+          state?: string | null | undefined;
         };
         name: string;
-        phone?: string | undefined;
+        phone?: string | null | undefined;
       }
+    | null
     | undefined;
   source?: string | undefined;
-  tax_exempt?: 'none' | 'exempt' | 'reverse' | undefined;
+  tax_exempt?: 'none' | 'exempt' | 'reverse' | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -3227,7 +3236,7 @@ export type UpdatePersonInput = {
 export type UpdatePriceInput = {
   active?: boolean | undefined;
   metadata?: Record<string, string> | undefined;
-  nickname?: string | undefined;
+  nickname?: string | null | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
   currency_options?:
     | Record<
@@ -3256,7 +3265,7 @@ export type UpdatePriceInput = {
         }
       >
     | undefined;
-  lookup_key?: string | undefined;
+  lookup_key?: string | null | undefined;
   transfer_lookup_key?: boolean | undefined;
   expand?: string[] | undefined;
 };
@@ -3265,18 +3274,19 @@ export type UpdateProductInput = {
   active?: boolean | undefined;
   default_price?: string | undefined;
   name?: string | undefined;
-  description?: string | undefined;
+  description?: string | null | undefined;
   metadata?: Record<string, string> | undefined;
-  tax_code?: string | undefined;
-  images?: string[] | undefined;
-  marketing_features?: MarketingFeature[] | undefined;
+  tax_code?: string | null | undefined;
+  images?: string[] | null | undefined;
+  marketing_features?: MarketingFeature[] | null | undefined;
   package_dimensions?:
     | { height: number; length: number; weight: number; width: number }
+    | null
     | undefined;
   shippable?: boolean | undefined;
-  statement_descriptor?: string | undefined;
-  unit_label?: string | undefined;
-  url?: string | undefined;
+  statement_descriptor?: string | null | undefined;
+  unit_label?: string | null | undefined;
+  url?: string | null | undefined;
   expand?: string[] | undefined;
 };
 

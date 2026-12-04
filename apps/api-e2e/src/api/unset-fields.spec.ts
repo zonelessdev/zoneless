@@ -1,0 +1,163 @@
+import axios, { AxiosInstance } from 'axios';
+import Stripe from 'stripe';
+import { CreatePlatform, Platform } from '../support/Api';
+import { API_URL } from '../support/Config';
+import { FORM_CONTENT_TYPE } from '../support/FormBody';
+import { StripeClient } from '../support/StripeClient';
+
+/**
+ * Stripe unsets a field that a request gives an empty value. The API does
+ * the same for an empty string, in a form and in JSON, and for a JSON null.
+ */
+describe('A field given an empty value', () => {
+  let platform: Platform;
+  let json: AxiosInstance;
+  let forms: AxiosInstance;
+  let stripe: Stripe;
+
+  /** The ways a request may unset `field`, each sending `path` an update. */
+  const WAYS: [string, (path: string, field: string) => Promise<unknown>][] = [
+    ['in a form', (path, field) => forms.post(path, `${field}=`)],
+    ['as an empty string in JSON', (path, field) => Send(path, field, '')],
+    ['as null in JSON', (path, field) => Send(path, field, null)],
+  ];
+
+  async function Send(path: string, field: string, value: string | null) {
+    const { data } = await json.post(path, { [field]: value });
+    return data;
+  }
+
+  async function Fetch(path: string) {
+    const { data } = await json.get(path);
+    return data;
+  }
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Unset fields E2E');
+    const headers = { 'x-api-key': platform.apiKey };
+    const baseURL = `${API_URL}/v1`;
+    json = axios.create({ baseURL, headers });
+    forms = axios.create({
+      baseURL,
+      headers: { ...headers, 'Content-Type': FORM_CONTENT_TYPE },
+    });
+    stripe = StripeClient(platform.apiKey);
+  });
+
+  describe.each(WAYS)('%s', (_, Unset) => {
+    it('unsets the description of a customer', async () => {
+      const customer = await Send('/customers', 'description', 'Trade buyer');
+
+      await Unset(`/customers/${customer.id}`, 'description');
+
+      expect(customer.description).toBe('Trade buyer');
+      expect(await Fetch(`/customers/${customer.id}`)).toMatchObject({
+        description: null,
+      });
+    });
+
+    it('unsets the description of a product', async () => {
+      const { data: product } = await json.post('/products', {
+        name: 'Canvas Tote',
+        description: 'Heavy cotton, two handles',
+      });
+
+      await Unset(`/products/${product.id}`, 'description');
+
+      expect(product.description).toBe('Heavy cotton, two handles');
+      expect(await Fetch(`/products/${product.id}`)).toMatchObject({
+        name: 'Canvas Tote',
+        description: null,
+      });
+    });
+
+    it('unsets the nickname of a price', async () => {
+      const { data: price } = await json.post('/prices', {
+        currency: 'usdc',
+        unit_amount: 2400,
+        nickname: 'Launch price',
+        product_data: { name: 'Canvas Tote' },
+      });
+
+      await Unset(`/prices/${price.id}`, 'nickname');
+
+      expect(price.nickname).toBe('Launch price');
+      expect(await Fetch(`/prices/${price.id}`)).toMatchObject({
+        unit_amount: 2400,
+        nickname: null,
+      });
+    });
+  });
+
+  it('unsets one field of what is nested, or all of it', async () => {
+    const { data: customer } = await json.post('/customers', {
+      address: { line1: '9 Quay Street', line2: 'Unit 3', city: 'Bristol' },
+    });
+
+    const { data: withoutLine } = await forms.post(
+      `/customers/${customer.id}`,
+      'address[line1]=9%20Quay%20Street&address[line2]=&address[city]=Bristol'
+    );
+    const { data: withoutAddress } = await forms.post(
+      `/customers/${customer.id}`,
+      'address='
+    );
+
+    expect(withoutLine.address).toMatchObject({
+      line1: '9 Quay Street',
+      line2: null,
+      city: 'Bristol',
+    });
+    expect(withoutAddress.address).toBeNull();
+  });
+
+  it('is not stored as an empty string when an object is created', async () => {
+    const { data: customer } = await forms.post(
+      '/customers',
+      'name=Ines%20Duarte&description=&phone='
+    );
+
+    expect(customer).toMatchObject({
+      name: 'Ines Duarte',
+      description: null,
+      phone: null,
+    });
+  });
+
+  it("unsets fields through Stripe's own Node client", async () => {
+    const product = await stripe.products.create({
+      name: 'Enamel Mug',
+      description: 'Holds 350 ml',
+      url: 'https://example.com/mugs/enamel',
+      images: ['https://example.com/mugs/enamel.png'],
+    });
+    const customer = await stripe.customers.create({
+      email: 'unset.fields@example.com',
+      phone: '+351210000000',
+    });
+
+    const updatedProduct = await stripe.products.update(product.id, {
+      description: '',
+      url: null,
+      images: '',
+    });
+    const updatedCustomer = await stripe.customers.update(customer.id, {
+      phone: '',
+    });
+
+    expect(product).toMatchObject({
+      description: 'Holds 350 ml',
+      images: ['https://example.com/mugs/enamel.png'],
+    });
+    expect(updatedProduct).toMatchObject({
+      name: 'Enamel Mug',
+      description: null,
+      url: null,
+      images: [],
+    });
+    expect(updatedCustomer).toMatchObject({
+      email: 'unset.fields@example.com',
+      phone: null,
+    });
+  });
+});

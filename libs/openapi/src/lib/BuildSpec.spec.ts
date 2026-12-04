@@ -283,17 +283,19 @@ describe('BuildSpec', () => {
     const schema = body?.content['application/json'].schema;
 
     expect(body?.required).toBe(false);
+    // A field that an empty value unsets may be null.
     expect(schema?.properties?.['email']).toEqual({
       description: expect.stringContaining("Customer's email address."),
-      type: 'string',
-      maxLength: 512,
-      format: 'email',
+      anyOf: [
+        { type: 'string', maxLength: 512, format: 'email' },
+        { type: 'null' },
+      ],
     });
     expect(schema?.properties?.['balance']).toEqual({
       description: expect.any(String),
       type: 'integer',
     });
-    expect(schema?.properties?.['shipping'].required).toEqual([
+    expect(schema?.properties?.['shipping'].anyOf?.[0].required).toEqual([
       'address',
       'name',
     ]);

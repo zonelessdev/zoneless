@@ -517,6 +517,73 @@ describe('CustomerModule', () => {
       );
     });
 
+    it('should unset the fields given as null', async () => {
+      const existingCustomer: Customer = {
+        ...BuildExistingCustomer(),
+        description: 'Wholesale buyer',
+        address: {
+          city: 'Leeds',
+          country: 'GB',
+          line1: '4 Mill Lane',
+          line2: null,
+          postal_code: 'LS1 4AP',
+          state: null,
+        },
+        tax_exempt: 'exempt',
+      };
+      mockDb.Get = jest.fn().mockResolvedValue(existingCustomer);
+
+      await module.UpdateCustomer('cus_z_1', {
+        description: null,
+        email: null,
+        address: null,
+        shipping: null,
+        tax_exempt: null,
+        invoice_settings: { footer: null, custom_fields: null },
+        tax: { ip_address: null },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Customers',
+        'cus_z_1',
+        expect.objectContaining({
+          description: null,
+          email: null,
+          address: null,
+          shipping: null,
+          tax_exempt: 'none',
+          invoice_settings: {
+            custom_fields: null,
+            default_payment_method:
+              existingCustomer.invoice_settings.default_payment_method,
+            footer: null,
+            rendering_options: null,
+          },
+          tax: { ...existingCustomer.tax, ip_address: null },
+        })
+      );
+    });
+
+    it('should unset one line of an address given as null', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue(BuildExistingCustomer());
+
+      await module.UpdateCustomer('cus_z_1', {
+        address: { line1: '4 Mill Lane', line2: null, city: 'Leeds' },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Customers',
+        'cus_z_1',
+        expect.objectContaining({
+          address: expect.objectContaining({
+            line1: '4 Mill Lane',
+            line2: null,
+            city: 'Leeds',
+          }),
+        })
+      );
+    });
+
     it('should set default_source when source is provided', async () => {
       const existingCustomer = BuildExistingCustomer();
       mockDb.Get = jest

@@ -170,7 +170,14 @@ export class ProductModule {
       ? await this.GetProduct(id)
       : null;
 
-    const updatePayload = { ...validatedUpdate, updated: Now() };
+    // A field given as null is unset. Unset, a list is empty.
+    const { images, marketing_features } = validatedUpdate;
+    const updatePayload = {
+      ...validatedUpdate,
+      ...(images === null && { images: [] }),
+      ...(marketing_features === null && { marketing_features: [] }),
+      updated: Now(),
+    };
 
     await this.db.Update<ProductType>('Products', id, updatePayload);
 

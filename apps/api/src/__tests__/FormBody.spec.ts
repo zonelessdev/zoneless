@@ -3,7 +3,7 @@ import {
   CreateCheckoutSessionSchema,
   CreatePriceSchema,
 } from '@zoneless/shared-schemas';
-import { CoerceFormBody } from '../utils/FormBody';
+import { CoerceFormBody, UnsetEmptyValues } from '../utils/FormBody';
 
 const Schema = z.object({
   amount: z.number().int(),
@@ -201,5 +201,36 @@ describe('CoerceFormBody', () => {
       active: true,
       recurring: { interval_count: 3 },
     });
+  });
+});
+
+describe('UnsetEmptyValues', () => {
+  it('reads an empty string as null where the field may be null', () => {
+    expect(
+      UnsetEmptyValues({ amount: 5, description: '', name: '' }, Schema)
+    ).toEqual({ amount: 5, description: null, name: '' });
+  });
+
+  it('reads an empty string that is nested', () => {
+    const Nested = z.object({
+      address: z.object({ line2: z.string().nullable().optional() }).optional(),
+      notes: z.array(z.string().nullable()).optional(),
+    });
+
+    expect(
+      UnsetEmptyValues({ address: { line2: '' }, notes: ['', 'Kept'] }, Nested)
+    ).toEqual({ address: { line2: null }, notes: [null, 'Kept'] });
+  });
+
+  it('leaves everything else of a JSON body as it is', () => {
+    const body = {
+      amount: '1200',
+      active: 'true',
+      description: null,
+      expand: 'customer',
+      line_items: { 0: { price: 'price_z_1' } },
+    };
+
+    expect(UnsetEmptyValues(body, Schema)).toEqual(body);
   });
 });

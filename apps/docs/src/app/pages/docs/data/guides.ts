@@ -64,6 +64,7 @@ export const DEVELOPMENT_SECTION: DocSection = {
     { id: 'idempotent-requests', title: 'Idempotent Requests', children: [] },
     { id: 'pagination', title: 'Pagination', children: [] },
     { id: 'expanding-responses', title: 'Expanding Responses', children: [] },
+    { id: 'unsetting-fields', title: 'Unsetting Fields', children: [] },
   ],
 };
 

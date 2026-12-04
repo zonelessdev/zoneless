@@ -1090,40 +1090,47 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "The customer's address. Recommended if you plan to calculate tax for this customer.",
+                nullable: true,
                 children: [
                   {
                     name: 'city',
                     type: 'string',
                     description: 'City, district, suburb, town, or village.',
+                    nullable: true,
                   },
                   {
                     name: 'country',
                     type: 'string',
                     description:
                       'A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).',
+                    nullable: true,
                   },
                   {
                     name: 'line1',
                     type: 'string',
                     description:
                       'Address line 1, such as the street, PO Box, or company name.',
+                    nullable: true,
                   },
                   {
                     name: 'line2',
                     type: 'string',
                     description:
                       'Address line 2, such as the apartment, suite, unit, or building.',
+                    nullable: true,
                   },
                   {
                     name: 'postal_code',
                     type: 'string',
                     description: 'ZIP or postal code.',
+                    nullable: true,
                   },
                   {
                     name: 'state',
                     type: 'string',
                     description:
                       'State, county, province, or region (ISO 3166-2).',
+                    nullable: true,
                   },
                 ],
               },
@@ -1138,12 +1145,14 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "An arbitrary string that you can attach to a customer object. It's displayed alongside the customer in the dashboard.",
+                nullable: true,
               },
               {
                 name: 'email',
                 type: 'string',
                 description:
                   "Customer's email address. It's displayed alongside the customer in your dashboard and can be useful for searching and tracking. The maximum length is 512 characters.",
+                nullable: true,
               },
               {
                 name: 'invoice_prefix',
@@ -1161,6 +1170,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     type: 'array of objects',
                     description:
                       'The list of up to 4 default custom fields to be displayed on invoices for this customer.',
+                    nullable: true,
                     children: [
                       {
                         name: 'name',
@@ -1183,24 +1193,28 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       "ID of a payment method that's attached to the customer, to be used as the customer's default payment method for subscriptions and invoices.",
+                    nullable: true,
                   },
                   {
                     name: 'footer',
                     type: 'string',
                     description:
                       'Default footer to be displayed on invoices for this customer.',
+                    nullable: true,
                   },
                   {
                     name: 'rendering_options',
                     type: 'object',
                     description:
                       'Default options for invoice PDF rendering for this customer.',
+                    nullable: true,
                     children: [
                       {
                         name: 'amount_tax_display',
                         type: 'enum',
                         description:
                           'How line-item prices and amounts are displayed with respect to tax on invoice PDFs.',
+                        nullable: true,
                         enumValues: [
                           {
                             value: 'exclude_tax',
@@ -1219,6 +1233,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         type: 'string',
                         description:
                           'ID of the invoice rendering template to use for future invoices.',
+                        nullable: true,
                       },
                     ],
                   },
@@ -1235,6 +1250,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's full name or business name. The maximum length is 256 characters.",
+                nullable: true,
               },
               {
                 name: 'next_invoice_sequence',
@@ -1253,6 +1269,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's phone number. The maximum length is 20 characters.",
+                nullable: true,
               },
               {
                 name: 'preferred_locales',
@@ -1265,6 +1282,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "The customer's shipping information. Appears on invoices emailed to this customer.",
+                nullable: true,
                 children: [
                   {
                     name: 'address',
@@ -1277,35 +1295,41 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         type: 'string',
                         description:
                           'City, district, suburb, town, or village.',
+                        nullable: true,
                       },
                       {
                         name: 'country',
                         type: 'string',
                         description:
                           'A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).',
+                        nullable: true,
                       },
                       {
                         name: 'line1',
                         type: 'string',
                         description:
                           'Address line 1, such as the street, PO Box, or company name.',
+                        nullable: true,
                       },
                       {
                         name: 'line2',
                         type: 'string',
                         description:
                           'Address line 2, such as the apartment, suite, unit, or building.',
+                        nullable: true,
                       },
                       {
                         name: 'postal_code',
                         type: 'string',
                         description: 'ZIP or postal code.',
+                        nullable: true,
                       },
                       {
                         name: 'state',
                         type: 'string',
                         description:
                           'State, county, province, or region (ISO 3166-2).',
+                        nullable: true,
                       },
                     ],
                   },
@@ -1319,6 +1343,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     name: 'phone',
                     type: 'string',
                     description: 'Customer phone (including extension).',
+                    nullable: true,
                   },
                 ],
               },
@@ -1327,6 +1352,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'enum',
                 description:
                   "The customer's tax exemption. One of <code>none</code>, <code>exempt</code>, or <code>reverse</code>.",
+                nullable: true,
                 enumValues: ['exempt', 'none', 'reverse'],
               },
             ],
@@ -1336,6 +1362,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's business name. The maximum length is 150 characters.",
+                nullable: true,
               },
               {
                 name: 'cash_balance',
@@ -1372,6 +1399,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's full name. The maximum length is 150 characters.",
+                nullable: true,
               },
               {
                 name: 'source',
@@ -1389,6 +1417,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'A recent IP address of the customer used for tax reporting and tax location inference. Update it when a new payment method is attached or the <code>address</code> field on the customer changes.',
+                    nullable: true,
                   },
                   {
                     name: 'validate_location',
@@ -1502,40 +1531,47 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "The customer's address. Recommended if you plan to calculate tax for this customer.",
+                nullable: true,
                 children: [
                   {
                     name: 'city',
                     type: 'string',
                     description: 'City, district, suburb, town, or village.',
+                    nullable: true,
                   },
                   {
                     name: 'country',
                     type: 'string',
                     description:
                       'A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).',
+                    nullable: true,
                   },
                   {
                     name: 'line1',
                     type: 'string',
                     description:
                       'Address line 1, such as the street, PO Box, or company name.',
+                    nullable: true,
                   },
                   {
                     name: 'line2',
                     type: 'string',
                     description:
                       'Address line 2, such as the apartment, suite, unit, or building.',
+                    nullable: true,
                   },
                   {
                     name: 'postal_code',
                     type: 'string',
                     description: 'ZIP or postal code.',
+                    nullable: true,
                   },
                   {
                     name: 'state',
                     type: 'string',
                     description:
                       'State, county, province, or region (ISO 3166-2).',
+                    nullable: true,
                   },
                 ],
               },
@@ -1556,12 +1592,14 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "An arbitrary string that you can attach to a customer object. It's displayed alongside the customer in the dashboard.",
+                nullable: true,
               },
               {
                 name: 'email',
                 type: 'string',
                 description:
                   "Customer's email address. It's displayed alongside the customer in your dashboard and can be useful for searching and tracking. The maximum length is 512 characters.",
+                nullable: true,
               },
               {
                 name: 'invoice_prefix',
@@ -1579,6 +1617,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     type: 'array of objects',
                     description:
                       'The list of up to 4 default custom fields to be displayed on invoices for this customer.',
+                    nullable: true,
                     children: [
                       {
                         name: 'name',
@@ -1601,24 +1640,28 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       "ID of a payment method that's attached to the customer, to be used as the customer's default payment method for subscriptions and invoices.",
+                    nullable: true,
                   },
                   {
                     name: 'footer',
                     type: 'string',
                     description:
                       'Default footer to be displayed on invoices for this customer.',
+                    nullable: true,
                   },
                   {
                     name: 'rendering_options',
                     type: 'object',
                     description:
                       'Default options for invoice PDF rendering for this customer.',
+                    nullable: true,
                     children: [
                       {
                         name: 'amount_tax_display',
                         type: 'enum',
                         description:
                           'How line-item prices and amounts are displayed with respect to tax on invoice PDFs.',
+                        nullable: true,
                         enumValues: [
                           {
                             value: 'exclude_tax',
@@ -1637,6 +1680,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         type: 'string',
                         description:
                           'ID of the invoice rendering template to use for future invoices.',
+                        nullable: true,
                       },
                     ],
                   },
@@ -1653,6 +1697,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's full name or business name. The maximum length is 256 characters.",
+                nullable: true,
               },
               {
                 name: 'next_invoice_sequence',
@@ -1665,6 +1710,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's phone number. The maximum length is 20 characters.",
+                nullable: true,
               },
               {
                 name: 'preferred_locales',
@@ -1677,6 +1723,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   "The customer's shipping information. Appears on invoices emailed to this customer.",
+                nullable: true,
                 children: [
                   {
                     name: 'address',
@@ -1689,35 +1736,41 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         type: 'string',
                         description:
                           'City, district, suburb, town, or village.',
+                        nullable: true,
                       },
                       {
                         name: 'country',
                         type: 'string',
                         description:
                           'A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).',
+                        nullable: true,
                       },
                       {
                         name: 'line1',
                         type: 'string',
                         description:
                           'Address line 1, such as the street, PO Box, or company name.',
+                        nullable: true,
                       },
                       {
                         name: 'line2',
                         type: 'string',
                         description:
                           'Address line 2, such as the apartment, suite, unit, or building.',
+                        nullable: true,
                       },
                       {
                         name: 'postal_code',
                         type: 'string',
                         description: 'ZIP or postal code.',
+                        nullable: true,
                       },
                       {
                         name: 'state',
                         type: 'string',
                         description:
                           'State, county, province, or region (ISO 3166-2).',
+                        nullable: true,
                       },
                     ],
                   },
@@ -1731,6 +1784,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     name: 'phone',
                     type: 'string',
                     description: 'Customer phone (including extension).',
+                    nullable: true,
                   },
                 ],
               },
@@ -1739,6 +1793,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'enum',
                 description:
                   "The customer's tax exemption. One of <code>none</code>, <code>exempt</code>, or <code>reverse</code>.",
+                nullable: true,
                 enumValues: ['exempt', 'none', 'reverse'],
               },
             ],
@@ -1748,6 +1803,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's business name. The maximum length is 150 characters.",
+                nullable: true,
               },
               {
                 name: 'cash_balance',
@@ -1784,6 +1840,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The customer's full name. The maximum length is 150 characters.",
+                nullable: true,
               },
               {
                 name: 'source',
@@ -1801,6 +1858,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'A recent IP address of the customer used for tax reporting and tax location inference. Update it when a new payment method is attached or the <code>address</code> field on the customer changes.',
+                    nullable: true,
                   },
                   {
                     name: 'validate_location',

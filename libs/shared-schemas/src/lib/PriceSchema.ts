@@ -193,12 +193,14 @@ const PriceActiveSchema = z
 const PriceNicknameSchema = z
   .string()
   .max(22)
+  .nullable()
   .optional()
   .describe('A brief description of the price, hidden from customers.');
 
 const PriceLookupKeySchema = z
   .string()
   .max(200)
+  .nullable()
   .optional()
   .describe(
     'A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.'

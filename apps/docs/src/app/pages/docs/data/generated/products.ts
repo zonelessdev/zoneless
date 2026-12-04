@@ -282,6 +282,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
+                nullable: true,
               },
               {
                 name: 'id',
@@ -299,6 +300,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 name: 'tax_code',
                 type: 'string',
                 description: 'A tax code ID.',
+                nullable: true,
               },
               {
                 name: 'tax_details',
@@ -598,12 +600,14 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'A list of up to 8 URLs of images for this product, meant to be displayable to the customer.',
+                nullable: true,
               },
               {
                 name: 'marketing_features',
                 type: 'array of objects',
                 description:
                   'A list of up to 15 marketing features for this product. These are displayed in pricing tables.',
+                nullable: true,
                 children: [
                   {
                     name: 'name',
@@ -619,6 +623,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'The dimensions of this product for shipping purposes.',
+                nullable: true,
                 children: [
                   {
                     name: 'height',
@@ -657,18 +662,21 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments.",
+                nullable: true,
               },
               {
                 name: 'unit_label',
                 type: 'string',
                 description:
                   "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal.",
+                nullable: true,
               },
               {
                 name: 'url',
                 type: 'string',
                 description:
                   'A URL of a publicly-accessible webpage for this product.',
+                nullable: true,
               },
             ],
             parameters: true,
@@ -747,6 +755,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
+                nullable: true,
               },
               {
                 name: 'metadata',
@@ -764,6 +773,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 name: 'tax_code',
                 type: 'string',
                 description: 'A tax code ID.',
+                nullable: true,
               },
             ],
             moreAttributes: [
@@ -778,12 +788,14 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'A list of up to 8 URLs of images for this product, meant to be displayable to the customer.',
+                nullable: true,
               },
               {
                 name: 'marketing_features',
                 type: 'array of objects',
                 description:
                   'A list of up to 15 marketing features for this product. These are displayed in pricing tables.',
+                nullable: true,
                 children: [
                   {
                     name: 'name',
@@ -799,6 +811,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'object',
                 description:
                   'The dimensions of this product for shipping purposes.',
+                nullable: true,
                 children: [
                   {
                     name: 'height',
@@ -837,18 +850,21 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments.",
+                nullable: true,
               },
               {
                 name: 'unit_label',
                 type: 'string',
                 description:
                   "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal.",
+                nullable: true,
               },
               {
                 name: 'url',
                 type: 'string',
                 description:
                   'A URL of a publicly-accessible webpage for this product.',
+                nullable: true,
               },
             ],
             parameters: true,

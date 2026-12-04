@@ -109,6 +109,12 @@ export const GUIDE_EXAMPLES: Record<string, GuideExample> = {
     ids: ['price_z_yXmLn04Bpw9Wbjx2'],
     params: { expand: ['product', 'product.default_price'] },
   },
+  'unset-field': {
+    operation: 'post /v1/customers/{customer}',
+    variable: 'customer',
+    ids: ['cus_z_Hk2pV8sQ4nTbW7dM'],
+    params: { description: '' },
+  },
   'create-webhook-endpoint': {
     operation: 'post /v1/webhook_endpoints',
     variable: 'webhook_endpoint',
