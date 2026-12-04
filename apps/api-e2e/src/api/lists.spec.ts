@@ -107,6 +107,25 @@ describe('Paging and filtering a list', () => {
     expect(data.data).toHaveLength(expected);
   });
 
+  it('matches an exact created timestamp', async () => {
+    const { data: all } = await platform.api.get<{
+      data: { id: string; created: number }[];
+    }>('/customers', { params: { limit: 100 } });
+    const at = all.data[0].created;
+
+    const { data } = await platform.api.get<Page>('/customers', {
+      params: { limit: 100, created: at },
+    });
+    const { data: later } = await platform.api.get<Page>('/customers', {
+      params: { limit: 100, created: at + 3600 },
+    });
+
+    expect(data.data.map((item) => item.id)).toEqual(
+      all.data.filter((item) => item.created === at).map((item) => item.id)
+    );
+    expect(later.data).toEqual([]);
+  });
+
   it('keeps a filter while paging', async () => {
     const { data } = await platform.api.get<Page>('/customers', {
       params: { limit: 100, email: 'customer3@example.com' },
@@ -187,5 +206,77 @@ describe('Filtering top-ups by amount', () => {
     expect(
       data.data.map((topup: { amount: number }) => topup.amount).sort()
     ).toEqual(expected);
+  });
+});
+
+describe('Filtering subscriptions by their current period', () => {
+  interface Subscription {
+    id: string;
+    items: {
+      data: { current_period_end: number; current_period_start: number }[];
+    };
+  }
+
+  let platform: Platform;
+  let monthly: Subscription;
+  let yearly: Subscription;
+
+  async function Matching(params: object): Promise<string[]> {
+    const { data } = await platform.api.get<{ data: Subscription[] }>(
+      '/subscriptions',
+      { params: { limit: 100, ...params } }
+    );
+    return data.data.map((subscription) => subscription.id).sort();
+  }
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Subscription period filters E2E');
+    const { data: customer } = await platform.api.post('/customers', {
+      email: 'period.filters@example.com',
+    });
+    const subscriptions: Subscription[] = [];
+    for (const interval of ['month', 'year']) {
+      const { data: price } = await platform.api.post('/prices', {
+        currency: 'usdc',
+        unit_amount: 1500,
+        recurring: { interval },
+        product_data: { name: `Billed each ${interval}` },
+      });
+      const { data: subscription } = await platform.api.post('/subscriptions', {
+        customer: customer.id,
+        items: [{ price: price.id }],
+        collection_method: 'send_invoice',
+        days_until_due: 30,
+      });
+      subscriptions.push(subscription);
+    }
+    [monthly, yearly] = subscriptions;
+  });
+
+  it('matches the end of the period, exactly or within a range', async () => {
+    const monthEnd = monthly.items.data[0].current_period_end;
+    const yearEnd = yearly.items.data[0].current_period_end;
+
+    expect(await Matching({ current_period_end: monthEnd })).toEqual([
+      monthly.id,
+    ]);
+    expect(await Matching({ current_period_end: { gt: monthEnd } })).toEqual([
+      yearly.id,
+    ]);
+    expect(await Matching({ current_period_end: { gt: yearEnd } })).toEqual([]);
+  });
+
+  it('matches the start of the period', async () => {
+    const starts = [monthly, yearly].map(
+      (subscription) => subscription.items.data[0].current_period_start
+    );
+    const both = [monthly.id, yearly.id].sort();
+
+    expect(
+      await Matching({ current_period_start: { gte: Math.min(...starts) } })
+    ).toEqual(both);
+    expect(
+      await Matching({ current_period_start: { gt: Math.max(...starts) } })
+    ).toEqual([]);
   });
 });

@@ -376,7 +376,7 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return transactions that were created during the given date interval.',
                 children: [

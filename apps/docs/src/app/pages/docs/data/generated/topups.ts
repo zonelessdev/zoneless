@@ -575,7 +575,7 @@ export const TOPUPS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'amount',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return top-ups whose <code>amount</code> falls in the given range.',
                 children: [
@@ -603,7 +603,7 @@ export const TOPUPS_PAGES: DocPage[] = [
               },
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return top-ups that were created during the given date interval.',
                 children: [

@@ -3755,7 +3755,7 @@ export const INVOICES_PAGES: DocPage[] = [
               },
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return invoices that were created during the given date interval.',
                 children: [

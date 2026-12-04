@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class SessionListParams(TypedDict):
-    created: NotRequired["SessionListParamsCreated"]
+    created: NotRequired[Union[int, "SessionListParamsCreated"]]
     """
     Only return Checkout Sessions that were created during the given date interval.
     """

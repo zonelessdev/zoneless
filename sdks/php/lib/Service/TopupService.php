@@ -15,7 +15,7 @@ class TopupService extends AbstractService
      * Returns a list of top-ups. The top-ups are returned in sorted order, with
      * the most recently created top-ups appearing first.
      *
-     * @param null|array{amount?: array{gt?: int, gte?: int, lt?: int, lte?: int}, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, ending_before?: string, limit?: int, starting_after?: string, status?: string} $params
+     * @param null|array{amount?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, limit?: int, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Topup>

@@ -666,7 +666,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
             attributes: [
               {
                 name: 'arrival_date',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return payouts that arrived during the given date interval.',
                 children: [
@@ -714,7 +714,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return payouts that were created during the given date interval.',
                 children: [

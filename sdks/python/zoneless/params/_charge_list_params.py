@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class ChargeListParams(TypedDict):
-    created: NotRequired["ChargeListParamsCreated"]
+    created: NotRequired[Union[int, "ChargeListParamsCreated"]]
     """
     Only return charges that were created during the given date interval.
     """

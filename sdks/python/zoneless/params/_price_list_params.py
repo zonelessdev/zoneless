@@ -10,7 +10,7 @@ class PriceListParams(TypedDict):
     """
     Only return prices that are active or inactive (for example, pass `false` to list all inactive prices).
     """
-    created: NotRequired["PriceListParamsCreated"]
+    created: NotRequired[Union[int, "PriceListParamsCreated"]]
     """
     Only return prices that were created during the given date interval.
     """

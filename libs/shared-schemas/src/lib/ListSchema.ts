@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-/** A range filter on the `created` timestamp, sent as `created[gte]=…`. */
-export const CreatedFilterSchema = z.object({
+/** A range of timestamps, sent as `created[gte]=…`. */
+const RangeFilterSchema = z.object({
   gt: z
     .number()
     .int()
@@ -23,6 +23,15 @@ export const CreatedFilterSchema = z.object({
     .optional()
     .describe('Maximum value to filter by (inclusive).'),
 });
+
+/**
+ * A filter on the `created` timestamp: one exact timestamp, sent as
+ * `created=…`, or a range of them.
+ */
+export const CreatedFilterSchema = z.union([
+  z.number().int(),
+  RangeFilterSchema,
+]);
 
 /** Cursor pagination parameters accepted by every list endpoint. */
 export const PaginationFields = {

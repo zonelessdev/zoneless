@@ -6,11 +6,11 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class PayoutListParams(TypedDict):
-    arrival_date: NotRequired["PayoutListParamsArrivalDate"]
+    arrival_date: NotRequired[Union[int, "PayoutListParamsArrivalDate"]]
     """
     Only return payouts that arrived during the given date interval.
     """
-    created: NotRequired["PayoutListParamsCreated"]
+    created: NotRequired[Union[int, "PayoutListParamsCreated"]]
     """
     Only return payouts that were created during the given date interval.
     """

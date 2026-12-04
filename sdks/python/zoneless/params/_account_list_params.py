@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class AccountListParams(TypedDict):
-    created: NotRequired["AccountListParamsCreated"]
+    created: NotRequired[Union[int, "AccountListParamsCreated"]]
     """
     Only return connected accounts that were created during the given date interval.
     """

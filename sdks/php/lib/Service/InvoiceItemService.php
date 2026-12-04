@@ -16,7 +16,7 @@ class InvoiceItemService extends AbstractService
      * by creation date, with the most recently created invoice items appearing
      * first.
      *
-     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, customer?: string, customer_account?: string, ending_before?: string, expand?: string[], invoice?: string, limit?: int, pending?: bool, starting_after?: string} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, customer?: string, customer_account?: string, ending_before?: string, expand?: string[], invoice?: string, limit?: int, pending?: bool, starting_after?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\InvoiceItem>

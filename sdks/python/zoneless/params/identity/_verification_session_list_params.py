@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class VerificationSessionListParams(TypedDict):
-    created: NotRequired["VerificationSessionListParamsCreated"]
+    created: NotRequired[Union[int, "VerificationSessionListParamsCreated"]]
     """
     Only return sessions that were created during the given date interval.
     """

@@ -1197,25 +1197,32 @@
             "required": false,
             "description": "Only return connected accounts that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -2181,25 +2188,32 @@
             "required": false,
             "description": "Only return transactions that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -2757,25 +2771,32 @@
             "required": false,
             "description": "Only return charges that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -4867,25 +4888,32 @@
             "required": false,
             "description": "Only return Checkout Sessions that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -6399,25 +6427,32 @@
             "required": false,
             "description": "Only return customers that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -7222,25 +7257,32 @@
             "required": false,
             "description": "Only return events that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -7531,25 +7573,32 @@
             "description": "Only return external accounts that were created during the given date interval.",
             "schema": {
               "x-zoneless-extension": true,
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -8066,25 +8115,32 @@
             "required": false,
             "description": "Only return sessions that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -8743,25 +8799,32 @@
             "required": false,
             "description": "Only return invoice items that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -9910,25 +9973,32 @@
             "required": false,
             "description": "Only return invoices that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -11860,25 +11930,32 @@
             "required": false,
             "description": "Only return PaymentIntents that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -15330,25 +15407,32 @@
             "required": false,
             "description": "Only return payouts that arrived during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -15359,25 +15443,32 @@
             "required": false,
             "description": "Only return payouts that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -17476,25 +17567,32 @@
             "required": false,
             "description": "Only return prices that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -18391,25 +18489,32 @@
             "required": false,
             "description": "Only return products that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -20541,25 +20646,32 @@
             "required": false,
             "description": "Only return subscriptions that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -20570,25 +20682,32 @@
             "required": false,
             "description": "A filter on the list based on the subscription's `current_period_end` field.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -20599,25 +20718,32 @@
             "required": false,
             "description": "A filter on the list based on the subscription's `current_period_start` field.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -22258,25 +22384,32 @@
             "required": false,
             "description": "Only return top-ups whose `amount` falls in the given range.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -22287,25 +22420,32 @@
             "required": false,
             "description": "Only return top-ups that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true
@@ -22729,25 +22869,32 @@
             "required": false,
             "description": "Only return transfers that were created during the given date interval.",
             "schema": {
-              "type": "object",
-              "properties": {
-                "gt": {
-                  "description": "Minimum value to filter by (exclusive).",
+              "anyOf": [
+                {
                   "type": "integer"
                 },
-                "gte": {
-                  "description": "Minimum value to filter by (inclusive).",
-                  "type": "integer"
-                },
-                "lt": {
-                  "description": "Maximum value to filter by (exclusive).",
-                  "type": "integer"
-                },
-                "lte": {
-                  "description": "Maximum value to filter by (inclusive).",
-                  "type": "integer"
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
                 }
-              }
+              ]
             },
             "style": "deepObject",
             "explode": true

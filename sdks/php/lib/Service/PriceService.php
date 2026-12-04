@@ -15,7 +15,7 @@ class PriceService extends AbstractService
      * Returns a list of your prices. The prices are returned sorted by creation
      * date, with the most recently created prices appearing first.
      *
-     * @param null|array{active?: bool, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, currency?: string, ending_before?: string, expand?: string[], limit?: int, lookup_keys?: string[], product?: string, recurring?: array{interval?: string, meter?: string, usage_type?: string}, starting_after?: string, type?: string} $params
+     * @param null|array{active?: bool, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, currency?: string, ending_before?: string, expand?: string[], limit?: int, lookup_keys?: string[], product?: string, recurring?: array{interval?: string, meter?: string, usage_type?: string}, starting_after?: string, type?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Price>

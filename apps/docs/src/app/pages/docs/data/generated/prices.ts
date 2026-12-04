@@ -1302,7 +1302,7 @@ export const PRICES_PAGES: DocPage[] = [
             moreAttributes: [
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return prices that were created during the given date interval.',
                 children: [

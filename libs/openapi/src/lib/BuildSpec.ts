@@ -155,6 +155,10 @@ function QueryParameters(
   const { properties = {}, required = [] } = RequestSchema(query);
   return Object.entries(properties).map(([name, property]) => {
     const { description, ...schema } = property;
+    // A filter that is one value or a range of them is still sent in brackets.
+    const isObject = [schema, ...(schema.anyOf ?? [])].some(
+      (option) => option.type === 'object'
+    );
     return {
       name,
       in: 'query',
@@ -162,7 +166,7 @@ function QueryParameters(
       ...(description && { description }),
       schema,
       // `created[gte]=1` and `types[]=charge.succeeded`
-      ...((schema.type === 'object' || bracketArrays.includes(name)) && {
+      ...((isObject || bracketArrays.includes(name)) && {
         style: 'deepObject',
         explode: true,
       }),

@@ -15,7 +15,7 @@ class SubscriptionService extends AbstractService
      * By default, returns a list of subscriptions that have not been canceled.
      * To list canceled subscriptions, specify `status=canceled`.
      *
-     * @param null|array{automatic_tax?: array{enabled: bool}, collection_method?: string, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, current_period_end?: array{gt?: int, gte?: int, lt?: int, lte?: int}, current_period_start?: array{gt?: int, gte?: int, lt?: int, lte?: int}, customer?: string, customer_account?: string, ending_before?: string, expand?: string[], limit?: int, price?: string, starting_after?: string, status?: string, test_clock?: string} $params
+     * @param null|array{automatic_tax?: array{enabled: bool}, collection_method?: string, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, current_period_end?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, current_period_start?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, customer?: string, customer_account?: string, ending_before?: string, expand?: string[], limit?: int, price?: string, starting_after?: string, status?: string, test_clock?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Subscription>

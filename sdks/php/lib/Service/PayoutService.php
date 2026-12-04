@@ -18,7 +18,7 @@ class PayoutService extends AbstractService
      * payouts are returned in sorted order, with the most recently created
      * payouts appearing first.
      *
-     * @param null|array{arrival_date?: array{gt?: int, gte?: int, lt?: int, lte?: int}, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, destination?: string, ending_before?: string, limit?: int, starting_after?: string, status?: string} $params
+     * @param null|array{arrival_date?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, destination?: string, ending_before?: string, limit?: int, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Payout>

@@ -3434,7 +3434,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
               },
               {
                 name: 'created',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   'Only return subscriptions that were created during the given date interval.',
                 children: [
@@ -3462,7 +3462,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
               },
               {
                 name: 'current_period_end',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   "A filter on the list based on the subscription's <code>current_period_end</code> field.",
                 children: [
@@ -3490,7 +3490,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
               },
               {
                 name: 'current_period_start',
-                type: 'object',
+                type: 'integer | object',
                 description:
                   "A filter on the list based on the subscription's <code>current_period_start</code> field.",
                 children: [

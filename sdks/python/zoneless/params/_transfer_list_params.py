@@ -6,7 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class TransferListParams(TypedDict):
-    created: NotRequired["TransferListParamsCreated"]
+    created: NotRequired[Union[int, "TransferListParamsCreated"]]
     """
     Only return transfers that were created during the given date interval.
     """
