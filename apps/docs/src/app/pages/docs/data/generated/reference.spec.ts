@@ -4,6 +4,7 @@ import { Zoneless } from '@zoneless/node';
 import {
   GenerateApiReference,
   GUIDE_EXAMPLES_FILE,
+  SDK_ERRORS_FILE,
 } from '../../../../../../scripts/generate-api-reference';
 import { docPageGroups } from '../../docs-catalog';
 import { GUIDE_EXAMPLES } from './guide-examples';
@@ -11,7 +12,7 @@ import type { CodeBlock, DocPage } from '../types';
 
 const generated = GenerateApiReference();
 const groups = [...generated.keys()]
-  .filter((file) => file !== GUIDE_EXAMPLES_FILE)
+  .filter((file) => ![GUIDE_EXAMPLES_FILE, SDK_ERRORS_FILE].includes(file))
   .map((file) => file.replace('.ts', ''));
 
 /** The pages of an endpoint. The events resource also has a page that lists the types of event. */

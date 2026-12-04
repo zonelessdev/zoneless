@@ -13,8 +13,10 @@ import {
   Camel,
   LowerCamel,
   NodeCall,
+  NodeError,
   OPERATIONS,
   Singular,
+  type SdkErrorRules,
   type SdkMethod,
   type SdkService,
 } from '@zoneless/openapi';
@@ -52,6 +54,7 @@ interface Operation {
 }
 
 interface Spec {
+  'x-zoneless-errors': SdkErrorRules;
   paths: Record<string, Record<string, Operation>>;
   components: { schemas: Record<string, Schema> };
 }
@@ -363,6 +366,35 @@ function GenerateServices(roots: Service[]): string {
   ].join('\n');
 }
 
+/** The rules that say which error a response is, with the names of the SDK's classes. */
+function GenerateErrorRules({ rules, fallback }: SdkErrorRules): string {
+  const names = [...new Set([...rules.map(({ error }) => error), fallback])]
+    .map(NodeError)
+    .sort();
+  return [
+    HEADER,
+    '/** The errors a response from the API can be. */',
+    `export type ResponseError = ${names
+      .map((name) => `'${name}'`)
+      .join(' | ')};`,
+    '',
+    '/**',
+    ' * Which error a response is, by its status and the `type` of its error.',
+    ' * The first rule that matches a response says so.',
+    ' */',
+    'export const ERROR_RULES: {',
+    '  status?: number;',
+    '  type?: string;',
+    '  error: ResponseError;',
+    `}[] = ${JSON.stringify(
+      rules.map((rule) => ({ ...rule, error: NodeError(rule.error) }))
+    )};`,
+    '',
+    '/** The error for a response that no rule matches. */',
+    `export const FALLBACK_ERROR: ResponseError = '${NodeError(fallback)}';`,
+  ].join('\n');
+}
+
 function Format(code: string): string {
   return prettier.format(code, { parser: 'typescript', singleQuote: true });
 }
@@ -384,6 +416,7 @@ export function GenerateNodeSdk(): Map<string, string> {
       ),
     ]),
     ['Services.ts', Format(GenerateServices(roots))],
+    ['ErrorRules.ts', Format(GenerateErrorRules(spec['x-zoneless-errors']))],
   ]);
 }
 

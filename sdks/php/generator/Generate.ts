@@ -24,7 +24,9 @@ import {
   Camel,
   LowerCamel,
   PhpCall,
+  PhpError,
   Singular,
+  type SdkErrorRules,
   type SdkMethod,
   type SdkService,
 } from '@zoneless/openapi';
@@ -60,6 +62,7 @@ interface Operation {
 }
 
 interface Spec {
+  'x-zoneless-errors': SdkErrorRules;
   paths: Record<string, Record<string, Operation>>;
   components: { schemas: Record<string, Schema> };
 }
@@ -635,6 +638,43 @@ function ClientFile(entries: Entry[]): string {
  * The query parameters a route reads as `types[]=a&types[]=b`, by the path of
  * the route. Every other list in a query is separated by commas.
  */
+/** The rules that say which error a response is, with the SDK's exception classes. */
+function ErrorRulesFile({ rules, fallback }: SdkErrorRules): string {
+  const Value = (value: number | string | undefined): string =>
+    value === undefined
+      ? 'null'
+      : typeof value === 'number'
+      ? String(value)
+      : `'${value}'`;
+  const Class = (error: SdkErrorRules['fallback']): string =>
+    `Exception\\${PhpError(error)}::class`;
+  return [
+    HEADER,
+    'namespace Zoneless\\Util;',
+    '',
+    'use Zoneless\\Exception;',
+    '',
+    'class ErrorRules',
+    '{',
+    '    /**',
+    '     * Which exception a response is, by its status and the type of its error:',
+    '     * [status, type, class]. Null stands for any status or any type. The first',
+    '     * rule that matches a response says so.',
+    '     */',
+    '    public const RULES = [',
+    ...rules.map(
+      ({ status, type, error }) =>
+        `        [${Value(status)}, ${Value(type)}, ${Class(error)}],`
+    ),
+    '    ];',
+    '',
+    '    /** The exception for a response that no rule matches. */',
+    `    public const FALLBACK = ${Class(fallback)};`,
+    '}',
+    '',
+  ].join('\n');
+}
+
 function QueryArraysFile(groups: Group[]): string {
   const bracketed = groups
     .flatMap(({ methods }) => methods)
@@ -727,6 +767,7 @@ function Build(): Map<string, string> {
   );
   files.set('Util/ObjectTypes.php', ObjectTypesFile(resources));
   files.set('Util/QueryArrays.php', QueryArraysFile(groups));
+  files.set('Util/ErrorRules.php', ErrorRulesFile(spec['x-zoneless-errors']));
   files.set('ZonelessClient.php', ClientFile(roots));
   return files;
 }

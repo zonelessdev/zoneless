@@ -66,6 +66,8 @@ When you change a route, schema, or type for a resource declared in `operations`
 
 When you add an event type, describe it in [`Webhooks.ts`](libs/openapi/src/lib/Webhooks.ts) with the type it carries in `data.object`.
 
+Which error an SDK raises for a response is declared once, in [`SdkErrors.ts`](libs/openapi/src/lib/SdkErrors.ts). The spec carries it, each SDK's generator writes it into that SDK, and the page on errors lists it. Change it there, then run every `generate` command.
+
 To see where the API differs from Stripe, run `npx nx run openapi:compare-stripe`. It writes a report to `dist/openapi/stripe-parity.md`.
 
 ## Python SDK

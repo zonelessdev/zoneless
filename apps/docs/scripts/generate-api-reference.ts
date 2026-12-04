@@ -6,9 +6,15 @@ import {
   Camel,
   LowerCamel,
   NodeCall,
+  NodeError,
   PhpCall,
+  PhpError,
   PythonCall,
+  PythonError,
+  SDK_ERROR_DESCRIPTIONS,
   Singular,
+  type SdkError,
+  type SdkErrorRules,
   type SdkMethod,
   type SdkService,
 } from '@zoneless/openapi';
@@ -130,6 +136,7 @@ interface Tag {
 
 interface Spec {
   tags: Tag[];
+  'x-zoneless-errors': SdkErrorRules;
   paths: Record<string, Record<string, Operation>>;
   webhooks?: Record<string, { post: Operation }>;
   components: { schemas: Record<string, Schema> };
@@ -145,6 +152,7 @@ const HEADER = `// File generated from the OpenAPI spec. Do not edit.
 `;
 /** The file of the examples the guides show. The others are a resource's pages. */
 export const GUIDE_EXAMPLES_FILE = 'guide-examples.ts';
+export const SDK_ERRORS_FILE = 'sdk-errors.ts';
 const JSON_CONTENT = 'application/json';
 const ACCOUNT_HEADER = 'Zoneless-Account';
 /** The schema of an event. Its resource has a page that lists the types of event. */
@@ -875,8 +883,8 @@ class Reference {
   }
 
   /**
-   * One file of pages for each resource the spec describes, and one of the
-   * examples the guides show.
+   * One file of pages for each resource the spec describes, one of the
+   * examples the guides show, and one of the errors the SDKs raise.
    */
   Files(): Map<string, string> {
     return new Map([
@@ -885,7 +893,54 @@ class Reference {
         this.File(tag),
       ]),
       [GUIDE_EXAMPLES_FILE, this.GuideExamplesFile()],
+      [SDK_ERRORS_FILE, this.SdkErrorsFile()],
     ]);
+  }
+
+  /** The error each SDK raises for a response, in the order the rules of the spec try them. */
+  private SdkErrorsFile(): string {
+    const { rules, fallback } = this.spec['x-zoneless-errors'];
+    const List = (items: (number | string)[]): string =>
+      items.length > 1
+        ? `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`
+        : String(items[0]);
+    const When = (error: SdkError): string => {
+      const mine = rules.filter((rule) => rule.error === error);
+      const types = mine.flatMap(({ type }) =>
+        type ? [`<code>${type}</code>`] : []
+      );
+      const statuses = mine.flatMap(({ status }) => (status ? [status] : []));
+      const response = `${List(statuses)} response`;
+      const parts = [
+        ...(types.length > 0 ? [`an error of type ${List(types)}`] : []),
+        ...(statuses.length > 0
+          ? [types.length > 0 ? `any other ${response}` : `a ${response}`]
+          : []),
+        ...(error === fallback ? ['any other response'] : []),
+      ];
+      return `Raised for ${parts.join(', and for ')}.`;
+    };
+    const errors = [...new Set([...rules.map(({ error }) => error), fallback])];
+    const attributes: Attribute[] = errors.map((error) => ({
+      name: NodeError(error),
+      type: 'class',
+      description: `${SDK_ERROR_DESCRIPTIONS[error]} ${When(
+        error
+      )} In Python it is <code>zoneless.${PythonError(
+        error
+      )}</code>, and in PHP <code>\\Zoneless\\Exception\\${PhpError(
+        error
+      )}</code>.`,
+    }));
+    return Format(
+      [
+        HEADER,
+        `import type { Attribute } from '../types';`,
+        '',
+        '/** The error an SDK raises for a response. An SDK raises the first that fits. */',
+        `export const SDK_ERRORS: Attribute[] = ${JSON.stringify(attributes)};`,
+      ].join('\n')
+    );
   }
 
   /** The requests of `guide-examples.ts`, each in every language. */
