@@ -22,7 +22,7 @@ export class WebhookVerify {
     payload: string | Buffer,
     header: string,
     secret: string,
-    tolerance: number = 300
+    tolerance = 300
   ): any {
     this.Verify(payload.toString(), header, secret, tolerance);
     return JSON.parse(payload.toString());

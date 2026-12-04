@@ -20,18 +20,13 @@ import { EventService } from '../modules/EventService';
 import { IdentityLiteModule } from '../modules/identity/IdentityLite';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
-import {
-  RequireAccountOwnership,
-  RequirePlatform,
-} from '../middleware/Authorization';
+import { RequireAccountOwnership } from '../middleware/Authorization';
 
 import {
   CreatePersonSchema,
   UpdatePersonSchema,
   ParseRelationshipFilters,
 } from '@zoneless/shared-schemas';
-
-import { Person as PersonType } from '@zoneless/shared-types';
 
 const router = express.Router();
 

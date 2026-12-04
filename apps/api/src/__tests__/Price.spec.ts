@@ -1,6 +1,6 @@
 import { PriceModule } from '../modules/Price';
 import { Database } from '../modules/Database';
-import { Price, Product, QueryOperators } from '@zoneless/shared-types';
+import { Price, QueryOperators } from '@zoneless/shared-types';
 import { ProductModule } from '../modules/Product';
 import { ListHelper } from '../utils/ListHelper';
 import {

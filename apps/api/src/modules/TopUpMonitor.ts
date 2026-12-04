@@ -56,7 +56,7 @@ export class TopUpMonitor {
   private readonly externalWalletModule: ExternalWalletModule;
   private readonly solana: ReturnType<typeof GetSettlement>;
   private intervalId: NodeJS.Timeout | null = null;
-  private isRunning: boolean = false;
+  private isRunning = false;
 
   constructor(db: Database) {
     this.db = db;
@@ -219,7 +219,7 @@ export class TopUpMonitor {
    */
   async CheckDepositsForAccount(
     platformAccountId: string,
-    limit: number = 1
+    limit = 1
   ): Promise<CheckDepositsResponse> {
     Logger.info('Checking deposits for account', { platformAccountId, limit });
 

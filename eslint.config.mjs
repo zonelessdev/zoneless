@@ -36,7 +36,19 @@ export default [
       '**/*.cjs',
       '**/*.mjs',
     ],
-    // Override or add rules here
-    rules: {},
+    rules: {
+      // The types of Express are extended in a namespace within `declare global`.
+      '@typescript-eslint/no-namespace': ['error', { allowDeclarations: true }],
+      // A name that starts with `_` is unused on purpose, and so is a field
+      // taken out of an object to leave it out of the rest.
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
   },
 ];

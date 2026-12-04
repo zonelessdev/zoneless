@@ -64,7 +64,7 @@ export class PriceModule {
   async CreatePrice(
     platformAccountId: string,
     input: CreatePriceInput,
-    skipProductCheck: boolean = false
+    skipProductCheck = false
   ): Promise<PriceType> {
     const validatedInput = ValidateUpdate(CreatePriceSchema, input);
 
@@ -312,7 +312,7 @@ export class PriceModule {
   }
 
   PriceObject(platformAccountId: string, input: CreatePriceInput): PriceType {
-    let price: PriceType = {
+    const price: PriceType = {
       id: GenerateId('price_z'),
       active: true,
       currency: 'usdc',

@@ -345,7 +345,7 @@ export class TopUpModule {
    */
   async GetProcessedSignatures(
     platformAccountId: string,
-    limit: number = 200
+    limit = 200
   ): Promise<Set<string>> {
     const topUps = await this.db.Query<TopUpType>({
       collection: 'TopUps',

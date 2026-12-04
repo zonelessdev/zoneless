@@ -152,7 +152,7 @@ export function ZonedWallTimeToUnix(
 export function AdvanceBucket(
   unixSeconds: number,
   interval: MetricInterval,
-  timeZone: string = 'UTC'
+  timeZone = 'UTC'
 ): number {
   const parts = GetZonedParts(unixSeconds, timeZone);
   switch (interval) {
@@ -205,7 +205,7 @@ export function AdvanceBucket(
 export function TruncateToBucket(
   unixSeconds: number,
   interval: MetricInterval,
-  timeZone: string = 'UTC'
+  timeZone = 'UTC'
 ): number {
   const parts = GetZonedParts(unixSeconds, timeZone);
   switch (interval) {
@@ -287,7 +287,7 @@ export function FillBuckets(
   end: number,
   interval: MetricInterval,
   aggregated: Map<number, number>,
-  timeZone: string = 'UTC'
+  timeZone = 'UTC'
 ): MetricPoint[] {
   const points: MetricPoint[] = [];
   let cursor = TruncateToBucket(start, interval, timeZone);

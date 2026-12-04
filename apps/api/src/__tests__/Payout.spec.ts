@@ -212,7 +212,7 @@ describe('PayoutModule', () => {
         .mockResolvedValue(pendingPayout); // subsequent gets
       mockDb.Find = jest.fn().mockResolvedValue([balance]);
 
-      const result = await module.CancelPayout('po_z_1');
+      await module.CancelPayout('po_z_1');
 
       expect(mockDb.Update).toHaveBeenCalledWith(
         'Payouts',

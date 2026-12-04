@@ -47,7 +47,7 @@ export class Encryption {
    * AES-256 encryption key (64 hex characters = 32 bytes).
    * Must be set before calling EncryptString/DecryptString.
    */
-  secretKey: string = '';
+  secretKey = '';
 
   /**
    * Validates that the secret key is properly configured.

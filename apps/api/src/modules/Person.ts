@@ -14,8 +14,6 @@ import {
   PersonRequirements,
   PersonVerification,
   PersonRelationship,
-  QueryOperators,
-  Account as AccountType,
 } from '@zoneless/shared-types';
 import { GetPlatformAccountId } from './PlatformAccess';
 import { AccountModule } from './Account';
@@ -25,7 +23,7 @@ import { ExtractChangedFields } from './Event';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
 import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
-import { ListHelper, ListResult, ListOptions } from '../utils/ListHelper';
+import { ListHelper, ListResult } from '../utils/ListHelper';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import {

@@ -13,10 +13,7 @@ import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
 import {
   BalanceTransaction as BalanceTransactionType,
-  BalanceTransactionBalanceType,
-  BalanceTransactionStatus,
   BalanceTransactionType as BalanceTransactionTypeEnum,
-  BalanceTransactionFeeDetail,
 } from '@zoneless/shared-types';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { ValidateUpdate } from './Util';
