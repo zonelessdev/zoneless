@@ -164,13 +164,17 @@ def test_a_checkout_payment_reaches_the_balance(client):
     )
 
 
-def test_a_connected_account_is_paid_through_a_transfer_and_a_payout(client):
-    run_test_helper("treasury/topups", {"amount": FUNDING})
-    before = available(client)
+_payable = {}
+
+
+def payable_account(client: ZonelessClient):
+    """A connected account that has finished onboarding, with the person and
+    the wallet it was given. The tests that pay one share it."""
+    if _payable:
+        return _payable["account"], _payable["person"], _payable["wallet"]
     account = client.v1.accounts.create(
         {"type": "express", "email": "tomas.reyes@example.com", "country": "US"}
     )
-    acting_as_account = {"zoneless_account": account.id}
     person = client.v1.accounts.persons.list(account.id).data[0]
     client.v1.accounts.persons.update(
         account.id,
@@ -192,6 +196,15 @@ def test_a_connected_account_is_paid_through_a_transfer_and_a_payout(client):
     wallet = client.v1.accounts.external_accounts.create(
         account.id, {"wallet_address": WALLET_ADDRESS}
     )
+    _payable.update(account=account, person=person, wallet=wallet)
+    return account, person, wallet
+
+
+def test_a_connected_account_is_paid_through_a_transfer_and_a_payout(client):
+    run_test_helper("treasury/topups", {"amount": FUNDING})
+    before = available(client)
+    account, person, wallet = payable_account(client)
+    acting_as_account = {"zoneless_account": account.id}
 
     transfer = client.v1.transfers.create(
         {"amount": TRANSFER, "currency": "usdc", "destination": account.id}
@@ -221,6 +234,25 @@ def test_a_connected_account_is_paid_through_a_transfer_and_a_payout(client):
     assert [each.id for each in arrived.data] == [payout.id]
     assert before - available(client) == TRANSFER
     assert available(client, **acting_as_account) == 0
+
+
+def test_every_pending_payout_is_paid_in_batches(client):
+    run_test_helper("treasury/topups", {"amount": FUNDING})
+    account, _, _ = payable_account(client)
+    client.v1.transfers.create(
+        {"amount": TRANSFER, "currency": "usdc", "destination": account.id}
+    )
+    payout = client.v1.payouts.create(
+        {"amount": TRANSFER, "currency": "usdc"}, {"zoneless_account": account.id}
+    )
+
+    # Payouts are simulated here, so there is nothing for the key to sign.
+    results = client.v1.payouts.process_all("not used", {"delay_between_batches_ms": 0})
+
+    assert all(result.status == "paid" for result in results)
+    assert payout.id in [each.id for result in results for each in result.payouts]
+    assert client.v1.payouts.retrieve(payout.id).status == "paid"
+    assert client.v1.payouts.list({"status": "pending"}).is_empty
 
 
 def test_an_invoice_is_finalized_then_voided(client):

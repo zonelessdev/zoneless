@@ -610,6 +610,10 @@ function ServiceFile(service: Service): string {
         },\n    )`
     ),
   ];
+  // What a service has beyond its endpoints is written by hand, in a class
+  // the generated one inherits: `_payout_service_helpers.py`.
+  const helpers = `${ServiceModule(service)}_helpers`;
+  const hasHelpers = existsSync(join(PACKAGE, FileOf(helpers)));
   return [
     HEADER,
     ...(children.length > 0 ? ['from importlib import import_module'] : []),
@@ -617,6 +621,9 @@ function ServiceFile(service: Service): string {
     '',
     'from typing_extensions import TYPE_CHECKING',
     '',
+    ...(hasHelpers
+      ? [`from ${helpers} import ${service.name}ServiceHelpers`]
+      : []),
     'from zoneless._service import ZonelessService',
     ...(methods.length > 0 ? ['from zoneless._util import sanitize_id'] : []),
     '',
@@ -625,7 +632,9 @@ function ServiceFile(service: Service): string {
     ...(children.length > 0 ? ['', ...subservices.table] : []),
     '',
     '',
-    `class ${service.name}Service(ZonelessService):`,
+    `class ${service.name}Service(${
+      hasHelpers ? `${service.name}ServiceHelpers, ` : ''
+    }ZonelessService):`,
     ...(children.length > 0
       ? [...subservices.annotations, '', ...SUBSERVICE_LOOKUP, '']
       : []),

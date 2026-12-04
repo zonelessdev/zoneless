@@ -4,6 +4,7 @@ from typing import Optional, cast
 
 from typing_extensions import TYPE_CHECKING
 
+from zoneless._payout_service_helpers import PayoutServiceHelpers
 from zoneless._service import ZonelessService
 from zoneless._util import sanitize_id
 
@@ -36,7 +37,7 @@ if TYPE_CHECKING:
     )
 
 
-class PayoutService(ZonelessService):
+class PayoutService(PayoutServiceHelpers, ZonelessService):
     def create(
         self,
         params: "PayoutCreateParams",
