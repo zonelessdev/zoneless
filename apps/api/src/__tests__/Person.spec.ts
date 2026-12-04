@@ -136,6 +136,59 @@ describe('PersonModule', () => {
     });
   });
 
+  describe('UpdatePerson', () => {
+    const existingPerson = {
+      id: 'person_z_1',
+      object: 'person',
+      account: 'acct_z_1',
+      first_name: 'Marta',
+      last_name: 'Oliveira',
+      dob: { day: 3, month: 11, year: 1984 },
+      address: {
+        city: 'Porto',
+        country: 'PT',
+        line1: 'Rua das Flores 12',
+        line2: '2 Esq',
+        postal_code: '4050-262',
+        state: null,
+      },
+    } as Person;
+
+    beforeEach(() => {
+      mockDb.Get = jest.fn().mockResolvedValue(existingPerson);
+    });
+
+    it('should unset the fields given as null', async () => {
+      await module.UpdatePerson('person_z_1', {
+        first_name: null,
+        email: null,
+        dob: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Persons', 'person_z_1', {
+        first_name: null,
+        email: null,
+        dob: null,
+      });
+    });
+
+    it('should unset a line of the address given as null, and keep the others', async () => {
+      await module.UpdatePerson('person_z_1', {
+        address: {
+          line1: 'Rua das Flores 12',
+          line2: null,
+          city: 'Braga',
+          postal_code: '4050-262',
+          country: 'PT',
+        },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Persons', 'person_z_1', {
+        address: { ...existingPerson.address, line2: null, city: 'Braga' },
+      });
+    });
+  });
+
   describe('GetPerson', () => {
     it('should return the person when found', async () => {
       const mockPerson = { id: 'person_z_1', object: 'person' } as Person;

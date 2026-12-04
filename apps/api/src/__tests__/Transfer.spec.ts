@@ -149,6 +149,21 @@ describe('TransferModule', () => {
       expect(result).toEqual(existingTransfer);
     });
 
+    it('should unset a description given as null', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'tr_z_1',
+        object: 'transfer',
+        description: 'old',
+        account: 'acct_z_1',
+      } as Transfer);
+
+      await module.UpdateTransfer('tr_z_1', { description: null });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Transfers', 'tr_z_1', {
+        description: null,
+      });
+    });
+
     it('should throw when transfer not found', async () => {
       await expect(
         module.UpdateTransfer('nonexistent', { description: 'test' })

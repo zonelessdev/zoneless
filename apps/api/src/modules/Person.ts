@@ -24,7 +24,7 @@ import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
-import { ValidateUpdate } from './Util';
+import { StripUndefined, ValidateUpdate } from './Util';
 import { ListHelper, ListResult, ListOptions } from '../utils/ListHelper';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -387,23 +387,24 @@ export class PersonModule {
 
     // Handle dob with proper conversion
     if (input.dob !== undefined) {
-      result.dob = {
+      result.dob = input.dob && {
         day: input.dob.day ?? null,
         month: input.dob.month ?? null,
         year: input.dob.year ?? null,
       };
     }
 
-    // Handle address with proper merging
+    // Handle address with proper merging. A line given as null is unset.
     if (input.address !== undefined) {
       result.address = {
-        city: input.address.city ?? person?.address?.city ?? null,
-        country: input.address.country ?? person?.address?.country ?? null,
-        line1: input.address.line1 ?? person?.address?.line1 ?? null,
-        line2: input.address.line2 ?? person?.address?.line2 ?? null,
-        postal_code:
-          input.address.postal_code ?? person?.address?.postal_code ?? null,
-        state: input.address.state ?? person?.address?.state ?? null,
+        city: null,
+        country: null,
+        line1: null,
+        line2: null,
+        postal_code: null,
+        state: null,
+        ...person?.address,
+        ...StripUndefined(input.address),
       };
     }
 

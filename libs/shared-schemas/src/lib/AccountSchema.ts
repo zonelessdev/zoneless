@@ -411,6 +411,7 @@ const AccountWritableFields = {
   email: z
     .string()
     .email('Email must be a valid email')
+    .nullable()
     .describe(
       'The email address of the account holder. This is only to make the account easier to identify to you. The platform controls all communication with connected accounts.'
     ),

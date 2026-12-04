@@ -30,6 +30,7 @@ export const CreatePayoutSchema = z.object({
     ),
   description: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'An arbitrary string attached to the object. Often useful for displaying to users.'
