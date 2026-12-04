@@ -195,8 +195,8 @@ export type CreateAccountInput = {
 export type CreateAccountLinkInput = {
   account: string;
   type: 'account_onboarding' | 'account_update';
-  refresh_url: string;
-  return_url: string;
+  refresh_url?: string | undefined;
+  return_url?: string | undefined;
 };
 
 export type CreateChargeInput = {

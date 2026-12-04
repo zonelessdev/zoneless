@@ -10,11 +10,11 @@ class AccountLinkCreateParams(TypedDict):
     """
     The identifier of the account to create an account link for.
     """
-    refresh_url: str
+    refresh_url: NotRequired[str]
     """
     The URL the user will be redirected to if the account link is expired, has been previously visited, or is otherwise invalid. It should generate a new account link with the same parameters and redirect the user to that link's URL.
     """
-    return_url: str
+    return_url: NotRequired[str]
     """
     The URL that the user will be redirected to upon leaving or completing the linked flow.
     """

@@ -57,6 +57,22 @@ describe('AccountLinkModule', () => {
     });
   });
 
+  describe('CreateAccountLinkRecord without its URLs', () => {
+    it('should store none, as Stripe lets a request leave them out', () => {
+      const record = module.CreateAccountLinkRecord(
+        'acct_z_1',
+        'account_onboarding'
+      );
+
+      expect(record).toMatchObject({
+        account: 'acct_z_1',
+        refresh_url: null,
+        return_url: null,
+      });
+      expect(record.url).toContain('/onboard?token=');
+    });
+  });
+
   describe('CreateAccountLink', () => {
     it('should persist the record and return the public response', async () => {
       const link = await module.CreateAccountLink(
