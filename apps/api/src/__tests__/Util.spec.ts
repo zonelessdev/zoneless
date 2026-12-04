@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  GetValidUpdateObject,
   ValidStringLength,
   ValidateUpdate,
   StripUndefined,
@@ -8,31 +7,6 @@ import {
 } from '../modules/Util';
 
 describe('Util', () => {
-  describe('GetValidUpdateObject', () => {
-    it('should only keep allowed fields', () => {
-      const result = GetValidUpdateObject(['email', 'name'], {
-        email: 'test@example.com',
-        name: 'Test',
-        id: 'should_be_stripped',
-      });
-
-      expect(result).toEqual({
-        email: 'test@example.com',
-        name: 'Test',
-      });
-      expect(result.id).toBeUndefined();
-    });
-
-    it('should skip undefined and null values', () => {
-      const result = GetValidUpdateObject(['email', 'name'], {
-        email: undefined,
-        name: null,
-      });
-
-      expect(result).toEqual({});
-    });
-  });
-
   describe('ValidStringLength', () => {
     it('should return true when within bounds', () => {
       expect(ValidStringLength('hello', 1, 10)).toBe(true);

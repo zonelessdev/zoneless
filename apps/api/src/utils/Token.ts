@@ -3,10 +3,9 @@ import { sign, verify, JwtPayload, SignOptions } from 'jsonwebtoken';
 export function SignToken(
   payload: object,
   secret: string,
-  expiresIn: string | number = '7d'
+  expiresIn: SignOptions['expiresIn'] = '7d'
 ): string {
-  const options: SignOptions = { expiresIn: expiresIn as any };
-  return sign(payload, secret, options);
+  return sign(payload, secret, { expiresIn });
 }
 
 export function VerifyToken(

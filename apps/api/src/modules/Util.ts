@@ -2,23 +2,6 @@ import { z } from 'zod';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 
-export function GetValidUpdateObject(
-  allowedFields: string[],
-  update: any
-): any {
-  const updateObject: any = {};
-  for (const field in update) {
-    if (
-      allowedFields.includes(field) &&
-      update[field] !== undefined &&
-      update[field] !== null
-    ) {
-      updateObject[field] = update[field];
-    }
-  }
-  return updateObject;
-}
-
 export function ValidStringLength(
   text: string,
   minLength: number,

@@ -14,9 +14,9 @@ export enum QueryOperators {
 export interface QueryParameters {
   method: 'READ' | 'UPDATE' | 'DELETE';
   collection: string;
-  parameters?: { key: string; operator: QueryOperators; value: any }[];
+  parameters?: { key: string; operator: QueryOperators; value: unknown }[];
   orderBy?: { key: string; direction?: 'asc' | 'desc' }[];
-  data?: { [key: string]: any };
+  data?: Record<string, unknown>;
   limit?: number;
   /** ID of the document to start after, in the order `orderBy` gives. */
   startAfter?: string;
