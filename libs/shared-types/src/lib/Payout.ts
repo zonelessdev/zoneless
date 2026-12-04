@@ -51,7 +51,10 @@ export interface Payout {
   /** String representing the object's type. Objects of the same type share the same value. */
   object: 'payout';
 
-  /** The connected account ID this payout belongs to. */
+  /**
+   * The connected account ID this payout belongs to.
+   * @zoneless_extension
+   */
   account: string;
 
   /**
@@ -123,15 +126,30 @@ export interface Payout {
    * @remarks After a successful payout, this object also holds the details of the blockchain transaction: `network`, `blockchain_tx`, `viewer_url`, `gas_fee` and `gas_fee_currency`.
    */
   metadata: {
-    /** Signature of the on-chain transaction that paid the payout. */
+    /**
+     * Signature of the on-chain transaction that paid the payout.
+     * @zoneless_extension
+     */
     blockchain_tx?: string;
-    /** The blockchain network the payout was sent on. */
+    /**
+     * The blockchain network the payout was sent on.
+     * @zoneless_extension
+     */
     network?: string;
-    /** URL of the transaction in a block explorer. */
+    /**
+     * URL of the transaction in a block explorer.
+     * @zoneless_extension
+     */
     viewer_url?: string;
-    /** The network fee paid for the transaction. */
+    /**
+     * The network fee paid for the transaction.
+     * @zoneless_extension
+     */
     gas_fee?: number;
-    /** The currency the network fee was paid in. */
+    /**
+     * The currency the network fee was paid in.
+     * @zoneless_extension
+     */
     gas_fee_currency?: string;
     [key: string]: string | number | undefined;
   };

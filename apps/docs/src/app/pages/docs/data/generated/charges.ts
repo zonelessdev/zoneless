@@ -519,7 +519,7 @@ export const CHARGES_PAGES: DocPage[] = [
                         name: 'fingerprint',
                         type: 'string',
                         description:
-                          'A unique fingerprint of the crypto wallet used for this payment.',
+                          '<strong>Zoneless extension:</strong> A unique fingerprint of the crypto wallet used for this payment.',
                         nullable: true,
                       },
                       {

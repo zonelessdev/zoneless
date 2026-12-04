@@ -206,6 +206,49 @@ function Alternatives(schema: Schema): {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Extensions
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The parameters and fields the spec flags as Zoneless extensions, by the
+ * class that has them. Everything inside a flagged object is one too. The
+ * tests read them, to tell what Stripe's SDK is not expected to have.
+ */
+const extensionParams = new Map<string, Set<string>>();
+const extensionFields = new Map<string, Set<string>>();
+
+function NoteExtension(
+  found: Map<string, Set<string>>,
+  className: string,
+  key: string
+): void {
+  found.set(className, (found.get(className) ?? new Set()).add(key));
+}
+
+function ExtensionsFile(): string {
+  const Dict = (name: string, found: Map<string, Set<string>>): string[] => [
+    `${name} = {`,
+    ...[...found.keys()].sort().map(
+      (className) =>
+        `    "${className}": {${[...(found.get(className) ?? [])]
+          .sort()
+          .map((key) => `"${key}"`)
+          .join(', ')}},`
+    ),
+    '}',
+  ];
+  return [
+    HEADER,
+    '# The parameters and fields the spec flags as Zoneless extensions, by the',
+    '# class that has them. Everything inside a flagged object is one too.',
+    ...Dict('EXTENSION_PARAMS', extensionParams),
+    '',
+    ...Dict('EXTENSION_FIELDS', extensionFields),
+    '',
+  ].join('\n');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Parameter types
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -213,8 +256,13 @@ class ParamsFile {
   readonly names: string[] = [];
   private readonly classes: string[] = [];
 
-  constructor(rootName: string, schema: Schema) {
-    this.AddClass(rootName, schema);
+  /** `packagePrefix` is `checkout.` for a class of the `checkout` package. */
+  constructor(
+    rootName: string,
+    schema: Schema,
+    private readonly packagePrefix = ''
+  ) {
+    this.AddClass(rootName, schema, false);
   }
 
   Render(): string {
@@ -229,7 +277,7 @@ class ParamsFile {
     ].join('\n');
   }
 
-  private AddClass(name: string, schema: Schema): void {
+  private AddClass(name: string, schema: Schema, isExtension: boolean): void {
     if (this.names.includes(name)) {
       throw new Error(`Two parameter classes are named ${name}`);
     }
@@ -238,7 +286,18 @@ class ParamsFile {
     const index = this.classes.push('') - 1;
     const fields = Object.entries(schema.properties ?? {}).map(
       ([key, property]) => {
-        const type = this.TypeOf(property, `${name}${Camel(key)}`, name, key);
+        const flagged =
+          isExtension || property['x-zoneless-extension'] === true;
+        if (flagged) {
+          NoteExtension(extensionParams, `${this.packagePrefix}${name}`, key);
+        }
+        const type = this.TypeOf(
+          property,
+          `${name}${Camel(key)}`,
+          name,
+          key,
+          flagged
+        );
         const annotation = required.includes(key)
           ? type
           : `NotRequired[${type}]`;
@@ -257,7 +316,8 @@ class ParamsFile {
     schema: Schema,
     nestedName: string,
     parent: string,
-    key: string
+    key: string,
+    isExtension: boolean
   ): string {
     const { options } = Alternatives(schema);
     const types = options.map((option) => {
@@ -273,11 +333,12 @@ class ParamsFile {
           option.items ?? {},
           itemName,
           parent,
-          key
+          key,
+          isExtension
         )}]`;
       }
       if (option.properties && Object.keys(option.properties).length > 0) {
-        this.AddClass(nestedName, option);
+        this.AddClass(nestedName, option, isExtension);
         return `"${nestedName}"`;
       }
       if (typeof option.additionalProperties === 'object') {
@@ -285,7 +346,8 @@ class ParamsFile {
           option.additionalProperties,
           nestedName,
           parent,
-          key
+          key,
+          isExtension
         );
         return `Dict[str, ${value}]`;
       }
@@ -356,9 +418,12 @@ class ResourceFile {
           '    '
         )}`
       : '';
+    const resource = this.resources.get(this.component);
     const body = this.ClassBody(
       schema,
       '    ',
+      `${resource?.package ? `${resource.package}.` : ''}${name}`,
+      false,
       [
         `    OBJECT_NAME: ClassVar[Literal["${objectName}"]] = "${objectName}"\n`,
       ],
@@ -386,6 +451,8 @@ class ResourceFile {
   private ClassBody(
     schema: Schema,
     indent: string,
+    path: string,
+    isExtension: boolean,
     prelude: string[] = [],
     extraFields: string[] = []
   ): string {
@@ -393,7 +460,15 @@ class ResourceFile {
     const inner: string[] = [];
     const fields = Object.entries(schema.properties ?? {}).map(
       ([key, property]) => {
-        const type = this.TypeOf(property, key, indent, nested, inner);
+        const flagged =
+          isExtension || property['x-zoneless-extension'] === true;
+        if (flagged) {
+          NoteExtension(extensionFields, path, key);
+        }
+        const type = this.TypeOf(property, key, indent, nested, inner, {
+          path,
+          isExtension: flagged,
+        });
         return `${indent}${key}: ${type}\n${Docstring(
           property.description,
           indent
@@ -414,7 +489,8 @@ class ResourceFile {
     key: string,
     indent: string,
     nested: string[],
-    inner: string[]
+    inner: string[],
+    within: { path: string; isExtension: boolean }
   ): string {
     const { options, nullable } = Alternatives(schema);
     // One of several objects is told apart by its `object` field alone, so
@@ -424,7 +500,7 @@ class ResourceFile {
     const types = options.map((option) =>
       isOneOfMany && !ObjectName(option)
         ? 'ZonelessObject'
-        : this.OptionType(option, key, indent, nested, inner)
+        : this.OptionType(option, key, indent, nested, inner, within)
     );
     const unique = [...new Set(types)];
     const type =
@@ -437,7 +513,8 @@ class ResourceFile {
     key: string,
     indent: string,
     nested: string[],
-    inner: string[]
+    inner: string[],
+    within: { path: string; isExtension: boolean }
   ): string {
     const resolved = Resolve(option);
     if (resolved.enum) {
@@ -449,7 +526,8 @@ class ResourceFile {
         Singular(key),
         indent,
         nested,
-        []
+        [],
+        within
       );
       if (item === Camel(Singular(key))) {
         inner.push(`"${key}": ${item}`);
@@ -466,7 +544,12 @@ class ResourceFile {
     }
     if (resolved.properties && Object.keys(resolved.properties).length > 0) {
       const name = Camel(key);
-      const body = this.ClassBody(resolved, `${indent}    `);
+      const body = this.ClassBody(
+        resolved,
+        `${indent}    `,
+        `${within.path}.${name}`,
+        within.isExtension
+      );
       const rendered = `${indent}class ${name}(ZonelessObject):\n${body}\n`;
       if (nested.some((other) => other.startsWith(`${indent}class ${name}(`))) {
         if (!nested.includes(rendered)) {
@@ -484,7 +567,8 @@ class ResourceFile {
         key,
         indent,
         nested,
-        []
+        [],
+        within
       );
       return `Dict[str, ${value}]`;
     }
@@ -888,7 +972,8 @@ function Build(): Map<string, string> {
       const paramsModule = ParamsModule(method, service);
       const file = new ParamsFile(
         method.paramsClass,
-        ParamsSchema(method.operation)
+        ParamsSchema(method.operation),
+        service.package ? `${service.package}.` : ''
       );
       files.set(FileOf(paramsModule), file.Render());
       paramsModules.set(
@@ -921,6 +1006,8 @@ function Build(): Map<string, string> {
     );
   }
   files.set('_error_rules.py', ErrorRulesFile(spec['x-zoneless-errors']));
+  // Not part of the package: the tests read it.
+  files.set('../tests/spec_extensions.py', ExtensionsFile());
   files.set('_v1_services.py', V1ServicesFile(services));
   files.set('_object_classes.py', ObjectClassesFile(resources));
   files.set(

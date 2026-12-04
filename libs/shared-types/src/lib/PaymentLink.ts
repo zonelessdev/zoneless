@@ -23,6 +23,7 @@ export interface PaymentLink {
    * Time at which the object was created. Measured in seconds since the Unix epoch.
    * @remarks Not documented on Stripe's Payment Link object; stored for list pagination.
    * @timestamp
+   * @zoneless_extension
    */
   created: number;
   /** Behavior after the purchase is complete. */

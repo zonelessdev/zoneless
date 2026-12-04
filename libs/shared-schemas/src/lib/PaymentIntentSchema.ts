@@ -628,9 +628,11 @@ const PaymentIntentFilterFields = {
     .describe(
       'Only return PaymentIntents for the account representing the customer specified by this ID.'
     ),
-  status: ListPaymentIntentStatusSchema.optional().describe(
-    'Only return PaymentIntents with this status. `incomplete` matches every status other than `succeeded` and `canceled`.'
-  ),
+  status: ListPaymentIntentStatusSchema.optional().meta({
+    description:
+      'Only return PaymentIntents with this status. `incomplete` matches every status other than `succeeded` and `canceled`.',
+    'x-zoneless-extension': true,
+  }),
 };
 
 export const ListPaymentIntentsSchema = z

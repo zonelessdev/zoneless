@@ -293,7 +293,8 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                   {
                     name: 'zoneless_dashboard',
                     type: 'object',
-                    description: 'Dashboard access configuration.',
+                    description:
+                      '<strong>Zoneless extension:</strong> Dashboard access configuration.',
                     children: [
                       {
                         name: 'type',
@@ -382,7 +383,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                     name: 'total_count',
                     type: 'integer',
                     description:
-                      'The total number of external accounts attached to the account.',
+                      '<strong>Zoneless extension:</strong> The total number of external accounts attached to the account.',
                   },
                   {
                     name: 'url',
@@ -496,7 +497,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 name: 'login_links',
                 type: 'object',
                 description:
-                  'Login links for accessing the Express dashboard. Only returned for Express accounts when <code>controller.is_controller</code> is true.',
+                  '<strong>Zoneless extension:</strong> Login links for accessing the Express dashboard. Only returned for Express accounts when <code>controller.is_controller</code> is true.',
                 enumNote:
                   "<strong>Difference from Stripe:</strong> This is included in the account response for convenience. In Stripe's API, login links must be created separately.",
                 children: [
@@ -1275,7 +1276,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                     name: 'dashboard',
                     type: 'object',
                     description:
-                      'Settings used to configure the account within the dashboard.',
+                      '<strong>Zoneless extension:</strong> Settings used to configure the account within the dashboard.',
                     children: [
                       {
                         name: 'display_name',
@@ -1754,7 +1755,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                     name: 'dashboard',
                     type: 'object',
                     description:
-                      'Settings used to configure the account within the dashboard.',
+                      '<strong>Zoneless extension:</strong> Settings used to configure the account within the dashboard.',
                     children: [
                       {
                         name: 'display_name',

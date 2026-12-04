@@ -541,10 +541,10 @@ const CheckoutSessionLineItemSchema = z
       CheckoutSessionAdjustableQuantitySchema.optional().describe(
         ADJUSTABLE_QUANTITY_DESCRIPTION
       ),
-    dynamic_tax_rates: z
-      .array(z.string())
-      .optional()
-      .describe('The dynamic tax rate IDs that apply to this line item.'),
+    dynamic_tax_rates: z.array(z.string()).optional().meta({
+      description: 'The dynamic tax rate IDs that apply to this line item.',
+      'x-zoneless-extension': true,
+    }),
     metadata: MetadataSchema,
     price: z.string().optional().meta({
       description: 'The ID of the price object.',
@@ -1085,9 +1085,11 @@ const CreateCheckoutSessionBaseSchema = z
       })
       .optional()
       .describe('Settings for price localization with Adaptive Pricing.'),
-    after_completion: CheckoutSessionAfterCompletionSchema.optional().describe(
-      'Behavior after the purchase is complete: a hosted confirmation page or a redirect.'
-    ),
+    after_completion: CheckoutSessionAfterCompletionSchema.optional().meta({
+      description:
+        'Behavior after the purchase is complete: a hosted confirmation page or a redirect.',
+      'x-zoneless-extension': true,
+    }),
     after_expiration: CheckoutSessionAfterExpirationSchema.optional().describe(
       'Configuration for actions to take if this Checkout Session expires.'
     ),

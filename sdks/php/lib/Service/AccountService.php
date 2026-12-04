@@ -33,7 +33,7 @@ class AccountService extends AbstractService
      * wallets appearing first.
      *
      * @param string $parentId
-     * @param null|array{ending_before?: string, limit?: int, starting_after?: string} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}, ending_before?: string, limit?: int, starting_after?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\ExternalWallet>

@@ -420,21 +420,22 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
                 name: 'account_holder_name',
                 type: 'string',
                 description:
-                  'The name of the person or business that owns the wallet.',
+                  '<strong>Zoneless extension:</strong> The name of the person or business that owns the wallet.',
                 nullable: true,
               },
               {
                 name: 'account_holder_type',
                 type: 'enum',
                 description:
-                  'The type of entity that holds the wallet: <code>individual</code> or <code>company</code>.',
+                  '<strong>Zoneless extension:</strong> The type of entity that holds the wallet: <code>individual</code> or <code>company</code>.',
                 nullable: true,
                 enumValues: ['individual', 'company'],
               },
               {
                 name: 'currency',
                 type: 'string',
-                description: 'Currency code. Defaults to <code>usdc</code>.',
+                description:
+                  '<strong>Zoneless extension:</strong> Currency code. Defaults to <code>usdc</code>.',
               },
               {
                 name: 'default_for_currency',
@@ -679,6 +680,34 @@ export const EXTERNAL_WALLETS_PAGES: DocPage[] = [
           {
             type: 'attributes',
             attributes: [
+              {
+                name: 'created',
+                type: 'object',
+                description:
+                  '<strong>Zoneless extension:</strong> Only return external accounts that were created during the given date interval.',
+                children: [
+                  {
+                    name: 'gt',
+                    type: 'integer',
+                    description: 'Minimum value to filter by (exclusive).',
+                  },
+                  {
+                    name: 'gte',
+                    type: 'integer',
+                    description: 'Minimum value to filter by (inclusive).',
+                  },
+                  {
+                    name: 'lt',
+                    type: 'integer',
+                    description: 'Maximum value to filter by (exclusive).',
+                  },
+                  {
+                    name: 'lte',
+                    type: 'integer',
+                    description: 'Maximum value to filter by (inclusive).',
+                  },
+                ],
+              },
               {
                 name: 'ending_before',
                 type: 'string',

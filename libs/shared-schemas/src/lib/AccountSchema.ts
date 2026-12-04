@@ -336,9 +336,11 @@ const SettingsSchema = z
     branding: BrandingSettingsSchema.describe(
       "Settings used to apply the account's branding to the dashboard and other Zoneless surfaces."
     ),
-    dashboard: DashboardSettingsSchema.describe(
-      'Settings used to configure the account within the dashboard.'
-    ),
+    dashboard: DashboardSettingsSchema.meta({
+      description:
+        'Settings used to configure the account within the dashboard.',
+      'x-zoneless-extension': true,
+    }),
     payouts: PayoutSettingsSchema.describe(
       "Settings specific to the account's payouts."
     ),

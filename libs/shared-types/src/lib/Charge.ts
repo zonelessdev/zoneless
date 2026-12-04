@@ -94,7 +94,10 @@ export interface ChargeOutcome {
 export interface ChargePaymentMethodDetailsCrypto {
   /** The wallet address of the customer. */
   buyer_address: string | null;
-  /** A unique fingerprint of the crypto wallet used for this payment. */
+  /**
+   * A unique fingerprint of the crypto wallet used for this payment.
+   * @zoneless_extension
+   */
   fingerprint: string | null;
   /**
    * The blockchain network that the transaction was sent on.
