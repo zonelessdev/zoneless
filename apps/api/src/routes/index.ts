@@ -1,4 +1,5 @@
 import * as express from 'express';
+import { ServeAlternativePaths } from '../middleware/AlternativePaths';
 import { ValidateApiKey } from '../middleware/AuthMiddleware';
 import { IdempotencyMiddleware } from '../middleware/IdempotencyMiddleware';
 import { UsageMiddleware } from '../middleware/UsageMiddleware';
@@ -41,6 +42,9 @@ import identityWebhooksRouter from './identityWebhooks.routes';
 import testHelpersRouter from './testHelpers.routes';
 
 const router = express.Router();
+
+// A path Stripe also serves a resource at is answered by the routes below.
+router.use(ServeAlternativePaths);
 
 // --- Public Routes ---
 router.use('/auth', authExchangeRouter);

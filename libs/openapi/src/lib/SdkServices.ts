@@ -18,6 +18,8 @@ interface OperationLike {
   description?: string;
   tags?: string[];
   'x-zoneless-extension'?: boolean;
+  /** The path of the same endpoint that the SDKs call. */
+  'x-zoneless-alternative-to'?: string;
   responses: Record<
     string,
     { content?: Record<string, { schema: SchemaLike }> }
@@ -165,6 +167,10 @@ export function BuildSdkServices<TOperation extends OperationLike>(
 
   for (const [path, operations] of Object.entries(spec.paths)) {
     for (const [httpMethod, operation] of Object.entries(operations)) {
+      // An SDK has one method for an endpoint, whatever paths it answers at.
+      if (operation['x-zoneless-alternative-to']) {
+        continue;
+      }
       const tag = operation.tags?.[0] ?? '';
       byTag.set(tag, [
         ...(byTag.get(tag) ?? []),

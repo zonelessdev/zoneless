@@ -193,7 +193,9 @@ describe('BuildSpec', () => {
 
   it('describes every declared operation', () => {
     const described = Object.values(spec.paths).flatMap((methods) =>
-      Object.values(methods).map((operation) => operation.operationId)
+      Object.values(methods)
+        .filter((operation) => !operation['x-zoneless-alternative-to'])
+        .map((operation) => operation.operationId)
     );
 
     expect(described.sort()).toEqual(
@@ -353,6 +355,23 @@ describe('BuildSpec', () => {
       in: 'header',
       required: false,
     });
+  });
+
+  it('declares a path Stripe also serves a resource at, with the operations of the path it stands for', () => {
+    const people = spec.paths['/v1/accounts/{account}/people/{person}'];
+    const persons = spec.paths['/v1/accounts/{account}/persons/{person}'];
+    const history = spec.paths['/v1/balance/history'].get;
+
+    expect(Object.keys(people)).toEqual(Object.keys(persons));
+    expect(people.post).toEqual({
+      ...persons.post,
+      operationId: 'PostAccountsAccountPeoplePerson',
+      'x-zoneless-alternative-to': '/v1/accounts/{account}/persons/{person}',
+    });
+    expect(history?.['x-zoneless-alternative-to']).toBe(
+      '/v1/balance_transactions'
+    );
+    expect(persons.post?.['x-zoneless-alternative-to']).toBeUndefined();
   });
 
   it('flags an event Stripe does not send', () => {

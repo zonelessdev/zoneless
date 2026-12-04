@@ -35,10 +35,12 @@ def test_there_is_one_method_for_each_operation_in_the_spec(client, http, is_asy
         (request["method"], unquote(urlsplit(request["url"]).path))
         for request in http.requests
     ]
+    # A path Stripe also serves an endpoint at has no method of its own.
     assert sorted(requested) == sorted(
         (method, path)
         for path, operations in SPEC["paths"].items()
-        for method in operations
+        for method, operation in operations.items()
+        if "x-zoneless-alternative-to" not in operation
     )
 
 

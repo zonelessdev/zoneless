@@ -134,6 +134,8 @@ export interface OpenApiOperation {
   description: string;
   tags?: string[];
   'x-zoneless-extension'?: boolean;
+  /** For a path Stripe also serves an endpoint at: the path the SDKs call. */
+  'x-zoneless-alternative-to'?: string;
   'x-zoneless-notes'?: ApiNote[];
   'x-zoneless-examples'?: ApiTitledExample[];
   externalDocs?: { description: string; url: string };
