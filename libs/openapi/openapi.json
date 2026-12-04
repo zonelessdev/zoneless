@@ -2962,7 +2962,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string which you can attach to a charge object. It is displayed in the dashboard alongside the charge.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -2992,63 +2999,77 @@
                   },
                   "receipt_email": {
                     "description": "The email address that the receipt for this charge will be sent to. If this field is updated, a new email receipt is sent to the updated address.",
-                    "type": "string",
-                    "maxLength": 800,
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 800,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "shipping": {
                     "description": "Shipping information for the charge. Helps prevent fraud on charges for physical goods.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            },
+                            "description": "Shipping address."
+                          },
+                          "carrier": {
+                            "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
                             "type": "string"
                           },
-                          "country": {
-                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Recipient name."
+                          },
+                          "phone": {
+                            "description": "Recipient phone (including extension).",
                             "type": "string"
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
+                          "tracking_number": {
+                            "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
                             "type": "string"
                           }
                         },
-                        "description": "Shipping address."
+                        "required": ["address", "name"]
                       },
-                      "carrier": {
-                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Recipient name."
-                      },
-                      "phone": {
-                        "description": "Recipient phone (including extension).",
-                        "type": "string"
-                      },
-                      "tracking_number": {
-                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "transfer_group": {
                     "description": "A string that identifies this transaction as part of a group. `transfer_group` may only be provided if it has not already been set.",
@@ -10784,8 +10805,15 @@
                   },
                   "application_fee_amount": {
                     "description": "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
-                    "type": "integer",
-                    "minimum": 0
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "automatic_payment_methods": {
                     "description": "When enabled, this PaymentIntent accepts payment methods that are compatible with its other parameters.",
@@ -10838,7 +10866,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "error_on_requires_action": {
                     "description": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`. Accepted for API compatibility; it currently has no effect.",
@@ -11100,8 +11135,15 @@
                   },
                   "receipt_email": {
                     "description": "Email address to send the receipt to.",
-                    "type": "string",
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "return_url": {
                     "description": "The URL to redirect your customer back to after they authenticate or cancel their payment.",
@@ -11110,71 +11152,99 @@
                   },
                   "setup_future_usage": {
                     "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
-                    "type": "string",
-                    "enum": ["off_session", "on_session"]
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["off_session", "on_session"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "shipping": {
                     "description": "Shipping information for this PaymentIntent.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            },
+                            "description": "Shipping address."
+                          },
+                          "carrier": {
+                            "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
                             "type": "string"
                           },
-                          "country": {
-                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Recipient name."
+                          },
+                          "phone": {
+                            "description": "Recipient phone (including extension).",
                             "type": "string"
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
+                          "tracking_number": {
+                            "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
                             "type": "string"
                           }
                         },
-                        "description": "Shipping address."
+                        "required": ["address", "name"]
                       },
-                      "carrier": {
-                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Recipient name."
-                      },
-                      "phone": {
-                        "description": "Recipient phone (including extension).",
-                        "type": "string"
-                      },
-                      "tracking_number": {
-                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "statement_descriptor": {
                     "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.",
-                    "type": "string",
-                    "maxLength": 22
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "statement_descriptor_suffix": {
                     "description": "Suffix retained for API compatibility with statement descriptors.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "transfer_data": {
                     "description": "Parameters used to automatically create a Transfer when the payment succeeds. Used with connected accounts.",
@@ -11574,8 +11644,15 @@
                   },
                   "application_fee_amount": {
                     "description": "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured.",
-                    "type": "integer",
-                    "minimum": 0
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "capture_method": {
                     "description": "Controls when funds are captured from the customer's account. `automatic` captures when the customer authorizes the payment. `automatic_async` (the default) captures asynchronously on authorization. `manual` places a hold and captures later.",
@@ -11598,7 +11675,14 @@
                   },
                   "description": {
                     "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "excluded_payment_method_types": {
                     "description": "The list of payment method types to exclude from use with this payment.",
@@ -11781,76 +11865,111 @@
                   },
                   "receipt_email": {
                     "description": "Email address to send the receipt to.",
-                    "type": "string",
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "setup_future_usage": {
                     "description": "Indicates that you intend to make future payments with this PaymentIntent's payment method.",
-                    "type": "string",
-                    "enum": ["off_session", "on_session"]
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["off_session", "on_session"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "shipping": {
                     "description": "Shipping information for this PaymentIntent.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "type": "string"
+                              },
+                              "country": {
+                                "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                                "type": "string"
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "type": "string"
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "type": "string"
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "type": "string"
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "type": "string"
+                              }
+                            },
+                            "description": "Shipping address."
+                          },
+                          "carrier": {
+                            "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
                             "type": "string"
                           },
-                          "country": {
-                            "description": "Two-letter country code (ISO 3166-1 alpha-2).",
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Recipient name."
+                          },
+                          "phone": {
+                            "description": "Recipient phone (including extension).",
                             "type": "string"
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
+                          "tracking_number": {
+                            "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
                             "type": "string"
                           }
                         },
-                        "description": "Shipping address."
+                        "required": ["address", "name"]
                       },
-                      "carrier": {
-                        "description": "The delivery service that shipped a physical product, such as FedEx, UPS, or USPS.",
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Recipient name."
-                      },
-                      "phone": {
-                        "description": "Recipient phone (including extension).",
-                        "type": "string"
-                      },
-                      "tracking_number": {
-                        "description": "The tracking number for a physical product. If multiple tracking numbers were generated, separate them with commas.",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "statement_descriptor": {
                     "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.",
-                    "type": "string",
-                    "maxLength": 22
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "statement_descriptor_suffix": {
                     "description": "Suffix retained for API compatibility with statement descriptors.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "transfer_data": {
                     "description": "Updates transfer data when a Transfer will be created after payment success. `destination` can only be set at create time.",
@@ -12547,8 +12666,15 @@
                   },
                   "inactive_message": {
                     "description": "The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.",
-                    "type": "string",
-                    "maxLength": 500
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "invoice_creation": {
                     "description": "Generate a post-purchase Invoice for one-time payments.",
@@ -12905,7 +13031,14 @@
                       },
                       "description": {
                         "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "metadata": {
                         "description": "Set of key-value pairs that will set metadata on Payment Intents generated from this payment link.",
@@ -12921,16 +13054,37 @@
                       },
                       "statement_descriptor": {
                         "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters.",
-                        "type": "string",
-                        "maxLength": 22
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 22
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "statement_descriptor_suffix": {
                         "description": "Suffix retained for API compatibility with statement descriptors.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "transfer_group": {
                         "description": "A string that identifies the resulting payment as part of a group.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     }
                   },
@@ -13754,8 +13908,15 @@
                   },
                   "inactive_message": {
                     "description": "The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.",
-                    "type": "string",
-                    "maxLength": 500
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "invoice_creation": {
                     "description": "Generate a post-purchase Invoice for one-time payments.",
@@ -13984,7 +14145,14 @@
                     "properties": {
                       "description": {
                         "description": "An arbitrary string attached to the object. Often useful for displaying to users.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "metadata": {
                         "description": "Set of key-value pairs that will set metadata on Payment Intents generated from this payment link.",
@@ -13995,16 +14163,37 @@
                       },
                       "statement_descriptor": {
                         "description": "Text retained for API compatibility as a statement descriptor. Limited to 22 characters.",
-                        "type": "string",
-                        "maxLength": 22
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 22
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "statement_descriptor_suffix": {
                         "description": "Suffix retained for API compatibility with statement descriptors.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "transfer_group": {
                         "description": "A string that identifies the resulting payment as part of a group.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     }
                   },

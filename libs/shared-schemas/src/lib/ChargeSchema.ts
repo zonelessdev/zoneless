@@ -172,6 +172,7 @@ export const UpdateChargeSchema = z
       ),
     description: z
       .string()
+      .nullable()
       .optional()
       .describe(
         'An arbitrary string which you can attach to a charge object. It is displayed in the dashboard alongside the charge.'
@@ -184,11 +185,14 @@ export const UpdateChargeSchema = z
       .string()
       .email()
       .max(800)
+      .nullable()
       .optional()
       .describe(
         'The email address that the receipt for this charge will be sent to. If this field is updated, a new email receipt is sent to the updated address.'
       ),
-    shipping: ShippingSchema.optional().describe(SHIPPING_DESCRIPTION),
+    shipping: ShippingSchema.nullable()
+      .optional()
+      .describe(SHIPPING_DESCRIPTION),
     transfer_group: z
       .string()
       .optional()

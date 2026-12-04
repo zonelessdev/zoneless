@@ -1369,6 +1369,7 @@ export const CHARGES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'An arbitrary string which you can attach to a charge object. It is displayed in the dashboard alongside the charge.',
+                nullable: true,
               },
               {
                 name: 'fraud_details',
@@ -1397,12 +1398,14 @@ export const CHARGES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'The email address that the receipt for this charge will be sent to. If this field is updated, a new email receipt is sent to the updated address.',
+                nullable: true,
               },
               {
                 name: 'shipping',
                 type: 'object',
                 description:
                   'Shipping information for the charge. Helps prevent fraud on charges for physical goods.',
+                nullable: true,
                 children: [
                   {
                     name: 'address',

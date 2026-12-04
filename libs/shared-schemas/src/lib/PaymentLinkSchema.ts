@@ -55,6 +55,7 @@ const PaymentLinkLineItemSchema = z
 const PaymentIntentDataUpdatableFields = {
   description: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'An arbitrary string attached to the object. Often useful for displaying to users.'
@@ -68,18 +69,21 @@ const PaymentIntentDataUpdatableFields = {
   statement_descriptor: z
     .string()
     .max(22)
+    .nullable()
     .optional()
     .describe(
       'Text retained for API compatibility as a statement descriptor. Limited to 22 characters.'
     ),
   statement_descriptor_suffix: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'Suffix retained for API compatibility with statement descriptors.'
     ),
   transfer_group: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'A string that identifies the resulting payment as part of a group.'
@@ -273,6 +277,7 @@ const PaymentLinkWritableFields = {
   inactive_message: z
     .string()
     .max(500)
+    .nullable()
     .optional()
     .describe(
       'The custom message displayed to a customer when a payment link is no longer active. Up to 500 characters.'

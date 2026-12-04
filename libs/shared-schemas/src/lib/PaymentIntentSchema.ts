@@ -335,6 +335,7 @@ const PaymentIntentWritableFields = {
     .number()
     .int()
     .nonnegative()
+    .nullable()
     .optional()
     .describe(
       "The amount of the application fee (if any) that will be applied to the payment and transferred to the application owner's account. Capped at the total amount captured."
@@ -359,6 +360,7 @@ const PaymentIntentWritableFields = {
     ),
   description: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'An arbitrary string attached to the object. Often useful for displaying to users.'
@@ -405,26 +407,30 @@ const PaymentIntentWritableFields = {
   receipt_email: z
     .string()
     .email()
+    .nullable()
     .optional()
     .describe('Email address to send the receipt to.'),
   setup_future_usage: z
     .enum(['off_session', 'on_session'])
+    .nullable()
     .optional()
     .describe(
       "Indicates that you intend to make future payments with this PaymentIntent's payment method."
     ),
-  shipping: ShippingSchema.optional().describe(
-    'Shipping information for this PaymentIntent.'
-  ),
+  shipping: ShippingSchema.nullable()
+    .optional()
+    .describe('Shipping information for this PaymentIntent.'),
   statement_descriptor: z
     .string()
     .max(22, 'Statement descriptor must be 22 characters or less')
+    .nullable()
     .optional()
     .describe(
       'Text retained for API compatibility as a statement descriptor. Limited to 22 characters. Blockchain transfers do not display bank statement descriptors.'
     ),
   statement_descriptor_suffix: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'Suffix retained for API compatibility with statement descriptors.'

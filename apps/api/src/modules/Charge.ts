@@ -837,7 +837,7 @@ export class ChargeModule {
     const payload: Partial<ChargeType> = { ...rest };
 
     if (shipping !== undefined) {
-      payload.shipping = ToChargeShipping(shipping);
+      payload.shipping = shipping && ToChargeShipping(shipping);
     }
 
     if (fraud_details !== undefined) {
