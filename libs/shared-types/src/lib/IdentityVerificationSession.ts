@@ -70,6 +70,11 @@ export interface IdentityVerificationSession {
   object: 'identity.verification_session';
 
   /**
+   * A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.
+   */
+  client_reference_id: string | null;
+
+  /**
    * A short-lived secret that lets your client open the verification flow without your secret key. Zoneless returns the provider session token, or `null` once the session is canceled or redacted.
    */
   client_secret: string | null;

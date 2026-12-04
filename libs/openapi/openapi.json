@@ -8009,6 +8009,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "client_reference_id": {
+                    "description": "A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.",
+                    "type": "string",
+                    "maxLength": 5000
+                  },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
                     "anyOf": [
@@ -8167,6 +8172,15 @@
           "url": "https://docs.stripe.com/api/identity/verification_sessions/list"
         },
         "parameters": [
+          {
+            "name": "client_reference_id",
+            "in": "query",
+            "required": false,
+            "description": "Only return sessions with this reference, which was set when the session was created.",
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "created",
             "in": "query",
@@ -10078,6 +10092,42 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "due_date",
+            "in": "query",
+            "required": false,
+            "description": "Only return invoices that are due during the given date interval.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            },
+            "style": "deepObject",
+            "explode": true
           },
           {
             "name": "ending_before",
@@ -35094,6 +35144,10 @@
             "type": "string",
             "enum": ["identity.verification_session"]
           },
+          "client_reference_id": {
+            "description": "A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.",
+            "type": ["string", "null"]
+          },
           "client_secret": {
             "description": "A short-lived secret that lets your client open the verification flow without your secret key. Zoneless returns the provider session token, or `null` once the session is canceled or redacted.",
             "type": ["string", "null"]
@@ -35227,6 +35281,7 @@
         "required": [
           "id",
           "object",
+          "client_reference_id",
           "client_secret",
           "created",
           "last_error",
@@ -35249,6 +35304,7 @@
           {
             "id": "vs_z_7Kd2mQxT4Rb9LpVn",
             "object": "identity.verification_session",
+            "client_reference_id": null,
             "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",
             "created": 1784572800,
             "last_error": null,

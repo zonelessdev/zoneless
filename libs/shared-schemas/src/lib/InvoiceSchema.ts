@@ -607,6 +607,9 @@ export const ListInvoicesSchema = z
     created: CreatedFilterSchema.optional().describe(
       'Only return invoices that were created during the given date interval.'
     ),
+    due_date: CreatedFilterSchema.optional().describe(
+      'Only return invoices that are due during the given date interval.'
+    ),
   })
   .merge(ExpandableSchema);
 

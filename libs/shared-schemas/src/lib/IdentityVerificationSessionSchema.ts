@@ -79,6 +79,13 @@ export const CreateIdentityVerificationSessionSchema = z.object({
       "The person on the account to verify. Defaults to the account's individual.",
     'x-zoneless-extension': true,
   }),
+  client_reference_id: z
+    .string()
+    .max(5000)
+    .optional()
+    .describe(
+      'A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.'
+    ),
   metadata: MetadataSchema,
   options: OptionsSchema.optional().describe(
     'A set of options for the verification session.'
@@ -125,6 +132,11 @@ export type UpdateIdentityVerificationSessionInput = z.infer<
 export const ListIdentityVerificationSessionsSchema = z
   .object({
     ...PaginationFields,
+    client_reference_id: z
+      .string()
+      .describe(
+        'Only return sessions with this reference, which was set when the session was created.'
+      ),
     related_account: z.string().meta({
       description: 'Only return sessions that verify this connected account.',
       'x-zoneless-extension': true,

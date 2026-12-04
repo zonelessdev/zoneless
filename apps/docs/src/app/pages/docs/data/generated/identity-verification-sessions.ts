@@ -354,14 +354,22 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
                 nullable: true,
               },
             ],
-            moreAttributes: [],
+            moreAttributes: [
+              {
+                name: 'client_reference_id',
+                type: 'string',
+                description:
+                  'A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.',
+                nullable: true,
+              },
+            ],
           },
         ],
         right: [
           {
             type: 'object',
             title: 'THE VERIFICATIONSESSION OBJECT',
-            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
+            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_reference_id": null,\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
           },
         ],
       },
@@ -394,6 +402,12 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'attributes',
             attributes: [
+              {
+                name: 'client_reference_id',
+                type: 'string',
+                description:
+                  'A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.',
+              },
               {
                 name: 'metadata',
                 type: 'object',
@@ -532,7 +546,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
+            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_reference_id": null,\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
           },
         ],
       },
@@ -667,7 +681,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
+            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_reference_id": null,\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
           },
         ],
       },
@@ -727,7 +741,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
+            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_reference_id": null,\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
           },
         ],
       },
@@ -755,6 +769,12 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'attributes',
             attributes: [
+              {
+                name: 'client_reference_id',
+                type: 'string',
+                description:
+                  'Only return sessions with this reference, which was set when the session was created.',
+              },
               {
                 name: 'created',
                 type: 'integer | object',
@@ -862,7 +882,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "object": "list",\n  "url": "/v1/identity/verification_sessions",\n  "has_more": false,\n  "data": [\n    {\n      "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n      "object": "identity.verification_session",\n      "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n      "created": 1784572800,\n      "last_error": null,\n      "last_verification_report": null,\n      "livemode": false,\n      "metadata": {},\n      "options": null,\n      "provided_details": null,\n      "redaction": null,\n      "status": "requires_input",\n      "type": "document",\n      "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n      "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n      "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n      "platform_account": "acct_z_Platform123abc",\n      "provider": "didit",\n      "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n    }\n  ]\n}',
+            code: '{\n  "object": "list",\n  "url": "/v1/identity/verification_sessions",\n  "has_more": false,\n  "data": [\n    {\n      "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n      "object": "identity.verification_session",\n      "client_reference_id": null,\n      "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n      "created": 1784572800,\n      "last_error": null,\n      "last_verification_report": null,\n      "livemode": false,\n      "metadata": {},\n      "options": null,\n      "provided_details": null,\n      "redaction": null,\n      "status": "requires_input",\n      "type": "document",\n      "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n      "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n      "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n      "platform_account": "acct_z_Platform123abc",\n      "provider": "didit",\n      "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n    }\n  ]\n}',
           },
         ],
       },
@@ -926,7 +946,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
+            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_reference_id": null,\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
           },
         ],
       },
@@ -1002,7 +1022,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
+            code: '{\n  "id": "vs_z_7Kd2mQxT4Rb9LpVn",\n  "object": "identity.verification_session",\n  "client_reference_id": null,\n  "client_secret": "vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL",\n  "created": 1784572800,\n  "last_error": null,\n  "last_verification_report": null,\n  "livemode": false,\n  "metadata": {},\n  "options": null,\n  "provided_details": null,\n  "redaction": null,\n  "status": "requires_input",\n  "type": "document",\n  "url": "https://verify.didit.me/session/9f2c7a1d4e6b",\n  "related_account": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "related_person": "person_z_1Nv0FGQ9RKHgCVdK",\n  "platform_account": "acct_z_Platform123abc",\n  "provider": "didit",\n  "provider_session_id": "3f8a1c92-7b64-4d0e-9a51-2c7e5b8d1046"\n}',
           },
         ],
       },

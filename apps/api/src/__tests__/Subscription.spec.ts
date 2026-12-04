@@ -354,6 +354,27 @@ describe('SubscriptionModule', () => {
       });
     });
 
+    it('should store cancellation details given without a cancellation', async () => {
+      const created = await module.CreateSubscription(PLATFORM, {
+        customer: CUSTOMER_ID,
+        items: [{ price: PRICE_ID }],
+      });
+
+      const updated = await module.UpdateSubscription(created.id, {
+        cancellation_details: {
+          comment: 'Considering the yearly plan',
+          feedback: 'too_expensive',
+        },
+      });
+
+      expect(updated.status).toBe('active');
+      expect(updated.cancellation_details).toEqual({
+        comment: 'Considering the yearly plan',
+        feedback: 'too_expensive',
+        reason: null,
+      });
+    });
+
     it('should schedule cancel at period end without changing status', async () => {
       const created = await module.CreateSubscription(PLATFORM, {
         customer: CUSTOMER_ID,

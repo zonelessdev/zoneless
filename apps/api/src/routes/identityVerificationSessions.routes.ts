@@ -95,6 +95,9 @@ router.get(
       : 10;
     const startingAfter = req.query.starting_after as string | undefined;
     const endingBefore = req.query.ending_before as string | undefined;
+    const clientReferenceId = req.query.client_reference_id as
+      | string
+      | undefined;
     const relatedAccount = req.query.related_account as string | undefined;
     const status = req.query.status as
       | 'requires_input'
@@ -111,6 +114,7 @@ router.get(
       startingAfter,
       endingBefore,
       created,
+      clientReferenceId,
       relatedAccount,
       status,
     });

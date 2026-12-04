@@ -6,6 +6,10 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class VerificationSessionListParams(TypedDict):
+    client_reference_id: NotRequired[str]
+    """
+    Only return sessions with this reference, which was set when the session was created.
+    """
     created: NotRequired[Union[int, "VerificationSessionListParamsCreated"]]
     """
     Only return sessions that were created during the given date interval.

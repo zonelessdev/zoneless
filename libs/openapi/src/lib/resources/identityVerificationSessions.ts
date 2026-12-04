@@ -4,6 +4,7 @@ import type { ApiResource } from '../OpenApi';
 const EXAMPLE: IdentityVerificationSession = {
   id: 'vs_z_7Kd2mQxT4Rb9LpVn',
   object: 'identity.verification_session',
+  client_reference_id: null,
   client_secret: 'vs_z_7Kd2mQxT4Rb9LpVn_token_5fJ2qL',
   created: 1784572800,
   last_error: null,

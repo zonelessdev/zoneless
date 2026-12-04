@@ -280,3 +280,48 @@ describe('Filtering subscriptions by their current period', () => {
     ).toEqual([]);
   });
 });
+
+describe('Filtering invoices by when they are due', () => {
+  interface Invoice {
+    id: string;
+    due_date: number;
+  }
+
+  let platform: Platform;
+  let soon: Invoice;
+  let later: Invoice;
+
+  async function Matching(dueDate: object | number): Promise<string[]> {
+    const { data } = await platform.api.get<{ data: Invoice[] }>('/invoices', {
+      params: { limit: 100, due_date: dueDate },
+    });
+    return data.data.map((invoice) => invoice.id).sort();
+  }
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Invoice due date filters E2E');
+    const { data: customer } = await platform.api.post('/customers', {
+      email: 'due.date.filters@example.com',
+    });
+    const invoices: Invoice[] = [];
+    for (const days of [7, 30]) {
+      const { data: invoice } = await platform.api.post('/invoices', {
+        customer: customer.id,
+        collection_method: 'send_invoice',
+        days_until_due: days,
+      });
+      invoices.push(invoice);
+    }
+    [soon, later] = invoices;
+  });
+
+  it('matches a due date exactly or within a range', async () => {
+    expect(soon.due_date).toBeLessThan(later.due_date);
+    expect(await Matching(soon.due_date)).toEqual([soon.id]);
+    expect(await Matching({ gt: soon.due_date })).toEqual([later.id]);
+    expect(await Matching({ lte: later.due_date })).toEqual(
+      [soon.id, later.id].sort()
+    );
+    expect(await Matching({ gt: later.due_date })).toEqual([]);
+  });
+});
