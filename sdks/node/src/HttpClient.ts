@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import {
   ZonelessAPIError,
   ZonelessConnectionError,
@@ -9,6 +10,7 @@ export interface HttpClientConfig {
   apiKey: string;
   baseUrl: string;
   timeout?: number;
+  maxNetworkRetries?: number;
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'DELETE';
@@ -25,6 +27,8 @@ export interface RequestOptions {
   idempotencyKey?: string;
   /** Connected account ID to act on behalf of (for platform operations) */
   zonelessAccount?: string;
+  /** How many times to send the request again if it fails, in place of the client's own number. */
+  maxNetworkRetries?: number;
 }
 
 /**
@@ -39,7 +43,12 @@ export interface RequestExtraOptions {
   zonelessAccount?: string;
   /** The name Stripe's SDK gives `zonelessAccount`, accepted so that calls written for it keep working. */
   stripeAccount?: string;
+  /** How many times to send the request again if it fails, in place of the client's own number. */
+  maxNetworkRetries?: number;
 }
+
+const INITIAL_RETRY_DELAY = 500;
+const MAX_RETRY_DELAY = 5000;
 
 /**
  * HTTP client for making requests to the Zoneless API.
@@ -53,6 +62,7 @@ export class HttpClient {
       apiKey: config.apiKey,
       baseUrl: config.baseUrl,
       timeout: config.timeout ?? 30000,
+      maxNetworkRetries: config.maxNetworkRetries ?? 2,
     };
   }
 
@@ -72,9 +82,15 @@ export class HttpClient {
       ...options.headers,
     };
 
-    // Add idempotency key for POST requests
+    const maxRetries =
+      options.maxNetworkRetries ?? this.config.maxNetworkRetries;
+
+    // Every attempt of a POST carries one key, so that a request which did
+    // reach the API is not carried out again by its retry.
     if (options.idempotencyKey) {
       headers['idempotency-key'] = options.idempotencyKey;
+    } else if (options.method === 'POST' && maxRetries > 0) {
+      headers['idempotency-key'] = `zoneless-node-retry-${randomUUID()}`;
     }
 
     // Add connected account header for platform operations
@@ -85,22 +101,13 @@ export class HttpClient {
     const fetchOptions: RequestInit = {
       method: options.method,
       headers,
-      signal: AbortSignal.timeout(this.config.timeout),
     };
 
     if (options.body && options.method !== 'GET') {
       fetchOptions.body = JSON.stringify(options.body);
     }
 
-    const response = await fetch(url, fetchOptions).catch((error: unknown) => {
-      throw new ZonelessConnectionError({
-        message:
-          (error as { name?: string } | null)?.name === 'TimeoutError'
-            ? `Request aborted due to timeout being reached (${this.config.timeout}ms)`
-            : 'An error occurred with our connection to Zoneless.',
-        detail: error,
-      });
-    });
+    const response = await this.Fetch(url, fetchOptions, maxRetries);
 
     let data: Record<string, unknown>;
     try {
@@ -125,6 +132,47 @@ export class HttpClient {
     }
 
     return data as T;
+  }
+
+  /**
+   * Sends the request, and sends it again if it fails in a way that another
+   * attempt may mend: no response, a conflict with a request still running
+   * under the same idempotency key, or an error on the API's side.
+   */
+  private async Fetch(
+    url: string,
+    init: RequestInit,
+    maxRetries: number
+  ): Promise<Response> {
+    for (let retries = 0; ; retries += 1) {
+      const { response, error } = await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(this.config.timeout),
+      }).then(
+        (answer) => ({ response: answer, error: undefined }),
+        (failure: unknown) => ({ response: undefined, error: failure })
+      );
+      const isRetried =
+        retries < maxRetries &&
+        (!response || response.status === 409 || response.status >= 500);
+
+      if (response && !isRetried) {
+        return response;
+      }
+      if (!isRetried) {
+        throw new ZonelessConnectionError({
+          message:
+            (error as { name?: string } | null)?.name === 'TimeoutError'
+              ? `Request aborted due to timeout being reached (${this.config.timeout}ms)`
+              : `An error occurred with our connection to Zoneless.${
+                  retries > 0 ? ` Request was retried ${retries} times.` : ''
+                }`,
+          detail: error,
+        });
+      }
+      void response?.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, RetryDelay(retries)));
+    }
   }
 
   /**
@@ -196,6 +244,15 @@ export class HttpClient {
 
     return url.toString();
   }
+}
+
+/**
+ * How long to wait, in milliseconds, after `retries` earlier retries: twice
+ * as long each time up to a limit, less a random part of up to half.
+ */
+function RetryDelay(retries: number): number {
+  const delay = Math.min(INITIAL_RETRY_DELAY * 2 ** retries, MAX_RETRY_DELAY);
+  return Math.max(INITIAL_RETRY_DELAY, delay * 0.5 * (1 + Math.random()));
 }
 
 /** What an error keeps of the response it came in. */

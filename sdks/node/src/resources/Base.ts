@@ -14,6 +14,7 @@ const OPTION_NAMES = [
   'idempotencyKey',
   'zonelessAccount',
   'stripeAccount',
+  'maxNetworkRetries',
 ];
 
 /**
@@ -68,6 +69,7 @@ export abstract class BaseResource {
       headers: extra?.headers,
       idempotencyKey: method === 'POST' ? extra?.idempotencyKey : undefined,
       zonelessAccount: extra?.zonelessAccount ?? extra?.stripeAccount,
+      maxNetworkRetries: extra?.maxNetworkRetries,
     });
   }
 

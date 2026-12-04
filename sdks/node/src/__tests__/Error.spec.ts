@@ -27,7 +27,9 @@ async function Rejection(promise: Promise<unknown>): Promise<unknown> {
 }
 
 describe('The errors of the Node SDK', () => {
-  const zoneless = new Zoneless('sk_test_z_key', 'https://api.example.com');
+  const zoneless = new Zoneless('sk_test_z_key', 'https://api.example.com', {
+    maxNetworkRetries: 0,
+  });
 
   afterEach(() => {
     jest.restoreAllMocks();
@@ -106,6 +108,7 @@ describe('The errors of the Node SDK', () => {
       .mockRejectedValue(new DOMException('Timed out', 'TimeoutError'));
     const impatient = new Zoneless('sk_test_z_key', 'https://api.example.com', {
       timeout: 250,
+      maxNetworkRetries: 0,
     });
 
     const error = await Rejection(impatient.customers.list());

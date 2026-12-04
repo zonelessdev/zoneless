@@ -7,6 +7,11 @@ import { Webhooks } from './resources/Webhooks';
 export interface ZonelessConfig {
   /** Request timeout in milliseconds (default: 30000) */
   timeout?: number;
+  /**
+   * How many times to send a request again if it fails to connect, or the API
+   * answers with a 409 or a 5xx (default: 2)
+   */
+  maxNetworkRetries?: number;
 }
 
 /**
@@ -56,7 +61,12 @@ export class Zoneless extends Services {
       throw new Error('Zoneless API base URL is required');
     }
 
-    const client = new HttpClient({ apiKey, baseUrl, timeout: config.timeout });
+    const client = new HttpClient({
+      apiKey,
+      baseUrl,
+      timeout: config.timeout,
+      maxNetworkRetries: config.maxNetworkRetries,
+    });
     super(client);
     this.loginLinks = new LoginLinks(client);
     this.webhooks = new Webhooks();
