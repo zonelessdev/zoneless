@@ -36,6 +36,9 @@ if TYPE_CHECKING:
     from zoneless.params._account_reject_params import (
         AccountRejectParams,
     )
+    from zoneless.params._account_unreject_params import (
+        AccountUnrejectParams,
+    )
 
 _subservices = {
     "external_accounts": ["zoneless._account_external_account_service", "AccountExternalAccountService"],
@@ -348,6 +351,52 @@ class AccountService(ZonelessService):
             await self._request_async(
                 "post",
                 "/v1/accounts/{account}/reject".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    def unreject(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountUnrejectParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.
+        """
+        return cast(
+            "Account",
+            self._request(
+                "post",
+                "/v1/accounts/{account}/unreject".format(
+                    account=sanitize_id(account),
+                ),
+                base_address="api",
+                params=params,
+                options=options,
+            ),
+        )
+
+    async def unreject_async(
+        self,
+        account: str,
+        /,
+        params: Optional["AccountUnrejectParams"] = None,
+        options: Optional["RequestOptions"] = None,
+    ) -> "Account":
+        """
+        Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.
+        """
+        return cast(
+            "Account",
+            await self._request_async(
+                "post",
+                "/v1/accounts/{account}/unreject".format(
                     account=sanitize_id(account),
                 ),
                 base_address="api",

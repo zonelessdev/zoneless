@@ -51,7 +51,6 @@ const RESOURCES: {
       'post /v1/accounts/{}/charges_enabled',
       'post /v1/accounts/{}/payouts_enabled',
       'post /v1/accounts/{}/refresh_identity',
-      'post /v1/accounts/{}/unreject',
     ],
   },
   {

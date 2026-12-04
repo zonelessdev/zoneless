@@ -333,6 +333,36 @@ describe('AccountModule', () => {
         })
       );
     });
+
+    it.each([
+      'credit',
+      'fraud_no_intent_to_fulfill',
+      'fraud_other',
+      'fraud_payment_method_casher',
+      'fraud_payment_method_tester',
+    ] as const)(
+      'should reject an account for %s, as Stripe does',
+      async (reason) => {
+        mockDb.Get = jest.fn().mockResolvedValue({
+          id: 'acct_z_1',
+          object: 'account',
+          platform_account: 'acct_z_platform',
+          requirements: { disabled_reason: null, currently_due: [] },
+        } as unknown as Account);
+
+        await accountModule.RejectAccount('acct_z_1', { reason });
+
+        expect(mockDb.Update).toHaveBeenCalledWith(
+          'Accounts',
+          'acct_z_1',
+          expect.objectContaining({
+            requirements: expect.objectContaining({
+              disabled_reason: `rejected.${reason}`,
+            }),
+          })
+        );
+      }
+    );
   });
 
   describe('UnrejectAccount', () => {

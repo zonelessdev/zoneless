@@ -10,7 +10,7 @@ class AccountRejectParams(TypedDict):
     """
     When `true` (the default), payouts are paused as well. Payments are always paused on reject.
     """
-    reason: Literal["fraud", "terms_of_service", "other"]
+    reason: Literal["credit", "fraud", "fraud_no_intent_to_fulfill", "fraud_other", "fraud_payment_method_casher", "fraud_payment_method_tester", "other", "terms_of_service"]
     """
     The reason for rejecting the account. Stored in `requirements.disabled_reason` as `rejected.{reason}`.
     """

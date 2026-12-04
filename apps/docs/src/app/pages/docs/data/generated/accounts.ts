@@ -14,6 +14,7 @@ export const ACCOUNTS_SUBSECTION: DocSubSection = {
     { id: 'list', title: 'List all connected accounts' },
     { id: 'delete', title: 'Delete an account' },
     { id: 'reject', title: 'Reject an account' },
+    { id: 'unreject', title: 'Unreject an account' },
     { id: 'retrieve-current', title: 'Retrieve your own account' },
   ],
 };
@@ -61,6 +62,12 @@ export const ACCOUNTS_PAGES: DocPage[] = [
         path: '/v1/accounts/:account/reject',
         pageId: 'reject',
         title: 'Reject an account',
+      },
+      {
+        method: 'POST',
+        path: '/v1/accounts/:account/unreject',
+        pageId: 'unreject',
+        title: 'Unreject an account',
       },
       {
         method: 'GET',
@@ -2294,7 +2301,19 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 description:
                   'The reason for rejecting the account. Stored in <code>requirements.disabled_reason</code> as <code>rejected.{reason}</code>.',
                 required: true,
-                enumValues: ['fraud', 'terms_of_service', 'other'],
+                enumValues: [
+                  'credit',
+                  {
+                    value: 'fraud',
+                    description: '<strong>Zoneless extension:</strong>',
+                  },
+                  'fraud_no_intent_to_fulfill',
+                  'fraud_other',
+                  'fraud_payment_method_casher',
+                  'fraud_payment_method_tester',
+                  'other',
+                  'terms_of_service',
+                ],
               },
             ],
             parameters: true,
@@ -2330,6 +2349,64 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 id: 'php',
                 label: 'PHP',
                 code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$account = $zoneless->accounts->reject(\n  'acct_z_1Nv0FGQ9RKHgCVdK',\n  ['reason' => 'fraud']\n);",
+              },
+            ],
+          },
+          {
+            type: 'object',
+            title: 'RESPONSE',
+            code: '{\n  "id": "acct_z_1Nv0FGQ9RKHgCVdK",\n  "object": "account",\n  "business_profile": {\n    "mcc": null,\n    "name": null,\n    "product_description": null,\n    "support_email": null,\n    "support_phone": null,\n    "support_url": null,\n    "url": null\n  },\n  "business_type": "individual",\n  "capabilities": {\n    "transfers": "pending",\n    "usdc_payouts": "pending"\n  },\n  "charges_enabled": false,\n  "controller": {\n    "fees": {\n      "payer": "application_express"\n    },\n    "is_controller": true,\n    "losses": {\n      "payments": "application"\n    },\n    "requirement_collection": "zoneless",\n    "zoneless_dashboard": {\n      "type": "express"\n    },\n    "type": "application"\n  },\n  "country": "US",\n  "created": 1704067200,\n  "default_currency": "usdc",\n  "details_submitted": false,\n  "email": "seller@example.com",\n  "external_accounts": {\n    "object": "list",\n    "data": [],\n    "has_more": false,\n    "total_count": 0,\n    "url": "/v1/accounts/acct_z_1Nv0FGQ9RKHgCVdK/external_accounts"\n  },\n  "future_requirements": {\n    "alternatives": [],\n    "current_deadline": null,\n    "currently_due": [],\n    "disabled_reason": null,\n    "errors": [],\n    "eventually_due": [],\n    "past_due": [],\n    "pending_verification": []\n  },\n  "individual": {\n    "id": "person_z_1Nv0FGQ9RKHgCVdK",\n    "object": "person",\n    "account": "acct_z_1Nv0FGQ9RKHgCVdK",\n    "address": null,\n    "created": 1704067200,\n    "dob": null,\n    "email": "seller@example.com",\n    "first_name": null,\n    "future_requirements": null,\n    "id_number_provided": false,\n    "last_name": null,\n    "metadata": {},\n    "phone": null,\n    "platform_account": "acct_z_Platform123abc",\n    "relationship": {\n      "representative": true\n    },\n    "requirements": null,\n    "ssn_last_4_provided": false,\n    "verification": {\n      "additional_document": null,\n      "details": null,\n      "details_code": null,\n      "document": {\n        "back": null,\n        "details": null,\n        "details_code": null,\n        "front": null\n      },\n      "status": "unverified"\n    }\n  },\n  "login_links": {\n    "object": "list",\n    "data": [],\n    "has_more": false,\n    "total_count": 0,\n    "url": "/v1/accounts/acct_z_1Nv0FGQ9RKHgCVdK/login_links"\n  },\n  "metadata": {},\n  "payouts_enabled": false,\n  "platform_account": "acct_z_Platform123abc",\n  "requirements": {\n    "alternatives": [],\n    "current_deadline": null,\n    "currently_due": [\n      "business_profile.mcc",\n      "business_profile.url",\n      "external_account",\n      "individual.first_name",\n      "individual.last_name",\n      "tos_acceptance.date",\n      "tos_acceptance.ip"\n    ],\n    "disabled_reason": "requirements.past_due",\n    "errors": [],\n    "eventually_due": [\n      "business_profile.mcc",\n      "business_profile.url",\n      "external_account",\n      "individual.first_name",\n      "individual.last_name",\n      "tos_acceptance.date",\n      "tos_acceptance.ip"\n    ],\n    "past_due": [],\n    "pending_verification": []\n  },\n  "settings": {\n    "branding": {\n      "icon": null,\n      "logo": null,\n      "primary_color": null,\n      "secondary_color": null\n    },\n    "dashboard": {\n      "display_name": null,\n      "timezone": "Etc/UTC"\n    },\n    "payouts": {\n      "debit_negative_balances": true,\n      "schedule": {\n        "delay_days": 2,\n        "interval": "daily"\n      },\n      "statement_descriptor": null\n    }\n  },\n  "tos_acceptance": {\n    "date": null,\n    "ip": null,\n    "service_agreement": null,\n    "user_agent": null\n  },\n  "type": "express"\n}',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'unreject',
+    title: 'Unreject an account',
+    description:
+      'Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.',
+    stripeDocsUrl: 'https://docs.stripe.com/api/accounts/unreject',
+    endpoints: [{ method: 'POST', path: '/v1/accounts/:account/unreject' }],
+    sections: [
+      {
+        left: [
+          { type: 'heading', level: 2, text: 'Parameters' },
+          { type: 'paragraph', text: 'No parameters.' },
+          { type: 'heading', level: 2, text: 'Returns' },
+          {
+            type: 'paragraph',
+            text: 'Returns an <code>Account</code> object with <code>requirements.disabled_reason</code> no longer set to a rejection. If the account was not rejected by your platform, or the account ID does not exist, this call raises an error.',
+            html: true,
+          },
+        ],
+        right: [
+          {
+            type: 'code',
+            endpoint: {
+              method: 'POST',
+              path: '/v1/accounts/:account/unreject',
+            },
+            tabs: [
+              {
+                id: 'curl',
+                label: 'cURL',
+                code: 'curl -X POST https://api.yourdomain.com/v1/accounts/acct_z_1Nv0FGQ9RKHgCVdK/unreject \\\n  -H "x-api-key: sk_live_z_YOUR_API_KEY"',
+              },
+              {
+                id: 'node',
+                label: 'Node.js',
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst account = await zoneless.accounts.unreject('acct_z_1Nv0FGQ9RKHgCVdK');",
+              },
+              {
+                id: 'python',
+                label: 'Python',
+                code: 'client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\naccount = client.v1.accounts.unreject("acct_z_1Nv0FGQ9RKHgCVdK")',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$account = $zoneless->accounts->unreject('acct_z_1Nv0FGQ9RKHgCVdK');",
               },
             ],
           },
