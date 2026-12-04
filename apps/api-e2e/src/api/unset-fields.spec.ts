@@ -292,6 +292,33 @@ describe('A field given an empty value', () => {
     }
   });
 
+  it('is refused for a field that cannot be unset, with an error that names it', async () => {
+    const { data: product } = await json.post('/products', {
+      name: 'Oak Tray',
+    });
+    const refused = {
+      response: {
+        status: 400,
+        data: {
+          error: {
+            type: 'invalid_request_error',
+            message: expect.stringContaining("'name' cannot be unset"),
+          },
+        },
+      },
+    };
+
+    for (const Send of [
+      () => forms.post('/products', 'name='),
+      () => json.post('/products', { name: '' }),
+      () => forms.post(`/products/${product.id}`, 'name='),
+      () => json.post(`/products/${product.id}`, { name: null }),
+    ]) {
+      await expect(Send()).rejects.toMatchObject(refused);
+    }
+    expect((await Fetch(`/products/${product.id}`)).name).toBe('Oak Tray');
+  });
+
   it("unsets fields through Stripe's own Node client", async () => {
     const product = await stripe.products.create({
       name: 'Enamel Mug',
