@@ -312,7 +312,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                   'Tax details for this product, including the tax code and an optional performance location.',
                 children: [
                   {
-                    name: 'performance_locations',
+                    name: 'performance_location',
                     type: 'string',
                     description:
                       'A tax location ID. Depending on the tax code, this is required, optional, or not supported.',
@@ -485,22 +485,16 @@ export const PRODUCTS_PAGES: DocPage[] = [
                       'To remove a key, give it an empty value. To remove every key, give <code>metadata</code> an empty value.',
                   },
                   {
-                    name: 'product',
-                    type: 'string',
-                    description:
-                      'The ID of the product this price is associated with.',
-                  },
-                  {
                     name: 'recurring',
                     type: 'object',
                     description:
-                      'The recurring components of a price such as <code>interval</code> and <code>usage_type</code>.',
+                      'The recurring components of a price such as <code>interval</code>.',
                     children: [
                       {
                         name: 'interval',
                         type: 'enum',
                         description:
-                          'The frequency at which a subscription is billed. One of <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>.',
+                          'Specifies billing frequency. Either <code>hour</code>, <code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>.',
                         required: true,
                         enumValues: [
                           {
@@ -517,26 +511,7 @@ export const PRODUCTS_PAGES: DocPage[] = [
                         name: 'interval_count',
                         type: 'integer',
                         description:
-                          'The number of intervals (specified in the <code>interval</code> attribute) between subscription billings. For example, <code>interval=month</code> and <code>interval_count=3</code> bills every 3 months.',
-                      },
-                      {
-                        name: 'meter',
-                        type: 'string',
-                        description:
-                          'The meter tracking the usage of a metered price.',
-                      },
-                      {
-                        name: 'trial_period_days',
-                        type: 'integer',
-                        description:
-                          'The number of trial days before the customer is charged for the first time.',
-                      },
-                      {
-                        name: 'usage_type',
-                        type: 'enum',
-                        description:
-                          'Configures how the quantity per period should be determined. <code>licensed</code> automatically bills the quantity set when adding it to a subscription. <code>metered</code> aggregates the total usage based on usage records. Defaults to <code>licensed</code>.',
-                        enumValues: ['metered', 'licensed'],
+                          'The number of intervals between subscription billings. For example, <code>interval=month</code> and <code>interval_count=3</code> bills every 3 months.',
                       },
                     ],
                   },
@@ -567,48 +542,6 @@ export const PRODUCTS_PAGES: DocPage[] = [
                 type: 'array of strings',
                 description:
                   'Specifies which fields in the response should be expanded.',
-              },
-              {
-                name: 'identifiers',
-                type: 'object',
-                description: 'Standard identifiers for this product.',
-                children: [
-                  {
-                    name: 'ean',
-                    type: 'string',
-                    description: 'European Article Number (EAN).',
-                  },
-                  {
-                    name: 'gtin',
-                    type: 'string',
-                    description: 'Global Trade Item Number (GTIN).',
-                  },
-                  {
-                    name: 'isbn',
-                    type: 'string',
-                    description: 'International Standard Book Number (ISBN).',
-                  },
-                  {
-                    name: 'jan',
-                    type: 'string',
-                    description: 'Japanese Article Number (JAN).',
-                  },
-                  {
-                    name: 'mpn',
-                    type: 'string',
-                    description: 'Manufacturer Part Number (MPN).',
-                  },
-                  {
-                    name: 'nsn',
-                    type: 'string',
-                    description: 'National Stock Number (NSN).',
-                  },
-                  {
-                    name: 'upc',
-                    type: 'string',
-                    description: 'Universal Product Code (UPC).',
-                  },
-                ],
               },
               {
                 name: 'images',

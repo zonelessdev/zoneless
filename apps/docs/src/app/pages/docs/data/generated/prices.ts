@@ -841,7 +841,7 @@ export const PRICES_PAGES: DocPage[] = [
                       'Tax details for this product, including the tax code and an optional performance location.',
                     children: [
                       {
-                        name: 'performance_locations',
+                        name: 'performance_location',
                         type: 'string',
                         description:
                           'A tax location ID. Depending on the tax code, this is required, optional, or not supported.',

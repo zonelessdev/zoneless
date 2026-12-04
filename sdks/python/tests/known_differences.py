@@ -59,24 +59,6 @@ EXTRA_PARAMS: Dict[str, Set[str]] = {
         "signed_transaction",
     },
     "PayoutBuildParams": {"payouts"},
-    "PriceCreateParamsProductDataTaxDetails": {"performance_locations"},
-    "ProductCreateParams": {"identifiers"},
-    "ProductCreateParamsDefaultPriceData": {"product"},
-    "ProductCreateParamsDefaultPriceDataRecurring": {
-        "meter",
-        "trial_period_days",
-        "usage_type",
-    },
-    "ProductCreateParamsIdentifiers": {
-        "ean",
-        "gtin",
-        "isbn",
-        "jan",
-        "mpn",
-        "nsn",
-        "upc",
-    },
-    "ProductCreateParamsTaxDetails": {"performance_locations"},
     **{
         f"{resource}{method}Params{options}{suffix}": keys
         for resource, options in (

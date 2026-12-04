@@ -1413,7 +1413,7 @@ export type CreatePriceInput = {
         tax_code?: string | undefined;
         tax_details?:
           | {
-              performance_locations?: string | undefined;
+              performance_location?: string | undefined;
               tax_code?: string | undefined;
             }
           | undefined;
@@ -1442,7 +1442,7 @@ export type CreateProductInput = {
   id?: string | undefined;
   tax_details?:
     | {
-        performance_locations?: string | undefined;
+        performance_location?: string | undefined;
         tax_code?: string | undefined;
       }
     | undefined;
@@ -1450,7 +1450,6 @@ export type CreateProductInput = {
     | {
         currency: string;
         unit_amount: number;
-        product?: string | undefined;
         currency_options?:
           | Record<
               string,
@@ -1495,24 +1494,10 @@ export type CreateProductInput = {
           | {
               interval: 'hour' | 'day' | 'week' | 'month' | 'year';
               interval_count?: number | undefined;
-              trial_period_days?: number | undefined;
-              usage_type?: 'metered' | 'licensed' | undefined;
-              meter?: string | undefined;
             }
           | undefined;
         tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
         unit_amount_decimal?: string | undefined;
-      }
-    | undefined;
-  identifiers?:
-    | {
-        ean?: string | undefined;
-        gtin?: string | undefined;
-        isbn?: string | undefined;
-        jan?: string | undefined;
-        mpn?: string | undefined;
-        nsn?: string | undefined;
-        upc?: string | undefined;
       }
     | undefined;
   description?: string | null | undefined;

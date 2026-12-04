@@ -7,7 +7,7 @@ import {
   PriceCurrencyOptionsSchema,
   PriceCurrencySchema,
   PriceCustomUnitAmountSchema,
-  PriceRecurringSchema,
+  RecurringIntervalSchema,
   PriceTaxBehaviorSchema,
   ProductTaxDetailsSchema,
 } from './PriceSchema';
@@ -31,6 +31,27 @@ const MarketingFeatureSchema = z
       name: feature.name ?? null,
     })
   );
+
+/**
+ * The recurring components of a product's default price. A price created on
+ * its own takes more, such as a usage type.
+ */
+const DefaultPriceRecurringSchema = z
+  .object({
+    interval: RecurringIntervalSchema.describe(
+      'Specifies billing frequency. Either `hour`, `day`, `week`, `month` or `year`.'
+    ),
+    interval_count: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe(
+        'The number of intervals between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.'
+      ),
+  })
+  .optional()
+  .describe('The recurring components of a price such as `interval`.');
 
 /** Parameters accepted when both creating and updating a product. */
 const ProductWritableFields = {
@@ -126,17 +147,10 @@ export const CreateProductSchema = z
     default_price_data: z
       .object({
         currency: PriceCurrencySchema,
-        // Set by the API after the product is created, before its price is.
-        product: z
-          .string()
-          .min(1)
-          .max(32)
-          .optional()
-          .describe('The ID of the product this price is associated with.'),
         currency_options: PriceCurrencyOptionsSchema,
         custom_unit_amount: PriceCustomUnitAmountSchema,
         metadata: MetadataSchema,
-        recurring: PriceRecurringSchema,
+        recurring: DefaultPriceRecurringSchema,
         tax_behavior: PriceTaxBehaviorSchema,
         unit_amount: z
           .number()
@@ -156,46 +170,6 @@ export const CreateProductSchema = z
       .describe(
         'Data used to generate a new Price object. This Price will be set as the default price for this product.'
       ),
-    identifiers: z
-      .object({
-        ean: z
-          .string()
-          .max(500)
-          .optional()
-          .describe('European Article Number (EAN).'),
-        gtin: z
-          .string()
-          .max(500)
-          .optional()
-          .describe('Global Trade Item Number (GTIN).'),
-        isbn: z
-          .string()
-          .max(500)
-          .optional()
-          .describe('International Standard Book Number (ISBN).'),
-        jan: z
-          .string()
-          .max(500)
-          .optional()
-          .describe('Japanese Article Number (JAN).'),
-        mpn: z
-          .string()
-          .max(70)
-          .optional()
-          .describe('Manufacturer Part Number (MPN).'),
-        nsn: z
-          .string()
-          .max(500)
-          .optional()
-          .describe('National Stock Number (NSN).'),
-        upc: z
-          .string()
-          .max(500)
-          .optional()
-          .describe('Universal Product Code (UPC).'),
-      })
-      .optional()
-      .describe('Standard identifiers for this product.'),
   })
   .merge(ExpandableSchema);
 

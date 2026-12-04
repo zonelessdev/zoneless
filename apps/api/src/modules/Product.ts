@@ -75,12 +75,13 @@ export class ProductModule {
           ERRORS.INTERNAL_ERROR.type
         );
       }
-      validatedInput.default_price_data.product = product.id; //Put the product id here so CreatePrice doesn't return an erro.
+      // The price is for this product, which is not stored yet, so the
+      // check that its product exists is skipped.
       const price = await this.priceModule.CreatePrice(
         platformAccountId,
-        validatedInput.default_price_data,
+        { ...validatedInput.default_price_data, product: product.id },
         true
-      ); //Skip product check as the product is not yet created.
+      );
       product.default_price = price.id;
     }
 

@@ -167,7 +167,7 @@ export const PriceRecurringSchema = z
 
 export const ProductTaxDetailsSchema = z
   .object({
-    performance_locations: z
+    performance_location: z
       .string()
       .optional()
       .describe(
