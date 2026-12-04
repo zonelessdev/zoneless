@@ -31,6 +31,16 @@ final class StripeParityTest extends TestCase
         \Zoneless\Service\AbstractServiceFactory::class => \Stripe\Service\AbstractServiceFactory::class,
     ];
 
+    /** The objects Stripe does not have: what the endpoints only Zoneless has return, and a wallet. */
+    private const ZONELESS_ONLY = [
+        'billing.monitor_status',
+        'billing.run',
+        'check_deposits_result',
+        'payout_batch_broadcast',
+        'payout_batch_build',
+        'wallet',
+    ];
+
     /** @var StripeFakeHttpClient */
     private $stripeHttp;
 
@@ -174,6 +184,23 @@ final class StripeParityTest extends TestCase
         if (\method_exists($theirs, 'getStripeParam')) {
             self::assertSame($theirs->getStripeParam(), $ours->getStripeParam());
         }
+    }
+
+    public function testAnObjectHasTheClassStripesHas(): void
+    {
+        $theirs = \Stripe\Util\ObjectTypes::mapping;
+        $zonelessOnly = [];
+        foreach (\Zoneless\Util\ObjectTypes::MAPPING as $object => $class) {
+            if (!isset($theirs[$object])) {
+                $zonelessOnly[] = $object;
+
+                continue;
+            }
+            self::assertSame($theirs[$object], \preg_replace('/^Zoneless/', 'Stripe', $class), "The class of `{$object}`");
+            self::assertSame($theirs[$object]::OBJECT_NAME, $class::OBJECT_NAME);
+        }
+
+        self::assertSame(self::ZONELESS_ONLY, $zonelessOnly);
     }
 
     public function testAWebhookIsVerifiedAsStripesIs(): void

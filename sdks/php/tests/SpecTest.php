@@ -8,7 +8,7 @@ namespace Zoneless\Tests;
  */
 final class SpecTest extends TestCase
 {
-    public function testThereIsOneMethodForEachOperationOfAService(): void
+    public function testThereIsOneMethodForEachOperationInTheSpec(): void
     {
         foreach (Services::methods() as $call => $method) {
             $names = \explode('->', $call);
@@ -17,13 +17,10 @@ final class SpecTest extends TestCase
         }
 
         $requested = \array_map(static fn ($request) => "{$request['method']} {$request['path']}", $this->http->requests);
-        // The spec has operations for services the library does not have yet.
-        $roots = \array_unique(\array_map(static fn ($line) => \explode('/', $line)[2], $requested));
-        $expected = \array_filter(\array_keys(Services::operations()), static fn ($line) => \in_array(\explode('/', $line)[2], $roots, true));
+        $expected = \array_keys(Services::operations());
 
         \sort($requested);
         \sort($expected);
-        self::assertNotEmpty($requested);
         self::assertSame($expected, $requested);
     }
 }

@@ -37,16 +37,25 @@ abstract class Util
 
     /**
      * Encodes query parameters the way the API reads them: a nested array as
-     * `created[gte]=1`, and a list separated by commas.
+     * `created[gte]=1`, and a list separated by commas, or as `types[]=a` for
+     * each item where the route reads it so.
      *
      * @param array<string, mixed> $params
+     * @param string[] $bracketed the parameters whose list the route reads in brackets
      *
      * @return string
      */
-    public static function encodeParameters($params)
+    public static function encodeParameters($params, $bracketed = [])
     {
         $pairs = [];
         foreach ($params as $key => $value) {
+            if (\is_array($value) && \array_is_list($value) && \in_array($key, $bracketed, true)) {
+                foreach ($value as $item) {
+                    $pairs[] = \urlencode("{$key}[]") . '=' . \urlencode(self::scalar($item));
+                }
+
+                continue;
+            }
             self::flattenParameter($value, (string) $key, $pairs);
         }
 
