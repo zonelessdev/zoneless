@@ -149,4 +149,4 @@ docker run --rm -v "$PWD":/repo -w /repo composer:2 sdks/php/vendor/bin/phpunit 
 
 ## License
 
-Apache-2.0
+[MIT](LICENSE)

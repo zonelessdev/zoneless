@@ -9,7 +9,7 @@
     "api"
   ],
   "homepage": "https://zoneless.com",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "require": {
     "php": ">=8.1",
     "ext-curl": "*",
