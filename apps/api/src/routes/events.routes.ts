@@ -3,7 +3,7 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { ParseCreatedFilter } from '../utils/ListHelper';
+import { ParseCreatedFilter, ParseQueryArray } from '../utils/ListHelper';
 import { RequirePlatform } from '../middleware/Authorization';
 
 import { db } from '../modules/Database';
@@ -94,11 +94,7 @@ router.get(
     const relatedObject =
       (req.query.related_object as string | undefined) || undefined;
     const type = req.query.type as string | undefined;
-    const types = req.query.types
-      ? Array.isArray(req.query.types)
-        ? (req.query.types as string[])
-        : [req.query.types as string]
-      : undefined;
+    const types = ParseQueryArray(req.query.types);
 
     Logger.info('Listing events', {
       accountId: platformAccountId,
