@@ -558,6 +558,7 @@ export const PRICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A brief description of the price, hidden from customers.',
+                nullable: true,
               },
               {
                 name: 'product',
@@ -777,6 +778,7 @@ export const PRICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.',
+                nullable: true,
               },
               {
                 name: 'product_data',
@@ -999,6 +1001,7 @@ export const PRICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A brief description of the price, hidden from customers.',
+                nullable: true,
               },
               {
                 name: 'tax_behavior',
@@ -1121,6 +1124,7 @@ export const PRICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.',
+                nullable: true,
               },
               {
                 name: 'transfer_lookup_key',

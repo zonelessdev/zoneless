@@ -5550,33 +5550,82 @@
                 "properties": {
                   "address": {
                     "description": "The customer's address. Recommended if you plan to calculate tax for this customer.",
-                    "type": "object",
-                    "properties": {
-                      "city": {
-                        "description": "City, district, suburb, town, or village.",
-                        "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "country": {
+                            "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
                       },
-                      "country": {
-                        "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
-                        "type": "string"
-                      },
-                      "line1": {
-                        "description": "Address line 1, such as the street, PO Box, or company name.",
-                        "type": "string"
-                      },
-                      "line2": {
-                        "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                        "type": "string"
-                      },
-                      "postal_code": {
-                        "description": "ZIP or postal code.",
-                        "type": "string"
-                      },
-                      "state": {
-                        "description": "State, county, province, or region (ISO 3166-2).",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "balance": {
                     "description": "An integer amount in the smallest currency unit that represents the customer's current balance, which affects the customer's future invoices. A negative amount is a credit that decreases the amount due on an invoice; a positive amount increases it. For USDC this is cents (100 = 1 USDC).",
@@ -5584,8 +5633,15 @@
                   },
                   "business_name": {
                     "description": "The customer's business name. The maximum length is 150 characters.",
-                    "type": "string",
-                    "maxLength": 150
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 150
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "cash_balance": {
                     "description": "Balance information and default balance settings for this customer.",
@@ -5607,13 +5663,27 @@
                   },
                   "description": {
                     "description": "An arbitrary string that you can attach to a customer object. It's displayed alongside the customer in the dashboard.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "email": {
                     "description": "Customer's email address. It's displayed alongside the customer in your dashboard and can be useful for searching and tracking. The maximum length is 512 characters.",
-                    "type": "string",
-                    "maxLength": 512,
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 512,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -5624,8 +5694,15 @@
                   },
                   "individual_name": {
                     "description": "The customer's full name. The maximum length is 150 characters.",
-                    "type": "string",
-                    "maxLength": 150
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 150
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "invoice_prefix": {
                     "description": "The prefix for the customer used to generate unique invoice numbers. Must be 3–12 uppercase letters or numbers.",
@@ -5638,53 +5715,98 @@
                     "properties": {
                       "custom_fields": {
                         "description": "The list of up to 4 default custom fields to be displayed on invoices for this customer.",
-                        "maxItems": 4,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 40,
-                              "description": "The name of the custom field. The maximum length is 40 characters."
-                            },
-                            "value": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 140,
-                              "description": "The value of the custom field. The maximum length is 140 characters."
+                        "anyOf": [
+                          {
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40,
+                                  "description": "The name of the custom field. The maximum length is 40 characters."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140,
+                                  "description": "The value of the custom field. The maximum length is 140 characters."
+                                }
+                              },
+                              "required": ["name", "value"]
                             }
                           },
-                          "required": ["name", "value"]
-                        }
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "default_payment_method": {
                         "description": "ID of a payment method that's attached to the customer, to be used as the customer's default payment method for subscriptions and invoices.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "footer": {
                         "description": "Default footer to be displayed on invoices for this customer.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "rendering_options": {
                         "description": "Default options for invoice PDF rendering for this customer.",
-                        "type": "object",
-                        "properties": {
-                          "amount_tax_display": {
-                            "description": "How line-item prices and amounts are displayed with respect to tax on invoice PDFs.",
-                            "x-enumDescriptions": {
-                              "exclude_tax": "Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.",
-                              "include_inclusive_tax": "Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts."
-                            },
-                            "type": "string",
-                            "enum": ["exclude_tax", "include_inclusive_tax"]
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "amount_tax_display": {
+                                "description": "How line-item prices and amounts are displayed with respect to tax on invoice PDFs.",
+                                "x-enumDescriptions": {
+                                  "exclude_tax": "Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.",
+                                  "include_inclusive_tax": "Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts."
+                                },
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "exclude_tax",
+                                      "include_inclusive_tax"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "template": {
+                                "description": "ID of the invoice rendering template to use for future invoices.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
                           },
-                          "template": {
-                            "description": "ID of the invoice rendering template to use for future invoices.",
-                            "type": "string"
+                          {
+                            "type": "null"
                           }
-                        }
+                        ]
                       }
                     }
                   },
@@ -5697,8 +5819,15 @@
                   },
                   "name": {
                     "description": "The customer's full name or business name. The maximum length is 256 characters.",
-                    "type": "string",
-                    "maxLength": 256
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "next_invoice_sequence": {
                     "description": "The sequence to be used on the customer's next invoice. Defaults to 1.",
@@ -5711,8 +5840,15 @@
                   },
                   "phone": {
                     "description": "The customer's phone number. The maximum length is 20 characters.",
-                    "type": "string",
-                    "maxLength": 20
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "preferred_locales": {
                     "description": "Customer's preferred languages, ordered by preference.",
@@ -5723,49 +5859,105 @@
                   },
                   "shipping": {
                     "description": "The customer's shipping information. Appears on invoices emailed to this customer.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
-                            "type": "string"
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "country": {
+                                "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "description": "Customer shipping address."
                           },
-                          "country": {
-                            "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
-                            "type": "string"
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Customer name."
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
-                            "type": "string"
+                          "phone": {
+                            "description": "Customer phone (including extension).",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
-                        "description": "Customer shipping address."
+                        "required": ["address", "name"]
                       },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Customer name."
-                      },
-                      "phone": {
-                        "description": "Customer phone (including extension).",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "source": {
                     "description": "Creates a new source object, makes it the customer default source, and deletes the old default if one exists. To add sources without replacing the default, use the External Wallets API.",
@@ -5777,7 +5969,14 @@
                     "properties": {
                       "ip_address": {
                         "description": "A recent IP address of the customer used for tax reporting and tax location inference. Update it when a new payment method is attached or the `address` field on the customer changes.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "validate_location": {
                         "description": "When to validate the customer's tax location. Defaults to `deferred`.",
@@ -5793,8 +5992,15 @@
                   },
                   "tax_exempt": {
                     "description": "The customer's tax exemption. One of `none`, `exempt`, or `reverse`.",
-                    "type": "string",
-                    "enum": ["exempt", "none", "reverse"]
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["exempt", "none", "reverse"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_id_data": {
                     "description": "The customer's tax IDs.",
@@ -6032,33 +6238,82 @@
                 "properties": {
                   "address": {
                     "description": "The customer's address. Recommended if you plan to calculate tax for this customer.",
-                    "type": "object",
-                    "properties": {
-                      "city": {
-                        "description": "City, district, suburb, town, or village.",
-                        "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "description": "City, district, suburb, town, or village.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "country": {
+                            "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "line1": {
+                            "description": "Address line 1, such as the street, PO Box, or company name.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "line2": {
+                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "postal_code": {
+                            "description": "ZIP or postal code.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "state": {
+                            "description": "State, county, province, or region (ISO 3166-2).",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
                       },
-                      "country": {
-                        "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
-                        "type": "string"
-                      },
-                      "line1": {
-                        "description": "Address line 1, such as the street, PO Box, or company name.",
-                        "type": "string"
-                      },
-                      "line2": {
-                        "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                        "type": "string"
-                      },
-                      "postal_code": {
-                        "description": "ZIP or postal code.",
-                        "type": "string"
-                      },
-                      "state": {
-                        "description": "State, county, province, or region (ISO 3166-2).",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "balance": {
                     "description": "An integer amount in the smallest currency unit that represents the customer's current balance, which affects the customer's future invoices. A negative amount is a credit that decreases the amount due on an invoice; a positive amount increases it. For USDC this is cents (100 = 1 USDC).",
@@ -6066,8 +6321,15 @@
                   },
                   "business_name": {
                     "description": "The customer's business name. The maximum length is 150 characters.",
-                    "type": "string",
-                    "maxLength": 150
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 150
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "cash_balance": {
                     "description": "Balance information and default balance settings for this customer.",
@@ -6094,13 +6356,27 @@
                   },
                   "description": {
                     "description": "An arbitrary string that you can attach to a customer object. It's displayed alongside the customer in the dashboard.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "email": {
                     "description": "Customer's email address. It's displayed alongside the customer in your dashboard and can be useful for searching and tracking. The maximum length is 512 characters.",
-                    "type": "string",
-                    "maxLength": 512,
-                    "format": "email"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 512,
+                        "format": "email"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -6111,8 +6387,15 @@
                   },
                   "individual_name": {
                     "description": "The customer's full name. The maximum length is 150 characters.",
-                    "type": "string",
-                    "maxLength": 150
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 150
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "invoice_prefix": {
                     "description": "The prefix for the customer used to generate unique invoice numbers. Must be 3–12 uppercase letters or numbers.",
@@ -6125,53 +6408,98 @@
                     "properties": {
                       "custom_fields": {
                         "description": "The list of up to 4 default custom fields to be displayed on invoices for this customer.",
-                        "maxItems": 4,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 40,
-                              "description": "The name of the custom field. The maximum length is 40 characters."
-                            },
-                            "value": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 140,
-                              "description": "The value of the custom field. The maximum length is 140 characters."
+                        "anyOf": [
+                          {
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40,
+                                  "description": "The name of the custom field. The maximum length is 40 characters."
+                                },
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 140,
+                                  "description": "The value of the custom field. The maximum length is 140 characters."
+                                }
+                              },
+                              "required": ["name", "value"]
                             }
                           },
-                          "required": ["name", "value"]
-                        }
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "default_payment_method": {
                         "description": "ID of a payment method that's attached to the customer, to be used as the customer's default payment method for subscriptions and invoices.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "footer": {
                         "description": "Default footer to be displayed on invoices for this customer.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "rendering_options": {
                         "description": "Default options for invoice PDF rendering for this customer.",
-                        "type": "object",
-                        "properties": {
-                          "amount_tax_display": {
-                            "description": "How line-item prices and amounts are displayed with respect to tax on invoice PDFs.",
-                            "x-enumDescriptions": {
-                              "exclude_tax": "Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.",
-                              "include_inclusive_tax": "Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts."
-                            },
-                            "type": "string",
-                            "enum": ["exclude_tax", "include_inclusive_tax"]
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "amount_tax_display": {
+                                "description": "How line-item prices and amounts are displayed with respect to tax on invoice PDFs.",
+                                "x-enumDescriptions": {
+                                  "exclude_tax": "Exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.",
+                                  "include_inclusive_tax": "Include inclusive tax (and exclude exclusive tax) in invoice PDF amounts."
+                                },
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "exclude_tax",
+                                      "include_inclusive_tax"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "template": {
+                                "description": "ID of the invoice rendering template to use for future invoices.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
                           },
-                          "template": {
-                            "description": "ID of the invoice rendering template to use for future invoices.",
-                            "type": "string"
+                          {
+                            "type": "null"
                           }
-                        }
+                        ]
                       }
                     }
                   },
@@ -6184,8 +6512,15 @@
                   },
                   "name": {
                     "description": "The customer's full name or business name. The maximum length is 256 characters.",
-                    "type": "string",
-                    "maxLength": 256
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "next_invoice_sequence": {
                     "description": "The sequence to be used on the customer's next invoice. Defaults to 1.",
@@ -6194,8 +6529,15 @@
                   },
                   "phone": {
                     "description": "The customer's phone number. The maximum length is 20 characters.",
-                    "type": "string",
-                    "maxLength": 20
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "preferred_locales": {
                     "description": "Customer's preferred languages, ordered by preference.",
@@ -6206,49 +6548,105 @@
                   },
                   "shipping": {
                     "description": "The customer's shipping information. Appears on invoices emailed to this customer.",
-                    "type": "object",
-                    "properties": {
-                      "address": {
+                    "anyOf": [
+                      {
                         "type": "object",
                         "properties": {
-                          "city": {
-                            "description": "City, district, suburb, town, or village.",
-                            "type": "string"
+                          "address": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "description": "City, district, suburb, town, or village.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "country": {
+                                "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "line1": {
+                                "description": "Address line 1, such as the street, PO Box, or company name.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "line2": {
+                                "description": "Address line 2, such as the apartment, suite, unit, or building.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "postal_code": {
+                                "description": "ZIP or postal code.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "state": {
+                                "description": "State, county, province, or region (ISO 3166-2).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "description": "Customer shipping address."
                           },
-                          "country": {
-                            "description": "A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).",
-                            "type": "string"
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Customer name."
                           },
-                          "line1": {
-                            "description": "Address line 1, such as the street, PO Box, or company name.",
-                            "type": "string"
-                          },
-                          "line2": {
-                            "description": "Address line 2, such as the apartment, suite, unit, or building.",
-                            "type": "string"
-                          },
-                          "postal_code": {
-                            "description": "ZIP or postal code.",
-                            "type": "string"
-                          },
-                          "state": {
-                            "description": "State, county, province, or region (ISO 3166-2).",
-                            "type": "string"
+                          "phone": {
+                            "description": "Customer phone (including extension).",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
-                        "description": "Customer shipping address."
+                        "required": ["address", "name"]
                       },
-                      "name": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Customer name."
-                      },
-                      "phone": {
-                        "description": "Customer phone (including extension).",
-                        "type": "string"
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["address", "name"]
+                    ]
                   },
                   "source": {
                     "description": "Creates a new source object, makes it the customer default source, and deletes the old default if one exists. To add sources without replacing the default, use the External Wallets API.",
@@ -6260,7 +6658,14 @@
                     "properties": {
                       "ip_address": {
                         "description": "A recent IP address of the customer used for tax reporting and tax location inference. Update it when a new payment method is attached or the `address` field on the customer changes.",
-                        "type": "string"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "validate_location": {
                         "description": "When to validate the customer's tax location. Defaults to `auto`.",
@@ -6276,8 +6681,15 @@
                   },
                   "tax_exempt": {
                     "description": "The customer's tax exemption. One of `none`, `exempt`, or `reverse`.",
-                    "type": "string",
-                    "enum": ["exempt", "none", "reverse"]
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["exempt", "none", "reverse"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               },
@@ -15584,8 +15996,15 @@
                   },
                   "lookup_key": {
                     "description": "A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.",
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -15596,8 +16015,15 @@
                   },
                   "nickname": {
                     "description": "A brief description of the price, hidden from customers.",
-                    "type": "string",
-                    "maxLength": 22
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "product": {
                     "description": "The ID of the product this price is associated with.",
@@ -16140,8 +16566,15 @@
                   },
                   "lookup_key": {
                     "description": "A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters.",
-                    "type": "string",
-                    "maxLength": 200
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -16152,8 +16585,15 @@
                   },
                   "nickname": {
                     "description": "A brief description of the price, hidden from customers.",
-                    "type": "string",
-                    "maxLength": 22
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_behavior": {
                     "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
@@ -16465,8 +16905,15 @@
                   },
                   "description": {
                     "description": "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
-                    "type": "string",
-                    "maxLength": 40000
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -16524,34 +16971,48 @@
                   },
                   "images": {
                     "description": "A list of up to 8 URLs of images for this product, meant to be displayable to the customer.",
-                    "maxItems": 8,
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "marketing_features": {
                     "description": "A list of up to 15 marketing features for this product. These are displayed in pricing tables.",
-                    "maxItems": 15,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "description": "The marketing feature name. Up to 80 characters long.",
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 80
-                            },
-                            {
-                              "type": "null"
+                    "anyOf": [
+                      {
+                        "maxItems": 15,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "description": "The marketing feature name. Up to 80 characters long.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
-                          ]
+                          }
                         }
+                      },
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -16568,34 +17029,41 @@
                   },
                   "package_dimensions": {
                     "description": "The dimensions of this product for shipping purposes.",
-                    "type": "object",
-                    "properties": {
-                      "height": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Height, in inches."
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "height": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Height, in inches."
+                          },
+                          "length": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Length, in inches."
+                          },
+                          "weight": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Weight, in ounces."
+                          },
+                          "width": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Width, in inches."
+                          }
+                        },
+                        "required": ["height", "length", "weight", "width"]
                       },
-                      "length": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Length, in inches."
-                      },
-                      "weight": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Weight, in ounces."
-                      },
-                      "width": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Width, in inches."
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["height", "length", "weight", "width"]
+                    ]
                   },
                   "shippable": {
                     "description": "Whether this product is shipped (i.e., physical goods).",
@@ -16603,12 +17071,26 @@
                   },
                   "statement_descriptor": {
                     "description": "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments.",
-                    "type": "string",
-                    "maxLength": 22
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_code": {
                     "description": "A tax code ID.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_details": {
                     "description": "Tax details for this product, including the tax code and an optional performance location.",
@@ -16626,12 +17108,26 @@
                   },
                   "unit_label": {
                     "description": "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "url": {
                     "description": "A URL of a publicly-accessible webpage for this product.",
-                    "type": "string",
-                    "format": "uri"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["name"]
@@ -16875,8 +17371,15 @@
                   },
                   "description": {
                     "description": "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.",
-                    "type": "string",
-                    "maxLength": 40000
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expand": {
                     "description": "Specifies which fields in the response should be expanded.",
@@ -16887,34 +17390,48 @@
                   },
                   "images": {
                     "description": "A list of up to 8 URLs of images for this product, meant to be displayable to the customer.",
-                    "maxItems": 8,
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                    "anyOf": [
+                      {
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "marketing_features": {
                     "description": "A list of up to 15 marketing features for this product. These are displayed in pricing tables.",
-                    "maxItems": 15,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "description": "The marketing feature name. Up to 80 characters long.",
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 80
-                            },
-                            {
-                              "type": "null"
+                    "anyOf": [
+                      {
+                        "maxItems": 15,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "description": "The marketing feature name. Up to 80 characters long.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
-                          ]
+                          }
                         }
+                      },
+                      {
+                        "type": "null"
                       }
-                    }
+                    ]
                   },
                   "metadata": {
                     "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
@@ -16931,34 +17448,41 @@
                   },
                   "package_dimensions": {
                     "description": "The dimensions of this product for shipping purposes.",
-                    "type": "object",
-                    "properties": {
-                      "height": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Height, in inches."
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "height": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Height, in inches."
+                          },
+                          "length": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Length, in inches."
+                          },
+                          "weight": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Weight, in ounces."
+                          },
+                          "width": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000,
+                            "description": "Width, in inches."
+                          }
+                        },
+                        "required": ["height", "length", "weight", "width"]
                       },
-                      "length": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Length, in inches."
-                      },
-                      "weight": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Weight, in ounces."
-                      },
-                      "width": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000,
-                        "description": "Width, in inches."
+                      {
+                        "type": "null"
                       }
-                    },
-                    "required": ["height", "length", "weight", "width"]
+                    ]
                   },
                   "shippable": {
                     "description": "Whether this product is shipped (i.e., physical goods).",
@@ -16966,21 +17490,49 @@
                   },
                   "statement_descriptor": {
                     "description": "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments.",
-                    "type": "string",
-                    "maxLength": 22
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 22
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "tax_code": {
                     "description": "A tax code ID.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "unit_label": {
                     "description": "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal.",
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "url": {
                     "description": "A URL of a publicly-accessible webpage for this product.",
-                    "type": "string",
-                    "format": "uri"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               },

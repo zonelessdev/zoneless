@@ -37,15 +37,17 @@ const ProductWritableFields = {
   description: z
     .string()
     .max(40000)
+    .nullable()
     .optional()
     .describe(
       "The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes."
     ),
   metadata: MetadataSchema,
-  tax_code: z.string().optional().describe('A tax code ID.'),
+  tax_code: z.string().nullable().optional().describe('A tax code ID.'),
   images: z
     .array(z.string())
     .max(8)
+    .nullable()
     .optional()
     .describe(
       'A list of up to 8 URLs of images for this product, meant to be displayable to the customer.'
@@ -53,13 +55,14 @@ const ProductWritableFields = {
   marketing_features: z
     .array(MarketingFeatureSchema)
     .max(15)
+    .nullable()
     .optional()
     .describe(
       'A list of up to 15 marketing features for this product. These are displayed in pricing tables.'
     ),
-  package_dimensions: PackageDimensionsSchema.optional().describe(
-    'The dimensions of this product for shipping purposes.'
-  ),
+  package_dimensions: PackageDimensionsSchema.nullable()
+    .optional()
+    .describe('The dimensions of this product for shipping purposes.'),
   shippable: z
     .boolean()
     .optional()
@@ -67,12 +70,14 @@ const ProductWritableFields = {
   statement_descriptor: z
     .string()
     .max(22)
+    .nullable()
     .optional()
     .describe(
       "Extra information about a product which will appear on your customer's statements. If multiple products are billed at once, the first statement descriptor is used. Only used for subscription payments."
     ),
   unit_label: z
     .string()
+    .nullable()
     .optional()
     .describe(
       "A label that represents units of this product. When set, this is included in customers' receipts, invoices, Checkout, and the customer portal."
@@ -80,6 +85,7 @@ const ProductWritableFields = {
   url: z
     .string()
     .url()
+    .nullable()
     .optional()
     .describe('A URL of a publicly-accessible webpage for this product.'),
 };

@@ -10,27 +10,32 @@ import { MetadataSchema } from './MetadataSchema';
 const CustomerAddressSchema = z.object({
   city: z
     .string()
+    .nullable()
     .optional()
     .describe('City, district, suburb, town, or village.'),
   country: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'A freeform text field for the country. To activate some tax features, use a two-letter country code (ISO 3166-1 alpha-2).'
     ),
   line1: z
     .string()
+    .nullable()
     .optional()
     .describe('Address line 1, such as the street, PO Box, or company name.'),
   line2: z
     .string()
+    .nullable()
     .optional()
     .describe(
       'Address line 2, such as the apartment, suite, unit, or building.'
     ),
-  postal_code: z.string().optional().describe('ZIP or postal code.'),
+  postal_code: z.string().nullable().optional().describe('ZIP or postal code.'),
   state: z
     .string()
+    .nullable()
     .optional()
     .describe('State, county, province, or region (ISO 3166-2).'),
 });
@@ -71,24 +76,28 @@ const CustomerInvoiceSettingsSchema = z.object({
   custom_fields: z
     .array(CustomerInvoiceCustomFieldSchema)
     .max(4)
+    .nullable()
     .optional()
     .describe(
       'The list of up to 4 default custom fields to be displayed on invoices for this customer.'
     ),
   default_payment_method: z
     .string()
+    .nullable()
     .optional()
     .describe(
       "ID of a payment method that's attached to the customer, to be used as the customer's default payment method for subscriptions and invoices."
     ),
   footer: z
     .string()
+    .nullable()
     .optional()
     .describe('Default footer to be displayed on invoices for this customer.'),
   rendering_options: z
     .object({
       amount_tax_display: z
         .enum(['exclude_tax', 'include_inclusive_tax'])
+        .nullable()
         .optional()
         .meta({
           description:
@@ -102,11 +111,13 @@ const CustomerInvoiceSettingsSchema = z.object({
         }),
       template: z
         .string()
+        .nullable()
         .optional()
         .describe(
           'ID of the invoice rendering template to use for future invoices.'
         ),
     })
+    .nullable()
     .optional()
     .describe('Default options for invoice PDF rendering for this customer.'),
 });
@@ -116,6 +127,7 @@ const CustomerShippingSchema = z.object({
   name: z.string().min(1).describe('Customer name.'),
   phone: z
     .string()
+    .nullable()
     .optional()
     .describe('Customer phone (including extension).'),
 });
@@ -132,7 +144,11 @@ const VALIDATE_LOCATION_VALUES = {
 };
 
 const CustomerTaxSchema = z.object({
-  ip_address: z.string().optional().describe(TAX_IP_ADDRESS_DESCRIPTION),
+  ip_address: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(TAX_IP_ADDRESS_DESCRIPTION),
   validate_location: z.enum(['deferred', 'immediately']).optional().meta({
     description:
       "When to validate the customer's tax location. Defaults to `deferred`.",
@@ -141,7 +157,11 @@ const CustomerTaxSchema = z.object({
 });
 
 const CustomerUpdateTaxSchema = z.object({
-  ip_address: z.string().optional().describe(TAX_IP_ADDRESS_DESCRIPTION),
+  ip_address: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(TAX_IP_ADDRESS_DESCRIPTION),
   validate_location: z
     .enum(['auto', 'deferred', 'immediately'])
     .optional()
@@ -164,9 +184,11 @@ const CustomerTaxIdDataSchema = z.object({
 
 /** Parameters accepted when both creating and updating a customer. */
 const CustomerWritableFields = {
-  address: CustomerAddressSchema.optional().describe(
-    "The customer's address. Recommended if you plan to calculate tax for this customer."
-  ),
+  address: CustomerAddressSchema.nullable()
+    .optional()
+    .describe(
+      "The customer's address. Recommended if you plan to calculate tax for this customer."
+    ),
   balance: z
     .number()
     .int()
@@ -177,6 +199,7 @@ const CustomerWritableFields = {
   business_name: z
     .string()
     .max(150)
+    .nullable()
     .optional()
     .describe(
       "The customer's business name. The maximum length is 150 characters."
@@ -186,6 +209,7 @@ const CustomerWritableFields = {
   ),
   description: z
     .string()
+    .nullable()
     .optional()
     .describe(
       "An arbitrary string that you can attach to a customer object. It's displayed alongside the customer in the dashboard."
@@ -194,6 +218,7 @@ const CustomerWritableFields = {
     .string()
     .email()
     .max(512)
+    .nullable()
     .optional()
     .describe(
       "Customer's email address. It's displayed alongside the customer in your dashboard and can be useful for searching and tracking. The maximum length is 512 characters."
@@ -201,6 +226,7 @@ const CustomerWritableFields = {
   individual_name: z
     .string()
     .max(150)
+    .nullable()
     .optional()
     .describe(
       "The customer's full name. The maximum length is 150 characters."
@@ -222,6 +248,7 @@ const CustomerWritableFields = {
   name: z
     .string()
     .max(256)
+    .nullable()
     .optional()
     .describe(
       "The customer's full name or business name. The maximum length is 256 characters."
@@ -237,6 +264,7 @@ const CustomerWritableFields = {
   phone: z
     .string()
     .max(20)
+    .nullable()
     .optional()
     .describe(
       "The customer's phone number. The maximum length is 20 characters."
@@ -245,9 +273,11 @@ const CustomerWritableFields = {
     .array(z.string())
     .optional()
     .describe("Customer's preferred languages, ordered by preference."),
-  shipping: CustomerShippingSchema.optional().describe(
-    "The customer's shipping information. Appears on invoices emailed to this customer."
-  ),
+  shipping: CustomerShippingSchema.nullable()
+    .optional()
+    .describe(
+      "The customer's shipping information. Appears on invoices emailed to this customer."
+    ),
   source: z
     .string()
     .optional()
@@ -256,6 +286,7 @@ const CustomerWritableFields = {
     ),
   tax_exempt: z
     .enum(['exempt', 'none', 'reverse'])
+    .nullable()
     .optional()
     .describe(
       "The customer's tax exemption. One of `none`, `exempt`, or `reverse`."

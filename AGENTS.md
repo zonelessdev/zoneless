@@ -88,6 +88,8 @@ When you change how money moves (checkout, balances, transfers, payouts), run `n
 
 The API reads a request body as JSON or as a form, the way Stripe's clients send theirs. A form's values are text, and [`ValidateRequest`](apps/api/src/middleware/ValidateRequest.ts) turns them into what the route's schema says they are, so give a route that reads a body a schema. It reads the parameters of a DELETE from the query string too, where Stripe's clients put them. CI runs the end-to-end tests a second time with every body sent as a form: `E2E_FORM_BODIES=true npx nx e2e api-e2e`.
 
+An empty value unsets a field, as on Stripe. Mark a request field that can be unset `.nullable()` in its schema: the API then reads an empty string for it as null, in a form and in JSON, and the module writes null, or an empty list where the object's list cannot be null.
+
 When you change a public API, update docs and the Node SDK in the same PR.
 
 Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBUTING.md).

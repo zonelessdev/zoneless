@@ -1,7 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodSchema } from 'zod';
 import { AppError } from '../utils/AppError';
-import { CoerceFormBody, FORM_CONTENT_TYPE } from '../utils/FormBody';
+import {
+  CoerceFormBody,
+  FORM_CONTENT_TYPE,
+  UnsetEmptyValues,
+} from '../utils/FormBody';
 
 export const ValidateRequest =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
@@ -9,9 +13,10 @@ export const ValidateRequest =
     const inQuery =
       req.method === 'DELETE' && Object.keys(req.body ?? {}).length === 0;
     // The values of a form or a query are text. The schema says what each stands for.
-    if (inQuery || req.is(FORM_CONTENT_TYPE)) {
-      req.body = CoerceFormBody(inQuery ? req.query : req.body, schema);
-    }
+    req.body =
+      inQuery || req.is(FORM_CONTENT_TYPE)
+        ? CoerceFormBody(inQuery ? req.query : req.body, schema)
+        : UnsetEmptyValues(req.body, schema);
     const result = schema.safeParse(req.body);
 
     if (!result.success) {

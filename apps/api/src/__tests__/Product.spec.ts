@@ -119,6 +119,34 @@ describe('ProductModule', () => {
       expect(result).toEqual(existingProduct);
     });
 
+    it('should unset the fields given as null, and empty a list', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'prod_z_1',
+        object: 'product',
+        platform_account: 'acct_z_1',
+      } as Product);
+
+      await module.UpdateProduct('prod_z_1', {
+        description: null,
+        url: null,
+        package_dimensions: null,
+        images: null,
+        marketing_features: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Products',
+        'prod_z_1',
+        expect.objectContaining({
+          description: null,
+          url: null,
+          package_dimensions: null,
+          images: [],
+          marketing_features: [],
+        })
+      );
+    });
+
     it('should throw when product not found', async () => {
       await expect(
         module.UpdateProduct('nonexistent', { metadata: {} })

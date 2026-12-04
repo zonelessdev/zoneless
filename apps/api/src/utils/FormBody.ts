@@ -6,7 +6,11 @@
  * brackets for what is nested: `items[0][quantity]=2`. Parsed, every value of
  * such a body is text. The schema of the endpoint says what each field is, so
  * it is used to turn the text into the number, boolean, list or null it
- * stands for. A JSON body is never touched.
+ * stands for.
+ *
+ * An empty value is how Stripe unsets a field. It is read as null where the
+ * schema lets the field be null, in a form and in a JSON body. Nothing else
+ * of a JSON body is touched.
  */
 
 import { z, ZodType } from 'zod';
@@ -83,19 +87,30 @@ function FieldSchema(
   return schemas.length > 0 ? { anyOf: schemas } : undefined;
 }
 
-function Coerce(value: unknown, schema: JsonSchema, root: JsonSchema): unknown {
+/** `text` is whether every value was sent as text, as the values of a form are. */
+function Coerce(
+  value: unknown,
+  schema: JsonSchema,
+  root: JsonSchema,
+  text: boolean
+): unknown {
   const alternatives = Alternatives(schema, root);
   const types = new Set(
     alternatives.flatMap(({ type }) => [type ?? []].flat())
   );
   const list = alternatives.find(({ type }) => type === 'array');
   const Items = (items: unknown[]): unknown[] =>
-    items.map((item) => (list?.items ? Coerce(item, list.items, root) : item));
+    items.map((item) =>
+      list?.items ? Coerce(item, list.items, root, text) : item
+    );
 
   if (typeof value === 'string') {
-    // An empty value is how a form unsets a field.
+    // An empty value unsets a field.
     if (value === '' && types.has('null')) {
       return null;
+    }
+    if (!text) {
+      return value;
     }
     if (types.has('boolean') && (value === 'true' || value === 'false')) {
       return value === 'true';
@@ -119,7 +134,12 @@ function Coerce(value: unknown, schema: JsonSchema, root: JsonSchema): unknown {
   if (IsPlainObject(value)) {
     const keys = Object.keys(value);
     // A list with indexes far apart is parsed as an object.
-    if (list && keys.length > 0 && keys.every((key) => INTEGER.test(key))) {
+    if (
+      text &&
+      list &&
+      keys.length > 0 &&
+      keys.every((key) => INTEGER.test(key))
+    ) {
       return Items(
         keys.sort((a, b) => Number(a) - Number(b)).map((key) => value[key])
       );
@@ -131,7 +151,7 @@ function Coerce(value: unknown, schema: JsonSchema, root: JsonSchema): unknown {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => {
         const field = FieldSchema(objects, key);
-        return [key, field ? Coerce(item, field, root) : item];
+        return [key, field ? Coerce(item, field, root, text) : item];
       })
     );
   }
@@ -145,5 +165,14 @@ function Coerce(value: unknown, schema: JsonSchema, root: JsonSchema): unknown {
  */
 export function CoerceFormBody(body: unknown, schema: ZodType): unknown {
   const jsonSchema = JsonSchemaOf(schema);
-  return jsonSchema ? Coerce(body, jsonSchema, jsonSchema) : body;
+  return jsonSchema ? Coerce(body, jsonSchema, jsonSchema, true) : body;
+}
+
+/**
+ * A JSON body, with each empty string read as null where the schema of the
+ * endpoint lets the field be null.
+ */
+export function UnsetEmptyValues(body: unknown, schema: ZodType): unknown {
+  const jsonSchema = JsonSchemaOf(schema);
+  return jsonSchema ? Coerce(body, jsonSchema, jsonSchema, false) : body;
 }

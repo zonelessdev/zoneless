@@ -7,6 +7,7 @@ import { FORM_CONTENT_TYPE } from '../utils/FormBody';
 const Schema = z.object({
   invoice_now: z.boolean().optional(),
   details: z.object({ comment: z.string().optional() }).optional(),
+  note: z.string().nullable().optional(),
 });
 
 interface Sent {
@@ -76,6 +77,16 @@ describe('ValidateRequest', () => {
     });
 
     expect(req.body).toEqual({});
+  });
+
+  it('reads an empty string of a JSON body as null where the field may be null', () => {
+    const { req, error } = Validate({
+      method: 'POST',
+      body: { note: '', details: { comment: '' } },
+    });
+
+    expect(error).toBeUndefined();
+    expect(req.body).toEqual({ note: null, details: { comment: '' } });
   });
 
   it('reads the text of a form as what the schema says it is', () => {
