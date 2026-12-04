@@ -22,6 +22,9 @@ jobs:
     name: Publish PHP SDK
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # The key that may push to the mirror is a secret of this environment,
+    # which only main may use: a workflow on another branch cannot read it.
+    environment: packagist
     permissions:
       contents: read
     steps:

@@ -6,7 +6,8 @@
 # mirror has none for it yet.
 #
 # Needs DEPLOY_KEY: the private half of a deploy key of the mirror that may
-# write to it.
+# write to it. The Publish PHP SDK workflow has it as the secret
+# PHP_SDK_DEPLOY_KEY of the `packagist` environment, which only main may use.
 #
 # Usage:
 #   DEPLOY_KEY=... ./scripts/publish-php-sdk.sh
