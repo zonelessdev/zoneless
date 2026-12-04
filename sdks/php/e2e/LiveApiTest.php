@@ -2,6 +2,7 @@
 
 namespace Zoneless\E2e;
 
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Zoneless\Exception;
 use Zoneless\HttpClient\CurlClient;
@@ -212,7 +213,7 @@ final class LiveApiTest extends TestCase
         self::assertContainsOnlyInstancesOf(\Zoneless\BalanceTransaction::class, $transactions->data);
     }
 
-    public function testAConnectedAccountIsPaidThroughATransferAndAPayout(): void
+    public function testAConnectedAccountIsPaidThroughATransferAndAPayout(): string
     {
         self::runTestHelper('treasury/topups', ['amount' => self::FUNDING]);
         $before = self::available();
@@ -247,6 +248,28 @@ final class LiveApiTest extends TestCase
         self::assertSame([$payout->id], self::ids($arrived));
         self::assertSame(self::TRANSFER, $before - self::available());
         self::assertSame(0, self::available($asAccount));
+
+        return $account->id;
+    }
+
+    #[Depends('testAConnectedAccountIsPaidThroughATransferAndAPayout')]
+    public function testEveryPendingPayoutIsPaidInBatches(string $account): void
+    {
+        self::runTestHelper('treasury/topups', ['amount' => self::FUNDING]);
+        self::$client->transfers->create(['amount' => self::TRANSFER, 'currency' => 'usdc', 'destination' => $account]);
+        $payout = self::$client->payouts->create(['amount' => self::TRANSFER, 'currency' => 'usdc'], ['zoneless_account' => $account]);
+
+        // Payouts are simulated here, so there is nothing for the key to sign.
+        $results = self::$client->payouts->processAll('not used', ['delay_between_batches_ms' => 0]);
+
+        $paid = [];
+        foreach ($results as $result) {
+            self::assertSame('paid', $result->status);
+            $paid = \array_merge($paid, self::ids($result->payouts));
+        }
+        self::assertContains($payout->id, $paid);
+        self::assertSame('paid', self::$client->payouts->retrieve($payout->id)->status);
+        self::assertTrue(self::$client->payouts->all(['status' => 'pending'])->isEmpty());
     }
 
     public function testAnInvoiceIsFinalizedThenVoided(): void

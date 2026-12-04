@@ -11,6 +11,8 @@ namespace Zoneless\Service;
  */
 class PayoutService extends AbstractService
 {
+    use PayoutServiceTrait;
+
     /**
      * Returns a list of existing payouts sent to connected account wallets. The
      * payouts are returned in sorted order, with the most recently created

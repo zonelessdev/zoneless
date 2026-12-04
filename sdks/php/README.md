@@ -72,6 +72,21 @@ $client->payouts->create(['amount' => 1200], ['max_network_retries' => 0]); // t
 
 Every attempt of a `POST` carries the same idempotency key, so a request that did reach the API is not carried out twice.
 
+## Paying out
+
+A payout is sent on Solana in a transaction the platform's wallet signs. The API builds the transaction and broadcasts it, and never sees the key: the SDK signs in between.
+
+```php
+// Pays every pending payout, ten to a transaction
+$results = $client->payouts->processAll(getenv('SOLANA_SECRET_KEY'));
+
+// Or one batch
+$result = $client->payouts->processBatch(getenv('SOLANA_SECRET_KEY'));
+echo $result->status; // "paid"
+```
+
+The key is the secret key of the wallet, in base58. To do the steps yourself, sign what `payouts->build()` returns with `payouts->sign($unsignedTransaction, $secretKey)` and give the result to `payouts->broadcast()`. Signing needs PHP's `sodium` extension, which PHP comes with.
+
 ## Errors
 
 A request that fails throws an exception whose class says what went wrong. All of them extend `\Zoneless\Exception\ApiErrorException`:

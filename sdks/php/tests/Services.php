@@ -84,8 +84,10 @@ final class Services
 
                 continue;
             }
-            foreach ((new \ReflectionClass($class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-                if ($method->getDeclaringClass()->getName() === $class) {
+            $reflection = new \ReflectionClass($class);
+            foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+                // A method of a trait is a helper written by hand, not an operation.
+                if ($method->getDeclaringClass()->getName() === $class && $method->getFileName() === $reflection->getFileName()) {
                     $methods[\implode('->', [...$chain, $method->getName()])] = $method;
                 }
             }
