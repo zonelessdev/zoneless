@@ -676,30 +676,28 @@
                         "type": "object",
                         "properties": {
                           "payer": {
+                            "description": "The party responsible for paying fees on this account. Defaults to the payer for the type of the account.",
                             "type": "string",
                             "enum": [
                               "account",
                               "application",
                               "application_custom",
                               "application_express"
-                            ],
-                            "description": "The party responsible for paying fees on this account."
+                            ]
                           }
                         },
-                        "required": ["payer"],
                         "description": "Configuration for who pays fees for this account."
                       },
                       "losses": {
                         "type": "object",
                         "properties": {
                           "payments": {
-                            "type": "string",
-                            "enum": ["application", "zoneless"],
                             "description": "Who is liable for negative balances. Defaults to `application` (your platform).",
-                            "x-zoneless-extension-values": ["zoneless"]
+                            "x-zoneless-extension-values": ["zoneless"],
+                            "type": "string",
+                            "enum": ["application", "zoneless"]
                           }
                         },
-                        "required": ["payments"],
                         "description": "Negative balance liability configuration."
                       },
                       "requirement_collection": {
@@ -16198,6 +16196,7 @@
                     "type": "object",
                     "properties": {
                       "city": {
+                        "description": "City, district, suburb, town, or village. Maximum 100 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16206,10 +16205,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "City, district, suburb, town, or village. Maximum 100 characters."
+                        ]
                       },
                       "country": {
+                        "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16219,10 +16218,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+                        ]
                       },
                       "line1": {
+                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16231,8 +16230,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters."
+                        ]
                       },
                       "line2": {
                         "description": "Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.",
@@ -16247,6 +16245,7 @@
                         ]
                       },
                       "postal_code": {
+                        "description": "ZIP or postal code.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16255,8 +16254,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "ZIP or postal code."
+                        ]
                       },
                       "state": {
                         "description": "State, county, province, or region (ISO 3166-2).",
@@ -16270,8 +16268,7 @@
                           }
                         ]
                       }
-                    },
-                    "required": ["line1", "city", "postal_code", "country"]
+                    }
                   },
                   "dob": {
                     "description": "The person's date of birth.",
@@ -16805,6 +16802,7 @@
                     "type": "object",
                     "properties": {
                       "city": {
+                        "description": "City, district, suburb, town, or village. Maximum 100 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16813,10 +16811,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "City, district, suburb, town, or village. Maximum 100 characters."
+                        ]
                       },
                       "country": {
+                        "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16826,10 +16824,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+                        ]
                       },
                       "line1": {
+                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16838,8 +16836,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters."
+                        ]
                       },
                       "line2": {
                         "description": "Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.",
@@ -16854,6 +16851,7 @@
                         ]
                       },
                       "postal_code": {
+                        "description": "ZIP or postal code.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -16862,8 +16860,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "ZIP or postal code."
+                        ]
                       },
                       "state": {
                         "description": "State, county, province, or region (ISO 3166-2).",
@@ -16877,8 +16874,7 @@
                           }
                         ]
                       }
-                    },
-                    "required": ["line1", "city", "postal_code", "country"]
+                    }
                   },
                   "dob": {
                     "description": "The person's date of birth.",
@@ -23732,6 +23728,7 @@
                     "type": "object",
                     "properties": {
                       "city": {
+                        "description": "City, district, suburb, town, or village. Maximum 100 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -23740,10 +23737,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "City, district, suburb, town, or village. Maximum 100 characters."
+                        ]
                       },
                       "country": {
+                        "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                         "anyOf": [
                           {
                             "type": "string",
@@ -23753,10 +23750,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+                        ]
                       },
                       "line1": {
+                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -23765,8 +23762,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters."
+                        ]
                       },
                       "line2": {
                         "description": "Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.",
@@ -23781,6 +23777,7 @@
                         ]
                       },
                       "postal_code": {
+                        "description": "ZIP or postal code.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -23789,8 +23786,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "ZIP or postal code."
+                        ]
                       },
                       "state": {
                         "description": "State, county, province, or region (ISO 3166-2).",
@@ -23804,8 +23800,7 @@
                           }
                         ]
                       }
-                    },
-                    "required": ["line1", "city", "postal_code", "country"]
+                    }
                   },
                   "dob": {
                     "description": "The person's date of birth.",
@@ -24342,6 +24337,7 @@
                     "type": "object",
                     "properties": {
                       "city": {
+                        "description": "City, district, suburb, town, or village. Maximum 100 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -24350,10 +24346,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "City, district, suburb, town, or village. Maximum 100 characters."
+                        ]
                       },
                       "country": {
+                        "description": "Two-letter country code (ISO 3166-1 alpha-2).",
                         "anyOf": [
                           {
                             "type": "string",
@@ -24363,10 +24359,10 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+                        ]
                       },
                       "line1": {
+                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -24375,8 +24371,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "Address line 1, such as the street, PO Box, or company name. Maximum 200 characters."
+                        ]
                       },
                       "line2": {
                         "description": "Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.",
@@ -24391,6 +24386,7 @@
                         ]
                       },
                       "postal_code": {
+                        "description": "ZIP or postal code.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -24399,8 +24395,7 @@
                           {
                             "type": "null"
                           }
-                        ],
-                        "description": "ZIP or postal code."
+                        ]
                       },
                       "state": {
                         "description": "State, county, province, or region (ISO 3166-2).",
@@ -24414,8 +24409,7 @@
                           }
                         ]
                       }
-                    },
-                    "required": ["line1", "city", "postal_code", "country"]
+                    }
                   },
                   "dob": {
                     "description": "The person's date of birth.",

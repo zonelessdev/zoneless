@@ -135,18 +135,15 @@ export class AccountModule {
 
     // Build default controller based on account type
     const accountType = input.type ?? 'express';
+    const defaultPayer =
+      accountType === 'express'
+        ? 'application_express'
+        : accountType === 'custom'
+        ? 'application_custom'
+        : 'application';
     const defaultController: AccountController = {
       is_controller: true,
       type: 'application',
-      fees: {
-        payer:
-          accountType === 'express'
-            ? 'application_express'
-            : accountType === 'custom'
-            ? 'application_custom'
-            : 'application',
-      },
-      losses: { payments: 'application' },
       requirement_collection:
         accountType === 'custom' ? 'application' : 'zoneless',
       zoneless_dashboard: {
@@ -159,10 +156,16 @@ export class AccountModule {
       },
     };
 
-    // Merge provided controller with defaults
-    const controller: AccountController = input.controller
-      ? { ...defaultController, ...input.controller }
-      : defaultController;
+    // What the request gives, over the defaults. `fees` and `losses` may be
+    // given without their value, which then is the default too.
+    const controller: AccountController = {
+      ...defaultController,
+      ...input.controller,
+      fees: { payer: input.controller?.fees?.payer ?? defaultPayer },
+      losses: {
+        payments: input.controller?.losses?.payments ?? 'application',
+      },
+    };
 
     // Build default settings
     const defaultSettings: AccountSettings = {

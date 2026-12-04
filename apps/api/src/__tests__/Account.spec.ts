@@ -122,6 +122,25 @@ describe('AccountModule', () => {
   // CreateAccount
   // -----------------------------------------------------------------------
   describe('CreateAccount', () => {
+    it('should fill in who pays fees and who bears losses when a controller leaves them out', () => {
+      const express = accountModule.CreateAccountObject({
+        controller: { fees: {}, losses: {} },
+      });
+      const custom = accountModule.CreateAccountObject({
+        type: 'custom',
+        controller: { losses: { payments: 'zoneless' } },
+      });
+
+      expect(express.controller).toMatchObject({
+        fees: { payer: 'application_express' },
+        losses: { payments: 'application' },
+      });
+      expect(custom.controller).toMatchObject({
+        fees: { payer: 'application_custom' },
+        losses: { payments: 'zoneless' },
+      });
+    });
+
     it('should persist the account to the database', async () => {
       const account = await accountModule.CreateAccount({
         email: 'test@example.com',

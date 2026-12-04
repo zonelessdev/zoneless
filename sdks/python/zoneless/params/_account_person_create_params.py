@@ -55,15 +55,15 @@ class AccountPersonCreateParams(TypedDict):
 
 
 class AccountPersonCreateParamsAddress(TypedDict):
-    city: str
+    city: NotRequired[str]
     """
     City, district, suburb, town, or village. Maximum 100 characters.
     """
-    country: str
+    country: NotRequired[str]
     """
     Two-letter country code (ISO 3166-1 alpha-2).
     """
-    line1: str
+    line1: NotRequired[str]
     """
     Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.
     """
@@ -71,7 +71,7 @@ class AccountPersonCreateParamsAddress(TypedDict):
     """
     Address line 2, such as the apartment, suite, unit, or building. Maximum 200 characters.
     """
-    postal_code: str
+    postal_code: NotRequired[str]
     """
     ZIP or postal code.
     """

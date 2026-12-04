@@ -12,6 +12,7 @@ export const PersonAddressSchema = z.object({
     .string()
     .max(200)
     .nullable()
+    .optional()
     .describe(
       'Address line 1, such as the street, PO Box, or company name. Maximum 200 characters.'
     ),
@@ -27,6 +28,7 @@ export const PersonAddressSchema = z.object({
     .string()
     .max(100)
     .nullable()
+    .optional()
     .describe(
       'City, district, suburb, town, or village. Maximum 100 characters.'
     ),
@@ -36,11 +38,17 @@ export const PersonAddressSchema = z.object({
     .nullable()
     .optional()
     .describe('State, county, province, or region (ISO 3166-2).'),
-  postal_code: z.string().max(20).nullable().describe('ZIP or postal code.'),
+  postal_code: z
+    .string()
+    .max(20)
+    .nullable()
+    .optional()
+    .describe('ZIP or postal code.'),
   country: z
     .string()
     .length(2, 'Country must be a 2-character ISO 3166-1 alpha-2 code')
     .nullable()
+    .optional()
     .describe('Two-letter country code (ISO 3166-1 alpha-2).'),
 });
 

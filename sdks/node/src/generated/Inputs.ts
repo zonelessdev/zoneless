@@ -66,14 +66,17 @@ export type CreateAccountInput = {
     | {
         fees?:
           | {
-              payer:
+              payer?:
                 | 'account'
                 | 'application'
                 | 'application_custom'
-                | 'application_express';
+                | 'application_express'
+                | undefined;
             }
           | undefined;
-        losses?: { payments: 'application' | 'zoneless' } | undefined;
+        losses?:
+          | { payments?: 'application' | 'zoneless' | undefined }
+          | undefined;
         requirement_collection?: 'application' | 'zoneless' | undefined;
         zoneless_dashboard?: { type: 'express' | 'none' | 'full' } | undefined;
       }
@@ -1313,12 +1316,12 @@ export type CreatePayoutInput = {
 export type CreatePersonInput = {
   address?:
     | {
-        line1: string | null;
-        city: string | null;
-        postal_code: string | null;
-        country: string | null;
+        line1?: string | null | undefined;
         line2?: string | null | undefined;
+        city?: string | null | undefined;
         state?: string | null | undefined;
+        postal_code?: string | null | undefined;
+        country?: string | null | undefined;
       }
     | undefined;
   dob?:
@@ -3247,12 +3250,12 @@ export type UpdatePayoutInput = {
 export type UpdatePersonInput = {
   address?:
     | {
-        line1: string | null;
-        city: string | null;
-        postal_code: string | null;
-        country: string | null;
+        line1?: string | null | undefined;
         line2?: string | null | undefined;
+        city?: string | null | undefined;
         state?: string | null | undefined;
+        postal_code?: string | null | undefined;
+        country?: string | null | undefined;
       }
     | undefined;
   dob?:
