@@ -544,6 +544,21 @@ describe('CheckoutSessionModule', () => {
       expect(result).toEqual(updatedSession);
     });
 
+    it('should empty the shipping options given as null', async () => {
+      const existingSession = BuildOpenSession();
+      mockDb.Get = jest.fn().mockResolvedValue(existingSession);
+
+      await module.UpdateCheckoutSession(existingSession.id, {
+        shipping_options: null,
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'CheckoutSessions',
+        existingSession.id,
+        expect.objectContaining({ shipping_options: [] })
+      );
+    });
+
     it('should throw when session not found', async () => {
       mockDb.Get = jest.fn().mockResolvedValue(null);
 

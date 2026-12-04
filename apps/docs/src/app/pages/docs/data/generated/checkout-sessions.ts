@@ -4681,6 +4681,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 type: 'array of objects',
                 description:
                   'The shipping rate options to apply to this Session. Maximum of 5.',
+                nullable: true,
                 children: [
                   {
                     name: 'shipping_rate',

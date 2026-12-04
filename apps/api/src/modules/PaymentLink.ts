@@ -446,8 +446,9 @@ export class PaymentLinkModule {
       updatePayload.billing_address_collection =
         validatedUpdate.billing_address_collection;
     }
+    // An option given as null is unset. Unset, the list of custom fields is empty.
     if (validatedUpdate.custom_fields !== undefined) {
-      updatePayload.custom_fields = validatedUpdate.custom_fields.map(
+      updatePayload.custom_fields = (validatedUpdate.custom_fields ?? []).map(
         (field) => ({
           dropdown: field.dropdown
             ? {
@@ -562,7 +563,7 @@ export class PaymentLinkModule {
       );
     }
     if (validatedUpdate.name_collection !== undefined) {
-      updatePayload.name_collection = {
+      updatePayload.name_collection = validatedUpdate.name_collection && {
         business: validatedUpdate.name_collection.business
           ? {
               enabled: validatedUpdate.name_collection.business.enabled,
@@ -603,20 +604,21 @@ export class PaymentLinkModule {
         validatedUpdate.payment_method_collection;
     }
     if (validatedUpdate.payment_method_options !== undefined) {
-      updatePayload.payment_method_options = {
-        card: validatedUpdate.payment_method_options.card
-          ? {
-              restrictions: validatedUpdate.payment_method_options.card
-                .restrictions
-                ? {
-                    brands_blocked:
-                      validatedUpdate.payment_method_options.card.restrictions
-                        .brands_blocked ?? [],
-                  }
-                : null,
-            }
-          : null,
-      };
+      updatePayload.payment_method_options =
+        validatedUpdate.payment_method_options && {
+          card: validatedUpdate.payment_method_options.card
+            ? {
+                restrictions: validatedUpdate.payment_method_options.card
+                  .restrictions
+                  ? {
+                      brands_blocked:
+                        validatedUpdate.payment_method_options.card.restrictions
+                          .brands_blocked ?? [],
+                    }
+                  : null,
+              }
+            : null,
+        };
     }
     if (validatedUpdate.payment_method_types !== undefined) {
       updatePayload.payment_method_types = validatedUpdate.payment_method_types;
@@ -627,7 +629,7 @@ export class PaymentLinkModule {
       };
     }
     if (validatedUpdate.restrictions !== undefined) {
-      updatePayload.restrictions = {
+      updatePayload.restrictions = validatedUpdate.restrictions && {
         completed_sessions: {
           count: existing.restrictions?.completed_sessions.count ?? 0,
           limit: validatedUpdate.restrictions.completed_sessions.limit,

@@ -245,6 +245,53 @@ describe('A field given an empty value', () => {
     expect(updatedLink.inactive_message).toBeNull();
   });
 
+  it('unsets the options of a payment link that hold other fields', async () => {
+    const options = {
+      custom_fields: [
+        {
+          key: 'engraving',
+          label: { type: 'custom', custom: 'Engraving' },
+          type: 'text',
+          text: { maximum_length: 20 },
+        },
+      ],
+      restrictions: { completed_sessions: { limit: 5 } },
+    };
+    const { data: price } = await json.post('/prices', {
+      currency: 'usdc',
+      unit_amount: 4100,
+      product_data: { name: 'Brass Keyring' },
+    });
+    const path = '/payment_links';
+    const { data: paymentLink } = await json.post(path, {
+      line_items: [{ price: price.id, quantity: 1 }],
+      ...options,
+    });
+
+    const { data: unsetInForm } = await forms.post(
+      `${path}/${paymentLink.id}`,
+      'custom_fields=&restrictions='
+    );
+    const { data: setAgain } = await json.post(
+      `${path}/${paymentLink.id}`,
+      options
+    );
+    const { data: unsetInJson } = await json.post(`${path}/${paymentLink.id}`, {
+      custom_fields: null,
+      restrictions: null,
+    });
+
+    for (const set of [paymentLink, setAgain]) {
+      expect(set.custom_fields).toMatchObject([{ key: 'engraving' }]);
+      expect(set.restrictions).toMatchObject({
+        completed_sessions: { limit: 5 },
+      });
+    }
+    for (const unset of [unsetInForm, unsetInJson]) {
+      expect(unset).toMatchObject({ custom_fields: [], restrictions: null });
+    }
+  });
+
   it("unsets fields through Stripe's own Node client", async () => {
     const product = await stripe.products.create({
       name: 'Enamel Mug',
