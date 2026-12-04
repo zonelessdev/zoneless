@@ -127,7 +127,7 @@ function RightBlockToMarkdown(
         } else if (block.title) {
           markdown += `### ${block.title}\n\n`;
         }
-        const language = CODE_LANGUAGES[tab.id] ?? 'javascript';
+        const language = tab.language ?? CODE_LANGUAGES[tab.id] ?? 'javascript';
         markdown += `\`\`\`${language}\n${tab.code}\n\`\`\`\n\n`;
       }
       return markdown;

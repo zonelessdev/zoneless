@@ -1,3 +1,4 @@
+import { INSTALL_TABS } from './shared';
 import { GUIDE_EXAMPLES } from './generated/guide-examples';
 import { DocPage } from './types';
 
@@ -35,17 +36,14 @@ export const API_QUICKSTART_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
-          text: 'Install the Zoneless Node.js SDK using your preferred package manager.',
+          text: 'Install the Zoneless SDK for your language. There is one for Node.js, Python and PHP.',
         },
       ],
       right: [
         {
           type: 'code',
           title: 'Install',
-          tabs: [
-            { id: 'npm', label: 'npm', code: 'npm install @zoneless/node' },
-            { id: 'yarn', label: 'yarn', code: 'yarn add @zoneless/node' },
-          ],
+          tabs: INSTALL_TABS,
         },
       ],
     },
