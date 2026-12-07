@@ -495,6 +495,19 @@ describe('CustomerModule', () => {
       );
     });
 
+    it('should keep the reconciliation mode when cash balance settings do not give one', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue(BuildExistingCustomer());
+
+      await module.UpdateCustomer('cus_z_1', {
+        name: 'Renamed',
+        cash_balance: { settings: {} },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Customers', 'cus_z_1', {
+        name: 'Renamed',
+      });
+    });
+
     it('should merge invoice_settings, keeping fields not provided', async () => {
       const existingCustomer = BuildExistingCustomer();
       mockDb.Get = jest

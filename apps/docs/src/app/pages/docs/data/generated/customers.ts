@@ -1383,8 +1383,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         name: 'reconciliation_mode',
                         type: 'enum',
                         description:
-                          'Controls how funds transferred by the customer are applied to payment intents and invoices.',
-                        required: true,
+                          'Controls how funds transferred by the customer are applied to payment intents and invoices. A request that leaves it out keeps the mode the customer has.',
                         enumValues: ['automatic', 'manual', 'merchant_default'],
                       },
                     ],
@@ -1827,8 +1826,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         name: 'reconciliation_mode',
                         type: 'enum',
                         description:
-                          'Controls how funds transferred by the customer are applied to payment intents and invoices.',
-                        required: true,
+                          'Controls how funds transferred by the customer are applied to payment intents and invoices. A request that leaves it out keeps the mode the customer has.',
                         enumValues: ['automatic', 'manual', 'merchant_default'],
                       },
                     ],

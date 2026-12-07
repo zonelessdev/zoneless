@@ -2866,8 +2866,7 @@ export const INVOICES_PAGES: DocPage[] = [
                         name: 'type',
                         type: 'string',
                         description:
-                          'The type of calculation to use on the shipping rate. Only <code>fixed_amount</code> is supported.',
-                        required: true,
+                          'The type of calculation to use on the shipping rate. Only <code>fixed_amount</code> is supported, and it is the default.',
                       },
                     ],
                   },
@@ -3491,8 +3490,7 @@ export const INVOICES_PAGES: DocPage[] = [
                         name: 'type',
                         type: 'string',
                         description:
-                          'The type of calculation to use on the shipping rate. Only <code>fixed_amount</code> is supported.',
-                        required: true,
+                          'The type of calculation to use on the shipping rate. Only <code>fixed_amount</code> is supported, and it is the default.',
                       },
                     ],
                   },

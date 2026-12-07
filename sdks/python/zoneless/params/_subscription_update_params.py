@@ -577,7 +577,7 @@ class SubscriptionUpdateParamsTrialSettings(TypedDict):
 
 
 class SubscriptionUpdateParamsTrialSettingsEndBehavior(TypedDict):
-    missing_payment_method: Literal["cancel", "create_invoice", "pause"]
+    missing_payment_method: NotRequired[Literal["cancel", "create_invoice", "pause"]]
     """
     Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.
     """

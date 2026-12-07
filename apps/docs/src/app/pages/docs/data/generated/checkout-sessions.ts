@@ -2606,7 +2606,6 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 type: 'enum',
                 description:
                   "The mode of the Checkout Session. <code>payment</code> accepts a one-time USDC payment. <code>setup</code> saves a customer's Solana wallet to charge later, without collecting payment now. <code>subscription</code> sets up a recurring USDC subscription.",
-                required: true,
                 enumValues: ['payment', 'setup', 'subscription'],
               },
               {
@@ -3241,7 +3240,6 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'object',
                     description:
                       'Configuration used to recover the Checkout Session on expiry.',
-                    required: true,
                     children: [
                       {
                         name: 'allow_promotion_codes',

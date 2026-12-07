@@ -3363,7 +3363,7 @@
           }
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -3420,6 +3420,7 @@
                     "type": "object",
                     "properties": {
                       "recovery": {
+                        "description": "Configuration used to recover the Checkout Session on expiry.",
                         "type": "object",
                         "properties": {
                           "allow_promotion_codes": {
@@ -3431,11 +3432,9 @@
                             "description": "If `true`, a recovery URL is generated to recover this Session if it expires before a transaction completes."
                           }
                         },
-                        "required": ["enabled"],
-                        "description": "Configuration used to recover the Checkout Session on expiry."
+                        "required": ["enabled"]
                       }
-                    },
-                    "required": ["recovery"]
+                    }
                   },
                   "allow_promotion_codes": {
                     "description": "Enables user redeemable promotion codes.",
@@ -4196,9 +4195,10 @@
                     ]
                   },
                   "mode": {
+                    "default": "payment",
+                    "description": "The mode of the Checkout Session. `payment` accepts a one-time USDC payment. `setup` saves a customer's Solana wallet to charge later, without collecting payment now. `subscription` sets up a recurring USDC subscription.",
                     "type": "string",
-                    "enum": ["payment", "setup", "subscription"],
-                    "description": "The mode of the Checkout Session. `payment` accepts a one-time USDC payment. `setup` saves a customer's Solana wallet to charge later, without collecting payment now. `subscription` sets up a recurring USDC subscription."
+                    "enum": ["payment", "setup", "subscription"]
                   },
                   "name_collection": {
                     "description": "Controls name collection settings for the session.",
@@ -4889,8 +4889,7 @@
                       }
                     }
                   }
-                },
-                "required": ["mode"]
+                }
               },
               "example": {
                 "success_url": "https://shop.example.com/order/complete",
@@ -6051,12 +6050,11 @@
                         "type": "object",
                         "properties": {
                           "reconciliation_mode": {
+                            "description": "Controls how funds transferred by the customer are applied to payment intents and invoices. A request that leaves it out keeps the mode the customer has.",
                             "type": "string",
-                            "enum": ["automatic", "manual", "merchant_default"],
-                            "description": "Controls how funds transferred by the customer are applied to payment intents and invoices."
+                            "enum": ["automatic", "manual", "merchant_default"]
                           }
-                        },
-                        "required": ["reconciliation_mode"]
+                        }
                       }
                     }
                   },
@@ -6760,12 +6758,11 @@
                         "type": "object",
                         "properties": {
                           "reconciliation_mode": {
+                            "description": "Controls how funds transferred by the customer are applied to payment intents and invoices. A request that leaves it out keeps the mode the customer has.",
                             "type": "string",
-                            "enum": ["automatic", "manual", "merchant_default"],
-                            "description": "Controls how funds transferred by the customer are applied to payment intents and invoices."
+                            "enum": ["automatic", "manual", "merchant_default"]
                           }
-                        },
-                        "required": ["reconciliation_mode"]
+                        }
                       }
                     }
                   },
@@ -9891,12 +9888,13 @@
                             "type": "string"
                           },
                           "type": {
+                            "default": "fixed_amount",
+                            "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported, and it is the default.",
                             "type": "string",
-                            "const": "fixed_amount",
-                            "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported."
+                            "const": "fixed_amount"
                           }
                         },
-                        "required": ["display_name", "type"]
+                        "required": ["display_name"]
                       }
                     }
                   },
@@ -11046,12 +11044,13 @@
                             "type": "string"
                           },
                           "type": {
+                            "default": "fixed_amount",
+                            "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported, and it is the default.",
                             "type": "string",
-                            "const": "fixed_amount",
-                            "description": "The type of calculation to use on the shipping rate. Only `fixed_amount` is supported."
+                            "const": "fixed_amount"
                           }
                         },
-                        "required": ["display_name", "type"]
+                        "required": ["display_name"]
                       }
                     }
                   },
@@ -20653,17 +20652,17 @@
                         "type": "object",
                         "properties": {
                           "missing_payment_method": {
-                            "type": "string",
-                            "enum": ["cancel", "create_invoice", "pause"],
+                            "default": "create_invoice",
                             "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
                             "x-enumDescriptions": {
                               "cancel": "Cancel the subscription if a payment method isn't attached when the trial ends.",
                               "create_invoice": "Create an invoice when the trial ends, even if the user didn't set up a payment method.",
                               "pause": "Pause the subscription if a payment method isn't attached when the trial ends."
-                            }
+                            },
+                            "type": "string",
+                            "enum": ["cancel", "create_invoice", "pause"]
                           }
                         },
-                        "required": ["missing_payment_method"],
                         "description": "Defines how the subscription should behave when the user's trial ends."
                       }
                     },
@@ -22133,17 +22132,17 @@
                         "type": "object",
                         "properties": {
                           "missing_payment_method": {
-                            "type": "string",
-                            "enum": ["cancel", "create_invoice", "pause"],
+                            "default": "create_invoice",
                             "description": "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
                             "x-enumDescriptions": {
                               "cancel": "Cancel the subscription if a payment method isn't attached when the trial ends.",
                               "create_invoice": "Create an invoice when the trial ends, even if the user didn't set up a payment method.",
                               "pause": "Pause the subscription if a payment method isn't attached when the trial ends."
-                            }
+                            },
+                            "type": "string",
+                            "enum": ["cancel", "create_invoice", "pause"]
                           }
                         },
-                        "required": ["missing_payment_method"],
                         "description": "Defines how the subscription should behave when the user's trial ends."
                       }
                     },

@@ -133,9 +133,9 @@ class CustomerCreateParamsCashBalance(TypedDict):
 
 
 class CustomerCreateParamsCashBalanceSettings(TypedDict):
-    reconciliation_mode: Literal["automatic", "manual", "merchant_default"]
+    reconciliation_mode: NotRequired[Literal["automatic", "manual", "merchant_default"]]
     """
-    Controls how funds transferred by the customer are applied to payment intents and invoices.
+    Controls how funds transferred by the customer are applied to payment intents and invoices. A request that leaves it out keeps the mode the customer has.
     """
 
 

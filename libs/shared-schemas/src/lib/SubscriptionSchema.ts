@@ -706,6 +706,7 @@ export const SubscriptionTrialSettingsSchema = z.object({
     .object({
       missing_payment_method: z
         .enum(['cancel', 'create_invoice', 'pause'])
+        .default('create_invoice')
         .meta({
           description:
             "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",

@@ -254,10 +254,9 @@ export type CreateCheckoutSessionInput = {
     | undefined;
   after_expiration?:
     | {
-        recovery: {
-          enabled: boolean;
-          allow_promotion_codes?: boolean | undefined;
-        };
+        recovery?:
+          | { enabled: boolean; allow_promotion_codes?: boolean | undefined }
+          | undefined;
       }
     | undefined;
   allow_promotion_codes?: boolean | undefined;
@@ -653,7 +652,13 @@ export type CreateCustomerInput = {
   cash_balance?:
     | {
         settings?:
-          | { reconciliation_mode: 'manual' | 'automatic' | 'merchant_default' }
+          | {
+              reconciliation_mode?:
+                | 'manual'
+                | 'automatic'
+                | 'merchant_default'
+                | undefined;
+            }
           | undefined;
       }
     | undefined;
@@ -2683,7 +2688,13 @@ export type UpdateCustomerInput = {
   cash_balance?:
     | {
         settings?:
-          | { reconciliation_mode: 'manual' | 'automatic' | 'merchant_default' }
+          | {
+              reconciliation_mode?:
+                | 'manual'
+                | 'automatic'
+                | 'merchant_default'
+                | undefined;
+            }
           | undefined;
       }
     | undefined;

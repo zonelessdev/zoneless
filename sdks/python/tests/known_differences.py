@@ -39,7 +39,6 @@ SAME_NAME = {
 # Methods that need `params` here and not in Stripe's SDK.
 PARAMS_REQUIRED = {
     ("charges", "create"),
-    ("checkout.sessions", "create"),
     ("identity.verification_sessions", "create"),
     ("subscriptions", "create"),
 }

@@ -161,8 +161,9 @@ const InvoiceShippingRateDataSchema = z
       ),
     type: z
       .literal('fixed_amount')
+      .default('fixed_amount')
       .describe(
-        'The type of calculation to use on the shipping rate. Only `fixed_amount` is supported.'
+        'The type of calculation to use on the shipping rate. Only `fixed_amount` is supported, and it is the default.'
       ),
     delivery_estimate: z
       .object({
