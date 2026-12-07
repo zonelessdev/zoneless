@@ -190,11 +190,13 @@ export type CreateAccountInput = {
       }
     | undefined;
   metadata?: Record<string, string> | null | undefined;
+  expand?: string[] | undefined;
 };
 
 export type CreateAccountLinkInput = {
   account: string;
   type: 'account_onboarding' | 'account_update';
+  expand?: string[] | undefined;
   refresh_url?: string | undefined;
   return_url?: string | undefined;
 };
@@ -278,14 +280,14 @@ export type CreateCheckoutSessionInput = {
         font_family?: string | undefined;
         icon?:
           | {
-              type: 'url' | 'file';
+              type: 'file' | 'url';
               file?: string | undefined;
               url?: string | undefined;
             }
           | undefined;
         logo?:
           | {
-              type: 'url' | 'file';
+              type: 'file' | 'url';
               file?: string | undefined;
               url?: string | undefined;
             }
@@ -711,6 +713,7 @@ export type CreateCustomerInput = {
 
 export type CreateExternalWalletInput = {
   wallet_address: string;
+  expand?: string[] | undefined;
   network?: string | undefined;
   currency?: string | undefined;
   account_holder_name?: string | null | undefined;
@@ -722,6 +725,7 @@ export type CreateExternalWalletInput = {
 export type CreateIdentityVerificationSessionInput = {
   type: 'address' | 'document' | 'id_number' | 'verification_flow';
   related_account: string;
+  expand?: string[] | undefined;
   related_person?: string | undefined;
   client_reference_id?: string | undefined;
   metadata?: Record<string, string> | null | undefined;
@@ -1311,6 +1315,7 @@ export type CreatePaymentLinkInput = {
 export type CreatePayoutInput = {
   amount: number;
   currency: string;
+  expand?: string[] | undefined;
   destination?: string | undefined;
   description?: string | null | undefined;
   method?: 'standard' | 'instant' | undefined;
@@ -1362,6 +1367,7 @@ export type CreatePersonInput = {
           | undefined;
       }
     | undefined;
+  expand?: string[] | undefined;
 };
 
 export type CreatePriceInput = {
@@ -1767,6 +1773,7 @@ export type CreateSubscriptionItemInput = {
 export type CreateTopUpInput = {
   amount: number;
   currency: string;
+  expand?: string[] | undefined;
   description?: string | null | undefined;
   metadata?: Record<string, string> | null | undefined;
   source?: string | undefined;
@@ -1778,6 +1785,7 @@ export type CreateTransferInput = {
   amount: number;
   currency: string;
   destination: string;
+  expand?: string[] | undefined;
   description?: string | null | undefined;
   metadata?: Record<string, string> | null | undefined;
   source_transaction?: string | undefined;
@@ -1788,6 +1796,7 @@ export type CreateTransferInput = {
 export type CreateWebhookEndpointInput = {
   enabled_events: string[];
   url: string;
+  expand?: string[] | undefined;
   api_version?: string | undefined;
   connect?: boolean | undefined;
   description?: string | undefined;
@@ -1810,6 +1819,8 @@ export type DeleteSubscriptionItemInput = {
   proration_date?: number | undefined;
 };
 
+export type ExpandableInput = { expand?: string[] | undefined };
+
 export type FinalizeInvoiceInput = {
   auto_advance?: boolean | undefined;
   expand?: string[] | undefined;
@@ -1829,6 +1840,7 @@ export type ListAccountsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  expand?: string[] | undefined;
 };
 
 export type ListBalanceTransactionsInput = {
@@ -1878,6 +1890,7 @@ export type ListBalanceTransactionsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  expand?: string[] | undefined;
 };
 
 export type ListChargesInput = {
@@ -1963,9 +1976,11 @@ export type ListEventsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  expand?: string[] | undefined;
 };
 
 export type ListExternalWalletsInput = {
+  expand?: string[] | undefined;
   created?:
     | number
     | {
@@ -2002,6 +2017,7 @@ export type ListIdentityVerificationSessionsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  expand?: string[] | undefined;
 };
 
 export type ListInvoiceItemsInput = {
@@ -2105,6 +2121,7 @@ export type ListPaymentLinksInput = {
 };
 
 export type ListPayoutsInput = {
+  expand?: string[] | undefined;
   destination?: string | undefined;
   status?:
     | 'pending'
@@ -2150,6 +2167,7 @@ export type ListPersonsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  expand?: string[] | undefined;
 };
 
 export type ListPricesInput = {
@@ -2261,6 +2279,7 @@ export type ListSubscriptionsInput = {
 };
 
 export type ListTopUpsInput = {
+  expand?: string[] | undefined;
   status?:
     | 'pending'
     | 'succeeded'
@@ -2292,6 +2311,7 @@ export type ListTopUpsInput = {
 };
 
 export type ListTransfersInput = {
+  expand?: string[] | undefined;
   destination?: string | undefined;
   transfer_group?: string | undefined;
   created?:
@@ -2312,6 +2332,7 @@ export type ListWebhookEndpointsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
+  expand?: string[] | undefined;
 };
 
 export type MarkInvoiceUncollectibleInput = { expand?: string[] | undefined };
@@ -2347,6 +2368,7 @@ export type RejectAccountInput = {
     | 'fraud_payment_method_tester'
     | 'other'
     | 'terms_of_service';
+  expand?: string[] | undefined;
   pause_payouts?: boolean | undefined;
 };
 
@@ -2498,6 +2520,7 @@ export type UpdateAccountInput = {
       }
     | undefined;
   metadata?: Record<string, string> | null | undefined;
+  expand?: string[] | undefined;
 };
 
 export type UpdateChargeInput = {
@@ -2750,6 +2773,7 @@ export type UpdateExternalWalletInput = {
   account_holder_type?: 'individual' | 'company' | null | undefined;
   default_for_currency?: boolean | null | undefined;
   metadata?: Record<string, string> | null | undefined;
+  expand?: string[] | undefined;
 };
 
 export type UpdateIdentityVerificationSessionInput = {
@@ -2770,6 +2794,7 @@ export type UpdateIdentityVerificationSessionInput = {
           | undefined;
       }
     | undefined;
+  expand?: string[] | undefined;
 };
 
 export type UpdateInvoiceInput = {
@@ -3256,6 +3281,7 @@ export type UpdatePaymentLinkInput = {
 
 export type UpdatePayoutInput = {
   metadata?: Record<string, string> | null | undefined;
+  expand?: string[] | undefined;
 };
 
 export type UpdatePersonInput = {
@@ -3302,6 +3328,7 @@ export type UpdatePersonInput = {
           | undefined;
       }
     | undefined;
+  expand?: string[] | undefined;
 };
 
 export type UpdatePriceInput = {
@@ -3623,11 +3650,13 @@ export type UpdateSubscriptionItemInput = {
 };
 
 export type UpdateTopUpInput = {
+  expand?: string[] | undefined;
   description?: string | null | undefined;
   metadata?: Record<string, string> | null | undefined;
 };
 
 export type UpdateTransferInput = {
+  expand?: string[] | undefined;
   description?: string | null | undefined;
   metadata?: Record<string, string> | null | undefined;
 };
@@ -3638,6 +3667,7 @@ export type UpdateWebhookEndpointInput = {
   description?: string | null | undefined;
   disabled?: boolean | undefined;
   metadata?: Record<string, string> | null | undefined;
+  expand?: string[] | undefined;
 };
 
 export type VoidInvoiceInput = { expand?: string[] | undefined };

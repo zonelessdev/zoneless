@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 const DESCRIPTION_DESCRIPTION =
   'An arbitrary string attached to the object. Often useful for displaying to users.';
@@ -48,6 +49,7 @@ export const CreateTopUpSchema = z.object({
     .max(255)
     .optional()
     .describe('A string that identifies this top-up as part of a group.'),
+  ...ExpandableSchema.shape,
 });
 
 export type CreateTopUpInput = z.infer<typeof CreateTopUpSchema>;
@@ -65,6 +67,7 @@ export const UpdateTopUpSchema = z.object({
     .optional()
     .describe(DESCRIPTION_DESCRIPTION),
   metadata: MetadataSchema,
+  ...ExpandableSchema.shape,
 });
 
 export type UpdateTopUpInput = z.infer<typeof UpdateTopUpSchema>;
@@ -112,6 +115,7 @@ export const ListTopUpsSchema = z.object({
   created: CreatedFilterSchema.optional().describe(
     'Only return top-ups that were created during the given date interval.'
   ),
+  ...ExpandableSchema.shape,
 });
 
 export type ListTopUpsInput = z.infer<typeof ListTopUpsSchema>;

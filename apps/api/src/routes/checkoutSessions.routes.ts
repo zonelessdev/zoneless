@@ -22,7 +22,7 @@ import {
   ExpireCheckoutSessionSchema,
 } from '@zoneless/shared-schemas';
 import { CheckoutSession } from '@zoneless/shared-types';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -103,7 +103,7 @@ router.post(
       checkoutSessionId: session.id,
     });
 
-    res.json(await ApplyExpand(req, session));
+    res.json(session);
   })
 );
 
@@ -135,7 +135,7 @@ router.post(
       checkoutSessionId: updatedSession.id,
     });
 
-    res.json(await ApplyExpand(req, updatedSession));
+    res.json(updatedSession);
   })
 );
 
@@ -152,7 +152,7 @@ router.get(
 
     const session = await GetOwnedCheckoutSession(id, platformAccountId);
 
-    res.json(await ApplyExpand(req, session));
+    res.json(session);
   })
 );
 
@@ -180,7 +180,7 @@ router.post(
       checkoutSessionId: id,
     });
 
-    res.json(await ApplyExpand(req, expiredSession));
+    res.json(expiredSession);
   })
 );
 
@@ -209,7 +209,7 @@ router.get(
       endingBefore,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 
@@ -270,7 +270,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

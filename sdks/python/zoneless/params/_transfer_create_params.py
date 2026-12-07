@@ -22,6 +22,10 @@ class TransferCreateParams(TypedDict):
     """
     The ID of a connected account. The destination account must belong to your platform.
     """
+    expand: NotRequired[List[str]]
+    """
+    Specifies which fields in the response should be expanded.
+    """
     metadata: NotRequired[Dict[str, str]]
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.

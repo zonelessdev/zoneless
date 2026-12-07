@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // List Events Schema
@@ -34,6 +35,7 @@ export const ListEventsSchema = z
         'An array of up to 20 specific event names. You may pass either `type` or `types`, but not both.'
       ),
   })
+  .merge(ExpandableSchema)
   .partial();
 
 export type ListEventsInput = z.infer<typeof ListEventsSchema>;

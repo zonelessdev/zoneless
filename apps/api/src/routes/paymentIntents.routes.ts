@@ -20,7 +20,7 @@ import {
   ListPaymentIntentsFiltersInput,
 } from '@zoneless/shared-schemas';
 import { PaymentIntent } from '@zoneless/shared-types';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -85,7 +85,7 @@ router.post(
       paymentIntentId: paymentIntent.id,
     });
 
-    res.json(await ApplyExpand(req, paymentIntent));
+    res.json(paymentIntent);
   })
 );
 
@@ -117,7 +117,7 @@ router.post(
       paymentIntentId: updatedPaymentIntent.id,
     });
 
-    res.json(await ApplyExpand(req, updatedPaymentIntent));
+    res.json(updatedPaymentIntent);
   })
 );
 
@@ -150,7 +150,7 @@ router.post(
       status: canceledPaymentIntent.status,
     });
 
-    res.json(await ApplyExpand(req, canceledPaymentIntent));
+    res.json(canceledPaymentIntent);
   })
 );
 
@@ -182,7 +182,7 @@ router.get(
       }
     );
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 
@@ -207,7 +207,7 @@ router.get(
       clientSecret
     );
 
-    res.json(await ApplyExpand(req, paymentIntent));
+    res.json(paymentIntent);
   })
 );
 
@@ -253,7 +253,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

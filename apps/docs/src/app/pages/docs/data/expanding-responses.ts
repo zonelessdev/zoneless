@@ -66,6 +66,11 @@ export const EXPANDING_RESPONSES_PAGE: DocPage = {
           html: true,
         },
         {
+          type: 'paragraph',
+          text: "A request that names a field that can't be expanded is refused with a <code>400</code> before it does anything, so a create or an update that is refused has changed nothing.",
+          html: true,
+        },
+        {
           type: 'callout',
           variant: 'info',
           title: 'Stripe equivalent: ',

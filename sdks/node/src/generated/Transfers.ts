@@ -4,9 +4,10 @@
 import type { Transfer } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
 import type { ApiListPromise } from '../ListPromise';
-import { BaseResource, type NoParameters } from '../resources/Base';
+import { BaseResource } from '../resources/Base';
 import type {
   CreateTransferInput,
+  ExpandableInput,
   ListTransfersInput,
   UpdateTransferInput,
 } from './Inputs';
@@ -21,17 +22,28 @@ export class Transfers extends BaseResource {
   }
 
   /** Returns a list of existing transfers sent to connected accounts. The transfers are returned in sorted order, with the most recently created transfers appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<Transfer>;
   list(
     params?: ListTransfersInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<Transfer>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<Transfer> {
     return this.SendList<Transfer>(`/transfers`, params, options);
   }
 
   /** Updates the specified transfer by setting the values of the parameters passed. Only `description` and `metadata` can be updated after a transfer is created. */
+  update(id: string, options?: RequestExtraOptions): Promise<Transfer>;
   update(
     id: string,
     params?: UpdateTransferInput,
+    options?: RequestExtraOptions
+  ): Promise<Transfer>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Transfer> {
     return this.Send<Transfer>('POST', `/transfers/${id}`, params, options);
@@ -41,7 +53,7 @@ export class Transfers extends BaseResource {
   retrieve(id: string, options?: RequestExtraOptions): Promise<Transfer>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<Transfer>;
   retrieve(

@@ -236,6 +236,12 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
                   'An optional description of what the webhook is used for. Maximum 500 characters.',
               },
               {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+              {
                 name: 'metadata',
                 type: 'object',
                 description:
@@ -340,7 +346,14 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
                 description: 'The URL of the webhook endpoint.',
               },
             ],
-            moreAttributes: [],
+            moreAttributes: [
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+            ],
             parameters: true,
           },
           { type: 'heading', level: 2, text: 'Returns' },
@@ -408,7 +421,18 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
             html: true,
           },
           { type: 'heading', level: 2, text: 'Parameters' },
-          { type: 'paragraph', text: 'No parameters.' },
+          {
+            type: 'attributes',
+            attributes: [
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+            ],
+            parameters: true,
+          },
           { type: 'heading', level: 2, text: 'Returns' },
           {
             type: 'paragraph',
@@ -474,6 +498,12 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A cursor for use in pagination. <code>ending_before</code> is an object ID that defines your place in the list. If a list request returns 100 objects starting with <code>obj_bar</code>, pass <code>ending_before=obj_bar</code> to fetch the previous page.',
+              },
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
               },
               {
                 name: 'limit',

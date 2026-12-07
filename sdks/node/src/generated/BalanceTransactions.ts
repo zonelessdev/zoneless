@@ -4,13 +4,18 @@
 import type { BalanceTransaction } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
 import type { ApiListPromise } from '../ListPromise';
-import { BaseResource, type NoParameters } from '../resources/Base';
-import type { ListBalanceTransactionsInput } from './Inputs';
+import { BaseResource } from '../resources/Base';
+import type { ExpandableInput, ListBalanceTransactionsInput } from './Inputs';
 
 export class BalanceTransactions extends BaseResource {
   /** Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<BalanceTransaction>;
   list(
     params?: ListBalanceTransactionsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<BalanceTransaction>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<BalanceTransaction> {
     return this.SendList<BalanceTransaction>(
@@ -27,7 +32,7 @@ export class BalanceTransactions extends BaseResource {
   ): Promise<BalanceTransaction>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<BalanceTransaction>;
   retrieve(

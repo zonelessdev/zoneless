@@ -59,6 +59,19 @@ describe('A resource', () => {
     );
   });
 
+  it('takes the options alone where optional parameters go', async () => {
+    await customers.retrieve('cus_z_123', { zonelessAccount: 'acct_z_123' });
+    await customers.retrieve('cus_z_123', { expand: ['test_clock'] });
+
+    expect(Request.mock.calls.map(([sent]) => sent)).toEqual([
+      expect.objectContaining({
+        query: undefined,
+        zonelessAccount: 'acct_z_123',
+      }),
+      expect.objectContaining({ query: { expand: ['test_clock'] } }),
+    ]);
+  });
+
   it("acts as the account given under Stripe's name for it", async () => {
     await customers.retrieve('cus_z_123', {}, { stripeAccount: 'acct_z_456' });
 

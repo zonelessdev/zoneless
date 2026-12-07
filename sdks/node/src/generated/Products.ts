@@ -22,26 +22,43 @@ export class Products extends BaseResource {
   }
 
   /** Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<Product>;
   list(
     params?: ListProductsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<Product>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<Product> {
     return this.SendList<Product>(`/products`, params, options);
   }
 
   /** Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(id: string, options?: RequestExtraOptions): Promise<Product>;
   update(
     id: string,
     params?: UpdateProductInput,
+    options?: RequestExtraOptions
+  ): Promise<Product>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Product> {
     return this.Send<Product>('POST', `/products/${id}`, params, options);
   }
 
   /** Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Product>;
   retrieve(
     id: string,
     params?: RetrieveProductInput,
+    options?: RequestExtraOptions
+  ): Promise<Product>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Product> {
     return this.Send<Product>('GET', `/products/${id}`, params, options);

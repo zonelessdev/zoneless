@@ -17,6 +17,7 @@ import type {
   CreateAccountInput,
   CreateExternalWalletInput,
   CreatePersonInput,
+  ExpandableInput,
   ListAccountsInput,
   ListExternalWalletsInput,
   ListPersonsInput,
@@ -28,16 +29,23 @@ import type {
 
 export class Accounts extends BaseResource {
   /** Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest. */
+  create(options?: RequestExtraOptions): Promise<Account>;
   create(
     params?: CreateAccountInput,
     options?: RequestExtraOptions
-  ): Promise<Account> {
+  ): Promise<Account>;
+  create(params?: object, options?: RequestExtraOptions): Promise<Account> {
     return this.Send<Account>('POST', `/accounts`, params, options);
   }
 
   /** Returns a list of accounts connected to your platform. This endpoint requires a platform API key. */
+  list(options?: RequestExtraOptions): ApiListPromise<Account>;
   list(
     params?: ListAccountsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<Account>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<Account> {
     return this.SendList<Account>(`/accounts`, params, options);
@@ -60,7 +68,7 @@ export class Accounts extends BaseResource {
   retrieve(id: string, options?: RequestExtraOptions): Promise<Account>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<Account>;
   retrieve(
@@ -72,9 +80,15 @@ export class Accounts extends BaseResource {
   }
 
   /** Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(id: string, options?: RequestExtraOptions): Promise<Account>;
   update(
     id: string,
     params?: UpdateAccountInput,
+    options?: RequestExtraOptions
+  ): Promise<Account>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Account> {
     return this.Send<Account>('POST', `/accounts/${id}`, params, options);
@@ -121,7 +135,7 @@ export class Accounts extends BaseResource {
   unreject(id: string, options?: RequestExtraOptions): Promise<Account>;
   unreject(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<Account>;
   unreject(
@@ -154,7 +168,16 @@ export class Accounts extends BaseResource {
   /** Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first. */
   listExternalAccounts(
     id: string,
+    options?: RequestExtraOptions
+  ): ApiListPromise<ExternalWallet>;
+  listExternalAccounts(
+    id: string,
     params?: ListExternalWalletsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<ExternalWallet>;
+  listExternalAccounts(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<ExternalWallet> {
     return this.SendList<ExternalWallet>(
@@ -173,7 +196,7 @@ export class Accounts extends BaseResource {
   retrieveExternalAccount(
     account: string,
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<ExternalWallet>;
   retrieveExternalAccount(
@@ -194,7 +217,18 @@ export class Accounts extends BaseResource {
   updateExternalAccount(
     account: string,
     id: string,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWallet>;
+  updateExternalAccount(
+    account: string,
+    id: string,
     params?: UpdateExternalWalletInput,
+    options?: RequestExtraOptions
+  ): Promise<ExternalWallet>;
+  updateExternalAccount(
+    account: string,
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<ExternalWallet> {
     return this.Send<ExternalWallet>(
@@ -238,7 +272,7 @@ export class Accounts extends BaseResource {
   ): Promise<LoginLink>;
   createLoginLink(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<LoginLink>;
   createLoginLink(
@@ -255,9 +289,15 @@ export class Accounts extends BaseResource {
   }
 
   /** Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later. */
+  createPerson(id: string, options?: RequestExtraOptions): Promise<Person>;
   createPerson(
     id: string,
     params?: CreatePersonInput,
+    options?: RequestExtraOptions
+  ): Promise<Person>;
+  createPerson(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Person> {
     return this.Send<Person>(
@@ -271,7 +311,16 @@ export class Accounts extends BaseResource {
   /** Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first. */
   listPersons(
     id: string,
+    options?: RequestExtraOptions
+  ): ApiListPromise<Person>;
+  listPersons(
+    id: string,
     params?: ListPersonsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<Person>;
+  listPersons(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<Person> {
     return this.SendList<Person>(`/accounts/${id}/persons`, params, options);
@@ -286,7 +335,7 @@ export class Accounts extends BaseResource {
   retrievePerson(
     account: string,
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<Person>;
   retrievePerson(
@@ -307,7 +356,18 @@ export class Accounts extends BaseResource {
   updatePerson(
     account: string,
     id: string,
+    options?: RequestExtraOptions
+  ): Promise<Person>;
+  updatePerson(
+    account: string,
+    id: string,
     params?: UpdatePersonInput,
+    options?: RequestExtraOptions
+  ): Promise<Person>;
+  updatePerson(
+    account: string,
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Person> {
     return this.Send<Person>(

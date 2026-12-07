@@ -443,6 +443,26 @@ describe('BuildSpec', () => {
     expect([...new Set(statuses)]).toEqual(['200', 'default']);
   });
 
+  it('takes `expand` on every request that reads or writes an object', () => {
+    const Takes = (operation: OpenApiOperation) =>
+      Boolean(Parameter(operation, 'expand')) ||
+      'expand' in
+        (operation.requestBody?.content['application/json'].schema
+          ?.properties ?? {});
+    const lacking = Object.entries(spec.paths).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(
+          ([method, operation]) =>
+            method !== 'delete' &&
+            !operation['x-zoneless-extension'] &&
+            !Takes(operation)
+        )
+        .map(([method]) => `${method} ${path}`)
+    );
+
+    expect(lacking).toEqual([]);
+  });
+
   it('references the shared response types', () => {
     const Schema = (operation: typeof customers.post, status: string) =>
       operation?.responses[status].content?.['application/json'].schema;

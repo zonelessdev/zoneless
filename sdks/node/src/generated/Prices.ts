@@ -22,26 +22,40 @@ export class Prices extends BaseResource {
   }
 
   /** Returns a list of your prices. The prices are returned sorted by creation date, with the most recently created prices appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<Price>;
   list(
     params?: ListPricesInput,
     options?: RequestExtraOptions
-  ): ApiListPromise<Price> {
+  ): ApiListPromise<Price>;
+  list(params?: object, options?: RequestExtraOptions): ApiListPromise<Price> {
     return this.SendList<Price>(`/prices`, params, options);
   }
 
   /** Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  update(id: string, options?: RequestExtraOptions): Promise<Price>;
   update(
     id: string,
     params?: UpdatePriceInput,
+    options?: RequestExtraOptions
+  ): Promise<Price>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Price> {
     return this.Send<Price>('POST', `/prices/${id}`, params, options);
   }
 
   /** Retrieves the price with the given ID. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Price>;
   retrieve(
     id: string,
     params?: RetrievePriceInput,
+    options?: RequestExtraOptions
+  ): Promise<Price>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Price> {
     return this.Send<Price>('GET', `/prices/${id}`, params, options);

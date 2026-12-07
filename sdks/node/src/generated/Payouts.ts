@@ -8,11 +8,12 @@ import type {
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
 import type { ApiListPromise } from '../ListPromise';
-import { BaseResource, type NoParameters } from '../resources/Base';
+import { BaseResource } from '../resources/Base';
 import type {
   BroadcastPayoutsBatchInput,
   BuildPayoutsBatchInput,
   CreatePayoutInput,
+  ExpandableInput,
   ListPayoutsInput,
   UpdatePayoutInput,
 } from './Inputs';
@@ -27,10 +28,12 @@ export class Payouts extends BaseResource {
   }
 
   /** Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<Payout>;
   list(
     params?: ListPayoutsInput,
     options?: RequestExtraOptions
-  ): ApiListPromise<Payout> {
+  ): ApiListPromise<Payout>;
+  list(params?: object, options?: RequestExtraOptions): ApiListPromise<Payout> {
     return this.SendList<Payout>(`/payouts`, params, options);
   }
 
@@ -61,9 +64,15 @@ export class Payouts extends BaseResource {
   }
 
   /** Updates the specified payout. This request only accepts `metadata`. */
+  update(id: string, options?: RequestExtraOptions): Promise<Payout>;
   update(
     id: string,
     params?: UpdatePayoutInput,
+    options?: RequestExtraOptions
+  ): Promise<Payout>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Payout> {
     return this.Send<Payout>('POST', `/payouts/${id}`, params, options);
@@ -73,7 +82,7 @@ export class Payouts extends BaseResource {
   retrieve(id: string, options?: RequestExtraOptions): Promise<Payout>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<Payout>;
   retrieve(
@@ -88,7 +97,7 @@ export class Payouts extends BaseResource {
   cancel(id: string, options?: RequestExtraOptions): Promise<Payout>;
   cancel(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<Payout>;
   cancel(

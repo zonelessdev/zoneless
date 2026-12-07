@@ -16,7 +16,6 @@ import {
   CreateCustomerSchema,
   UpdateCustomerSchema,
 } from '@zoneless/shared-schemas';
-import { ApplyExpand } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -48,7 +47,7 @@ router.post(
       customerId: customer.id,
     });
 
-    res.json(await ApplyExpand(req, customer));
+    res.json(customer);
   })
 );
 
@@ -96,7 +95,7 @@ router.post(
       customerId: updatedCustomer.id,
     });
 
-    res.json(await ApplyExpand(req, updatedCustomer));
+    res.json(updatedCustomer);
   })
 );
 
@@ -130,7 +129,7 @@ router.get(
       );
     }
 
-    res.json(await ApplyExpand(req, customer));
+    res.json(customer);
   })
 );
 
@@ -213,7 +212,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

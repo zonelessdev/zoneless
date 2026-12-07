@@ -7,6 +7,7 @@ import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateTopUpInput,
+  ExpandableInput,
   ListTopUpsInput,
   UpdateTopUpInput,
 } from './Inputs';
@@ -39,10 +40,12 @@ export class TopUps extends BaseResource {
   }
 
   /** Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<TopUp>;
   list(
     params?: ListTopUpsInput,
     options?: RequestExtraOptions
-  ): ApiListPromise<TopUp> {
+  ): ApiListPromise<TopUp>;
+  list(params?: object, options?: RequestExtraOptions): ApiListPromise<TopUp> {
     return this.SendList<TopUp>(`/topups`, params, options);
   }
 
@@ -50,7 +53,7 @@ export class TopUps extends BaseResource {
   retrieve(id: string, options?: RequestExtraOptions): Promise<TopUp>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<TopUp>;
   retrieve(
@@ -62,9 +65,15 @@ export class TopUps extends BaseResource {
   }
 
   /** Updates the description and metadata of a top-up. Other top-up details are not editable by design. */
+  update(id: string, options?: RequestExtraOptions): Promise<TopUp>;
   update(
     id: string,
     params?: UpdateTopUpInput,
+    options?: RequestExtraOptions
+  ): Promise<TopUp>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<TopUp> {
     return this.Send<TopUp>('POST', `/topups/${id}`, params, options);
@@ -74,7 +83,7 @@ export class TopUps extends BaseResource {
   cancel(id: string, options?: RequestExtraOptions): Promise<TopUp>;
   cancel(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<TopUp>;
   cancel(

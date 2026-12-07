@@ -235,19 +235,20 @@ function GenerateMethod(service: Service, method: Method): Generated {
     'options',
     ...(indexed.length > 0 ? [JSON.stringify(indexed)] : []),
   ];
-  // An operation without parameters still takes them, empty, before its
-  // options, as it does in Stripe's SDK. It also takes the options alone.
-  const signatures = input
-    ? []
-    : [
+  // An operation that needs no parameters also takes its options alone, as
+  // it does in Stripe's SDK. One without parameters still takes them, empty.
+  const optional = !NeedsParameters(operation);
+  const signatures = optional
+    ? [
         `  ${name}(${[...idArgs, options].join(', ')}): ${result};`,
-        `  ${name}(${[...idArgs, 'params?: NoParameters', options].join(
-          ', '
-        )}): ${result};`,
-      ];
-  const params = input
-    ? `params${NeedsParameters(operation) ? '' : '?'}: ${input}`
-    : 'params?: object';
+        `  ${name}(${[
+          ...idArgs,
+          `params?: ${input ?? 'NoParameters'}`,
+          options,
+        ].join(', ')}): ${result};`,
+      ]
+    : [];
+  const params = optional ? 'params?: object' : `params: ${input}`;
 
   return {
     code: [

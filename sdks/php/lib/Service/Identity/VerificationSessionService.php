@@ -16,7 +16,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * sessions are returned sorted by creation date, with the most recent
      * appearing first.
      *
-     * @param null|array{client_reference_id?: string, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, limit?: int, related_account?: string, starting_after?: string, status?: string} $params
+     * @param null|array{client_reference_id?: string, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, related_account?: string, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Identity\VerificationSession>
@@ -34,7 +34,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * `verified` cannot be canceled.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Identity\VerificationSession
@@ -56,7 +56,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * account can create a session for itself only, and must pass its own ID as
      * `related_account`.
      *
-     * @param null|array{client_reference_id?: string, metadata?: null|array<string, null|string>, options?: array{document?: array{allowed_types?: string[], require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: null|string, phone?: null|string}, related_account: string, related_person?: string, return_url?: string, type?: string} $params
+     * @param null|array{client_reference_id?: string, expand?: string[], metadata?: null|array<string, null|string>, options?: array{document?: array{allowed_types?: string[], require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: null|string, phone?: null|string}, related_account: string, related_person?: string, return_url?: string, type?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Identity\VerificationSession
@@ -77,7 +77,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * than reporting a redaction in progress.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Identity\VerificationSession
@@ -93,7 +93,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * Retrieves a VerificationSession object.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Identity\VerificationSession
@@ -114,7 +114,7 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * with no parameters is rejected.
      *
      * @param string $id
-     * @param null|array{metadata?: null|array<string, null|string>, options?: array{document?: array{allowed_types?: string[], require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: null|string, phone?: null|string}} $params
+     * @param null|array{expand?: string[], metadata?: null|array<string, null|string>, options?: array{document?: array{allowed_types?: string[], require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: null|string, phone?: null|string}} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Identity\VerificationSession

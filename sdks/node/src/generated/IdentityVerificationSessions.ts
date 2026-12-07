@@ -4,9 +4,10 @@
 import type { IdentityVerificationSession } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
 import type { ApiListPromise } from '../ListPromise';
-import { BaseResource, type NoParameters } from '../resources/Base';
+import { BaseResource } from '../resources/Base';
 import type {
   CreateIdentityVerificationSessionInput,
+  ExpandableInput,
   ListIdentityVerificationSessionsInput,
   UpdateIdentityVerificationSessionInput,
 } from './Inputs';
@@ -27,7 +28,14 @@ export class IdentityVerificationSessions extends BaseResource {
 
   /** Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first. */
   list(
+    options?: RequestExtraOptions
+  ): ApiListPromise<IdentityVerificationSession>;
+  list(
     params?: ListIdentityVerificationSessionsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<IdentityVerificationSession>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<IdentityVerificationSession> {
     return this.SendList<IdentityVerificationSession>(
@@ -44,7 +52,7 @@ export class IdentityVerificationSessions extends BaseResource {
   ): Promise<IdentityVerificationSession>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession>;
   retrieve(
@@ -63,7 +71,16 @@ export class IdentityVerificationSessions extends BaseResource {
   /** Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session. */
   update(
     id: string,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  update(
+    id: string,
     params?: UpdateIdentityVerificationSessionInput,
+    options?: RequestExtraOptions
+  ): Promise<IdentityVerificationSession>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession> {
     return this.Send<IdentityVerificationSession>(
@@ -81,7 +98,7 @@ export class IdentityVerificationSessions extends BaseResource {
   ): Promise<IdentityVerificationSession>;
   cancel(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession>;
   cancel(
@@ -104,7 +121,7 @@ export class IdentityVerificationSessions extends BaseResource {
   ): Promise<IdentityVerificationSession>;
   redact(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<IdentityVerificationSession>;
   redact(

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schema for address object (nested in Person).
@@ -232,7 +233,10 @@ const PersonWritableFields = {
  * All fields are optional - Stripe allows creating a minimal person
  * and updating it later.
  */
-export const CreatePersonSchema = z.object(PersonWritableFields).strict();
+export const CreatePersonSchema = z
+  .object(PersonWritableFields)
+  .merge(ExpandableSchema)
+  .strict();
 
 export type CreatePersonInput = z.infer<typeof CreatePersonSchema>;
 
@@ -245,6 +249,7 @@ export type CreatePersonInput = z.infer<typeof CreatePersonSchema>;
  */
 export const UpdatePersonSchema = z
   .object(PersonWritableFields)
+  .merge(ExpandableSchema)
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -316,6 +321,7 @@ export const ListPersonsSchema = z
         "Filters on the list of people returned based on the person's relationship to the account's company."
       ),
   })
+  .merge(ExpandableSchema)
   .partial();
 
 export type ListPersonsInput = z.infer<typeof ListPersonsSchema>;

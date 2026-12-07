@@ -25,8 +25,13 @@ export class Subscriptions extends BaseResource {
   }
 
   /** By default, returns a list of subscriptions that have not been canceled. To list canceled subscriptions, specify `status=canceled`. */
+  list(options?: RequestExtraOptions): ApiListPromise<Subscription>;
   list(
     params?: ListSubscriptionsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<Subscription>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<Subscription> {
     return this.SendList<Subscription>(`/subscriptions`, params, options);
@@ -47,9 +52,15 @@ export class Subscriptions extends BaseResource {
   }
 
   /** Resumes a paused subscription. Only subscriptions with `collection_method=charge_automatically` can be resumed, and the subscription must be in the `paused` status. */
+  resume(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   resume(
     id: string,
     params?: ResumeSubscriptionInput,
+    options?: RequestExtraOptions
+  ): Promise<Subscription>;
+  resume(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Subscription> {
     return this.Send<Subscription>(
@@ -61,9 +72,15 @@ export class Subscriptions extends BaseResource {
   }
 
   /** Retrieves the subscription with the given ID. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   retrieve(
     id: string,
     params?: RetrieveSubscriptionInput,
+    options?: RequestExtraOptions
+  ): Promise<Subscription>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Subscription> {
     return this.Send<Subscription>(
@@ -75,9 +92,15 @@ export class Subscriptions extends BaseResource {
   }
 
   /** Updates an existing subscription to match the specified parameters. When changing prices or quantities, prorations are created by default; use `proration_behavior` to control or disable this. */
+  update(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   update(
     id: string,
     params?: UpdateSubscriptionInput,
+    options?: RequestExtraOptions
+  ): Promise<Subscription>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Subscription> {
     return this.Send<Subscription>(
@@ -89,9 +112,15 @@ export class Subscriptions extends BaseResource {
   }
 
   /** Cancels a customer's subscription immediately. The customer will not be charged again for the subscription. After cancellation, any outstanding invoices remain open and must be paid separately. */
+  cancel(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   cancel(
     id: string,
     params?: CancelSubscriptionInput,
+    options?: RequestExtraOptions
+  ): Promise<Subscription>;
+  cancel(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<Subscription> {
     return this.Send<Subscription>(

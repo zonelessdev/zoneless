@@ -18,6 +18,10 @@ class AccountPersonCreateParams(TypedDict):
     """
     The person's email address. Maximum 800 characters.
     """
+    expand: NotRequired[List[str]]
+    """
+    Specifies which fields in the response should be expanded.
+    """
     first_name: NotRequired[str]
     """
     The person's first name. Maximum 100 characters.

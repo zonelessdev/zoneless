@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schema for creating a payout.
@@ -55,6 +56,7 @@ export const CreatePayoutSchema = z.object({
     .describe(
       'A string for internal reference, up to 22 characters. It is stored for record-keeping but does not appear on blockchain transactions.'
     ),
+  ...ExpandableSchema.shape,
 });
 
 export type CreatePayoutInput = z.infer<typeof CreatePayoutSchema>;
@@ -69,6 +71,7 @@ export const UpdatePayoutSchema = z
   .object({
     metadata: MetadataSchema,
   })
+  .merge(ExpandableSchema)
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -98,6 +101,7 @@ export const ListPayoutsSchema = z.object({
   created: CreatedFilterSchema.optional().describe(
     'Only return payouts that were created during the given date interval.'
   ),
+  ...ExpandableSchema.shape,
 });
 
 export type ListPayoutsInput = z.infer<typeof ListPayoutsSchema>;

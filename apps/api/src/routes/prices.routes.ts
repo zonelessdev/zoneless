@@ -18,7 +18,7 @@ import {
   ParseOptionalQueryBoolean,
   ParseQueryArray,
 } from '../utils/ListHelper';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 import type { RecurringInterval } from '@zoneless/shared-types';
 
 const router = express.Router();
@@ -57,7 +57,7 @@ router.post(
       priceId: price.id,
     });
 
-    res.json(await ApplyExpand(req, price));
+    res.json(price);
   })
 );
 export default router;
@@ -106,7 +106,7 @@ router.post(
       priceId: updatedPrice.id,
     });
 
-    res.json(await ApplyExpand(req, updatedPrice));
+    res.json(updatedPrice);
   })
 );
 
@@ -140,7 +140,7 @@ router.get(
       );
     }
 
-    res.json(await ApplyExpand(req, price));
+    res.json(price);
   })
 );
 
@@ -197,6 +197,6 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );

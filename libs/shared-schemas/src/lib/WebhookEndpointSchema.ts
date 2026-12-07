@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { EVENT_TYPES, EventType } from '@zoneless/shared-types';
 import { PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 const ENABLED_EVENTS_DESCRIPTION =
   "The list of events to enable for this endpoint. Specify `['*']` to enable all events. See the [types of events](https://docs.zoneless.com/events/types).";
@@ -49,6 +50,7 @@ export const CreateWebhookEndpointSchema = z.object({
       'An optional description of what the webhook is used for. Maximum 500 characters.'
     ),
   metadata: MetadataSchema,
+  ...ExpandableSchema.shape,
 });
 
 export type CreateWebhookEndpointInput = z.infer<
@@ -83,6 +85,7 @@ export const UpdateWebhookEndpointSchema = z
       .describe('Disable the webhook endpoint if set to `true`.'),
     metadata: MetadataSchema,
   })
+  .merge(ExpandableSchema)
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -96,7 +99,9 @@ export type UpdateWebhookEndpointInput = z.infer<
  * Schema for listing webhook endpoints.
  * All fields are optional pagination parameters.
  */
-export const ListWebhookEndpointsSchema = z.object(PaginationFields);
+export const ListWebhookEndpointsSchema = z
+  .object(PaginationFields)
+  .merge(ExpandableSchema);
 
 export type ListWebhookEndpointsInput = z.infer<
   typeof ListWebhookEndpointsSchema

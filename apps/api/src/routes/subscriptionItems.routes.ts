@@ -32,7 +32,6 @@ import {
   DeleteSubscriptionItemSchema,
 } from '@zoneless/shared-schemas';
 import { SubscriptionItem } from '@zoneless/shared-types';
-import { ApplyExpand } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -117,7 +116,7 @@ router.post(
       subscriptionItemId: subscriptionItem.id,
     });
 
-    res.json(await ApplyExpand(req, subscriptionItem));
+    res.json(subscriptionItem);
   })
 );
 
@@ -148,7 +147,7 @@ router.post(
       subscriptionItemId: updated.id,
     });
 
-    res.json(await ApplyExpand(req, updated));
+    res.json(updated);
   })
 );
 
@@ -168,7 +167,7 @@ router.get(
       platformAccountId
     );
 
-    res.json(await ApplyExpand(req, subscriptionItem));
+    res.json(subscriptionItem);
   })
 );
 
@@ -242,7 +241,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

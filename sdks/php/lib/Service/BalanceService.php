@@ -18,7 +18,7 @@ class BalanceService extends AbstractService
      * For platforms, you can optionally pass the `Zoneless-Account` header to
      * retrieve the balance of a connected account on their behalf.
      *
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Balance

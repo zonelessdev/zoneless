@@ -21,7 +21,7 @@ import {
   CreateProductSchema,
   UpdateProductSchema,
 } from '@zoneless/shared-schemas';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -62,7 +62,7 @@ router.post(
       productId: product.id,
     });
 
-    res.json(await ApplyExpand(req, product));
+    res.json(product);
   })
 );
 
@@ -110,7 +110,7 @@ router.post(
       productId: updatedProduct.id,
     });
 
-    res.json(await ApplyExpand(req, updatedProduct));
+    res.json(updatedProduct);
   })
 );
 
@@ -144,7 +144,7 @@ router.get(
       );
     }
 
-    res.json(await ApplyExpand(req, product));
+    res.json(product);
   })
 );
 
@@ -231,7 +231,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 
