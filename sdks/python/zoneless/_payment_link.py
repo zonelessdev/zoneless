@@ -76,7 +76,7 @@ class PaymentLink(ZonelessObject):
         """
         Settings related to the payment method reuse text shown in the Checkout UI.
         """
-        promotions: Optional[Literal["none", "auto"]]
+        promotions: Optional[Literal["auto", "none"]]
         """
         If set to `auto`, enables collection of customer consent for promotional communications.
         """
@@ -329,7 +329,7 @@ class PaymentLink(ZonelessObject):
         _inner_class_types = {"business": Business, "individual": Individual}
 
     class PaymentIntentData(ZonelessObject):
-        capture_method: Optional[Literal["manual", "automatic", "automatic_async"]]
+        capture_method: Optional[Literal["automatic", "automatic_async", "manual"]]
         """
         Indicates when funds will be captured from the customer's account.
         """

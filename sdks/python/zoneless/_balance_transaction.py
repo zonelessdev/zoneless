@@ -94,11 +94,11 @@ class BalanceTransaction(ZonelessObject):
     """
     The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).
     """
-    status: Literal["pending", "available"]
+    status: Literal["available", "pending"]
     """
     The transaction's net funds status in the Zoneless balance.
     """
-    type: Literal["application_fee", "stripe_fee", "charge", "refund", "transfer", "payout", "topup", "adjustment", "advance", "advance_funding", "anticipation_repayment", "application_fee_refund", "connect_collection_transfer", "contribution", "payment", "payment_failure_refund", "payment_refund", "payment_reversal", "payout_cancel", "payout_failure", "refund_failure", "reserve_transaction", "reserved_funds", "stripe_fx_fee", "tax_fee", "topup_reversal", "transfer_cancel", "transfer_failure", "transfer_refund"]
+    type: Literal["adjustment", "advance", "advance_funding", "anticipation_repayment", "application_fee", "application_fee_refund", "charge", "connect_collection_transfer", "contribution", "payment", "payment_failure_refund", "payment_refund", "payment_reversal", "payout", "payout_cancel", "payout_failure", "refund", "refund_failure", "reserve_transaction", "reserved_funds", "stripe_fee", "stripe_fx_fee", "tax_fee", "topup", "topup_reversal", "transfer", "transfer_cancel", "transfer_failure", "transfer_refund"]
     """
     Transaction type. The most common types for Zoneless are `transfer`, `payout`, and `topup`.
     """

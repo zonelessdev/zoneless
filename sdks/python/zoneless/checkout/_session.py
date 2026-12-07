@@ -76,7 +76,7 @@ class Session(ZonelessObject):
         """
         The tax provider powering automatic tax.
         """
-        status: Optional[Literal["requires_location_inputs", "complete", "failed"]]
+        status: Optional[Literal["complete", "failed", "requires_location_inputs"]]
         """
         The status of the most recent automated tax calculation for this session.
         """
@@ -214,7 +214,7 @@ class Session(ZonelessObject):
         """
         If set to `hidden`, hides legal text related to the reuse of a payment method.
         """
-        promotions: Optional[Literal["none", "auto"]]
+        promotions: Optional[Literal["auto", "none"]]
         """
         If set to `auto`, enables collection of customer consent for promotional communications.
         """
@@ -448,7 +448,7 @@ class Session(ZonelessObject):
         """
         The customer's phone number after a completed Checkout Session.
         """
-        tax_exempt: Optional[Literal["none", "exempt", "reverse"]]
+        tax_exempt: Optional[Literal["exempt", "none", "reverse"]]
         """
         The customer's tax exempt status after a completed Checkout Session.
         """
@@ -612,7 +612,7 @@ class Session(ZonelessObject):
         """
 
     class SavedPaymentMethodOptions(ZonelessObject):
-        allow_redisplay_filters: Optional[List[Literal["unspecified", "always", "limited"]]]
+        allow_redisplay_filters: Optional[List[Literal["always", "limited", "unspecified"]]]
         """
         Filters the saved payment methods presented to a returning customer by their `allow_redisplay` value.
         """
@@ -716,7 +716,7 @@ class Session(ZonelessObject):
         """
         Indicates whether tax ID collection is enabled for the session.
         """
-        required: Literal["never", "if_supported"]
+        required: Literal["if_supported", "never"]
         """
         Indicates whether a tax ID is required on the payment page.
         """
@@ -773,7 +773,7 @@ class Session(ZonelessObject):
 
     class WalletOptions(ZonelessObject):
         class Link(ZonelessObject):
-            display: Literal["never", "auto"]
+            display: Literal["auto", "never"]
             """
             Describes whether Checkout should display Link. Defaults to auto.
             """
@@ -982,7 +982,7 @@ class Session(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
     """
-    mode: Literal["subscription", "payment", "setup"]
+    mode: Literal["payment", "setup", "subscription"]
     """
     The mode of the Checkout Session.
     """
@@ -1028,7 +1028,7 @@ class Session(ZonelessObject):
     
     **Difference from Stripe:** Zoneless currently accepts `crypto` (USDC on Solana) rather than cards or other fiat rails.
     """
-    payment_status: Literal["paid", "unpaid", "no_payment_required"]
+    payment_status: Literal["no_payment_required", "paid", "unpaid"]
     """
     The payment status of the Checkout Session. Use this value to decide when to fulfill your customer's order.
     """
@@ -1048,7 +1048,7 @@ class Session(ZonelessObject):
     """
     The ID of the original expired Checkout Session that triggered the recovery flow.
     """
-    redirect_on_completion: Optional[Literal["never", "always", "if_required"]]
+    redirect_on_completion: Optional[Literal["always", "if_required", "never"]]
     """
     Applies to ui_mode: embedded_page. Defaults to always.
     """

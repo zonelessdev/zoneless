@@ -353,7 +353,7 @@ export const CHARGES_PAGES: DocPage[] = [
                     description:
                       'Assessment reported by you. Possible values are <code>safe</code> and <code>fraudulent</code>.',
                     nullable: true,
-                    enumValues: ['fraudulent', 'safe'],
+                    enumValues: ['safe', 'fraudulent'],
                   },
                 ],
               },
@@ -570,12 +570,12 @@ export const CHARGES_PAGES: DocPage[] = [
                           'The token currency that the transaction was sent with.',
                         nullable: true,
                         enumValues: [
+                          'phantom_cash',
                           {
                             value: 'usdc',
                             description:
                               'USDC (primary currency for Zoneless).',
                           },
-                          'phantom_cash',
                           'usdg',
                           'usdp',
                           'usdsui',
@@ -768,13 +768,13 @@ export const CHARGES_PAGES: DocPage[] = [
                           'Reason for the refund failure, when available (for example, <code>insufficient_funds</code> or <code>declined</code>).',
                         nullable: true,
                         enumValues: [
-                          'unknown',
                           'lost_or_stolen_card',
                           'expired_or_canceled_card',
                           'charge_for_pending_refund_disputed',
                           'insufficient_funds',
                           'declined',
                           'merchant_request',
+                          'unknown',
                         ],
                       },
                       {
@@ -889,10 +889,10 @@ export const CHARGES_PAGES: DocPage[] = [
                         nullable: true,
                         enumValues: [
                           'pending',
-                          'failed',
-                          'canceled',
                           'requires_action',
                           'succeeded',
+                          'failed',
+                          'canceled',
                         ],
                       },
                       {
@@ -1036,13 +1036,13 @@ export const CHARGES_PAGES: DocPage[] = [
                 type: 'enum',
                 description: 'The status of the payment.',
                 enumValues: [
+                  { value: 'succeeded', description: 'The charge succeeded.' },
                   {
                     value: 'pending',
                     description:
                       'The charge is authorized but not yet captured, or still processing.',
                   },
                   { value: 'failed', description: 'The charge failed.' },
-                  { value: 'succeeded', description: 'The charge succeeded.' },
                 ],
               },
               {

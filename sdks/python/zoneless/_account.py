@@ -81,7 +81,7 @@ class Account(ZonelessObject):
         """
         `true` if your platform controls this account.
         """
-        type: Literal["account", "application"]
+        type: Literal["application", "account"]
         """
         The controller type.
         """
@@ -495,7 +495,7 @@ class Account(ZonelessObject):
     """
     Details on the acceptance of the Zoneless Services Agreement by the account representative.
     """
-    type: Literal["express", "none", "standard", "custom"]
+    type: Literal["standard", "express", "custom", "none"]
     """
     The Zoneless account type. For most platforms, `express` is recommended.
     """

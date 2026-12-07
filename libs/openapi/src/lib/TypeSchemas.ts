@@ -54,7 +54,11 @@ export class TypeSchemas {
     if (!symbol) {
       throw new Error(`Unknown shared type: ${name}`);
     }
-    return this.Convert(this.checker.getDeclaredTypeOfSymbol(symbol));
+    const alias = symbol.declarations?.find(ts.isTypeAliasDeclaration);
+    return WithEnumOrder(
+      this.Convert(this.checker.getDeclaredTypeOfSymbol(symbol)),
+      this.DeclaredLiterals(alias?.type)
+    );
   }
 
   private Resolve(symbol: ts.Symbol): ts.Symbol {
@@ -226,9 +230,13 @@ export class TypeSchemas {
     const required: string[] = [];
 
     for (const property of this.checker.getPropertiesOfType(type)) {
-      const converted = this.WithNumberKind(
-        this.Convert(this.checker.getTypeOfSymbol(property)),
-        property
+      const declaration = property.declarations?.find(ts.isPropertySignature);
+      const converted = WithEnumOrder(
+        this.WithNumberKind(
+          this.Convert(this.checker.getTypeOfSymbol(property)),
+          property
+        ),
+        this.DeclaredLiterals(declaration?.type)
       );
       const described = {
         ...WithDescription(converted, this.Description(property)),
@@ -257,6 +265,44 @@ export class TypeSchemas {
       schema.additionalProperties = this.Convert(indexType);
     }
     return schema;
+  }
+
+  /**
+   * The string literals of a type in the order its declaration writes them.
+   * The compiler keeps the members of a union in the order it first met each
+   * one anywhere, which changes when an unrelated type does.
+   */
+  private DeclaredLiterals(
+    node: ts.TypeNode | undefined,
+    seen = new Set<ts.Node>()
+  ): string[] {
+    if (!node || seen.has(node)) {
+      return [];
+    }
+    seen.add(node);
+    if (ts.isLiteralTypeNode(node)) {
+      return ts.isStringLiteral(node.literal) ? [node.literal.text] : [];
+    }
+    if (ts.isUnionTypeNode(node) || ts.isTupleTypeNode(node)) {
+      const members = ts.isUnionTypeNode(node) ? node.types : node.elements;
+      return members.flatMap((member) => this.DeclaredLiterals(member, seen));
+    }
+    if (ts.isParenthesizedTypeNode(node)) {
+      return this.DeclaredLiterals(node.type, seen);
+    }
+    if (ts.isArrayTypeNode(node)) {
+      return this.DeclaredLiterals(node.elementType, seen);
+    }
+    if (ts.isTypeReferenceNode(node)) {
+      const symbol = this.checker.getSymbolAtLocation(node.typeName);
+      const alias =
+        symbol &&
+        this.Resolve(symbol).declarations?.find(ts.isTypeAliasDeclaration);
+      return [alias?.type, ...(node.typeArguments ?? [])].flatMap((each) =>
+        this.DeclaredLiterals(each, seen)
+      );
+    }
+    return [];
   }
 
   /**
@@ -345,6 +391,27 @@ export class TypeSchemas {
 
 function WithDescription(schema: JsonSchema, description: string): JsonSchema {
   return description ? { description, ...schema } : schema;
+}
+
+/** Puts the values of a schema's enum in the order given. A value not given goes last. */
+function WithEnumOrder(schema: JsonSchema, order: string[]): JsonSchema {
+  if (order.length === 0) {
+    return schema;
+  }
+  const Rank = (value: unknown) =>
+    order.includes(value as string)
+      ? order.indexOf(value as string)
+      : order.length;
+  return {
+    ...schema,
+    ...(schema.enum && {
+      enum: [...schema.enum].sort((a, b) => Rank(a) - Rank(b)),
+    }),
+    ...(schema.anyOf && {
+      anyOf: schema.anyOf.map((variant) => WithEnumOrder(variant, order)),
+    }),
+    ...(schema.items && { items: WithEnumOrder(schema.items, order) }),
+  };
 }
 
 function Nullable(schema: JsonSchema): JsonSchema {

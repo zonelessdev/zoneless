@@ -239,25 +239,25 @@ export const TOPUPS_PAGES: DocPage[] = [
                 description: 'The status of the top-up.',
                 enumValues: [
                   {
-                    value: 'pending',
-                    description: 'The top-up is waiting for funds to arrive.',
+                    value: 'canceled',
+                    description:
+                      'The top-up was canceled before funds arrived.',
                   },
                   {
                     value: 'failed',
                     description: 'The top-up failed to process.',
                   },
                   {
-                    value: 'canceled',
-                    description:
-                      'The top-up was canceled before funds arrived.',
-                  },
-                  {
-                    value: 'succeeded',
-                    description: 'Funds have arrived and are available.',
+                    value: 'pending',
+                    description: 'The top-up is waiting for funds to arrive.',
                   },
                   {
                     value: 'reversed',
                     description: 'The top-up was reversed.',
+                  },
+                  {
+                    value: 'succeeded',
+                    description: 'Funds have arrived and are available.',
                   },
                 ],
               },

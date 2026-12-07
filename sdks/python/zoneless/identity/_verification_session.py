@@ -108,7 +108,7 @@ class VerificationSession(ZonelessObject):
     """
     Redaction status of the session. Zoneless sets `redacted` as soon as the request succeeds, and never reports a redaction in progress.
     """
-    status: Literal["verified", "canceled", "processing", "requires_action", "requires_input"]
+    status: Literal["requires_input", "processing", "verified", "canceled", "requires_action"]
     """
     The status of the verification session. Zoneless never sets `requires_action`.
     """
