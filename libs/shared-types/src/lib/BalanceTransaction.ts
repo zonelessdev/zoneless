@@ -1,3 +1,7 @@
+import type { Charge } from './Charge';
+import type { Payout } from './Payout';
+import type { TopUp } from './TopUp';
+import type { Transfer } from './Transfer';
 /**
  * Stripe-compatible Balance Transaction object for Zoneless Connect.
  * Represents funds moving through an account balance.
@@ -129,7 +133,7 @@ export interface BalanceTransaction {
    */
   reporting_category: string;
   /** The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp). */
-  source: string | null;
+  source: string | Charge | Payout | TopUp | Transfer | null;
   /**
    * The transaction's net funds status in the Zoneless balance.
    * @value available Funds are available for use.

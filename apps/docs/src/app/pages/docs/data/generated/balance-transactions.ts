@@ -187,6 +187,11 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                 description:
                   'The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'status',
@@ -215,6 +220,20 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                     description: 'Platform fee collected.',
                   },
                   'stripe_fee',
+                  'charge',
+                  'refund',
+                  {
+                    value: 'transfer',
+                    description: 'Funds transferred to an account.',
+                  },
+                  {
+                    value: 'payout',
+                    description: 'Funds paid out to an external wallet.',
+                  },
+                  {
+                    value: 'topup',
+                    description: 'Funds added to the balance.',
+                  },
                   {
                     value: 'adjustment',
                     description: 'Manual balance adjustment.',
@@ -226,7 +245,6 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                     value: 'application_fee_refund',
                     description: 'Platform fee refunded.',
                   },
-                  'charge',
                   'connect_collection_transfer',
                   'contribution',
                   'payment',
@@ -234,31 +252,18 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'payment_refund',
                   'payment_reversal',
                   {
-                    value: 'payout',
-                    description: 'Funds paid out to an external wallet.',
-                  },
-                  {
                     value: 'payout_cancel',
                     description: 'A payout was canceled.',
                   },
                   { value: 'payout_failure', description: 'A payout failed.' },
-                  'refund',
                   'refund_failure',
                   'reserve_transaction',
                   'reserved_funds',
                   'stripe_fx_fee',
                   'tax_fee',
                   {
-                    value: 'topup',
-                    description: 'Funds added to the balance.',
-                  },
-                  {
                     value: 'topup_reversal',
                     description: 'A topup was reversed.',
-                  },
-                  {
-                    value: 'transfer',
-                    description: 'Funds transferred to an account.',
                   },
                   {
                     value: 'transfer_cancel',

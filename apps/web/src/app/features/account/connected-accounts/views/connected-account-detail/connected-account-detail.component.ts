@@ -212,7 +212,7 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
       dimmed: true,
       formatter: (item: unknown) => {
         const bt = item as BalanceTransaction;
-        return bt.description || bt.source || '—';
+        return bt.description || (bt.source && IdOf(bt.source)) || '—';
       },
     },
     {
@@ -230,7 +230,7 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
         {
           title: 'Copy transfer ID',
           action: (item: BalanceTransaction) => {
-            void navigator.clipboard.writeText(item.source || item.id);
+            void navigator.clipboard.writeText(IdOf(item.source || item));
           },
         },
       ],

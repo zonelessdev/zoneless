@@ -28,8 +28,12 @@ export interface ExpansionField {
    * (e.g. `parent.subscription_details.subscription`).
    */
   sourcePath: string;
-  /** `object` string of the linked resource. Used to recurse via the registry. */
-  targetObject: string;
+  /**
+   * `object` string of the linked resource. Used to recurse via the registry.
+   * A field that holds one of several objects, as the `source` of a balance
+   * transaction does, lists them.
+   */
+  targetObject: string | string[];
   /**
    * When true, the field is already an embedded list object (`{ object: 'list', data }`)
    * on the parent. Expand walks into it instead of batch-loading by id.
@@ -113,47 +117,63 @@ export function ValidateExpandPaths(
   isList: boolean
 ): void {
   for (const path of paths) {
-    let segments = path.split('.');
+    const segments = path.split('.');
     if (segments.some((s) => s.length === 0)) {
       throw InvalidExpand(path);
     }
+    ValidateFrom(path, segments, rootObject, isList, 0);
+  }
+}
 
-    let cursor = rootObject;
-    let cursorIsList = isList;
-    let levels = 0;
+/**
+ * Follows what is left of a path from an object. Where a field holds one of
+ * several objects, the rest of the path has to fit one of them.
+ */
+function ValidateFrom(
+  path: string,
+  segments: string[],
+  cursor: string,
+  cursorIsList: boolean,
+  levels: number
+): void {
+  if (segments.length === 0) return;
+  if (levels >= MAX_EXPAND_DEPTH) {
+    throw InvalidExpand(
+      path,
+      `Expand paths cannot exceed ${MAX_EXPAND_DEPTH} levels`
+    );
+  }
 
-    while (segments.length > 0) {
-      levels += 1;
-      if (levels > MAX_EXPAND_DEPTH) {
-        throw InvalidExpand(
-          path,
-          `Expand paths cannot exceed ${MAX_EXPAND_DEPTH} levels`
-        );
-      }
-
-      if (cursorIsList) {
-        if (segments[0] !== 'data') {
-          throw InvalidExpand(
-            path,
-            `Expand paths on a list must start with 'data'`
-          );
-        }
-        cursorIsList = false;
-        segments = segments.slice(1);
-        continue;
-      }
-
-      const leading = LeadingField(cursor, segments);
-      if (!leading) {
-        throw InvalidExpand(
-          path,
-          `'${segments[0]}' is not an expandable field of '${cursor}'`
-        );
-      }
-      cursor = leading.field.targetObject;
-      cursorIsList = Boolean(leading.field.embeddedList);
-      segments = leading.rest;
+  if (cursorIsList) {
+    if (segments[0] !== 'data') {
+      throw InvalidExpand(
+        path,
+        `Expand paths on a list must start with 'data'`
+      );
     }
+    ValidateFrom(path, segments.slice(1), cursor, false, levels + 1);
+    return;
+  }
+
+  const leading = LeadingField(cursor, segments);
+  if (!leading) {
+    throw InvalidExpand(
+      path,
+      `'${segments[0]}' is not an expandable field of '${cursor}'`
+    );
+  }
+  const { field, rest } = leading;
+  const targets = [field.targetObject].flat();
+  const failures = targets.flatMap((target) => {
+    try {
+      ValidateFrom(path, rest, target, Boolean(field.embeddedList), levels + 1);
+      return [];
+    } catch (error) {
+      return [error];
+    }
+  });
+  if (failures.length === targets.length) {
+    throw failures[0];
   }
 }
 
@@ -307,8 +327,14 @@ async function ExpandObjects(
       }
     }
 
-    if (tails.length > 0 && nextItems.length > 0) {
-      await ExpandObjects(nextItems, tails, ctx);
+    // What a field expands into can be one of several objects, and each has
+    // expandable fields of its own.
+    const byObject = new Map<unknown, AnyObject[]>();
+    for (const item of nextItems) {
+      byObject.set(item.object, [...(byObject.get(item.object) ?? []), item]);
+    }
+    for (const group of byObject.values()) {
+      await ExpandObjects(group, tails, ctx);
     }
   }
 }
@@ -342,6 +368,6 @@ function SetByPath(obj: AnyObject, path: string, value: unknown): void {
   current[parts[parts.length - 1]] = value;
 }
 
-function CacheKey(objectType: string, id: string): string {
+function CacheKey(objectType: string | string[], id: string): string {
   return `${objectType}:${id}`;
 }

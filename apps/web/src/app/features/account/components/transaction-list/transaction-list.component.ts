@@ -25,6 +25,7 @@ import {
 } from './components/index';
 
 import type { BalanceTransaction } from '@zoneless/shared-types';
+import { IdOf } from '../../../../utils';
 
 @Component({
   selector: 'app-transaction-list',
@@ -102,7 +103,7 @@ export class TransactionListComponent {
     try {
       await this.transactionService.LoadTransactionDetail(
         accountId,
-        transaction.source,
+        IdOf(transaction.source),
         transaction.type
       );
     } catch (error) {

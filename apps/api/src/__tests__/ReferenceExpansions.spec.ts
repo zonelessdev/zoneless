@@ -36,6 +36,14 @@ const COLLECTIONS: Record<
     { id: 'wa_z_seller', account: SELLER },
     { id: 'wa_z_stranger', account: OTHER_SELLER },
   ],
+  Payouts: [
+    { id: 'po_z_seller', account: SELLER },
+    { id: 'po_z_stranger', account: OTHER_SELLER },
+  ],
+  TopUps: [
+    { id: 'tu_z_platform', account: PLATFORM },
+    { id: 'tu_z_other', account: OTHER_PLATFORM },
+  ],
   Transfers: [
     { id: 'tr_z_ours', account: PLATFORM, destination: SELLER },
     { id: 'tr_z_theirs', account: OTHER_PLATFORM, destination: OTHER_SELLER },
@@ -130,6 +138,34 @@ describe('ReferenceExpansions', () => {
     expect(await Loaded(field, PLATFORM, ids)).toEqual(['tr_z_ours']);
     expect(await Loaded(field, SELLER, ids)).toEqual(['tr_z_ours']);
     expect(await Loaded(field, OTHER_SELLER, ids)).toEqual(['tr_z_theirs']);
+  });
+
+  it('gives the source of a balance transaction, whichever object it is, to an account that may read it', async () => {
+    const field = references.BalanceTransactionSource('source');
+    const ids = [
+      'po_z_seller',
+      'po_z_stranger',
+      'tr_z_ours',
+      'tr_z_theirs',
+      'tu_z_platform',
+      'tu_z_other',
+    ];
+
+    expect(field.targetObject).toEqual([
+      'charge',
+      'transfer',
+      'payout',
+      'topup',
+    ]);
+    expect(await Loaded(field, PLATFORM, ids)).toEqual([
+      'po_z_seller',
+      'tr_z_ours',
+      'tu_z_platform',
+    ]);
+    expect(await Loaded(field, SELLER, ids)).toEqual([
+      'po_z_seller',
+      'tr_z_ours',
+    ]);
   });
 
   it('asks for the charges of the platform alone', async () => {

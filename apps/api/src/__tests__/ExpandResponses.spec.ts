@@ -57,6 +57,22 @@ RegisterExpansions('account', {
   },
 });
 
+RegisterExpansions('balance_transaction', {
+  source: {
+    sourcePath: 'source',
+    targetObject: ['transfer', 'payout'],
+    BatchLoad: async (ids) =>
+      new Map(
+        ids.map((id) => [
+          id,
+          id.startsWith('tr_')
+            ? { id, object: 'transfer', destination: 'acct_z_2' }
+            : { id, object: 'payout', destination: 'wa_z_1' },
+        ])
+      ),
+  },
+});
+
 function Call(
   request: Partial<Request>,
   sent = jest.fn()
@@ -169,6 +185,42 @@ describe('ExpandResponses', () => {
     expect(() =>
       Call({ body: { expand: [`${path}.latest_transfer`] } })
     ).toThrow('Expand paths cannot exceed 5 levels');
+  });
+
+  it('expands a field into whichever of several objects its ID is of', async () => {
+    const { Answer } = Call({
+      method: 'GET',
+      path: '/balance_transactions',
+      query: { expand: ['data.source.destination'] },
+    });
+    const Transaction = (source: string) => ({
+      object: 'balance_transaction',
+      source,
+    });
+
+    expect(
+      await Answer({
+        object: 'list',
+        data: [Transaction('tr_z_1'), Transaction('po_z_1')],
+      })
+    ).toMatchObject({
+      data: [
+        // A transfer's destination can be expanded, and a payout's cannot here.
+        { source: { object: 'transfer', destination: { id: 'acct_z_2' } } },
+        { source: { object: 'payout', destination: 'wa_z_1' } },
+      ],
+    });
+  });
+
+  it('refuses a path that fits none of the objects a field can hold', () => {
+    const run = () =>
+      Call({
+        method: 'GET',
+        path: '/balance_transactions',
+        query: { expand: ['data.source.currency'] },
+      });
+
+    expect(run).toThrow("'currency' is not an expandable field of 'transfer'");
   });
 
   it('leaves the ID of an object that cannot be loaded', async () => {

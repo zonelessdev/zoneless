@@ -564,14 +564,14 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description: 'The mode of the Checkout Session.',
                 enumValues: [
                   {
-                    value: 'payment',
-                    description:
-                      'Accept a one-time USDC payment for goods or services.',
-                  },
-                  {
                     value: 'subscription',
                     description:
                       'Use Checkout to set up a recurring USDC subscription.',
+                  },
+                  {
+                    value: 'payment',
+                    description:
+                      'Accept a one-time USDC payment for goods or services.',
                   },
                   {
                     value: 'setup',

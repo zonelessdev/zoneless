@@ -9,6 +9,8 @@ import { db } from '../modules/Database';
 import { BalanceTransactionModule } from '../modules/BalanceTransaction';
 import { AccountModule } from '../modules/Account';
 import { CanAccessAccount } from '../modules/PlatformAccess';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import { RegisterExpansions } from '../utils/Expand';
 import { OptionalConnectedAccount } from '../middleware/Authorization';
 import { BalanceTransactionType } from '@zoneless/shared-types';
 
@@ -16,6 +18,10 @@ const router = express.Router();
 
 const balanceTransactionModule = new BalanceTransactionModule(db);
 const accountModule = new AccountModule(db);
+
+RegisterExpansions('balance_transaction', {
+  source: new ReferenceExpansions(db).BalanceTransactionSource('source'),
+});
 
 /**
  * GET /v1/balance_transactions

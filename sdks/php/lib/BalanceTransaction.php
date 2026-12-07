@@ -20,7 +20,7 @@ namespace Zoneless;
  * @property string $object String representing the object's type. Objects of the same type share the same value.
  * @property string $platform_account The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).
  * @property string $reporting_category A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
- * @property null|string $source The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).
+ * @property null|\Zoneless\Charge|\Zoneless\Payout|\Zoneless\Topup|\Zoneless\Transfer|string $source The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).
  * @property string $status The transaction's net funds status in the Zoneless balance.
  * @property string $type Transaction type. The most common types for Zoneless are `transfer`, `payout`, and `topup`.
  */
