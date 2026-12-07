@@ -165,7 +165,7 @@ router.post(
         destination: transfer.destination,
       });
 
-      res.status(201).json(transfer);
+      res.json(transfer);
       return;
     }
 
@@ -206,7 +206,7 @@ router.post(
       destination: transfer.destination,
     });
 
-    res.status(201).json(transfer);
+    res.json(transfer);
   })
 );
 

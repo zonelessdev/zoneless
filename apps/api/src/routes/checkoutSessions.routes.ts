@@ -103,7 +103,7 @@ router.post(
       checkoutSessionId: session.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, session));
+    res.json(await ApplyExpand(req, session));
   })
 );
 

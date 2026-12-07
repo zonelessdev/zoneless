@@ -22,7 +22,6 @@ export const SUBSCRIPTION_ITEM_OPERATIONS: ApiOperation[] = [
       'Adds a new item to an existing subscription. No existing items will be changed or replaced.',
     body: CreateSubscriptionItemSchema,
     response: { type: 'SubscriptionItem' },
-    status: 201,
     example: {
       params: {
         subscription: SUBSCRIPTION,

@@ -17,7 +17,6 @@ export const TRANSFER_OPERATIONS: ApiOperation[] = [
       'Sends funds from your platform account to a connected account. Your platform balance must have sufficient funds to cover the transfer amount, or you receive an "Insufficient Funds" error.',
     body: CreateTransferSchema,
     response: { type: 'Transfer' },
-    status: 201,
     connectedAccount: 'optional',
     notes: [
       {

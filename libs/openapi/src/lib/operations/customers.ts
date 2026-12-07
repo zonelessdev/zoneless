@@ -18,7 +18,6 @@ export const CUSTOMER_OPERATIONS: ApiOperation[] = [
     description: 'Creates a new customer object.',
     body: CreateCustomerSchema,
     response: { type: 'Customer' },
-    status: 201,
     example: { params: { name: 'Tom Jones', email: 'tomjones@example.com' } },
     returns:
       'Returns the `Customer` object after successful customer creation. Raises [an error](https://docs.zoneless.com/errors) if create parameters are invalid (for example, specifying an invalid source).',

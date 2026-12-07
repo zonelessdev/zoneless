@@ -17,7 +17,6 @@ export const PRODUCT_OPERATIONS: ApiOperation[] = [
     description: 'Creates a new product object.',
     body: CreateProductSchema,
     response: { type: 'Product' },
-    status: 201,
     example: { params: { name: 'Pro Plan' } },
     returns: 'Returns a `Product` object if the call succeeds.',
     stripeDocsUrl: 'https://docs.stripe.com/api/products/create',

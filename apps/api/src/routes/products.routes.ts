@@ -62,7 +62,7 @@ router.post(
       productId: product.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, product));
+    res.json(await ApplyExpand(req, product));
   })
 );
 

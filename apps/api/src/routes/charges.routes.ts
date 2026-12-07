@@ -87,7 +87,7 @@ router.post(
       captured: charge.captured,
     });
 
-    res.status(201).json(await ApplyExpand(req, charge));
+    res.json(await ApplyExpand(req, charge));
   })
 );
 

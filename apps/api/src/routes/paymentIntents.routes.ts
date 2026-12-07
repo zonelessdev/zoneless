@@ -85,7 +85,7 @@ router.post(
       paymentIntentId: paymentIntent.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, paymentIntent));
+    res.json(await ApplyExpand(req, paymentIntent));
   })
 );
 

@@ -166,7 +166,7 @@ router.post(
 
     Logger.info('Account created successfully', { accountId: account.id });
 
-    res.status(201).json(account);
+    res.json(account);
   })
 );
 

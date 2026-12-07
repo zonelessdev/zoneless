@@ -19,7 +19,6 @@ export const INVOICE_ITEM_OPERATIONS: ApiOperation[] = [
       'Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.',
     body: CreateInvoiceItemSchema,
     response: { type: 'InvoiceItem' },
-    status: 201,
     example: {
       params: {
         customer: 'cus_z_KmR4eUfNV2Hib',

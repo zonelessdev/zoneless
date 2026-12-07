@@ -20,7 +20,6 @@ export const PERSON_OPERATIONS: ApiOperation[] = [
       'Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.',
     body: CreatePersonSchema,
     response: { type: 'Person' },
-    status: 201,
     example: {
       path: ACCOUNT,
       params: { first_name: 'Tom', last_name: 'Jones' },

@@ -23,7 +23,6 @@ export const INVOICE_OPERATIONS: ApiOperation[] = [
       'Creates a draft invoice for a given customer. The invoice remains a draft until you finalize it, which allows you to pay or send the invoice to your customer.',
     body: CreateInvoiceSchema,
     response: { type: 'Invoice' },
-    status: 201,
     example: { params: { customer: 'cus_z_TpL8wQkR3nVmY' } },
     returns:
       'Returns the invoice object. Raises an error if the customer ID provided is invalid.',

@@ -18,7 +18,6 @@ export const WEBHOOK_ENDPOINT_OPERATIONS: ApiOperation[] = [
       "Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures.",
     body: CreateWebhookEndpointSchema,
     response: { type: 'WebhookEndpoint' },
-    status: 201,
     notes: [
       {
         variant: 'info',

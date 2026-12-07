@@ -19,7 +19,6 @@ export const CHARGE_OPERATIONS: ApiOperation[] = [
       'Creates a charge directly. This is retained for API compatibility; for new integrations, create and confirm a PaymentIntent, which creates the Charge for you.',
     body: CreateChargeSchema,
     response: { type: 'Charge' },
-    status: 201,
     notes: [
       {
         variant: 'warning',

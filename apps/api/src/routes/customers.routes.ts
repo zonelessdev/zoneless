@@ -48,7 +48,7 @@ router.post(
       customerId: customer.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, customer));
+    res.json(await ApplyExpand(req, customer));
   })
 );
 

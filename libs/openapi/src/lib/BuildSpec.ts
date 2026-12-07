@@ -266,7 +266,7 @@ function BuildOperation(
       },
     }),
     responses: {
-      [operation.status ?? 200]: {
+      200: {
         description: operation.returns ?? 'Successful response.',
         content: {
           [JSON_CONTENT]: {

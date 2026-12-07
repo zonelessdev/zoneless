@@ -87,7 +87,7 @@ router.post(
       paymentLinkId: paymentLink.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, paymentLink));
+    res.json(await ApplyExpand(req, paymentLink));
   })
 );
 

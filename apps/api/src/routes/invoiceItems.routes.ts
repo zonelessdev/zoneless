@@ -99,7 +99,7 @@ router.post(
       invoiceItemId: invoiceItem.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, invoiceItem));
+    res.json(await ApplyExpand(req, invoiceItem));
   })
 );
 
