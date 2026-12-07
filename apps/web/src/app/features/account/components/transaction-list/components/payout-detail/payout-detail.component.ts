@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 
 import { Payout, ExternalWallet } from '@zoneless/shared-types';
 import { StatusChipComponent } from '../../../../../../shared';
+import { IdOf } from '../../../../../../utils';
 
 @Component({
   selector: 'app-payout-detail',
@@ -46,7 +47,7 @@ export class PayoutDetailComponent {
   }
 
   GetDestinationId(): string {
-    return this.payout.destination;
+    return IdOf(this.payout.destination);
   }
 
   GetViewerUrl(): string | null {

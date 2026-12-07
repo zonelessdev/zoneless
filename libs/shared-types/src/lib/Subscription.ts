@@ -1,3 +1,4 @@
+import type { Account } from './Account';
 import type {
   Customer,
   CustomerDiscount,
@@ -137,7 +138,7 @@ export interface Subscription {
   /**
    * The account (if any) the charge was made on behalf of for charges associated with this subscription.
    */
-  on_behalf_of: string | null;
+  on_behalf_of: string | Account | null;
   /**
    * If specified, payment collection for this subscription is paused. The subscription status is unchanged and isn't updated to `paused`.
    */

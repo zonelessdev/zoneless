@@ -29,11 +29,22 @@ import {
   UpdateTransferSchema,
 } from '@zoneless/shared-schemas';
 import { Transfer as TransferType } from '@zoneless/shared-types';
+import { IdOf } from '../modules/Util';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
 const eventService = new EventService(db);
 const transferModule = new TransferModule(db, eventService);
+
+const references = new ReferenceExpansions(db);
+
+RegisterExpansions('transfer', {
+  balance_transaction: references.BalanceTransaction('balance_transaction'),
+  destination: references.Account('destination'),
+  source_transaction: references.Charge('source_transaction'),
+});
 const accountModule = new AccountModule(db);
 
 // Extend Request type for transfer
@@ -88,7 +99,7 @@ const requireTransferReadAccess = AsyncHandler(
       // Check if either sender or receiver belongs to this platform
       const senderAccount = await accountModule.GetAccount(transfer.account);
       const receiverAccount = await accountModule.GetAccount(
-        transfer.destination
+        IdOf(transfer.destination)
       );
 
       const canAccessSender =

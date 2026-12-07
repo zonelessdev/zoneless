@@ -71,6 +71,11 @@ export const EXPANDING_RESPONSES_PAGE: DocPage = {
           html: true,
         },
         {
+          type: 'paragraph',
+          text: "A field is left as its ID when the object it refers to no longer exists, or belongs to an account the request can't read.",
+          html: true,
+        },
+        {
           type: 'callout',
           variant: 'info',
           title: 'Stripe equivalent: ',

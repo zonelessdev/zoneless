@@ -242,7 +242,7 @@
         <div class="mb">
           <div class="bolded mb-small">Balance transaction</div>
           <app-copy-text
-            [text]="charge()!.balance_transaction!"
+            [text]="IdOf(charge()!.balance_transaction!)"
           ></app-copy-text>
         </div>
         } @if (pi.transfer_group) {

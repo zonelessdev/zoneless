@@ -8,6 +8,7 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
     from zoneless._line_item import LineItem
 
 
@@ -583,7 +584,7 @@ class PaymentLink(ZonelessObject):
     """
     Details on the state of name collection for the payment link.
     """
-    on_behalf_of: Optional[str]
+    on_behalf_of: Optional[Union[str, "Account"]]
     """
     The account on behalf of which to charge.
     """

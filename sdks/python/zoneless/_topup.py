@@ -7,6 +7,9 @@ from typing_extensions import TYPE_CHECKING, Literal
 from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
+if TYPE_CHECKING:
+    from zoneless._balance_transaction import BalanceTransaction
+
 
 class Topup(ZonelessObject):
     """
@@ -25,7 +28,7 @@ class Topup(ZonelessObject):
     """
     Amount transferred in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).
     """
-    balance_transaction: Optional[str]
+    balance_transaction: Optional[Union[str, "BalanceTransaction"]]
     """
     ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.
     """

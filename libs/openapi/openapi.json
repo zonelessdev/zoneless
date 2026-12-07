@@ -31159,7 +31159,17 @@
           },
           "balance_transaction": {
             "description": "ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "billing_details": {
             "description": "Billing information associated with the payment method at the time of the transaction.",
@@ -31206,7 +31216,17 @@
           },
           "failure_balance_transaction": {
             "description": "ID of the balance transaction that describes the reversal of the balance on your account due to payment failure.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "failure_code": {
             "description": "Error code explaining the reason for charge failure, if available.",
@@ -31245,7 +31265,17 @@
           },
           "on_behalf_of": {
             "description": "The connected account (if any) the charge was made on behalf of without triggering an automatic transfer.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "outcome": {
             "description": "Details about whether the payment was accepted, and why.",
@@ -31417,7 +31447,17 @@
           },
           "source_transfer": {
             "description": "The transfer ID which created this charge. Only present if the charge came from another Zoneless account.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Transfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "statement_descriptor": {
             "description": "Text that appears as the statement descriptor for non-card charges. Retained for API compatibility; Solana USDC transfers do not display bank statement descriptors.",
@@ -31439,7 +31479,17 @@
           },
           "transfer": {
             "description": "ID of the transfer to the destination account (only applicable if the charge was created using destination / transfer data).",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Transfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "transfer_data": {
             "description": "An optional dictionary including the account to automatically transfer to as part of a destination charge.",
@@ -35311,6 +35361,12 @@
                     "$ref": "#/components/schemas/PaymentIntent"
                   },
                   {
+                    "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TransferReversal"
+                  },
+                  {
                     "$ref": "#/components/schemas/CheckoutSession"
                   },
                   {
@@ -35327,12 +35383,6 @@
                   },
                   {
                     "$ref": "#/components/schemas/TopUp"
-                  },
-                  {
-                    "$ref": "#/components/schemas/Transfer"
-                  },
-                  {
-                    "$ref": "#/components/schemas/TransferReversal"
                   },
                   {
                     "type": "object",
@@ -36370,7 +36420,17 @@
           },
           "on_behalf_of": {
             "description": "The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "parent": {
             "description": "The parent that generated this invoice.",
@@ -38866,7 +38926,17 @@
           },
           "on_behalf_of": {
             "description": "The connected account that is the settlement merchant for this payment, when using Connect.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "payment_details": {
             "description": "Payment details for this PaymentIntent.",
@@ -39634,7 +39704,17 @@
           },
           "on_behalf_of": {
             "description": "The account on behalf of which to charge.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "optional_items": {
             "description": "The optional items presented to the customer at checkout.\n\nStripe does not publicly document the nested shape of this field.",
@@ -40145,7 +40225,17 @@
           },
           "balance_transaction": {
             "description": "ID of the balance transaction that describes the impact of this payout on the connected account's balance.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
@@ -40162,7 +40252,14 @@
           },
           "destination": {
             "description": "ID of the external wallet the payout is sent to.\n\n**Difference from Stripe:** Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (`wa_z_` prefix) representing a Solana wallet address.",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalWallet"
+              }
+            ]
           },
           "failure_code": {
             "description": "Error code that provides a reason for a payout failure, if available.",
@@ -41643,7 +41740,17 @@
           },
           "on_behalf_of": {
             "description": "The account (if any) the charge was made on behalf of for charges associated with this subscription.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "pause_collection": {
             "description": "If specified, payment collection for this subscription is paused. The subscription status is unchanged and isn't updated to `paused`.",
@@ -42762,7 +42869,17 @@
           },
           "balance_transaction": {
             "description": "ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
@@ -42955,7 +43072,17 @@
           },
           "balance_transaction": {
             "description": "Balance transaction that describes the impact of this transfer on your account balance.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created": {
             "description": "Time that this record of the transfer was first created. Measured in seconds since the Unix epoch.",
@@ -42972,7 +43099,14 @@
           },
           "destination": {
             "description": "ID of the connected account the transfer was sent to.",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              }
+            ]
           },
           "destination_payment": {
             "description": "The ID of the payment that the destination account received for the transfer.",
@@ -42999,7 +43133,17 @@
           },
           "source_transaction": {
             "description": "ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Charge"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "source_type": {
             "description": "The source balance this transfer came from.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx` source types. Zoneless only uses `wallet` for USDC transfers. The other values are accepted by the API for migration compatibility but should not be used.",

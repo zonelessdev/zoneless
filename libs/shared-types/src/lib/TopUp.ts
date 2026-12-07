@@ -1,3 +1,4 @@
+import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Top-up object representing an incoming deposit to the platform balance.
  * Follows Stripe's TopUp API structure.
@@ -16,7 +17,7 @@ export interface TopUp {
   /**
    * ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.
    */
-  balance_transaction: string | null;
+  balance_transaction: string | BalanceTransaction | null;
   /**
    * Time at which the object was created. Measured in seconds since the Unix epoch.
    * @timestamp

@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 class Event(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["event"]] = "event"
     class Data(ZonelessObject):
-        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Customer", "Subscription", "Price", "Product", "Invoice", "InvoiceItem", "PaymentIntent", "Session", "PaymentLink", ZonelessObject, "VerificationSession", "Payout", "Topup", "Transfer"]
+        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Customer", "Subscription", "Price", "Product", "Invoice", "InvoiceItem", "PaymentIntent", "Transfer", ZonelessObject, "Session", "PaymentLink", "VerificationSession", "Payout", "Topup"]
         """
         Object containing the API resource relevant to the event. For example, an `account.updated` event contains a full [Account object](https://docs.zoneless.com/accounts/object).
         """

@@ -21,6 +21,14 @@ RegisterExpansions('transfer', {
   },
 });
 
+RegisterExpansions('transfer', {
+  source_transaction: {
+    sourcePath: 'source_transaction',
+    targetObject: 'charge',
+    BatchLoad: async () => new Map(),
+  },
+});
+
 RegisterExpansions('account', {
   latest_transfer: {
     sourcePath: 'latest_transfer',
@@ -102,6 +110,13 @@ describe('ExpandResponses', () => {
         },
       },
     });
+  });
+
+  it('leaves the ID of an object that cannot be loaded', async () => {
+    const { Answer } = Call({ body: { expand: ['source_transaction'] } });
+    const funded = { ...transfer, source_transaction: 'ch_z_gone' };
+
+    expect(await Answer({ ...funded })).toEqual(funded);
   });
 
   it('passes on an error raised while the answer is sent', async () => {

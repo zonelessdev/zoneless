@@ -1,3 +1,4 @@
+import type { Account } from './Account';
 import type { Charge } from './Charge';
 import type { Customer } from './Customer';
 
@@ -385,7 +386,7 @@ export interface PaymentIntent {
     enabled: boolean;
   } | null;
   /** The connected account that is the settlement merchant for this payment, when using Connect. */
-  on_behalf_of: string | null;
+  on_behalf_of: string | Account | null;
   /** Payment details for this PaymentIntent. */
   payment_details: {
     /** A unique value to identify the customer. */

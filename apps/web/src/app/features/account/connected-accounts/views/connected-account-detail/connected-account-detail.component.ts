@@ -58,6 +58,7 @@ import {
   NeedsIdentityDocumentAction,
   ResolveAccountPayoutVolumeThresholdCents,
 } from '../../util/identity-requirements';
+import { IdOf } from '../../../../../utils';
 
 type DetailTab = 'overview' | 'payments';
 type MoneyMovementTab = 'transfers' | 'payouts';
@@ -256,10 +257,9 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
       dimmed: true,
       formatter: (item: unknown) => {
         const payout = item as Payout;
-        const wallet = this.externalWallets().find(
-          (w) => w.id === payout.destination
-        );
-        return wallet ? FormatWalletDisplay(wallet) : payout.destination || '—';
+        const destination = IdOf(payout.destination);
+        const wallet = this.externalWallets().find((w) => w.id === destination);
+        return wallet ? FormatWalletDisplay(wallet) : destination || '—';
       },
     },
     {

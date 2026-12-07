@@ -1113,6 +1113,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'string',
                 description: 'The account on behalf of which to charge.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'optional_items',

@@ -33,7 +33,7 @@ import {
   ListResult,
   TimestampFilter,
 } from '../utils/ListHelper';
-import { MergeMetadata, ValidateUpdate } from './Util';
+import { IdOf, MergeMetadata, ValidateUpdate } from './Util';
 import {
   CreatePayoutSchema,
   CreatePayoutInput,
@@ -479,7 +479,7 @@ export class PayoutModule {
         if (payout.balance_transaction) {
           await this.db.Update(
             'BalanceTransactions',
-            payout.balance_transaction,
+            IdOf(payout.balance_transaction),
             { status: 'canceled' },
             session
           );
@@ -600,7 +600,7 @@ export class PayoutModule {
 
     for (const payout of payouts) {
       const wallet = await this.externalWalletModule.GetExternalWallet(
-        payout.destination
+        IdOf(payout.destination)
       );
 
       if (!wallet) {
@@ -791,7 +791,7 @@ export class PayoutModule {
       if (payout.balance_transaction) {
         await this.db.Update(
           'BalanceTransactions',
-          payout.balance_transaction,
+          IdOf(payout.balance_transaction),
           { status: 'available' },
           session
         );
@@ -847,7 +847,7 @@ export class PayoutModule {
       if (payout.balance_transaction) {
         await this.db.Update(
           'BalanceTransactions',
-          payout.balance_transaction,
+          IdOf(payout.balance_transaction),
           { status: 'failed' },
           session
         );

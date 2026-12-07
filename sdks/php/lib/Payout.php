@@ -9,11 +9,11 @@ namespace Zoneless;
  * @property int $amount The amount (in cents) that transfers to the connected account's wallet.
  * @property int $arrival_date Date when the payout arrived at the destination wallet. Until the payout is paid, this is the time it was created.
  * @property bool $automatic Returns `true` if the payout is created by an automated payout schedule and `false` if it's requested manually via the API.
- * @property null|string $balance_transaction ID of the balance transaction that describes the impact of this payout on the connected account's balance.
+ * @property null|\Zoneless\BalanceTransaction|string $balance_transaction ID of the balance transaction that describes the impact of this payout on the connected account's balance.
  * @property int $created Time at which the object was created. Measured in seconds since the Unix epoch.
  * @property string $currency Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
  * @property null|string $description An arbitrary string attached to the object. Often useful for displaying to users.
- * @property string $destination ID of the external wallet the payout is sent to.
+ * @property \Zoneless\ExternalWallet|string $destination ID of the external wallet the payout is sent to.
  * @property null|string $failure_code Error code that provides a reason for a payout failure, if available.
  * @property null|string $failure_message Message that provides the reason for a payout failure, if available.
  * @property string $id Unique identifier for the object. Zoneless payout IDs are prefixed with `po_z_`.

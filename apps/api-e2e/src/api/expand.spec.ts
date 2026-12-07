@@ -1,4 +1,10 @@
-import { CreateClient, CreatePlatform, Platform } from '../support/Api';
+import {
+  AsAccount,
+  CreateClient,
+  CreatePayableAccount,
+  CreatePlatform,
+  Platform,
+} from '../support/Api';
 import { API_URL } from '../support/Config';
 
 /**
@@ -202,5 +208,76 @@ describe('The expand parameter', () => {
     await expect(
       api.get('/payouts', { params: { expand: ['destination'] } })
     ).rejects.toMatchObject(refused("must start with 'data'"));
+  });
+});
+
+describe('Expanding what a transfer, a payout and a top-up refer to', () => {
+  let platform: Platform;
+  let account: string;
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Expand Connect E2E');
+    await platform.api.post('/test_helpers/treasury/topups', { amount: 9000 });
+    account = await CreatePayableAccount(platform.api);
+  });
+
+  it('expands the account and the balance transaction of a transfer', async () => {
+    const { api } = platform;
+    const { data: created } = await api.post('/transfers', {
+      amount: 4000,
+      currency: 'usdc',
+      destination: account,
+      expand: ['destination', 'balance_transaction'],
+    });
+    const { data: listed } = await api.get('/transfers', {
+      params: { expand: ['data.destination'] },
+    });
+
+    for (const transfer of [created, listed.data[0]]) {
+      expect(transfer.destination).toMatchObject({
+        id: account,
+        object: 'account',
+        individual: { first_name: 'Tomas' },
+      });
+    }
+    expect(created.balance_transaction).toMatchObject({
+      object: 'balance_transaction',
+      amount: -4000,
+      source: created.id,
+    });
+  });
+
+  it('expands the wallet and the balance transaction of a payout', async () => {
+    const { api } = platform;
+    const { data: payout } = await api.post(
+      '/payouts',
+      {
+        amount: 1500,
+        currency: 'usdc',
+        expand: ['destination', 'balance_transaction'],
+      },
+      AsAccount(account)
+    );
+
+    expect(payout.destination).toMatchObject({
+      object: 'wallet',
+      account,
+    });
+    expect(payout.balance_transaction).toMatchObject({
+      object: 'balance_transaction',
+      account,
+      source: payout.id,
+    });
+  });
+
+  it('expands the balance transaction of a top-up', async () => {
+    const { data } = await platform.api.get('/topups', {
+      params: { expand: ['data.balance_transaction'] },
+    });
+
+    expect(data.data[0].balance_transaction).toMatchObject({
+      object: 'balance_transaction',
+      amount: 9000,
+    });
   });
 });

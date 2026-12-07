@@ -7,6 +7,11 @@ from typing_extensions import TYPE_CHECKING, Literal
 from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
+if TYPE_CHECKING:
+    from zoneless._account import Account
+    from zoneless._balance_transaction import BalanceTransaction
+    from zoneless._charge import Charge
+
 
 class Transfer(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["transfer"]] = "transfer"
@@ -26,7 +31,7 @@ class Transfer(ZonelessObject):
     """
     Amount in cents reversed (can be less than the amount attribute on the transfer if a partial reversal was issued).
     """
-    balance_transaction: Optional[str]
+    balance_transaction: Optional[Union[str, "BalanceTransaction"]]
     """
     Balance transaction that describes the impact of this transfer on your account balance.
     """
@@ -44,7 +49,7 @@ class Transfer(ZonelessObject):
     """
     An arbitrary string attached to the object. Often useful for displaying to users.
     """
-    destination: str
+    destination: Union[str, "Account"]
     """
     ID of the connected account the transfer was sent to.
     """
@@ -70,7 +75,7 @@ class Transfer(ZonelessObject):
     """
     Whether the transfer has been fully reversed. If the transfer is only partially reversed, this attribute will still be `false`.
     """
-    source_transaction: Optional[str]
+    source_transaction: Optional[Union[str, "Charge"]]
     """
     ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.
     """

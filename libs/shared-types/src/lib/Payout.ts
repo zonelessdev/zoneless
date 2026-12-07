@@ -1,3 +1,5 @@
+import type { ExternalWallet } from './ExternalWallet';
+import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Payout failure codes
  * These map to crypto/blockchain-specific failure reasons
@@ -78,7 +80,7 @@ export interface Payout {
   /**
    * ID of the balance transaction that describes the impact of this payout on the connected account's balance.
    */
-  balance_transaction: string | null;
+  balance_transaction: string | BalanceTransaction | null;
 
   /**
    * Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -99,7 +101,7 @@ export interface Payout {
    * ID of the external wallet the payout is sent to.
    * @remarks **Difference from Stripe:** Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (`wa_z_` prefix) representing a Solana wallet address.
    */
-  destination: string;
+  destination: string | ExternalWallet;
 
   /**
    * Error code that provides a reason for a payout failure, if available.

@@ -8,6 +8,7 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
     from zoneless._customer import Customer
     from zoneless._subscription import Subscription
 
@@ -689,7 +690,7 @@ class Invoice(ZonelessObject):
     """
     A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique `invoice_prefix` if it is specified.
     """
-    on_behalf_of: Optional[str]
+    on_behalf_of: Optional[Union[str, "Account"]]
     """
     The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.
     """

@@ -38,6 +38,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { Invoice } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 
 const router = express.Router();
 
@@ -74,7 +75,10 @@ const subscriptionModule = new SubscriptionModule(
   invoiceModule
 );
 
+const references = new ReferenceExpansions(db);
+
 RegisterExpansions('invoice', {
+  on_behalf_of: references.Account('on_behalf_of'),
   customer: {
     sourcePath: 'customer',
     targetObject: 'customer',

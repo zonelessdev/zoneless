@@ -165,6 +165,11 @@ export const CHARGES_PAGES: DocPage[] = [
                 description:
                   'ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'billing_details',
@@ -307,6 +312,11 @@ export const CHARGES_PAGES: DocPage[] = [
                 description:
                   'ID of the balance transaction that describes the reversal of the balance on your account due to payment failure.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'failure_code',
@@ -365,6 +375,11 @@ export const CHARGES_PAGES: DocPage[] = [
                 description:
                   'The connected account (if any) the charge was made on behalf of without triggering an automatic transfer.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'outcome',
@@ -996,6 +1011,11 @@ export const CHARGES_PAGES: DocPage[] = [
                 description:
                   'The transfer ID which created this charge. Only present if the charge came from another Zoneless account.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'statement_descriptor',
@@ -1031,6 +1051,11 @@ export const CHARGES_PAGES: DocPage[] = [
                 description:
                   'ID of the transfer to the destination account (only applicable if the charge was created using destination / transfer data).',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'transfer_data',

@@ -129,6 +129,11 @@ export const TOPUPS_PAGES: DocPage[] = [
                 description:
                   'ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'created',
