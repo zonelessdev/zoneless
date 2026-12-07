@@ -267,12 +267,16 @@ async function ExpandObjects(
 
     const nextItems: AnyObject[] = [];
     for (const [id, parents] of idToParents) {
-      const expanded = ctx.cache.get(CacheKey(field.targetObject, id)) ?? null;
+      const loaded = ctx.cache.get(CacheKey(field.targetObject, id)) ?? null;
       for (const parent of parents) {
+        // Each parent gets a copy of its own. A path that leads back to an
+        // object would otherwise put that object inside itself.
+        const expanded: AnyObject | null =
+          loaded && JSON.parse(JSON.stringify(loaded));
         SetByPath(parent, field.sourcePath, expanded);
-      }
-      if (expanded && tails.length > 0) {
-        nextItems.push(expanded as AnyObject);
+        if (expanded && tails.length > 0) {
+          nextItems.push(expanded);
+        }
       }
     }
 
