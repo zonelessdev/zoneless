@@ -298,6 +298,16 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
                   'The status of the verification session. Zoneless never sets <code>requires_action</code>.',
                 enumValues: [
                   {
+                    value: 'requires_input',
+                    description:
+                      'The verification has not been completed. Either the seller has not yet finished the flow, or the provider asked for another attempt.',
+                  },
+                  {
+                    value: 'processing',
+                    description:
+                      'The provider is reviewing the submitted documents or the seller is midway through the flow.',
+                  },
+                  {
                     value: 'verified',
                     description:
                       'The verification check passed and the seller is verified.',
@@ -307,17 +317,7 @@ export const IDENTITY_VERIFICATION_SESSIONS_PAGES: DocPage[] = [
                     description:
                       'The session was canceled and can no longer be used.',
                   },
-                  {
-                    value: 'processing',
-                    description:
-                      'The provider is reviewing the submitted documents or the seller is midway through the flow.',
-                  },
                   'requires_action',
-                  {
-                    value: 'requires_input',
-                    description:
-                      'The verification has not been completed. Either the seller has not yet finished the flow, or the provider asked for another attempt.',
-                  },
                 ],
               },
               {

@@ -200,12 +200,12 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   "The transaction's net funds status in the Zoneless balance.",
                 enumValues: [
                   {
-                    value: 'pending',
-                    description: 'Funds are not yet available.',
-                  },
-                  {
                     value: 'available',
                     description: 'Funds are available for use.',
+                  },
+                  {
+                    value: 'pending',
+                    description: 'Funds are not yet available.',
                   },
                 ],
               },
@@ -216,25 +216,6 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'Transaction type. The most common types for Zoneless are <code>transfer</code>, <code>payout</code>, and <code>topup</code>.',
                 enumValues: [
                   {
-                    value: 'application_fee',
-                    description: 'Platform fee collected.',
-                  },
-                  'stripe_fee',
-                  'charge',
-                  'refund',
-                  {
-                    value: 'transfer',
-                    description: 'Funds transferred to an account.',
-                  },
-                  {
-                    value: 'payout',
-                    description: 'Funds paid out to an external wallet.',
-                  },
-                  {
-                    value: 'topup',
-                    description: 'Funds added to the balance.',
-                  },
-                  {
                     value: 'adjustment',
                     description: 'Manual balance adjustment.',
                   },
@@ -242,9 +223,14 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'advance_funding',
                   'anticipation_repayment',
                   {
+                    value: 'application_fee',
+                    description: 'Platform fee collected.',
+                  },
+                  {
                     value: 'application_fee_refund',
                     description: 'Platform fee refunded.',
                   },
+                  'charge',
                   'connect_collection_transfer',
                   'contribution',
                   'payment',
@@ -252,18 +238,32 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'payment_refund',
                   'payment_reversal',
                   {
+                    value: 'payout',
+                    description: 'Funds paid out to an external wallet.',
+                  },
+                  {
                     value: 'payout_cancel',
                     description: 'A payout was canceled.',
                   },
                   { value: 'payout_failure', description: 'A payout failed.' },
+                  'refund',
                   'refund_failure',
                   'reserve_transaction',
                   'reserved_funds',
+                  'stripe_fee',
                   'stripe_fx_fee',
                   'tax_fee',
                   {
+                    value: 'topup',
+                    description: 'Funds added to the balance.',
+                  },
+                  {
                     value: 'topup_reversal',
                     description: 'A topup was reversed.',
+                  },
+                  {
+                    value: 'transfer',
+                    description: 'Funds transferred to an account.',
                   },
                   {
                     value: 'transfer_cancel',

@@ -79,7 +79,7 @@ class Transfer(ZonelessObject):
     """
     ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.
     """
-    source_type: Literal["wallet", "card", "fpx", "bank_account"]
+    source_type: Literal["card", "fpx", "bank_account", "wallet"]
     """
     The source balance this transfer came from.
     

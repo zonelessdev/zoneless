@@ -78,7 +78,7 @@ class PaymentIntent(ZonelessObject):
         """
         Legacy Sources API; safe to leave opaque.
         """
-        type: Literal["api_error", "card_error", "idempotency_error", "invalid_request_error"]
+        type: Literal["api_error", "card_error", "invalid_request_error", "idempotency_error"]
         """
         The type of error returned.
         """
@@ -440,15 +440,15 @@ class PaymentIntent(ZonelessObject):
     """
     Populated when `status` is `canceled`. Measured in seconds since the Unix epoch.
     """
-    cancellation_reason: Optional[Literal["automatic", "abandoned", "duplicate", "expired", "failed_invoice", "fraudulent", "requested_by_customer", "void_invoice"]]
+    cancellation_reason: Optional[Literal["abandoned", "automatic", "duplicate", "expired", "failed_invoice", "fraudulent", "requested_by_customer", "void_invoice"]]
     """
     Reason for cancellation of this PaymentIntent, either user-provided or generated internally.
     """
-    capture_method: Literal["manual", "automatic", "automatic_async"]
+    capture_method: Literal["automatic", "automatic_async", "manual"]
     """
     Controls when funds are captured from the customer's account.
     """
-    confirmation_method: Literal["manual", "automatic"]
+    confirmation_method: Literal["automatic", "manual"]
     """
     Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.
     """

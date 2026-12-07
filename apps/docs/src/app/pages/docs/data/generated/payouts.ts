@@ -216,20 +216,20 @@ export const PAYOUTS_PAGES: DocPage[] = [
                   'Error code that provides a reason for a payout failure, if available.',
                 nullable: true,
                 enumValues: [
-                  {
-                    value: 'insufficient_funds',
-                    description:
-                      'The connected account has insufficient funds in their balance.',
-                  },
-                  {
-                    value: 'declined',
-                    description: 'The payout was declined.',
-                  },
                   'account_closed',
                   'account_frozen',
                   {
                     value: 'could_not_process',
                     description: 'The payout could not be processed.',
+                  },
+                  {
+                    value: 'declined',
+                    description: 'The payout was declined.',
+                  },
+                  {
+                    value: 'insufficient_funds',
+                    description:
+                      'The connected account has insufficient funds in their balance.',
                   },
                   'invalid_account_number',
                   {
@@ -312,13 +312,13 @@ export const PAYOUTS_PAGES: DocPage[] = [
                 description: 'The method used to send this payout.',
                 enumValues: [
                   {
+                    value: 'standard',
+                    description: 'Standard transfer timing.',
+                  },
+                  {
                     value: 'instant',
                     description:
                       'Immediate transfer to the destination wallet. Default for Zoneless.',
-                  },
-                  {
-                    value: 'standard',
-                    description: 'Standard transfer timing.',
                   },
                 ],
                 enumNote:
@@ -352,18 +352,14 @@ export const PAYOUTS_PAGES: DocPage[] = [
                       'The payout has been created and is waiting to be sent.',
                   },
                   {
-                    value: 'failed',
-                    description:
-                      'The payout failed. Check <code>failure_code</code> and <code>failure_message</code> for details.',
-                  },
-                  {
-                    value: 'canceled',
-                    description: 'The payout was canceled before it was sent.',
-                  },
-                  {
                     value: 'processing',
                     description:
                       'The payout is being prepared for blockchain submission.',
+                  },
+                  {
+                    value: 'in_transit',
+                    description:
+                      'The payout has been submitted to the Solana blockchain and is awaiting confirmation.',
                   },
                   {
                     value: 'paid',
@@ -371,9 +367,13 @@ export const PAYOUTS_PAGES: DocPage[] = [
                       'The payout has been confirmed on the blockchain.',
                   },
                   {
-                    value: 'in_transit',
+                    value: 'failed',
                     description:
-                      'The payout has been submitted to the Solana blockchain and is awaiting confirmation.',
+                      'The payout failed. Check <code>failure_code</code> and <code>failure_message</code> for details.',
+                  },
+                  {
+                    value: 'canceled',
+                    description: 'The payout was canceled before it was sent.',
                   },
                 ],
               },
@@ -1131,7 +1131,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
                 name: 'status',
                 type: 'enum',
                 description: "Status of the broadcast: 'paid' or 'failed'",
-                enumValues: ['failed', 'paid'],
+                enumValues: ['paid', 'failed'],
               },
               {
                 name: 'viewer_url',

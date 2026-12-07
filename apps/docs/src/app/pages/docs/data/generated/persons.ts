@@ -548,16 +548,16 @@ export const PERSONS_PAGES: DocPage[] = [
                     description: 'The state of verification for the person.',
                     enumValues: [
                       {
+                        value: 'unverified',
+                        description: 'Verification has not been attempted.',
+                      },
+                      {
                         value: 'pending',
                         description: 'Verification is in progress.',
                       },
                       {
                         value: 'verified',
                         description: 'Verification was successful.',
-                      },
-                      {
-                        value: 'unverified',
-                        description: 'Verification has not been attempted.',
                       },
                     ],
                   },

@@ -3,6 +3,8 @@ export interface ListOf<T> {
   data: T[];
 }
 
+export type PayoutSpeed = 'instant' | 'standard';
+
 /** A wallet a customer can pay from. */
 export interface Wallet {
   /** Unique identifier for the object. */
@@ -27,6 +29,10 @@ export interface Wallet {
   previous: Wallet | null;
   metadata: Record<string, string>;
   payout_methods: ['standard' | 'instant'] | null;
+  /** Each value is first written above, in another order. */
+  speed: PayoutSpeed | null;
+  speeds: PayoutSpeed[];
+  review: 'verified' | 'new';
   history: ListOf<Owner>;
   limits: { daily: number } | null;
   changes: Partial<Owner | Wallet> | null;

@@ -238,11 +238,11 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                     type: 'enum',
                     description: 'The controller type.',
                     enumValues: [
-                      'account',
                       {
                         value: 'application',
                         description: 'Your platform controls the account.',
                       },
+                      'account',
                     ],
                   },
                   {
@@ -969,18 +969,18 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                 description:
                   'The Zoneless account type. For most platforms, <code>express</code> is recommended.',
                 enumValues: [
+                  'standard',
                   {
                     value: 'express',
                     description:
                       'Zoneless-hosted onboarding and dashboard. Recommended for most platforms.',
                   },
-                  'none',
-                  'standard',
                   {
                     value: 'custom',
                     description:
                       'Platform handles onboarding, Zoneless handles payouts. For advanced use cases.',
                   },
+                  'none',
                 ],
               },
               {

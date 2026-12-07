@@ -76,7 +76,7 @@ class Charge(ZonelessObject):
         
         **Note:** Field name retained for API compatibility. Prefer `user_report` for your own assessments.
         """
-        user_report: Optional[Literal["fraudulent", "safe"]]
+        user_report: Optional[Literal["safe", "fraudulent"]]
         """
         Assessment reported by you. Possible values are `safe` and `fraudulent`.
         """
@@ -139,7 +139,7 @@ class Charge(ZonelessObject):
             
             **Difference from Stripe:** Zoneless settles on Solana. Other networks are accepted for schema compatibility.
             """
-            token_currency: Optional[Literal["usdc", "phantom_cash", "usdg", "usdp", "usdsui", "usdt"]]
+            token_currency: Optional[Literal["phantom_cash", "usdc", "usdg", "usdp", "usdsui", "usdt"]]
             """
             The token currency that the transaction was sent with.
             """
@@ -643,7 +643,7 @@ class Charge(ZonelessObject):
     """
     Suffix concatenated with the account statement descriptor prefix. Retained for API compatibility.
     """
-    status: Literal["pending", "failed", "succeeded"]
+    status: Literal["succeeded", "pending", "failed"]
     """
     The status of the payment.
     """
