@@ -34,7 +34,7 @@ namespace Zoneless;
  * @property null|string $on_behalf_of The connected account (if any) the charge was made on behalf of without triggering an automatic transfer.
  * @property null|\Zoneless\ZonelessObject $outcome Details about whether the payment was accepted, and why.
  * @property bool $paid `true` if the charge succeeded, or was successfully authorized for later capture.
- * @property null|string $payment_intent ID of the PaymentIntent associated with this charge, if one exists.
+ * @property null|\Zoneless\PaymentIntent|string $payment_intent ID of the PaymentIntent associated with this charge, if one exists.
  * @property null|string $payment_method ID of the payment method used in this charge.
  * @property null|\Zoneless\ZonelessObject $payment_method_details Details about the payment method at the time of the transaction.
  * @property string $platform_account The platform account that owns this resource.

@@ -31264,7 +31264,17 @@
           },
           "payment_intent": {
             "description": "ID of the PaymentIntent associated with this charge, if one exists.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "payment_method": {
             "description": "ID of the payment method used in this charge.",
@@ -32994,7 +33004,17 @@
           },
           "invoice": {
             "description": "ID of the invoice created by the Checkout Session, if it exists.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Invoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "invoice_creation": {
             "description": "Details on the state of invoice creation for the Checkout Session.",
@@ -33205,7 +33225,17 @@
           },
           "payment_link": {
             "description": "The ID of the Payment Link that created this Session.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "payment_method_collection": {
             "description": "Configures whether a Checkout Session should collect a payment method. Defaults to `always`.",
@@ -33417,7 +33447,17 @@
           },
           "subscription": {
             "description": "The ID of the Subscription for Checkout Sessions in `subscription` mode. You can't confirm or cancel the Subscription for a Checkout Session directly; expire the Checkout Session instead.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Subscription"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "success_url": {
             "description": "The URL the customer is directed to after the payment or subscription creation is successful.",
@@ -35274,13 +35314,13 @@
                     "$ref": "#/components/schemas/CheckoutSession"
                   },
                   {
+                    "$ref": "#/components/schemas/PaymentLink"
+                  },
+                  {
                     "$ref": "#/components/schemas/ApiKey"
                   },
                   {
                     "$ref": "#/components/schemas/IdentityVerificationSession"
-                  },
-                  {
-                    "$ref": "#/components/schemas/PaymentLink"
                   },
                   {
                     "$ref": "#/components/schemas/Payout"
@@ -36929,7 +36969,17 @@
           },
           "invoice": {
             "description": "The ID of the invoice this invoice item belongs to.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Invoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "livemode": {
             "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
@@ -38527,7 +38577,17 @@
           },
           "latest_charge": {
             "description": "ID of the latest Charge created by this PaymentIntent. `null` until confirmation is attempted.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Charge"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "metadata": {
             "description": "Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.",

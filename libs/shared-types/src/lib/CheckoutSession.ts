@@ -1,3 +1,6 @@
+import type { Subscription } from './Subscription';
+import type { PaymentLink } from './PaymentLink';
+import type { Invoice } from './Invoice';
 import { Price } from './Price';
 import {
   Customer,
@@ -270,7 +273,7 @@ export interface CheckoutSession {
    */
   integration_identifier: string | null;
   /** ID of the invoice created by the Checkout Session, if it exists. */
-  invoice: string | null;
+  invoice: string | Invoice | null;
   /** Details on the state of invoice creation for the Checkout Session. */
   invoice_creation: {
     /** Indicates whether invoice creation is enabled for the Checkout Session. */
@@ -368,7 +371,7 @@ export interface CheckoutSession {
    */
   payment_intent: string | PaymentIntent | null;
   /** The ID of the Payment Link that created this Session. */
-  payment_link: string | null;
+  payment_link: string | PaymentLink | null;
   /** Configures whether a Checkout Session should collect a payment method. Defaults to `always`. */
   payment_method_collection: 'always' | 'if_required' | null;
   /**
@@ -500,7 +503,7 @@ export interface CheckoutSession {
   /**
    * The ID of the Subscription for Checkout Sessions in `subscription` mode. You can't confirm or cancel the Subscription for a Checkout Session directly; expire the Checkout Session instead.
    */
-  subscription: string | null;
+  subscription: string | Subscription | null;
   /** The URL the customer is directed to after the payment or subscription creation is successful. */
   success_url: string | null;
   /**

@@ -659,6 +659,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   "The ID of the Subscription for Checkout Sessions in <code>subscription</code> mode. You can't confirm or cancel the Subscription for a Checkout Session directly; expire the Checkout Session instead.",
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'success_url',
@@ -1822,6 +1827,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   'ID of the invoice created by the Checkout Session, if it exists.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'invoice_creation',
@@ -2033,6 +2043,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   'The ID of the Payment Link that created this Session.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'payment_method_collection',

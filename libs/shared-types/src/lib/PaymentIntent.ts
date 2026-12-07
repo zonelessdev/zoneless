@@ -1,3 +1,4 @@
+import type { Charge } from './Charge';
 import type { Customer } from './Customer';
 
 /**
@@ -210,7 +211,7 @@ export interface PaymentIntent {
    * ID of the latest Charge created by this PaymentIntent. `null` until confirmation is
    * attempted.
    */
-  latest_charge: string | null;
+  latest_charge: string | Charge | null;
   /**
    * Set of key-value pairs that you can attach to an object. Useful for storing additional
    * information in a structured format.

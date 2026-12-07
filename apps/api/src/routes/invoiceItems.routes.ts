@@ -22,6 +22,7 @@ import { CustomerModule } from '../modules/Customer';
 import { PriceModule } from '../modules/Price';
 import { ProductModule } from '../modules/Product';
 import { InvoiceItemModule } from '../modules/InvoiceItem';
+import { InvoiceModule } from '../modules/Invoice';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
@@ -51,6 +52,12 @@ RegisterExpansions('invoiceitem', {
     sourcePath: 'customer',
     targetObject: 'customer',
     BatchLoad: (ids, ctx) => customerModule.BatchGet(ids, ctx.platformAccount),
+  },
+  invoice: {
+    sourcePath: 'invoice',
+    targetObject: 'invoice',
+    BatchLoad: (ids, ctx) =>
+      new InvoiceModule(db).BatchGet(ids, ctx.platformAccount),
   },
 });
 

@@ -9,6 +9,7 @@ import { db } from '../modules/Database';
 import { EventService } from '../modules/EventService';
 import { CustomerModule } from '../modules/Customer';
 import { PaymentIntentModule } from '../modules/PaymentIntent';
+import { ChargeModule } from '../modules/Charge';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
@@ -37,6 +38,12 @@ RegisterExpansions('payment_intent', {
     sourcePath: 'customer',
     targetObject: 'customer',
     BatchLoad: (ids, ctx) => customerModule.BatchGet(ids, ctx.platformAccount),
+  },
+  latest_charge: {
+    sourcePath: 'latest_charge',
+    targetObject: 'charge',
+    BatchLoad: (ids, ctx) =>
+      new ChargeModule(db).BatchGet(ids, ctx.platformAccount),
   },
 });
 

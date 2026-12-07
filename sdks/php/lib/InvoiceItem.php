@@ -18,7 +18,7 @@ namespace Zoneless;
  * @property bool $discountable If true, discounts will apply to this invoice item. Always false for prorations.
  * @property null|string[] $discounts The discounts which apply to the invoice item, as discount IDs. Item discounts are applied before invoice discounts.
  * @property string $id Unique identifier for the object. Zoneless invoice item IDs are prefixed with `ii_z_`.
- * @property null|string $invoice The ID of the invoice this invoice item belongs to.
+ * @property null|\Zoneless\Invoice|string $invoice The ID of the invoice this invoice item belongs to.
  * @property bool $livemode Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
  * @property null|\Zoneless\ZonelessObject $metadata Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
  * @property null|int $net_amount The amount after discounts, but before credits and taxes. This field is null for discountable=true items.

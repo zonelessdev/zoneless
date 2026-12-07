@@ -9,6 +9,7 @@ from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
     from zoneless._customer import Customer
+    from zoneless._invoice import Invoice
     from zoneless._price import Price
 
 
@@ -165,7 +166,7 @@ class InvoiceItem(ZonelessObject):
     """
     The discounts which apply to the invoice item, as discount IDs. Item discounts are applied before invoice discounts.
     """
-    invoice: Optional[str]
+    invoice: Optional[Union[str, "Invoice"]]
     """
     The ID of the invoice this invoice item belongs to.
     """

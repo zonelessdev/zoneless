@@ -12,6 +12,9 @@ import { PriceModule } from '../modules/Price';
 import { ProductModule } from '../modules/Product';
 import { CustomerModule } from '../modules/Customer';
 import { PaymentIntentModule } from '../modules/PaymentIntent';
+import { InvoiceModule } from '../modules/Invoice';
+import { PaymentLinkModule } from '../modules/PaymentLink';
+import { SubscriptionModule } from '../modules/Subscription';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
@@ -50,11 +53,29 @@ RegisterExpansions('checkout.session', {
     targetObject: 'customer',
     BatchLoad: (ids, ctx) => customerModule.BatchGet(ids, ctx.platformAccount),
   },
+  invoice: {
+    sourcePath: 'invoice',
+    targetObject: 'invoice',
+    BatchLoad: (ids, ctx) =>
+      new InvoiceModule(db).BatchGet(ids, ctx.platformAccount),
+  },
   payment_intent: {
     sourcePath: 'payment_intent',
     targetObject: 'payment_intent',
     BatchLoad: (ids, ctx) =>
       paymentIntentModule.BatchGet(ids, ctx.platformAccount),
+  },
+  payment_link: {
+    sourcePath: 'payment_link',
+    targetObject: 'payment_link',
+    BatchLoad: (ids, ctx) =>
+      new PaymentLinkModule(db).BatchGet(ids, ctx.platformAccount),
+  },
+  subscription: {
+    sourcePath: 'subscription',
+    targetObject: 'subscription',
+    BatchLoad: (ids, ctx) =>
+      new SubscriptionModule(db).BatchGet(ids, ctx.platformAccount),
   },
 });
 

@@ -8,6 +8,7 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._charge import Charge
     from zoneless._customer import Customer
     from zoneless._payment_intent_amount_details_line_item import PaymentIntentAmountDetailsLineItem
 
@@ -370,7 +371,7 @@ class PaymentIntent(ZonelessObject):
     """
     The payment error encountered in the previous confirmation attempt. Cleared if the PaymentIntent is later updated.
     """
-    latest_charge: Optional[str]
+    latest_charge: Optional[Union[str, "Charge"]]
     """
     ID of the latest Charge created by this PaymentIntent. `null` until confirmation is attempted.
     """
