@@ -8,12 +8,37 @@ RegisterExpansions('transfer', {
     targetObject: 'account',
     BatchLoad: async (ids, { platformAccount }) =>
       new Map(
-        ids.map((id) => [id, { id, object: 'account', platformAccount }])
+        ids.map((id) => [
+          id,
+          {
+            id,
+            object: 'account',
+            platformAccount,
+            latest_transfer: 'tr_z_1',
+          },
+        ])
       ),
   },
 });
 
-function Call(request: Partial<Request>): {
+RegisterExpansions('account', {
+  latest_transfer: {
+    sourcePath: 'latest_transfer',
+    targetObject: 'transfer',
+    BatchLoad: async (ids) =>
+      new Map(
+        ids.map((id) => [
+          id,
+          { id, object: 'transfer', destination: 'acct_z_2' },
+        ])
+      ),
+  },
+});
+
+function Call(
+  request: Partial<Request>,
+  sent = jest.fn()
+): {
   req: Request;
   next: jest.Mock;
   Answer: (body: unknown) => Promise<unknown>;
@@ -26,7 +51,6 @@ function Call(request: Partial<Request>): {
     user: { account: 'acct_z_platform' },
     ...request,
   } as Request;
-  const sent = jest.fn();
   const res = { json: sent } as unknown as Response;
   const next = jest.fn();
   ExpandResponses(req, res, next as NextFunction);
@@ -58,8 +82,39 @@ describe('ExpandResponses', () => {
         id: 'acct_z_2',
         object: 'account',
         platformAccount: 'acct_z_platform',
+        latest_transfer: 'tr_z_1',
       },
     });
+  });
+
+  it('expands a path that leads back to an object it has expanded', async () => {
+    const { Answer } = Call({
+      body: { expand: ['destination.latest_transfer.destination'] },
+    });
+    const answer = await Answer({ ...transfer });
+
+    expect(() => JSON.stringify(answer)).not.toThrow();
+    expect(answer).toMatchObject({
+      destination: {
+        latest_transfer: {
+          id: 'tr_z_1',
+          destination: { id: 'acct_z_2', latest_transfer: 'tr_z_1' },
+        },
+      },
+    });
+  });
+
+  it('passes on an error raised while the answer is sent', async () => {
+    const failure = new Error('cannot send');
+    const { next, Answer } = Call(
+      { body: { expand: ['destination'] } },
+      jest.fn(() => {
+        throw failure;
+      })
+    );
+    await Answer({ ...transfer });
+
+    expect(next).toHaveBeenLastCalledWith(failure);
   });
 
   it('expands the fields of each object in a list', async () => {

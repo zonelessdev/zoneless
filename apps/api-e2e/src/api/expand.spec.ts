@@ -84,6 +84,23 @@ describe('The expand parameter', () => {
     expect(data.data).toEqual([]);
   });
 
+  it('expands a path that leads back to an object it has expanded', async () => {
+    const { api } = platform;
+    await api.post(`/products/${product}`, { default_price: price });
+
+    const { data } = await api.get(`/prices/${price}`, {
+      params: { expand: ['product.default_price.product'] },
+    });
+
+    expect(data.product.default_price).toMatchObject({
+      id: price,
+      product: { id: product, default_price: price },
+    });
+    // The API still answers: the request did not bring it down.
+    const { data: again } = await api.get(`/prices/${price}`);
+    expect(again.product).toBe(product);
+  });
+
   it('is read by a route that has no parameters of its own', async () => {
     const { api } = platform;
     const { data: account } = await api.post('/accounts', {

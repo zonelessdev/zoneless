@@ -58,10 +58,9 @@ export function ExpandResponses(
 
   res.json = function (body: unknown): Response {
     res.json = SendJson;
-    ApplyExpand(body, paths, req.user.account).then(
-      (expanded) => SendJson.call(res, expanded),
-      next
-    );
+    ApplyExpand(body, paths, req.user.account)
+      .then((expanded) => SendJson.call(res, expanded))
+      .catch(next);
     return res;
   };
 
