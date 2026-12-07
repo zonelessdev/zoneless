@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 const REQUESTED_DESCRIPTION =
   'Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays.';
@@ -478,6 +479,7 @@ export const CreateAccountSchema = z
       'Configuration for account control. For most Express accounts you can omit this; sensible defaults are applied.'
     ),
   })
+  .merge(ExpandableSchema)
   .partial();
 
 export type CreateAccountInput = z.infer<typeof CreateAccountSchema>;
@@ -497,6 +499,7 @@ export const UpdateAccountSchema = z
   .object({
     ...AccountWritableFields,
   })
+  .merge(ExpandableSchema)
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -535,6 +538,7 @@ export const RejectAccountSchema = z.object({
       'When `true` (the default), payouts are paused as well. Payments are always paused on reject.',
     'x-zoneless-extension': true,
   }),
+  ...ExpandableSchema.shape,
 });
 
 export type RejectAccountInput = z.infer<typeof RejectAccountSchema>;
@@ -605,6 +609,7 @@ export const ListAccountsSchema = z
       'Only return connected accounts that were created during the given date interval.'
     ),
   })
+  .merge(ExpandableSchema)
   .partial();
 
 export type ListAccountsInput = z.infer<typeof ListAccountsSchema>;

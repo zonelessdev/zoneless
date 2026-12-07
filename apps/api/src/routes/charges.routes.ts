@@ -27,7 +27,7 @@ import {
   CaptureChargeSchema,
 } from '@zoneless/shared-schemas';
 import { Charge } from '@zoneless/shared-types';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -87,7 +87,7 @@ router.post(
       captured: charge.captured,
     });
 
-    res.json(await ApplyExpand(req, charge));
+    res.json(charge);
   })
 );
 
@@ -118,7 +118,7 @@ router.post(
       amountCaptured: capturedCharge.amount_captured,
     });
 
-    res.json(await ApplyExpand(req, capturedCharge));
+    res.json(capturedCharge);
   })
 );
 
@@ -147,7 +147,7 @@ router.post(
       chargeId: updatedCharge.id,
     });
 
-    res.json(await ApplyExpand(req, updatedCharge));
+    res.json(updatedCharge);
   })
 );
 
@@ -166,7 +166,7 @@ router.get(
 
     const charge = await chargeModule.RetrieveCharge(id);
 
-    res.json(await ApplyExpand(req, charge));
+    res.json(charge);
   })
 );
 
@@ -210,7 +210,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

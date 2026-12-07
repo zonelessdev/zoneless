@@ -8,8 +8,13 @@ import type { RunBillingForPlatformInput } from './Inputs';
 
 export class Billing extends BaseResource {
   /** Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron. */
+  runForPlatform(options?: RequestExtraOptions): Promise<BillingRun>;
   runForPlatform(
     params?: RunBillingForPlatformInput,
+    options?: RequestExtraOptions
+  ): Promise<BillingRun>;
+  runForPlatform(
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<BillingRun> {
     return this.Send<BillingRun>(

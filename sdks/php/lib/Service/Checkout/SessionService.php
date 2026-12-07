@@ -65,7 +65,7 @@ class SessionService extends \Zoneless\Service\AbstractService
      * no longer access its Checkout page.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Checkout\Session

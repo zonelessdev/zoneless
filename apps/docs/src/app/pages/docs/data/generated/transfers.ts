@@ -374,6 +374,12 @@ export const TRANSFERS_PAGES: DocPage[] = [
             ],
             moreAttributes: [
               {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+              {
                 name: 'source_transaction',
                 type: 'string',
                 description:
@@ -469,6 +475,12 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 nullable: true,
               },
               {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+              {
                 name: 'metadata',
                 type: 'object',
                 description:
@@ -533,7 +545,18 @@ export const TRANSFERS_PAGES: DocPage[] = [
       {
         left: [
           { type: 'heading', level: 2, text: 'Parameters' },
-          { type: 'paragraph', text: 'No parameters.' },
+          {
+            type: 'attributes',
+            attributes: [
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+            ],
+            parameters: true,
+          },
           { type: 'heading', level: 2, text: 'Returns' },
           {
             type: 'paragraph',
@@ -637,6 +660,12 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A cursor for use in pagination. <code>ending_before</code> is an object ID that defines your place in the list. If a list request returns 100 objects starting with <code>obj_bar</code>, pass <code>ending_before=obj_bar</code> to fetch the previous page.',
+              },
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
               },
               {
                 name: 'limit',

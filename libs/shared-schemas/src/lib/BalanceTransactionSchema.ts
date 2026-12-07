@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schema for creating a balance transaction.
@@ -124,6 +125,7 @@ export const ListBalanceTransactionsSchema = z
         'Only return transactions that were paid out on the specified payout ID.'
       ),
   })
+  .merge(ExpandableSchema)
   .partial();
 
 export type ListBalanceTransactionsInput = z.infer<

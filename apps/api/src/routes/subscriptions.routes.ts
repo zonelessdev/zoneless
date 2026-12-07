@@ -36,7 +36,7 @@ import {
   UpdateSubscriptionSchema,
 } from '@zoneless/shared-schemas';
 import { Subscription } from '@zoneless/shared-types';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -145,7 +145,7 @@ router.post(
       subscriptionId: subscription.id,
     });
 
-    res.json(await ApplyExpand(req, subscription));
+    res.json(subscription);
   })
 );
 
@@ -172,7 +172,7 @@ router.post(
 
     Logger.info('Subscription migrated successfully', { subscriptionId: id });
 
-    res.json(await ApplyExpand(req, subscription));
+    res.json(subscription);
   })
 );
 
@@ -199,7 +199,7 @@ router.post(
 
     Logger.info('Subscription resumed successfully', { subscriptionId: id });
 
-    res.json(await ApplyExpand(req, subscription));
+    res.json(subscription);
   })
 );
 
@@ -218,7 +218,7 @@ router.get(
 
     const subscription = await GetOwnedSubscription(id, platformAccountId);
 
-    res.json(await ApplyExpand(req, subscription));
+    res.json(subscription);
   })
 );
 
@@ -248,7 +248,7 @@ router.post(
 
     Logger.info('Subscription updated successfully', { subscriptionId: id });
 
-    res.json(await ApplyExpand(req, subscription));
+    res.json(subscription);
   })
 );
 
@@ -275,7 +275,7 @@ router.delete(
 
     Logger.info('Subscription canceled successfully', { subscriptionId: id });
 
-    res.json(await ApplyExpand(req, subscription));
+    res.json(subscription);
   })
 );
 
@@ -351,7 +351,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

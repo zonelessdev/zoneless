@@ -6,4 +6,7 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class AccountExternalAccountRetrieveParams(TypedDict):
-    pass
+    expand: NotRequired[List[str]]
+    """
+    Specifies which fields in the response should be expanded.
+    """

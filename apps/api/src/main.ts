@@ -17,7 +17,6 @@ import { RequestLoggerWithSkip } from './middleware/RequestLogger';
 import { RequestContextMiddleware } from './middleware/RequestContext';
 import { AppError } from './utils/AppError';
 import { ERRORS } from './utils/Errors';
-import { AuthenticatedUser } from '@zoneless/shared-types';
 import {
   InitializeAppConfig,
   GetAppConfig,
@@ -32,15 +31,6 @@ import {
 } from './modules/TelemetryMonitor';
 import { AccountModule } from './modules/Account';
 import { ExternalWalletModule } from './modules/ExternalWallet';
-
-// Extend Express Request type
-declare global {
-  namespace Express {
-    interface Request {
-      user: AuthenticatedUser;
-    }
-  }
-}
 
 // Get app config (secrets will be empty until InitializeAppConfig is called)
 const appConfig = GetAppConfig();

@@ -43,9 +43,15 @@ export class SubscriptionItems extends BaseResource {
   }
 
   /** Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced. */
+  update(id: string, options?: RequestExtraOptions): Promise<SubscriptionItem>;
   update(
     id: string,
     params?: UpdateSubscriptionItemInput,
+    options?: RequestExtraOptions
+  ): Promise<SubscriptionItem>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<SubscriptionItem> {
     return this.Send<SubscriptionItem>(
@@ -59,7 +65,16 @@ export class SubscriptionItems extends BaseResource {
   /** Retrieves the subscription item with the given ID. */
   retrieve(
     id: string,
+    options?: RequestExtraOptions
+  ): Promise<SubscriptionItem>;
+  retrieve(
+    id: string,
     params?: RetrieveSubscriptionItemInput,
+    options?: RequestExtraOptions
+  ): Promise<SubscriptionItem>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<SubscriptionItem> {
     return this.Send<SubscriptionItem>(
@@ -73,7 +88,16 @@ export class SubscriptionItems extends BaseResource {
   /** Removes an item from the subscription. Removing an item does not cancel the subscription. */
   del(
     id: string,
+    options?: RequestExtraOptions
+  ): Promise<SubscriptionItemDeleted>;
+  del(
+    id: string,
     params?: DeleteSubscriptionItemInput,
+    options?: RequestExtraOptions
+  ): Promise<SubscriptionItemDeleted>;
+  del(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<SubscriptionItemDeleted> {
     return this.Send<SubscriptionItemDeleted>(

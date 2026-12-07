@@ -21,7 +21,6 @@ import {
   CreatePaymentLinkSchema,
   UpdatePaymentLinkSchema,
 } from '@zoneless/shared-schemas';
-import { ApplyExpand } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -87,7 +86,7 @@ router.post(
       paymentLinkId: paymentLink.id,
     });
 
-    res.json(await ApplyExpand(req, paymentLink));
+    res.json(paymentLink);
   })
 );
 
@@ -117,7 +116,7 @@ router.get(
       endingBefore,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 
@@ -146,7 +145,7 @@ router.post(
       paymentLinkId: updated.id,
     });
 
-    res.json(await ApplyExpand(req, updated));
+    res.json(updated);
   })
 );
 
@@ -163,7 +162,7 @@ router.get(
       req.params.id,
       platformAccountId
     );
-    res.json(await ApplyExpand(req, paymentLink));
+    res.json(paymentLink);
   })
 );
 
@@ -200,7 +199,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

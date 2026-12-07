@@ -14,7 +14,7 @@ class WebhookEndpointService extends AbstractService
     /**
      * Returns a list of your webhook endpoints.
      *
-     * @param null|array{ending_before?: string, limit?: int, starting_after?: string} $params
+     * @param null|array{ending_before?: string, expand?: string[], limit?: int, starting_after?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\WebhookEndpoint>
@@ -32,7 +32,7 @@ class WebhookEndpointService extends AbstractService
      * returned in this response; store it securely to verify webhook
      * signatures.
      *
-     * @param null|array{api_version?: string, connect?: bool, description?: string, enabled_events: string[], metadata?: null|array<string, null|string>, url: string} $params
+     * @param null|array{api_version?: string, connect?: bool, description?: string, enabled_events: string[], expand?: string[], metadata?: null|array<string, null|string>, url: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\WebhookEndpoint
@@ -65,7 +65,7 @@ class WebhookEndpointService extends AbstractService
      * Retrieves the webhook endpoint with the given ID.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\WebhookEndpoint
@@ -83,7 +83,7 @@ class WebhookEndpointService extends AbstractService
      * must be provided.
      *
      * @param string $id
-     * @param null|array{description?: null|string, disabled?: bool, enabled_events?: string[], metadata?: null|array<string, null|string>, url?: string} $params
+     * @param null|array{description?: null|string, disabled?: bool, enabled_events?: string[], expand?: string[], metadata?: null|array<string, null|string>, url?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\WebhookEndpoint

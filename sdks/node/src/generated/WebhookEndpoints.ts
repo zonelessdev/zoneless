@@ -10,6 +10,7 @@ import type { ApiListPromise } from '../ListPromise';
 import { BaseResource, type NoParameters } from '../resources/Base';
 import type {
   CreateWebhookEndpointInput,
+  ExpandableInput,
   ListWebhookEndpointsInput,
   UpdateWebhookEndpointInput,
 } from './Inputs';
@@ -29,8 +30,13 @@ export class WebhookEndpoints extends BaseResource {
   }
 
   /** Returns a list of your webhook endpoints. */
+  list(options?: RequestExtraOptions): ApiListPromise<WebhookEndpoint>;
   list(
     params?: ListWebhookEndpointsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<WebhookEndpoint>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<WebhookEndpoint> {
     return this.SendList<WebhookEndpoint>(
@@ -44,7 +50,7 @@ export class WebhookEndpoints extends BaseResource {
   retrieve(id: string, options?: RequestExtraOptions): Promise<WebhookEndpoint>;
   retrieve(
     id: string,
-    params?: NoParameters,
+    params?: ExpandableInput,
     options?: RequestExtraOptions
   ): Promise<WebhookEndpoint>;
   retrieve(
@@ -61,9 +67,15 @@ export class WebhookEndpoints extends BaseResource {
   }
 
   /** Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided. */
+  update(id: string, options?: RequestExtraOptions): Promise<WebhookEndpoint>;
   update(
     id: string,
     params?: UpdateWebhookEndpointInput,
+    options?: RequestExtraOptions
+  ): Promise<WebhookEndpoint>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<WebhookEndpoint> {
     return this.Send<WebhookEndpoint>(

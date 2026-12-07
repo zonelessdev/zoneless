@@ -14,25 +14,38 @@ import type {
 
 export class InvoiceItems extends BaseResource {
   /** Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified. */
+  create(options?: RequestExtraOptions): Promise<InvoiceItem>;
   create(
     params?: CreateInvoiceItemInput,
     options?: RequestExtraOptions
-  ): Promise<InvoiceItem> {
+  ): Promise<InvoiceItem>;
+  create(params?: object, options?: RequestExtraOptions): Promise<InvoiceItem> {
     return this.Send<InvoiceItem>('POST', `/invoiceitems`, params, options);
   }
 
   /** Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first. */
+  list(options?: RequestExtraOptions): ApiListPromise<InvoiceItem>;
   list(
     params?: ListInvoiceItemsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<InvoiceItem>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<InvoiceItem> {
     return this.SendList<InvoiceItem>(`/invoiceitems`, params, options);
   }
 
   /** Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed. */
+  update(id: string, options?: RequestExtraOptions): Promise<InvoiceItem>;
   update(
     id: string,
     params?: UpdateInvoiceItemInput,
+    options?: RequestExtraOptions
+  ): Promise<InvoiceItem>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<InvoiceItem> {
     return this.Send<InvoiceItem>(
@@ -44,9 +57,15 @@ export class InvoiceItems extends BaseResource {
   }
 
   /** Retrieves the invoice item with the given ID. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<InvoiceItem>;
   retrieve(
     id: string,
     params?: RetrieveInvoiceItemInput,
+    options?: RequestExtraOptions
+  ): Promise<InvoiceItem>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<InvoiceItem> {
     return this.Send<InvoiceItem>(

@@ -31,7 +31,7 @@ import {
   UpdateInvoiceItemSchema,
 } from '@zoneless/shared-schemas';
 import { InvoiceItem } from '@zoneless/shared-types';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -99,7 +99,7 @@ router.post(
       invoiceItemId: invoiceItem.id,
     });
 
-    res.json(await ApplyExpand(req, invoiceItem));
+    res.json(invoiceItem);
   })
 );
 
@@ -128,7 +128,7 @@ router.post(
       invoiceItemId: updated.id,
     });
 
-    res.json(await ApplyExpand(req, updated));
+    res.json(updated);
   })
 );
 
@@ -145,7 +145,7 @@ router.get(
 
     const invoiceItem = await GetOwnedInvoiceItem(id, platformAccountId);
 
-    res.json(await ApplyExpand(req, invoiceItem));
+    res.json(invoiceItem);
   })
 );
 
@@ -214,7 +214,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

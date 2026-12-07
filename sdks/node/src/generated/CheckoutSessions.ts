@@ -7,7 +7,7 @@ import type {
 } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
 import type { ApiListPromise } from '../ListPromise';
-import { BaseResource, type NoParameters } from '../resources/Base';
+import { BaseResource } from '../resources/Base';
 import type {
   CreateCheckoutSessionInput,
   ListCheckoutSessionLineItemsInput,
@@ -18,8 +18,13 @@ import type {
 
 export class CheckoutSessions extends BaseResource {
   /** Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout. */
+  create(options?: RequestExtraOptions): Promise<CheckoutSession>;
   create(
     params?: CreateCheckoutSessionInput,
+    options?: RequestExtraOptions
+  ): Promise<CheckoutSession>;
+  create(
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<CheckoutSession> {
     return this.Send<CheckoutSession>(
@@ -31,8 +36,13 @@ export class CheckoutSessions extends BaseResource {
   }
 
   /** Returns a list of Checkout Sessions. */
+  list(options?: RequestExtraOptions): ApiListPromise<CheckoutSession>;
   list(
     params?: ListCheckoutSessionsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<CheckoutSession>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<CheckoutSession> {
     return this.SendList<CheckoutSession>(
@@ -43,9 +53,15 @@ export class CheckoutSessions extends BaseResource {
   }
 
   /** Updates a Checkout Session object. You can only update Sessions that are in an `open` state. */
+  update(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
   update(
     id: string,
     params?: UpdateCheckoutSessionInput,
+    options?: RequestExtraOptions
+  ): Promise<CheckoutSession>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<CheckoutSession> {
     return this.Send<CheckoutSession>(
@@ -57,9 +73,15 @@ export class CheckoutSessions extends BaseResource {
   }
 
   /** Retrieves a Checkout Session object. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
   retrieve(
     id: string,
     params?: RetrieveCheckoutSessionInput,
+    options?: RequestExtraOptions
+  ): Promise<CheckoutSession>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<CheckoutSession> {
     return this.Send<CheckoutSession>(
@@ -74,7 +96,7 @@ export class CheckoutSessions extends BaseResource {
   expire(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
   expire(
     id: string,
-    params?: NoParameters,
+    params?: RetrieveCheckoutSessionInput,
     options?: RequestExtraOptions
   ): Promise<CheckoutSession>;
   expire(
@@ -93,7 +115,16 @@ export class CheckoutSessions extends BaseResource {
   /** Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session. */
   listLineItems(
     id: string,
+    options?: RequestExtraOptions
+  ): ApiListPromise<CheckoutSessionLineItem>;
+  listLineItems(
+    id: string,
     params?: ListCheckoutSessionLineItemsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<CheckoutSessionLineItem>;
+  listLineItems(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<CheckoutSessionLineItem> {
     return this.SendList<CheckoutSessionLineItem>(

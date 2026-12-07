@@ -6,6 +6,10 @@ from typing_extensions import Literal, NotRequired, TypedDict
 
 
 class AccountRejectParams(TypedDict):
+    expand: NotRequired[List[str]]
+    """
+    Specifies which fields in the response should be expanded.
+    """
     pause_payouts: NotRequired[bool]
     """
     When `true` (the default), payouts are paused as well. Payments are always paused on reject.

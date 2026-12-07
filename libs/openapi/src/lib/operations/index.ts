@@ -1,3 +1,4 @@
+import { ExpandableSchema } from '@zoneless/shared-schemas';
 import type { ApiOperation } from '../OpenApi';
 import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
 import { ACCOUNT_OPERATIONS } from './accounts';
@@ -23,6 +24,21 @@ import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 import { TOPUP_OPERATIONS } from './topups';
 import { TRANSFER_OPERATIONS } from './transfers';
 import { WEBHOOK_ENDPOINT_OPERATIONS } from './webhookEndpoints';
+
+/**
+ * An operation that declares no parameters still takes `expand`, as every
+ * request of Stripe's that reads or writes an object does.
+ */
+function WithExpand(operation: ApiOperation): ApiOperation {
+  const { body, extension, method, query } = operation;
+  if (method === 'delete' || extension || body || query) {
+    return operation;
+  }
+  return {
+    ...operation,
+    [method === 'get' ? 'query' : 'body']: ExpandableSchema,
+  };
+}
 
 export const OPERATIONS: ApiOperation[] = [
   ...ACCOUNT_LINK_OPERATIONS,
@@ -50,4 +66,4 @@ export const OPERATIONS: ApiOperation[] = [
   ...TOPUP_OPERATIONS,
   ...TRANSFER_OPERATIONS,
   ...WEBHOOK_ENDPOINT_OPERATIONS,
-];
+].map(WithExpand);

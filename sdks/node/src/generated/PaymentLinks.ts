@@ -26,17 +26,28 @@ export class PaymentLinks extends BaseResource {
   }
 
   /** Returns a list of your payment links. */
+  list(options?: RequestExtraOptions): ApiListPromise<PaymentLink>;
   list(
     params?: ListPaymentLinksInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<PaymentLink>;
+  list(
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<PaymentLink> {
     return this.SendList<PaymentLink>(`/payment_links`, params, options);
   }
 
   /** Updates a payment link. */
+  update(id: string, options?: RequestExtraOptions): Promise<PaymentLink>;
   update(
     id: string,
     params?: UpdatePaymentLinkInput,
+    options?: RequestExtraOptions
+  ): Promise<PaymentLink>;
+  update(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<PaymentLink> {
     return this.Send<PaymentLink>(
@@ -48,9 +59,15 @@ export class PaymentLinks extends BaseResource {
   }
 
   /** Retrieves a payment link. */
+  retrieve(id: string, options?: RequestExtraOptions): Promise<PaymentLink>;
   retrieve(
     id: string,
     params?: RetrievePaymentLinkInput,
+    options?: RequestExtraOptions
+  ): Promise<PaymentLink>;
+  retrieve(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): Promise<PaymentLink> {
     return this.Send<PaymentLink>(
@@ -64,7 +81,16 @@ export class PaymentLinks extends BaseResource {
   /** Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few. */
   listLineItems(
     id: string,
+    options?: RequestExtraOptions
+  ): ApiListPromise<CheckoutSessionLineItem>;
+  listLineItems(
+    id: string,
     params?: ListPaymentLinkLineItemsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<CheckoutSessionLineItem>;
+  listLineItems(
+    id: string,
+    params?: object,
     options?: RequestExtraOptions
   ): ApiListPromise<CheckoutSessionLineItem> {
     return this.SendList<CheckoutSessionLineItem>(

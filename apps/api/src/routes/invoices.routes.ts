@@ -37,7 +37,7 @@ import {
   VoidInvoiceSchema,
 } from '@zoneless/shared-schemas';
 import { Invoice } from '@zoneless/shared-types';
-import { ApplyExpand, RegisterExpansions } from '../utils/Expand';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -131,7 +131,7 @@ router.post(
 
     Logger.info('Invoice created successfully', { invoiceId: invoice.id });
 
-    res.json(await ApplyExpand(req, invoice));
+    res.json(invoice);
   })
 );
 
@@ -155,7 +155,7 @@ router.post(
 
     Logger.info('Invoice finalized successfully', { invoiceId: invoice.id });
 
-    res.json(await ApplyExpand(req, invoice));
+    res.json(invoice);
   })
 );
 
@@ -179,7 +179,7 @@ router.post(
 
     Logger.info('Invoice marked uncollectible', { invoiceId: invoice.id });
 
-    res.json(await ApplyExpand(req, invoice));
+    res.json(invoice);
   })
 );
 
@@ -203,7 +203,7 @@ router.post(
 
     Logger.info('Invoice paid successfully', { invoiceId: invoice.id });
 
-    res.json(await ApplyExpand(req, invoice));
+    res.json(invoice);
   })
 );
 
@@ -227,7 +227,7 @@ router.post(
 
     Logger.info('Invoice voided successfully', { invoiceId: invoice.id });
 
-    res.json(await ApplyExpand(req, invoice));
+    res.json(invoice);
   })
 );
 
@@ -254,7 +254,7 @@ router.post(
 
     Logger.info('Invoice updated successfully', { invoiceId: updated.id });
 
-    res.json(await ApplyExpand(req, updated));
+    res.json(updated);
   })
 );
 
@@ -271,7 +271,7 @@ router.get(
 
     const invoice = await GetOwnedInvoice(id, platformAccountId);
 
-    res.json(await ApplyExpand(req, invoice));
+    res.json(invoice);
   })
 );
 
@@ -353,7 +353,7 @@ router.get(
       hasMore: result.has_more,
     });
 
-    res.json(await ApplyExpand(req, result));
+    res.json(result);
   })
 );
 

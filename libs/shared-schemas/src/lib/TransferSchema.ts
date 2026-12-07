@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 const DESCRIPTION_DESCRIPTION =
   'An arbitrary string attached to the object. Often useful for displaying to users.';
@@ -52,6 +53,7 @@ export const CreateTransferSchema = z.object({
     .describe(
       'A string that identifies this transaction as part of a group. Useful for tracking transfers related to the same order.'
     ),
+  ...ExpandableSchema.shape,
 });
 
 export type CreateTransferInput = z.infer<typeof CreateTransferSchema>;
@@ -68,6 +70,7 @@ export const UpdateTransferSchema = z.object({
     .optional()
     .describe(DESCRIPTION_DESCRIPTION),
   metadata: MetadataSchema,
+  ...ExpandableSchema.shape,
 });
 
 export type UpdateTransferInput = z.infer<typeof UpdateTransferSchema>;
@@ -91,6 +94,7 @@ export const ListTransfersSchema = z.object({
   created: CreatedFilterSchema.optional().describe(
     'Only return transfers that were created during the given date interval.'
   ),
+  ...ExpandableSchema.shape,
 });
 
 export type ListTransfersInput = z.infer<typeof ListTransfersSchema>;

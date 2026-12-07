@@ -15,7 +15,7 @@ class EventService extends AbstractService
      * Lists events, going back up to 30 days. Platforms receive events for
      * themselves and all their connected accounts.
      *
-     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, limit?: int, related_object?: string, starting_after?: string, type?: string, types?: string[]} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, related_object?: string, starting_after?: string, type?: string, types?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Event>
@@ -33,7 +33,7 @@ class EventService extends AbstractService
      * in a webhook.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Event

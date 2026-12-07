@@ -16,7 +16,7 @@ class TransferService extends AbstractService
      * transfers are returned in sorted order, with the most recently created
      * transfers appearing first.
      *
-     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, destination?: string, ending_before?: string, limit?: int, starting_after?: string, transfer_group?: string} $params
+     * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, destination?: string, ending_before?: string, expand?: string[], limit?: int, starting_after?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Transfer>
@@ -33,7 +33,7 @@ class TransferService extends AbstractService
      * platform balance must have sufficient funds to cover the transfer amount,
      * or you receive an "Insufficient Funds" error.
      *
-     * @param null|array{amount: int, currency: string, description?: null|string, destination: string, metadata?: null|array<string, null|string>, source_transaction?: string, source_type?: string, transfer_group?: string} $params
+     * @param null|array{amount: int, currency: string, description?: null|string, destination: string, expand?: string[], metadata?: null|array<string, null|string>, source_transaction?: string, source_type?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Transfer
@@ -50,7 +50,7 @@ class TransferService extends AbstractService
      * ID from either a transfer creation request or the transfer list.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Transfer
@@ -68,7 +68,7 @@ class TransferService extends AbstractService
      * is created.
      *
      * @param string $id
-     * @param null|array{description?: null|string, metadata?: null|array<string, null|string>} $params
+     * @param null|array{description?: null|string, expand?: string[], metadata?: null|array<string, null|string>} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Transfer

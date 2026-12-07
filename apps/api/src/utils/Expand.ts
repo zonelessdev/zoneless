@@ -2,8 +2,8 @@
  * @fileOverview Stripe-style expandable fields.
  *
  * Resources register expansion descriptors keyed by their `object` string.
- * Routes call `ApplyExpand(req, result)` after fetching to hydrate any
- * `expand[]=...` paths in the request.
+ * The `ExpandResponses` middleware hydrates the `expand[]=...` paths of a
+ * request in what its route answers with.
  *
  * @module Expand
  */
@@ -62,17 +62,33 @@ function GetExpansion(
 }
 
 /**
- * Pull `expand` from query (`?expand[]=foo`, `?expand=foo`) or JSON body.
+ * Pull `expand` from query (`?expand[]=foo`, `?expand=foo`) or the body. It
+ * is one path or a list of them, and anything else is refused.
  */
 export function ParseExpand(req: express.Request): string[] {
-  return ParseQueryArray(req.query?.expand ?? req.body?.expand) ?? [];
+  const given = req.query?.expand ?? req.body?.expand;
+  const entries =
+    typeof given === 'object' && given !== null
+      ? Object.values(given)
+      : [given];
+  if (
+    given !== undefined &&
+    entries.some((entry) => typeof entry !== 'string')
+  ) {
+    throw new AppError(
+      'Validation Error: expand: expected a list of the fields to expand',
+      ERRORS.INVALID_REQUEST.status,
+      ERRORS.INVALID_REQUEST.type
+    );
+  }
+  return ParseQueryArray(given) ?? [];
 }
 
 /**
  * Validate every path: depth cap, list-prefix rule, and field-by-field
  * resolution through the registry.
  */
-function ValidateExpandPaths(
+export function ValidateExpandPaths(
   paths: string[],
   rootObject: string,
   isList: boolean
@@ -137,10 +153,10 @@ type AnyObject = Record<string, unknown>;
  * return the hydrated result. No-op when no paths are present.
  */
 export async function ApplyExpand<T>(
-  req: express.Request,
-  result: T
+  result: T,
+  paths: string[],
+  platformAccount: string
 ): Promise<T> {
-  const paths = ParseExpand(req);
   if (paths.length === 0) return result;
 
   const root = result as unknown as AnyObject;
@@ -153,10 +169,7 @@ export async function ApplyExpand<T>(
 
   ValidateExpandPaths(paths, innerObject, isList);
 
-  const ctx: ExpandContext = {
-    platformAccount: req.user.account,
-    cache: new Map(),
-  };
+  const ctx: ExpandContext = { platformAccount, cache: new Map() };
 
   if (isList) {
     const data = (root.data as AnyObject[]) ?? [];

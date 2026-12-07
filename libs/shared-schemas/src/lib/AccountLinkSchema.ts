@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schema for creating an AccountLink.
@@ -34,6 +35,7 @@ export const CreateAccountLinkSchema = z.object({
     .describe(
       'The URL that the user will be redirected to upon leaving or completing the linked flow.'
     ),
+  ...ExpandableSchema.shape,
 });
 
 export type CreateAccountLinkInput = z.infer<typeof CreateAccountLinkSchema>;

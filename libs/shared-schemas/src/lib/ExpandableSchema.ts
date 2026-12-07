@@ -6,3 +6,5 @@ export const ExpandableSchema = z.object({
     .optional()
     .describe('Specifies which fields in the response should be expanded.'),
 });
+
+export type ExpandableInput = z.infer<typeof ExpandableSchema>;

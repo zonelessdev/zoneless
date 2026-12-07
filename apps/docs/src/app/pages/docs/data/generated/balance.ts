@@ -185,7 +185,18 @@ export const BALANCE_PAGES: DocPage[] = [
             html: true,
           },
           { type: 'heading', level: 2, text: 'Parameters' },
-          { type: 'paragraph', text: 'No parameters.' },
+          {
+            type: 'attributes',
+            attributes: [
+              {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+            ],
+            parameters: true,
+          },
           { type: 'heading', level: 2, text: 'Returns' },
           {
             type: 'paragraph',

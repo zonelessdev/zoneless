@@ -111,6 +111,12 @@ export const ACCOUNT_LINKS_PAGES: DocPage[] = [
                 required: true,
               },
               {
+                name: 'expand',
+                type: 'array of strings',
+                description:
+                  'Specifies which fields in the response should be expanded.',
+              },
+              {
                 name: 'refresh_url',
                 type: 'string',
                 description:

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schemas for Identity VerificationSessions.
@@ -100,6 +101,7 @@ export const CreateIdentityVerificationSessionSchema = z.object({
     .describe(
       'The URL the seller is redirected to when they finish or leave the verification flow.'
     ),
+  ...ExpandableSchema.shape,
 });
 
 export type CreateIdentityVerificationSessionInput = z.infer<
@@ -120,6 +122,7 @@ export const UpdateIdentityVerificationSessionSchema = z
       'A set of updated options for the verification session.'
     ),
   })
+  .merge(ExpandableSchema)
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -154,6 +157,7 @@ export const ListIdentityVerificationSessionsSchema = z
       'Only return sessions that were created during the given date interval.'
     ),
   })
+  .merge(ExpandableSchema)
   .partial();
 
 export type ListIdentityVerificationSessionsInput = z.infer<

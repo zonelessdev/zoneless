@@ -18,7 +18,7 @@ class PayoutService extends AbstractService
      * payouts are returned in sorted order, with the most recently created
      * payouts appearing first.
      *
-     * @param null|array{arrival_date?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, destination?: string, ending_before?: string, limit?: int, starting_after?: string, status?: string} $params
+     * @param null|array{arrival_date?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, destination?: string, ending_before?: string, expand?: string[], limit?: int, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Payout>
@@ -71,7 +71,7 @@ class PayoutService extends AbstractService
      * that have already been sent to the blockchain cannot be canceled.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Payout
@@ -88,7 +88,7 @@ class PayoutService extends AbstractService
      * The connected account's balance must cover the payout amount, or you
      * receive an "Insufficient Funds" error.
      *
-     * @param null|array{amount: int, currency?: string, description?: null|string, destination?: string, metadata?: null|array<string, null|string>, method?: string, statement_descriptor?: string} $params
+     * @param null|array{amount: int, currency?: string, description?: null|string, destination?: string, expand?: string[], metadata?: null|array<string, null|string>, method?: string, statement_descriptor?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Payout
@@ -105,7 +105,7 @@ class PayoutService extends AbstractService
      * from either a payout creation request or the payout list.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Payout
@@ -121,7 +121,7 @@ class PayoutService extends AbstractService
      * Updates the specified payout. This request only accepts `metadata`.
      *
      * @param string $id
-     * @param null|array{metadata?: null|array<string, null|string>} $params
+     * @param null|array{expand?: string[], metadata?: null|array<string, null|string>} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Payout

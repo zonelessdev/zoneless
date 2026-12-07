@@ -15,7 +15,7 @@ class TopupService extends AbstractService
      * Returns a list of top-ups. The top-ups are returned in sorted order, with
      * the most recently created top-ups appearing first.
      *
-     * @param null|array{amount?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, limit?: int, starting_after?: string, status?: string} $params
+     * @param null|array{amount?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Collection<\Zoneless\Topup>
@@ -31,7 +31,7 @@ class TopupService extends AbstractService
      * Cancels a top-up. Only pending top-ups can be canceled.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Topup
@@ -69,7 +69,7 @@ class TopupService extends AbstractService
      * automatically when the check-deposits endpoint detects incoming USDC
      * transfers to your platform wallet.
      *
-     * @param null|array{amount: int, currency: string, description?: null|string, metadata?: null|array<string, null|string>, source?: string, statement_descriptor?: string, transfer_group?: string} $params
+     * @param null|array{amount: int, currency: string, description?: null|string, expand?: string[], metadata?: null|array<string, null|string>, source?: string, statement_descriptor?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Topup
@@ -85,7 +85,7 @@ class TopupService extends AbstractService
      * Retrieves the details of a top-up that has previously been created.
      *
      * @param string $id
-     * @param null|array $params
+     * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Topup
@@ -102,7 +102,7 @@ class TopupService extends AbstractService
      * are not editable by design.
      *
      * @param string $id
-     * @param null|array{description?: null|string, metadata?: null|array<string, null|string>} $params
+     * @param null|array{description?: null|string, expand?: string[], metadata?: null|array<string, null|string>} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Topup

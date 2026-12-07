@@ -1,6 +1,7 @@
 import * as express from 'express';
 import { ServeAlternativePaths } from '../middleware/AlternativePaths';
 import { ValidateApiKey } from '../middleware/AuthMiddleware';
+import { ExpandResponses } from '../middleware/ExpandResponses';
 import { IdempotencyMiddleware } from '../middleware/IdempotencyMiddleware';
 import { UsageMiddleware } from '../middleware/UsageMiddleware';
 
@@ -74,6 +75,9 @@ router.use(UsageMiddleware);
 
 // Apply Idempotency to all authenticated routes
 router.use(IdempotencyMiddleware);
+
+// Expand what a request names in `expand`, in the response of every route below
+router.use(ExpandResponses);
 
 // Account routes (core account operations)
 router.use('/accounts', accountsRouter);

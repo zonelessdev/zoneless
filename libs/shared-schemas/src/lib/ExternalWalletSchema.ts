@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { ExpandableSchema } from './ExpandableSchema';
 
 const HOLDER_TYPE_VALUES = ['individual', 'company'] as const;
 const HOLDER_NAME_DESCRIPTION =
@@ -55,6 +56,7 @@ export const CreateExternalWalletSchema = z.object({
     .optional()
     .describe(DEFAULT_FOR_CURRENCY_DESCRIPTION),
   metadata: MetadataSchema,
+  ...ExpandableSchema.shape,
 });
 
 export type CreateExternalWalletInput = z.infer<
@@ -82,6 +84,7 @@ export const UpdateExternalWalletSchema = z
       .describe(DEFAULT_FOR_CURRENCY_DESCRIPTION),
     metadata: MetadataSchema,
   })
+  .merge(ExpandableSchema)
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',
@@ -101,6 +104,7 @@ export const ListExternalWalletsSchema = z.object({
       'Only return external accounts that were created during the given date interval.',
     'x-zoneless-extension': true,
   }),
+  ...ExpandableSchema.shape,
 });
 
 export type ListExternalWalletsInput = z.infer<
