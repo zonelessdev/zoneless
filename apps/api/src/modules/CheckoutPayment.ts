@@ -19,7 +19,7 @@ import type { SubscriptionModule } from './Subscription';
 import type { PaymentIntentModule } from './PaymentIntent';
 import type { ChargeModule } from './Charge';
 import type { PaymentLinkModule } from './PaymentLink';
-import { ExpandableId } from './Util';
+import { ExpandableId, IdOf } from './Util';
 import { SolanaExplorerUrl } from './chains/Solana';
 import {
   GetSettlement,
@@ -1385,7 +1385,7 @@ export class CheckoutPaymentModule {
         transfer_data: paymentIntent?.transfer_data
           ? {
               amount: paymentIntent.transfer_data.amount,
-              destination: paymentIntent.transfer_data.destination,
+              destination: IdOf(paymentIntent.transfer_data.destination),
             }
           : null,
         transfer_group: paymentIntent?.transfer_group ?? null,

@@ -952,6 +952,11 @@ export const INVOICES_PAGES: DocPage[] = [
                         description:
                           'The connected account being referenced when <code>type</code> is <code>account</code>.',
                         nullable: true,
+                        tooltip: {
+                          label: 'Expandable',
+                          content:
+                            'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                        },
                       },
                       {
                         name: 'type',
@@ -1366,6 +1371,11 @@ export const INVOICES_PAGES: DocPage[] = [
                     description:
                       'The connected account being referenced when <code>type</code> is <code>account</code>.',
                     nullable: true,
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                   {
                     name: 'type',
@@ -2318,6 +2328,11 @@ export const INVOICES_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'The account where funds from the payment will be transferred upon payment success.',
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                 ],
               },

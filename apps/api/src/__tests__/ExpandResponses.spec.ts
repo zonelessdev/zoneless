@@ -29,6 +29,20 @@ RegisterExpansions('transfer', {
   },
 });
 
+RegisterExpansions('transfer', {
+  'transfer_data.destination': {
+    sourcePath: 'transfer_data.destination',
+    targetObject: 'account',
+    BatchLoad: async (ids) =>
+      new Map(
+        ids.map((id) => [
+          id,
+          { id, object: 'account', latest_transfer: 'tr_z_1' },
+        ])
+      ),
+  },
+});
+
 RegisterExpansions('account', {
   latest_transfer: {
     sourcePath: 'latest_transfer',
@@ -110,6 +124,51 @@ describe('ExpandResponses', () => {
         },
       },
     });
+  });
+
+  it('expands a field that is nested in the object, and a field of what it expands into', async () => {
+    const routed = { ...transfer, transfer_data: { destination: 'acct_z_3' } };
+    const { Answer } = Call({
+      body: {
+        expand: [
+          'transfer_data.destination',
+          'transfer_data.destination.latest_transfer',
+        ],
+      },
+    });
+
+    expect(await Answer(structuredClone(routed))).toMatchObject({
+      destination: 'acct_z_2',
+      transfer_data: {
+        destination: {
+          id: 'acct_z_3',
+          latest_transfer: { id: 'tr_z_1', object: 'transfer' },
+        },
+      },
+    });
+  });
+
+  it('refuses the part of an object a nested field is in', () => {
+    const run = () => Call({ body: { expand: ['transfer_data'] } });
+
+    expect(run).toThrow(
+      "'transfer_data' is not an expandable field of 'transfer'"
+    );
+  });
+
+  it('counts a nested field as one level of a path', () => {
+    const path = [
+      'transfer_data.destination',
+      'latest_transfer',
+      'transfer_data.destination',
+      'latest_transfer',
+      'transfer_data.destination',
+    ].join('.');
+
+    expect(() => Call({ body: { expand: [path] } })).not.toThrow();
+    expect(() =>
+      Call({ body: { expand: [`${path}.latest_transfer`] } })
+    ).toThrow('Expand paths cannot exceed 5 levels');
   });
 
   it('leaves the ID of an object that cannot be loaded', async () => {

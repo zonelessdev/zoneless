@@ -320,7 +320,7 @@ class PaymentIntent(ZonelessObject):
         """
         An arbitrary string attached to the transfer.
         """
-        destination: str
+        destination: Union[str, "Account"]
         """
         The account the payment is attributed to for tax reporting, and where funds are transferred after payment success.
         """

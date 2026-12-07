@@ -631,6 +631,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                         description:
                           'The connected account being referenced when type is account.',
                         nullable: true,
+                        tooltip: {
+                          label: 'Expandable',
+                          content:
+                            'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                        },
                       },
                       {
                         name: 'type',
@@ -1000,6 +1005,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                             description:
                               'The connected account being referenced when type is account.',
                             nullable: true,
+                            tooltip: {
+                              label: 'Expandable',
+                              content:
+                                'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                            },
                           },
                           {
                             name: 'type',
@@ -1384,6 +1394,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                             description:
                               'The connected account being referenced when type is account.',
                             nullable: true,
+                            tooltip: {
+                              label: 'Expandable',
+                              content:
+                                'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                            },
                           },
                           {
                             name: 'type',
@@ -1466,6 +1481,11 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'The connected account receiving the transfer.',
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                 ],
               },

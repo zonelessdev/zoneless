@@ -85,6 +85,25 @@ export function ParseExpand(req: express.Request): string[] {
 }
 
 /**
+ * The registered field a path starts with, and what is left of the path
+ * after it. A field can be nested, as `transfer_data.destination` is, so the
+ * longest name that is registered is the field.
+ */
+function LeadingField(
+  objectType: string,
+  segments: string[]
+): { name: string; field: ExpansionField; rest: string[] } | undefined {
+  for (let length = segments.length; length > 0; length--) {
+    const name = segments.slice(0, length).join('.');
+    const field = GetExpansion(objectType, name);
+    if (field) {
+      return { name, field, rest: segments.slice(length) };
+    }
+  }
+  return undefined;
+}
+
+/**
  * Validate every path: depth cap, list-prefix rule, and field-by-field
  * resolution through the registry.
  */
@@ -94,43 +113,46 @@ export function ValidateExpandPaths(
   isList: boolean
 ): void {
   for (const path of paths) {
-    const segments = path.split('.');
-    if (segments.length === 0 || segments.some((s) => s.length === 0)) {
+    let segments = path.split('.');
+    if (segments.some((s) => s.length === 0)) {
       throw InvalidExpand(path);
-    }
-    if (segments.length > MAX_EXPAND_DEPTH) {
-      throw InvalidExpand(
-        path,
-        `Expand paths cannot exceed ${MAX_EXPAND_DEPTH} levels`
-      );
     }
 
     let cursor = rootObject;
     let cursorIsList = isList;
+    let levels = 0;
 
-    for (const segment of segments) {
+    while (segments.length > 0) {
+      levels += 1;
+      if (levels > MAX_EXPAND_DEPTH) {
+        throw InvalidExpand(
+          path,
+          `Expand paths cannot exceed ${MAX_EXPAND_DEPTH} levels`
+        );
+      }
+
       if (cursorIsList) {
-        if (segment !== 'data') {
+        if (segments[0] !== 'data') {
           throw InvalidExpand(
             path,
             `Expand paths on a list must start with 'data'`
           );
         }
         cursorIsList = false;
+        segments = segments.slice(1);
         continue;
       }
 
-      const field = GetExpansion(cursor, segment);
-      if (!field) {
+      const leading = LeadingField(cursor, segments);
+      if (!leading) {
         throw InvalidExpand(
           path,
-          `'${segment}' is not an expandable field of '${cursor}'`
+          `'${segments[0]}' is not an expandable field of '${cursor}'`
         );
       }
-      cursor = field.targetObject;
-      if (field.embeddedList) {
-        cursorIsList = true;
-      }
+      cursor = leading.field.targetObject;
+      cursorIsList = Boolean(leading.field.embeddedList);
+      segments = leading.rest;
     }
   }
 }
@@ -202,20 +224,24 @@ async function ExpandObjects(
 ): Promise<void> {
   if (items.length === 0 || paths.length === 0) return;
 
+  const sampleObject = items[0].object as string | undefined;
+  if (!sampleObject) return;
+
   const groups = new Map<string, string[]>();
   for (const path of paths) {
-    const dot = path.indexOf('.');
-    const head = dot === -1 ? path : path.slice(0, dot);
-    const tail = dot === -1 ? '' : path.slice(dot + 1);
+    const segments = path.split('.');
+    const leading =
+      segments[0] === 'data'
+        ? { name: 'data', rest: segments.slice(1) }
+        : LeadingField(sampleObject, segments);
+    if (!leading) continue;
+    const { name: head, rest } = leading;
     const list = groups.get(head) ?? [];
-    if (tail) list.push(tail);
+    if (rest.length > 0) list.push(rest.join('.'));
     groups.set(head, list);
   }
 
   for (const [head, tails] of groups) {
-    const sampleObject = items[0].object as string | undefined;
-    if (!sampleObject) continue;
-
     if (head === 'data') {
       const nested: AnyObject[] = [];
       for (const item of items) {

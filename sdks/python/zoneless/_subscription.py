@@ -21,7 +21,7 @@ class Subscription(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["subscription"]] = "subscription"
     class AutomaticTax(ZonelessObject):
         class Liability(ZonelessObject):
-            account: Optional[str]
+            account: Optional[Union[str, "Account"]]
             """
             The connected account being referenced when `type` is `account`.
             """
@@ -177,7 +177,7 @@ class Subscription(ZonelessObject):
             """
 
         class Issuer(ZonelessObject):
-            account: Optional[str]
+            account: Optional[Union[str, "Account"]]
             """
             The connected account being referenced when `type` is `account`.
             """
@@ -295,7 +295,7 @@ class Subscription(ZonelessObject):
         """
         A non-negative decimal between 0 and 100, with at most two decimal places. By default, the entire amount is transferred to the destination.
         """
-        destination: str
+        destination: Union[str, "Account"]
         """
         The account where funds from the payment are transferred to upon payment success.
         """

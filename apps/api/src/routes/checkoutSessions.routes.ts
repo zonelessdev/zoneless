@@ -26,6 +26,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { CheckoutSession } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 
 const router = express.Router();
 
@@ -47,7 +48,15 @@ const checkoutSessionModule = new CheckoutSessionModule(
   paymentIntentModule
 );
 
+const references = new ReferenceExpansions(db);
+
 RegisterExpansions('checkout.session', {
+  'automatic_tax.liability.account': references.Account(
+    'automatic_tax.liability.account'
+  ),
+  'invoice_creation.invoice_data.issuer.account': references.Account(
+    'invoice_creation.invoice_data.issuer.account'
+  ),
   customer: {
     sourcePath: 'customer',
     targetObject: 'customer',

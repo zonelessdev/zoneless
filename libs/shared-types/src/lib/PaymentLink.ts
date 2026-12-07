@@ -49,7 +49,7 @@ export interface PaymentLink {
     /** The account that's liable for tax. */
     liability: {
       /** The connected account being referenced when type is account. */
-      account: string | null;
+      account: string | Account | null;
       /** Type of the account referenced. */
       type: 'account' | 'self';
     } | null;
@@ -138,7 +138,7 @@ export interface PaymentLink {
       /** The connected account that issues the invoice. */
       issuer: {
         /** The connected account being referenced when type is account. */
-        account: string | null;
+        account: string | Account | null;
         /** Type of the account referenced. */
         type: 'account' | 'self';
       } | null;
@@ -293,7 +293,7 @@ export interface PaymentLink {
      */
     amount: number | null;
     /** The connected account receiving the transfer. */
-    destination: string;
+    destination: string | Account;
   } | null;
   /** The public URL that can be shared with customers. */
   url: string;
@@ -346,7 +346,7 @@ export interface PaymentLinkSubscriptionData {
     /** The connected account that issues the invoice. */
     issuer: {
       /** The connected account being referenced when type is account. */
-      account: string | null;
+      account: string | Account | null;
       /** Type of the account referenced. */
       type: 'account' | 'self';
     };

@@ -78,6 +78,11 @@ const subscriptionModule = new SubscriptionModule(
 const references = new ReferenceExpansions(db);
 
 RegisterExpansions('invoice', {
+  'automatic_tax.liability.account': references.Account(
+    'automatic_tax.liability.account'
+  ),
+  'issuer.account': references.Account('issuer.account'),
+  'transfer_data.destination': references.Account('transfer_data.destination'),
   on_behalf_of: references.Account('on_behalf_of'),
   customer: {
     sourcePath: 'customer',

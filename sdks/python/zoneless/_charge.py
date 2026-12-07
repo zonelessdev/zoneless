@@ -468,7 +468,7 @@ class Charge(ZonelessObject):
         """
         The amount transferred to the destination account, if specified. By default, the entire charge amount is transferred.
         """
-        destination: str
+        destination: Union[str, "Account"]
         """
         ID of an existing connected account to transfer funds to.
         """

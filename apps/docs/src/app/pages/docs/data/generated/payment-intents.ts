@@ -863,6 +863,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'The account the payment is attributed to for tax reporting, and where funds are transferred after payment success.',
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                   {
                     name: 'metadata',

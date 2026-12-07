@@ -476,7 +476,7 @@ export interface PaymentIntent {
      * The account the payment is attributed to for tax reporting, and where funds are transferred
      * after payment success.
      */
-    destination: string;
+    destination: string | Account;
     /** Set of key-value pairs attached to the transfer. */
     metadata: Record<string, string> | null;
     /** Data used to populate the destination payment. */

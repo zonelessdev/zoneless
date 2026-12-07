@@ -14,7 +14,7 @@ import {
   Price as PriceType,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { MergeMetadata, ValidateUpdate } from './Util';
+import { ExpandableId, MergeMetadata, ValidateUpdate } from './Util';
 import type { PriceModule } from './Price';
 import type { ProductModule } from './Product';
 import type { CheckoutSessionModule } from './CheckoutSession';
@@ -920,7 +920,9 @@ export class PaymentLinkModule {
         liability: paymentLink.automatic_tax.liability
           ? {
               type: paymentLink.automatic_tax.liability.type,
-              account: paymentLink.automatic_tax.liability.account ?? undefined,
+              account:
+                ExpandableId(paymentLink.automatic_tax.liability.account) ??
+                undefined,
             }
           : undefined,
       },
@@ -997,8 +999,10 @@ export class PaymentLinkModule {
                         type: paymentLink.invoice_creation.invoice_data.issuer
                           .type,
                         account:
-                          paymentLink.invoice_creation.invoice_data.issuer
-                            .account ?? undefined,
+                          ExpandableId(
+                            paymentLink.invoice_creation.invoice_data.issuer
+                              .account
+                          ) ?? undefined,
                       }
                     : undefined,
                   metadata:
@@ -1070,8 +1074,10 @@ export class PaymentLinkModule {
                 type: paymentLink.subscription_data.invoice_settings.issuer
                   .type,
                 account:
-                  paymentLink.subscription_data.invoice_settings.issuer
-                    .account ?? undefined,
+                  ExpandableId(
+                    paymentLink.subscription_data.invoice_settings.issuer
+                      .account
+                  ) ?? undefined,
               },
             },
             metadata: paymentLink.subscription_data.metadata,

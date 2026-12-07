@@ -31501,7 +31501,14 @@
               },
               "destination": {
                 "description": "ID of an existing connected account to transfer funds to.",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                ]
               }
             },
             "required": ["amount", "destination"]
@@ -32623,7 +32630,17 @@
                 "properties": {
                   "account": {
                     "description": "The connected account being referenced when type is account.",
-                    "type": ["string", "null"]
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Account"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "type": {
                     "description": "Type of the account referenced.",
@@ -33117,7 +33134,17 @@
                     "properties": {
                       "account": {
                         "description": "The connected account being referenced when type is account.",
-                        "type": ["string", "null"]
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "$ref": "#/components/schemas/Account"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "type": {
                         "description": "Type of the account referenced.",
@@ -36950,7 +36977,17 @@
         "properties": {
           "account": {
             "description": "The connected account being referenced when `type` is `account`.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
             "description": "Type of the account referenced.",
@@ -38347,7 +38384,17 @@
         "properties": {
           "account": {
             "description": "The connected account being referenced when `type` is `account`.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
             "description": "Type of the account referenced.",
@@ -38425,7 +38472,14 @@
           },
           "destination": {
             "description": "The account where funds from the payment will be transferred upon payment success.",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              }
+            ]
           }
         },
         "required": ["amount", "destination"]
@@ -39066,7 +39120,14 @@
               },
               "destination": {
                 "description": "The account the payment is attributed to for tax reporting, and where funds are transferred after payment success.",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                ]
               },
               "metadata": {
                 "description": "Set of key-value pairs attached to the transfer.",
@@ -39400,7 +39461,17 @@
                 "properties": {
                   "account": {
                     "description": "The connected account being referenced when type is account.",
-                    "type": ["string", "null"]
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Account"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "type": {
                     "description": "Type of the account referenced.",
@@ -39586,7 +39657,17 @@
                     "properties": {
                       "account": {
                         "description": "The connected account being referenced when type is account.",
-                        "type": ["string", "null"]
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "$ref": "#/components/schemas/Account"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "type": {
                         "description": "Type of the account referenced.",
@@ -39893,7 +39974,14 @@
               },
               "destination": {
                 "description": "The connected account receiving the transfer.",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                ]
               }
             },
             "required": ["amount", "destination"]
@@ -40140,7 +40228,17 @@
                 "properties": {
                   "account": {
                     "description": "The connected account being referenced when type is account.",
-                    "type": ["string", "null"]
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Account"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "type": {
                     "description": "Type of the account referenced.",
@@ -42385,7 +42483,17 @@
         "properties": {
           "account": {
             "description": "The connected account being referenced when `type` is `account`.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
             "description": "Type of the account referenced.",
@@ -42793,7 +42901,17 @@
         "properties": {
           "account": {
             "description": "The connected account being referenced when `type` is `account`.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
             "description": "Type of the account referenced.",
@@ -42814,7 +42932,14 @@
           },
           "destination": {
             "description": "The account where funds from the payment are transferred to upon payment success.",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Account"
+              }
+            ]
           }
         },
         "required": ["amount_percent", "destination"]

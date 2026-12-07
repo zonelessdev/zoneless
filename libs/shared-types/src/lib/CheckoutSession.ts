@@ -1,3 +1,4 @@
+import type { Account } from './Account';
 import type { Subscription } from './Subscription';
 import type { PaymentLink } from './PaymentLink';
 import type { Invoice } from './Invoice';
@@ -66,7 +67,7 @@ export interface CheckoutSession {
      */
     liability: {
       /** The connected account being referenced when type is account. */
-      account: string | null;
+      account: string | Account | null;
       /** Type of the account referenced. */
       type: 'account' | 'self';
     } | null;
@@ -298,7 +299,7 @@ export interface CheckoutSession {
       /** The connected account that issues the invoice. */
       issuer: {
         /** The connected account being referenced when type is account. */
-        account: string | null;
+        account: string | Account | null;
         /** Type of the account referenced. */
         type: 'account' | 'self';
       } | null;

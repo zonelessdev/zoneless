@@ -264,7 +264,7 @@ export interface SubscriptionAutomaticTax {
 /** The account that's liable for tax on a subscription. */
 export interface SubscriptionTaxLiability {
   /** The connected account being referenced when `type` is `account`. */
-  account: string | null;
+  account: string | Account | null;
   /** Type of the account referenced. */
   type: 'account' | 'self';
 }
@@ -483,7 +483,7 @@ export interface SubscriptionInvoiceSettings {
 /** The connected account that issues invoices for a subscription. */
 export interface SubscriptionIssuer {
   /** The connected account being referenced when `type` is `account`. */
-  account: string | null;
+  account: string | Account | null;
   /** Type of the account referenced. */
   type: 'account' | 'self';
 }
@@ -635,7 +635,7 @@ export interface SubscriptionTransferData {
    */
   amount_percent: number | null;
   /** The account where funds from the payment are transferred to upon payment success. */
-  destination: string;
+  destination: string | Account;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
