@@ -30856,7 +30856,26 @@
           },
           "source": {
             "description": "The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Charge"
+              },
+              {
+                "$ref": "#/components/schemas/Payout"
+              },
+              {
+                "$ref": "#/components/schemas/TopUp"
+              },
+              {
+                "$ref": "#/components/schemas/Transfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "description": "The transaction's net funds status in the Zoneless balance.",
@@ -30873,30 +30892,30 @@
             "enum": [
               "application_fee",
               "stripe_fee",
+              "charge",
+              "refund",
+              "transfer",
+              "payout",
+              "topup",
               "adjustment",
               "advance",
               "advance_funding",
               "anticipation_repayment",
               "application_fee_refund",
-              "charge",
               "connect_collection_transfer",
               "contribution",
               "payment",
               "payment_failure_refund",
               "payment_refund",
               "payment_reversal",
-              "payout",
               "payout_cancel",
               "payout_failure",
-              "refund",
               "refund_failure",
               "reserve_transaction",
               "reserved_funds",
               "stripe_fx_fee",
               "tax_fee",
-              "topup",
               "topup_reversal",
-              "transfer",
               "transfer_cancel",
               "transfer_failure",
               "transfer_refund"
@@ -33230,7 +33249,7 @@
           "mode": {
             "description": "The mode of the Checkout Session.",
             "type": "string",
-            "enum": ["payment", "subscription", "setup"],
+            "enum": ["subscription", "payment", "setup"],
             "x-enumDescriptions": {
               "payment": "Accept a one-time USDC payment for goods or services.",
               "setup": "Save a customer's Solana wallet to charge them later, without collecting payment now.",
@@ -35367,6 +35386,15 @@
                     "$ref": "#/components/schemas/Charge"
                   },
                   {
+                    "$ref": "#/components/schemas/Payout"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TopUp"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
                     "$ref": "#/components/schemas/Customer"
                   },
                   {
@@ -35388,9 +35416,6 @@
                     "$ref": "#/components/schemas/PaymentIntent"
                   },
                   {
-                    "$ref": "#/components/schemas/Transfer"
-                  },
-                  {
                     "$ref": "#/components/schemas/TransferReversal"
                   },
                   {
@@ -35404,12 +35429,6 @@
                   },
                   {
                     "$ref": "#/components/schemas/IdentityVerificationSession"
-                  },
-                  {
-                    "$ref": "#/components/schemas/Payout"
-                  },
-                  {
-                    "$ref": "#/components/schemas/TopUp"
                   },
                   {
                     "type": "object",

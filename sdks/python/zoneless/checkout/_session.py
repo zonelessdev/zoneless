@@ -982,7 +982,7 @@ class Session(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
     """
-    mode: Literal["payment", "subscription", "setup"]
+    mode: Literal["subscription", "payment", "setup"]
     """
     The mode of the Checkout Session.
     """

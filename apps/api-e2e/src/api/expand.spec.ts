@@ -322,6 +322,29 @@ describe('Expanding what a transfer, a payout and a top-up refer to', () => {
     });
   });
 
+  it('expands what each balance transaction is for', async () => {
+    const { api } = platform;
+    const { data: ours } = await api.get('/balance_transactions', {
+      params: { expand: ['data.source.destination'], limit: 100 },
+    });
+    const { data: theirs } = await api.get('/balance_transactions', {
+      params: { expand: ['data.source'], type: 'payout' },
+      ...AsAccount(account),
+    });
+    const SourceOf = (type: string) =>
+      ours.data.find((each: { type: string }) => each.type === type).source;
+
+    expect(SourceOf('topup')).toMatchObject({ object: 'topup', amount: 9000 });
+    expect(SourceOf('transfer')).toMatchObject({
+      object: 'transfer',
+      destination: { id: account, object: 'account' },
+    });
+    expect(theirs.data[0].source).toMatchObject({
+      object: 'payout',
+      amount: 1500,
+    });
+  });
+
   it('expands the balance transaction of a top-up', async () => {
     const { data } = await platform.api.get('/topups', {
       params: { expand: ['data.balance_transaction'] },

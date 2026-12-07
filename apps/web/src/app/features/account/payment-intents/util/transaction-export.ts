@@ -4,6 +4,7 @@ import type {
   PaymentIntent,
 } from '@zoneless/shared-types';
 import type { ApiService } from '../../../../core';
+import { IdOf } from '../../../../utils';
 
 export const EXPORT_PAGE_SIZE = 100;
 
@@ -176,7 +177,7 @@ function BalanceTransactionRow(item: unknown): CsvValue[] {
     transaction.reporting_category,
     transaction.status,
     transaction.description,
-    transaction.source,
+    transaction.source && IdOf(transaction.source),
   ];
 }
 
