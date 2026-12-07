@@ -233,7 +233,7 @@
         <div class="mb">
           <div class="bolded mb-small">Latest charge</div>
           @if (pi.latest_charge) {
-          <app-copy-text [text]="pi.latest_charge"></app-copy-text>
+          <app-copy-text [text]="IdOf(pi.latest_charge)"></app-copy-text>
           } @else {
           <div class="dimmed">—</div>
           }

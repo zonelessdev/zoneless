@@ -24,6 +24,7 @@ import { EventsListComponent } from '../../../components';
 import { MetadataToArray } from '../../../util/metadata';
 import { MetaService } from '../../../../../core';
 import { Subscription } from 'rxjs';
+import { IdOf } from '../../../../../utils';
 
 interface TimelineEvent {
   title: string;
@@ -54,6 +55,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   private readonly metaService = inject(MetaService);
   readonly actions = inject(PaymentIntentActionsService);
   readonly MetadataToArray = MetadataToArray;
+  readonly IdOf = IdOf;
 
   paymentIntent: WritableSignal<PaymentIntent | null> = signal(null);
   charge: WritableSignal<Charge | null> = signal(null);
@@ -133,9 +135,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
       const { latest_charge: latestCharge } = paymentIntent;
       if (latestCharge) {
         try {
-          const charge = await this.chargeService.GetCharge(
-            typeof latestCharge === 'string' ? latestCharge : latestCharge.id
-          );
+          const charge = await this.chargeService.GetCharge(IdOf(latestCharge));
           this.charge.set(charge);
         } catch (error) {
           console.error('Failed to load charge:', error);
