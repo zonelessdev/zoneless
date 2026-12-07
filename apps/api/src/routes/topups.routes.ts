@@ -21,11 +21,19 @@ import { RequirePlatform } from '../middleware/Authorization';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { CreateTopUpSchema, UpdateTopUpSchema } from '@zoneless/shared-schemas';
 import { TopUp as TopUpType } from '@zoneless/shared-types';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
 const eventService = new EventService(db);
 const topUpModule = new TopUpModule(db, eventService);
+
+const references = new ReferenceExpansions(db);
+
+RegisterExpansions('topup', {
+  balance_transaction: references.BalanceTransaction('balance_transaction'),
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Platform-only utility endpoints (must be defined before :id routes)

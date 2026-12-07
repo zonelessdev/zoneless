@@ -920,6 +920,11 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                 description:
                   'The account (if any) the charge was made on behalf of for charges associated with this subscription.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'pause_collection',

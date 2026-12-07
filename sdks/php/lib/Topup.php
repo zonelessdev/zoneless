@@ -11,7 +11,7 @@ namespace Zoneless;
  * @property string $account The platform account this top-up belongs to.
  * @property int $amount Amount transferred in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).
  * @property null|int $arrival_date Unix timestamp in seconds when funds actually arrived. `null` if the top-up is still pending.
- * @property null|string $balance_transaction ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.
+ * @property null|\Zoneless\BalanceTransaction|string $balance_transaction ID of the balance transaction that describes the impact of this top-up on your account balance. May not be specified depending on status of top-up.
  * @property int $created Time at which the object was created. Measured in seconds since the Unix epoch.
  * @property string $currency Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
  * @property null|string $description An arbitrary string attached to the object. Often useful for displaying to users.

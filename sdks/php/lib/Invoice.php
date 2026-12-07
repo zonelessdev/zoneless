@@ -61,7 +61,7 @@ namespace Zoneless;
  * @property null|int $next_payment_attempt The time at which payment will next be attempted. `null` for invoices where `collection_method=send_invoice`.
  * @property null|string $number A unique, identifying string that appears on emails sent to the customer for this invoice. Starts with the customer's unique `invoice_prefix` if it is specified.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
- * @property null|string $on_behalf_of The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.
+ * @property null|\Zoneless\Account|string $on_behalf_of The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.
  * @property null|\Zoneless\ZonelessObject $parent The parent that generated this invoice.
  * @property \Zoneless\ZonelessObject $payment_settings Configuration settings for the PaymentIntent that is generated when the invoice is finalized.
  * @property \Zoneless\ZonelessObject $payments Payments list embedded on an invoice.

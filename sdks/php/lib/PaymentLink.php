@@ -31,7 +31,7 @@ namespace Zoneless;
  * @property \Zoneless\ZonelessObject $metadata Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
  * @property null|\Zoneless\ZonelessObject $name_collection Details on the state of name collection for the payment link.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
- * @property null|string $on_behalf_of The account on behalf of which to charge.
+ * @property null|\Zoneless\Account|string $on_behalf_of The account on behalf of which to charge.
  * @property null|\Zoneless\ZonelessObject[] $optional_items The optional items presented to the customer at checkout.
  * @property null|\Zoneless\ZonelessObject $payment_intent_data Parameters passed to PaymentIntent creation during checkout.
  * @property string $payment_method_collection Configuration for collecting a payment method during checkout. Defaults to `always`.

@@ -9,6 +9,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 
 import { Transfer } from '@zoneless/shared-types';
 import { StatusChipComponent } from '../../../../../../shared';
+import { IdOf } from '../../../../../../utils';
 
 @Component({
   selector: 'app-transfer-detail',
@@ -25,7 +26,7 @@ export class TransferDetailComponent {
   @Output() accountClicked = new EventEmitter<string>();
 
   OnAccountClick(): void {
-    this.accountClicked.emit(this.transfer.destination);
+    this.accountClicked.emit(IdOf(this.transfer.destination));
   }
 
   GetAmount(): number {
@@ -50,7 +51,7 @@ export class TransferDetailComponent {
   }
 
   GetDestinationId(): string {
-    return this.transfer.destination;
+    return IdOf(this.transfer.destination);
   }
 
   GetTransferGroup(): string | null {

@@ -1,3 +1,4 @@
+import type { Account } from './Account';
 import {
   Customer,
   CustomerAddress,
@@ -236,7 +237,7 @@ export interface Invoice {
   /**
    * The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.
    */
-  on_behalf_of: string | null;
+  on_behalf_of: string | Account | null;
   /** The parent that generated this invoice. */
   parent: InvoiceParent | null;
   /**

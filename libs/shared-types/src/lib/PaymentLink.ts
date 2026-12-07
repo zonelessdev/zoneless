@@ -1,3 +1,4 @@
+import type { Account } from './Account';
 import {
   CheckoutAfterCompletion,
   CheckoutCustomField,
@@ -185,7 +186,7 @@ export interface PaymentLink {
     } | null;
   } | null;
   /** The account on behalf of which to charge. */
-  on_behalf_of: string | null;
+  on_behalf_of: string | Account | null;
   /**
    * The optional items presented to the customer at checkout.
    * @remarks Stripe does not publicly document the nested shape of this field.

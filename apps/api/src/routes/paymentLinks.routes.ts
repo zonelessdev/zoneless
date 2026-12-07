@@ -21,6 +21,8 @@ import {
   CreatePaymentLinkSchema,
   UpdatePaymentLinkSchema,
 } from '@zoneless/shared-schemas';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
@@ -48,6 +50,12 @@ const paymentLinkModule = new PaymentLinkModule(
   productModule,
   checkoutSessionModule
 );
+
+const references = new ReferenceExpansions(db);
+
+RegisterExpansions('payment_link', {
+  on_behalf_of: references.Account('on_behalf_of'),
+});
 
 async function GetOwnedPaymentLink(id: string, platformAccountId: string) {
   const paymentLink = await paymentLinkModule.GetPaymentLink(id);

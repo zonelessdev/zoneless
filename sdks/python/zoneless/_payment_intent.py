@@ -8,6 +8,7 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
     from zoneless._charge import Charge
     from zoneless._customer import Customer
     from zoneless._payment_intent_amount_details_line_item import PaymentIntentAmountDetailsLineItem
@@ -471,7 +472,7 @@ class PaymentIntent(ZonelessObject):
     """
     Settings for managed payments.
     """
-    on_behalf_of: Optional[str]
+    on_behalf_of: Optional[Union[str, "Account"]]
     """
     The connected account that is the settlement merchant for this payment, when using Connect.
     """

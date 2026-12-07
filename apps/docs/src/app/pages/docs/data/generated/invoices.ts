@@ -1476,6 +1476,11 @@ export const INVOICES_PAGES: DocPage[] = [
                 description:
                   'The account (if any) for which the funds of the invoice payment are intended. If set, the invoice is presented with the branding and support information of the specified account.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'parent',

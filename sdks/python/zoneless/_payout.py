@@ -7,6 +7,10 @@ from typing_extensions import TYPE_CHECKING, Literal
 from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
+if TYPE_CHECKING:
+    from zoneless._balance_transaction import BalanceTransaction
+    from zoneless._external_wallet import ExternalWallet
+
 
 class Payout(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["payout"]] = "payout"
@@ -58,7 +62,7 @@ class Payout(ZonelessObject):
     """
     Returns `true` if the payout is created by an automated payout schedule and `false` if it's requested manually via the API.
     """
-    balance_transaction: Optional[str]
+    balance_transaction: Optional[Union[str, "BalanceTransaction"]]
     """
     ID of the balance transaction that describes the impact of this payout on the connected account's balance.
     """
@@ -76,7 +80,7 @@ class Payout(ZonelessObject):
     """
     An arbitrary string attached to the object. Often useful for displaying to users.
     """
-    destination: str
+    destination: Union[str, "ExternalWallet"]
     """
     ID of the external wallet the payout is sent to.
     

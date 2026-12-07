@@ -110,6 +110,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 description:
                   'Balance transaction that describes the impact of this transfer on your account balance.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'created',
@@ -137,6 +142,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'ID of the connected account the transfer was sent to.',
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'destination_payment',
@@ -262,6 +272,11 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 description:
                   'ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'source_type',

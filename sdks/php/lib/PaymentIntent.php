@@ -35,7 +35,7 @@ namespace Zoneless;
  * @property \Zoneless\ZonelessObject $metadata Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
  * @property null|\Zoneless\ZonelessObject $next_action If present, describes the actions your customer must take to complete the payment—for example, approving a wallet transfer.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
- * @property null|string $on_behalf_of The connected account that is the settlement merchant for this payment, when using Connect.
+ * @property null|\Zoneless\Account|string $on_behalf_of The connected account that is the settlement merchant for this payment, when using Connect.
  * @property null|\Zoneless\ZonelessObject $payment_details Payment details for this PaymentIntent.
  * @property null|string $payment_method ID of the payment method used in this PaymentIntent.
  * @property null|\Zoneless\ZonelessObject $payment_method_configuration_details Information about the payment method configuration used for this PaymentIntent.

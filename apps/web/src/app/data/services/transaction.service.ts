@@ -6,6 +6,7 @@ import {
   TopUp,
   ExternalWallet,
 } from '@zoneless/shared-types';
+import { IdOf } from '../../utils';
 
 export type TransactionType = 'transfer' | 'payout' | 'topup';
 
@@ -81,7 +82,7 @@ export class TransactionService {
           try {
             externalWallet = await this.GetExternalWallet(
               accountId,
-              payout.destination
+              IdOf(payout.destination)
             );
           } catch {
             // Wallet may not exist anymore, continue without it

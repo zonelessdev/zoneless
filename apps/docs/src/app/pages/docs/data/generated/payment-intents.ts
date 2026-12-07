@@ -629,6 +629,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 description:
                   'The connected account that is the settlement merchant for this payment, when using Connect.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'payment_method',

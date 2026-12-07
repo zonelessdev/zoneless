@@ -170,6 +170,11 @@ export const PAYOUTS_PAGES: DocPage[] = [
                 description:
                   "ID of the balance transaction that describes the impact of this payout on the connected account's balance.",
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'created',
@@ -196,6 +201,11 @@ export const PAYOUTS_PAGES: DocPage[] = [
                 name: 'destination',
                 type: 'string',
                 description: 'ID of the external wallet the payout is sent to.',
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
                 enumNote:
                   "<strong>Difference from Stripe:</strong> Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (<code>wa_z_</code> prefix) representing a Solana wallet address.",
               },

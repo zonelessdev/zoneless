@@ -29,6 +29,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { Charge } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 
 const router = express.Router();
 
@@ -36,7 +37,16 @@ const eventService = new EventService(db);
 const customerModule = new CustomerModule(db, eventService);
 const chargeModule = new ChargeModule(db, eventService, customerModule);
 
+const references = new ReferenceExpansions(db);
+
 RegisterExpansions('charge', {
+  balance_transaction: references.BalanceTransaction('balance_transaction'),
+  failure_balance_transaction: references.BalanceTransaction(
+    'failure_balance_transaction'
+  ),
+  on_behalf_of: references.Account('on_behalf_of'),
+  source_transfer: references.Transfer('source_transfer'),
+  transfer: references.Transfer('transfer'),
   customer: {
     sourcePath: 'customer',
     targetObject: 'customer',

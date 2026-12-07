@@ -20,11 +20,20 @@ import {
   BuildPayoutsBatchSchema,
   BroadcastPayoutsBatchSchema,
 } from '@zoneless/shared-schemas';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import { RegisterExpansions } from '../utils/Expand';
 
 const router = express.Router();
 
 const eventService = new EventService(db);
 const payoutModule = new PayoutModule(db, eventService);
+
+const references = new ReferenceExpansions(db);
+
+RegisterExpansions('payout', {
+  balance_transaction: references.BalanceTransaction('balance_transaction'),
+  destination: references.ExternalWallet('destination'),
+});
 
 /** Middleware to verify payout ownership and attach payout to request */
 const requirePayoutOwnership = RequireResourceOwnership({

@@ -8,8 +8,11 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
+    from zoneless._balance_transaction import BalanceTransaction
     from zoneless._customer import Customer
     from zoneless._payment_intent import PaymentIntent
+    from zoneless._transfer import Transfer
 
 
 class Charge(ZonelessObject):
@@ -502,7 +505,7 @@ class Charge(ZonelessObject):
     """
     The amount of the application fee (if any) requested for the charge, in the smallest currency unit.
     """
-    balance_transaction: Optional[str]
+    balance_transaction: Optional[Union[str, "BalanceTransaction"]]
     """
     ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).
     """
@@ -542,7 +545,7 @@ class Charge(ZonelessObject):
     """
     Whether the charge has been disputed.
     """
-    failure_balance_transaction: Optional[str]
+    failure_balance_transaction: Optional[Union[str, "BalanceTransaction"]]
     """
     ID of the balance transaction that describes the reversal of the balance on your account due to payment failure.
     """
@@ -566,7 +569,7 @@ class Charge(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.
     """
-    on_behalf_of: Optional[str]
+    on_behalf_of: Optional[Union[str, "Account"]]
     """
     The connected account (if any) the charge was made on behalf of without triggering an automatic transfer.
     """
@@ -628,7 +631,7 @@ class Charge(ZonelessObject):
     """
     Shipping information for the charge.
     """
-    source_transfer: Optional[str]
+    source_transfer: Optional[Union[str, "Transfer"]]
     """
     The transfer ID which created this charge. Only present if the charge came from another Zoneless account.
     """
@@ -644,7 +647,7 @@ class Charge(ZonelessObject):
     """
     The status of the payment.
     """
-    transfer: Optional[str]
+    transfer: Optional[Union[str, "Transfer"]]
     """
     ID of the transfer to the destination account (only applicable if the charge was created using destination / transfer data).
     """

@@ -1,3 +1,6 @@
+import type { Charge } from './Charge';
+import type { Account } from './Account';
+import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Stripe-compatible Transfer object for Zoneless Connect.
  * A Transfer is created when you move funds between accounts as part of Connect.
@@ -91,7 +94,7 @@ export interface Transfer {
   amount_reversed: number;
 
   /** Balance transaction that describes the impact of this transfer on your account balance. */
-  balance_transaction: string | null;
+  balance_transaction: string | BalanceTransaction | null;
 
   /**
    * Time that this record of the transfer was first created. Measured in seconds since the Unix epoch.
@@ -109,7 +112,7 @@ export interface Transfer {
   description: string | null;
 
   /** ID of the connected account the transfer was sent to. */
-  destination: string;
+  destination: string | Account;
 
   /** The ID of the payment that the destination account received for the transfer. */
   destination_payment: string | null;
@@ -138,7 +141,7 @@ export interface Transfer {
   /**
    * ID of the charge that was used to fund the transfer. If null, the transfer was funded from the available balance.
    */
-  source_transaction: string | null;
+  source_transaction: string | Charge | null;
 
   /**
    * The source balance this transfer came from.

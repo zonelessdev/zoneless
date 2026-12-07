@@ -22,6 +22,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { PaymentIntent } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
+import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 
 const router = express.Router();
 
@@ -33,7 +34,10 @@ const paymentIntentModule = new PaymentIntentModule(
   customerModule
 );
 
+const references = new ReferenceExpansions(db);
+
 RegisterExpansions('payment_intent', {
+  on_behalf_of: references.Account('on_behalf_of'),
   customer: {
     sourcePath: 'customer',
     targetObject: 'customer',

@@ -8,6 +8,7 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
     from zoneless._customer import Customer
     from zoneless._invoice import Invoice
     from zoneless._subscription_item import SubscriptionItem
@@ -446,7 +447,7 @@ class Subscription(ZonelessObject):
     """
     Specifies the approximate timestamp on which any pending invoice items are billed according to the schedule provided at `pending_invoice_item_interval`.
     """
-    on_behalf_of: Optional[str]
+    on_behalf_of: Optional[Union[str, "Account"]]
     """
     The account (if any) the charge was made on behalf of for charges associated with this subscription.
     """

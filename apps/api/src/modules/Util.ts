@@ -73,12 +73,16 @@ export function StripUndefined<T extends Record<string, unknown>>(
   return result;
 }
 
+/** The ID of a field that holds an ID or the object it expands into. */
+export function IdOf(value: string | { id: string }): string {
+  return typeof value === 'string' ? value : value.id;
+}
+
 /**
  * Resolve a Stripe-style expandable field to its id string.
  */
 export function ExpandableId(
   value: string | { id: string } | null | undefined
 ): string | null {
-  if (!value) return null;
-  return typeof value === 'string' ? value : value.id;
+  return value ? IdOf(value) : null;
 }

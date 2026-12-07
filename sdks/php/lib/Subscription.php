@@ -42,7 +42,7 @@ namespace Zoneless;
  * @property \Zoneless\ZonelessObject $metadata Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
  * @property null|int $next_pending_invoice_item_invoice Specifies the approximate timestamp on which any pending invoice items are billed according to the schedule provided at `pending_invoice_item_interval`.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
- * @property null|string $on_behalf_of The account (if any) the charge was made on behalf of for charges associated with this subscription.
+ * @property null|\Zoneless\Account|string $on_behalf_of The account (if any) the charge was made on behalf of for charges associated with this subscription.
  * @property null|\Zoneless\ZonelessObject $pause_collection If specified, payment collection for this subscription is paused. The subscription status is unchanged and isn't updated to `paused`.
  * @property null|\Zoneless\ZonelessObject $payment_settings Payment settings passed on to invoices created by the subscription.
  * @property null|\Zoneless\ZonelessObject $pending_invoice_item_interval Specifies an interval for how often to bill for any pending invoice items.

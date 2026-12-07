@@ -1,3 +1,6 @@
+import type { Transfer } from './Transfer';
+import type { Account } from './Account';
+import type { BalanceTransaction } from './BalanceTransaction';
 import type { PaymentIntent } from './PaymentIntent';
 import type { Customer } from './Customer';
 
@@ -427,7 +430,7 @@ export interface Charge {
    * ID of the balance transaction that describes the impact of this charge on your account
    * balance (not including refunds or disputes).
    */
-  balance_transaction: string | null;
+  balance_transaction: string | BalanceTransaction | null;
   /** Billing information associated with the payment method at the time of the transaction. */
   billing_details: ChargeBillingDetails;
   /**
@@ -460,7 +463,7 @@ export interface Charge {
    * ID of the balance transaction that describes the reversal of the balance on your account due
    * to payment failure.
    */
-  failure_balance_transaction: string | null;
+  failure_balance_transaction: string | BalanceTransaction | null;
   /** Error code explaining the reason for charge failure, if available. */
   failure_code: string | null;
   /** Message further explaining the reason for charge failure, if available. */
@@ -489,7 +492,7 @@ export interface Charge {
    * The connected account (if any) the charge was made on behalf of without triggering an
    * automatic transfer.
    */
-  on_behalf_of: string | null;
+  on_behalf_of: string | Account | null;
   /** Details about whether the payment was accepted, and why. */
   outcome: ChargeOutcome | null;
   /** `true` if the charge succeeded, or was successfully authorized for later capture. */
@@ -572,7 +575,7 @@ export interface Charge {
    * The transfer ID which created this charge. Only present if the charge came from another
    * Zoneless account.
    */
-  source_transfer: string | null;
+  source_transfer: string | Transfer | null;
   /**
    * Text that appears as the statement descriptor for non-card charges. Retained for API
    * compatibility; Solana USDC transfers do not display bank statement descriptors.
@@ -594,7 +597,7 @@ export interface Charge {
    * ID of the transfer to the destination account (only applicable if the charge was created
    * using destination / transfer data).
    */
-  transfer: string | null;
+  transfer: string | Transfer | null;
   /**
    * An optional dictionary including the account to automatically transfer to as part of a
    * destination charge.
