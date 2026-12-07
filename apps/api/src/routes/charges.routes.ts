@@ -40,6 +40,7 @@ const chargeModule = new ChargeModule(db, eventService, customerModule);
 const references = new ReferenceExpansions(db);
 
 RegisterExpansions('charge', {
+  'transfer_data.destination': references.Account('transfer_data.destination'),
   balance_transaction: references.BalanceTransaction('balance_transaction'),
   failure_balance_transaction: references.BalanceTransaction(
     'failure_balance_transaction'

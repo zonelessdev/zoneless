@@ -54,6 +54,16 @@ const paymentLinkModule = new PaymentLinkModule(
 const references = new ReferenceExpansions(db);
 
 RegisterExpansions('payment_link', {
+  'automatic_tax.liability.account': references.Account(
+    'automatic_tax.liability.account'
+  ),
+  'invoice_creation.invoice_data.issuer.account': references.Account(
+    'invoice_creation.invoice_data.issuer.account'
+  ),
+  'subscription_data.invoice_settings.issuer.account': references.Account(
+    'subscription_data.invoice_settings.issuer.account'
+  ),
+  'transfer_data.destination': references.Account('transfer_data.destination'),
   on_behalf_of: references.Account('on_behalf_of'),
 });
 

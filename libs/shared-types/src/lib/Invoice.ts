@@ -403,7 +403,7 @@ export interface InvoiceAutomaticTax {
 /** The account that's liable for tax on an invoice. */
 export interface InvoiceTaxLiability {
   /** The connected account being referenced when `type` is `account`. */
-  account: string | null;
+  account: string | Account | null;
   /** Type of the account referenced. */
   type: 'account' | 'self';
 }
@@ -457,7 +457,7 @@ export interface InvoiceFromInvoice {
 /** The connected account that issues the invoice. */
 export interface InvoiceIssuer {
   /** The connected account being referenced when `type` is `account`. */
-  account: string | null;
+  account: string | Account | null;
   /** Type of the account referenced. */
   type: 'account' | 'self';
 }
@@ -737,5 +737,5 @@ export interface InvoiceTransferData {
    */
   amount: number | null;
   /** The account where funds from the payment will be transferred upon payment success. */
-  destination: string;
+  destination: string | Account;
 }

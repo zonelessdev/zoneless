@@ -8,6 +8,7 @@ from zoneless._list_object import ListObject
 from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
+    from zoneless._account import Account
     from zoneless._customer import Customer
     from zoneless._invoice import Invoice
     from zoneless._line_item import LineItem
@@ -54,7 +55,7 @@ class Session(ZonelessObject):
 
     class AutomaticTax(ZonelessObject):
         class Liability(ZonelessObject):
-            account: Optional[str]
+            account: Optional[Union[str, "Account"]]
             """
             The connected account being referenced when type is account.
             """
@@ -482,7 +483,7 @@ class Session(ZonelessObject):
                 """
 
             class Issuer(ZonelessObject):
-                account: Optional[str]
+                account: Optional[Union[str, "Account"]]
                 """
                 The connected account being referenced when type is account.
                 """

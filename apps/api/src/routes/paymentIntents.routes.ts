@@ -37,6 +37,7 @@ const paymentIntentModule = new PaymentIntentModule(
 const references = new ReferenceExpansions(db);
 
 RegisterExpansions('payment_intent', {
+  'transfer_data.destination': references.Account('transfer_data.destination'),
   on_behalf_of: references.Account('on_behalf_of'),
   customer: {
     sourcePath: 'customer',

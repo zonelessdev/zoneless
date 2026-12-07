@@ -270,6 +270,58 @@ describe('Expanding what a transfer, a payout and a top-up refer to', () => {
     });
   });
 
+  it('expands an account that is nested in a payment intent and in an invoice', async () => {
+    const { api } = platform;
+    const { data: paymentIntent } = await api.post('/payment_intents', {
+      amount: 2600,
+      currency: 'usdc',
+      transfer_data: { destination: account },
+      expand: ['transfer_data.destination'],
+    });
+    const { data: listed } = await api.get('/payment_intents', {
+      params: { expand: ['data.transfer_data.destination'] },
+    });
+    const { data: customer } = await api.post('/customers', {
+      email: 'tomas.reyes@example.com',
+    });
+    const { data: invoice } = await api.post('/invoices', {
+      customer: customer.id,
+      collection_method: 'send_invoice',
+      days_until_due: 14,
+      issuer: { type: 'account', account },
+      expand: ['issuer.account'],
+    });
+
+    for (const each of [paymentIntent, listed.data[0]]) {
+      expect(each.transfer_data).toMatchObject({
+        destination: { id: account, object: 'account' },
+      });
+    }
+    expect(invoice.issuer).toMatchObject({
+      type: 'account',
+      account: { id: account, object: 'account' },
+    });
+  });
+
+  it('refuses the part of an object a nested field is in', async () => {
+    await expect(
+      platform.api.get('/payment_intents', {
+        params: { expand: ['data.transfer_data'] },
+      })
+    ).rejects.toMatchObject({
+      response: {
+        status: 400,
+        data: {
+          error: {
+            message: expect.stringContaining(
+              "'transfer_data' is not an expandable field of 'payment_intent'"
+            ),
+          },
+        },
+      },
+    });
+  });
+
   it('expands the balance transaction of a top-up', async () => {
     const { data } = await platform.api.get('/topups', {
       params: { expand: ['data.balance_transaction'] },

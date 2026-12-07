@@ -20,7 +20,7 @@ class Invoice(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["invoice"]] = "invoice"
     class AutomaticTax(ZonelessObject):
         class Liability(ZonelessObject):
-            account: Optional[str]
+            account: Optional[Union[str, "Account"]]
             """
             The connected account being referenced when `type` is `account`.
             """
@@ -161,7 +161,7 @@ class Invoice(ZonelessObject):
         """
 
     class Issuer(ZonelessObject):
-        account: Optional[str]
+        account: Optional[Union[str, "Account"]]
         """
         The connected account being referenced when `type` is `account`.
         """
@@ -471,7 +471,7 @@ class Invoice(ZonelessObject):
         """
         The amount that will be transferred automatically when the invoice is paid. If no amount is set, the full amount is transferred.
         """
-        destination: str
+        destination: Union[str, "Account"]
         """
         The account where funds from the payment will be transferred upon payment success.
         """

@@ -1076,6 +1076,11 @@ export const CHARGES_PAGES: DocPage[] = [
                     type: 'string',
                     description:
                       'ID of an existing connected account to transfer funds to.',
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                 ],
               },

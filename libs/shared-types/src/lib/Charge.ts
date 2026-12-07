@@ -610,7 +610,7 @@ export interface Charge {
      */
     amount: number | null;
     /** ID of an existing connected account to transfer funds to. */
-    destination: string;
+    destination: string | Account;
   } | null;
   /** A string that identifies this transaction as part of a group. */
   transfer_group: string | null;

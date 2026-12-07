@@ -46,7 +46,7 @@ class PaymentLink(ZonelessObject):
 
     class AutomaticTax(ZonelessObject):
         class Liability(ZonelessObject):
-            account: Optional[str]
+            account: Optional[Union[str, "Account"]]
             """
             The connected account being referenced when type is account.
             """
@@ -232,7 +232,7 @@ class PaymentLink(ZonelessObject):
                 """
 
             class Issuer(ZonelessObject):
-                account: Optional[str]
+                account: Optional[Union[str, "Account"]]
                 """
                 The connected account being referenced when type is account.
                 """
@@ -422,7 +422,7 @@ class PaymentLink(ZonelessObject):
     class SubscriptionData(ZonelessObject):
         class InvoiceSettings(ZonelessObject):
             class Issuer(ZonelessObject):
-                account: Optional[str]
+                account: Optional[Union[str, "Account"]]
                 """
                 The connected account being referenced when type is account.
                 """
@@ -483,7 +483,7 @@ class PaymentLink(ZonelessObject):
         """
         The amount in the smallest currency unit that will be transferred to the destination account. By default, the entire amount is transferred.
         """
-        destination: str
+        destination: Union[str, "Account"]
         """
         The connected account receiving the transfer.
         """
