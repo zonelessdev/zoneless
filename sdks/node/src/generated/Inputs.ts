@@ -1372,7 +1372,6 @@ export type CreatePersonInput = {
 
 export type CreatePriceInput = {
   currency: string;
-  unit_amount: number;
   active?: boolean | undefined;
   metadata?: Record<string, string> | null | undefined;
   nickname?: string | null | undefined;
@@ -1387,6 +1386,7 @@ export type CreatePriceInput = {
       }
     | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
+  unit_amount?: number | undefined;
   billing_scheme?: 'per_unit' | 'tiered' | undefined;
   currency_options?:
     | Record<
@@ -1395,16 +1395,16 @@ export type CreatePriceInput = {
           custom_unit_amount?:
             | {
                 enabled: boolean;
-                maximum: number;
-                minimum: number;
-                preset: number;
+                maximum?: number | undefined;
+                minimum?: number | undefined;
+                preset?: number | undefined;
               }
             | undefined;
           tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
           tiers?:
             | {
-                flat_amount: number;
                 up_to: number;
+                flat_amount?: number | undefined;
                 flat_amount_decimal?: string | undefined;
                 unit_amount?: number | undefined;
                 unit_amount_decimal?: string | undefined;
@@ -1416,7 +1416,12 @@ export type CreatePriceInput = {
       >
     | undefined;
   custom_unit_amount?:
-    | { enabled: boolean; maximum: number; minimum: number; preset: number }
+    | {
+        enabled: boolean;
+        maximum?: number | undefined;
+        minimum?: number | undefined;
+        preset?: number | undefined;
+      }
     | undefined;
   lookup_key?: string | null | undefined;
   product_data?:
@@ -1437,8 +1442,8 @@ export type CreatePriceInput = {
     | undefined;
   tiers?:
     | {
-        flat_amount: number;
         up_to: number;
+        flat_amount?: number | undefined;
         flat_amount_decimal?: string | undefined;
         unit_amount?: number | undefined;
         unit_amount_decimal?: string | undefined;
@@ -1464,7 +1469,6 @@ export type CreateProductInput = {
   default_price_data?:
     | {
         currency: string;
-        unit_amount: number;
         currency_options?:
           | Record<
               string,
@@ -1472,9 +1476,9 @@ export type CreateProductInput = {
                 custom_unit_amount?:
                   | {
                       enabled: boolean;
-                      maximum: number;
-                      minimum: number;
-                      preset: number;
+                      maximum?: number | undefined;
+                      minimum?: number | undefined;
+                      preset?: number | undefined;
                     }
                   | undefined;
                 tax_behavior?:
@@ -1484,8 +1488,8 @@ export type CreateProductInput = {
                   | undefined;
                 tiers?:
                   | {
-                      flat_amount: number;
                       up_to: number;
+                      flat_amount?: number | undefined;
                       flat_amount_decimal?: string | undefined;
                       unit_amount?: number | undefined;
                       unit_amount_decimal?: string | undefined;
@@ -1499,9 +1503,9 @@ export type CreateProductInput = {
         custom_unit_amount?:
           | {
               enabled: boolean;
-              maximum: number;
-              minimum: number;
-              preset: number;
+              maximum?: number | undefined;
+              minimum?: number | undefined;
+              preset?: number | undefined;
             }
           | undefined;
         metadata?: Record<string, string> | null | undefined;
@@ -1512,6 +1516,7 @@ export type CreateProductInput = {
             }
           | undefined;
         tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
+        unit_amount?: number | undefined;
         unit_amount_decimal?: string | undefined;
       }
     | undefined;
@@ -3343,16 +3348,16 @@ export type UpdatePriceInput = {
           custom_unit_amount?:
             | {
                 enabled: boolean;
-                maximum: number;
-                minimum: number;
-                preset: number;
+                maximum?: number | undefined;
+                minimum?: number | undefined;
+                preset?: number | undefined;
               }
             | undefined;
           tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
           tiers?:
             | {
-                flat_amount: number;
                 up_to: number;
+                flat_amount?: number | undefined;
                 flat_amount_decimal?: string | undefined;
                 unit_amount?: number | undefined;
                 unit_amount_decimal?: string | undefined;

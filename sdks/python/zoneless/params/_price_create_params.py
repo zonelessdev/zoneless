@@ -76,7 +76,7 @@ class PriceCreateParams(TypedDict):
     """
     Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with `tiers`.
     """
-    unit_amount: int
+    unit_amount: NotRequired[int]
     """
     The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if `billing_scheme=per_unit`.
     """
@@ -114,22 +114,22 @@ class PriceCreateParamsCurrencyOptionsCustomUnitAmount(TypedDict):
     """
     Whether the custom unit amount is enabled.
     """
-    maximum: int
+    maximum: NotRequired[int]
     """
     The maximum unit amount the customer can specify for this item.
     """
-    minimum: int
+    minimum: NotRequired[int]
     """
     The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
     """
-    preset: int
+    preset: NotRequired[int]
     """
     The starting unit amount which can be updated by the customer.
     """
 
 
 class PriceCreateParamsCurrencyOptionsTier(TypedDict):
-    flat_amount: int
+    flat_amount: NotRequired[int]
     """
     Price for the entire tier.
     """
@@ -156,15 +156,15 @@ class PriceCreateParamsCustomUnitAmount(TypedDict):
     """
     Whether the custom unit amount is enabled.
     """
-    maximum: int
+    maximum: NotRequired[int]
     """
     The maximum unit amount the customer can specify for this item.
     """
-    minimum: int
+    minimum: NotRequired[int]
     """
     The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
     """
-    preset: int
+    preset: NotRequired[int]
     """
     The starting unit amount which can be updated by the customer.
     """
@@ -238,7 +238,7 @@ class PriceCreateParamsRecurring(TypedDict):
 
 
 class PriceCreateParamsTier(TypedDict):
-    flat_amount: int
+    flat_amount: NotRequired[int]
     """
     Price for the entire tier.
     """

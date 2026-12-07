@@ -44,15 +44,15 @@ class Price(ZonelessObject):
             """
             Whether the custom unit amount is enabled.
             """
-            maximum: int
+            maximum: Optional[int]
             """
             The maximum unit amount the customer can specify for this item.
             """
-            minimum: int
+            minimum: Optional[int]
             """
             The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
             """
-            preset: int
+            preset: Optional[int]
             """
             The starting unit amount which can be updated by the customer.
             """
@@ -106,15 +106,15 @@ class Price(ZonelessObject):
         """
         Whether the custom unit amount is enabled.
         """
-        maximum: int
+        maximum: Optional[int]
         """
         The maximum unit amount the customer can specify for this item.
         """
-        minimum: int
+        minimum: Optional[int]
         """
         The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
         """
-        preset: int
+        preset: Optional[int]
         """
         The starting unit amount which can be updated by the customer.
         """

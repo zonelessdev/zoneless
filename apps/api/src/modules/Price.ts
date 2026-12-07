@@ -10,6 +10,8 @@ import { EventService } from './EventService';
 import { GenerateId } from '../utils/IdGenerator';
 import {
   Price as PriceType,
+  PriceCustomUnitAmount,
+  PriceTier,
   QueryOperators,
   RecurringInterval,
 } from '@zoneless/shared-types';
@@ -31,6 +33,89 @@ import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { RecurringIntervalToHours } from '../utils/RecurringInterval';
+
+const WHOLE_DIGITS = /^\d+$/;
+
+function ResolveUnitAmount(
+  unitAmount?: number,
+  unitAmountDecimal?: string
+): { unitAmount: number; unitAmountDecimal: string } {
+  if (unitAmount !== undefined) {
+    return {
+      unitAmount,
+      unitAmountDecimal: unitAmountDecimal ?? unitAmount.toString(),
+    };
+  }
+  if (unitAmountDecimal !== undefined && WHOLE_DIGITS.test(unitAmountDecimal)) {
+    const parsed = Number(unitAmountDecimal);
+    if (Number.isSafeInteger(parsed) && parsed > 0) {
+      return { unitAmount: parsed, unitAmountDecimal };
+    }
+  }
+  throw new AppError(
+    'unit_amount: Either `unit_amount` or a positive whole `unit_amount_decimal` is required',
+    ERRORS.VALIDATION_ERROR.status,
+    ERRORS.VALIDATION_ERROR.type
+  );
+}
+
+function NormalizeCustomUnitAmount(
+  custom?: CreatePriceInput['custom_unit_amount']
+): PriceCustomUnitAmount | null {
+  if (!custom) return null;
+  return {
+    enabled: custom.enabled ?? true,
+    maximum: custom.maximum ?? null,
+    minimum: custom.minimum ?? null,
+    preset: custom.preset ?? null,
+  };
+}
+
+function NormalizeTiers(tiers?: CreatePriceInput['tiers']): PriceTier[] | null {
+  if (!tiers) return null;
+  return tiers.map((tier) => ({
+    flat_amount: tier.flat_amount ?? null,
+    ...(tier.flat_amount_decimal !== undefined && {
+      flat_amount_decimal: tier.flat_amount_decimal,
+    }),
+    ...(tier.unit_amount !== undefined && { unit_amount: tier.unit_amount }),
+    ...(tier.unit_amount_decimal !== undefined && {
+      unit_amount_decimal: tier.unit_amount_decimal,
+    }),
+    up_to: tier.up_to,
+  }));
+}
+
+function NormalizeCurrencyOptions(
+  options?: CreatePriceInput['currency_options']
+): PriceType['currency_options'] {
+  if (!options) return null;
+  return Object.fromEntries(
+    Object.entries(options).map(([currency, option]) => [
+      currency,
+      {
+        ...(option.custom_unit_amount !== undefined && {
+          custom_unit_amount: NormalizeCustomUnitAmount(
+            option.custom_unit_amount
+          ),
+        }),
+        ...(option.tax_behavior !== undefined && {
+          tax_behavior: option.tax_behavior,
+        }),
+        ...(option.tiers !== undefined && {
+          tiers: NormalizeTiers(option.tiers),
+        }),
+        ...(option.unit_amount !== undefined && {
+          unit_amount: option.unit_amount,
+        }),
+        ...(option.unit_amount_decimal !== undefined && {
+          unit_amount_decimal: option.unit_amount_decimal,
+        }),
+      },
+    ])
+  );
+}
+
 export class PriceModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
@@ -116,10 +201,11 @@ export class PriceModule {
     if (
       price.type === 'recurring' &&
       price.recurring &&
+      price.unit_amount !== null &&
       (IsSimulatedSettlement() || process.env.NODE_ENV !== 'test')
     ) {
       const settlement = GetSettlement();
-      const amount = price.unit_amount as number;
+      const amount = price.unit_amount;
       const periodHours = this.PeriodToHours(
         price.recurring.interval,
         price.recurring.interval_count
@@ -226,9 +312,12 @@ export class PriceModule {
 
     // The previous state, for the event and to merge metadata into
     const previousPrice = await this.GetPrice(id);
-    const { metadata, ...rest } = validatedUpdate;
+    const { currency_options, metadata, ...rest } = validatedUpdate;
     const updatePayload = {
       ...rest,
+      ...(currency_options !== undefined && {
+        currency_options: NormalizeCurrencyOptions(currency_options),
+      }),
       ...(metadata !== undefined && {
         metadata: MergeMetadata(previousPrice?.metadata, metadata),
       }),
@@ -312,6 +401,10 @@ export class PriceModule {
   }
 
   PriceObject(platformAccountId: string, input: CreatePriceInput): PriceType {
+    const { unitAmount, unitAmountDecimal } = ResolveUnitAmount(
+      input.unit_amount,
+      input.unit_amount_decimal
+    );
     const price: PriceType = {
       id: GenerateId('price_z'),
       active: true,
@@ -320,19 +413,18 @@ export class PriceModule {
       nickname: input.nickname ?? null,
       product: input.product ?? null,
       tax_behavior: input.tax_behavior ?? 'unspecified',
-      unit_amount: input.unit_amount,
+      unit_amount: unitAmount,
       object: 'price',
       billing_scheme: input.billing_scheme ?? 'per_unit',
-      currency_options: input.currency_options ?? null,
+      currency_options: NormalizeCurrencyOptions(input.currency_options),
       created: Now(),
-      custom_unit_amount: input.custom_unit_amount ?? null,
+      custom_unit_amount: NormalizeCustomUnitAmount(input.custom_unit_amount),
       livemode: GetAppConfig().livemode,
       lookup_key: input.lookup_key ?? null,
-      tiers: input.tiers ?? null,
+      tiers: NormalizeTiers(input.tiers),
       tiers_mode: input.tiers_mode ?? null,
       transform_quantity: input.transform_quantity ?? null,
-      unit_amount_decimal:
-        input.unit_amount_decimal ?? input.unit_amount.toString(),
+      unit_amount_decimal: unitAmountDecimal,
       platform_account: platformAccountId,
       subscription_plan_pda: null,
       recurring: null,

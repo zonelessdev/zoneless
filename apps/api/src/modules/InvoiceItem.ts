@@ -468,7 +468,7 @@ export class InvoiceItemModule {
       );
     }
 
-    // CreatePriceSchema requires a positive unit_amount; free prices skip create.
+    // CreatePriceSchema requires a positive amount; free prices skip create.
     if (unitAmount > 0) {
       const price = await this.priceModule.CreatePrice(platformAccountId, {
         currency: priceData.currency,

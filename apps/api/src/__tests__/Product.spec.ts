@@ -150,6 +150,62 @@ describe('ProductModule', () => {
         },
       });
     });
+
+    it('should create a default price with whole unit_amount_decimal and omit unit_amount', async () => {
+      const priceModule = {
+        CreatePrice: jest.fn().mockResolvedValue({ id: 'price_z_1' }),
+      } as unknown as PriceModule;
+      module = new ProductModule(mockDb, undefined, priceModule);
+
+      const product = await module.CreateProduct('acct_z_platform', {
+        name: 'Pay What You Want',
+        default_price_data: {
+          currency: 'usdc',
+          unit_amount_decimal: '1800',
+          custom_unit_amount: { enabled: true },
+        },
+      });
+
+      expect(priceModule.CreatePrice).toHaveBeenCalledWith(
+        'acct_z_platform',
+        {
+          currency: 'usdc',
+          unit_amount_decimal: '1800',
+          custom_unit_amount: { enabled: true },
+          product: product.id,
+        },
+        true
+      );
+      expect(product.default_price).toBe('price_z_1');
+    });
+
+    it('should reject default_price_data when both unit_amount and unit_amount_decimal are omitted', async () => {
+      await expect(
+        module.CreateProduct('acct_z_platform', {
+          name: 'Missing Amount',
+          default_price_data: {
+            currency: 'usdc',
+          },
+        })
+      ).rejects.toThrow(
+        'default_price_data.unit_amount: Either `unit_amount` or `unit_amount_decimal` is required'
+      );
+    });
+
+    it.each(['1800.5', '0x10', '1e3', '0'])(
+      'should reject non-whole default_price_data.unit_amount_decimal %s',
+      async (decimal) => {
+        await expect(
+          module.CreateProduct('acct_z_platform', {
+            name: 'Invalid Decimal',
+            default_price_data: {
+              currency: 'usdc',
+              unit_amount_decimal: decimal,
+            },
+          })
+        ).rejects.toThrow('default_price_data.unit_amount_decimal:');
+      }
+    );
   });
 
   describe('UpdateProduct', () => {

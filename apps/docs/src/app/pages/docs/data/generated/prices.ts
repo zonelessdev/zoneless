@@ -275,18 +275,21 @@ export const PRICES_PAGES: DocPage[] = [
                         type: 'integer',
                         description:
                           'The maximum unit amount the customer can specify for this item.',
+                        nullable: true,
                       },
                       {
                         name: 'minimum',
                         type: 'integer',
                         description:
                           'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
+                        nullable: true,
                       },
                       {
                         name: 'preset',
                         type: 'integer',
                         description:
                           'The starting unit amount which can be updated by the customer.',
+                        nullable: true,
                       },
                     ],
                   },
@@ -374,18 +377,21 @@ export const PRICES_PAGES: DocPage[] = [
                     type: 'integer',
                     description:
                       'The maximum unit amount the customer can specify for this item.',
+                    nullable: true,
                   },
                   {
                     name: 'minimum',
                     type: 'integer',
                     description:
                       'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
+                    nullable: true,
                   },
                   {
                     name: 'preset',
                     type: 'integer',
                     description:
                       'The starting unit amount which can be updated by the customer.',
+                    nullable: true,
                   },
                 ],
               },
@@ -635,6 +641,7 @@ export const PRICES_PAGES: DocPage[] = [
                 description:
                   'The unit amount in the smallest currency unit to be charged, represented as a whole integer if possible. Only set if <code>billing_scheme=per_unit</code>.',
                 required: true,
+                requiredText: 'Required unless unit_amount_decimal is provided',
               },
             ],
             moreAttributes: [
@@ -668,21 +675,18 @@ export const PRICES_PAGES: DocPage[] = [
                         type: 'integer',
                         description:
                           'The maximum unit amount the customer can specify for this item.',
-                        required: true,
                       },
                       {
                         name: 'minimum',
                         type: 'integer',
                         description:
                           'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
-                        required: true,
                       },
                       {
                         name: 'preset',
                         type: 'integer',
                         description:
                           'The starting unit amount which can be updated by the customer.',
-                        required: true,
                       },
                     ],
                   },
@@ -703,7 +707,6 @@ export const PRICES_PAGES: DocPage[] = [
                         name: 'flat_amount',
                         type: 'integer',
                         description: 'Price for the entire tier.',
-                        required: true,
                       },
                       {
                         name: 'flat_amount_decimal',
@@ -762,21 +765,18 @@ export const PRICES_PAGES: DocPage[] = [
                     type: 'integer',
                     description:
                       'The maximum unit amount the customer can specify for this item.',
-                    required: true,
                   },
                   {
                     name: 'minimum',
                     type: 'integer',
                     description:
                       'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
-                    required: true,
                   },
                   {
                     name: 'preset',
                     type: 'integer',
                     description:
                       'The starting unit amount which can be updated by the customer.',
-                    required: true,
                   },
                 ],
               },
@@ -871,7 +871,6 @@ export const PRICES_PAGES: DocPage[] = [
                     name: 'flat_amount',
                     type: 'integer',
                     description: 'Price for the entire tier.',
-                    required: true,
                   },
                   {
                     name: 'flat_amount_decimal',
@@ -1054,21 +1053,18 @@ export const PRICES_PAGES: DocPage[] = [
                         type: 'integer',
                         description:
                           'The maximum unit amount the customer can specify for this item.',
-                        required: true,
                       },
                       {
                         name: 'minimum',
                         type: 'integer',
                         description:
                           'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
-                        required: true,
                       },
                       {
                         name: 'preset',
                         type: 'integer',
                         description:
                           'The starting unit amount which can be updated by the customer.',
-                        required: true,
                       },
                     ],
                   },
@@ -1089,7 +1085,6 @@ export const PRICES_PAGES: DocPage[] = [
                         name: 'flat_amount',
                         type: 'integer',
                         description: 'Price for the entire tier.',
-                        required: true,
                       },
                       {
                         name: 'flat_amount_decimal',

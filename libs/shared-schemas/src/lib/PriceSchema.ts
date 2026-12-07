@@ -17,6 +17,27 @@ const UNIT_AMOUNT_DESCRIPTION =
 const UNIT_AMOUNT_DECIMAL_DESCRIPTION =
   'The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places. Only set if `billing_scheme=per_unit`.';
 const USAGE_TYPE_VALUES = ['metered', 'licensed'] as const;
+const WHOLE_DIGITS = /^\d+$/;
+
+function IsPositiveWholeDecimal(value: string): boolean {
+  if (!WHOLE_DIGITS.test(value)) return false;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed > 0;
+}
+
+/**
+ * Positive whole-number decimal string schema shared by price and default price
+ * creation, where fractional or non-numeric strings cannot be billed.
+ */
+export function PositiveWholeDecimalSchema(description: string) {
+  return z
+    .string()
+    .refine(IsPositiveWholeDecimal, {
+      message: 'Must be a positive whole-number decimal string',
+    })
+    .optional()
+    .describe(description);
+}
 
 export const PriceCurrencySchema = z
   .string()
@@ -41,6 +62,7 @@ export const PriceCustomUnitAmountSchema = z
       .number()
       .int()
       .positive()
+      .optional()
       .describe(
         'The maximum unit amount the customer can specify for this item.'
       ),
@@ -48,6 +70,7 @@ export const PriceCustomUnitAmountSchema = z
       .number()
       .int()
       .positive()
+      .optional()
       .describe(
         'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.'
       ),
@@ -55,6 +78,7 @@ export const PriceCustomUnitAmountSchema = z
       .number()
       .int()
       .positive()
+      .optional()
       .describe(
         'The starting unit amount which can be updated by the customer.'
       ),
@@ -71,6 +95,7 @@ const PriceTiersSchema = z
         .number()
         .int()
         .positive()
+        .optional()
         .describe('Price for the entire tier.'),
       flat_amount_decimal: z
         .string()
@@ -230,7 +255,10 @@ export const CreatePriceSchema = z
     }),
     recurring: PriceRecurringSchema,
     tax_behavior: PriceTaxBehaviorSchema,
-    unit_amount: z.number().int().positive().describe(UNIT_AMOUNT_DESCRIPTION),
+    unit_amount: z.number().int().positive().optional().meta({
+      description: UNIT_AMOUNT_DESCRIPTION,
+      'x-zoneless-required': 'Required unless unit_amount_decimal is provided',
+    }),
     billing_scheme: z
       .enum(['per_unit', 'tiered'])
       .optional()
@@ -303,12 +331,19 @@ export const CreatePriceSchema = z
       .describe(
         'Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with `tiers`.'
       ),
-    unit_amount_decimal: z
-      .string()
-      .optional()
-      .describe(UNIT_AMOUNT_DECIMAL_DESCRIPTION),
+    unit_amount_decimal: PositiveWholeDecimalSchema(
+      UNIT_AMOUNT_DECIMAL_DESCRIPTION
+    ),
   })
-  .merge(ExpandableSchema);
+  .merge(ExpandableSchema)
+  .refine(
+    (data) =>
+      data.unit_amount !== undefined || data.unit_amount_decimal !== undefined,
+    {
+      message: 'Either `unit_amount` or `unit_amount_decimal` is required',
+      path: ['unit_amount'],
+    }
+  );
 
 export type CreatePriceInput = z.infer<typeof CreatePriceSchema>;
 

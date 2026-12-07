@@ -98,6 +98,50 @@ describe('PriceModule', () => {
       expect(price.billing_scheme).toBe('per_unit');
       expect(price.currency_options).toEqual({ usdc: { unit_amount: 1000 } });
     });
+
+    it('should derive unit_amount from a whole unit_amount_decimal', () => {
+      const price = module.PriceObject('acct_z_platform', {
+        currency: 'usdc',
+        product: 'prod_z_1',
+        unit_amount_decimal: '1200',
+      });
+
+      expect(price.unit_amount).toBe(1200);
+      expect(price.unit_amount_decimal).toBe('1200');
+    });
+
+    it('should allow custom_unit_amount without optional bounds', () => {
+      const price = module.PriceObject('acct_z_platform', {
+        currency: 'usdc',
+        product: 'prod_z_1',
+        unit_amount: 1000,
+        custom_unit_amount: { enabled: true },
+      });
+
+      expect(price.unit_amount).toBe(1000);
+      expect(price.custom_unit_amount).toEqual({
+        enabled: true,
+        maximum: null,
+        minimum: null,
+        preset: null,
+      });
+    });
+
+    it('should allow tiered prices without tier flat_amount', () => {
+      const price = module.PriceObject('acct_z_platform', {
+        currency: 'usdc',
+        product: 'prod_z_1',
+        unit_amount: 1000,
+        billing_scheme: 'tiered',
+        tiers_mode: 'graduated',
+        tiers: [{ up_to: 10, unit_amount: 500 }],
+      });
+
+      expect(price.billing_scheme).toBe('tiered');
+      expect(price.tiers).toEqual([
+        { flat_amount: null, unit_amount: 500, up_to: 10 },
+      ]);
+    });
   });
 
   describe('CreatePrice', () => {
@@ -122,6 +166,70 @@ describe('PriceModule', () => {
       expect(mockDb.Set).toHaveBeenCalledWith('Products', product.id, product);
       expect(mockDb.Set).toHaveBeenCalledWith('Prices', price.id, price);
     });
+
+    it('should create a price with whole unit_amount_decimal and normalize optional fields', async () => {
+      const product = await productModule.CreateProduct('acct_z_platform', {
+        name: 'Flexible Product',
+      });
+      mockDb.Get.mockResolvedValue(product);
+
+      const price = await module.CreatePrice('acct_z_platform', {
+        currency: 'usdc',
+        product: product.id,
+        unit_amount_decimal: '1200',
+        custom_unit_amount: { enabled: true },
+        currency_options: {
+          usdc: {
+            custom_unit_amount: { enabled: true, minimum: 100 },
+            tiers: [{ up_to: 5, unit_amount: 200 }],
+          },
+        },
+      });
+
+      expect(price.unit_amount).toBe(1200);
+      expect(price.unit_amount_decimal).toBe('1200');
+      expect(price.custom_unit_amount).toEqual({
+        enabled: true,
+        maximum: null,
+        minimum: null,
+        preset: null,
+      });
+      expect(price.currency_options).toEqual({
+        usdc: {
+          custom_unit_amount: {
+            enabled: true,
+            maximum: null,
+            minimum: 100,
+            preset: null,
+          },
+          tiers: [{ flat_amount: null, unit_amount: 200, up_to: 5 }],
+        },
+      });
+    });
+
+    it('should reject creating a price with neither unit_amount nor unit_amount_decimal', async () => {
+      await expect(
+        module.CreatePrice('acct_z_platform', {
+          currency: 'usdc',
+          product: 'prod_z_1',
+        })
+      ).rejects.toThrow(
+        'unit_amount: Either `unit_amount` or `unit_amount_decimal` is required'
+      );
+    });
+
+    it.each(['1200.5', '0x10', '1e3', '0', 'abc'])(
+      'should reject non-whole or non-digit unit_amount_decimal %s',
+      async (decimal) => {
+        await expect(
+          module.CreatePrice('acct_z_platform', {
+            currency: 'usdc',
+            product: 'prod_z_1',
+            unit_amount_decimal: decimal,
+          })
+        ).rejects.toThrow('unit_amount_decimal:');
+      }
+    );
   });
 
   describe('UpdatePrice', () => {

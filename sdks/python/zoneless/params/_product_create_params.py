@@ -101,7 +101,7 @@ class ProductCreateParamsDefaultPriceData(TypedDict):
     """
     Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
     """
-    unit_amount: int
+    unit_amount: NotRequired[int]
     """
     The unit amount in the smallest currency unit to be charged, represented as a whole integer.
     """
@@ -139,22 +139,22 @@ class ProductCreateParamsDefaultPriceDataCurrencyOptionsCustomUnitAmount(TypedDi
     """
     Whether the custom unit amount is enabled.
     """
-    maximum: int
+    maximum: NotRequired[int]
     """
     The maximum unit amount the customer can specify for this item.
     """
-    minimum: int
+    minimum: NotRequired[int]
     """
     The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
     """
-    preset: int
+    preset: NotRequired[int]
     """
     The starting unit amount which can be updated by the customer.
     """
 
 
 class ProductCreateParamsDefaultPriceDataCurrencyOptionsTier(TypedDict):
-    flat_amount: int
+    flat_amount: NotRequired[int]
     """
     Price for the entire tier.
     """
@@ -181,15 +181,15 @@ class ProductCreateParamsDefaultPriceDataCustomUnitAmount(TypedDict):
     """
     Whether the custom unit amount is enabled.
     """
-    maximum: int
+    maximum: NotRequired[int]
     """
     The maximum unit amount the customer can specify for this item.
     """
-    minimum: int
+    minimum: NotRequired[int]
     """
     The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
     """
-    preset: int
+    preset: NotRequired[int]
     """
     The starting unit amount which can be updated by the customer.
     """
