@@ -151,6 +151,11 @@ export const INVOICEITEMS_PAGES: DocPage[] = [
                 description:
                   'The ID of the invoice this invoice item belongs to.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'livemode',

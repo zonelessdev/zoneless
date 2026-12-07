@@ -9,6 +9,7 @@ from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
     from zoneless._customer import Customer
+    from zoneless._payment_intent import PaymentIntent
 
 
 class Charge(ZonelessObject):
@@ -577,7 +578,7 @@ class Charge(ZonelessObject):
     """
     `true` if the charge succeeded, or was successfully authorized for later capture.
     """
-    payment_intent: Optional[str]
+    payment_intent: Optional[Union[str, "PaymentIntent"]]
     """
     ID of the PaymentIntent associated with this charge, if one exists.
     """

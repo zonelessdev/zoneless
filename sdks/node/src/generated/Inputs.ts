@@ -20,9 +20,9 @@ export type BuildPayoutsBatchInput = { payouts: string[] };
 export type CancelPaymentIntentInput = {
   cancellation_reason?:
     | 'fraudulent'
+    | 'abandoned'
     | 'duplicate'
     | 'requested_by_customer'
-    | 'abandoned'
     | undefined;
   expand?: string[] | undefined;
 };
@@ -2000,9 +2000,9 @@ export type ListIdentityVerificationSessionsInput = {
   related_account?: string | undefined;
   status?:
     | 'verified'
+    | 'canceled'
     | 'processing'
     | 'requires_action'
-    | 'canceled'
     | 'requires_input'
     | undefined;
   created?:
@@ -2093,13 +2093,13 @@ export type ListPaymentIntentsInput = {
   customer?: string | undefined;
   customer_account?: string | undefined;
   status?:
+    | 'canceled'
     | 'processing'
     | 'requires_action'
-    | 'succeeded'
-    | 'canceled'
     | 'requires_capture'
     | 'requires_confirmation'
     | 'requires_payment_method'
+    | 'succeeded'
     | 'incomplete'
     | undefined;
   expand?: string[] | undefined;
@@ -2282,9 +2282,9 @@ export type ListTopUpsInput = {
   expand?: string[] | undefined;
   status?:
     | 'pending'
-    | 'succeeded'
     | 'failed'
     | 'canceled'
+    | 'succeeded'
     | 'reversed'
     | undefined;
   amount?:

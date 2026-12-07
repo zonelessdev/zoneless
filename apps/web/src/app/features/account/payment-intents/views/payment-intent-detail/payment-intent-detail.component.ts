@@ -130,10 +130,11 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
       );
       this.paymentIntent.set(paymentIntent);
 
-      if (paymentIntent.latest_charge) {
+      const { latest_charge: latestCharge } = paymentIntent;
+      if (latestCharge) {
         try {
           const charge = await this.chargeService.GetCharge(
-            paymentIntent.latest_charge
+            typeof latestCharge === 'string' ? latestCharge : latestCharge.id
           );
           this.charge.set(charge);
         } catch (error) {

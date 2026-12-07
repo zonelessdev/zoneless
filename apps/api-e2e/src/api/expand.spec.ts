@@ -1,4 +1,5 @@
-import { CreatePlatform, Platform } from '../support/Api';
+import { CreateClient, CreatePlatform, Platform } from '../support/Api';
+import { API_URL } from '../support/Config';
 
 /**
  * Every request that reads or writes an object takes `expand`, and one
@@ -99,6 +100,90 @@ describe('The expand parameter', () => {
     // The API still answers: the request did not bring it down.
     const { data: again } = await api.get(`/prices/${price}`);
     expect(again.product).toBe(product);
+  });
+
+  it('expands the payment a Checkout Session took and the link it was opened from', async () => {
+    const { api } = platform;
+    const { data: paymentLink } = await api.post('/payment_links', {
+      line_items: [{ price, quantity: 1 }],
+    });
+    const { data: opened } = await CreateClient(`${API_URL}/v1`).post(
+      `/payment_pages/from_payment_link/${paymentLink.url_slug}`
+    );
+    await api.post(`/test_helpers/checkout/sessions/${opened.id}/complete`, {
+      email: 'yusuf.adeyemi@example.com',
+    });
+
+    const { data: session } = await api.get(`/checkout/sessions/${opened.id}`, {
+      params: {
+        expand: ['payment_link', 'payment_intent.latest_charge.payment_intent'],
+      },
+    });
+
+    expect(session.payment_link).toMatchObject({
+      id: paymentLink.id,
+      object: 'payment_link',
+    });
+    expect(session.payment_intent).toMatchObject({
+      object: 'payment_intent',
+      status: 'succeeded',
+      latest_charge: {
+        object: 'charge',
+        amount: 3200,
+        payment_intent: { id: session.payment_intent.id },
+      },
+    });
+  });
+
+  it('expands the subscription a Checkout Session started', async () => {
+    const { api } = platform;
+    const { data: recurring } = await api.post('/prices', {
+      currency: 'usdc',
+      unit_amount: 1200,
+      product,
+      recurring: { interval: 'month' },
+    });
+    const { data: created } = await api.post('/checkout/sessions', {
+      mode: 'subscription',
+      line_items: [{ price: recurring.id, quantity: 1 }],
+      success_url: 'https://example.com/thanks',
+    });
+    await api.post(`/test_helpers/checkout/sessions/${created.id}/complete`, {
+      email: 'yusuf.adeyemi@example.com',
+    });
+
+    const { data: session } = await api.get(
+      `/checkout/sessions/${created.id}`,
+      { params: { expand: ['subscription', 'invoice'] } }
+    );
+
+    expect(session.subscription).toMatchObject({
+      object: 'subscription',
+      status: 'active',
+    });
+    // A session does not record its invoice yet, so there is none to expand.
+    expect(session.invoice).toBeNull();
+  });
+
+  it('expands the invoice an invoice item belongs to', async () => {
+    const { api } = platform;
+    const { data: customer } = await api.post('/customers', {
+      email: 'yusuf.adeyemi@example.com',
+    });
+    const { data: invoice } = await api.post('/invoices', {
+      customer: customer.id,
+      collection_method: 'send_invoice',
+      days_until_due: 14,
+    });
+    const { data: item } = await api.post('/invoiceitems', {
+      customer: customer.id,
+      invoice: invoice.id,
+      amount: 700,
+      currency: 'usdc',
+      expand: ['invoice'],
+    });
+
+    expect(item.invoice).toMatchObject({ id: invoice.id, object: 'invoice' });
   });
 
   it('is read by a route that has no parameters of its own', async () => {

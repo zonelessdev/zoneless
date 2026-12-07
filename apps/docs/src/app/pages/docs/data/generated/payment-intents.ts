@@ -561,6 +561,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                 description:
                   'ID of the latest Charge created by this PaymentIntent. <code>null</code> until confirmation is attempted.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'livemode',

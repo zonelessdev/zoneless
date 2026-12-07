@@ -9,8 +9,11 @@ from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
     from zoneless._customer import Customer
+    from zoneless._invoice import Invoice
     from zoneless._line_item import LineItem
     from zoneless._payment_intent import PaymentIntent
+    from zoneless._payment_link import PaymentLink
+    from zoneless._subscription import Subscription
 
 
 class Session(ZonelessObject):
@@ -948,7 +951,7 @@ class Session(ZonelessObject):
     """
     The integration identifier for this Checkout Session. Multiple sessions can share the same integration identifier.
     """
-    invoice: Optional[str]
+    invoice: Optional[Union[str, "Invoice"]]
     """
     ID of the invoice created by the Checkout Session, if it exists.
     """
@@ -1000,7 +1003,7 @@ class Session(ZonelessObject):
     """
     The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session directly; expire the Checkout Session instead.
     """
-    payment_link: Optional[str]
+    payment_link: Optional[Union[str, "PaymentLink"]]
     """
     The ID of the Payment Link that created this Session.
     """
@@ -1080,7 +1083,7 @@ class Session(ZonelessObject):
     """
     Describes the type of transaction being performed by Checkout, used to customize relevant text on the page.
     """
-    subscription: Optional[str]
+    subscription: Optional[Union[str, "Subscription"]]
     """
     The ID of the Subscription for Checkout Sessions in `subscription` mode. You can't confirm or cancel the Subscription for a Checkout Session directly; expire the Checkout Session instead.
     """

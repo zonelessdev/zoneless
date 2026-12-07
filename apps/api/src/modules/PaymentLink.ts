@@ -12,6 +12,7 @@ import {
   CheckoutSessionLineItem,
   PaymentLink as PaymentLinkType,
   Price as PriceType,
+  QueryOperators,
 } from '@zoneless/shared-types';
 import { MergeMetadata, ValidateUpdate } from './Util';
 import type { PriceModule } from './Price';
@@ -364,6 +365,26 @@ export class PaymentLinkModule {
 
   async GetPaymentLink(id: string): Promise<PaymentLinkType | null> {
     return this.db.Get<PaymentLinkType>('PaymentLinks', id);
+  }
+
+  async BatchGet(
+    ids: string[],
+    platformAccount: string
+  ): Promise<Map<string, PaymentLinkType>> {
+    if (ids.length === 0) return new Map();
+    const paymentLinks = await this.db.Query<PaymentLinkType>({
+      collection: 'PaymentLinks',
+      method: 'READ',
+      parameters: [
+        { key: 'id', operator: QueryOperators['in'], value: ids },
+        {
+          key: 'platform_account',
+          operator: QueryOperators['=='],
+          value: platformAccount,
+        },
+      ],
+    });
+    return new Map(paymentLinks.map((link) => [link.id, link]));
   }
 
   /**

@@ -1,3 +1,4 @@
+import type { Invoice } from './Invoice';
 import { Customer, CustomerDiscount, CustomerTaxRate } from './Customer';
 import { Price } from './Price';
 
@@ -46,7 +47,7 @@ export interface InvoiceItem {
    */
   discounts: string[] | null;
   /** The ID of the invoice this invoice item belongs to. */
-  invoice: string | null;
+  invoice: string | Invoice | null;
   /**
    * Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
    */

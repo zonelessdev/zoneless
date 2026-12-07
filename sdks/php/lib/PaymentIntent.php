@@ -29,7 +29,7 @@ namespace Zoneless;
  * @property null|\Zoneless\ZonelessObject $hooks Automations to run during the PaymentIntent lifecycle.
  * @property string $id Unique identifier for the object. Zoneless PaymentIntent IDs are prefixed with `pi_z_`.
  * @property null|\Zoneless\ZonelessObject $last_payment_error The payment error encountered in the previous confirmation attempt. Cleared if the PaymentIntent is later updated.
- * @property null|string $latest_charge ID of the latest Charge created by this PaymentIntent. `null` until confirmation is attempted.
+ * @property null|\Zoneless\Charge|string $latest_charge ID of the latest Charge created by this PaymentIntent. `null` until confirmation is attempted.
  * @property bool $livemode If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
  * @property null|\Zoneless\ZonelessObject $managed_payments Settings for managed payments.
  * @property \Zoneless\ZonelessObject $metadata Set of key-value pairs that you can attach to an object. Useful for storing additional information in a structured format.

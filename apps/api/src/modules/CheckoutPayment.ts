@@ -620,10 +620,9 @@ export class CheckoutPaymentModule {
         payer_wallet: verification.payer_address,
       });
 
-    if (completedSession.payment_link && this.paymentLinkModule) {
-      await this.paymentLinkModule.RecordCompletedSession(
-        completedSession.payment_link
-      );
+    const paymentLink = ExpandableId(completedSession.payment_link);
+    if (paymentLink && this.paymentLinkModule) {
+      await this.paymentLinkModule.RecordCompletedSession(paymentLink);
     }
 
     const balanceTransaction = await this.RecordPaymentOnLedger(
@@ -843,10 +842,9 @@ export class CheckoutPaymentModule {
         { subscription: subscription.id }
       );
 
-    if (completedSession.payment_link && this.paymentLinkModule) {
-      await this.paymentLinkModule.RecordCompletedSession(
-        completedSession.payment_link
-      );
+    const paymentLink = ExpandableId(completedSession.payment_link);
+    if (paymentLink && this.paymentLinkModule) {
+      await this.paymentLinkModule.RecordCompletedSession(paymentLink);
     }
 
     Logger.info('Checkout session completed via subscription', {

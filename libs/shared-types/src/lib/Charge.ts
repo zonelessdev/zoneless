@@ -1,3 +1,4 @@
+import type { PaymentIntent } from './PaymentIntent';
 import type { Customer } from './Customer';
 
 /**
@@ -494,7 +495,7 @@ export interface Charge {
   /** `true` if the charge succeeded, or was successfully authorized for later capture. */
   paid: boolean;
   /** ID of the PaymentIntent associated with this charge, if one exists. */
-  payment_intent: string | null;
+  payment_intent: string | PaymentIntent | null;
   /** ID of the payment method used in this charge. */
   payment_method: string | null;
   /**

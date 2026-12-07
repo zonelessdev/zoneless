@@ -480,6 +480,11 @@ export const CHARGES_PAGES: DocPage[] = [
                 description:
                   'ID of the PaymentIntent associated with this charge, if one exists.',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'payment_method',
