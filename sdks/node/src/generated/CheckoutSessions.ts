@@ -19,7 +19,7 @@ import type {
 export class CheckoutSessions extends BaseResource {
   /** Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout. */
   create(
-    params: CreateCheckoutSessionInput,
+    params?: CreateCheckoutSessionInput,
     options?: RequestExtraOptions
   ): Promise<CheckoutSession> {
     return this.Send<CheckoutSession>(

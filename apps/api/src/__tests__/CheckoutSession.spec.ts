@@ -1,3 +1,4 @@
+import { CreateCheckoutSessionSchema } from '@zoneless/shared-schemas';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
 import { Database } from '../modules/Database';
 import {
@@ -265,6 +266,35 @@ describe('CheckoutSessionModule', () => {
           type: 'text',
         },
       ]);
+    });
+  });
+
+  describe('CreateCheckoutSessionSchema', () => {
+    it('should take payment as the mode when a request gives none', () => {
+      const parsed = CreateCheckoutSessionSchema.parse({
+        success_url: 'https://example.com/success',
+        line_items: [{ price: 'price_z_1', quantity: 1 }],
+        after_expiration: {},
+      });
+
+      expect(parsed.mode).toBe('payment');
+      expect(parsed.after_expiration).toEqual({});
+    });
+  });
+
+  describe('CheckoutSessionObject without a recovery', () => {
+    it('should have none when `after_expiration` does not give one', () => {
+      const session = module.CheckoutSessionObject(
+        'acct_z_platform',
+        {
+          mode: 'payment',
+          success_url: 'https://example.com/success',
+          after_expiration: {},
+        },
+        []
+      );
+
+      expect(session.after_expiration).toEqual({ recovery: null });
     });
   });
 

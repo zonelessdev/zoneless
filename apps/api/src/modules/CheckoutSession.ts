@@ -211,13 +211,16 @@ export class CheckoutSessionModule {
         : null,
       after_expiration: input.after_expiration
         ? {
-            recovery: {
-              allow_promotion_codes:
-                input.after_expiration.recovery.allow_promotion_codes ?? false,
-              enabled: input.after_expiration.recovery.enabled,
-              expires_at: null,
-              url: null,
-            },
+            recovery: input.after_expiration.recovery
+              ? {
+                  allow_promotion_codes:
+                    input.after_expiration.recovery.allow_promotion_codes ??
+                    false,
+                  enabled: input.after_expiration.recovery.enabled,
+                  expires_at: null,
+                  url: null,
+                }
+              : null,
           }
         : null,
       allow_promotion_codes: input.allow_promotion_codes ?? null,

@@ -2259,7 +2259,6 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
-                        required: true,
                         enumValues: [
                           {
                             value: 'cancel',
@@ -3217,7 +3216,6 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           "Indicates how the subscription should change when the trial ends if the user didn't provide a payment method.",
-                        required: true,
                         enumValues: [
                           {
                             value: 'cancel',

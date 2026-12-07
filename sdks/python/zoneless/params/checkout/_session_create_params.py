@@ -120,7 +120,7 @@ class SessionCreateParams(TypedDict):
     
     To remove a key, give it an empty value. To remove every key, give `metadata` an empty value.
     """
-    mode: Literal["payment", "setup", "subscription"]
+    mode: NotRequired[Literal["payment", "setup", "subscription"]]
     """
     The mode of the Checkout Session. `payment` accepts a one-time USDC payment. `setup` saves a customer's Solana wallet to charge later, without collecting payment now. `subscription` sets up a recurring USDC subscription.
     """
@@ -247,7 +247,7 @@ class SessionCreateParamsAfterCompletionRedirect(TypedDict):
 
 
 class SessionCreateParamsAfterExpiration(TypedDict):
-    recovery: "SessionCreateParamsAfterExpirationRecovery"
+    recovery: NotRequired["SessionCreateParamsAfterExpirationRecovery"]
     """
     Configuration used to recover the Checkout Session on expiry.
     """

@@ -270,9 +270,9 @@ class InvoiceUpdateParamsShippingCostShippingRateData(TypedDict):
     """
     A tax code ID.
     """
-    type: Literal["fixed_amount"]
+    type: NotRequired[Literal["fixed_amount"]]
     """
-    The type of calculation to use on the shipping rate. Only `fixed_amount` is supported.
+    The type of calculation to use on the shipping rate. Only `fixed_amount` is supported, and it is the default.
     """
 
 

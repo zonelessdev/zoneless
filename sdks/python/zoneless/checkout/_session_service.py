@@ -48,7 +48,7 @@ class SessionService(ZonelessService):
 
     def create(
         self,
-        params: "SessionCreateParams",
+        params: Optional["SessionCreateParams"] = None,
         options: Optional["RequestOptions"] = None,
     ) -> "Session":
         """
@@ -67,7 +67,7 @@ class SessionService(ZonelessService):
 
     async def create_async(
         self,
-        params: "SessionCreateParams",
+        params: Optional["SessionCreateParams"] = None,
         options: Optional["RequestOptions"] = None,
     ) -> "Session":
         """

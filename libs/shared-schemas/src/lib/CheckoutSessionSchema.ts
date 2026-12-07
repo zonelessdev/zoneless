@@ -33,6 +33,7 @@ const CheckoutSessionAfterExpirationSchema = z.object({
           'Enables user redeemable promotion codes on the recovered Session. Defaults to `false`.'
         ),
     })
+    .optional()
     .describe('Configuration used to recover the Checkout Session on expiry.'),
 });
 
@@ -1071,6 +1072,7 @@ const CreateCheckoutSessionBaseSchema = z
   .object({
     mode: z
       .enum(['payment', 'setup', 'subscription'])
+      .default('payment')
       .describe(
         "The mode of the Checkout Session. `payment` accepts a one-time USDC payment. `setup` saves a customer's Solana wallet to charge later, without collecting payment now. `subscription` sets up a recurring USDC subscription."
       ),
