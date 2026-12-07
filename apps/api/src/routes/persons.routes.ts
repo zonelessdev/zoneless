@@ -68,7 +68,7 @@ router.post(
       accountId,
     });
 
-    res.status(201).json(person);
+    res.json(person);
   })
 );
 

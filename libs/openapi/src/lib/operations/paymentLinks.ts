@@ -24,7 +24,6 @@ export const PAYMENT_LINK_OPERATIONS: ApiOperation[] = [
     description: 'Creates a payment link.',
     body: CreatePaymentLinkSchema,
     response: { type: 'PaymentLink' },
-    status: 201,
     notes: [
       {
         variant: 'info',

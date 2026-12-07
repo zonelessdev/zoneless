@@ -17,7 +17,6 @@ export const PRICE_OPERATIONS: ApiOperation[] = [
     description: 'Creates a new price for an existing product.',
     body: CreatePriceSchema,
     response: { type: 'Price' },
-    status: 201,
     example: {
       params: {
         currency: 'usdc',

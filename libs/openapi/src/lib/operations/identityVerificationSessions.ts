@@ -20,7 +20,6 @@ export const IDENTITY_VERIFICATION_SESSION_OPERATIONS: ApiOperation[] = [
       'Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.\n\nPlatforms create sessions for their connected accounts. A connected account can create a session for itself only, and must pass its own ID as `related_account`.',
     body: CreateIdentityVerificationSessionSchema,
     response: { type: 'IdentityVerificationSession' },
-    status: 201,
     notes: [
       {
         variant: 'warning',

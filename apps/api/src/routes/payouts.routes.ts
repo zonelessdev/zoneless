@@ -108,7 +108,7 @@ router.post(
       status: payout.status,
     });
 
-    res.status(201).json(payout);
+    res.json(payout);
   })
 );
 

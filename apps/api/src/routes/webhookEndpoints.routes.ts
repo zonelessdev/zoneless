@@ -57,7 +57,7 @@ router.post(
       webhookEndpointId: webhookEndpoint.id,
     });
 
-    res.status(201).json(webhookEndpoint);
+    res.json(webhookEndpoint);
   })
 );
 

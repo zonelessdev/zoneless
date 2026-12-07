@@ -25,7 +25,6 @@ export const PAYMENT_INTENT_OPERATIONS: ApiOperation[] = [
       'Creates a PaymentIntent object. After creation, attach a payment method and confirm the PaymentIntent to continue the payment. Create exactly one PaymentIntent per order or checkout session.',
     body: CreatePaymentIntentSchema,
     response: { type: 'PaymentIntent' },
-    status: 201,
     example: {
       params: {
         amount: 3500,

@@ -131,7 +131,7 @@ router.post(
 
     Logger.info('Invoice created successfully', { invoiceId: invoice.id });
 
-    res.status(201).json(await ApplyExpand(req, invoice));
+    res.json(await ApplyExpand(req, invoice));
   })
 );
 

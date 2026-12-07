@@ -70,8 +70,6 @@ export interface ApiOperation {
   bracketArrays?: string[];
   body?: ZodObject;
   response: OperationResponse;
-  /** Success status code. Defaults to 200. */
-  status?: number;
   /** True for an endpoint Stripe does not have. */
   extension?: boolean;
   /** False for a POST route that is mounted outside the idempotency middleware. */

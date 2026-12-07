@@ -77,7 +77,7 @@ router.post(
       providerSessionId: session.provider_session_id,
     });
 
-    res.status(201).json(session);
+    res.json(session);
   })
 );
 

@@ -19,7 +19,6 @@ export const ACCOUNT_OPERATIONS: ApiOperation[] = [
       'Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.',
     body: CreateAccountSchema,
     response: { type: 'Account' },
-    status: 201,
     notes: [
       {
         variant: 'info',

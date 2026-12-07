@@ -201,4 +201,13 @@ describe('operations', () => {
       );
     }
   );
+
+  it.each(RESOURCES)(
+    'answer with 200 from every route in $routeFile that succeeds',
+    ({ routeFile }) => {
+      const source = readFileSync(join(ROUTES_DIR, routeFile), 'utf8');
+
+      expect(source).not.toMatch(/status\(2(?!00)\d\d\)/);
+    }
+  );
 });

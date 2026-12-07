@@ -145,7 +145,7 @@ router.post(
       subscriptionId: subscription.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, subscription));
+    res.json(await ApplyExpand(req, subscription));
   })
 );
 

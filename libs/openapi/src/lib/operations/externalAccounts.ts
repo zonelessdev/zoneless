@@ -19,7 +19,6 @@ export const EXTERNAL_ACCOUNT_OPERATIONS: ApiOperation[] = [
       "Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added.",
     body: CreateExternalWalletSchema,
     response: { type: 'ExternalWallet' },
-    status: 201,
     notes: [
       {
         variant: 'info',

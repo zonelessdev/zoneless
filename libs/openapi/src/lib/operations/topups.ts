@@ -38,7 +38,6 @@ export const TOPUP_OPERATIONS: ApiOperation[] = [
       'Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.',
     body: CreateTopUpSchema,
     response: { type: 'TopUp' },
-    status: 201,
     notes: [
       {
         variant: 'info',

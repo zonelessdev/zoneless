@@ -433,11 +433,21 @@ describe('BuildSpec', () => {
     ]);
   });
 
+  it('answers every operation with 200, as Stripe does a create too', () => {
+    const statuses = Object.values(spec.paths).flatMap((path) =>
+      Object.values(path).flatMap((operation) =>
+        Object.keys(operation.responses)
+      )
+    );
+
+    expect([...new Set(statuses)]).toEqual(['200', 'default']);
+  });
+
   it('references the shared response types', () => {
     const Schema = (operation: typeof customers.post, status: string) =>
       operation?.responses[status].content?.['application/json'].schema;
 
-    expect(Schema(customers.post, '201')).toEqual({
+    expect(Schema(customers.post, '200')).toEqual({
       $ref: '#/components/schemas/Customer',
     });
     expect(Schema(customer.delete, '200')).toEqual({

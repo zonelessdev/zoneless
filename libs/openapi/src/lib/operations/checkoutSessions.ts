@@ -25,7 +25,6 @@ export const CHECKOUT_SESSION_OPERATIONS: ApiOperation[] = [
       'Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout.',
     body: CreateCheckoutSessionSchema,
     response: { type: 'CheckoutSession' },
-    status: 201,
     notes: [
       {
         variant: 'info',

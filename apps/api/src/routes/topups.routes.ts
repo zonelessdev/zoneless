@@ -133,7 +133,7 @@ router.post(
 
     Logger.info('Top-up created', { topUpId: topUp.id });
 
-    res.status(201).json(topUp);
+    res.json(topUp);
   })
 );
 

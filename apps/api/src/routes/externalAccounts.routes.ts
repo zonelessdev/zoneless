@@ -82,7 +82,7 @@ router.post(
       externalWalletId: externalWallet.id,
     });
 
-    res.status(201).json(externalWallet);
+    res.json(externalWallet);
   })
 );
 

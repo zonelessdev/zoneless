@@ -24,7 +24,6 @@ export const SUBSCRIPTION_OPERATIONS: ApiOperation[] = [
       'Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions. With `collection_method=charge_automatically`, the first invoice is finalized as part of the request, and `payment_behavior` controls what happens if that initial payment fails.',
     body: CreateSubscriptionSchema,
     response: { type: 'Subscription' },
-    status: 201,
     example: {
       params: {
         customer: 'cus_z_MayaChen91kL2',

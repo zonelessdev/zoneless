@@ -57,7 +57,7 @@ router.post(
       priceId: price.id,
     });
 
-    res.status(201).json(await ApplyExpand(req, price));
+    res.json(await ApplyExpand(req, price));
   })
 );
 export default router;

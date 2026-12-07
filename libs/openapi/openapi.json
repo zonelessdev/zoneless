@@ -1157,7 +1157,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns an `Account` object if the call succeeds.",
             "content": {
               "application/json": {
@@ -2789,7 +2789,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the charge object if the charge succeeded. This call raises an error if something goes wrong, for example an invalid source or insufficient available balance.",
             "content": {
               "application/json": {
@@ -4905,7 +4905,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a Checkout Session object.",
             "content": {
               "application/json": {
@@ -6447,7 +6447,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the `Customer` object after successful customer creation. Raises [an error](https://docs.zoneless.com/errors) if create parameters are invalid (for example, specifying an invalid source).",
             "content": {
               "application/json": {
@@ -7578,7 +7578,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the `External Wallet` object if the wallet was created successfully. Returns an error if the wallet address is invalid, already in use, or on a sanctions list.",
             "content": {
               "application/json": {
@@ -8128,7 +8128,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `VerificationSession` object with the status the provider reports for the new session, typically `requires_input`. Raises [an error](https://docs.zoneless.com/errors) if the account is not owned by your platform or identity verification is not configured.",
             "content": {
               "application/json": {
@@ -8828,7 +8828,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "The created invoice item object is returned if successful. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
@@ -9993,7 +9993,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the invoice object. Raises an error if the customer ID provided is invalid.",
             "content": {
               "application/json": {
@@ -11997,7 +11997,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a PaymentIntent object.",
             "content": {
               "application/json": {
@@ -14132,7 +14132,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the payment link.",
             "content": {
               "application/json": {
@@ -15474,7 +15474,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Payout` object if the call succeeds. The payout is created in `pending` status in both test and live mode. Process it with the [build](https://docs.zoneless.com/payouts/build) and [broadcast](https://docs.zoneless.com/payouts/broadcast) endpoints, or with the SDK helpers that wrap them. Simulated test mode still requires this step; broadcast the unsigned transaction instead of a signed one.",
             "content": {
               "application/json": {
@@ -16548,7 +16548,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Person` object if the call succeeds.",
             "content": {
               "application/json": {
@@ -17627,7 +17627,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Price` object if the call succeeds.",
             "content": {
               "application/json": {
@@ -18549,7 +18549,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Product` object if the call succeeds.",
             "content": {
               "application/json": {
@@ -19287,7 +19287,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "The created subscription item object is returned if successful. Otherwise, this call raises an error.",
             "content": {
               "application/json": {
@@ -20683,7 +20683,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the newly created `Subscription` object, which may be in an `incomplete` status if the initial payment fails and `payment_behavior` allows incomplete subscriptions.",
             "content": {
               "application/json": {
@@ -22453,7 +22453,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Top-up` object if the call succeeds.",
             "content": {
               "application/json": {
@@ -22938,7 +22938,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Transfer` object if there were no initial errors with the transfer creation (e.g., insufficient funds).",
             "content": {
               "application/json": {
@@ -23317,7 +23317,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns the webhook endpoint object with the `secret` field populated.",
             "content": {
               "application/json": {
@@ -24080,7 +24080,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Returns a `Person` object if the call succeeds.",
             "content": {
               "application/json": {

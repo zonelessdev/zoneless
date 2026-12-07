@@ -32,7 +32,6 @@ export const PAYOUT_OPERATIONS: ApiOperation[] = [
       'Sends funds from a connected account\'s balance to their Solana wallet. The connected account\'s balance must cover the payout amount, or you receive an "Insufficient Funds" error.',
     body: CreatePayoutSchema,
     response: { type: 'Payout' },
-    status: 201,
     connectedAccount: 'required',
     notes: [
       {
