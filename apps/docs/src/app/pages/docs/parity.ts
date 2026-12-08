@@ -1,4 +1,9 @@
-import type { ParityEndpoint, ParityFeature, ParityStatus } from './data/types';
+import type {
+  ParityBehaviour,
+  ParityEndpoint,
+  ParityFeature,
+  ParityStatus,
+} from './data/types';
 
 export const PARITY_STATUSES: ParityStatus[] = [
   'supported',
@@ -34,4 +39,22 @@ export function ParityEndpointNote(endpoint: ParityEndpoint): string {
     return '';
   }
   return `${count} ${count === 1 ? 'parameter' : 'parameters'} left out`;
+}
+
+/** The behaviours of a feature that Zoneless has, or those it does not have yet. */
+export function ParityBehaviours(
+  feature: ParityFeature,
+  state: ParityBehaviour['state']
+): ParityBehaviour[] {
+  return (feature.behaviours ?? []).filter((each) => each.state === state);
+}
+
+/** `8 December 2026` for `2026-12-08`. */
+export function ParityDate(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 }

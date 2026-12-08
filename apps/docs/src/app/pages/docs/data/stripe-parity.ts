@@ -37,6 +37,10 @@ export const STRIPE_PARITY_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
+          text: "A comparison of two APIs shows what an endpoint takes, not what it does. So some behaviour is also checked by a test that runs against Stripe's test mode and against Zoneless. A feature lists what was found to behave as Stripe does, what was found to differ, and the day it was last checked.",
+        },
+        {
+          type: 'paragraph',
           text: 'Open a feature to see its endpoints. An endpoint Zoneless has may take fewer parameters than Stripe\'s. It says how many it leaves out, and names them when you select the count. To move an integration, see <a href="/migrate-from-stripe">Migrate from Stripe</a>.',
           html: true,
         },

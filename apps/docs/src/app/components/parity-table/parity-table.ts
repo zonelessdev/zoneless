@@ -7,7 +7,9 @@ import type {
 import {
   PARITY_STATUSES,
   PARITY_STATUS_LABELS,
+  ParityBehaviours,
   ParityCoverage,
+  ParityDate,
   ParityEndpointNote,
 } from '../../pages/docs/parity';
 
@@ -28,7 +30,9 @@ export class ParityTable {
 
   readonly statuses = PARITY_STATUSES;
   readonly labels = PARITY_STATUS_LABELS;
+  readonly ParityBehaviours = ParityBehaviours;
   readonly ParityCoverage = ParityCoverage;
+  readonly ParityDate = ParityDate;
   readonly ParityEndpointNote = ParityEndpointNote;
 
   /** The areas with the features the filter lets through. */
@@ -45,6 +49,11 @@ export class ParityTable {
       }))
       .filter((area) => area.features.length > 0);
   });
+
+  /** `an invoice item…` for `An invoice item…`, to follow other words. */
+  LowerFirst(text: string): string {
+    return text.charAt(0).toLowerCase() + text.slice(1);
+  }
 
   IsOpen(endpoint: ParityEndpoint): boolean {
     return this.open().has(endpoint);

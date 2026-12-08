@@ -35,7 +35,33 @@
         <div class="parity-feature-body">
           @if (feature.note) {
           <p class="parity-feature-note">{{ feature.note }}</p>
-          } @if (feature.gaps) {
+          } @if (ParityBehaviours(feature, 'verified'); as verified) { @if
+          (verified.length > 0) {
+          <p class="parity-gaps-title">
+            Behaves as Stripe does
+            <span class="parity-checked">
+              checked against Stripe on {{ ParityDate(verified[0].checked) }}
+            </span>
+          </p>
+          <ul class="parity-gaps verified">
+            @for (behaviour of verified; track behaviour.name) {
+            <li>{{ behaviour.name }}.</li>
+            }
+          </ul>
+          } } @if (ParityBehaviours(feature, 'gap'); as differing) { @if
+          (differing.length > 0) {
+          <p class="parity-gaps-title">
+            Differs from Stripe
+            <span class="parity-checked">
+              checked against Stripe on {{ ParityDate(differing[0].checked) }}
+            </span>
+          </p>
+          <ul class="parity-gaps">
+            @for (behaviour of differing; track behaviour.name) {
+            <li>On Stripe: {{ LowerFirst(behaviour.name) }}.</li>
+            }
+          </ul>
+          } } @if (feature.gaps) {
           <p class="parity-gaps-title">Not carried out yet</p>
           <ul class="parity-gaps">
             @for (gap of feature.gaps; track gap) {

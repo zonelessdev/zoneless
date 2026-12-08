@@ -143,12 +143,22 @@ export interface ParityEndpoint {
   missingParameters?: string[];
 }
 
+/** Something a test checks against Stripe's test mode and against Zoneless. */
+export interface ParityBehaviour {
+  name: string;
+  /** `verified`: Zoneless does as Stripe does. `gap`: it does not do so yet. */
+  state: 'verified' | 'gap';
+  /** The day the test last passed against Stripe. */
+  checked: string;
+}
+
 export interface ParityFeature {
   name: string;
   status: ParityStatus;
   note?: string;
   /** What its endpoints take or return that is not carried out. */
   gaps?: string[];
+  behaviours?: ParityBehaviour[];
   endpoints: ParityEndpoint[];
 }
 

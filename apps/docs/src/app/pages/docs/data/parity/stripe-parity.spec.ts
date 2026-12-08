@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PARITY_CATALOG } from '@zoneless/openapi';
+import {
+  ConformanceBehavioursByFolder,
+  ConformanceFolder,
+  PARITY_CATALOG,
+  ReadConformanceTests,
+} from '@zoneless/openapi';
 import { GeneratePageMarkdown } from '../../docs-markdown';
 import { STRIPE_PARITY_PAGE } from '../stripe-parity';
 import { STRIPE_PARITY } from './stripe-parity';
@@ -19,6 +24,9 @@ const served = new Set(
   )
 );
 const features = STRIPE_PARITY.areas.flatMap((area) => area.features);
+const conformance = ReadConformanceTests(
+  join(__dirname, '../../../../../../../../apps/api-e2e/src/conformance')
+);
 
 // The page is generated with Stripe's spec, which the tests do not download.
 // These catch the page falling behind the API or the catalogue; run
@@ -53,6 +61,41 @@ describe('The page on Stripe parity', () => {
     }
   });
 
+  // A test of conformance says something true of Stripe only once it has
+  // passed there. Run `npx nx run api-e2e:conformance-stripe`, which needs a
+  // test-mode key of Stripe, then `npx nx run docs:generate-parity`.
+  it('has no conformance test that has not passed against Stripe as it is now', () => {
+    const unchecked = conformance
+      .filter((test) => !test.checked)
+      .map((test) => test.path);
+
+    expect(unchecked).toEqual([]);
+  });
+
+  it('keeps each conformance test in the folder of a feature', () => {
+    const folders = PARITY_CATALOG.flatMap((area) => area.features).map(
+      (feature) => ConformanceFolder(feature.name)
+    );
+    const astray = conformance
+      .filter((test) => !folders.includes(test.folder))
+      .map((test) => test.path);
+
+    expect(astray).toEqual([]);
+  });
+
+  it('lists what the conformance tests check', () => {
+    const checked = Object.fromEntries(
+      ConformanceBehavioursByFolder(conformance)
+    );
+    const listed = Object.fromEntries(
+      features
+        .filter((feature) => feature.behaviours)
+        .map((feature) => [ConformanceFolder(feature.name), feature.behaviours])
+    );
+
+    expect(listed).toEqual(checked);
+  });
+
   it('counts each feature once in its totals', () => {
     const total = Object.values(STRIPE_PARITY.totals).reduce(
       (sum, count) => sum + count,
@@ -68,6 +111,10 @@ describe('The page on Stripe parity', () => {
     expect(markdown).toContain('| Feature | Status | Endpoints | Note |');
     expect(markdown).toMatch(/\| Refunds \| Missing \| 0 of \d+ endpoints \|/);
     expect(markdown).toContain('- Not carried out yet: ');
+    expect(markdown).toMatch(
+      /- Behaves as Stripe does, checked against Stripe on \d{4}-\d{2}-\d{2}: /
+    );
+    expect(markdown).toMatch(/- Differs from Stripe, .* On Stripe: /);
     expect(markdown).toContain('`POST /v1/refunds`: Missing');
     expect(markdown).toMatch(/parameters? left out: `[a-z_.[\]]+`/);
   });

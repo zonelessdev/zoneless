@@ -197,6 +197,18 @@
   margin: 0 0 $spacing-extra-small;
 }
 
+.parity-checked {
+  margin-left: 6px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.parity-gaps.verified li::marker {
+  content: '✓  ';
+  color: #1a9f53;
+}
+
 .parity-gaps {
   margin: 0 0 $spacing;
   padding-left: 18px;
