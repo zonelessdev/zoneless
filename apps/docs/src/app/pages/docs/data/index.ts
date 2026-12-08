@@ -39,6 +39,7 @@ export * from './generated/payouts';
 export * from './generated/events';
 export * from './generated/webhook-endpoints';
 export * from './migrate-from-stripe';
+export * from './stripe-parity';
 export * from './identity-verification';
 export * from './generated/identity-verification-sessions';
 export * from './connect';

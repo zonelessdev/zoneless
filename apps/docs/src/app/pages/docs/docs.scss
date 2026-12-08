@@ -1958,3 +1958,12 @@ $toggle-gap: 2px;
     z-index: -1;
   }
 }
+
+// A section that takes the width of the page, as the table of Stripe parity does
+.section-row.wide {
+  grid-template-columns: 1fr;
+
+  .section-left {
+    max-width: none;
+  }
+}

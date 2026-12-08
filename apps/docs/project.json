@@ -91,6 +91,12 @@
         "command": "npx tsx --tsconfig tsconfig.base.json apps/docs/scripts/generate-api-reference.ts"
       }
     },
+    "generate-parity": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig tsconfig.base.json libs/openapi/scripts/generate-parity.ts"
+      }
+    },
     "generate-md": {
       "executor": "nx:run-commands",
       "options": {

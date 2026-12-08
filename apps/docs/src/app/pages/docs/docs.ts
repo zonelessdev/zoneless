@@ -14,6 +14,7 @@ import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CodeSnippet } from '../../components/code-snippet/code-snippet';
 import { AgentPromptCta } from '../../components/agent-prompt-cta/agent-prompt-cta';
+import { ParityTable } from '../../components/parity-table/parity-table';
 import { marketplaceAgentPrompt } from '../../components/agent-prompt-cta/agent-marketplace-prompt';
 import { paymentsAgentPrompt } from '../../components/agent-prompt-cta/agent-payments-prompt';
 import { MetaService } from '../../services/meta';
@@ -25,6 +26,7 @@ import {
   DocSection,
   DocSubSection,
   DocPage,
+  DocPageSection,
   EndpointSummary,
   Attribute,
   GUIDE_SECTIONS,
@@ -55,7 +57,7 @@ interface SearchResult extends SearchItem {
 
 @Component({
   selector: 'app-docs',
-  imports: [CodeSnippet, NgTemplateOutlet, AgentPromptCta],
+  imports: [CodeSnippet, NgTemplateOutlet, AgentPromptCta, ParityTable],
   templateUrl: './docs.html',
   styleUrl: './docs.scss',
 })
@@ -346,6 +348,11 @@ export class Docs implements OnInit, OnDestroy, AfterViewInit {
 
   IsGuidePage(): boolean {
     return this.guideSectionIds.has(this.activeSection());
+  }
+
+  /** True for a section that takes the width of the page, not half of it. */
+  IsWideSection(section: DocPageSection): boolean {
+    return section.left.some((block) => block.type === 'parity');
   }
 
   /** Parent sidebar section title for the active page (e.g. "Get started"). */

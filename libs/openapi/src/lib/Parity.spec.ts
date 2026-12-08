@@ -1,0 +1,165 @@
+import { CompareSpecs } from './CompareSpecs';
+import type { JsonSchema, OpenApiDocument, OpenApiOperation } from './OpenApi';
+import { BuildParity, type ParityAreaSpec } from './Parity';
+
+const wallet: JsonSchema = {
+  type: 'object',
+  properties: { id: { type: 'string' } },
+  required: ['id'],
+};
+
+function Operation(parameters: string[] = []): OpenApiOperation {
+  return {
+    operationId: 'Operation',
+    summary: '',
+    description: '',
+    requestBody: {
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: Object.fromEntries(
+              parameters.map((name) => [name, { type: 'string' }])
+            ),
+          },
+        },
+      },
+    },
+    responses: {
+      '200': {
+        description: 'Successful response.',
+        content: { 'application/json': { schema: wallet } },
+      },
+    },
+  };
+}
+
+function Spec(paths: OpenApiDocument['paths']): OpenApiDocument {
+  return {
+    openapi: '3.1.0',
+    info: { title: 'Test', version: '2026-01-01' },
+    paths,
+    components: { schemas: {} },
+  };
+}
+
+const stripe = Spec({
+  '/v1/wallets': { get: Operation(), post: Operation(['label', 'memo']) },
+  '/v1/wallets/{wallet}': { get: Operation() },
+  '/v1/wallets/{wallet}/freezes': { post: Operation() },
+  '/v1/coupons': { post: Operation() },
+  '/v1/cards': { post: Operation() },
+  '/v1/quotes': { get: Operation() },
+});
+const zoneless = Spec({
+  '/v1/wallets': { get: Operation(), post: Operation(['label']) },
+  '/v1/wallets/{id}': { get: Operation() },
+});
+
+const OTHER = { name: 'Other', description: 'The rest.' };
+
+function Build(catalog: ParityAreaSpec[]) {
+  return BuildParity(
+    CompareSpecs(zoneless, stripe, '/v1'),
+    stripe,
+    catalog,
+    OTHER
+  );
+}
+
+const Area = (features: ParityAreaSpec['features']): ParityAreaSpec[] => [
+  { name: 'Money', description: 'Moving it.', features },
+];
+
+describe('BuildParity', () => {
+  it('gives an endpoint to the feature with the longest path that fits', () => {
+    const [area] = Build(
+      Area([
+        { name: 'Wallets', paths: ['/v1/wallets'] },
+        { name: 'Freezes', paths: ['/v1/wallets/{}/freezes'] },
+      ])
+    ).areas;
+
+    expect(area.features[0].endpoints.map((each) => each.path)).toEqual([
+      '/v1/wallets',
+      '/v1/wallets',
+      '/v1/wallets/{wallet}',
+    ]);
+    expect(area.features[1].endpoints).toEqual([
+      {
+        method: 'POST',
+        path: '/v1/wallets/{wallet}/freezes',
+        supported: false,
+      },
+    ]);
+  });
+
+  it('works out the status of a feature from its endpoints', () => {
+    const [area] = Build(
+      Area([
+        { name: 'Wallets', paths: ['/v1/wallets'] },
+        { name: 'Wallets alone', paths: ['/v1/wallets/{}'] },
+        { name: 'Coupons', paths: ['/v1/coupons'] },
+      ])
+    ).areas;
+
+    expect(area.features.map((each) => [each.name, each.status])).toEqual([
+      ['Wallets', 'supported'],
+      ['Wallets alone', 'partial'],
+      ['Coupons', 'missing'],
+    ]);
+  });
+
+  it('names the parameters of Stripe that an endpoint leaves out', () => {
+    const [area] = Build(
+      Area([{ name: 'Wallets', paths: ['/v1/wallets'] }])
+    ).areas;
+
+    expect(area.features[0].endpoints).toContainEqual({
+      method: 'POST',
+      path: '/v1/wallets',
+      supported: true,
+      missingParameters: ['memo'],
+    });
+  });
+
+  it('calls a feature partial when part of it is not carried out', () => {
+    const gaps = ['label is stored and not shown.'];
+    const [area] = Build(
+      Area([{ name: 'Wallets', paths: ['/v1/wallets'], gaps }])
+    ).areas;
+
+    expect(area.features[0]).toMatchObject({ status: 'partial', gaps });
+  });
+
+  it('keeps the status and the note the catalogue gives', () => {
+    const note = 'A customer pays from a wallet.';
+    const [area] = Build(
+      Area([
+        { name: 'Cards', paths: ['/v1/cards'], status: 'not_applicable', note },
+        { name: 'Statements', status: 'missing' },
+      ])
+    ).areas;
+
+    expect(area.features).toEqual([
+      expect.objectContaining({ status: 'not_applicable', note }),
+      { name: 'Statements', status: 'missing', endpoints: [] },
+    ]);
+  });
+
+  it('lists the endpoints no feature claims, so none is left out', () => {
+    const parity = Build(Area([{ name: 'Wallets', paths: ['/v1/wallets'] }]));
+
+    expect(parity.areas[1]).toMatchObject({
+      name: 'Other',
+      features: [{ name: 'cards' }, { name: 'coupons' }, { name: 'quotes' }],
+    });
+    expect(parity.totals).toEqual({
+      supported: 0,
+      partial: 1,
+      missing: 3,
+      not_applicable: 0,
+    });
+    expect(parity.stripeVersion).toBe('2026-01-01');
+  });
+});

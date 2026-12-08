@@ -1,0 +1,200 @@
+import {
+  NormalizePath,
+  OperationKeys,
+  type ParityReport,
+} from './CompareSpecs';
+import type { OpenApiDocument } from './OpenApi';
+
+/**
+ * How much of a Stripe feature Zoneless has.
+ * - `supported`: every endpoint of it.
+ * - `partial`: some of its endpoints, or all of them with a part not carried out.
+ * - `missing`: none of it.
+ * - `not_applicable`: it belongs to what Zoneless does not offer, such as cards.
+ */
+export type ParityStatus =
+  | 'supported'
+  | 'partial'
+  | 'missing'
+  | 'not_applicable';
+
+export interface ParityEndpoint {
+  method: 'GET' | 'POST' | 'DELETE';
+  path: string;
+  /** Whether Zoneless has the endpoint. */
+  supported: boolean;
+  /** The parameters Stripe's takes that Zoneless's does not. */
+  missingParameters?: string[];
+}
+
+/** One row of the catalogue: a feature, and the Stripe endpoints it is made of. */
+export interface ParityFeatureSpec {
+  name: string;
+  /**
+   * The start of the paths of its endpoints, with `{}` for a placeholder, as
+   * in `/v1/charges/{}/refunds`. An endpoint belongs to the feature with the
+   * longest one that fits.
+   */
+  paths?: string[];
+  /** Set for a feature that has no endpoint, or that Zoneless will not have. */
+  status?: ParityStatus;
+  /** A sentence shown with the feature, such as why it is left out. */
+  note?: string;
+  /**
+   * What the endpoints take or return that is not carried out, a sentence
+   * each. A feature that has every endpoint and a gap is `partial`.
+   */
+  gaps?: string[];
+}
+
+export interface ParityAreaSpec {
+  name: string;
+  description: string;
+  features: ParityFeatureSpec[];
+}
+
+export interface ParityFeature {
+  name: string;
+  status: ParityStatus;
+  note?: string;
+  gaps?: string[];
+  endpoints: ParityEndpoint[];
+}
+
+export interface ParityArea {
+  name: string;
+  description: string;
+  features: ParityFeature[];
+}
+
+export interface Parity {
+  /** The version of Stripe's API the comparison was made with. */
+  stripeVersion: string;
+  /** How many features have each status. */
+  totals: Record<ParityStatus, number>;
+  areas: ParityArea[];
+}
+
+const STATUSES: ParityStatus[] = [
+  'supported',
+  'partial',
+  'missing',
+  'not_applicable',
+];
+
+/** True when `path` is `prefix` or continues it at the start of a segment. */
+function StartsWith(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
+function StatusOf(
+  spec: ParityFeatureSpec,
+  endpoints: ParityEndpoint[]
+): ParityStatus {
+  if (spec.status) {
+    return spec.status;
+  }
+  const supported = endpoints.filter((each) => each.supported).length;
+  if (supported === 0) {
+    return 'missing';
+  }
+  return supported === endpoints.length && !spec.gaps?.length
+    ? 'supported'
+    : 'partial';
+}
+
+/** `billing_portal` for `/v1/billing_portal/sessions`. */
+function FirstSegment(path: string): string {
+  return path.split('/')[2];
+}
+
+/**
+ * Every endpoint of Stripe's API under the feature of the catalogue it
+ * belongs to, with whether Zoneless has it. An endpoint no feature claims is
+ * listed under `other`, by the first segment of its path, so none is left out.
+ */
+export function BuildParity(
+  report: ParityReport,
+  stripe: OpenApiDocument,
+  catalog: ParityAreaSpec[],
+  other: { name: string; description: string }
+): Parity {
+  const matched = new Map(
+    report.operations.map((operation) => [
+      `${operation.method} ${NormalizePath(operation.path)}`,
+      operation,
+    ])
+  );
+  const claims = catalog.flatMap((area) =>
+    area.features.flatMap((feature) =>
+      (feature.paths ?? []).map((prefix) => ({ prefix, feature }))
+    )
+  );
+  const endpointsOf = new Map<ParityFeatureSpec, ParityEndpoint[]>();
+  const unclaimed = new Map<string, ParityEndpoint[]>();
+
+  for (const [key, entry] of OperationKeys(stripe, report.prefix)) {
+    const operation = matched.get(key);
+    const missingParameters = operation?.parameters.stripeOnly ?? [];
+    const endpoint: ParityEndpoint = {
+      method: entry.method.toUpperCase() as ParityEndpoint['method'],
+      path: entry.path,
+      supported: operation !== undefined,
+      ...(missingParameters.length > 0 && { missingParameters }),
+    };
+    const path = NormalizePath(entry.path);
+    const claim = claims
+      .filter((each) => StartsWith(path, each.prefix))
+      .sort((a, b) => b.prefix.length - a.prefix.length)[0];
+    const list = claim
+      ? endpointsOf.get(claim.feature) ?? []
+      : unclaimed.get(FirstSegment(path)) ?? [];
+    list.push(endpoint);
+    if (claim) {
+      endpointsOf.set(claim.feature, list);
+    } else {
+      unclaimed.set(FirstSegment(path), list);
+    }
+  }
+
+  const Feature = (
+    spec: ParityFeatureSpec,
+    endpoints: ParityEndpoint[]
+  ): ParityFeature => ({
+    name: spec.name,
+    status: StatusOf(spec, endpoints),
+    ...(spec.note && { note: spec.note }),
+    ...(spec.gaps?.length && { gaps: spec.gaps }),
+    endpoints: [...endpoints].sort(
+      (a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method)
+    ),
+  });
+
+  const areas: ParityArea[] = catalog.map((area) => ({
+    name: area.name,
+    description: area.description,
+    features: area.features.map((feature) =>
+      Feature(feature, endpointsOf.get(feature) ?? [])
+    ),
+  }));
+  if (unclaimed.size > 0) {
+    areas.push({
+      ...other,
+      features: [...unclaimed]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, endpoints]) => Feature({ name }, endpoints)),
+    });
+  }
+
+  const features = areas.flatMap((area) => area.features);
+  return {
+    stripeVersion: report.stripeVersion,
+    totals: Object.fromEntries(
+      STATUSES.map((status) => [
+        status,
+        features.filter((feature) => feature.status === status).length,
+      ])
+    ) as Record<ParityStatus, number>,
+    areas,
+  };
+}

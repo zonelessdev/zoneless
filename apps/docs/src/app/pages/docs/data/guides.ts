@@ -16,6 +16,7 @@ export const GET_STARTED_SECTION: DocSection = {
     },
     { id: 'authentication', title: 'Authentication', children: [] },
     { id: 'migrate-from-stripe', title: 'Migrate from Stripe', children: [] },
+    { id: 'stripe-parity', title: 'Stripe parity', children: [] },
     { id: 'platform-dashboard', title: 'Platform Dashboard', children: [] },
   ],
 };

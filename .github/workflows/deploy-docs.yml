@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'apps/docs/**'
+      - 'libs/openapi/**'
       - '.github/deploy/docs-hosting.json'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
@@ -47,6 +48,13 @@ jobs:
         with:
           workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
           service_account: ${{ secrets.DEPLOY_SERVICE_ACCOUNT }}
+
+      # The page on Stripe parity is compared with Stripe's latest spec at each
+      # deploy. If the spec cannot be fetched, the committed page is deployed.
+      - name: Regenerate the Stripe parity page
+        run: |
+          npx nx run docs:generate-parity --args="--refresh" ||
+            echo "::warning::Could not regenerate the Stripe parity page. Deploying the committed one."
 
       - name: Build docs
         run: npm run build:docs

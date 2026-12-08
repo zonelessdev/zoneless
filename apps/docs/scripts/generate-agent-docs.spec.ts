@@ -131,6 +131,7 @@ it('agent guides use a dedicated final sidebar section', () => {
     'checkout-api-quickstart',
     'authentication',
     'migrate-from-stripe',
+    'stripe-parity',
     'platform-dashboard',
   ]);
   expect(agentDocs?.id).toBe('agent-docs');

@@ -2,8 +2,14 @@ import type {
   Attribute,
   DocPage,
   LeftContentBlock,
+  Parity,
   RightContentBlock,
 } from './data';
+import {
+  PARITY_STATUS_LABELS,
+  ParityCoverage,
+  ParityEndpointNote,
+} from './parity';
 
 /** The Markdown language of a code tab. Tabs not listed here are JavaScript. */
 const CODE_LANGUAGES: Record<string, string> = {
@@ -102,7 +108,51 @@ function LeftBlockToMarkdown(block: LeftContentBlock): string {
       }
       return markdown;
     }
+    case 'parity':
+      return ParityToMarkdown(block.parity);
   }
+}
+
+/** A table of features for each area, then the endpoints Zoneless lacks. */
+function ParityToMarkdown(parity: Parity): string {
+  let markdown = '';
+  for (const area of parity.areas) {
+    markdown += `## ${area.name}\n\n${area.description}\n\n`;
+    markdown +=
+      '| Feature | Status | Endpoints | Note |\n| --- | --- | --- | --- |\n';
+    for (const feature of area.features) {
+      markdown += `| ${feature.name} | ${
+        PARITY_STATUS_LABELS[feature.status]
+      } | ${ParityCoverage(feature)} | ${feature.note ?? ''} |\n`;
+    }
+    markdown += '\n';
+    for (const feature of area.features) {
+      const notes = feature.endpoints
+        .map((endpoint) => ({ endpoint, note: ParityEndpointNote(endpoint) }))
+        .filter(({ note }) => note !== '');
+      const gaps = feature.gaps ?? [];
+      if (
+        feature.status === 'not_applicable' ||
+        notes.length + gaps.length === 0
+      ) {
+        continue;
+      }
+      markdown += `### ${feature.name}\n\n`;
+      for (const gap of gaps) {
+        markdown += `- Not carried out yet: ${gap}\n`;
+      }
+      for (const { endpoint, note } of notes) {
+        const parameters = (endpoint.missingParameters ?? [])
+          .map((name) => `\`${name}\``)
+          .join(', ');
+        markdown += `- \`${endpoint.method} ${endpoint.path}\`: ${note}${
+          parameters && `: ${parameters}`
+        }\n`;
+      }
+      markdown += '\n';
+    }
+  }
+  return markdown;
 }
 
 function RightBlockToMarkdown(

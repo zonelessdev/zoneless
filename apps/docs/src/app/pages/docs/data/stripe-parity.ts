@@ -1,0 +1,47 @@
+import { STRIPE_PARITY } from './parity/stripe-parity';
+import { DocPage } from './types';
+
+export const STRIPE_PARITY_PAGE: DocPage = {
+  id: 'stripe-parity',
+  title: 'Stripe parity',
+  description:
+    "Every feature of Stripe's API, and how much of it Zoneless has today.",
+  sections: [
+    {
+      left: [
+        {
+          type: 'paragraph',
+          text: `Zoneless follows the structure of Stripe's API, so that an integration written for Stripe needs little change. This page lists every feature of Stripe's API and how much of it Zoneless has. It is worked out by comparing the two APIs, endpoint by endpoint, against version <code>${STRIPE_PARITY.stripeVersion}</code> of Stripe's.`,
+          html: true,
+        },
+        {
+          type: 'list',
+          items: [
+            {
+              text: '<strong>Supported:</strong> Zoneless has every endpoint of the feature.',
+              html: true,
+            },
+            {
+              text: '<strong>Partial:</strong> Zoneless has some of its endpoints, or has them all and does not carry out a part of what they take.',
+              html: true,
+            },
+            {
+              text: '<strong>Missing:</strong> Zoneless has none of it yet.',
+              html: true,
+            },
+            {
+              text: '<strong>Not applicable:</strong> it belongs to cards, bank accounts or physical hardware, which Zoneless does not offer.',
+              html: true,
+            },
+          ],
+        },
+        {
+          type: 'paragraph',
+          text: 'Open a feature to see its endpoints. An endpoint Zoneless has may take fewer parameters than Stripe\'s. It says how many it leaves out, and names them when you select the count. To move an integration, see <a href="/migrate-from-stripe">Migrate from Stripe</a>.',
+          html: true,
+        },
+      ],
+    },
+    { left: [{ type: 'parity', parity: STRIPE_PARITY }] },
+  ],
+};

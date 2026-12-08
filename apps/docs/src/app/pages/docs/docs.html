@@ -363,6 +363,7 @@
       <div
         class="section-row"
         [class.has-right]="section.right && section.right.length > 0"
+        [class.wide]="IsWideSection(section)"
       >
         <!-- Left column - text content -->
         <div class="section-left">
@@ -440,6 +441,11 @@
               }
             </div>
           </aside>
+          }
+
+          <!-- Stripe parity -->
+          @if (block.type === 'parity') {
+          <app-parity-table [parity]="block.parity" />
           }
 
           <!-- Attributes (Stripe style) -->
