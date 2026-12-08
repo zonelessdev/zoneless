@@ -121,6 +121,49 @@ describe('Prices and default prices', () => {
     ).rejects.toMatchObject(RefusedWithParam('default_price_data.unit_amount'));
   });
 
+  it('keeps a fractional unit_amount_decimal in the price_data of other objects', async () => {
+    const priceData = {
+      currency: 'usdc',
+      product: productId,
+      unit_amount_decimal: '1250.5',
+    };
+    const { data: customer } = await platform.api.post('/customers', {
+      name: 'Fractional Buyer',
+    });
+
+    const { data: invoiceItem } = await platform.api.post('/invoiceitems', {
+      customer: customer.id,
+      price_data: priceData,
+    });
+    expect(invoiceItem.pricing.unit_amount_decimal).toBe('1250.5');
+
+    const lineItems = [{ price_data: priceData, quantity: 1 }];
+    const { data: session } = await platform.api.post('/checkout/sessions', {
+      mode: 'payment',
+      success_url: 'https://example.com/thanks',
+      line_items: lineItems,
+    });
+    expect(session.object).toBe('checkout.session');
+
+    const { data: paymentLink } = await platform.api.post('/payment_links', {
+      line_items: lineItems,
+    });
+    expect(paymentLink.object).toBe('payment_link');
+
+    const { data: subscription } = await platform.api.post('/subscriptions', {
+      customer: customer.id,
+      items: [
+        { price_data: { ...priceData, recurring: { interval: 'month' } } },
+      ],
+      collection_method: 'send_invoice',
+      days_until_due: 30,
+    });
+    const { data: price } = await platform.api.get(
+      `/prices/${subscription.items.data[0].price}`
+    );
+    expect(price.unit_amount_decimal).toBe('1250.5');
+  });
+
   it.each(['1050.5', '0x10', '1e3', '0', 'abc'])(
     'refuses non-whole or non-digit unit_amount_decimal %s',
     async (decimal) => {

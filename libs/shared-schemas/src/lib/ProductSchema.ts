@@ -4,7 +4,7 @@ import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 import {
-  PositiveWholeDecimalSchema,
+  CheckUnitAmount,
   PriceCurrencyOptionsSchema,
   PriceCurrencySchema,
   PriceCustomUnitAmountSchema,
@@ -159,19 +159,14 @@ export const CreateProductSchema = z
           'x-zoneless-required':
             'Required unless unit_amount_decimal is provided',
         }),
-        unit_amount_decimal: PositiveWholeDecimalSchema(
-          'The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places.'
-        ),
+        unit_amount_decimal: z
+          .string()
+          .optional()
+          .describe(
+            'The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places.'
+          ),
       })
-      .refine(
-        (data) =>
-          data.unit_amount !== undefined ||
-          data.unit_amount_decimal !== undefined,
-        {
-          message: 'Either `unit_amount` or `unit_amount_decimal` is required',
-          path: ['unit_amount'],
-        }
-      )
+      .superRefine(CheckUnitAmount)
       .optional()
       .describe(
         'Data used to generate a new Price object. This Price will be set as the default price for this product.'

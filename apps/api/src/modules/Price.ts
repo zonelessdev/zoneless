@@ -26,6 +26,7 @@ import {
   UpdatePriceSchema,
   UpdatePriceInput,
   ListPricesFiltersInput,
+  WholeUnitAmount,
 } from '@zoneless/shared-schemas';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
@@ -34,29 +35,26 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { RecurringIntervalToHours } from '../utils/RecurringInterval';
 
-const WHOLE_DIGITS = /^\d+$/;
-
 function ResolveUnitAmount(
   unitAmount?: number,
   unitAmountDecimal?: string
 ): { unitAmount: number; unitAmountDecimal: string } {
-  if (unitAmount !== undefined) {
-    return {
-      unitAmount,
-      unitAmountDecimal: unitAmountDecimal ?? unitAmount.toString(),
-    };
+  const amount =
+    unitAmount ??
+    (unitAmountDecimal === undefined
+      ? null
+      : WholeUnitAmount(unitAmountDecimal));
+  if (amount === null) {
+    throw new AppError(
+      'unit_amount: Either `unit_amount` or a positive whole `unit_amount_decimal` is required',
+      ERRORS.VALIDATION_ERROR.status,
+      ERRORS.VALIDATION_ERROR.type
+    );
   }
-  if (unitAmountDecimal !== undefined && WHOLE_DIGITS.test(unitAmountDecimal)) {
-    const parsed = Number(unitAmountDecimal);
-    if (Number.isSafeInteger(parsed) && parsed > 0) {
-      return { unitAmount: parsed, unitAmountDecimal };
-    }
-  }
-  throw new AppError(
-    'unit_amount: Either `unit_amount` or a positive whole `unit_amount_decimal` is required',
-    ERRORS.VALIDATION_ERROR.status,
-    ERRORS.VALIDATION_ERROR.type
-  );
+  return {
+    unitAmount: amount,
+    unitAmountDecimal: unitAmountDecimal ?? amount.toString(),
+  };
 }
 
 function NormalizeCustomUnitAmount(

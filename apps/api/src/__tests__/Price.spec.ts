@@ -207,6 +207,22 @@ describe('PriceModule', () => {
       });
     });
 
+    it('should keep a fractional unit_amount_decimal given with a unit_amount', async () => {
+      const price = await module.CreatePrice(
+        'acct_z_platform',
+        {
+          currency: 'usdc',
+          product: 'prod_z_1',
+          unit_amount: 1251,
+          unit_amount_decimal: '1250.5',
+        },
+        true
+      );
+
+      expect(price.unit_amount).toBe(1251);
+      expect(price.unit_amount_decimal).toBe('1250.5');
+    });
+
     it('should reject creating a price with neither unit_amount nor unit_amount_decimal', async () => {
       await expect(
         module.CreatePrice('acct_z_platform', {

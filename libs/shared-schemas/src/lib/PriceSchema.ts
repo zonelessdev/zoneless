@@ -19,24 +19,40 @@ const UNIT_AMOUNT_DECIMAL_DESCRIPTION =
 const USAGE_TYPE_VALUES = ['metered', 'licensed'] as const;
 const WHOLE_DIGITS = /^\d+$/;
 
-function IsPositiveWholeDecimal(value: string): boolean {
-  if (!WHOLE_DIGITS.test(value)) return false;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && parsed > 0;
+/**
+ * The `unit_amount` that a `unit_amount_decimal` given without one stands for,
+ * or null when it is not a positive whole number.
+ */
+export function WholeUnitAmount(unitAmountDecimal: string): number | null {
+  if (!WHOLE_DIGITS.test(unitAmountDecimal)) return null;
+  const amount = Number(unitAmountDecimal);
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
 }
 
 /**
- * Positive whole-number decimal string schema shared by price and default price
- * creation, where fractional or non-numeric strings cannot be billed.
+ * Checks the amount of a price or default price being created. One of the two
+ * fields is required, and a `unit_amount_decimal` given alone has to be whole,
+ * since `unit_amount` is read from it.
  */
-export function PositiveWholeDecimalSchema(description: string) {
-  return z
-    .string()
-    .refine(IsPositiveWholeDecimal, {
-      message: 'Must be a positive whole-number decimal string',
-    })
-    .optional()
-    .describe(description);
+export function CheckUnitAmount(
+  data: { unit_amount?: number; unit_amount_decimal?: string },
+  ctx: z.RefinementCtx
+): void {
+  if (data.unit_amount !== undefined) return;
+  if (data.unit_amount_decimal === undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'Either `unit_amount` or `unit_amount_decimal` is required',
+      path: ['unit_amount'],
+    });
+  } else if (WholeUnitAmount(data.unit_amount_decimal) === null) {
+    ctx.addIssue({
+      code: 'custom',
+      message:
+        'Must be a positive whole number when `unit_amount` is not provided',
+      path: ['unit_amount_decimal'],
+    });
+  }
 }
 
 export const PriceCurrencySchema = z
@@ -331,19 +347,13 @@ export const CreatePriceSchema = z
       .describe(
         'Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with `tiers`.'
       ),
-    unit_amount_decimal: PositiveWholeDecimalSchema(
-      UNIT_AMOUNT_DECIMAL_DESCRIPTION
-    ),
+    unit_amount_decimal: z
+      .string()
+      .optional()
+      .describe(UNIT_AMOUNT_DECIMAL_DESCRIPTION),
   })
   .merge(ExpandableSchema)
-  .refine(
-    (data) =>
-      data.unit_amount !== undefined || data.unit_amount_decimal !== undefined,
-    {
-      message: 'Either `unit_amount` or `unit_amount_decimal` is required',
-      path: ['unit_amount'],
-    }
-  );
+  .superRefine(CheckUnitAmount);
 
 export type CreatePriceInput = z.infer<typeof CreatePriceSchema>;
 
