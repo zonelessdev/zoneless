@@ -226,34 +226,32 @@ describe('Paying an invoice', () => {
   let platform: Platform;
   let invoiceId: string;
 
-  const Pay = () =>
-    platform.api.post(`/invoices/${invoiceId}/pay`, {
-      settlement_signature: 'sig_invoice_settled',
-    });
-
   beforeAll(async () => {
     platform = await CreatePlatform('Invoice Payment E2E');
     const { api } = platform;
 
-    const { data: customer } = await api.post('/customers', {
-      name: 'Rosalind Marsh',
-    });
-    await api.post('/invoiceitems', {
-      customer: customer.id,
-      amount: AMOUNT,
+    const { data: product } = await api.post('/products', { name: 'Almanac' });
+    const { data: price } = await api.post('/prices', {
       currency: 'usdc',
+      unit_amount: AMOUNT,
+      product: product.id,
+      recurring: { interval: 'month' },
     });
-    const { data: draft } = await api.post('/invoices', {
-      customer: customer.id,
-      pending_invoice_items_behavior: 'include',
+    const { data: session } = await api.post('/checkout/sessions', {
+      mode: 'subscription',
+      line_items: [{ price: price.id, quantity: 1 }],
+      success_url: 'https://example.com/thanks',
     });
-    await api.post(`/invoices/${draft.id}/finalize`);
-    invoiceId = draft.id;
+    const { data: completed } = await api.post(
+      `/test_helpers/checkout/sessions/${session.id}/complete`,
+      { email: 'rosalind.marsh@example.com' }
+    );
+    invoiceId = completed.invoice;
   });
 
   it('credits the balance and names the charge as the source', async () => {
     const { api } = platform;
-    const { data: invoice } = await Pay();
+    const { data: invoice } = await api.get(`/invoices/${invoiceId}`);
     const { data: transactions } = await api.get('/balance_transactions', {
       params: { type: 'payment', expand: ['data.source'] },
     });
@@ -270,8 +268,37 @@ describe('Paying an invoice', () => {
   });
 
   it('refuses to take payment for the same invoice twice', async () => {
-    await expect(Pay()).rejects.toMatchObject({ response: { status: 400 } });
+    await expect(
+      platform.api.post(`/invoices/${invoiceId}/pay`)
+    ).rejects.toMatchObject({ response: { status: 400 } });
     expect(await GetAvailable(platform.api)).toBe(AMOUNT);
+  });
+
+  it('does not take a signature from the caller as proof of payment', async () => {
+    const { api } = platform;
+    const { data: customer } = await api.post('/customers', {
+      name: 'Lucian Ferreira',
+    });
+    await api.post('/invoiceitems', {
+      customer: customer.id,
+      amount: 9900,
+      currency: 'usdc',
+    });
+    const { data: draft } = await api.post('/invoices', {
+      customer: customer.id,
+      pending_invoice_items_behavior: 'include',
+    });
+    await api.post(`/invoices/${draft.id}/finalize`);
+
+    await api
+      .post(`/invoices/${draft.id}/pay`, {
+        settlement_signature: 'not-a-real-signature',
+      })
+      .catch(() => undefined);
+
+    const { data: invoice } = await api.get(`/invoices/${draft.id}`);
+    expect(invoice).toMatchObject({ status: 'open', amount_paid: 0 });
+    expect(await GetAvailable(api)).toBe(AMOUNT);
   });
 });
 

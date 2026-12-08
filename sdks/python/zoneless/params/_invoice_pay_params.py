@@ -30,10 +30,6 @@ class InvoicePayParams(TypedDict):
     """
     A PaymentMethod to be charged. The PaymentMethod must belong to the customer associated with the invoice being paid.
     """
-    settlement_signature: NotRequired[str]
-    """
-    When set, skips on-chain collection and records settlement with this Solana transaction signature (for example, when checkout already collected the first period).
-    """
     source: NotRequired[str]
     """
     A payment source to be charged. The source must belong to the customer associated with the invoice being paid.
