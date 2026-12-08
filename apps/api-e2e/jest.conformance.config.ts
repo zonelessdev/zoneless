@@ -1,5 +1,11 @@
+import { config } from 'dotenv';
+import { join } from 'node:path';
+
 // Runs the conformance tests against Stripe's test mode, so there is no
-// global setup to start the API.
+// global setup to start the API. STRIPE_TEST_KEY is read from the shell, or
+// from apps/api-e2e/.env, which git ignores.
+config({ path: join(__dirname, '.env'), quiet: true });
+
 export default {
   displayName: 'api-conformance',
   preset: '../../jest.preset.js',
