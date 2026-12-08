@@ -28,3 +28,16 @@ export async function ConformanceClient(name: string): Promise<Stripe> {
   }
   return new Stripe(key, { maxNetworkRetries: 2, telemetry: false });
 }
+
+/**
+ * A test of something the API does not do yet. Against Stripe it has to
+ * pass, which shows the test is right. Against the API it has to fail: when
+ * it passes, the gap is closed, and the test becomes an ordinary one.
+ */
+export function Gap(name: string, test: jest.ProvidesCallback): void {
+  if (AGAINST_STRIPE) {
+    it(name, test);
+  } else {
+    it.failing(`${name} (a known gap)`, test);
+  }
+}
