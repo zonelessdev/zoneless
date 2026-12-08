@@ -8,5 +8,5 @@ namespace Zoneless;
 class Zoneless
 {
     /** The version of the library, sent in the `User-Agent` of every request. */
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 }
