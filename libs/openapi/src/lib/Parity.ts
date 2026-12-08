@@ -10,7 +10,7 @@ import type { OpenApiDocument } from './OpenApi';
  * - `supported`: every endpoint of it.
  * - `partial`: some of its endpoints, or all of them with a part not carried out.
  * - `missing`: none of it.
- * - `not_applicable`: Zoneless settles USDC on Solana and will not have it.
+ * - `not_applicable`: it belongs to what Zoneless does not offer, such as cards.
  */
 export type ParityStatus =
   | 'supported'

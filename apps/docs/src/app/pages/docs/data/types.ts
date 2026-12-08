@@ -127,7 +127,7 @@ export interface AttributesBlock {
 
 /**
  * How much of a Stripe feature Zoneless has: all of its endpoints, some of
- * them, none, or none because Zoneless settles USDC and will not have it.
+ * them, none, or none because it belongs to what Zoneless does not offer.
  */
 export type ParityStatus =
   | 'supported'

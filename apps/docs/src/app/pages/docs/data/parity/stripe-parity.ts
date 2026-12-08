@@ -6,7 +6,7 @@ import type { Parity } from '../types';
 
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-09-30.endive',
-  totals: { supported: 5, partial: 15, missing: 26, not_applicable: 10 },
+  totals: { supported: 3, partial: 17, missing: 25, not_applicable: 10 },
   areas: [
     {
       name: 'Payments',
@@ -54,6 +54,11 @@ export const STRIPE_PARITY: Parity = {
             },
             {
               method: 'POST',
+              path: '/v1/payment_intents/{intent}/apply_customer_balance',
+              supported: false,
+            },
+            {
+              method: 'POST',
               path: '/v1/payment_intents/{intent}/cancel',
               supported: true,
             },
@@ -65,6 +70,11 @@ export const STRIPE_PARITY: Parity = {
             {
               method: 'POST',
               path: '/v1/payment_intents/{intent}/confirm',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v1/payment_intents/search',
               supported: false,
             },
           ],
@@ -92,6 +102,7 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               missingParameters: ['application_fee'],
             },
+            { method: 'GET', path: '/v1/charges/search', supported: false },
           ],
         },
         {
@@ -253,27 +264,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/customers/{customer}',
               supported: true,
             },
-          ],
-        },
-        {
-          name: 'Search',
-          status: 'missing',
-          endpoints: [
-            { method: 'GET', path: '/v1/charges/search', supported: false },
             { method: 'GET', path: '/v1/customers/search', supported: false },
-            { method: 'GET', path: '/v1/invoices/search', supported: false },
-            {
-              method: 'GET',
-              path: '/v1/payment_intents/search',
-              supported: false,
-            },
-            { method: 'GET', path: '/v1/prices/search', supported: false },
-            { method: 'GET', path: '/v1/products/search', supported: false },
-            {
-              method: 'GET',
-              path: '/v1/subscriptions/search',
-              supported: false,
-            },
           ],
         },
         {
@@ -359,7 +350,7 @@ export const STRIPE_PARITY: Parity = {
       features: [
         {
           name: 'Products',
-          status: 'supported',
+          status: 'partial',
           endpoints: [
             { method: 'GET', path: '/v1/products', supported: true },
             { method: 'POST', path: '/v1/products', supported: true },
@@ -371,6 +362,7 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               missingParameters: ['tax_details'],
             },
+            { method: 'GET', path: '/v1/products/search', supported: false },
           ],
         },
         {
@@ -389,6 +381,7 @@ export const STRIPE_PARITY: Parity = {
             },
             { method: 'GET', path: '/v1/prices/{price}', supported: true },
             { method: 'POST', path: '/v1/prices/{price}', supported: true },
+            { method: 'GET', path: '/v1/prices/search', supported: false },
           ],
         },
         {
@@ -476,6 +469,11 @@ export const STRIPE_PARITY: Parity = {
                 'billing_cycle_anchor.type',
                 'payment_behavior',
               ],
+            },
+            {
+              method: 'GET',
+              path: '/v1/subscriptions/search',
+              supported: false,
             },
           ],
         },
@@ -618,6 +616,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/invoices/create_preview',
               supported: false,
             },
+            { method: 'GET', path: '/v1/invoices/search', supported: false },
           ],
         },
         {
@@ -978,11 +977,6 @@ export const STRIPE_PARITY: Parity = {
             {
               method: 'POST',
               path: '/v1/customers/{customer}/funding_instructions',
-              supported: false,
-            },
-            {
-              method: 'POST',
-              path: '/v1/payment_intents/{intent}/apply_customer_balance',
               supported: false,
             },
             {
@@ -1600,7 +1594,7 @@ export const STRIPE_PARITY: Parity = {
         },
         {
           name: 'Payouts',
-          status: 'supported',
+          status: 'partial',
           note: 'Zoneless does not hold the key of the platform wallet, so a payout is sent when the platform signs its transaction.',
           endpoints: [
             { method: 'GET', path: '/v1/payouts', supported: true },
@@ -1617,17 +1611,17 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/payouts/{payout}/cancel',
               supported: true,
             },
-          ],
-        },
-        {
-          name: 'Transfer and payout reversals',
-          status: 'missing',
-          endpoints: [
             {
               method: 'POST',
               path: '/v1/payouts/{payout}/reverse',
               supported: false,
             },
+          ],
+        },
+        {
+          name: 'Transfer reversals',
+          status: 'missing',
+          endpoints: [
             {
               method: 'GET',
               path: '/v1/transfers/{id}/reversals',
@@ -1937,12 +1931,12 @@ export const STRIPE_PARITY: Parity = {
     {
       name: 'Not applicable',
       description:
-        'Zoneless settles USDC from Solana wallets, so it leaves out what belongs to cards, banks and physical hardware.',
+        'What belongs to cards, bank accounts and physical hardware, which Zoneless does not offer.',
       features: [
         {
           name: 'Cards, bank accounts and saved payment methods',
           status: 'not_applicable',
-          note: 'A customer pays from a wallet, which needs no card, bank account or mandate.',
+          note: 'A customer pays from a crypto wallet, so there is no card, bank account or mandate to save.',
           endpoints: [
             {
               method: 'POST',
@@ -2249,7 +2243,7 @@ export const STRIPE_PARITY: Parity = {
         {
           name: 'Disputes',
           status: 'not_applicable',
-          note: 'A USDC payment is final: there is no chargeback.',
+          note: 'A payment made on-chain is final, so there is no chargeback.',
           endpoints: [
             {
               method: 'GET',

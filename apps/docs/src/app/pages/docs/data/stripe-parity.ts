@@ -30,7 +30,7 @@ export const STRIPE_PARITY_PAGE: DocPage = {
               html: true,
             },
             {
-              text: '<strong>Not applicable:</strong> it belongs to cards, banks or hardware, which a platform that settles USDC from Solana wallets has no use for.',
+              text: '<strong>Not applicable:</strong> it belongs to cards, bank accounts or physical hardware, which Zoneless does not offer.',
               html: true,
             },
           ],

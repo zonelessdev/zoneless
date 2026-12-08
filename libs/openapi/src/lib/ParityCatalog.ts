@@ -1,9 +1,12 @@
 import type { ParityAreaSpec } from './Parity';
 
 /**
- * Stripe's features, by area, and the endpoints each is made of. The status
- * of a feature is worked out from its endpoints, so give one only to a
- * feature Zoneless will not have, or one the endpoints say nothing about.
+ * Stripe's features, by area, and the endpoints each is made of. A feature
+ * is an object of Stripe's API, or a few that belong together, and has every
+ * endpoint that returns it: searching customers belongs to Customers, and
+ * the tax IDs of a customer to Tax IDs. The status of a feature is worked out
+ * from its endpoints, so give one only to a feature Zoneless will not have,
+ * or one the endpoints say nothing about.
  *
  * The comparison of the two specs sees what an endpoint takes and returns,
  * not what the API does with it. Where a parameter is stored and not acted
@@ -72,18 +75,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
           'balance is not applied to the invoices of a customer.',
           'invoice_settings, preferred_locales and cash_balance are stored and not used.',
           'Deleting a customer does not cancel its subscriptions.',
-        ],
-      },
-      {
-        name: 'Search',
-        paths: [
-          '/v1/charges/search',
-          '/v1/customers/search',
-          '/v1/invoices/search',
-          '/v1/payment_intents/search',
-          '/v1/prices/search',
-          '/v1/products/search',
-          '/v1/subscriptions/search',
         ],
       },
       { name: 'Shipping rates', paths: ['/v1/shipping_rates'] },
@@ -161,7 +152,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
           '/v1/customers/{}/cash_balance',
           '/v1/customers/{}/cash_balance_transactions',
           '/v1/customers/{}/funding_instructions',
-          '/v1/payment_intents/{}/apply_customer_balance',
           '/v1/test_helpers/customers',
         ],
       },
@@ -227,8 +217,8 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         note: 'Zoneless does not hold the key of the platform wallet, so a payout is sent when the platform signs its transaction.',
       },
       {
-        name: 'Transfer and payout reversals',
-        paths: ['/v1/transfers/{}/reversals', '/v1/payouts/{}/reverse'],
+        name: 'Transfer reversals',
+        paths: ['/v1/transfers/{}/reversals'],
       },
       {
         name: 'Top-ups',
@@ -277,7 +267,7 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
   {
     name: 'Not applicable',
     description:
-      'Zoneless settles USDC from Solana wallets, so it leaves out what belongs to cards, banks and physical hardware.',
+      'What belongs to cards, bank accounts and physical hardware, which Zoneless does not offer.',
     features: [
       {
         name: 'Cards, bank accounts and saved payment methods',
@@ -305,13 +295,13 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
           '/v1/accounts/{}/bank_accounts',
         ],
         status: 'not_applicable',
-        note: 'A customer pays from a wallet, which needs no card, bank account or mandate.',
+        note: 'A customer pays from a crypto wallet, so there is no card, bank account or mandate to save.',
       },
       {
         name: 'Disputes',
         paths: ['/v1/disputes', '/v1/charges/{}/dispute'],
         status: 'not_applicable',
-        note: 'A USDC payment is final: there is no chargeback.',
+        note: 'A payment made on-chain is final, so there is no chargeback.',
       },
       {
         name: 'Radar',
