@@ -3,7 +3,7 @@ import { Database } from '../modules/Database';
 import { EventService } from '../modules/EventService';
 import { CustomerModule } from '../modules/Customer';
 import { InvoiceItemModule } from '../modules/InvoiceItem';
-import { Invoice, InvoiceItem } from '@zoneless/shared-types';
+import { Invoice, InvoiceItem, QueryOperators } from '@zoneless/shared-types';
 import { ListHelper } from '../utils/ListHelper';
 import {
   CreateMockDatabase,
@@ -621,100 +621,179 @@ describe('InvoiceModule', () => {
       );
     });
 
-    it('should settle with settlement_signature and create charge', async () => {
-      const existing = DraftInvoice({
-        status: 'open',
-        amount_due: 1099,
-        amount_remaining: 1099,
-        payments: {
-          object: 'list',
-          data: [
-            {
-              id: 'inpay_z_1',
-              object: 'invoice_payment',
-              amount_paid: null,
-              amount_requested: 1099,
-              created: GetFixedTimestamp(),
-              currency: 'usdc',
-              invoice: 'in_z_test001',
-              is_default: true,
-              livemode: false,
-              payment: {
-                charge: null,
-                payment_intent: 'pi_z_1',
-                payment_record: null,
-                type: 'payment_intent',
-              },
-              status: 'open',
-              status_transitions: { canceled_at: null, paid_at: null },
-              platform_account: PLATFORM,
-            },
-          ],
-          has_more: false,
-          total_count: 1,
-          url: '/v1/invoices/in_z_test001/payments',
-        },
-      });
-
+    describe('with a settlement signature', () => {
       const paymentIntentModule = {
         MarkSucceeded: jest.fn().mockResolvedValue({ id: 'pi_z_1' }),
         MarkPaymentFailed: jest.fn(),
       };
-      const chargeModule = {
-        CreateFromPaymentAttempt: jest.fn().mockResolvedValue({
-          id: 'ch_z_1',
-        }),
-        AttachBalanceTransaction: jest.fn().mockResolvedValue({
-          id: 'ch_z_1',
-          balance_transaction: 'txn_z_1',
-        }),
-      };
 
-      module = new InvoiceModule(
-        mockDb,
-        eventService,
-        customerModule,
-        invoiceItemModule,
-        paymentIntentModule as never,
-        chargeModule as never
-      );
+      async function Settle(chargeModule: Record<string, jest.Mock>) {
+        const existing = DraftInvoice({
+          status: 'open',
+          amount_due: 1099,
+          amount_remaining: 1099,
+          payments: {
+            object: 'list',
+            data: [
+              {
+                id: 'inpay_z_1',
+                object: 'invoice_payment',
+                amount_paid: null,
+                amount_requested: 1099,
+                created: GetFixedTimestamp(),
+                currency: 'usdc',
+                invoice: 'in_z_test001',
+                is_default: true,
+                livemode: false,
+                payment: {
+                  charge: null,
+                  payment_intent: 'pi_z_1',
+                  payment_record: null,
+                  type: 'payment_intent',
+                },
+                status: 'open',
+                status_transitions: { canceled_at: null, paid_at: null },
+                platform_account: PLATFORM,
+              },
+            ],
+            has_more: false,
+            total_count: 1,
+            url: '/v1/invoices/in_z_test001/payments',
+          },
+        });
 
-      const paidInvoice = {
-        ...existing,
-        status: 'paid' as const,
-        amount_paid: 1099,
-        amount_remaining: 0,
-        attempted: true,
-        next_payment_attempt: null,
-      };
+        module = new InvoiceModule(
+          mockDb,
+          eventService,
+          customerModule,
+          invoiceItemModule,
+          paymentIntentModule as never,
+          chargeModule as never
+        );
 
-      mockDb.Get = jest
-        .fn()
-        .mockResolvedValueOnce(existing)
-        .mockImplementation(async (collection: string, id: string) => {
-          if (collection === 'Invoices' && id === existing.id) {
-            return paidInvoice;
-          }
-          return null;
-        }) as typeof mockDb.Get;
+        const paidInvoice = {
+          ...existing,
+          status: 'paid' as const,
+          amount_paid: 1099,
+          amount_remaining: 0,
+          attempted: true,
+          next_payment_attempt: null,
+        };
 
-      const result = await module.PayInvoice(existing.id, {
-        settlement_signature: 'sig_settled',
+        mockDb.Get = jest
+          .fn()
+          .mockResolvedValueOnce(existing)
+          .mockImplementation(async (collection: string, id: string) => {
+            if (collection === 'Invoices' && id === existing.id) {
+              return paidInvoice;
+            }
+            return null;
+          }) as typeof mockDb.Get;
+
+        return module.PayInvoice(existing.id, {
+          settlement_signature: 'sig_settled',
+        });
+      }
+
+      it('should create a charge and name it as the source of the balance transaction', async () => {
+        const chargeModule = {
+          CreateFromPaymentAttempt: jest.fn().mockResolvedValue({
+            id: 'ch_z_1',
+            payment_intent: 'pi_z_1',
+          }),
+          ListByPaymentIntent: jest.fn().mockResolvedValue([{ id: 'ch_z_1' }]),
+          AttachBalanceTransaction: jest.fn().mockResolvedValue({
+            id: 'ch_z_1',
+            balance_transaction: 'txn_z_1',
+          }),
+        };
+
+        const result = await Settle(chargeModule);
+
+        expect(chargeModule.CreateFromPaymentAttempt).toHaveBeenCalled();
+        expect(mockDb.Set).toHaveBeenCalledWith(
+          'BalanceTransactions',
+          expect.any(String),
+          expect.objectContaining({
+            type: 'payment',
+            source: 'ch_z_1',
+            amount: 1099,
+          }),
+          expect.anything()
+        );
+        expect(chargeModule.AttachBalanceTransaction).toHaveBeenCalledWith(
+          'ch_z_1',
+          expect.any(String)
+        );
+        expect(paymentIntentModule.MarkSucceeded).toHaveBeenCalledWith(
+          'pi_z_1',
+          expect.objectContaining({
+            amountReceived: 1099,
+            latestCharge: 'ch_z_1',
+          })
+        );
+        expect(result.status).toBe('paid');
       });
 
-      expect(chargeModule.CreateFromPaymentAttempt).toHaveBeenCalled();
-      expect(chargeModule.AttachBalanceTransaction).toHaveBeenCalledWith(
-        'ch_z_1',
-        expect.any(String)
+      it.each([
+        ['an earlier charge of the invoice', 'ch_z_1'],
+        ['the invoice, as one written before charges were', 'in_z_test001'],
+      ])(
+        'should not credit again when a balance transaction names %s',
+        async (_, source) => {
+          const chargeModule = {
+            CreateFromPaymentAttempt: jest.fn().mockResolvedValue({
+              id: 'ch_z_2',
+              payment_intent: 'pi_z_1',
+            }),
+            ListByPaymentIntent: jest
+              .fn()
+              .mockResolvedValue([{ id: 'ch_z_1' }, { id: 'ch_z_2' }]),
+            AttachBalanceTransaction: jest.fn(),
+          };
+          mockDb.Query = jest
+            .fn()
+            .mockResolvedValue([
+              { id: 'txn_z_first', type: 'payment', source },
+            ]);
+
+          await Settle(chargeModule);
+
+          expect(mockDb.Query).toHaveBeenCalledWith(
+            expect.objectContaining({
+              collection: 'BalanceTransactions',
+              parameters: [
+                {
+                  key: 'source',
+                  operator: QueryOperators['in'],
+                  value: ['in_z_test001', 'ch_z_1', 'ch_z_2'],
+                },
+                {
+                  key: 'type',
+                  operator: QueryOperators['=='],
+                  value: 'payment',
+                },
+              ],
+            })
+          );
+          expect(mockDb.Set).not.toHaveBeenCalledWith(
+            'BalanceTransactions',
+            expect.anything(),
+            expect.anything(),
+            expect.anything()
+          );
+          expect(mockDb.Update).not.toHaveBeenCalledWith(
+            'Balances',
+            expect.anything(),
+            expect.anything(),
+            expect.anything()
+          );
+          expect(chargeModule.AttachBalanceTransaction).toHaveBeenCalledWith(
+            'ch_z_2',
+            'txn_z_first'
+          );
+        }
       );
-      expect(paymentIntentModule.MarkSucceeded).toHaveBeenCalledWith(
-        'pi_z_1',
-        expect.objectContaining({
-          amountReceived: 1099,
-          latestCharge: 'ch_z_1',
-        })
-      );
-      expect(result.status).toBe('paid');
     });
 
     it('should not mark paid when on-chain period was already collected', async () => {

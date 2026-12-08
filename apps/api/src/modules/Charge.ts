@@ -318,6 +318,15 @@ export class ChargeModule {
     return charge;
   }
 
+  /** The charges of a PaymentIntent: one for each attempt to pay it. */
+  async ListByPaymentIntent(paymentIntentId: string): Promise<ChargeType[]> {
+    return this.db.Find<ChargeType>(
+      'Charges',
+      'payment_intent',
+      paymentIntentId
+    );
+  }
+
   /**
    * Link a balance transaction to a Charge after ledger recording.
    */

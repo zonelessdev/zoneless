@@ -14,6 +14,7 @@ import { Now } from '../utils/Timestamp';
 import {
   BalanceTransaction as BalanceTransactionType,
   BalanceTransactionType as BalanceTransactionTypeEnum,
+  QueryOperators,
 } from '@zoneless/shared-types';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { ValidateUpdate } from './Util';
@@ -47,6 +48,24 @@ export class BalanceTransactionModule {
     id: string
   ): Promise<BalanceTransactionType | null> {
     return this.db.Get('BalanceTransactions', id);
+  }
+
+  /**
+   * The balance transaction already written for a payment, so that a payment
+   * confirmed twice is credited once. It names a charge of the payment as its
+   * `source`. One written before charges were the source names the Checkout
+   * Session or the invoice, so give that ID too.
+   */
+  async FindPayment(sources: string[]): Promise<BalanceTransactionType | null> {
+    const [payment] = await this.db.Query<BalanceTransactionType>({
+      collection: 'BalanceTransactions',
+      method: 'READ',
+      parameters: [
+        { key: 'source', operator: QueryOperators['in'], value: sources },
+        { key: 'type', operator: QueryOperators['=='], value: 'payment' },
+      ],
+    });
+    return payment ?? null;
   }
 
   /**

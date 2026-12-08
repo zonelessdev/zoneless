@@ -98,6 +98,24 @@ describe('One-time checkout payment', () => {
     expect(await GetLedgerTotal(api)).toBe(TOTAL);
   });
 
+  it('names the charge as the source of the balance transaction', async () => {
+    const { api } = platform;
+    const { data: paymentIntent } = await api.get(
+      `/payment_intents/${session.payment_intent}`
+    );
+    const { data: transactions } = await api.get('/balance_transactions', {
+      params: { type: 'payment', expand: ['data.source'] },
+    });
+
+    expect(transactions.data).toHaveLength(1);
+    expect(transactions.data[0].source).toMatchObject({
+      id: paymentIntent.latest_charge,
+      object: 'charge',
+      amount: TOTAL,
+      balance_transaction: transactions.data[0].id,
+    });
+  });
+
   it('refuses to take payment for the same session twice', async () => {
     const { api } = platform;
 
@@ -200,5 +218,59 @@ describe('Completing a session with the test helper', () => {
     const completed = await Complete(session, { phone: '+14155552671' });
 
     expect(completed.payment_status).toBe('paid');
+  });
+});
+
+describe('Paying an invoice', () => {
+  const AMOUNT = 4200;
+  let platform: Platform;
+  let invoiceId: string;
+
+  const Pay = () =>
+    platform.api.post(`/invoices/${invoiceId}/pay`, {
+      settlement_signature: 'sig_invoice_settled',
+    });
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Invoice Payment E2E');
+    const { api } = platform;
+
+    const { data: customer } = await api.post('/customers', {
+      name: 'Rosalind Marsh',
+    });
+    await api.post('/invoiceitems', {
+      customer: customer.id,
+      amount: AMOUNT,
+      currency: 'usdc',
+    });
+    const { data: draft } = await api.post('/invoices', {
+      customer: customer.id,
+      pending_invoice_items_behavior: 'include',
+    });
+    await api.post(`/invoices/${draft.id}/finalize`);
+    invoiceId = draft.id;
+  });
+
+  it('credits the balance and names the charge as the source', async () => {
+    const { api } = platform;
+    const { data: invoice } = await Pay();
+    const { data: transactions } = await api.get('/balance_transactions', {
+      params: { type: 'payment', expand: ['data.source'] },
+    });
+
+    expect(invoice).toMatchObject({ status: 'paid', amount_paid: AMOUNT });
+    expect(transactions.data).toHaveLength(1);
+    expect(transactions.data[0].source).toMatchObject({
+      object: 'charge',
+      amount: AMOUNT,
+      balance_transaction: transactions.data[0].id,
+    });
+    expect(await GetAvailable(api)).toBe(AMOUNT);
+    expect(await GetLedgerTotal(api)).toBe(AMOUNT);
+  });
+
+  it('refuses to take payment for the same invoice twice', async () => {
+    await expect(Pay()).rejects.toMatchObject({ response: { status: 400 } });
+    expect(await GetAvailable(platform.api)).toBe(AMOUNT);
   });
 });

@@ -185,7 +185,7 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                 name: 'source',
                 type: 'string',
                 description:
-                  'The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).',
+                  'The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp).',
                 nullable: true,
                 tooltip: {
                   label: 'Expandable',

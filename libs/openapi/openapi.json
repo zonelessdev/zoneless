@@ -30855,7 +30855,7 @@
             "type": "string"
           },
           "source": {
-            "description": "The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).",
+            "description": "The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp).",
             "anyOf": [
               {
                 "type": "string"

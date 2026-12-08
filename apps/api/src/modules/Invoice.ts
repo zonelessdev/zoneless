@@ -25,6 +25,7 @@ import { GetSettlement, type Settlement } from './chains/Settlement';
 import { GenerateId } from '../utils/IdGenerator';
 import {
   BalanceTransaction as BalanceTransactionType,
+  Charge as ChargeType,
   Customer as CustomerType,
   Invoice as InvoiceType,
   InvoiceBillingReason,
@@ -621,6 +622,7 @@ export class InvoiceModule {
 
         const balanceTransaction = await this.RecordPaymentOnLedger(
           previous,
+          charge,
           settlement.subscriberWallet,
           settlement.signature
         );
@@ -1357,23 +1359,26 @@ export class InvoiceModule {
 
   /**
    * Credit the merchant platform balance after a successful on-chain invoice
-   * settlement. Idempotent per invoice id (source).
+   * settlement, with the charge as the source. Idempotent per invoice: an
+   * invoice paid again after a failure has a second charge, and is credited
+   * once.
    */
   private async RecordPaymentOnLedger(
     invoice: InvoiceType,
+    charge: ChargeType,
     payerWallet: string | null,
     signature: string
   ): Promise<BalanceTransactionType> {
-    const existing = await this.db.Find2Custom<BalanceTransactionType>(
-      'BalanceTransactions',
-      'source',
-      '==',
+    const paymentIntentId = ExpandableId(charge.payment_intent);
+    const charges =
+      paymentIntentId && this.chargeModule
+        ? await this.chargeModule.ListByPaymentIntent(paymentIntentId)
+        : [];
+    const existing = await this.balanceTransactionModule.FindPayment([
       invoice.id,
-      'type',
-      '==',
-      'payment'
-    );
-    if (existing.length > 0) return existing[0];
+      ...charges.map((each) => each.id),
+    ]);
+    if (existing) return existing;
 
     const merchantAccountId = invoice.platform_account;
     const timestamp = Now();
@@ -1389,7 +1394,7 @@ export class InvoiceModule {
         account: merchantAccountId,
         platformAccountId: merchantAccountId,
         type: 'payment',
-        source: invoice.id,
+        source: charge.id,
         description: `Payment for Invoice ${invoice.id}`,
         metadata: {
           blockchain_tx: signature,

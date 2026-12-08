@@ -132,7 +132,7 @@ export interface BalanceTransaction {
    * A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
    */
   reporting_category: string;
-  /** The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp). */
+  /** The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp). */
   source: string | Charge | Payout | TopUp | Transfer | null;
   /**
    * The transaction's net funds status in the Zoneless balance.

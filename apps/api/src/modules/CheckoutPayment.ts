@@ -997,8 +997,8 @@ export class CheckoutPaymentModule {
 
   /**
    * Record a completed checkout payment on the merchant's internal ledger:
-   * creates a 'payment' balance transaction sourced from the session and
-   * credits the merchant's available balance, atomically.
+   * creates a 'payment' balance transaction sourced from the session's
+   * charge and credits the merchant's available balance, atomically.
    *
    * Mirrors the pattern used by TopUpModule.CreateFromDeposit: the funds are
    * already confirmed on-chain, so the balance transaction is immediately
@@ -1013,16 +1013,19 @@ export class CheckoutPaymentModule {
     payerWallet: string | null,
     signature: string
   ): Promise<BalanceTransaction> {
-    const existing = await this.db.Find2Custom<BalanceTransaction>(
-      'BalanceTransactions',
-      'source',
-      '==',
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    const charges =
+      paymentIntentId && this.chargeModule
+        ? await this.chargeModule.ListByPaymentIntent(paymentIntentId)
+        : [];
+    const existing = await this.balanceTransactionModule.FindPayment([
       session.id,
-      'type',
-      '==',
-      'payment'
-    );
-    if (existing.length > 0) return existing[0];
+      ...charges.map((charge) => charge.id),
+    ]);
+    if (existing) return existing;
+
+    // A session is paid once, so one of its charges succeeded.
+    const charge = charges.find((each) => each.status === 'succeeded');
 
     const merchantAccountId = session.platform_account;
     const timestamp = Now();
@@ -1034,7 +1037,7 @@ export class CheckoutPaymentModule {
         account: merchantAccountId,
         platformAccountId: merchantAccountId,
         type: 'payment',
-        source: session.id,
+        source: charge?.id ?? session.id,
         description: `Payment for Checkout Session ${session.id}`,
         metadata: {
           blockchain_tx: signature,
