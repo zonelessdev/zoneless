@@ -274,3 +274,60 @@ describe('Paying an invoice', () => {
     expect(await GetAvailable(platform.api)).toBe(AMOUNT);
   });
 });
+
+describe('A recurring line item', () => {
+  let platform: Platform;
+  let lineItems: { price: string; quantity: number }[];
+
+  const Refused = {
+    response: {
+      status: 400,
+      data: {
+        error: {
+          type: 'invalid_request_error',
+          message: expect.stringContaining('quantity of 1'),
+        },
+      },
+    },
+  };
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Recurring Quantity E2E');
+    const { data: product } = await platform.api.post('/products', {
+      name: 'Seats',
+    });
+    const { data: price } = await platform.api.post('/prices', {
+      currency: 'usdc',
+      unit_amount: 1200,
+      product: product.id,
+      recurring: { interval: 'month' },
+    });
+    lineItems = [{ price: price.id, quantity: 3 }];
+  });
+
+  it('is refused a quantity above 1 by a Checkout Session, which would collect one unit', async () => {
+    await expect(
+      platform.api.post('/checkout/sessions', {
+        mode: 'subscription',
+        line_items: lineItems,
+        success_url: 'https://example.com/thanks',
+      })
+    ).rejects.toMatchObject(Refused);
+  });
+
+  it('is refused a quantity above 1 by a payment link', async () => {
+    await expect(
+      platform.api.post('/payment_links', { line_items: lineItems })
+    ).rejects.toMatchObject(Refused);
+  });
+
+  it('is taken with a quantity of 1', async () => {
+    const { data: session } = await platform.api.post('/checkout/sessions', {
+      mode: 'subscription',
+      line_items: [{ ...lineItems[0], quantity: 1 }],
+      success_url: 'https://example.com/thanks',
+    });
+
+    expect(session.amount_total).toBe(1200);
+  });
+});

@@ -32,6 +32,7 @@ import {
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
 import { NormalizeStoredAfterCompletion } from '../utils/AfterCompletion';
+import { AssertRecurringQuantity } from '../utils/RecurringQuantity';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -162,6 +163,7 @@ export class CheckoutSessionModule {
         this.BuildLineItem(platformAccountId, item)
       )
     );
+    AssertRecurringQuantity(lineItems);
 
     const session = this.CheckoutSessionObject(
       platformAccountId,
@@ -550,6 +552,7 @@ export class CheckoutSessionModule {
         previousSession,
         validatedUpdate.line_items
       );
+      AssertRecurringQuantity(lineItems);
       const totals = this.ComputeTotals(lineItems);
       updatePayload.line_items = {
         ...previousSession.line_items,

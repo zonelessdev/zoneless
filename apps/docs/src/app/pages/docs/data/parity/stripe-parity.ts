@@ -167,6 +167,7 @@ export const STRIPE_PARITY: Parity = {
             'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
             'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
             'A custom field of any type is shown as a text input.',
+            'A line item with a recurring price is refused a quantity above 1.',
           ],
           endpoints: [
             { method: 'GET', path: '/v1/checkout/sessions', supported: true },

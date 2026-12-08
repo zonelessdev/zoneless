@@ -30,6 +30,7 @@ import {
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
 import { NormalizeStoredAfterCompletion } from '../utils/AfterCompletion';
+import { AssertRecurringQuantity } from '../utils/RecurringQuantity';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -83,6 +84,7 @@ export class PaymentLinkModule {
         this.BuildLineItem(platformAccountId, item)
       )
     );
+    AssertRecurringQuantity(lineItems);
 
     const paymentLink = this.PaymentLinkObject(
       platformAccountId,
@@ -567,12 +569,14 @@ export class PaymentLinkModule {
       };
     }
     if (validatedUpdate.line_items !== undefined) {
+      const lineItems = await this.BuildUpdatedLineItems(
+        existing,
+        validatedUpdate.line_items
+      );
+      AssertRecurringQuantity(lineItems);
       updatePayload.line_items = {
         object: 'list',
-        data: await this.BuildUpdatedLineItems(
-          existing,
-          validatedUpdate.line_items
-        ),
+        data: lineItems,
         has_more: false,
         url: `/v1/payment_links/${id}/line_items`,
       };
