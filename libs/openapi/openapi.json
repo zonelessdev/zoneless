@@ -29732,7 +29732,7 @@
           "type": {
             "description": "The Zoneless account type. For most platforms, `express` is recommended.",
             "type": "string",
-            "enum": ["express", "none", "standard", "custom"],
+            "enum": ["standard", "express", "custom", "none"],
             "x-enumDescriptions": {
               "express": "Zoneless-hosted onboarding and dashboard. Recommended for most platforms.",
               "custom": "Platform handles onboarding, Zoneless handles payouts. For advanced use cases."
@@ -30006,7 +30006,7 @@
           "type": {
             "description": "The controller type.",
             "type": "string",
-            "enum": ["account", "application"],
+            "enum": ["application", "account"],
             "x-enumDescriptions": {
               "application": "Your platform controls the account."
             }
@@ -30853,12 +30853,31 @@
           },
           "source": {
             "description": "The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Charge"
+              },
+              {
+                "$ref": "#/components/schemas/Payout"
+              },
+              {
+                "$ref": "#/components/schemas/TopUp"
+              },
+              {
+                "$ref": "#/components/schemas/Transfer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "description": "The transaction's net funds status in the Zoneless balance.",
             "type": "string",
-            "enum": ["pending", "available"],
+            "enum": ["available", "pending"],
             "x-enumDescriptions": {
               "available": "Funds are available for use.",
               "pending": "Funds are not yet available."
@@ -30868,12 +30887,11 @@
             "description": "Transaction type. The most common types for Zoneless are `transfer`, `payout`, and `topup`.",
             "type": "string",
             "enum": [
-              "application_fee",
-              "stripe_fee",
               "adjustment",
               "advance",
               "advance_funding",
               "anticipation_repayment",
+              "application_fee",
               "application_fee_refund",
               "charge",
               "connect_collection_transfer",
@@ -30889,6 +30907,7 @@
               "refund_failure",
               "reserve_transaction",
               "reserved_funds",
+              "stripe_fee",
               "stripe_fx_fee",
               "tax_fee",
               "topup",
@@ -31245,7 +31264,7 @@
               "user_report": {
                 "description": "Assessment reported by you. Possible values are `safe` and `fraudulent`.",
                 "type": ["string", "null"],
-                "enum": ["fraudulent", "safe", null]
+                "enum": ["safe", "fraudulent", null]
               }
             }
           },
@@ -31467,7 +31486,7 @@
           "status": {
             "description": "The status of the payment.",
             "type": "string",
-            "enum": ["pending", "failed", "succeeded"],
+            "enum": ["succeeded", "pending", "failed"],
             "x-enumDescriptions": {
               "succeeded": "The charge succeeded.",
               "pending": "The charge is authorized but not yet captured, or still processing.",
@@ -32104,8 +32123,8 @@
             "description": "The token currency that the transaction was sent with.",
             "type": ["string", "null"],
             "enum": [
-              "usdc",
               "phantom_cash",
+              "usdc",
               "usdg",
               "usdp",
               "usdsui",
@@ -32199,13 +32218,13 @@
             "description": "Reason for the refund failure, when available (for example, `insufficient_funds` or `declined`).",
             "type": ["string", "null"],
             "enum": [
-              "unknown",
               "lost_or_stolen_card",
               "expired_or_canceled_card",
               "charge_for_pending_refund_disputed",
               "insufficient_funds",
               "declined",
               "merchant_request",
+              "unknown",
               null
             ]
           },
@@ -32293,10 +32312,10 @@
             "type": ["string", "null"],
             "enum": [
               "pending",
-              "failed",
-              "canceled",
               "requires_action",
               "succeeded",
+              "failed",
+              "canceled",
               null
             ]
           },
@@ -32654,7 +32673,7 @@
               "status": {
                 "description": "The status of the most recent automated tax calculation for this session.",
                 "type": ["string", "null"],
-                "enum": ["requires_location_inputs", "complete", "failed", null]
+                "enum": ["complete", "failed", "requires_location_inputs", null]
               }
             },
             "required": ["enabled", "liability", "provider", "status"]
@@ -32818,7 +32837,7 @@
               "promotions": {
                 "description": "If set to `auto`, enables collection of customer consent for promotional communications.",
                 "type": ["string", "null"],
-                "enum": ["none", "auto", null]
+                "enum": ["auto", "none", null]
               },
               "terms_of_service": {
                 "description": "If set to `required`, customers must accept the terms of service before paying.",
@@ -32996,7 +33015,7 @@
               "tax_exempt": {
                 "description": "The customer's tax exempt status after a completed Checkout Session.",
                 "type": ["string", "null"],
-                "enum": ["none", "exempt", "reverse", null]
+                "enum": ["exempt", "none", "reverse", null]
               },
               "tax_ids": {
                 "description": "The customer's tax IDs after a completed Checkout Session.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching the simplification already used for CustomerTaxId.type.",
@@ -33227,7 +33246,7 @@
           "mode": {
             "description": "The mode of the Checkout Session.",
             "type": "string",
-            "enum": ["payment", "subscription", "setup"],
+            "enum": ["payment", "setup", "subscription"],
             "x-enumDescriptions": {
               "payment": "Accept a one-time USDC payment for goods or services.",
               "setup": "Save a customer's Solana wallet to charge them later, without collecting payment now.",
@@ -33345,7 +33364,7 @@
           "payment_status": {
             "description": "The payment status of the Checkout Session. Use this value to decide when to fulfill your customer's order.",
             "type": "string",
-            "enum": ["paid", "unpaid", "no_payment_required"],
+            "enum": ["no_payment_required", "paid", "unpaid"],
             "x-enumDescriptions": {
               "no_payment_required": "The Session does not require payment, such as a fully-discounted subscription.",
               "paid": "Payment for the Session has completed.",
@@ -33397,7 +33416,7 @@
           "redirect_on_completion": {
             "description": "Applies to ui_mode: embedded_page. Defaults to always.",
             "type": ["string", "null"],
-            "enum": ["never", "always", "if_required", null]
+            "enum": ["always", "if_required", "never", null]
           },
           "return_url": {
             "description": "Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer to after they authenticate or cancel their payment.",
@@ -33412,7 +33431,7 @@
                 "type": ["array", "null"],
                 "items": {
                   "type": "string",
-                  "enum": ["unspecified", "always", "limited"]
+                  "enum": ["always", "limited", "unspecified"]
                 }
               },
               "payment_method_remove": {
@@ -33560,7 +33579,7 @@
               "required": {
                 "description": "Indicates whether a tax ID is required on the payment page.",
                 "type": "string",
-                "enum": ["never", "if_supported"]
+                "enum": ["if_supported", "never"]
               }
             },
             "required": ["enabled", "required"]
@@ -33644,7 +33663,7 @@
                   "display": {
                     "description": "Describes whether Checkout should display Link. Defaults to auto.",
                     "type": "string",
-                    "enum": ["never", "auto"]
+                    "enum": ["auto", "never"]
                   }
                 },
                 "required": ["display"]
@@ -34439,7 +34458,7 @@
           "tax_exempt": {
             "description": "Describes the customer's tax exemption status, which is none, exempt, or reverse. When set to reverse, invoice and receipt PDFs include the following text: \"Reverse charge\".",
             "type": ["string", "null"],
-            "enum": ["none", "exempt", "reverse", null]
+            "enum": ["exempt", "none", "reverse", null]
           },
           "tax_ids": {
             "description": "The customer's tax IDs.",
@@ -34643,7 +34662,7 @@
               "reconciliation_mode": {
                 "description": "The configuration for how funds that land in the customer cash balance are reconciled.",
                 "type": "string",
-                "enum": ["manual", "automatic"]
+                "enum": ["automatic", "manual"]
               },
               "using_merchant_default": {
                 "description": "A flag to indicate if the reconciliation mode returned is the platform's default or is specific to this customer's cash balance.",
@@ -34891,7 +34910,7 @@
             "type": ["array", "null"],
             "items": {
               "type": "string",
-              "enum": ["instant", "standard"]
+              "enum": ["standard", "instant"]
             },
             "x-enumDescriptions": {
               "instant": "Immediate transfer to the wallet.",
@@ -34944,8 +34963,8 @@
               "validated",
               "verified",
               "verification_failed",
-              "errored",
-              "tokenized_account_number_deactivated"
+              "tokenized_account_number_deactivated",
+              "errored"
             ]
           }
         },
@@ -35138,7 +35157,7 @@
               "status": {
                 "description": "Verification status, one of pending, verified, unverified, or unavailable.",
                 "type": "string",
-                "enum": ["pending", "verified", "unverified", "unavailable"]
+                "enum": ["pending", "unavailable", "unverified", "verified"]
               },
               "verified_address": {
                 "description": "Verified address.",
@@ -35364,6 +35383,15 @@
                     "$ref": "#/components/schemas/Charge"
                   },
                   {
+                    "$ref": "#/components/schemas/Payout"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TopUp"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
                     "$ref": "#/components/schemas/Customer"
                   },
                   {
@@ -35385,9 +35413,6 @@
                     "$ref": "#/components/schemas/PaymentIntent"
                   },
                   {
-                    "$ref": "#/components/schemas/Transfer"
-                  },
-                  {
                     "$ref": "#/components/schemas/TransferReversal"
                   },
                   {
@@ -35401,12 +35426,6 @@
                   },
                   {
                     "$ref": "#/components/schemas/IdentityVerificationSession"
-                  },
-                  {
-                    "$ref": "#/components/schemas/Payout"
-                  },
-                  {
-                    "$ref": "#/components/schemas/TopUp"
                   },
                   {
                     "type": "object",
@@ -35950,11 +35969,11 @@
             "description": "The status of the verification session. Zoneless never sets `requires_action`.",
             "type": "string",
             "enum": [
+              "requires_input",
+              "processing",
               "verified",
               "canceled",
-              "processing",
-              "requires_action",
-              "requires_input"
+              "requires_action"
             ],
             "x-enumDescriptions": {
               "requires_input": "The verification has not been completed. Either the seller has not yet finished the flow, or the provider asked for another attempt.",
@@ -36209,10 +36228,10 @@
             "description": "Indicates the reason why the invoice was created.",
             "type": ["string", "null"],
             "enum": [
-              "manual",
-              "subscription",
               "automatic_pending_invoice_item_invoice",
+              "manual",
               "quote_accept",
+              "subscription",
               "subscription_create",
               "subscription_cycle",
               "subscription_threshold",
@@ -36317,7 +36336,7 @@
           "customer_tax_exempt": {
             "description": "The customer's tax exempt status. Until the invoice is finalized, this field equals `customer.tax_exempt`. Once finalized, it is no longer updated.",
             "type": ["string", "null"],
-            "enum": ["none", "exempt", "reverse", null]
+            "enum": ["exempt", "none", "reverse", null]
           },
           "customer_tax_ids": {
             "description": "The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.",
@@ -36541,7 +36560,7 @@
           "status": {
             "description": "The status of the invoice, one of draft, open, paid, uncollectible, or void.",
             "type": ["string", "null"],
-            "enum": ["open", "paid", "draft", "uncollectible", "void", null]
+            "enum": ["draft", "open", "paid", "uncollectible", "void", null]
           },
           "status_transitions": {
             "description": "The timestamps at which the invoice status was updated.",
@@ -36855,7 +36874,7 @@
           "status": {
             "description": "The status of the most recent automated tax calculation for this invoice.",
             "type": ["string", "null"],
-            "enum": ["requires_location_inputs", "complete", "failed", null]
+            "enum": ["complete", "failed", "requires_location_inputs", null]
           }
         },
         "required": [
@@ -37790,7 +37809,7 @@
           "type": {
             "description": "The type of parent that generated this invoice.",
             "type": "string",
-            "enum": ["subscription_details", "quote_details"],
+            "enum": ["quote_details", "subscription_details"],
             "x-enumDescriptions": {
               "quote_details": "Details of the parent can be found in the `quote_details` hash.",
               "subscription_details": "Details of the parent can be found in the `subscription_details` hash."
@@ -37857,7 +37876,7 @@
           "status": {
             "description": "The status of the payment, one of open, paid, or canceled.",
             "type": "string",
-            "enum": ["canceled", "open", "paid"]
+            "enum": ["open", "paid", "canceled"]
           },
           "status_transitions": {
             "description": "The timestamps when the payment's status was updated.",
@@ -38059,7 +38078,7 @@
           "type": {
             "description": "Type of the pretax credit amount referenced.",
             "type": "string",
-            "enum": ["discount", "credit_balance_transaction"]
+            "enum": ["credit_balance_transaction", "discount"]
           }
         },
         "required": ["amount", "credit_balance_transaction", "discount", "type"]
@@ -38665,8 +38684,8 @@
                 "enum": [
                   "api_error",
                   "card_error",
-                  "idempotency_error",
-                  "invalid_request_error"
+                  "invalid_request_error",
+                  "idempotency_error"
                 ]
               }
             },
@@ -38893,8 +38912,8 @@
             "description": "Reason for cancellation of this PaymentIntent, either user-provided or generated internally.",
             "type": ["string", "null"],
             "enum": [
-              "automatic",
               "abandoned",
+              "automatic",
               "duplicate",
               "expired",
               "failed_invoice",
@@ -38907,7 +38926,7 @@
           "capture_method": {
             "description": "Controls when funds are captured from the customer's account.",
             "type": "string",
-            "enum": ["manual", "automatic", "automatic_async"],
+            "enum": ["automatic", "automatic_async", "manual"],
             "x-enumDescriptions": {
               "automatic": "Funds are captured when the customer authorizes the payment.",
               "automatic_async": "(Default) Funds are captured asynchronously when the customer authorizes the payment.",
@@ -38917,7 +38936,7 @@
           "confirmation_method": {
             "description": "Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.",
             "type": "string",
-            "enum": ["manual", "automatic"],
+            "enum": ["automatic", "manual"],
             "x-enumDescriptions": {
               "automatic": "(Default) The PaymentIntent can be confirmed with a publishable key. After `next_action`s are handled, no additional confirmation is required.",
               "manual": "Payment attempts must use a secret key. After handling `next_action`s, the PaymentIntent returns to `requires_confirmation`."
@@ -39509,7 +39528,7 @@
               "promotions": {
                 "description": "If set to `auto`, enables collection of customer consent for promotional communications.",
                 "type": ["string", "null"],
-                "enum": ["none", "auto", null]
+                "enum": ["auto", "none", null]
               },
               "terms_of_service": {
                 "description": "If set to `required`, customers must accept the terms of service before paying. If set to `none`, no checkbox is shown.",
@@ -40165,7 +40184,7 @@
           "capture_method": {
             "description": "Indicates when funds will be captured from the customer's account.",
             "type": ["string", "null"],
-            "enum": ["manual", "automatic", "automatic_async", null]
+            "enum": ["automatic", "automatic_async", "manual", null]
           },
           "description": {
             "description": "An arbitrary string attached to the object.",
@@ -40360,11 +40379,11 @@
             "description": "Error code that provides a reason for a payout failure, if available.",
             "type": ["string", "null"],
             "enum": [
-              "insufficient_funds",
-              "declined",
               "account_closed",
               "account_frozen",
               "could_not_process",
+              "declined",
+              "insufficient_funds",
               "invalid_account_number",
               "invalid_currency",
               "wallet_not_found",
@@ -40434,7 +40453,7 @@
           "method": {
             "description": "The method used to send this payout.\n\n**Difference from Stripe:** Zoneless defaults to `instant` since Solana transactions settle in seconds. Stripe defaults to `standard` for bank transfers.",
             "type": "string",
-            "enum": ["instant", "standard"],
+            "enum": ["standard", "instant"],
             "x-enumDescriptions": {
               "instant": "Immediate transfer to the destination wallet. Default for Zoneless.",
               "standard": "Standard transfer timing."
@@ -40454,11 +40473,11 @@
             "type": "string",
             "enum": [
               "pending",
-              "failed",
-              "canceled",
               "processing",
+              "in_transit",
               "paid",
-              "in_transit"
+              "failed",
+              "canceled"
             ],
             "x-enumDescriptions": {
               "pending": "The payout has been created and is waiting to be sent.",
@@ -40550,7 +40569,7 @@
           "status": {
             "description": "Status of the broadcast: 'paid' or 'failed'",
             "type": "string",
-            "enum": ["failed", "paid"]
+            "enum": ["paid", "failed"]
           },
           "viewer_url": {
             "description": "URL to view the transaction on Solana Explorer",
@@ -41064,7 +41083,7 @@
           "status": {
             "description": "The state of verification for the person.",
             "type": "string",
-            "enum": ["pending", "verified", "unverified"],
+            "enum": ["unverified", "pending", "verified"],
             "x-enumDescriptions": {
               "unverified": "Verification has not been attempted.",
               "pending": "Verification is in progress.",
@@ -41919,12 +41938,12 @@
             "description": "For `collection_method=charge_automatically`, a subscription moves into `incomplete` if the initial USDC wallet payment fails. Once the first invoice is paid, the subscription becomes `active`. If the first invoice isn't paid within 23 hours, the subscription transitions to `incomplete_expired`. A subscription in a trial period is `trialing` and moves to `active` when the trial ends. A subscription can only enter `paused` when a trial ends without a payment method. If collection is automatic, the subscription becomes `past_due` when payment is required but the customer's wallet payment can't be completed; after retries are exhausted it becomes `canceled` or `unpaid` depending on your settings.",
             "type": "string",
             "enum": [
-              "active",
-              "canceled",
               "incomplete",
               "incomplete_expired",
               "trialing",
+              "active",
               "past_due",
+              "canceled",
               "unpaid",
               "paused"
             ],
@@ -42736,7 +42755,7 @@
           "behavior": {
             "description": "The payment collection behavior for this subscription while paused.",
             "type": "string",
-            "enum": ["void", "keep_as_draft", "mark_uncollectible"],
+            "enum": ["keep_as_draft", "mark_uncollectible", "void"],
             "x-enumDescriptions": {
               "keep_as_draft": "Keep all invoices as draft while collection is paused.",
               "mark_uncollectible": "Mark all invoices as uncollectible while collection is paused.",
@@ -43058,7 +43077,7 @@
           "status": {
             "description": "The status of the top-up.",
             "type": "string",
-            "enum": ["pending", "failed", "canceled", "succeeded", "reversed"],
+            "enum": ["canceled", "failed", "pending", "reversed", "succeeded"],
             "x-enumDescriptions": {
               "canceled": "The top-up was canceled before funds arrived.",
               "failed": "The top-up failed to process.",
@@ -43270,7 +43289,7 @@
           "source_type": {
             "description": "The source balance this transfer came from.\n\n**Difference from Stripe:** Stripe supports `card`, `bank_account`, and `fpx` source types. Zoneless only uses `wallet` for USDC transfers. The other values are accepted by the API for migration compatibility but should not be used.",
             "type": "string",
-            "enum": ["wallet", "card", "fpx", "bank_account"],
+            "enum": ["card", "fpx", "bank_account", "wallet"],
             "x-enumDescriptions": {
               "wallet": "Funds from the platform's USDC wallet balance. This is the only functional source type in Zoneless."
             }
@@ -43488,7 +43507,7 @@
           "status": {
             "description": "The status of the webhook.",
             "type": "string",
-            "enum": ["disabled", "enabled"],
+            "enum": ["enabled", "disabled"],
             "x-enumDescriptions": {
               "enabled": "The webhook endpoint is active and will receive events.",
               "disabled": "The webhook endpoint is disabled and will not receive events."

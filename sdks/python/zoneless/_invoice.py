@@ -45,7 +45,7 @@ class Invoice(ZonelessObject):
         """
         The tax provider powering automatic tax.
         """
-        status: Optional[Literal["requires_location_inputs", "complete", "failed"]]
+        status: Optional[Literal["complete", "failed", "requires_location_inputs"]]
         """
         The status of the most recent automated tax calculation for this invoice.
         """
@@ -237,7 +237,7 @@ class Invoice(ZonelessObject):
         """
         Details about the subscription that generated this invoice.
         """
-        type: Literal["subscription_details", "quote_details"]
+        type: Literal["quote_details", "subscription_details"]
         """
         The type of parent that generated this invoice.
         """
@@ -428,7 +428,7 @@ class Invoice(ZonelessObject):
         """
         The discount that was applied to get this pretax credit amount. Present when type is discount. Expandable.
         """
-        type: Literal["discount", "credit_balance_transaction"]
+        type: Literal["credit_balance_transaction", "discount"]
         """
         Type of the pretax credit amount referenced.
         """
@@ -546,7 +546,7 @@ class Invoice(ZonelessObject):
     """
     The time when this invoice is currently scheduled to be automatically finalized. `null` if the invoice is not scheduled to finalize, or if it is no longer in draft.
     """
-    billing_reason: Optional[Literal["manual", "subscription", "automatic_pending_invoice_item_invoice", "quote_accept", "subscription_create", "subscription_cycle", "subscription_threshold", "subscription_update", "upcoming"]]
+    billing_reason: Optional[Literal["automatic_pending_invoice_item_invoice", "manual", "quote_accept", "subscription", "subscription_create", "subscription_cycle", "subscription_threshold", "subscription_update", "upcoming"]]
     """
     Indicates the reason why the invoice was created.
     """
@@ -600,7 +600,7 @@ class Invoice(ZonelessObject):
     """
     The customer's shipping information. Until the invoice is finalized, this field equals `customer.shipping`. Once finalized, it is no longer updated.
     """
-    customer_tax_exempt: Optional[Literal["none", "exempt", "reverse"]]
+    customer_tax_exempt: Optional[Literal["exempt", "none", "reverse"]]
     """
     The customer's tax exempt status. Until the invoice is finalized, this field equals `customer.tax_exempt`. Once finalized, it is no longer updated.
     """
@@ -748,7 +748,7 @@ class Invoice(ZonelessObject):
     """
     Extra information about an invoice shown on the customer's payment statement or receipt.
     """
-    status: Optional[Literal["open", "paid", "draft", "uncollectible", "void"]]
+    status: Optional[Literal["draft", "open", "paid", "uncollectible", "void"]]
     """
     The status of the invoice, one of draft, open, paid, uncollectible, or void.
     """

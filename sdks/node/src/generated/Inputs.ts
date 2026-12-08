@@ -2005,8 +2005,8 @@ export type ListIdentityVerificationSessionsInput = {
   related_account?: string | undefined;
   status?:
     | 'verified'
-    | 'canceled'
     | 'processing'
+    | 'canceled'
     | 'requires_action'
     | 'requires_input'
     | undefined;
@@ -2098,13 +2098,13 @@ export type ListPaymentIntentsInput = {
   customer?: string | undefined;
   customer_account?: string | undefined;
   status?:
-    | 'canceled'
     | 'processing'
+    | 'canceled'
+    | 'succeeded'
     | 'requires_action'
     | 'requires_capture'
     | 'requires_confirmation'
     | 'requires_payment_method'
-    | 'succeeded'
     | 'incomplete'
     | undefined;
   expand?: string[] | undefined;
@@ -2131,9 +2131,9 @@ export type ListPayoutsInput = {
   status?:
     | 'pending'
     | 'failed'
-    | 'canceled'
-    | 'paid'
     | 'in_transit'
+    | 'paid'
+    | 'canceled'
     | undefined;
   arrival_date?:
     | number
@@ -2289,8 +2289,8 @@ export type ListTopUpsInput = {
     | 'pending'
     | 'failed'
     | 'canceled'
-    | 'succeeded'
     | 'reversed'
+    | 'succeeded'
     | undefined;
   amount?:
     | number

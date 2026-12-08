@@ -143,14 +143,14 @@ export const WEBHOOK_ENDPOINTS_PAGES: DocPage[] = [
                 description: 'The status of the webhook.',
                 enumValues: [
                   {
-                    value: 'disabled',
-                    description:
-                      'The webhook endpoint is disabled and will not receive events.',
-                  },
-                  {
                     value: 'enabled',
                     description:
                       'The webhook endpoint is active and will receive events.',
+                  },
+                  {
+                    value: 'disabled',
+                    description:
+                      'The webhook endpoint is disabled and will not receive events.',
                   },
                 ],
               },

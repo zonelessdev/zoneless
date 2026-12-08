@@ -42,6 +42,14 @@ describe('TypeSchemas', () => {
     });
   });
 
+  it('lists the values of an enum in the order its type declares them', () => {
+    // `payout_methods` and `status` write the same values first, the other way round.
+    expect(properties['speed'].enum).toEqual(['instant', 'standard', null]);
+    expect(properties['speeds'].items?.enum).toEqual(['instant', 'standard']);
+    expect(properties['review'].enum).toEqual(['verified', 'new']);
+    expect(properties['status'].enum).toEqual(['new', 'verified']);
+  });
+
   it('expresses null as a type', () => {
     expect(properties['nickname']).toEqual({ type: ['string', 'null'] });
     expect(properties['mode']).toEqual({

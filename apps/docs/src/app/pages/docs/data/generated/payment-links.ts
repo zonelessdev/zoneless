@@ -694,7 +694,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     description:
                       'If set to <code>auto</code>, enables collection of customer consent for promotional communications.',
                     nullable: true,
-                    enumValues: ['none', 'auto'],
+                    enumValues: ['auto', 'none'],
                   },
                   {
                     name: 'terms_of_service',
@@ -1151,7 +1151,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     description:
                       "Indicates when funds will be captured from the customer's account.",
                     nullable: true,
-                    enumValues: ['manual', 'automatic', 'automatic_async'],
+                    enumValues: ['automatic', 'automatic_async', 'manual'],
                   },
                   {
                     name: 'description',

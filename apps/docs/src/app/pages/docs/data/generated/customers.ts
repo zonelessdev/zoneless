@@ -548,12 +548,12 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         nullable: true,
                         enumValues: [
                           {
-                            value: 'instant',
-                            description: 'Immediate transfer to the wallet.',
-                          },
-                          {
                             value: 'standard',
                             description: 'Standard transfer timing.',
+                          },
+                          {
+                            value: 'instant',
+                            description: 'Immediate transfer to the wallet.',
                           },
                         ],
                       },
@@ -620,8 +620,8 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                           'validated',
                           'verified',
                           'verification_failed',
-                          'errored',
                           'tokenized_account_number_deactivated',
+                          'errored',
                         ],
                       },
                     ],
@@ -677,7 +677,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                 description:
                   'Describes the customer\'s tax exemption status, which is none, exempt, or reverse. When set to reverse, invoice and receipt PDFs include the following text: "Reverse charge".',
                 nullable: true,
-                enumValues: ['none', 'exempt', 'reverse'],
+                enumValues: ['exempt', 'none', 'reverse'],
               },
               {
                 name: 'tax_ids',
@@ -829,9 +829,9 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                               'Verification status, one of pending, verified, unverified, or unavailable.',
                             enumValues: [
                               'pending',
-                              'verified',
-                              'unverified',
                               'unavailable',
+                              'unverified',
+                              'verified',
                             ],
                           },
                           {
@@ -936,7 +936,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           'The configuration for how funds that land in the customer cash balance are reconciled.',
-                        enumValues: ['manual', 'automatic'],
+                        enumValues: ['automatic', 'manual'],
                       },
                       {
                         name: 'using_merchant_default',

@@ -221,14 +221,14 @@ export const INVOICES_PAGES: DocPage[] = [
                   'Indicates the reason why the invoice was created.',
                 nullable: true,
                 enumValues: [
+                  'automatic_pending_invoice_item_invoice',
                   {
                     value: 'manual',
                     description:
                       'Unrelated to a subscription, for example created via the API or Dashboard.',
                   },
-                  'subscription',
-                  'automatic_pending_invoice_item_invoice',
                   'quote_accept',
+                  'subscription',
                   {
                     value: 'subscription_create',
                     description: 'A new subscription was created.',
@@ -645,8 +645,8 @@ export const INVOICES_PAGES: DocPage[] = [
                             description:
                               'Type of the pretax credit amount referenced.',
                             enumValues: [
-                              'discount',
                               'credit_balance_transaction',
+                              'discount',
                             ],
                           },
                         ],
@@ -841,7 +841,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 description:
                   'The status of the invoice, one of draft, open, paid, uncollectible, or void.',
                 nullable: true,
-                enumValues: ['open', 'paid', 'draft', 'uncollectible', 'void'],
+                enumValues: ['draft', 'open', 'paid', 'uncollectible', 'void'],
               },
               {
                 name: 'status_transitions',
@@ -979,9 +979,9 @@ export const INVOICES_PAGES: DocPage[] = [
                       'The status of the most recent automated tax calculation for this invoice.',
                     nullable: true,
                     enumValues: [
-                      'requires_location_inputs',
                       'complete',
                       'failed',
+                      'requires_location_inputs',
                     ],
                   },
                 ],
@@ -1170,7 +1170,7 @@ export const INVOICES_PAGES: DocPage[] = [
                 description:
                   "The customer's tax exempt status. Until the invoice is finalized, this field equals <code>customer.tax_exempt</code>. Once finalized, it is no longer updated.",
                 nullable: true,
-                enumValues: ['none', 'exempt', 'reverse'],
+                enumValues: ['exempt', 'none', 'reverse'],
               },
               {
                 name: 'customer_tax_ids',
@@ -1553,14 +1553,14 @@ export const INVOICES_PAGES: DocPage[] = [
                       'The type of parent that generated this invoice.',
                     enumValues: [
                       {
-                        value: 'subscription_details',
-                        description:
-                          'Details of the parent can be found in the <code>subscription_details</code> hash.',
-                      },
-                      {
                         value: 'quote_details',
                         description:
                           'Details of the parent can be found in the <code>quote_details</code> hash.',
+                      },
+                      {
+                        value: 'subscription_details',
+                        description:
+                          'Details of the parent can be found in the <code>subscription_details</code> hash.',
                       },
                     ],
                   },
@@ -1727,7 +1727,7 @@ export const INVOICES_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           'The status of the payment, one of open, paid, or canceled.',
-                        enumValues: ['canceled', 'open', 'paid'],
+                        enumValues: ['open', 'paid', 'canceled'],
                       },
                       {
                         name: 'status_transitions',
@@ -2230,7 +2230,7 @@ export const INVOICES_PAGES: DocPage[] = [
                     name: 'type',
                     type: 'enum',
                     description: 'Type of the pretax credit amount referenced.',
-                    enumValues: ['discount', 'credit_balance_transaction'],
+                    enumValues: ['credit_balance_transaction', 'discount'],
                   },
                 ],
               },

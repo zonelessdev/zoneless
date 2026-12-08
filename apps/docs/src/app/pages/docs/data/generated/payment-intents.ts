@@ -354,8 +354,8 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                   'Reason for cancellation of this PaymentIntent, either user-provided or generated internally.',
                 nullable: true,
                 enumValues: [
-                  'automatic',
                   'abandoned',
+                  'automatic',
                   'duplicate',
                   'expired',
                   'failed_invoice',
@@ -371,11 +371,6 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                   "Controls when funds are captured from the customer's account.",
                 enumValues: [
                   {
-                    value: 'manual',
-                    description:
-                      'Place a hold when the customer authorizes the payment, and capture funds later. Not all payment methods support this.',
-                  },
-                  {
                     value: 'automatic',
                     description:
                       'Funds are captured when the customer authorizes the payment.',
@@ -384,6 +379,11 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                     value: 'automatic_async',
                     description:
                       '(Default) Funds are captured asynchronously when the customer authorizes the payment.',
+                  },
+                  {
+                    value: 'manual',
+                    description:
+                      'Place a hold when the customer authorizes the payment, and capture funds later. Not all payment methods support this.',
                   },
                 ],
               },
@@ -401,14 +401,14 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                   'Describes whether this PaymentIntent can be confirmed automatically, or requires server-side confirmation.',
                 enumValues: [
                   {
-                    value: 'manual',
-                    description:
-                      'Payment attempts must use a secret key. After handling <code>next_action</code>s, the PaymentIntent returns to <code>requires_confirmation</code>.',
-                  },
-                  {
                     value: 'automatic',
                     description:
                       '(Default) The PaymentIntent can be confirmed with a publishable key. After <code>next_action</code>s are handled, no additional confirmation is required.',
+                  },
+                  {
+                    value: 'manual',
+                    description:
+                      'Payment attempts must use a secret key. After handling <code>next_action</code>s, the PaymentIntent returns to <code>requires_confirmation</code>.',
                   },
                 ],
               },
@@ -549,8 +549,8 @@ export const PAYMENT_INTENTS_PAGES: DocPage[] = [
                     enumValues: [
                       'api_error',
                       'card_error',
-                      'idempotency_error',
                       'invalid_request_error',
+                      'idempotency_error',
                     ],
                   },
                 ],

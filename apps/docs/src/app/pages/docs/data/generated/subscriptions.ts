@@ -155,14 +155,6 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                   "For <code>collection_method=charge_automatically</code>, a subscription moves into <code>incomplete</code> if the initial USDC wallet payment fails. Once the first invoice is paid, the subscription becomes <code>active</code>. If the first invoice isn't paid within 23 hours, the subscription transitions to <code>incomplete_expired</code>. A subscription in a trial period is <code>trialing</code> and moves to <code>active</code> when the trial ends. A subscription can only enter <code>paused</code> when a trial ends without a payment method. If collection is automatic, the subscription becomes <code>past_due</code> when payment is required but the customer's wallet payment can't be completed; after retries are exhausted it becomes <code>canceled</code> or <code>unpaid</code> depending on your settings.",
                 enumValues: [
                   {
-                    value: 'active',
-                    description: 'In good standing and generating invoices.',
-                  },
-                  {
-                    value: 'canceled',
-                    description: 'Canceled and no longer generating invoices.',
-                  },
-                  {
                     value: 'incomplete',
                     description: "Initial payment hasn't succeeded yet.",
                   },
@@ -176,9 +168,17 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                     description: 'Currently in a trial period.',
                   },
                   {
+                    value: 'active',
+                    description: 'In good standing and generating invoices.',
+                  },
+                  {
                     value: 'past_due',
                     description:
                       "Payment is required but hasn't succeeded yet.",
+                  },
+                  {
+                    value: 'canceled',
+                    description: 'Canceled and no longer generating invoices.',
                   },
                   {
                     value: 'unpaid',
@@ -950,11 +950,6 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                       'The payment collection behavior for this subscription while paused.',
                     enumValues: [
                       {
-                        value: 'void',
-                        description:
-                          'Void all invoices while collection is paused.',
-                      },
-                      {
                         value: 'keep_as_draft',
                         description:
                           'Keep all invoices as draft while collection is paused.',
@@ -963,6 +958,11 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                         value: 'mark_uncollectible',
                         description:
                           'Mark all invoices as uncollectible while collection is paused.',
+                      },
+                      {
+                        value: 'void',
+                        description:
+                          'Void all invoices while collection is paused.',
                       },
                     ],
                   },

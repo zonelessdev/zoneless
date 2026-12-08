@@ -569,14 +569,14 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                       'Accept a one-time USDC payment for goods or services.',
                   },
                   {
-                    value: 'subscription',
-                    description:
-                      'Use Checkout to set up a recurring USDC subscription.',
-                  },
-                  {
                     value: 'setup',
                     description:
                       "Save a customer's Solana wallet to charge them later, without collecting payment now.",
+                  },
+                  {
+                    value: 'subscription',
+                    description:
+                      'Use Checkout to set up a recurring USDC subscription.',
                   },
                 ],
               },
@@ -615,6 +615,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                   "The payment status of the Checkout Session. Use this value to decide when to fulfill your customer's order.",
                 enumValues: [
                   {
+                    value: 'no_payment_required',
+                    description:
+                      'The Session does not require payment, such as a fully-discounted subscription.',
+                  },
+                  {
                     value: 'paid',
                     description: 'Payment for the Session has completed.',
                   },
@@ -622,11 +627,6 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     value: 'unpaid',
                     description:
                       'Payment for the Session has not yet completed.',
-                  },
-                  {
-                    value: 'no_payment_required',
-                    description:
-                      'The Session does not require payment, such as a fully-discounted subscription.',
                   },
                 ],
               },
@@ -1113,9 +1113,9 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                       'The status of the most recent automated tax calculation for this session.',
                     nullable: true,
                     enumValues: [
-                      'requires_location_inputs',
                       'complete',
                       'failed',
+                      'requires_location_inputs',
                     ],
                   },
                 ],
@@ -1375,7 +1375,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     description:
                       'If set to <code>auto</code>, enables collection of customer consent for promotional communications.',
                     nullable: true,
-                    enumValues: ['none', 'auto'],
+                    enumValues: ['auto', 'none'],
                   },
                   {
                     name: 'terms_of_service',
@@ -1765,7 +1765,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     description:
                       "The customer's tax exempt status after a completed Checkout Session.",
                     nullable: true,
-                    enumValues: ['none', 'exempt', 'reverse'],
+                    enumValues: ['exempt', 'none', 'reverse'],
                   },
                   {
                     name: 'tax_ids',
@@ -2154,7 +2154,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   'Applies to ui_mode: embedded_page. Defaults to always.',
                 nullable: true,
-                enumValues: ['never', 'always', 'if_required'],
+                enumValues: ['always', 'if_required', 'never'],
               },
               {
                 name: 'return_url',
@@ -2176,7 +2176,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     description:
                       'Filters the saved payment methods presented to a returning customer by their <code>allow_redisplay</code> value.',
                     nullable: true,
-                    enumValues: ['unspecified', 'always', 'limited'],
+                    enumValues: ['always', 'limited', 'unspecified'],
                   },
                   {
                     name: 'payment_method_remove',
@@ -2495,7 +2495,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'enum',
                     description:
                       'Indicates whether a tax ID is required on the payment page.',
-                    enumValues: ['never', 'if_supported'],
+                    enumValues: ['if_supported', 'never'],
                   },
                 ],
               },
@@ -2520,7 +2520,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                         type: 'enum',
                         description:
                           'Describes whether Checkout should display Link. Defaults to auto.',
-                        enumValues: ['never', 'auto'],
+                        enumValues: ['auto', 'never'],
                       },
                     ],
                   },

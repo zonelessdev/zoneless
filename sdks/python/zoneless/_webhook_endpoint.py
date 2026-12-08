@@ -55,7 +55,7 @@ class WebhookEndpoint(ZonelessObject):
     """
     The endpoint's secret, used to generate webhook signatures. **Only returned at creation.** See [Webhooks](https://docs.zoneless.com/webhooks) for information on verifying webhook signatures.
     """
-    status: Literal["disabled", "enabled"]
+    status: Literal["enabled", "disabled"]
     """
     The status of the webhook.
     """

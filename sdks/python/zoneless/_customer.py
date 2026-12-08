@@ -281,7 +281,7 @@ class Customer(ZonelessObject):
     """
     Tax details for the customer.
     """
-    tax_exempt: Optional[Literal["none", "exempt", "reverse"]]
+    tax_exempt: Optional[Literal["exempt", "none", "reverse"]]
     """
     Describes the customer's tax exemption status, which is none, exempt, or reverse. When set to reverse, invoice and receipt PDFs include the following text: "Reverse charge".
     """

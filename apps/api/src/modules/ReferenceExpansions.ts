@@ -2,7 +2,9 @@ import {
   Account,
   BalanceTransaction,
   ExternalWallet,
+  Payout,
   QueryOperators,
+  TopUp,
   Transfer,
 } from '@zoneless/shared-types';
 import { ExpansionField } from '../utils/Expand';
@@ -55,24 +57,15 @@ export class ReferenceExpansions {
   }
 
   BalanceTransaction(sourcePath: string): ExpansionField {
-    return {
+    return this.Owned<BalanceTransaction>(
       sourcePath,
-      targetObject: 'balance_transaction',
-      BatchLoad: this.LoadOwned<BalanceTransaction>(
-        'BalanceTransactions',
-        (transaction) => [transaction.account]
-      ),
-    };
+      'balance_transaction',
+      'BalanceTransactions'
+    );
   }
 
   ExternalWallet(sourcePath: string): ExpansionField {
-    return {
-      sourcePath,
-      targetObject: 'wallet',
-      BatchLoad: this.LoadOwned<ExternalWallet>('ExternalWallets', (wallet) => [
-        wallet.account,
-      ]),
-    };
+    return this.Owned<ExternalWallet>(sourcePath, 'wallet', 'ExternalWallets');
   }
 
   /** A transfer belongs to the account that sent it and the one that received it. */
@@ -87,6 +80,29 @@ export class ReferenceExpansions {
     };
   }
 
+  /**
+   * What a balance transaction is for. Its ID is that of a charge, a payout,
+   * a top-up or a transfer, and each is looked for where it is kept.
+   */
+  BalanceTransactionSource(sourcePath: string): ExpansionField {
+    const fields = [
+      this.Charge(sourcePath),
+      this.Transfer(sourcePath),
+      this.Owned<Payout>(sourcePath, 'payout', 'Payouts'),
+      this.Owned<TopUp>(sourcePath, 'topup', 'TopUps'),
+    ];
+    return {
+      sourcePath,
+      targetObject: fields.flatMap(({ targetObject }) => targetObject),
+      BatchLoad: async (ids, ctx) => {
+        const loaded = await Promise.all(
+          fields.map(({ BatchLoad }) => BatchLoad(ids, ctx))
+        );
+        return new Map(loaded.flatMap((objects) => [...objects]));
+      },
+    };
+  }
+
   /** A charge belongs to the platform alone. */
   Charge(sourcePath: string): ExpansionField {
     return {
@@ -94,6 +110,19 @@ export class ReferenceExpansions {
       targetObject: 'charge',
       BatchLoad: (ids, { platformAccount }) =>
         this.chargeModule.BatchGet(ids, platformAccount),
+    };
+  }
+
+  /** An object that belongs to the one account it names. */
+  private Owned<T extends { id: string; account: string | null }>(
+    sourcePath: string,
+    targetObject: string,
+    collection: string
+  ): ExpansionField {
+    return {
+      sourcePath,
+      targetObject,
+      BatchLoad: this.LoadOwned<T>(collection, ({ account }) => [account]),
     };
   }
 

@@ -86,7 +86,7 @@ class Payout(ZonelessObject):
     
     **Difference from Stripe:** Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (`wa_z_` prefix) representing a Solana wallet address.
     """
-    failure_code: Optional[Literal["insufficient_funds", "declined", "account_closed", "account_frozen", "could_not_process", "invalid_account_number", "invalid_currency", "wallet_not_found", "sanctioned_address", "blockchain_error"]]
+    failure_code: Optional[Literal["account_closed", "account_frozen", "could_not_process", "declined", "insufficient_funds", "invalid_account_number", "invalid_currency", "wallet_not_found", "sanctioned_address", "blockchain_error"]]
     """
     Error code that provides a reason for a payout failure, if available.
     """
@@ -104,7 +104,7 @@ class Payout(ZonelessObject):
     
     After a successful payout, this object also holds the details of the blockchain transaction: `network`, `blockchain_tx`, `viewer_url`, `gas_fee` and `gas_fee_currency`.
     """
-    method: Literal["instant", "standard"]
+    method: Literal["standard", "instant"]
     """
     The method used to send this payout.
     
@@ -122,7 +122,7 @@ class Payout(ZonelessObject):
     
     **Difference from Stripe:** Bank statement descriptors don't apply to blockchain transactions. This field is retained for API compatibility.
     """
-    status: Literal["pending", "failed", "canceled", "processing", "paid", "in_transit"]
+    status: Literal["pending", "processing", "in_transit", "paid", "failed", "canceled"]
     """
     Current status of the payout.
     """

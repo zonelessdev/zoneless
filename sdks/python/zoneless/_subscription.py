@@ -215,7 +215,7 @@ class Subscription(ZonelessObject):
         """
 
     class PauseCollection(ZonelessObject):
-        behavior: Literal["void", "keep_as_draft", "mark_uncollectible"]
+        behavior: Literal["keep_as_draft", "mark_uncollectible", "void"]
         """
         The payment collection behavior for this subscription while paused.
         """
@@ -485,7 +485,7 @@ class Subscription(ZonelessObject):
     """
     Date when the subscription was first created. The date might differ from the created date due to backdating.
     """
-    status: Literal["active", "canceled", "incomplete", "incomplete_expired", "trialing", "past_due", "unpaid", "paused"]
+    status: Literal["incomplete", "incomplete_expired", "trialing", "active", "past_due", "canceled", "unpaid", "paused"]
     """
     For `collection_method=charge_automatically`, a subscription moves into `incomplete` if the initial USDC wallet payment fails. Once the first invoice is paid, the subscription becomes `active`. If the first invoice isn't paid within 23 hours, the subscription transitions to `incomplete_expired`. A subscription in a trial period is `trialing` and moves to `active` when the trial ends. A subscription can only enter `paused` when a trial ends without a payment method. If collection is automatic, the subscription becomes `past_due` when payment is required but the customer's wallet payment can't be completed; after retries are exhausted it becomes `canceled` or `unpaid` depending on your settings.
     """

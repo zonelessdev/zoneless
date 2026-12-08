@@ -216,7 +216,7 @@ class Person(ZonelessObject):
         """
         An identifying document for the person, either a passport or local ID card.
         """
-        status: Literal["pending", "verified", "unverified"]
+        status: Literal["unverified", "pending", "verified"]
         """
         The state of verification for the person.
         """

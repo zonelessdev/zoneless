@@ -187,6 +187,11 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                 description:
                   'The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).',
                 nullable: true,
+                tooltip: {
+                  label: 'Expandable',
+                  content:
+                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                },
               },
               {
                 name: 'status',
@@ -195,12 +200,12 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   "The transaction's net funds status in the Zoneless balance.",
                 enumValues: [
                   {
-                    value: 'pending',
-                    description: 'Funds are not yet available.',
-                  },
-                  {
                     value: 'available',
                     description: 'Funds are available for use.',
+                  },
+                  {
+                    value: 'pending',
+                    description: 'Funds are not yet available.',
                   },
                 ],
               },
@@ -211,17 +216,16 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'Transaction type. The most common types for Zoneless are <code>transfer</code>, <code>payout</code>, and <code>topup</code>.',
                 enumValues: [
                   {
-                    value: 'application_fee',
-                    description: 'Platform fee collected.',
-                  },
-                  'stripe_fee',
-                  {
                     value: 'adjustment',
                     description: 'Manual balance adjustment.',
                   },
                   'advance',
                   'advance_funding',
                   'anticipation_repayment',
+                  {
+                    value: 'application_fee',
+                    description: 'Platform fee collected.',
+                  },
                   {
                     value: 'application_fee_refund',
                     description: 'Platform fee refunded.',
@@ -246,6 +250,7 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'refund_failure',
                   'reserve_transaction',
                   'reserved_funds',
+                  'stripe_fee',
                   'stripe_fx_fee',
                   'tax_fee',
                   {
