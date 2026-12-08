@@ -37,7 +37,7 @@ export const STRIPE_PARITY_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
-          text: 'Open a feature to see its endpoints. An endpoint Zoneless has may take fewer parameters than Stripe\'s, and says how many it leaves out. To move an integration, see <a href="/migrate-from-stripe">Migrate from Stripe</a>.',
+          text: 'Open a feature to see its endpoints. An endpoint Zoneless has may take fewer parameters than Stripe\'s. It says how many it leaves out, and names them when you select the count. To move an integration, see <a href="/migrate-from-stripe">Migrate from Stripe</a>.',
           html: true,
         },
       ],

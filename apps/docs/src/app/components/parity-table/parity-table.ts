@@ -1,5 +1,9 @@
 import { Component, computed, input, signal } from '@angular/core';
-import type { Parity, ParityStatus } from '../../pages/docs/data/types';
+import type {
+  Parity,
+  ParityEndpoint,
+  ParityStatus,
+} from '../../pages/docs/data/types';
 import {
   PARITY_STATUSES,
   PARITY_STATUS_LABELS,
@@ -19,6 +23,8 @@ import {
 export class ParityTable {
   readonly parity = input.required<Parity>();
   readonly filter = signal<ParityStatus | null>(null);
+  /** The endpoints whose left-out parameters are shown. */
+  private readonly open = signal<ReadonlySet<ParityEndpoint>>(new Set());
 
   readonly statuses = PARITY_STATUSES;
   readonly labels = PARITY_STATUS_LABELS;
@@ -39,6 +45,21 @@ export class ParityTable {
       }))
       .filter((area) => area.features.length > 0);
   });
+
+  IsOpen(endpoint: ParityEndpoint): boolean {
+    return this.open().has(endpoint);
+  }
+
+  /** Shows the parameters an endpoint leaves out, or hides them again. */
+  ToggleEndpoint(endpoint: ParityEndpoint): void {
+    this.open.update((current) => {
+      const next = new Set(current);
+      if (!next.delete(endpoint)) {
+        next.add(endpoint);
+      }
+      return next;
+    });
+  }
 
   /** Shows the features of one status, or of every status again. */
   ToggleFilter(status: ParityStatus): void {

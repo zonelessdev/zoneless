@@ -69,5 +69,6 @@ describe('The page on Stripe parity', () => {
     expect(markdown).toMatch(/\| Refunds \| Missing \| 0 of \d+ endpoints \|/);
     expect(markdown).toContain('- Not carried out yet: ');
     expect(markdown).toContain('`POST /v1/refunds`: Missing');
+    expect(markdown).toMatch(/parameters? left out: `[a-z_.[\]]+`/);
   });
 });

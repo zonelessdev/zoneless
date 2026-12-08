@@ -139,8 +139,8 @@ export interface ParityEndpoint {
   method: 'GET' | 'POST' | 'DELETE';
   path: string;
   supported: boolean;
-  /** How many of the parameters Stripe's takes that Zoneless's does not. */
-  missingParameters?: number;
+  /** The parameters Stripe's takes that Zoneless's does not. */
+  missingParameters?: string[];
 }
 
 export interface ParityFeature {

@@ -29,7 +29,7 @@ export function ParityEndpointNote(endpoint: ParityEndpoint): string {
   if (!endpoint.supported) {
     return 'Missing';
   }
-  const count = endpoint.missingParameters ?? 0;
+  const count = endpoint.missingParameters?.length ?? 0;
   if (count === 0) {
     return '';
   }

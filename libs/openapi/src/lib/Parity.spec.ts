@@ -110,7 +110,7 @@ describe('BuildParity', () => {
     ]);
   });
 
-  it('counts the parameters of Stripe that an endpoint leaves out', () => {
+  it('names the parameters of Stripe that an endpoint leaves out', () => {
     const [area] = Build(
       Area([{ name: 'Wallets', paths: ['/v1/wallets'] }])
     ).areas;
@@ -119,7 +119,7 @@ describe('BuildParity', () => {
       method: 'POST',
       path: '/v1/wallets',
       supported: true,
-      missingParameters: 1,
+      missingParameters: ['memo'],
     });
   });
 

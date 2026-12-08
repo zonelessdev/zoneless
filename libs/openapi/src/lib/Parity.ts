@@ -23,8 +23,8 @@ export interface ParityEndpoint {
   path: string;
   /** Whether Zoneless has the endpoint. */
   supported: boolean;
-  /** How many of the parameters Stripe's takes that Zoneless's does not. */
-  missingParameters?: number;
+  /** The parameters Stripe's takes that Zoneless's does not. */
+  missingParameters?: string[];
 }
 
 /** One row of the catalogue: a feature, and the Stripe endpoints it is made of. */
@@ -135,12 +135,12 @@ export function BuildParity(
 
   for (const [key, entry] of OperationKeys(stripe, report.prefix)) {
     const operation = matched.get(key);
-    const missingParameters = operation?.parameters.stripeOnly.length ?? 0;
+    const missingParameters = operation?.parameters.stripeOnly ?? [];
     const endpoint: ParityEndpoint = {
       method: entry.method.toUpperCase() as ParityEndpoint['method'],
       path: entry.path,
       supported: operation !== undefined,
-      ...(missingParameters > 0 && { missingParameters }),
+      ...(missingParameters.length > 0 && { missingParameters }),
     };
     const path = NormalizePath(entry.path);
     const claim = claims

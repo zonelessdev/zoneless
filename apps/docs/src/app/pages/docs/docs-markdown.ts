@@ -142,7 +142,12 @@ function ParityToMarkdown(parity: Parity): string {
         markdown += `- Not carried out yet: ${gap}\n`;
       }
       for (const { endpoint, note } of notes) {
-        markdown += `- \`${endpoint.method} ${endpoint.path}\`: ${note}\n`;
+        const parameters = (endpoint.missingParameters ?? [])
+          .map((name) => `\`${name}\``)
+          .join(', ');
+        markdown += `- \`${endpoint.method} ${endpoint.path}\`: ${note}${
+          parameters && `: ${parameters}`
+        }\n`;
       }
       markdown += '\n';
     }

@@ -54,9 +54,28 @@
                 {{ endpoint.method }}
               </span>
               <code>{{ endpoint.path }}</code>
+              @if (endpoint.missingParameters; as parameters) {
+              <button
+                type="button"
+                class="parity-endpoint-note toggle"
+                [attr.aria-expanded]="IsOpen(endpoint)"
+                (click)="ToggleEndpoint(endpoint)"
+              >
+                {{ ParityEndpointNote(endpoint) }}
+              </button>
+              @if (IsOpen(endpoint)) {
+              <ul class="parity-parameters">
+                @for (parameter of parameters; track parameter) {
+                <li>
+                  <code>{{ parameter }}</code>
+                </li>
+                }
+              </ul>
+              } } @else {
               <span class="parity-endpoint-note">
                 {{ ParityEndpointNote(endpoint) }}
               </span>
+              }
             </li>
             }
           </ul>
