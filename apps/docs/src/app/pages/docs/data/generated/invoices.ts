@@ -4124,12 +4124,6 @@ export const INVOICES_PAGES: DocPage[] = [
                 description:
                   'A PaymentMethod to be charged. The PaymentMethod must belong to the customer associated with the invoice being paid.',
               },
-              {
-                name: 'settlement_signature',
-                type: 'string',
-                description:
-                  '<strong>Zoneless extension:</strong> When set, skips on-chain collection and records settlement with this Solana transaction signature (for example, when checkout already collected the first period).',
-              },
             ],
             moreAttributes: [
               {

@@ -549,13 +549,17 @@ export class InvoiceModule {
   /**
    * Pay an invoice.
    * Supports `paid_out_of_band`, zero-amount invoices, and automatic Solana
-   * subscription collection (or `settlement_signature` when already collected).
-   * Emits `invoice.paid` / `invoice.payment_succeeded` on success, or
-   * `invoice.payment_failed` on failure.
+   * subscription collection. Emits `invoice.paid` / `invoice.payment_succeeded`
+   * on success, or `invoice.payment_failed` on failure.
+   *
+   * `settlementSignature` records a payment that Checkout has already
+   * collected and verified, and skips collection. It is not a parameter of
+   * the API: a signature a caller gives has not been checked against the chain.
    */
   async PayInvoice(
     id: string,
-    input: PayInvoiceInput = {}
+    input: PayInvoiceInput = {},
+    options: { settlementSignature?: string } = {}
   ): Promise<InvoiceType> {
     const validatedInput = ValidateUpdate(PayInvoiceSchema, input);
     const previous = await this.RequireInvoice(id);
@@ -583,7 +587,7 @@ export class InvoiceModule {
     try {
       const settlement = await this.SettleInvoicePayment(
         previous,
-        validatedInput.settlement_signature
+        options.settlementSignature
       );
 
       if (this.chargeModule && this.paymentIntentModule) {
@@ -832,9 +836,11 @@ export class InvoiceModule {
     }
 
     if (options.collect && invoice.status === 'open') {
-      invoice = await this.PayInvoice(invoice.id, {
-        settlement_signature: options.settlementSignature,
-      });
+      invoice = await this.PayInvoice(
+        invoice.id,
+        {},
+        { settlementSignature: options.settlementSignature }
+      );
     }
 
     return invoice;
@@ -1650,7 +1656,7 @@ export class InvoiceModule {
     );
     if (!subscriptionId) {
       throw new AppError(
-        'Automatic collection requires a subscription invoice, paid_out_of_band, or settlement_signature',
+        'Only the invoice of a subscription can be collected. Pass `paid_out_of_band=true` to record a payment made outside Zoneless.',
         ERRORS.INVALID_REQUEST.status,
         ERRORS.INVALID_REQUEST.type
       );

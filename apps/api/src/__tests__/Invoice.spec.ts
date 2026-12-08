@@ -690,9 +690,11 @@ describe('InvoiceModule', () => {
             return null;
           }) as typeof mockDb.Get;
 
-        return module.PayInvoice(existing.id, {
-          settlement_signature: 'sig_settled',
-        });
+        return module.PayInvoice(
+          existing.id,
+          {},
+          { settlementSignature: 'sig_settled' }
+        );
       }
 
       it('should create a charge and name it as the source of the balance transaction', async () => {

@@ -10718,11 +10718,6 @@
                     "description": "A PaymentMethod to be charged. The PaymentMethod must belong to the customer associated with the invoice being paid.",
                     "type": "string"
                   },
-                  "settlement_signature": {
-                    "description": "When set, skips on-chain collection and records settlement with this Solana transaction signature (for example, when checkout already collected the first period).",
-                    "x-zoneless-extension": true,
-                    "type": "string"
-                  },
                   "source": {
                     "description": "A payment source to be charged. The source must belong to the customer associated with the invoice being paid.",
                     "type": "string"

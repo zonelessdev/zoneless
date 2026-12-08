@@ -716,11 +716,6 @@ export const PayInvoiceSchema = z
       .describe(
         'A payment source to be charged. The source must belong to the customer associated with the invoice being paid.'
       ),
-    settlement_signature: z.string().optional().meta({
-      description:
-        'When set, skips on-chain collection and records settlement with this Solana transaction signature (for example, when checkout already collected the first period).',
-      'x-zoneless-extension': true,
-    }),
   })
   .merge(ExpandableSchema);
 

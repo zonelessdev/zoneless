@@ -104,7 +104,7 @@ class InvoiceService extends AbstractService
      * of the normal collection schedule. Collection settles in USDC on Solana.
      *
      * @param string $id
-     * @param null|array{expand?: string[], forgive?: bool, mandate?: string, off_session?: bool, paid_out_of_band?: bool, payment_method?: string, settlement_signature?: string, source?: string} $params
+     * @param null|array{expand?: string[], forgive?: bool, mandate?: string, off_session?: bool, paid_out_of_band?: bool, payment_method?: string, source?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
      * @return \Zoneless\Invoice

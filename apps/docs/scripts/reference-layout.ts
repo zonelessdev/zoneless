@@ -438,7 +438,7 @@ export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
     ],
     update: ['auto_advance', 'collection_method', 'description', 'metadata'],
     list: ['customer', 'status', 'subscription', 'limit'],
-    pay: ['paid_out_of_band', 'payment_method', 'settlement_signature'],
+    pay: ['paid_out_of_band', 'payment_method'],
   },
   'payment-links': {
     object: [
