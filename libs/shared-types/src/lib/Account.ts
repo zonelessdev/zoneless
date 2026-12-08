@@ -221,7 +221,7 @@ export interface AccountController {
    * The controller type.
    * @value application Your platform controls the account.
    */
-  type?: 'application' | 'account';
+  type: 'application' | 'account';
 
   /**
    * A hash of configuration for who pays Zoneless fees for product usage on this account.
@@ -382,12 +382,12 @@ export interface AccountFutureRequirements {
 
 export interface AccountSettings {
   /** Settings used to apply the account's branding to the dashboard and other Zoneless surfaces. */
-  branding?: AccountBrandingSettings;
+  branding: AccountBrandingSettings;
 
   /**
    * Settings used to configure the account within the Zoneless dashboard.
    */
-  dashboard?: AccountDashboardSettings;
+  dashboard: AccountDashboardSettings;
 
   /**
    * Settings specific to the account's payouts.
@@ -524,12 +524,12 @@ export interface AccountPayoutSettings {
    * A Boolean indicating whether Zoneless should deduct future payouts to recover negative balances. The default value is `false` when `controller.requirement_collection` is `application`, which includes Custom accounts, otherwise `true`.
    * @remarks **Difference from Stripe:** Unlike bank accounts, Zoneless cannot directly debit a connected Solana wallet. Instead, negative balances are recovered by deducting from future payout amounts.
    */
-  debit_negative_balances?: boolean;
+  debit_negative_balances: boolean;
 
   /**
    * Details on when funds from transfers are available, and when they are paid out to an external wallet.
    */
-  schedule?: AccountPayoutSchedule;
+  schedule: AccountPayoutSchedule;
 
   /**
    * An internal label for payouts from this account. This is stored for reference purposes but does not appear on blockchain transactions.
@@ -543,13 +543,13 @@ export interface AccountPayoutSchedule {
    * The number of days funds are held before being paid out.
    * @integer
    */
-  delay_days?: number | 'minimum';
+  delay_days: number | 'minimum';
 
   /**
    * How frequently funds will be paid out.
    * @value manual Payouts only created via API call.
    */
-  interval?: 'daily' | 'weekly' | 'monthly' | 'manual';
+  interval: 'daily' | 'weekly' | 'monthly' | 'manual';
 
   /**
    * The day of the month funds will be paid out. Only shown if `interval` is monthly. Payouts scheduled between the 29th and 31st of the month are sent on the last day of shorter months.

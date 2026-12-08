@@ -21,7 +21,7 @@ namespace Zoneless;
  * @property null|string $nickname A brief description of the price, hidden from customers.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
  * @property string $platform_account The platform account that owns this resource.
- * @property null|\Zoneless\Product|string $product The ID of the product this price is associated with.
+ * @property \Zoneless\Product|string $product The ID of the product this price is associated with.
  * @property null|\Zoneless\ZonelessObject $recurring The recurring components of a price such as interval and usage_type.
  * @property null|string $subscription_plan_pda Solana subscriptions program plan PDA for this recurring price. Set by the API when the on-chain plan is created; not customer-editable. Null for one-time prices or before plan creation succeeds.
  * @property null|string $tax_behavior Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.

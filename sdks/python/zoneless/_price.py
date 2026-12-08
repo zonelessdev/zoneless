@@ -171,7 +171,7 @@ class Price(ZonelessObject):
     """
     A brief description of the price, hidden from customers.
     """
-    product: Optional[Union[str, "Product"]]
+    product: Union[str, "Product"]
     """
     The ID of the product this price is associated with.
     """
