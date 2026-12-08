@@ -11,7 +11,7 @@ export const STRIPE_PARITY_PAGE: DocPage = {
       left: [
         {
           type: 'paragraph',
-          text: `Zoneless follows the structure of Stripe's API, so that an integration written for Stripe needs little change. This page lists every feature of Stripe's API and how much of it Zoneless has. It is worked out by comparing the two APIs, endpoint by endpoint, against version <code>${STRIPE_PARITY.stripeVersion}</code> of Stripe's.`,
+          text: `Zoneless follows the structure of Stripe's API, so that an integration written for Stripe needs little change. This page lists every feature of Stripe's API, in its v1 and v2 versions, and how much of it Zoneless has. It is worked out by comparing the two APIs, endpoint by endpoint, against version <code>${STRIPE_PARITY.stripeVersion}</code> of Stripe's.`,
           html: true,
         },
         {

@@ -2,11 +2,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { OpenApiDocument } from '../src/lib/OpenApi';
 
+// The spec of both versions of Stripe's API. The one in `openapi/` is v1 only.
 const STRIPE_SPEC_URL =
-  'https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json';
+  'https://raw.githubusercontent.com/stripe/openapi/master/latest/openapi.spec3.json';
 
 export const CACHE_DIR = join(__dirname, '../../../dist/openapi');
-const stripeSpecPath = join(CACHE_DIR, 'stripe-spec3.json');
+const stripeSpecPath = join(CACHE_DIR, 'stripe-openapi.spec3.json');
 
 /** Stripe's spec, downloaded once and then read from `dist/openapi`. */
 export async function LoadStripeSpec(

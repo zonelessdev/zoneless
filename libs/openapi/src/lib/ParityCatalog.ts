@@ -265,6 +265,43 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
     ],
   },
   {
+    name: 'API v2',
+    description:
+      'The second version of the API, which has conventions of its own for lists, timestamps, errors and events. Zoneless serves the v1 API.',
+    features: [
+      {
+        name: 'Accounts, persons and account links',
+        paths: [
+          '/v2/core/accounts',
+          '/v2/core/account_links',
+          '/v2/core/account_tokens',
+        ],
+        note: 'One account that can be a customer, a merchant and a recipient. The accounts, persons and account links of the v1 API are supported.',
+      },
+      {
+        name: 'Events and event destinations',
+        paths: ['/v2/core/events', '/v2/core/event_destinations'],
+        note: 'Events that carry the ID of what changed, sent to a webhook or to a cloud event bus. The events and webhook endpoints of the v1 API are supported.',
+      },
+      {
+        name: 'Money management',
+        paths: ['/v2/money_management', '/v2/test_helpers/money_management'],
+        note: 'Paying recipients from a balance held in a financial account. Zoneless pays out through the transfers and payouts of the v1 API.',
+      },
+      { name: 'Meter events', paths: ['/v2/billing'] },
+      {
+        name: 'Product catalogue imports',
+        paths: ['/v2/commerce/product_catalog'],
+      },
+      { name: 'Sandboxes', paths: ['/v2/core/claimable_sandboxes'] },
+      {
+        name: 'Bank account vault',
+        paths: ['/v2/core/vault'],
+        status: 'not_applicable',
+      },
+    ],
+  },
+  {
     name: 'Not applicable',
     description:
       'What belongs to cards, bank accounts and physical hardware, which Zoneless does not offer.',
