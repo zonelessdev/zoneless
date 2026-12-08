@@ -1,0 +1,10 @@
+{
+  "invoices/invoice-items.spec.ts": {
+    "checked": "2026-12-08",
+    "hash": "9dd18712d0fe84af"
+  },
+  "subscriptions/trial.spec.ts": {
+    "checked": "2026-12-08",
+    "hash": "589ed523cdb5a091"
+  }
+}

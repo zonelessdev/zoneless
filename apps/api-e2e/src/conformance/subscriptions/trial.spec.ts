@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { ConformanceClient, CURRENCY } from '../support/Conformance';
+import { ConformanceClient, CURRENCY } from '../../support/Conformance';
 
 const DAY = 24 * 60 * 60;
 

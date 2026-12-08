@@ -1,14 +1,15 @@
 import { Component, computed, input, signal } from '@angular/core';
-import type {
-  Parity,
-  ParityEndpoint,
-  ParityStatus,
-} from '../../pages/docs/data/types';
+import type { Parity, ParityStatus } from '../../pages/docs/data/types';
 import {
   PARITY_STATUSES,
   PARITY_STATUS_LABELS,
+  ParityBehaviourCount,
+  ParityBehaviourGroups,
+  ParityChecked,
   ParityCoverage,
+  ParityDate,
   ParityEndpointNote,
+  ParityMatches,
 } from '../../pages/docs/parity';
 
 /**
@@ -23,12 +24,17 @@ import {
 export class ParityTable {
   readonly parity = input.required<Parity>();
   readonly filter = signal<ParityStatus | null>(null);
-  /** The endpoints whose left-out parameters are shown. */
-  private readonly open = signal<ReadonlySet<ParityEndpoint>>(new Set());
+  /** The endpoints and features that show what is folded away under them. */
+  private readonly open = signal<ReadonlySet<object>>(new Set());
 
   readonly statuses = PARITY_STATUSES;
   readonly labels = PARITY_STATUS_LABELS;
+  readonly ParityBehaviourCount = ParityBehaviourCount;
+  readonly ParityBehaviourGroups = ParityBehaviourGroups;
+  readonly ParityChecked = ParityChecked;
   readonly ParityCoverage = ParityCoverage;
+  readonly ParityDate = ParityDate;
+  readonly ParityMatches = ParityMatches;
   readonly ParityEndpointNote = ParityEndpointNote;
 
   /** The areas with the features the filter lets through. */
@@ -46,16 +52,19 @@ export class ParityTable {
       .filter((area) => area.features.length > 0);
   });
 
-  IsOpen(endpoint: ParityEndpoint): boolean {
-    return this.open().has(endpoint);
+  IsOpen(item: object): boolean {
+    return this.open().has(item);
   }
 
-  /** Shows the parameters an endpoint leaves out, or hides them again. */
-  ToggleEndpoint(endpoint: ParityEndpoint): void {
+  /**
+   * Shows what is folded away under an endpoint or a feature, or hides it
+   * again: the parameters it leaves out, or the behaviours that match.
+   */
+  Toggle(item: object): void {
     this.open.update((current) => {
       const next = new Set(current);
-      if (!next.delete(endpoint)) {
-        next.add(endpoint);
+      if (!next.delete(item)) {
+        next.add(item);
       }
       return next;
     });

@@ -53,11 +53,25 @@ export interface ParityAreaSpec {
   features: ParityFeatureSpec[];
 }
 
+/** Something a conformance test checks, against Stripe and against the API. */
+export interface ParityBehaviour {
+  /** The situation: `An invoice item created for a draft invoice`. */
+  subject: string;
+  /** What is checked of it: `leaves the invoice a draft`. */
+  name: string;
+  /** `verified`: the API does as Stripe does. `gap`: it does not do so yet. */
+  state: 'verified' | 'gap';
+  /** The day the test last passed against Stripe. */
+  checked: string;
+}
+
 export interface ParityFeature {
   name: string;
   status: ParityStatus;
   note?: string;
   gaps?: string[];
+  /** What the conformance tests of the feature check. */
+  behaviours?: ParityBehaviour[];
   endpoints: ParityEndpoint[];
 }
 
@@ -89,7 +103,8 @@ function StartsWith(path: string, prefix: string): boolean {
 
 function StatusOf(
   spec: ParityFeatureSpec,
-  endpoints: ParityEndpoint[]
+  endpoints: ParityEndpoint[],
+  behaviours: ParityBehaviour[]
 ): ParityStatus {
   if (spec.status) {
     return spec.status;
@@ -98,9 +113,9 @@ function StatusOf(
   if (supported === 0) {
     return 'missing';
   }
-  return supported === endpoints.length && !spec.gaps?.length
-    ? 'supported'
-    : 'partial';
+  const hasGap =
+    !!spec.gaps?.length || behaviours.some((each) => each.state === 'gap');
+  return supported === endpoints.length && !hasGap ? 'supported' : 'partial';
 }
 
 /** `billing_portal` for `/v1/billing_portal/sessions`, `v2/core` for `/v2/core/events`. */
@@ -120,13 +135,15 @@ function Versions(spec: OpenApiDocument): string[] {
  * Every endpoint of Stripe's API, of each of its versions, under the feature
  * of the catalogue it belongs to, with whether Zoneless has it. An endpoint
  * no feature claims is listed under `other`, by the first segment of its
- * path, so none is left out.
+ * path, so none is left out. `behaviours` are those of the conformance tests,
+ * by the name of the feature they are of.
  */
 export function BuildParity(
   report: ParityReport,
   stripe: OpenApiDocument,
   catalog: ParityAreaSpec[],
-  other: { name: string; description: string }
+  other: { name: string; description: string },
+  behaviours: Map<string, ParityBehaviour[]> = new Map()
 ): Parity {
   const matched = new Map(
     report.operations.map((operation) => [
@@ -174,9 +191,12 @@ export function BuildParity(
     endpoints: ParityEndpoint[]
   ): ParityFeature => ({
     name: spec.name,
-    status: StatusOf(spec, endpoints),
+    status: StatusOf(spec, endpoints, behaviours.get(spec.name) ?? []),
     ...(spec.note && { note: spec.note }),
     ...(spec.gaps?.length && { gaps: spec.gaps }),
+    ...(behaviours.has(spec.name) && {
+      behaviours: behaviours.get(spec.name),
+    }),
     endpoints: [...endpoints].sort(
       (a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method)
     ),

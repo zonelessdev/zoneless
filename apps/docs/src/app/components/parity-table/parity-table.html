@@ -35,7 +35,46 @@
         <div class="parity-feature-body">
           @if (feature.note) {
           <p class="parity-feature-note">{{ feature.note }}</p>
-          } @if (feature.gaps) {
+          } @if (feature.behaviours) {
+          <p class="parity-gaps-title">
+            Behaviour
+            <span class="parity-checked">
+              checked against Stripe's test mode on {{
+              ParityDate(ParityChecked(feature)) }}
+            </span>
+          </p>
+          @if (ParityBehaviourGroups(feature, 'gap'); as differing) { @if
+          (differing.length > 0) {
+          <p class="parity-behaviours-label">
+            Stripe does this, and Zoneless does not yet
+          </p>
+          @for (group of differing; track group.subject) {
+          <p class="parity-subject">{{ group.subject }}</p>
+          <ul class="parity-gaps differing">
+            @for (name of group.names; track name) {
+            <li>{{ name }}</li>
+            }
+          </ul>
+          } } } @if (ParityBehaviourGroups(feature, 'verified'); as matching) {
+          @if (matching.length > 0) {
+          <button
+            type="button"
+            class="parity-show"
+            [attr.aria-expanded]="IsOpen(feature)"
+            (click)="Toggle(feature)"
+          >
+            {{ IsOpen(feature) ? 'Hide' : 'Show' }} the {{
+            ParityMatches(ParityBehaviourCount(matching)) }}
+          </button>
+          @if (IsOpen(feature)) { @for (group of matching; track group.subject)
+          {
+          <p class="parity-subject">{{ group.subject }}</p>
+          <ul class="parity-gaps verified">
+            @for (name of group.names; track name) {
+            <li>{{ name }}</li>
+            }
+          </ul>
+          } } } } } @if (feature.gaps) {
           <p class="parity-gaps-title">Not carried out yet</p>
           <ul class="parity-gaps">
             @for (gap of feature.gaps; track gap) {
@@ -59,7 +98,7 @@
                 type="button"
                 class="parity-endpoint-note toggle"
                 [attr.aria-expanded]="IsOpen(endpoint)"
-                (click)="ToggleEndpoint(endpoint)"
+                (click)="Toggle(endpoint)"
               >
                 {{ ParityEndpointNote(endpoint) }}
               </button>

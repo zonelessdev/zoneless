@@ -118,7 +118,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         paths: ['/v1/invoices', '/v1/invoiceitems', '/v1/invoice_payments'],
         gaps: [
           'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
-          'An invoice item created for an existing invoice does not join it. Items join an invoice when it is created.',
           'Nothing is sent to the customer. There is no email, and auto_advance does not finalise a draft.',
           'Discounts, tax, shipping_cost and the balance of the customer are not applied to the total.',
         ],

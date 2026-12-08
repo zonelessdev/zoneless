@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { ConformanceClient, CURRENCY, Gap } from '../support/Conformance';
+import { ConformanceClient, CURRENCY, Gap } from '../../support/Conformance';
 
 describe('An invoice item created for a draft invoice', () => {
   let stripe: Stripe;
