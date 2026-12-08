@@ -180,17 +180,17 @@ export interface PriceCustomUnitAmount {
    * The maximum unit amount the customer can specify for this item.
    * @integer
    */
-  maximum: number;
+  maximum: number | null;
   /**
    * The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
    * @integer
    */
-  minimum: number;
+  minimum: number | null;
   /**
    * The starting unit amount which can be updated by the customer.
    * @integer
    */
-  preset: number;
+  preset: number | null;
 }
 
 /**  */

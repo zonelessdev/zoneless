@@ -4,6 +4,7 @@ import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 import {
+  CheckUnitAmount,
   PriceCurrencyOptionsSchema,
   PriceCurrencySchema,
   PriceCustomUnitAmountSchema,
@@ -152,13 +153,12 @@ export const CreateProductSchema = z
         metadata: MetadataSchema,
         recurring: DefaultPriceRecurringSchema,
         tax_behavior: PriceTaxBehaviorSchema,
-        unit_amount: z
-          .number()
-          .int()
-          .positive()
-          .describe(
-            'The unit amount in the smallest currency unit to be charged, represented as a whole integer.'
-          ),
+        unit_amount: z.number().int().positive().optional().meta({
+          description:
+            'The unit amount in the smallest currency unit to be charged, represented as a whole integer.',
+          'x-zoneless-required':
+            'Required unless unit_amount_decimal is provided',
+        }),
         unit_amount_decimal: z
           .string()
           .optional()
@@ -166,6 +166,7 @@ export const CreateProductSchema = z
             'The unit amount in the smallest currency unit to be charged, represented as a decimal string with at most 12 decimal places.'
           ),
       })
+      .superRefine(CheckUnitAmount)
       .optional()
       .describe(
         'Data used to generate a new Price object. This Price will be set as the default price for this product.'

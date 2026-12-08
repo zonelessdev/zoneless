@@ -70,22 +70,22 @@ class PriceUpdateParamsCurrencyOptionsCustomUnitAmount(TypedDict):
     """
     Whether the custom unit amount is enabled.
     """
-    maximum: int
+    maximum: NotRequired[int]
     """
     The maximum unit amount the customer can specify for this item.
     """
-    minimum: int
+    minimum: NotRequired[int]
     """
     The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.
     """
-    preset: int
+    preset: NotRequired[int]
     """
     The starting unit amount which can be updated by the customer.
     """
 
 
 class PriceUpdateParamsCurrencyOptionsTier(TypedDict):
-    flat_amount: int
+    flat_amount: NotRequired[int]
     """
     Price for the entire tier.
     """

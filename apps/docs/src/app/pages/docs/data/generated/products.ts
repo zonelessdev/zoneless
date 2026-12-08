@@ -362,21 +362,18 @@ export const PRODUCTS_PAGES: DocPage[] = [
                             type: 'integer',
                             description:
                               'The maximum unit amount the customer can specify for this item.',
-                            required: true,
                           },
                           {
                             name: 'minimum',
                             type: 'integer',
                             description:
                               'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
-                            required: true,
                           },
                           {
                             name: 'preset',
                             type: 'integer',
                             description:
                               'The starting unit amount which can be updated by the customer.',
-                            required: true,
                           },
                         ],
                       },
@@ -397,7 +394,6 @@ export const PRODUCTS_PAGES: DocPage[] = [
                             name: 'flat_amount',
                             type: 'integer',
                             description: 'Price for the entire tier.',
-                            required: true,
                           },
                           {
                             name: 'flat_amount_decimal',
@@ -457,21 +453,18 @@ export const PRODUCTS_PAGES: DocPage[] = [
                         type: 'integer',
                         description:
                           'The maximum unit amount the customer can specify for this item.',
-                        required: true,
                       },
                       {
                         name: 'minimum',
                         type: 'integer',
                         description:
                           'The minimum unit amount the customer can specify for this item. Must be at least the minimum charge amount.',
-                        required: true,
                       },
                       {
                         name: 'preset',
                         type: 'integer',
                         description:
                           'The starting unit amount which can be updated by the customer.',
-                        required: true,
                       },
                     ],
                   },
@@ -528,6 +521,8 @@ export const PRODUCTS_PAGES: DocPage[] = [
                     description:
                       'The unit amount in the smallest currency unit to be charged, represented as a whole integer.',
                     required: true,
+                    requiredText:
+                      'Required unless unit_amount_decimal is provided',
                   },
                   {
                     name: 'unit_amount_decimal',
