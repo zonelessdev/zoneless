@@ -98,6 +98,16 @@ When you change a public API, update docs and the Node SDK in the same PR.
 
 Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
+## Conformance with Stripe
+
+[`apps/api-e2e/src/conformance`](apps/api-e2e/src/conformance) holds tests of behaviour Zoneless shares with Stripe. Each is written with Stripe's own client, from `ConformanceClient`, and has to pass twice: against the API, in the end-to-end run, and against Stripe's test mode, which shows the test says something true of Stripe.
+
+Put a test there only when it describes what Stripe does too. A test of what Zoneless alone has, such as wallets, signing a payout, a test helper or an extension, stays in [`src/api`](apps/api-e2e/src/api) and is never run against Stripe.
+
+Before you commit a test in that folder, run `npx nx run api-e2e:conformance-stripe` and say in the pull request that it passed. It needs a test-mode key of Stripe as `STRIPE_TEST_KEY`, in the shell or in `apps/api-e2e/.env`, which git ignores, and it refuses a live key. If the test fails against Stripe, the test is wrong: change it, not the API. Do not store what Stripe returns. A test states what should be true, and both sides are checked against it. Use `CURRENCY` for a currency, which is not the same on the two.
+
+Write a test of what the API does not do yet with `Gap` in place of `it`. It has to pass against Stripe and fail against the API. When you carry the behaviour out, the end-to-end run fails to tell you: change `Gap` to `it`, and take the sentence out of the `gaps` of the [parity catalogue](libs/openapi/src/lib/ParityCatalog.ts).
+
 ## Commits and pull requests
 
 - Commit messages and PR titles use [Conventional Commits](./CONTRIBUTING.md#commit-messages), for example `feat: add payout failure webhook`. The PR title becomes the squash commit on `main`.
