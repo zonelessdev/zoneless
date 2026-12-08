@@ -58,7 +58,8 @@ export type LeftContentBlock =
   | ListBlock
   | CalloutBlock
   | AttributesBlock
-  | ParityBlock;
+  | ParityBlock
+  | ProductParityBlock;
 
 export interface HeadingBlock {
   type: 'heading';
@@ -168,6 +169,8 @@ export interface ParityFeature {
   /** What its endpoints take or return that is not carried out. */
   gaps?: string[];
   behaviours?: ParityBehaviour[];
+  /** The features of a group, where the row is a group of them. */
+  items?: ParityItem[];
   endpoints: ParityEndpoint[];
 }
 
@@ -196,18 +199,61 @@ export interface ParityScore {
   checked: ParityCount;
 }
 
-export interface Parity {
+/** A list of features by area, counted by status. */
+export interface ParityList {
+  /** Only a list that is worked out from the two APIs has one. */
+  score?: ParityScore;
+  totals: Record<ParityStatus, number>;
+  areas: ParityArea[];
+}
+
+/** The features of Stripe's API, with the score worked out from them. */
+export interface Parity extends ParityList {
   /** The version of Stripe's API the comparison was made with. */
   stripeVersion: string;
   score: ParityScore;
-  totals: Record<ParityStatus, number>;
-  areas: ParityArea[];
 }
 
 /** Every feature of Stripe's API and whether Zoneless has it, across the page. */
 export interface ParityBlock {
   type: 'parity';
-  parity: Parity;
+  parity: ParityList;
+}
+
+/**
+ * What Stripe offers outside its API and what Zoneless has of it, across the
+ * page. The list is long, so the page fetches it when it is shown.
+ */
+export interface ProductParityBlock {
+  type: 'product-parity';
+}
+
+/**
+ * Something Stripe offers outside its API: what a person does or sees in a
+ * dashboard, on a hosted page or in an email. Its status is given by hand,
+ * since no spec lists these.
+ */
+export interface ParityItem {
+  name: string;
+  status: ParityStatus;
+  /** What it lets someone do. */
+  description?: string;
+  /** What Zoneless has of it, or lacks. */
+  note?: string;
+  /** The path of the page of Stripe's documentation that describes it. */
+  docs?: string;
+}
+
+/** Features that belong together, such as those of the invoice editor. */
+export interface ProductGroup {
+  name: string;
+  features: ParityItem[];
+}
+
+export interface ProductArea {
+  name: string;
+  description: string;
+  groups: ProductGroup[];
 }
 
 // ============================================

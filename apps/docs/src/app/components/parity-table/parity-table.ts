@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type {
-  Parity,
   ParityCount,
+  ParityList,
   ParityStatus,
 } from '../../pages/docs/data/types';
 import {
@@ -28,7 +28,7 @@ import {
   styleUrl: './parity-table.scss',
 })
 export class ParityTable {
-  readonly parity = input.required<Parity>();
+  readonly parity = input.required<ParityList>();
   readonly filter = signal<ParityStatus | null>(null);
   /** The endpoints and features that show what is folded away under them. */
   private readonly open = signal<ReadonlySet<object>>(new Set());
@@ -51,10 +51,23 @@ export class ParityTable {
     if (!status) {
       return areas;
     }
+    // A row that is a group keeps its features of the status, and goes when
+    // it has none. Any other row is kept by its own status.
     return areas
       .map((area) => ({
         ...area,
-        features: area.features.filter((each) => each.status === status),
+        features: area.features
+          .map((feature) =>
+            feature.items
+              ? {
+                  ...feature,
+                  items: feature.items.filter((item) => item.status === status),
+                }
+              : feature
+          )
+          .filter((feature) =>
+            feature.items ? feature.items.length > 0 : feature.status === status
+          ),
       }))
       .filter((area) => area.features.length > 0);
   });

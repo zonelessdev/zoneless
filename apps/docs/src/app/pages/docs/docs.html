@@ -446,6 +446,8 @@
           <!-- Stripe parity -->
           @if (block.type === 'parity') {
           <app-parity-table [parity]="block.parity" />
+          } @if (block.type === 'product-parity') {
+          <app-product-parity />
           }
 
           <!-- Attributes (Stripe style) -->

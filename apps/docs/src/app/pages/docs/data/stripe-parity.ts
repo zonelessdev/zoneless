@@ -13,6 +13,16 @@ export const STRIPE_PARITY_PAGE: DocPage = {
     { left: [{ type: 'parity', parity: STRIPE_PARITY }] },
     {
       left: [
+        { type: 'heading', level: 2, text: 'Outside the API' },
+        {
+          type: 'paragraph',
+          text: "What a person does or sees without writing code: the dashboard, the pages a customer pays or signs up on, emails, receipts and reports. No file lists these for Stripe as its API is listed, so this part is drawn up by hand from Stripe's documentation and its dashboard, and each status is a judgement.",
+        },
+        { type: 'product-parity' },
+      ],
+    },
+    {
+      left: [
         { type: 'heading', level: 2, text: 'How to read this page' },
         {
           type: 'paragraph',

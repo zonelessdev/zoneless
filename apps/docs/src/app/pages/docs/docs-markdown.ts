@@ -2,7 +2,7 @@ import type {
   Attribute,
   DocPage,
   LeftContentBlock,
-  Parity,
+  ParityList,
   RightContentBlock,
 } from './data';
 import {
@@ -22,6 +22,12 @@ const CODE_LANGUAGES: Record<string, string> = {
 export interface MarkdownOptions {
   includeAllCodeTabs?: boolean;
   preferredCodeTab?: string;
+  /**
+   * What Stripe offers outside its API, for the page that lists it. The
+   * docs app fetches that list when it is shown, so it is given here only
+   * where the Markdown is written out in full.
+   */
+  productParity?: ParityList;
 }
 
 export function GeneratePagesMarkdown(
@@ -68,7 +74,7 @@ export function GeneratePageMarkdown(
 
   for (const section of page.sections) {
     for (const block of section.left) {
-      markdown += LeftBlockToMarkdown(block);
+      markdown += LeftBlockToMarkdown(block, options);
     }
     for (const block of section.right ?? []) {
       markdown += RightBlockToMarkdown(block, options);
@@ -78,7 +84,10 @@ export function GeneratePageMarkdown(
   return markdown.trimEnd() + '\n';
 }
 
-function LeftBlockToMarkdown(block: LeftContentBlock): string {
+function LeftBlockToMarkdown(
+  block: LeftContentBlock,
+  options: MarkdownOptions
+): string {
   switch (block.type) {
     case 'heading': {
       const prefix = block.level === 2 ? '##' : '###';
@@ -111,13 +120,38 @@ function LeftBlockToMarkdown(block: LeftContentBlock): string {
     }
     case 'parity':
       return ParityToMarkdown(block.parity);
+    case 'product-parity':
+      return options.productParity
+        ? ProductParityToMarkdown(options.productParity)
+        : 'The list is long, and is given in full in the Markdown of this page: add `.md` to its address.\n\n';
   }
 }
 
+/** The features outside the API, a table for each group of them. */
+function ProductParityToMarkdown(parity: ParityList): string {
+  let markdown = '';
+  for (const area of parity.areas) {
+    markdown += `### ${area.name}\n\n${area.description}\n\n`;
+    for (const group of area.features) {
+      markdown += `#### ${group.name}\n\n| Feature | Status | Zoneless |\n| --- | --- | --- |\n`;
+      for (const item of group.items ?? []) {
+        markdown += `| ${item.name} | ${PARITY_STATUS_LABELS[item.status]} | ${
+          item.note ?? ''
+        } |\n`;
+      }
+      markdown += '\n';
+    }
+  }
+  return markdown;
+}
+
 /** A table of features for each area, then the endpoints Zoneless lacks. */
-function ParityToMarkdown(parity: Parity): string {
-  const { percent, endpoints, parameters, checked } = parity.score;
-  let markdown = `## Score\n\n${percent}% of Stripe's API. Zoneless has ${endpoints.have} of Stripe's ${endpoints.of} endpoints, counting those that do not apply to it. Those take ${parameters.have} of Stripe's ${parameters.of} parameters, and ${checked.have} of them have been checked against Stripe.\n\n`;
+function ParityToMarkdown(parity: ParityList): string {
+  let markdown = '';
+  if (parity.score) {
+    const { percent, endpoints, parameters, checked } = parity.score;
+    markdown += `## Score\n\n${percent}% of Stripe's API. Zoneless has ${endpoints.have} of Stripe's ${endpoints.of} endpoints, counting those that do not apply to it. Those take ${parameters.have} of Stripe's ${parameters.of} parameters, and ${checked.have} of them have been checked against Stripe.\n\n`;
+  }
   for (const area of parity.areas) {
     markdown += `## ${area.name}\n\n${area.description}\n\n`;
     markdown +=
