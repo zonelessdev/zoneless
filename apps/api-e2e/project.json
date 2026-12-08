@@ -20,6 +20,16 @@
       "options": {
         "jestConfig": "apps/api-e2e/jest.canary.config.ts"
       }
+    },
+    "conformance-stripe": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "jest --config apps/api-e2e/jest.conformance.config.ts",
+        "env": {
+          "CONFORMANCE_TARGET": "stripe"
+        }
+      }
     }
   }
 }
