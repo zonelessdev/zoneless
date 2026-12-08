@@ -5,8 +5,8 @@
 import type { Parity } from '../types';
 
 export const STRIPE_PARITY: Parity = {
-  stripeVersion: '2026-09-30.endive',
-  totals: { supported: 3, partial: 17, missing: 25, not_applicable: 10 },
+  stripeVersion: '2026-11-18.endive',
+  totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   areas: [
     {
       name: 'Payments',
@@ -30,6 +30,8 @@ export const STRIPE_PARITY: Parity = {
               missingParameters: [
                 'allowed_payment_method_types',
                 'amount_details.line_items[].payment_method_options',
+                'payment_details.car_rental_data',
+                'payment_details.lodging_data',
                 'radar_options.referrer',
               ],
             },
@@ -45,6 +47,8 @@ export const STRIPE_PARITY: Parity = {
               missingParameters: [
                 'allowed_payment_method_types',
                 'amount_details.line_items[].payment_method_options',
+                'payment_details.car_rental_data',
+                'payment_details.lodging_data',
               ],
             },
             {
@@ -172,11 +176,16 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               missingParameters: [
                 'allowed_payment_method_types',
+                'automatic_tax.address_collection_precision',
                 'payment_method_configuration',
                 'payment_method_data',
                 'subscription_data.billing_cycle_anchor_config',
                 'subscription_data.billing_mode',
                 'subscription_data.default_tax_rates',
+                'subscription_data.invoice_settings.account_tax_ids',
+                'subscription_data.invoice_settings.custom_fields',
+                'subscription_data.invoice_settings.description',
+                'subscription_data.invoice_settings.footer',
                 'subscription_data.pending_invoice_item_interval',
               ],
             },
@@ -189,6 +198,7 @@ export const STRIPE_PARITY: Parity = {
               method: 'POST',
               path: '/v1/checkout/sessions/{session}',
               supported: true,
+              missingParameters: ['payment_intent_data'],
             },
             {
               method: 'POST',
@@ -211,7 +221,17 @@ export const STRIPE_PARITY: Parity = {
           ],
           endpoints: [
             { method: 'GET', path: '/v1/payment_links', supported: true },
-            { method: 'POST', path: '/v1/payment_links', supported: true },
+            {
+              method: 'POST',
+              path: '/v1/payment_links',
+              supported: true,
+              missingParameters: [
+                'subscription_data.invoice_settings.account_tax_ids',
+                'subscription_data.invoice_settings.custom_fields',
+                'subscription_data.invoice_settings.description',
+                'subscription_data.invoice_settings.footer',
+              ],
+            },
             {
               method: 'GET',
               path: '/v1/payment_links/{payment_link}',
@@ -226,8 +246,13 @@ export const STRIPE_PARITY: Parity = {
                 'application_fee_percent',
                 'consent_collection',
                 'on_behalf_of',
+                'payment_intent_data.capture_method',
                 'payment_intent_data.setup_future_usage',
                 'shipping_options',
+                'subscription_data.invoice_settings.account_tax_ids',
+                'subscription_data.invoice_settings.custom_fields',
+                'subscription_data.invoice_settings.description',
+                'subscription_data.invoice_settings.footer',
                 'transfer_data',
               ],
             },
@@ -353,14 +378,22 @@ export const STRIPE_PARITY: Parity = {
           status: 'partial',
           endpoints: [
             { method: 'GET', path: '/v1/products', supported: true },
-            { method: 'POST', path: '/v1/products', supported: true },
+            {
+              method: 'POST',
+              path: '/v1/products',
+              supported: true,
+              missingParameters: ['marketing_features[].loss_message'],
+            },
             { method: 'DELETE', path: '/v1/products/{id}', supported: true },
             { method: 'GET', path: '/v1/products/{id}', supported: true },
             {
               method: 'POST',
               path: '/v1/products/{id}',
               supported: true,
-              missingParameters: ['tax_details'],
+              missingParameters: [
+                'marketing_features[].loss_message',
+                'tax_details',
+              ],
             },
             { method: 'GET', path: '/v1/products/search', supported: false },
           ],
@@ -1922,6 +1955,508 @@ export const STRIPE_PARITY: Parity = {
             {
               method: 'GET',
               path: '/v1/exchange_rates/{rate_id}',
+              supported: false,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'API v2',
+      description:
+        'The second version of the API, which has conventions of its own for lists, timestamps, errors and events. Zoneless serves the v1 API.',
+      features: [
+        {
+          name: 'Accounts, persons and account links',
+          status: 'missing',
+          note: 'One account that can be a customer, a merchant and a recipient. The accounts, persons and account links of the v1 API are supported.',
+          endpoints: [
+            {
+              method: 'POST',
+              path: '/v2/core/account_links',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/account_tokens',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/account_tokens/{id}',
+              supported: false,
+            },
+            { method: 'GET', path: '/v2/core/accounts', supported: false },
+            { method: 'POST', path: '/v2/core/accounts', supported: false },
+            {
+              method: 'POST',
+              path: '/v2/core/accounts/{account_id}/person_tokens',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/accounts/{account_id}/person_tokens/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/accounts/{account_id}/persons',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/accounts/{account_id}/persons',
+              supported: false,
+            },
+            {
+              method: 'DELETE',
+              path: '/v2/core/accounts/{account_id}/persons/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/accounts/{account_id}/persons/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/accounts/{account_id}/persons/{id}',
+              supported: false,
+            },
+            { method: 'GET', path: '/v2/core/accounts/{id}', supported: false },
+            {
+              method: 'POST',
+              path: '/v2/core/accounts/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/accounts/{id}/close',
+              supported: false,
+            },
+          ],
+        },
+        {
+          name: 'Events and event destinations',
+          status: 'missing',
+          note: 'Events that carry the ID of what changed, sent to a webhook or to a cloud event bus. The events and webhook endpoints of the v1 API are supported.',
+          endpoints: [
+            {
+              method: 'GET',
+              path: '/v2/core/event_destinations',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/event_destinations',
+              supported: false,
+            },
+            {
+              method: 'DELETE',
+              path: '/v2/core/event_destinations/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/event_destinations/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/event_destinations/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/event_destinations/{id}/disable',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/event_destinations/{id}/enable',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/event_destinations/{id}/ping',
+              supported: false,
+            },
+            { method: 'GET', path: '/v2/core/events', supported: false },
+            { method: 'GET', path: '/v2/core/events/{id}', supported: false },
+          ],
+        },
+        {
+          name: 'Money management',
+          status: 'missing',
+          note: 'Paying recipients from a balance held in a financial account. Zoneless pays out through the transfers and payouts of the v1 API.',
+          endpoints: [
+            {
+              method: 'GET',
+              path: '/v2/money_management/adjustments',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/adjustments/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/financial_accounts',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/financial_accounts/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/financial_accounts/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/financial_addresses',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/financial_addresses',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/financial_addresses/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/inbound_transfers',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/inbound_transfers',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/inbound_transfers/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/outbound_payments',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/outbound_payments',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/outbound_payments/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/outbound_payments/{id}/cancel',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/outbound_setup_intents',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/outbound_setup_intents',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/outbound_setup_intents/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/outbound_setup_intents/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/outbound_setup_intents/{id}/cancel',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/payout_intents',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_intents',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/payout_intents/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_intents/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_intents/{id}/cancel',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_intents/{id}/confirm',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_intents/{id}/refresh_fx_quote',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_intents/{id}/refresh_recipient_verification',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/payout_methods',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/payout_methods_bank_account_spec',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/payout_methods/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_methods/{id}/archive',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/payout_methods/{id}/unarchive',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/received_credits',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/received_credits/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/recipient_verifications',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/recipient_verifications/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/recipient_verifications/{id}/acknowledge',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/test_helpers/financial_addresses/{id}/credit',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/transaction_entries',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/transaction_entries/{id}',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/transactions',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/money_management/transactions/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/transactions/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/money_management/transactions/{id}/refresh_regulatory_receipt',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/test_helpers/money_management/recipient_verifications',
+              supported: false,
+            },
+          ],
+        },
+        {
+          name: 'Meter events',
+          status: 'missing',
+          endpoints: [
+            {
+              method: 'POST',
+              path: '/v2/billing/meter_event_adjustments',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/billing/meter_event_session',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/billing/meter_event_stream',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/billing/meter_events',
+              supported: false,
+            },
+          ],
+        },
+        {
+          name: 'Product catalogue imports',
+          status: 'missing',
+          endpoints: [
+            {
+              method: 'GET',
+              path: '/v2/commerce/product_catalog/imports',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/commerce/product_catalog/imports',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/commerce/product_catalog/imports/{id}',
+              supported: false,
+            },
+          ],
+        },
+        {
+          name: 'Sandboxes',
+          status: 'missing',
+          endpoints: [
+            {
+              method: 'POST',
+              path: '/v2/core/claimable_sandboxes',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/claimable_sandboxes/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/claimable_sandboxes/{id}/renew_onboarding_link',
+              supported: false,
+            },
+          ],
+        },
+        {
+          name: 'Bank account vault',
+          status: 'not_applicable',
+          endpoints: [
+            {
+              method: 'GET',
+              path: '/v2/core/vault/gb_bank_accounts',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/gb_bank_accounts',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/vault/gb_bank_accounts/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/gb_bank_accounts/{id}/archive',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/gb_bank_accounts/{id}/unarchive',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/vault/us_bank_accounts',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/us_bank_accounts',
+              supported: false,
+            },
+            {
+              method: 'GET',
+              path: '/v2/core/vault/us_bank_accounts/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/us_bank_accounts/{id}',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/us_bank_accounts/{id}/archive',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/us_bank_accounts/{id}/confirm_microdeposits',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/us_bank_accounts/{id}/send_microdeposits',
+              supported: false,
+            },
+            {
+              method: 'POST',
+              path: '/v2/core/vault/us_bank_accounts/{id}/unarchive',
               supported: false,
             },
           ],

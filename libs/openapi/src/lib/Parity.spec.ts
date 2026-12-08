@@ -50,6 +50,8 @@ const stripe = Spec({
   '/v1/coupons': { post: Operation() },
   '/v1/cards': { post: Operation() },
   '/v1/quotes': { get: Operation() },
+  '/v2/core/ledgers': { get: Operation() },
+  '/v2/core/wallets': { get: Operation() },
 });
 const zoneless = Spec({
   '/v1/wallets': { get: Operation(), post: Operation(['label']) },
@@ -147,17 +149,39 @@ describe('BuildParity', () => {
     ]);
   });
 
+  it('lists the endpoints of each version of the API', () => {
+    const [area] = Build(
+      Area([
+        { name: 'Wallets', paths: ['/v1/wallets'] },
+        { name: 'Wallets of v2', paths: ['/v2/core/wallets'] },
+      ])
+    ).areas;
+
+    expect(area.features[1]).toEqual({
+      name: 'Wallets of v2',
+      status: 'missing',
+      endpoints: [
+        { method: 'GET', path: '/v2/core/wallets', supported: false },
+      ],
+    });
+  });
+
   it('lists the endpoints no feature claims, so none is left out', () => {
     const parity = Build(Area([{ name: 'Wallets', paths: ['/v1/wallets'] }]));
 
     expect(parity.areas[1]).toMatchObject({
       name: 'Other',
-      features: [{ name: 'cards' }, { name: 'coupons' }, { name: 'quotes' }],
+      features: [
+        { name: 'cards' },
+        { name: 'coupons' },
+        { name: 'quotes' },
+        { name: 'v2/core' },
+      ],
     });
     expect(parity.totals).toEqual({
       supported: 0,
       partial: 1,
-      missing: 3,
+      missing: 4,
       not_applicable: 0,
     });
     expect(parity.stripeVersion).toBe('2026-01-01');

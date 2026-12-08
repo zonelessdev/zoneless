@@ -103,15 +103,24 @@ function StatusOf(
     : 'partial';
 }
 
-/** `billing_portal` for `/v1/billing_portal/sessions`. */
+/** `billing_portal` for `/v1/billing_portal/sessions`, `v2/core` for `/v2/core/events`. */
 function FirstSegment(path: string): string {
-  return path.split('/')[2];
+  const [, version, first] = path.split('/');
+  return version === 'v1' ? first : `${version}/${first}`;
+}
+
+/** `/v1` and `/v2`: the versions of the API a spec has endpoints of. */
+function Versions(spec: OpenApiDocument): string[] {
+  return [
+    ...new Set(Object.keys(spec.paths).map((path) => `/${path.split('/')[1]}`)),
+  ];
 }
 
 /**
- * Every endpoint of Stripe's API under the feature of the catalogue it
- * belongs to, with whether Zoneless has it. An endpoint no feature claims is
- * listed under `other`, by the first segment of its path, so none is left out.
+ * Every endpoint of Stripe's API, of each of its versions, under the feature
+ * of the catalogue it belongs to, with whether Zoneless has it. An endpoint
+ * no feature claims is listed under `other`, by the first segment of its
+ * path, so none is left out.
  */
 export function BuildParity(
   report: ParityReport,
@@ -133,7 +142,10 @@ export function BuildParity(
   const endpointsOf = new Map<ParityFeatureSpec, ParityEndpoint[]>();
   const unclaimed = new Map<string, ParityEndpoint[]>();
 
-  for (const [key, entry] of OperationKeys(stripe, report.prefix)) {
+  const operations = Versions(stripe).flatMap((version) => [
+    ...OperationKeys(stripe, version),
+  ]);
+  for (const [key, entry] of operations) {
     const operation = matched.get(key);
     const missingParameters = operation?.parameters.stripeOnly ?? [];
     const endpoint: ParityEndpoint = {
