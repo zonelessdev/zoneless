@@ -92,7 +92,7 @@ class BalanceTransaction(ZonelessObject):
     """
     source: Optional[Union[ZonelessObject, "Charge", "Payout", "Topup", "Transfer"]]
     """
-    The ID of the object that this transaction relates to (e.g., a Transfer, Payout, or TopUp).
+    The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp).
     """
     status: Literal["available", "pending"]
     """

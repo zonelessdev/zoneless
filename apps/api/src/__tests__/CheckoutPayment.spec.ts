@@ -12,6 +12,7 @@ import {
   CheckoutSessionLineItem,
   ExternalWallet,
   Price,
+  QueryOperators,
 } from '@zoneless/shared-types';
 import {
   CreateMockDatabase,
@@ -446,7 +447,11 @@ describe('CheckoutPaymentModule', () => {
           object: 'charge',
           balance_transaction: 'txn_z_test002',
         });
-      mockDb.Find2Custom = jest.fn().mockResolvedValue([
+      // Recorded before charges were the source, so it names the session.
+      mockDb.Find = jest
+        .fn()
+        .mockResolvedValue([{ id: 'ch_z_test001', status: 'succeeded' }]);
+      mockDb.Query = jest.fn().mockResolvedValue([
         {
           id: 'txn_existing',
           type: 'payment',
@@ -507,6 +512,25 @@ describe('CheckoutPaymentModule', () => {
         transaction_signature: 'sig_abc',
         payer_wallet: 'PayerWallet111',
       });
+      expect(mockDb.Query).toHaveBeenCalledWith(
+        expect.objectContaining({
+          collection: 'BalanceTransactions',
+          parameters: [
+            {
+              key: 'source',
+              operator: QueryOperators['in'],
+              value: [session.id, 'ch_z_test001'],
+            },
+            { key: 'type', operator: QueryOperators['=='], value: 'payment' },
+          ],
+        })
+      );
+      expect(mockDb.Set).not.toHaveBeenCalledWith(
+        'BalanceTransactions',
+        expect.anything(),
+        expect.anything(),
+        expect.anything()
+      );
       expect(result.status).toBe('complete');
     });
 
