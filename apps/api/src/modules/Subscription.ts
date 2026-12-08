@@ -141,7 +141,8 @@ export class SubscriptionModule {
       platformAccountId,
       id,
       validatedInput.items,
-      billingCycleAnchor
+      billingCycleAnchor,
+      trial.trial_end
     );
 
     // Persist first so the invoice can reference the subscription id.
@@ -353,6 +354,9 @@ export class SubscriptionModule {
     }
 
     await this.db.Update<SubscriptionType>('Subscriptions', id, updatePayload);
+    if (updatePayload.trial_end != null) {
+      await this.EndItemPeriodsAt(id, updatePayload.trial_end);
+    }
 
     const subscription = await this.GetSubscription(id);
     if (!subscription) {
@@ -1297,11 +1301,31 @@ export class SubscriptionModule {
   // Subscription items
   // ───────────────────────────────────────────────────────────────────────────
 
+  /**
+   * Ends the current period of each item at the end of the trial, so that
+   * the first payment is taken then: at once for a trial ended now.
+   */
+  private async EndItemPeriodsAt(
+    subscriptionId: string,
+    trialEnd: number
+  ): Promise<void> {
+    const { data: items } = await this.LoadItemsList(subscriptionId);
+    for (const item of items) {
+      await this.db.Update<SubscriptionItemType>('SubscriptionItems', item.id, {
+        current_period_end: trialEnd,
+      });
+    }
+    await this.db.Update<SubscriptionType>('Subscriptions', subscriptionId, {
+      items: await this.LoadItemsList(subscriptionId),
+    });
+  }
+
   private async CreateItemsForSubscription(
     platformAccountId: string,
     subscriptionId: string,
     itemsInput: CreateItemInput[],
-    periodStart: number
+    periodStart: number,
+    trialEnd: number | null
   ): Promise<SubscriptionItemType[]> {
     const items: SubscriptionItemType[] = [];
     for (const itemInput of itemsInput) {
@@ -1309,25 +1333,33 @@ export class SubscriptionModule {
         platformAccountId,
         subscriptionId,
         itemInput,
-        periodStart
+        periodStart,
+        trialEnd
       );
       items.push(item);
     }
     return items;
   }
 
+  /**
+   * The first period of an item ends an interval after it starts. During a
+   * trial it ends with the trial, which is when the first payment is due.
+   */
   private async InsertSubscriptionItem(
     platformAccountId: string,
     subscriptionId: string,
     itemInput: CreateItemInput | UpdateItemInput,
-    periodStart: number
+    periodStart: number,
+    trialEnd: number | null = null
   ): Promise<SubscriptionItemType> {
     const price = await this.ResolvePrice(platformAccountId, itemInput);
-    const periodEnd = AddRecurringInterval(
-      periodStart,
-      price.recurring?.interval ?? 'month',
-      price.recurring?.interval_count ?? 1
-    );
+    const periodEnd =
+      trialEnd ??
+      AddRecurringInterval(
+        periodStart,
+        price.recurring?.interval ?? 'month',
+        price.recurring?.interval_count ?? 1
+      );
 
     const billingThresholds =
       'billing_thresholds' in itemInput &&
