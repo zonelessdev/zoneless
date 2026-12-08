@@ -57,7 +57,8 @@ export type LeftContentBlock =
   | ParagraphBlock
   | ListBlock
   | CalloutBlock
-  | AttributesBlock;
+  | AttributesBlock
+  | ParityBlock;
 
 export interface HeadingBlock {
   type: 'heading';
@@ -122,6 +123,52 @@ export interface AttributesBlock {
   parameters?: boolean;
   attributes: Attribute[];
   moreAttributes?: Attribute[];
+}
+
+/**
+ * How much of a Stripe feature Zoneless has: all of its endpoints, some of
+ * them, none, or none because Zoneless settles USDC and will not have it.
+ */
+export type ParityStatus =
+  | 'supported'
+  | 'partial'
+  | 'missing'
+  | 'not_applicable';
+
+export interface ParityEndpoint {
+  method: 'GET' | 'POST' | 'DELETE';
+  path: string;
+  supported: boolean;
+  /** How many of the parameters Stripe's takes that Zoneless's does not. */
+  missingParameters?: number;
+}
+
+export interface ParityFeature {
+  name: string;
+  status: ParityStatus;
+  note?: string;
+  /** What its endpoints take or return that is not carried out. */
+  gaps?: string[];
+  endpoints: ParityEndpoint[];
+}
+
+export interface ParityArea {
+  name: string;
+  description: string;
+  features: ParityFeature[];
+}
+
+export interface Parity {
+  /** The version of Stripe's API the comparison was made with. */
+  stripeVersion: string;
+  totals: Record<ParityStatus, number>;
+  areas: ParityArea[];
+}
+
+/** Every feature of Stripe's API and whether Zoneless has it, across the page. */
+export interface ParityBlock {
+  type: 'parity';
+  parity: Parity;
 }
 
 // ============================================

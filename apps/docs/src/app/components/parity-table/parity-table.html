@@ -1,0 +1,69 @@
+<div class="parity">
+  <div class="parity-totals">
+    @for (status of statuses; track status) {
+    <button
+      type="button"
+      class="parity-total"
+      [class.active]="filter() === status"
+      [attr.aria-pressed]="filter() === status"
+      (click)="ToggleFilter(status)"
+    >
+      <span class="parity-dot" [class]="status"></span>
+      <span class="parity-total-count"> {{ parity().totals[status] }} </span>
+      <span class="parity-total-label"> {{ labels[status] }} </span>
+    </button>
+    }
+  </div>
+
+  @for (area of areas(); track area.name) {
+  <section class="parity-area">
+    <h2>{{ area.name }}</h2>
+    <p class="parity-area-description">{{ area.description }}</p>
+    <div class="parity-features">
+      @for (feature of area.features; track feature.name) {
+      <details class="parity-feature">
+        <summary>
+          <span class="parity-dot" [class]="feature.status"></span>
+          <span class="parity-feature-name">{{ feature.name }}</span>
+          <span class="parity-feature-coverage">
+            {{ ParityCoverage(feature) }}
+          </span>
+          <span class="parity-feature-status">
+            {{ labels[feature.status] }}
+          </span>
+        </summary>
+        <div class="parity-feature-body">
+          @if (feature.note) {
+          <p class="parity-feature-note">{{ feature.note }}</p>
+          } @if (feature.gaps) {
+          <p class="parity-gaps-title">Not carried out yet</p>
+          <ul class="parity-gaps">
+            @for (gap of feature.gaps; track gap) {
+            <li>{{ gap }}</li>
+            }
+          </ul>
+          }
+          <ul class="parity-endpoints">
+            @for (endpoint of feature.endpoints; track endpoint.method +
+            endpoint.path) {
+            <li [class.unsupported]="!endpoint.supported">
+              <span
+                class="method-badge"
+                [class]="endpoint.method.toLowerCase()"
+              >
+                {{ endpoint.method }}
+              </span>
+              <code>{{ endpoint.path }}</code>
+              <span class="parity-endpoint-note">
+                {{ ParityEndpointNote(endpoint) }}
+              </span>
+            </li>
+            }
+          </ul>
+        </div>
+      </details>
+      }
+    </div>
+  </section>
+  }
+</div>

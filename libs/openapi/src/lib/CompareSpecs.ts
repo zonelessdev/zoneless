@@ -380,11 +380,11 @@ function DiffShapes(
   return diff;
 }
 
-function NormalizePath(path: string): string {
+export function NormalizePath(path: string): string {
   return path.replace(/\{[^}]+\}/g, '{}');
 }
 
-function OperationKeys(spec: OpenApiDocument, prefix: string) {
+export function OperationKeys(spec: OpenApiDocument, prefix: string) {
   const operations = new Map<
     string,
     { method: HttpMethod; path: string; operation: OpenApiOperation }
