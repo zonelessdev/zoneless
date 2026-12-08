@@ -30,7 +30,34 @@
     }
   </div>
 
-  @for (area of areas(); track area.name) {
+  @if (parity().capabilities; as capabilities) { @if (capabilities.length > 0) {
+  <details class="parity-capabilities">
+    <summary>
+      What Zoneless would have to build
+      <span>
+        {{ capabilities.length }} capabilities that the missing features wait on
+      </span>
+    </summary>
+    <ul>
+      @for (each of capabilities; track each.id) {
+      <li>
+        <button
+          type="button"
+          [class.active]="capability() === each.id"
+          [attr.aria-pressed]="capability() === each.id"
+          [title]="each.description"
+          (click)="ToggleCapability(each.id)"
+        >
+          <span class="parity-capability-name">{{ each.name }}</span>
+          <span class="parity-capability-count">
+            {{ each.needed }} features, {{ each.alone }} by it alone
+          </span>
+        </button>
+      </li>
+      }
+    </ul>
+  </details>
+  } } @for (area of areas(); track area.name) {
   <section class="parity-area">
     <h2>{{ area.name }}</h2>
     <p class="parity-area-description">{{ area.description }}</p>
@@ -70,7 +97,13 @@
                 <p class="parity-item-text">{{ item.description }}</p>
                 } @if (item.note) {
                 <p class="parity-item-text note">Zoneless: {{ item.note }}</p>
+                } @if (item.needs; as needs) {
+                <p class="parity-item-text needs">
+                  Needs: @for (need of needs; track need; let last = $last) { {{
+                  CapabilityName(need) }}{{ last ? '' : ', ' }} }
+                </p>
                 }
+                <p class="parity-item-id">{{ item.id }}</p>
               </div>
             </li>
             }

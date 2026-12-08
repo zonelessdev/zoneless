@@ -203,6 +203,8 @@ export interface ParityScore {
 export interface ParityList {
   /** Only a list that is worked out from the two APIs has one. */
   score?: ParityScore;
+  /** What would have to be built, for a list whose features name it. */
+  capabilities?: ParityCapability[];
   totals: Record<ParityStatus, number>;
   areas: ParityArea[];
 }
@@ -234,6 +236,12 @@ export interface ProductParityBlock {
  * since no spec lists these.
  */
 export interface ParityItem {
+  /**
+   * What an issue, a pull request or a test calls the feature, as in
+   * `invoicing.invoice-editor.draft-an-invoice`. It does not change when the
+   * name does.
+   */
+  id: string;
   name: string;
   status: ParityStatus;
   /** What it lets someone do. */
@@ -242,6 +250,30 @@ export interface ParityItem {
   note?: string;
   /** The path of the page of Stripe's documentation that describes it. */
   docs?: string;
+  /**
+   * The capabilities Zoneless would have to build for the feature to work,
+   * the most essential first: the `id` of each. Only a feature Zoneless
+   * lacks, or has part of, names any.
+   */
+  needs?: string[];
+}
+
+/**
+ * Something Zoneless would have to build that many features wait on, such
+ * as sending email.
+ */
+export interface ProductCapability {
+  id: string;
+  name: string;
+  description: string;
+}
+
+/** A capability, and how many of the features Zoneless lacks need it. */
+export interface ParityCapability extends ProductCapability {
+  /** The features that need it. */
+  needed: number;
+  /** Those of them that need nothing else. */
+  alone: number;
 }
 
 /** Features that belong together, such as those of the invoice editor. */

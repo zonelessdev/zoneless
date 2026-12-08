@@ -130,14 +130,22 @@ function LeftBlockToMarkdown(
 /** The features outside the API, a table for each group of them. */
 function ProductParityToMarkdown(parity: ParityList): string {
   let markdown = '';
+  if (parity.capabilities?.length) {
+    markdown +=
+      '### What Zoneless would have to build\n\nA feature Zoneless lacks names what it needs in the last column of its table.\n\n| Capability | ID | Features that need it | That need it alone | What it is |\n| --- | --- | --- | --- | --- |\n';
+    for (const each of parity.capabilities) {
+      markdown += `| ${each.name} | \`${each.id}\` | ${each.needed} | ${each.alone} | ${each.description} |\n`;
+    }
+    markdown += '\n';
+  }
   for (const area of parity.areas) {
     markdown += `### ${area.name}\n\n${area.description}\n\n`;
     for (const group of area.features) {
-      markdown += `#### ${group.name}\n\n| Feature | Status | Zoneless |\n| --- | --- | --- |\n`;
+      markdown += `#### ${group.name}\n\n| ID | Feature | Status | Zoneless | Needs |\n| --- | --- | --- | --- | --- |\n`;
       for (const item of group.items ?? []) {
-        markdown += `| ${item.name} | ${PARITY_STATUS_LABELS[item.status]} | ${
-          item.note ?? ''
-        } |\n`;
+        markdown += `| \`${item.id}\` | ${item.name} | ${
+          PARITY_STATUS_LABELS[item.status]
+        } | ${item.note ?? ''} | ${(item.needs ?? []).join(', ')} |\n`;
       }
       markdown += '\n';
     }
