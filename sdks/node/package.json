@@ -1,6 +1,6 @@
 {
   "name": "@zoneless/node",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Zoneless SDK for Node.js",
   "license": "MIT",
   "repository": {
