@@ -151,50 +151,14 @@ export class PriceModule {
   ): Promise<PriceType> {
     const validatedInput = ValidateUpdate(CreatePriceSchema, input);
 
-    const price = this.PriceObject(platformAccountId, validatedInput);
-
-    if (!validatedInput.product && !validatedInput.product_data) {
-      throw new AppError(
-        'product id or product_data is required',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
-    } else if (validatedInput.product_data) {
-      if (!this.productModule) {
-        throw new AppError(
-          'ProductModule not configured',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
-      //Create a product from the product_data supplied and link it to the price.
-      const product = await this.productModule.CreateProduct(
+    const price = this.PriceObject(platformAccountId, {
+      ...validatedInput,
+      product: await this.ResolveProduct(
         platformAccountId,
-        validatedInput.product_data
-      );
-      price.product = product.id;
-    } else if (validatedInput.product && !skipProductCheck) {
-      //Skip this check if creating a price via the product module, as the product is not yet created.
-      if (!this.productModule) {
-        throw new AppError(
-          'ProductModule not configured',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
-      //Get the product from the database and link it to the price.
-      const product = await this.productModule.GetProduct(
-        validatedInput.product
-      );
-      if (!product) {
-        throw new AppError(
-          ERRORS.PRODUCT_NOT_FOUND.message,
-          ERRORS.PRODUCT_NOT_FOUND.status,
-          ERRORS.PRODUCT_NOT_FOUND.type
-        );
-      }
-      price.product = product.id;
-    }
+        validatedInput,
+        skipProductCheck
+      ),
+    });
 
     if (
       price.type === 'recurring' &&
@@ -231,6 +195,54 @@ export class PriceModule {
       );
     }
     return price;
+  }
+
+  /**
+   * The ID of the product a new price belongs to: the one it names, or one
+   * created from its `product_data`.
+   */
+  private async ResolveProduct(
+    platformAccountId: string,
+    input: CreatePriceInput,
+    skipProductCheck: boolean
+  ): Promise<string> {
+    if (input.product_data) {
+      const product = await this.RequireProductModule().CreateProduct(
+        platformAccountId,
+        input.product_data
+      );
+      return product.id;
+    }
+    if (!input.product) {
+      throw new AppError(
+        'product id or product_data is required',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+    // A price created with its product names one that is not saved yet.
+    if (skipProductCheck) return input.product;
+
+    const product = await this.RequireProductModule().GetProduct(input.product);
+    if (!product) {
+      throw new AppError(
+        ERRORS.PRODUCT_NOT_FOUND.message,
+        ERRORS.PRODUCT_NOT_FOUND.status,
+        ERRORS.PRODUCT_NOT_FOUND.type
+      );
+    }
+    return product.id;
+  }
+
+  private RequireProductModule(): ProductModule {
+    if (!this.productModule) {
+      throw new AppError(
+        'ProductModule not configured',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+    return this.productModule;
   }
 
   /**
@@ -398,7 +410,10 @@ export class PriceModule {
     });
   }
 
-  PriceObject(platformAccountId: string, input: CreatePriceInput): PriceType {
+  PriceObject(
+    platformAccountId: string,
+    input: CreatePriceInput & { product: string }
+  ): PriceType {
     const { unitAmount, unitAmountDecimal } = ResolveUnitAmount(
       input.unit_amount,
       input.unit_amount_decimal
@@ -409,7 +424,7 @@ export class PriceModule {
       currency: 'usdc',
       metadata: input.metadata ?? {},
       nickname: input.nickname ?? null,
-      product: input.product ?? null,
+      product: input.product,
       tax_behavior: input.tax_behavior ?? 'unspecified',
       unit_amount: unitAmount,
       object: 'price',

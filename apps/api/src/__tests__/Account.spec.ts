@@ -218,6 +218,31 @@ describe('AccountModule', () => {
       expect(result).toEqual(existingAccount);
     });
 
+    it('should keep the settings an update does not give', async () => {
+      const account = accountModule.CreateAccountObject();
+      mockDb.Get = jest.fn().mockResolvedValue(account);
+
+      await accountModule.UpdateAccount(account.id, {
+        settings: { payouts: { schedule: { interval: 'weekly' } } },
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Accounts',
+        account.id,
+        expect.objectContaining({
+          settings: expect.objectContaining({
+            branding: account.settings?.branding,
+            dashboard: account.settings?.dashboard,
+            payouts: {
+              debit_negative_balances: true,
+              schedule: { delay_days: 2, interval: 'weekly' },
+              statement_descriptor: null,
+            },
+          }),
+        })
+      );
+    });
+
     it('should throw when account not found after update', async () => {
       mockDb.Get = jest.fn().mockResolvedValue(null);
 

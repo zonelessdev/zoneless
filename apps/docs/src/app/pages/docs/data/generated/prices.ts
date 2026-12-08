@@ -106,7 +106,6 @@ export const PRICES_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'The ID of the product this price is associated with.',
-                nullable: true,
                 tooltip: {
                   label: 'Expandable',
                   content:

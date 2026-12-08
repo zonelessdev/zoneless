@@ -16,6 +16,7 @@ import {
   AccountCapabilities,
   AccountRequirements,
   AccountFutureRequirements,
+  AccountPayoutSettings,
   AccountSettings,
   AccountController,
   AccountBusinessProfile,
@@ -41,6 +42,33 @@ import {
 } from '../utils/ListHelper';
 import { EncryptIdentitySettings } from './identity/IdentitySettingsCrypto';
 import { IsIdentityProviderConfigured } from './identity/ResolveIdentityProvider';
+
+function DefaultPayoutSettings(): AccountPayoutSettings {
+  return {
+    debit_negative_balances: true,
+    schedule: {
+      delay_days: 2,
+      interval: 'daily',
+    },
+    statement_descriptor: null,
+  };
+}
+
+function DefaultSettings(): AccountSettings {
+  return {
+    branding: {
+      icon: null,
+      logo: null,
+      primary_color: null,
+      secondary_color: null,
+    },
+    dashboard: {
+      display_name: null,
+      timezone: 'Etc/UTC',
+    },
+    payouts: DefaultPayoutSettings(),
+  };
+}
 
 export class AccountModule {
   private readonly db: Database;
@@ -167,30 +195,8 @@ export class AccountModule {
       },
     };
 
-    // Build default settings
-    const defaultSettings: AccountSettings = {
-      branding: {
-        icon: null,
-        logo: null,
-        primary_color: null,
-        secondary_color: null,
-      },
-      dashboard: {
-        display_name: null,
-        timezone: 'Etc/UTC',
-      },
-      payouts: {
-        debit_negative_balances: true,
-        schedule: {
-          delay_days: 2,
-          interval: 'daily',
-        },
-        statement_descriptor: null,
-      },
-    };
-
     // Deep merge settings
-    const settings = this.MergeSettings(defaultSettings, input.settings);
+    const settings = this.MergeSettings(DefaultSettings(), input.settings);
 
     // Build default business profile
     const defaultBusinessProfile: AccountBusinessProfile = {
@@ -272,6 +278,8 @@ export class AccountModule {
       return defaults;
     }
 
+    const payouts = defaults.payouts ?? DefaultPayoutSettings();
+
     return {
       ...defaults,
       branding: input.branding
@@ -282,11 +290,11 @@ export class AccountModule {
         : defaults.dashboard,
       payouts: input.payouts
         ? {
-            ...defaults.payouts,
+            ...payouts,
             ...input.payouts,
             schedule: input.payouts.schedule
-              ? { ...defaults.payouts?.schedule, ...input.payouts.schedule }
-              : defaults.payouts?.schedule,
+              ? { ...payouts.schedule, ...input.payouts.schedule }
+              : payouts.schedule,
           }
         : defaults.payouts,
       identity:
@@ -332,20 +340,20 @@ export class AccountModule {
     mergedAccount: AccountType,
     previousAccount: AccountType | null | undefined
   ): void {
-    const rules = mergedAccount.settings?.identity?.rules;
-    if (!HasPayoutVolumeThresholdRules(rules)) {
+    const settings = mergedAccount.settings;
+    if (!settings || !HasPayoutVolumeThresholdRules(settings.identity?.rules)) {
       return;
     }
 
     const candidate: AccountType = {
       ...mergedAccount,
       settings: {
-        ...mergedAccount.settings,
+        ...settings,
         identity: {
-          ...mergedAccount.settings?.identity,
+          ...settings.identity,
           didit: {
             ...previousAccount?.settings?.identity?.didit,
-            ...mergedAccount.settings?.identity?.didit,
+            ...settings.identity?.didit,
           },
         },
       },
@@ -677,7 +685,7 @@ export class AccountModule {
 
     if (input.settings !== undefined) {
       result.settings = this.MergeSettings(
-        account?.settings || {},
+        account?.settings ?? DefaultSettings(),
         input.settings
       );
       this.AssertIdentityThresholdsAllowed(

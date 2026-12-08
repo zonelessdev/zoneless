@@ -83,6 +83,16 @@ jest.mock('../modules/AppConfig', () => ({
   GetEncryptionKey: jest.fn(() => TEST_ENCRYPTION_KEY),
 }));
 
+const BASE_SETTINGS = {
+  branding: {
+    icon: null,
+    logo: null,
+    primary_color: null,
+    secondary_color: null,
+  },
+  dashboard: { display_name: null, timezone: 'Etc/UTC' },
+};
+
 describe('IdentitySettingsCrypto', () => {
   it('encrypts Didit secrets and redacts them on account responses', () => {
     const encrypted = EncryptIdentitySettings({
@@ -104,7 +114,7 @@ describe('IdentitySettingsCrypto', () => {
 
     const account = {
       id: 'acct_z_platform',
-      settings: { identity: encrypted },
+      settings: { ...BASE_SETTINGS, identity: encrypted },
     } as Account;
 
     const redacted = RedactAccountIdentitySecrets(account);
@@ -282,7 +292,7 @@ describe('IdentityVerificationSessionModule', () => {
       created: GetFixedTimestamp(),
       default_currency: 'usdc',
       metadata: {},
-      settings: { identity: encrypted ?? null },
+      settings: { ...BASE_SETTINGS, identity: encrypted ?? null },
       requirements: {
         currently_due: [],
         eventually_due: [],
@@ -526,6 +536,7 @@ describe('IdentityVerificationSessionModule', () => {
   it('uses the KYB workflow and expected_details for company accounts', async () => {
     const platform = storedAccounts.get(platformId)!;
     platform.settings = {
+      ...BASE_SETTINGS,
       identity: EncryptIdentitySettings({
         provider: 'didit',
         didit: {
@@ -798,7 +809,7 @@ describe('Identity volume threshold gating', () => {
       created: GetFixedTimestamp(),
       default_currency: 'usdc',
       metadata: {},
-      settings: { identity: encrypted ?? null },
+      settings: { ...BASE_SETTINGS, identity: encrypted ?? null },
       requirements: {
         currently_due: [],
         eventually_due: [],
@@ -961,6 +972,7 @@ describe('Identity volume threshold gating', () => {
   it('skips document IDV when Didit is not configured', async () => {
     const platform = storedAccounts.get(platformId)!;
     platform.settings = {
+      ...BASE_SETTINGS,
       identity: {
         provider: 'didit',
         didit: { workflow_id: null, api_key: null },
@@ -983,6 +995,7 @@ describe('Identity volume threshold gating', () => {
   it('applies country override $0 for PK immediately', async () => {
     const platform = storedAccounts.get(platformId)!;
     platform.settings = {
+      ...BASE_SETTINGS,
       identity: EncryptIdentitySettings({
         provider: 'didit',
         didit: { api_key: 'k', workflow_id: 'wf', webhook_secret: 's' },
@@ -1013,6 +1026,7 @@ describe('Identity volume threshold gating', () => {
   it('uses India override $50 below and at threshold', async () => {
     const platform = storedAccounts.get(platformId)!;
     platform.settings = {
+      ...BASE_SETTINGS,
       identity: EncryptIdentitySettings({
         provider: 'didit',
         didit: { api_key: 'k', workflow_id: 'wf', webhook_secret: 's' },
@@ -1049,6 +1063,7 @@ describe('Identity volume threshold gating', () => {
   it('falls back to default $100 for unmatched countries', async () => {
     const platform = storedAccounts.get(platformId)!;
     platform.settings = {
+      ...BASE_SETTINGS,
       identity: EncryptIdentitySettings({
         provider: 'didit',
         didit: { api_key: 'k', workflow_id: 'wf', webhook_secret: 's' },
@@ -1085,6 +1100,7 @@ describe('Identity volume threshold gating', () => {
   it('skips document IDV when no threshold rules are set', async () => {
     const platform = storedAccounts.get(platformId)!;
     platform.settings = {
+      ...BASE_SETTINGS,
       identity: EncryptIdentitySettings({
         provider: 'didit',
         didit: { api_key: 'k', workflow_id: 'wf', webhook_secret: 's' },
@@ -1167,7 +1183,7 @@ describe('AccountModule identity settings merge', () => {
           created: GetFixedTimestamp(),
           default_currency: 'usdc',
           metadata: {},
-          settings: {},
+          settings: BASE_SETTINGS,
           requirements: {
             currently_due: [],
             eventually_due: [],
@@ -1223,7 +1239,7 @@ describe('AccountModule identity settings merge', () => {
       created: GetFixedTimestamp(),
       default_currency: 'usdc',
       metadata: {},
-      settings: {},
+      settings: BASE_SETTINGS,
       requirements: {
         currently_due: [],
         eventually_due: [],

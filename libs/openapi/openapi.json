@@ -30068,7 +30068,8 @@
             "required": ["type"],
             "x-zoneless-extension": true
           }
-        }
+        },
+        "required": ["type"]
       },
       "AccountDashboardSettings": {
         "title": "AccountDashboardSettings",
@@ -30414,7 +30415,8 @@
               "sunday"
             ]
           }
-        }
+        },
+        "required": ["delay_days", "interval"]
       },
       "AccountPayoutSettings": {
         "title": "AccountPayoutSettings",
@@ -30432,7 +30434,8 @@
             "description": "An internal label for payouts from this account. This is stored for reference purposes but does not appear on blockchain transactions.\n\n**Difference from Stripe:** Unlike bank transfers, Solana USDC transactions do not display statement descriptors. This field is retained for API compatibility and internal record-keeping.",
             "type": ["string", "null"]
           }
-        }
+        },
+        "required": ["debit_negative_balances", "schedule"]
       },
       "AccountRequirementAlternative": {
         "description": "Alternative fields that can be provided to resolve requirements.",
@@ -30570,7 +30573,8 @@
             "type": ["string", "null"],
             "x-zoneless-extension": true
           }
-        }
+        },
+        "required": ["branding", "dashboard"]
       },
       "AccountTosAcceptance": {
         "title": "AccountTosAcceptance",
@@ -41160,9 +41164,6 @@
               },
               {
                 "$ref": "#/components/schemas/Product"
-              },
-              {
-                "type": "null"
               }
             ]
           },
