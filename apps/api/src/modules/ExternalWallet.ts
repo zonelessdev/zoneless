@@ -101,6 +101,7 @@ export class ExternalWalletModule {
       validatedInput
     );
     await this.db.Set('ExternalWallets', externalWallet.id, externalWallet);
+    await this.ClearOtherDefaults(externalWallet);
 
     // Emit external_account.created event (routed to platform via EventService)
     if (this.eventService && externalWallet.account) {
@@ -186,6 +187,9 @@ export class ExternalWalletModule {
         ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
       );
     }
+    if (validatedUpdate.default_for_currency) {
+      await this.ClearOtherDefaults(wallet);
+    }
 
     // Emit external_account.updated event (routed to platform via EventService)
     if (this.eventService && wallet.account) {
@@ -205,6 +209,28 @@ export class ExternalWalletModule {
     }
 
     return wallet;
+  }
+
+  /**
+   * An account has one default wallet for a currency, so a wallet that is
+   * made the default takes the place of the one that was.
+   */
+  private async ClearOtherDefaults(wallet: ExternalWalletType): Promise<void> {
+    if (!wallet.default_for_currency || !wallet.account) {
+      return;
+    }
+    const wallets = await this.GetExternalWalletsByAccount(wallet.account);
+    for (const other of wallets) {
+      if (
+        other.id !== wallet.id &&
+        other.default_for_currency &&
+        other.currency === wallet.currency
+      ) {
+        await this.UpdateExternalWallet(other.id, {
+          default_for_currency: false,
+        });
+      }
+    }
   }
 
   async GetExternalWallet(
