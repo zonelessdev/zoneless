@@ -98,6 +98,47 @@ describe('ExternalWalletModule', () => {
       );
     });
 
+    it('should take the default from the wallet that had it', async () => {
+      const previous = {
+        id: 'wa_z_previous',
+        account: 'acct_z_1',
+        currency: 'usdc',
+        default_for_currency: true,
+      };
+      const other = { ...previous, id: 'wa_z_other', currency: 'eurc' };
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'acct_z_1',
+        platform_account: 'acct_z_platform',
+      });
+      mockDb.Find2Custom = jest.fn().mockResolvedValue([previous, other]);
+
+      const wallet = await module.CreateExternalWallet('acct_z_1', {
+        wallet_address: VALID_WALLET,
+        default_for_currency: true,
+      });
+
+      expect(wallet.default_for_currency).toBe(true);
+      expect(mockDb.Update).toHaveBeenCalledTimes(1);
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'ExternalWallets',
+        'wa_z_previous',
+        { default_for_currency: false }
+      );
+    });
+
+    it('should leave the default alone when the new wallet is not one', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'acct_z_1',
+        platform_account: 'acct_z_platform',
+      });
+
+      await module.CreateExternalWallet('acct_z_1', {
+        wallet_address: VALID_WALLET,
+      });
+
+      expect(mockDb.Update).not.toHaveBeenCalled();
+    });
+
     it('should throw when account is not found', async () => {
       await expect(
         module.CreateExternalWallet('nonexistent', {
