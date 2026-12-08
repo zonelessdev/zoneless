@@ -37,7 +37,7 @@ export const STRIPE_PARITY_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
-          text: "A comparison of two APIs shows what an endpoint takes, not what it does. So some behaviour is also checked by a test that runs against Stripe's test mode and against Zoneless. A feature lists what was found to behave as Stripe does, what was found to differ, and the day it was last checked.",
+          text: "A comparison of two APIs shows what an endpoint takes, not what it does. So some behaviour is also checked by a test that runs against Stripe's test mode and against Zoneless. A feature lists what Stripe does and Zoneless does not yet, how many behaviours were found to match, and the day they were last checked.",
         },
         {
           type: 'paragraph',

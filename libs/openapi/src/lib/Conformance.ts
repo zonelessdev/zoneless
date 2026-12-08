@@ -4,10 +4,14 @@ import { join } from 'node:path';
 import type { ParityBehaviour } from './Parity';
 
 /**
- * One thing a conformance test checks: `An invoice item created for a draft
- * invoice adds its amount to what the invoice is due`.
+ * One thing a conformance test checks. Its two parts read as a sentence: `An
+ * invoice item created for a draft invoice` and `adds its amount to what the
+ * invoice is due`.
  */
 export interface ConformanceBehaviour {
+  /** The situation, from the title of the `describe`. */
+  subject: string;
+  /** What should be true of it, from the title of the test. */
   name: string;
   /** True for what Stripe does and the API does not do yet. */
   gap: boolean;
@@ -34,10 +38,7 @@ export function ConformanceBehaviours(source: string): ConformanceBehaviour[] {
     if (call === 'describe') {
       subject = text;
     } else {
-      behaviours.push({
-        name: `${subject} ${text}`.trim(),
-        gap: call === 'Gap',
-      });
+      behaviours.push({ subject, name: text, gap: call === 'Gap' });
     }
   }
   return behaviours;
@@ -114,7 +115,8 @@ export function ConformanceBehavioursByFolder(
     byFolder.set(folder, [
       ...(byFolder.get(folder) ?? []),
       ...ConformanceBehaviours(source).map(
-        ({ name, gap }): ParityBehaviour => ({
+        ({ subject, name, gap }): ParityBehaviour => ({
+          subject,
           name,
           state: gap ? 'gap' : 'verified',
           checked,

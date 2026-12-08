@@ -55,7 +55,9 @@ export interface ParityAreaSpec {
 
 /** Something a conformance test checks, against Stripe and against the API. */
 export interface ParityBehaviour {
-  /** What is checked, as a sentence. */
+  /** The situation: `An invoice item created for a draft invoice`. */
+  subject: string;
+  /** What is checked of it: `leaves the invoice a draft`. */
   name: string;
   /** `verified`: the API does as Stripe does. `gap`: it does not do so yet. */
   state: 'verified' | 'gap';

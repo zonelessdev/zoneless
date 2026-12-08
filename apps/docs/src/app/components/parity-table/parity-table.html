@@ -35,33 +35,46 @@
         <div class="parity-feature-body">
           @if (feature.note) {
           <p class="parity-feature-note">{{ feature.note }}</p>
-          } @if (ParityBehaviours(feature, 'verified'); as verified) { @if
-          (verified.length > 0) {
+          } @if (feature.behaviours) {
           <p class="parity-gaps-title">
-            Behaves as Stripe does
+            Behaviour
             <span class="parity-checked">
-              checked against Stripe on {{ ParityDate(verified[0].checked) }}
+              checked against Stripe's test mode on {{
+              ParityDate(ParityChecked(feature)) }}
             </span>
           </p>
-          <ul class="parity-gaps verified">
-            @for (behaviour of verified; track behaviour.name) {
-            <li>{{ behaviour.name }}.</li>
-            }
-          </ul>
-          } } @if (ParityBehaviours(feature, 'gap'); as differing) { @if
+          @if (ParityBehaviourGroups(feature, 'gap'); as differing) { @if
           (differing.length > 0) {
-          <p class="parity-gaps-title">
-            Differs from Stripe
-            <span class="parity-checked">
-              checked against Stripe on {{ ParityDate(differing[0].checked) }}
-            </span>
+          <p class="parity-behaviours-label">
+            Stripe does this, and Zoneless does not yet
           </p>
-          <ul class="parity-gaps">
-            @for (behaviour of differing; track behaviour.name) {
-            <li>On Stripe: {{ LowerFirst(behaviour.name) }}.</li>
+          @for (group of differing; track group.subject) {
+          <p class="parity-subject">{{ group.subject }}</p>
+          <ul class="parity-gaps differing">
+            @for (name of group.names; track name) {
+            <li>{{ name }}</li>
             }
           </ul>
-          } } @if (feature.gaps) {
+          } } } @if (ParityBehaviourGroups(feature, 'verified'); as matching) {
+          @if (matching.length > 0) {
+          <button
+            type="button"
+            class="parity-show"
+            [attr.aria-expanded]="IsOpen(feature)"
+            (click)="Toggle(feature)"
+          >
+            {{ IsOpen(feature) ? 'Hide' : 'Show' }} the {{
+            ParityMatches(ParityBehaviourCount(matching)) }}
+          </button>
+          @if (IsOpen(feature)) { @for (group of matching; track group.subject)
+          {
+          <p class="parity-subject">{{ group.subject }}</p>
+          <ul class="parity-gaps verified">
+            @for (name of group.names; track name) {
+            <li>{{ name }}</li>
+            }
+          </ul>
+          } } } } } @if (feature.gaps) {
           <p class="parity-gaps-title">Not carried out yet</p>
           <ul class="parity-gaps">
             @for (gap of feature.gaps; track gap) {
@@ -85,7 +98,7 @@
                 type="button"
                 class="parity-endpoint-note toggle"
                 [attr.aria-expanded]="IsOpen(endpoint)"
-                (click)="ToggleEndpoint(endpoint)"
+                (click)="Toggle(endpoint)"
               >
                 {{ ParityEndpointNote(endpoint) }}
               </button>

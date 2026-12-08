@@ -145,6 +145,9 @@ export interface ParityEndpoint {
 
 /** Something a test checks against Stripe's test mode and against Zoneless. */
 export interface ParityBehaviour {
+  /** The situation: `An invoice item created for a draft invoice`. */
+  subject: string;
+  /** What is checked of it: `leaves the invoice a draft`. */
   name: string;
   /** `verified`: Zoneless does as Stripe does. `gap`: it does not do so yet. */
   state: 'verified' | 'gap';

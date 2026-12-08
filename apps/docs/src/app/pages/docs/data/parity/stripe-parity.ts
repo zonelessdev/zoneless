@@ -432,17 +432,20 @@ export const STRIPE_PARITY: Parity = {
           ],
           behaviours: [
             {
-              name: 'A subscription that starts with a trial is trialing for the days it was given',
+              subject: 'A subscription that starts with a trial',
+              name: 'is trialing for the days it was given',
               state: 'verified',
               checked: '2026-12-08',
             },
             {
-              name: 'A subscription that starts with a trial ends its first period when the trial ends',
+              subject: 'A subscription that starts with a trial',
+              name: 'ends its first period when the trial ends',
               state: 'verified',
               checked: '2026-12-08',
             },
             {
-              name: 'A subscription that starts with a trial takes no payment while the trial lasts',
+              subject: 'A subscription that starts with a trial',
+              name: 'takes no payment while the trial lasts',
               state: 'verified',
               checked: '2026-12-08',
             },
@@ -575,12 +578,14 @@ export const STRIPE_PARITY: Parity = {
           ],
           behaviours: [
             {
-              name: 'An invoice item created for a draft invoice leaves the invoice a draft',
+              subject: 'An invoice item created for a draft invoice',
+              name: 'leaves the invoice a draft',
               state: 'verified',
               checked: '2026-12-08',
             },
             {
-              name: 'An invoice item created for a draft invoice adds its amount to what the invoice is due',
+              subject: 'An invoice item created for a draft invoice',
+              name: 'adds its amount to what the invoice is due',
               state: 'gap',
               checked: '2026-12-08',
             },

@@ -7,7 +7,7 @@ import type {
 } from './data';
 import {
   PARITY_STATUS_LABELS,
-  ParityBehaviours,
+  ParityChecked,
   ParityCoverage,
   ParityEndpointNote,
 } from './parity';
@@ -140,11 +140,17 @@ function ParityToMarkdown(parity: Parity): string {
         continue;
       }
       markdown += `### ${feature.name}\n\n`;
-      for (const { name, checked } of ParityBehaviours(feature, 'verified')) {
-        markdown += `- Behaves as Stripe does, checked against Stripe on ${checked}: ${name}.\n`;
+      if (behaviours.length > 0) {
+        markdown += `Behaviour checked against Stripe's test mode on ${ParityChecked(
+          feature
+        )}:\n\n`;
       }
-      for (const { name, checked } of ParityBehaviours(feature, 'gap')) {
-        markdown += `- Differs from Stripe, checked against Stripe on ${checked}. On Stripe: ${name}.\n`;
+      for (const { subject, name, state } of behaviours) {
+        markdown += `- ${
+          state === 'verified'
+            ? 'Matches Stripe'
+            : 'Stripe does this and Zoneless does not yet'
+        }: ${subject} ${name}.\n`;
       }
       for (const gap of gaps) {
         markdown += `- Not carried out yet: ${gap}\n`;

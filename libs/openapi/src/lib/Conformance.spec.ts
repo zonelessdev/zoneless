@@ -15,14 +15,12 @@ describe('A wallet that is closed', () => {
 `;
 
 describe('ConformanceBehaviours', () => {
-  it('reads a sentence for each test, and which are gaps', () => {
+  it('reads the situation and the check of each test, and which are gaps', () => {
+    const frozen = 'A wallet that is frozen';
     expect(ConformanceBehaviours(source)).toEqual([
-      { name: 'A wallet that is frozen refuses a transfer', gap: false },
-      {
-        name: "A wallet that is frozen keeps the customer's balance",
-        gap: true,
-      },
-      { name: 'A wallet that is closed is not listed', gap: false },
+      { subject: frozen, name: 'refuses a transfer', gap: false },
+      { subject: frozen, name: "keeps the customer's balance", gap: true },
+      { subject: 'A wallet that is closed', name: 'is not listed', gap: false },
     ]);
   });
 });
