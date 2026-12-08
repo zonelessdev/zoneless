@@ -132,7 +132,7 @@ function ProductParityToMarkdown(parity: ParityList): string {
   let markdown = '';
   if (parity.capabilities?.length) {
     markdown +=
-      '### What Zoneless would have to build\n\nA feature Zoneless lacks names what it needs in the last column of its table.\n\n| Capability | ID | Features that need it | That need it alone | What it is |\n| --- | --- | --- | --- | --- |\n';
+      '### What Zoneless would have to build\n\nA feature Zoneless lacks names what it needs in the last column of its table.\n\n| Capability | ID | Features that need it | That need nothing else | What it is |\n| --- | --- | --- | --- | --- |\n';
     for (const each of parity.capabilities) {
       markdown += `| ${each.name} | \`${each.id}\` | ${each.needed} | ${each.alone} | ${each.description} |\n`;
     }
