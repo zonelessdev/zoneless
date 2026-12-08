@@ -30,7 +30,12 @@ export class ProductParity {
 
   constructor() {
     void import('../../pages/docs/data/parity/product').then((catalog) =>
-      this.list.set(BuildProductParity(catalog.PRODUCT_CATALOG))
+      this.list.set(
+        BuildProductParity(
+          catalog.PRODUCT_CATALOG,
+          catalog.PRODUCT_CAPABILITIES
+        )
+      )
     );
   }
 }

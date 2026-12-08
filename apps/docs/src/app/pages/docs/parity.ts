@@ -2,10 +2,12 @@ import type {
   ParityBehaviour,
   ParityEndpoint,
   ParityFeature,
+  ParityCapability,
   ParityItem,
   ParityList,
   ParityStatus,
   ProductArea,
+  ProductCapability,
 } from './data/types';
 
 export const PARITY_STATUSES: ParityStatus[] = [
@@ -159,11 +161,27 @@ function GroupStatus(items: ParityItem[]): ParityStatus {
  * shows: a row for each group, its features inside it, and a count of the
  * features by status. There are no endpoints here and no score.
  */
-export function ProductParity(areas: ProductArea[]): ParityList {
+export function ProductParity(
+  areas: ProductArea[],
+  capabilities: ProductCapability[] = []
+): ParityList {
   const items = areas.flatMap((area) =>
     area.groups.flatMap((group) => group.features)
   );
   return {
+    capabilities: capabilities
+      .map(
+        (capability): ParityCapability => ({
+          ...capability,
+          needed: items.filter((item) => item.needs?.includes(capability.id))
+            .length,
+          alone: items.filter(
+            (item) =>
+              item.needs?.length === 1 && item.needs[0] === capability.id
+          ).length,
+        })
+      )
+      .sort((a, b) => b.needed - a.needed),
     totals: Object.fromEntries(
       PARITY_STATUSES.map((status) => [
         status,
