@@ -87,29 +87,19 @@
     font-size: 14px;
     font-weight: 500;
     color: var(--doc-text);
-    margin-bottom: $spacing-extra-small;
+    margin-bottom: 2px;
   }
 
-  dl {
-    margin: 0;
-  }
-
-  dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: $spacing;
-    padding: 2px 0;
+  .parity-score-detail {
     font-size: 13px;
-  }
-
-  dt {
     color: rgba(var(--doc-text-rgb), 0.62);
-  }
 
-  dd {
-    margin: 0;
-    color: var(--doc-text);
-    font-variant-numeric: tabular-nums;
+    a {
+      margin-left: 4px;
+      color: inherit;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
   }
 }
 

@@ -183,11 +183,12 @@ describe('BuildParity', () => {
         { requests }
       ).score;
 
-    // Of the eight endpoints that apply, Zoneless has three. Two take no
-    // parameter, and the third takes one of Stripe's two.
+    // Of Stripe's nine endpoints, one of them of a feature that does not
+    // apply, Zoneless has three. Two take no parameter, and the third takes
+    // one of Stripe's two.
     expect(Score([])).toEqual({
-      percent: 15.6,
-      endpoints: { have: 3, of: 8 },
+      percent: 13.9,
+      endpoints: { have: 3, of: 9 },
       parameters: { have: 1, of: 2 },
       checked: { have: 0, of: 1 },
     });
@@ -196,7 +197,7 @@ describe('BuildParity', () => {
         { method: 'GET', path: '/v1/wallets', parameters: [] },
         { method: 'POST', path: '/v1/wallets', parameters: ['label'] },
       ])
-    ).toMatchObject({ percent: 28.1, checked: { have: 1, of: 1 } });
+    ).toMatchObject({ percent: 25, checked: { have: 1, of: 1 } });
   });
 
   it('calls a feature partial when part of it is not carried out', () => {

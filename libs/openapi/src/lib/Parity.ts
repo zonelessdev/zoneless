@@ -96,14 +96,15 @@ export interface ParityCount {
 
 /**
  * How close the API is to Stripe's, as one number. Each endpoint of Stripe
- * that applies counts the same. It scores nothing if Zoneless lacks it.
+ * counts the same, those of a feature that does not apply too, so the score
+ * cannot reach 100. An endpoint scores nothing if Zoneless lacks it.
  * Otherwise half its score is the share of Stripe's parameters it takes, and
  * half the share of those a conformance test has given it.
  */
 export interface ParityScore {
   /** From 0 to 100, to one decimal place. */
   percent: number;
-  /** The endpoints of Stripe that apply, and how many Zoneless has. */
+  /** The endpoints of Stripe, and how many Zoneless has. */
   endpoints: ParityCount;
   /** The parameters Stripe takes on those endpoints, and how many Zoneless takes. */
   parameters: ParityCount;
@@ -155,9 +156,7 @@ function Share(have: number, of: number): number {
 }
 
 function Score(features: ParityFeature[]): ParityScore {
-  const endpoints = features
-    .filter((feature) => feature.status !== 'not_applicable')
-    .flatMap((feature) => feature.endpoints);
+  const endpoints = features.flatMap((feature) => feature.endpoints);
   const supported = endpoints.filter((endpoint) => endpoint.supported);
   const Taken = (endpoint: ParityEndpoint) => endpoint.parameters ?? 0;
   const Missing = (endpoint: ParityEndpoint) =>

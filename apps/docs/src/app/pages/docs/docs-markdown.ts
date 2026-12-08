@@ -117,7 +117,7 @@ function LeftBlockToMarkdown(block: LeftContentBlock): string {
 /** A table of features for each area, then the endpoints Zoneless lacks. */
 function ParityToMarkdown(parity: Parity): string {
   const { percent, endpoints, parameters, checked } = parity.score;
-  let markdown = `## Score\n\n${percent}% of Stripe's API. Zoneless has ${endpoints.have} of the ${endpoints.of} endpoints that apply. Those take ${parameters.have} of Stripe's ${parameters.of} parameters, and ${checked.have} of them have been checked against Stripe.\n\n`;
+  let markdown = `## Score\n\n${percent}% of Stripe's API. Zoneless has ${endpoints.have} of Stripe's ${endpoints.of} endpoints, counting those that do not apply to it. Those take ${parameters.have} of Stripe's ${parameters.of} parameters, and ${checked.have} of them have been checked against Stripe.\n\n`;
   for (const area of parity.areas) {
     markdown += `## ${area.name}\n\n${area.description}\n\n`;
     markdown +=

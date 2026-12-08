@@ -185,9 +185,9 @@ export interface ParityCount {
 
 /**
  * How close Zoneless is to Stripe's API, as one number. Each endpoint of
- * Stripe that applies counts the same: nothing if Zoneless lacks it, and
- * otherwise half for the share of Stripe's parameters it takes and half for
- * the share of those a test has checked against Stripe.
+ * Stripe counts the same, those that do not apply too: nothing if Zoneless
+ * lacks it, and otherwise half for the share of Stripe's parameters it takes
+ * and half for the share of those a test has checked against Stripe.
  */
 export interface ParityScore {
   percent: number;

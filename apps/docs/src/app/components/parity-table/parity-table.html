@@ -3,20 +3,12 @@
     <p class="parity-score-percent">{{ parity().score.percent }}%</p>
     <div class="parity-score-parts">
       <p class="parity-score-label">of Stripe's API</p>
-      <dl>
-        <div>
-          <dt>Endpoints Zoneless has</dt>
-          <dd>{{ Count(parity().score.endpoints) }}</dd>
-        </div>
-        <div>
-          <dt>Parameters those endpoints take</dt>
-          <dd>{{ Count(parity().score.parameters) }}</dd>
-        </div>
-        <div>
-          <dt>Parameters checked against Stripe</dt>
-          <dd>{{ Count(parity().score.checked) }}</dd>
-        </div>
-      </dl>
+      <p class="parity-score-detail">
+        Zoneless has {{ Count(parity().score.endpoints) }} endpoints.
+        <a href="/stripe-parity#how-the-score-is-worked-out">
+          How the score is worked out
+        </a>
+      </p>
     </div>
   </div>
 

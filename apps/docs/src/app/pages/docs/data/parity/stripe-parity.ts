@@ -8,8 +8,8 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 13,
-    endpoints: { have: 118, of: 433 },
+    percent: 8,
+    endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
     checked: { have: 21, of: 2389 },
   },
