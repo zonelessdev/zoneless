@@ -866,6 +866,23 @@ describe('CheckoutSessionModule', () => {
       );
       expect(result).toEqual(completedSession);
     });
+
+    it('should record the subscription a session started and its first invoice', async () => {
+      const openSession = BuildOpenSession();
+      mockDb.Get = jest.fn().mockResolvedValue(openSession);
+
+      await module.CompleteCheckoutSession(
+        openSession.id,
+        { transaction_signature: 'sig_abc', payer_wallet: 'payer_wallet_1' },
+        { subscription: 'sub_z_1', invoice: 'in_z_1' }
+      );
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'CheckoutSessions',
+        openSession.id,
+        expect.objectContaining({ subscription: 'sub_z_1', invoice: 'in_z_1' })
+      );
+    });
   });
 
   describe('ListCheckoutSessions', () => {

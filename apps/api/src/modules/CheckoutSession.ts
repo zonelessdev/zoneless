@@ -670,6 +670,7 @@ export class CheckoutSessionModule {
     },
     options?: {
       subscription?: string | null;
+      invoice?: string | null;
     }
   ): Promise<CheckoutSessionType> {
     const previousSession = await this.GetCheckoutSession(id);
@@ -698,6 +699,7 @@ export class CheckoutSessionModule {
       ...(options?.subscription !== undefined
         ? { subscription: options.subscription }
         : {}),
+      ...(options?.invoice !== undefined ? { invoice: options.invoice } : {}),
     });
 
     const session = await this.GetCheckoutSession(id);

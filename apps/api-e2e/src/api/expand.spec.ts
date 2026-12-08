@@ -141,7 +141,7 @@ describe('The expand parameter', () => {
     });
   });
 
-  it('expands the subscription a Checkout Session started', async () => {
+  it('expands the subscription a Checkout Session started and its first invoice', async () => {
     const { api } = platform;
     const { data: recurring } = await api.post('/prices', {
       currency: 'usdc',
@@ -167,8 +167,12 @@ describe('The expand parameter', () => {
       object: 'subscription',
       status: 'active',
     });
-    // A session does not record its invoice yet, so there is none to expand.
-    expect(session.invoice).toBeNull();
+    expect(session.invoice).toMatchObject({
+      id: session.subscription.latest_invoice,
+      object: 'invoice',
+      status: 'paid',
+      amount_paid: 1200,
+    });
   });
 
   it('expands the invoice an invoice item belongs to', async () => {
