@@ -3,6 +3,7 @@ import {
   OperationKeys,
   type ParityReport,
 } from './CompareSpecs';
+import type { ConformanceRequest } from './Conformance';
 import type { OpenApiDocument } from './OpenApi';
 
 /**
@@ -25,6 +26,12 @@ export interface ParityEndpoint {
   supported: boolean;
   /** The parameters Stripe's takes that Zoneless's does not. */
   missingParameters?: string[];
+  /** How many of the parameters Stripe's takes Zoneless's takes too. */
+  parameters?: number;
+  /** True when a conformance test has called it. */
+  checked?: boolean;
+  /** The parameters a conformance test has given it. */
+  checkedParameters?: string[];
 }
 
 /** One row of the catalogue: a feature, and the Stripe endpoints it is made of. */
@@ -81,9 +88,34 @@ export interface ParityArea {
   features: ParityFeature[];
 }
 
+/** `have` of `of`: a part of the score. */
+export interface ParityCount {
+  have: number;
+  of: number;
+}
+
+/**
+ * How close the API is to Stripe's, as one number. Each endpoint of Stripe
+ * counts the same, those of a feature that does not apply too, so the score
+ * cannot reach 100. An endpoint scores nothing if Zoneless lacks it.
+ * Otherwise half its score is the share of Stripe's parameters it takes, and
+ * half the share of those a conformance test has given it.
+ */
+export interface ParityScore {
+  /** From 0 to 100, to one decimal place. */
+  percent: number;
+  /** The endpoints of Stripe, and how many Zoneless has. */
+  endpoints: ParityCount;
+  /** The parameters Stripe takes on those endpoints, and how many Zoneless takes. */
+  parameters: ParityCount;
+  /** The parameters both take, and how many a conformance test has given. */
+  checked: ParityCount;
+}
+
 export interface Parity {
   /** The version of Stripe's API the comparison was made with. */
   stripeVersion: string;
+  score: ParityScore;
   /** How many features have each status. */
   totals: Record<ParityStatus, number>;
   areas: ParityArea[];
@@ -118,6 +150,44 @@ function StatusOf(
   return supported === endpoints.length && !hasGap ? 'supported' : 'partial';
 }
 
+/** A share from 0 to 1, where having nothing to have is having all of it. */
+function Share(have: number, of: number): number {
+  return of === 0 ? 1 : have / of;
+}
+
+function Score(features: ParityFeature[]): ParityScore {
+  const endpoints = features.flatMap((feature) => feature.endpoints);
+  const supported = endpoints.filter((endpoint) => endpoint.supported);
+  const Taken = (endpoint: ParityEndpoint) => endpoint.parameters ?? 0;
+  const Missing = (endpoint: ParityEndpoint) =>
+    endpoint.missingParameters?.length ?? 0;
+  const Checked = (endpoint: ParityEndpoint) =>
+    endpoint.checkedParameters?.length ?? 0;
+  const Sum = (count: (endpoint: ParityEndpoint) => number) =>
+    supported.reduce((total, endpoint) => total + count(endpoint), 0);
+
+  const points = supported.reduce((total, endpoint) => {
+    const taken = Taken(endpoint);
+    const shape = Share(taken, taken + Missing(endpoint));
+    // An endpoint that takes no parameter is checked by being called.
+    const behaviour =
+      taken === 0
+        ? Number(endpoint.checked ?? false)
+        : Checked(endpoint) / taken;
+    return total + (shape + behaviour) / 2;
+  }, 0);
+
+  return {
+    percent:
+      endpoints.length === 0
+        ? 0
+        : Math.round((points / endpoints.length) * 1000) / 10,
+    endpoints: { have: supported.length, of: endpoints.length },
+    parameters: { have: Sum(Taken), of: Sum(Taken) + Sum(Missing) },
+    checked: { have: Sum(Checked), of: Sum(Taken) },
+  };
+}
+
 /** `billing_portal` for `/v1/billing_portal/sessions`, `v2/core` for `/v2/core/events`. */
 function FirstSegment(path: string): string {
   const [, version, first] = path.split('/');
@@ -135,16 +205,26 @@ function Versions(spec: OpenApiDocument): string[] {
  * Every endpoint of Stripe's API, of each of its versions, under the feature
  * of the catalogue it belongs to, with whether Zoneless has it. An endpoint
  * no feature claims is listed under `other`, by the first segment of its
- * path, so none is left out. `behaviours` are those of the conformance tests,
- * by the name of the feature they are of.
+ * path, so none is left out. `conformance` is what the conformance tests
+ * check, by the name of the feature they are of, and the requests they made.
  */
 export function BuildParity(
   report: ParityReport,
   stripe: OpenApiDocument,
   catalog: ParityAreaSpec[],
   other: { name: string; description: string },
-  behaviours: Map<string, ParityBehaviour[]> = new Map()
+  conformance: {
+    behaviours?: Map<string, ParityBehaviour[]>;
+    requests?: ConformanceRequest[];
+  } = {}
 ): Parity {
+  const behaviours = conformance.behaviours ?? new Map();
+  const requests = new Map(
+    (conformance.requests ?? []).map((request) => [
+      `${request.method.toLowerCase()} ${request.path}`,
+      request,
+    ])
+  );
   const matched = new Map(
     report.operations.map((operation) => [
       `${operation.method} ${NormalizePath(operation.path)}`,
@@ -165,11 +245,18 @@ export function BuildParity(
   for (const [key, entry] of operations) {
     const operation = matched.get(key);
     const missingParameters = operation?.parameters.stripeOnly ?? [];
+    const request = operation && requests.get(key);
+    const checkedParameters = (request?.parameters ?? []).filter((parameter) =>
+      operation?.shared.includes(parameter)
+    );
     const endpoint: ParityEndpoint = {
       method: entry.method.toUpperCase() as ParityEndpoint['method'],
       path: entry.path,
       supported: operation !== undefined,
       ...(missingParameters.length > 0 && { missingParameters }),
+      ...(operation && { parameters: operation.shared.length }),
+      ...(request && { checked: true }),
+      ...(checkedParameters.length > 0 && { checkedParameters }),
     };
     const path = NormalizePath(entry.path);
     const claim = claims
@@ -221,6 +308,7 @@ export function BuildParity(
   const features = areas.flatMap((area) => area.features);
   return {
     stripeVersion: report.stripeVersion,
+    score: Score(features),
     totals: Object.fromEntries(
       STATUSES.map((status) => [
         status,

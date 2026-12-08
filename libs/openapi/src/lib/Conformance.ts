@@ -17,10 +17,22 @@ export interface ConformanceBehaviour {
   gap: boolean;
 }
 
-/** When each conformance test last passed against Stripe, by its path. */
+/** A request a conformance test made: its endpoint and the parameters it gave. */
+export interface ConformanceRequest {
+  method: string;
+  /** The path with `{}` for each ID, as in `/v1/invoices/{}`. */
+  path: string;
+  /** Each parameter and what it is inside of, as in `items[].price`. */
+  parameters: string[];
+}
+
+/**
+ * When each conformance test last passed against Stripe, by its path, the
+ * text it had, and the requests it made.
+ */
 export type ConformanceRecord = Record<
   string,
-  { checked: string; hash: string }
+  { checked: string; hash: string; requests?: ConformanceRequest[] }
 >;
 
 const CALL = /\b(describe|it|Gap)\(\s*(['"`])((?:\\.|(?!\2).)*)\2/g;
@@ -57,6 +69,58 @@ export function ConformanceFolder(feature: string): string {
     .replace(/^-|-$/g, '');
 }
 
+// `cus_T7xQ` and `in_1Sa9`: a prefix, then letters with a digit or a capital.
+const ID = /^[a-z]+(_[a-z]+)*_(?=[A-Za-z0-9]*[A-Z0-9])[A-Za-z0-9]+$/;
+
+/**
+ * A request as the record of a run keeps it: the endpoint without the IDs
+ * in its path, and the names of the parameters without their values.
+ * `items[0][price]`, as a form sends it, is `items`, `items[]` and
+ * `items[].price`.
+ */
+export function ConformanceRequest(
+  method: string,
+  path: string,
+  keys: string[]
+): ConformanceRequest {
+  const parameters = new Set<string>();
+  for (const key of keys) {
+    let name = '';
+    for (const [, part] of key.matchAll(/\[?([^[\]]+)\]?/g)) {
+      name = /^\d+$/.test(part) ? `${name}[]` : name ? `${name}.${part}` : part;
+      parameters.add(name);
+    }
+  }
+  return {
+    method: method.toUpperCase(),
+    path: path
+      .split('/')
+      .map((segment) => (ID.test(segment) ? '{}' : segment))
+      .join('/'),
+    parameters: [...parameters].sort(),
+  };
+}
+
+/** The requests of several tests as one list, an entry for each endpoint. */
+export function MergeConformanceRequests(
+  requests: ConformanceRequest[]
+): ConformanceRequest[] {
+  const byEndpoint = new Map<string, Set<string>>();
+  for (const { method, path, parameters } of requests) {
+    const key = `${method} ${path}`;
+    byEndpoint.set(
+      key,
+      new Set([...(byEndpoint.get(key) ?? []), ...parameters])
+    );
+  }
+  return [...byEndpoint]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, parameters]) => {
+      const [method, path] = key.split(' ');
+      return { method, path, parameters: [...parameters].sort() };
+    });
+}
+
 /** The file, beside the tests, that says when each last passed against Stripe. */
 export const CONFORMANCE_RECORD = 'stripe-verified.json';
 
@@ -67,6 +131,8 @@ interface ConformanceTest {
   source: string;
   /** Undefined for a test that has not passed against Stripe as it is now. */
   checked?: string;
+  /** The requests it made when it passed. */
+  requests: ConformanceRequest[];
 }
 
 /**
@@ -91,9 +157,9 @@ export function ReadConformanceTests(root: string): ConformanceTest[] {
             path,
             folder: folder.name,
             source,
-            ...(entry?.hash === ConformanceHash(source) && {
-              checked: entry.checked,
-            }),
+            ...(entry?.hash === ConformanceHash(source)
+              ? { checked: entry.checked, requests: entry.requests ?? [] }
+              : { requests: [] }),
           };
         })
     );
@@ -125,4 +191,11 @@ export function ConformanceBehavioursByFolder(
     ]);
   }
   return byFolder;
+}
+
+/** Every request the tests that have passed against Stripe made, an entry for each endpoint. */
+export function ConformanceRequestsOf(
+  tests: ConformanceTest[]
+): ConformanceRequest[] {
+  return MergeConformanceRequests(tests.flatMap((test) => test.requests));
 }

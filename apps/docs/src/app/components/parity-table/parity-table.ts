@@ -1,5 +1,9 @@
 import { Component, computed, input, signal } from '@angular/core';
-import type { Parity, ParityStatus } from '../../pages/docs/data/types';
+import type {
+  Parity,
+  ParityCount,
+  ParityStatus,
+} from '../../pages/docs/data/types';
 import {
   PARITY_STATUSES,
   PARITY_STATUS_LABELS,
@@ -9,7 +13,9 @@ import {
   ParityCoverage,
   ParityDate,
   ParityEndpointNote,
+  ParityHasParameters,
   ParityMatches,
+  ParityNumber,
 } from '../../pages/docs/parity';
 
 /**
@@ -34,6 +40,7 @@ export class ParityTable {
   readonly ParityChecked = ParityChecked;
   readonly ParityCoverage = ParityCoverage;
   readonly ParityDate = ParityDate;
+  readonly ParityHasParameters = ParityHasParameters;
   readonly ParityMatches = ParityMatches;
   readonly ParityEndpointNote = ParityEndpointNote;
 
@@ -51,6 +58,11 @@ export class ParityTable {
       }))
       .filter((area) => area.features.length > 0);
   });
+
+  /** `118 of 433`. */
+  Count(count: ParityCount): string {
+    return `${ParityNumber(count.have)} of ${ParityNumber(count.of)}`;
+  }
 
   IsOpen(item: object): boolean {
     return this.open().has(item);

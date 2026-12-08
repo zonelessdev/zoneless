@@ -1,10 +1,30 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { config } from 'dotenv';
-import { ConformanceHash, type ConformanceRecord } from '@zoneless/openapi';
+import * as prettier from 'prettier';
+import {
+  ConformanceHash,
+  MergeConformanceRequests,
+  type ConformanceRecord,
+  type ConformanceRequest,
+} from '@zoneless/openapi';
 
 const ROOT = join(__dirname, '../src/conformance');
 const RECORD = join(ROOT, 'stripe-verified.json');
+const REQUEST_LOG = join(__dirname, '../../../dist/conformance/requests.jsonl');
+
+/** The requests each test made in the run, by the path of the test. */
+function RequestsByTest(): Map<string, ConformanceRequest[]> {
+  const byTest = new Map<string, ConformanceRequest[]>();
+  const lines = existsSync(REQUEST_LOG)
+    ? readFileSync(REQUEST_LOG, 'utf8').split('\n').filter(Boolean)
+    : [];
+  for (const line of lines) {
+    const { test, ...request } = JSON.parse(line);
+    byTest.set(test, [...(byTest.get(test) ?? []), request]);
+  }
+  return byTest;
+}
 
 interface JestRun {
   testResults: { name: string; status: 'passed' | 'failed' }[];
@@ -15,7 +35,7 @@ interface JestRun {
  * Writes down which conformance tests passed against Stripe, and the text
  * they had, so that a test changed since is known not to have been checked.
  */
-function Main(): void {
+async function Main(): Promise<void> {
   config({ path: join(__dirname, '../.env'), quiet: true });
   if (!process.env.STRIPE_TEST_KEY) {
     // Without a key every test fails, which says nothing about the tests.
@@ -30,6 +50,7 @@ function Main(): void {
     ? JSON.parse(readFileSync(RECORD, 'utf8'))
     : {};
   const checked = new Date().toISOString().slice(0, 10);
+  const requests = RequestsByTest();
   const record: ConformanceRecord = {};
 
   for (const result of run.testResults) {
@@ -38,6 +59,7 @@ function Main(): void {
       record[path] = {
         checked,
         hash: ConformanceHash(readFileSync(result.name, 'utf8')),
+        requests: MergeConformanceRequests(requests.get(path) ?? []),
       };
     }
   }
@@ -54,7 +76,10 @@ function Main(): void {
   const sorted = Object.fromEntries(
     Object.entries(record).sort(([a], [b]) => a.localeCompare(b))
   );
-  writeFileSync(RECORD, `${JSON.stringify(sorted, null, 2)}\n`);
+  writeFileSync(
+    RECORD,
+    await prettier.format(JSON.stringify(sorted), { parser: 'json' })
+  );
   console.log(
     `${
       Object.keys(sorted).length

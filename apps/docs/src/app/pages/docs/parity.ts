@@ -29,16 +29,42 @@ export function ParityCoverage(feature: ParityFeature): string {
   return `${supported} of ${total} ${total === 1 ? 'endpoint' : 'endpoints'}`;
 }
 
-/** What to say beside an endpoint: that it is missing, or what it leaves out. */
+/**
+ * What to say beside an endpoint: that it is missing, or how many of its
+ * parameters a test has checked against Stripe and how many it leaves out.
+ */
 export function ParityEndpointNote(endpoint: ParityEndpoint): string {
   if (!endpoint.supported) {
     return 'Missing';
   }
-  const count = endpoint.missingParameters?.length ?? 0;
-  if (count === 0) {
-    return '';
-  }
-  return `${count} ${count === 1 ? 'parameter' : 'parameters'} left out`;
+  const taken = endpoint.parameters ?? 0;
+  const checked = endpoint.checkedParameters?.length ?? 0;
+  const missing = endpoint.missingParameters?.length ?? 0;
+  const parts = [
+    taken > 0
+      ? `${checked} of ${taken} ${
+          taken === 1 ? 'parameter' : 'parameters'
+        } checked`
+      : endpoint.checked
+      ? 'Checked'
+      : 'Not checked',
+    ...(missing > 0 ? [`${missing} left out`] : []),
+  ];
+  return parts.join(' · ');
+}
+
+/** True for an endpoint that has parameters to name: those checked, or left out. */
+export function ParityHasParameters(endpoint: ParityEndpoint): boolean {
+  return (
+    (endpoint.checkedParameters?.length ?? 0) +
+      (endpoint.missingParameters?.length ?? 0) >
+    0
+  );
+}
+
+/** `2,389` for 2389. */
+export function ParityNumber(value: number): string {
+  return value.toLocaleString('en-GB');
 }
 
 /** What is checked of one situation: its checks that came out the same way. */

@@ -1,4 +1,17 @@
 <div class="parity">
+  <div class="parity-score">
+    <p class="parity-score-percent">{{ parity().score.percent }}%</p>
+    <div class="parity-score-parts">
+      <p class="parity-score-label">of Stripe's API</p>
+      <p class="parity-score-detail">
+        Zoneless has {{ Count(parity().score.endpoints) }} endpoints.
+        <a href="/stripe-parity#how-the-score-is-worked-out">
+          How the score is worked out
+        </a>
+      </p>
+    </div>
+  </div>
+
   <div class="parity-totals">
     @for (status of statuses; track status) {
     <button
@@ -93,7 +106,7 @@
                 {{ endpoint.method }}
               </span>
               <code>{{ endpoint.path }}</code>
-              @if (endpoint.missingParameters; as parameters) {
+              @if (ParityHasParameters(endpoint)) {
               <button
                 type="button"
                 class="parity-endpoint-note toggle"
@@ -103,13 +116,27 @@
                 {{ ParityEndpointNote(endpoint) }}
               </button>
               @if (IsOpen(endpoint)) {
-              <ul class="parity-parameters">
-                @for (parameter of parameters; track parameter) {
-                <li>
-                  <code>{{ parameter }}</code>
-                </li>
+              <div class="parity-parameters">
+                @if (endpoint.checkedParameters; as checked) {
+                <p>Checked against Stripe</p>
+                <ul class="checked">
+                  @for (parameter of checked; track parameter) {
+                  <li>
+                    <code>{{ parameter }}</code>
+                  </li>
+                  }
+                </ul>
+                } @if (endpoint.missingParameters; as missing) {
+                <p>Left out</p>
+                <ul>
+                  @for (parameter of missing; track parameter) {
+                  <li>
+                    <code>{{ parameter }}</code>
+                  </li>
+                  }
+                </ul>
                 }
-              </ul>
+              </div>
               } } @else {
               <span class="parity-endpoint-note">
                 {{ ParityEndpointNote(endpoint) }}

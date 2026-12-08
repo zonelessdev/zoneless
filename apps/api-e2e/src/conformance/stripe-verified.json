@@ -1,10 +1,60 @@
 {
   "invoices/invoice-items.spec.ts": {
     "checked": "2026-12-08",
-    "hash": "9dd18712d0fe84af"
+    "hash": "9dd18712d0fe84af",
+    "requests": [
+      { "method": "GET", "path": "/v1/invoices/{}", "parameters": [] },
+      {
+        "method": "POST",
+        "path": "/v1/customers",
+        "parameters": ["email", "name"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/invoiceitems",
+        "parameters": ["amount", "currency", "customer", "invoice"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/invoices",
+        "parameters": ["collection_method", "customer", "days_until_due"]
+      }
+    ]
   },
   "subscriptions/trial.spec.ts": {
     "checked": "2026-12-08",
-    "hash": "589ed523cdb5a091"
+    "hash": "589ed523cdb5a091",
+    "requests": [
+      { "method": "DELETE", "path": "/v1/subscriptions/{}", "parameters": [] },
+      {
+        "method": "GET",
+        "path": "/v1/invoices",
+        "parameters": ["subscription"]
+      },
+      { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+      {
+        "method": "POST",
+        "path": "/v1/prices",
+        "parameters": [
+          "currency",
+          "product",
+          "recurring",
+          "recurring.interval",
+          "unit_amount"
+        ]
+      },
+      { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+      {
+        "method": "POST",
+        "path": "/v1/subscriptions",
+        "parameters": [
+          "customer",
+          "items",
+          "items[]",
+          "items[].price",
+          "trial_period_days"
+        ]
+      }
+    ]
   }
 }
