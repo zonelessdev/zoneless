@@ -839,7 +839,10 @@ export class CheckoutPaymentModule {
           transaction_signature: signature,
           payer_wallet: subscriberWallet,
         },
-        { subscription: subscription.id }
+        {
+          subscription: subscription.id,
+          invoice: ExpandableId(subscription.latest_invoice),
+        }
       );
 
     const paymentLink = ExpandableId(completedSession.payment_link);
