@@ -41,7 +41,12 @@ export const STRIPE_PARITY_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
-          text: 'Open a feature to see its endpoints. An endpoint Zoneless has may take fewer parameters than Stripe\'s. It says how many it leaves out, and names them when you select the count. To move an integration, see <a href="/migrate-from-stripe">Migrate from Stripe</a>.',
+          text: 'Open a feature to see its endpoints. An endpoint Zoneless has says how many of its parameters a test has checked against Stripe, and how many of Stripe\'s it leaves out. Select the count to see them by name. To move an integration, see <a href="/migrate-from-stripe">Migrate from Stripe</a>.',
+          html: true,
+        },
+        {
+          type: 'paragraph',
+          text: "The score at the top counts every endpoint of Stripe that applies the same. An endpoint Zoneless lacks scores nothing. One it has scores half for the share of Stripe's parameters it takes, and half for the share of those that a test has checked against Stripe. So the score rises as endpoints are added, as they take more of what Stripe's take, and as more of their behaviour is checked.",
           html: true,
         },
       ],

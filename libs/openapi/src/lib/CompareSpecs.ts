@@ -28,6 +28,8 @@ export interface OperationDiff {
   status: { stripe: string[]; zoneless: string[] };
   response: { stripe: string; zoneless: string };
   parameters: ShapeDiff;
+  /** The parameters both take, each by its path, as in `items[].price`. */
+  shared: string[];
 }
 
 export interface ParityReport {
@@ -596,6 +598,8 @@ export function CompareSpecs(
       encodings.stripe.add(type)
     );
 
+    const stripeParameters = Flatten(stripe, ParameterSchema(match.operation));
+    const parameters = Flatten(zoneless, ParameterSchema(entry.operation));
     report.operations.push({
       method: entry.method,
       path: entry.path,
@@ -607,10 +611,9 @@ export function CompareSpecs(
         stripe: stripeResponse.label,
         zoneless: zonelessResponse.label,
       },
-      parameters: DiffShapes(
-        Flatten(stripe, ParameterSchema(match.operation)),
-        Flatten(zoneless, ParameterSchema(entry.operation)),
-        'request'
+      parameters: DiffShapes(stripeParameters, parameters, 'request'),
+      shared: [...stripeParameters.keys()].filter((path) =>
+        parameters.has(path)
       ),
     });
   }

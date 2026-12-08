@@ -122,7 +122,81 @@ describe('BuildParity', () => {
       path: '/v1/wallets',
       supported: true,
       missingParameters: ['memo'],
+      parameters: 1,
     });
+  });
+
+  it('says which endpoints and parameters a conformance test has given', () => {
+    const parity = BuildParity(
+      CompareSpecs(zoneless, stripe, '/v1'),
+      stripe,
+      Area([{ name: 'Wallets', paths: ['/v1/wallets'] }]),
+      OTHER,
+      {
+        requests: [
+          { method: 'GET', path: '/v1/wallets/{}', parameters: [] },
+          // `memo` is not a parameter both take, so it is not one checked.
+          {
+            method: 'POST',
+            path: '/v1/wallets',
+            parameters: ['label', 'memo'],
+          },
+        ],
+      }
+    );
+
+    expect(
+      parity.areas[0].features[0].endpoints.filter((each) => each.supported)
+    ).toEqual([
+      { method: 'GET', path: '/v1/wallets', supported: true, parameters: 0 },
+      {
+        method: 'POST',
+        path: '/v1/wallets',
+        supported: true,
+        missingParameters: ['memo'],
+        parameters: 1,
+        checked: true,
+        checkedParameters: ['label'],
+      },
+      {
+        method: 'GET',
+        path: '/v1/wallets/{wallet}',
+        supported: true,
+        parameters: 0,
+        checked: true,
+      },
+    ]);
+  });
+
+  it('scores an endpoint half for what it takes and half for what was checked', () => {
+    const Score = (
+      requests: { method: string; path: string; parameters: string[] }[]
+    ) =>
+      BuildParity(
+        CompareSpecs(zoneless, stripe, '/v1'),
+        stripe,
+        Area([
+          { name: 'Wallets', paths: ['/v1/wallets'] },
+          { name: 'Cards', paths: ['/v1/cards'], status: 'not_applicable' },
+        ]),
+        OTHER,
+        { requests }
+      ).score;
+
+    // Of the eight endpoints that apply, Zoneless has three. Two take no
+    // parameter, and the third takes one of Stripe's two.
+    expect(Score([])).toEqual({
+      percent: 15.6,
+      endpoints: { have: 3, of: 8 },
+      parameters: { have: 1, of: 2 },
+      checked: { have: 0, of: 1 },
+    });
+    expect(
+      Score([
+        { method: 'GET', path: '/v1/wallets', parameters: [] },
+        { method: 'POST', path: '/v1/wallets', parameters: ['label'] },
+      ])
+    ).toMatchObject({ percent: 28.1, checked: { have: 1, of: 1 } });
   });
 
   it('calls a feature partial when part of it is not carried out', () => {

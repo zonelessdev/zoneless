@@ -2,6 +2,8 @@ import {
   ConformanceBehaviours,
   ConformanceFolder,
   ConformanceHash,
+  ConformanceRequest,
+  MergeConformanceRequests,
 } from './Conformance';
 
 const source = `
@@ -38,5 +40,47 @@ describe('ConformanceFolder', () => {
     expect(ConformanceFolder('Coupons, promotion codes and discounts')).toBe(
       'coupons-promotion-codes-and-discounts'
     );
+  });
+});
+
+describe('ConformanceRequest', () => {
+  it('keeps the endpoint without its IDs and the names of the parameters', () => {
+    expect(
+      ConformanceRequest('post', '/v1/payment_intents/pi_3Sa9Lk/capture', [
+        'items[0][price]',
+        'items[1][price]',
+        'automatic_tax[enabled]',
+        'expand[0]',
+        'limit',
+      ])
+    ).toEqual({
+      method: 'POST',
+      path: '/v1/payment_intents/{}/capture',
+      parameters: [
+        'automatic_tax',
+        'automatic_tax.enabled',
+        'expand',
+        'expand[]',
+        'items',
+        'items[]',
+        'items[].price',
+        'limit',
+      ],
+    });
+  });
+});
+
+describe('MergeConformanceRequests', () => {
+  it('gives each endpoint once, with every parameter it was given', () => {
+    expect(
+      MergeConformanceRequests([
+        { method: 'POST', path: '/v1/wallets', parameters: ['label'] },
+        { method: 'GET', path: '/v1/wallets', parameters: [] },
+        { method: 'POST', path: '/v1/wallets', parameters: ['memo', 'label'] },
+      ])
+    ).toEqual([
+      { method: 'GET', path: '/v1/wallets', parameters: [] },
+      { method: 'POST', path: '/v1/wallets', parameters: ['label', 'memo'] },
+    ]);
   });
 });

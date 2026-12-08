@@ -1,4 +1,7 @@
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import Stripe from 'stripe';
+import { ConformanceRequest } from '@zoneless/openapi';
 import { CreatePlatform } from './Api';
 import { StripeClient } from './StripeClient';
 
@@ -26,8 +29,45 @@ export async function ConformanceClient(name: string): Promise<Stripe> {
       'Set STRIPE_TEST_KEY to a test-mode key of Stripe. A live key is refused.'
     );
   }
-  return new Stripe(key, { maxNetworkRetries: 2, telemetry: false });
+  return new Stripe(key, {
+    maxNetworkRetries: 2,
+    telemetry: false,
+    httpClient: Stripe.createFetchHttpClient(LoggedFetch),
+  });
 }
+
+const CONFORMANCE_ROOT = join(__dirname, '../conformance');
+
+/** Where a run against Stripe writes the requests its tests made, a line each. */
+export const REQUEST_LOG = join(
+  __dirname,
+  '../../../../dist/conformance/requests.jsonl'
+);
+
+/**
+ * Sends a request to Stripe and notes which test made it, to which endpoint
+ * and with which parameters: what the page on Stripe parity counts as
+ * checked. Nothing of what was sent or returned is kept but those names.
+ */
+const LoggedFetch: typeof fetch = async (input, init) => {
+  const url = new URL(String(input));
+  const sent = new URLSearchParams(
+    typeof init?.body === 'string' ? init.body : ''
+  );
+  const request = ConformanceRequest(init?.method ?? 'GET', url.pathname, [
+    ...url.searchParams.keys(),
+    ...sent.keys(),
+  ]);
+  mkdirSync(dirname(REQUEST_LOG), { recursive: true });
+  appendFileSync(
+    REQUEST_LOG,
+    `${JSON.stringify({
+      test: relative(CONFORMANCE_ROOT, expect.getState().testPath ?? ''),
+      ...request,
+    })}\n`
+  );
+  return fetch(input, init);
+};
 
 /**
  * A test of something the API does not do yet. Against Stripe it has to

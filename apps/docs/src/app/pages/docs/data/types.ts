@@ -141,6 +141,12 @@ export interface ParityEndpoint {
   supported: boolean;
   /** The parameters Stripe's takes that Zoneless's does not. */
   missingParameters?: string[];
+  /** How many of the parameters Stripe's takes Zoneless's takes too. */
+  parameters?: number;
+  /** True when a test that passes against Stripe has called it. */
+  checked?: boolean;
+  /** The parameters such a test has given it. */
+  checkedParameters?: string[];
 }
 
 /** Something a test checks against Stripe's test mode and against Zoneless. */
@@ -171,9 +177,29 @@ export interface ParityArea {
   features: ParityFeature[];
 }
 
+/** `have` of `of`: a part of the score. */
+export interface ParityCount {
+  have: number;
+  of: number;
+}
+
+/**
+ * How close Zoneless is to Stripe's API, as one number. Each endpoint of
+ * Stripe that applies counts the same: nothing if Zoneless lacks it, and
+ * otherwise half for the share of Stripe's parameters it takes and half for
+ * the share of those a test has checked against Stripe.
+ */
+export interface ParityScore {
+  percent: number;
+  endpoints: ParityCount;
+  parameters: ParityCount;
+  checked: ParityCount;
+}
+
 export interface Parity {
   /** The version of Stripe's API the comparison was made with. */
   stripeVersion: string;
+  score: ParityScore;
   totals: Record<ParityStatus, number>;
   areas: ParityArea[];
 }
