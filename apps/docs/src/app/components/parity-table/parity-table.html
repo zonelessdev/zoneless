@@ -1,16 +1,18 @@
 <div class="parity">
+  @if (parity().score; as score) {
   <div class="parity-score">
-    <p class="parity-score-percent">{{ parity().score.percent }}%</p>
+    <p class="parity-score-percent">{{ score.percent }}%</p>
     <div class="parity-score-parts">
       <p class="parity-score-label">of Stripe's API</p>
       <p class="parity-score-detail">
-        Zoneless has {{ Count(parity().score.endpoints) }} endpoints.
+        Zoneless has {{ Count(score.endpoints) }} endpoints.
         <a href="/stripe-parity#how-the-score-is-worked-out">
           How the score is worked out
         </a>
       </p>
     </div>
   </div>
+  }
 
   <div class="parity-totals">
     @for (status of statuses; track status) {
@@ -48,6 +50,31 @@
         <div class="parity-feature-body">
           @if (feature.note) {
           <p class="parity-feature-note">{{ feature.note }}</p>
+          } @if (feature.items; as items) {
+          <ul class="parity-items">
+            @for (item of items; track item.name) {
+            <li>
+              <span class="parity-dot" [class]="item.status"></span>
+              <div>
+                <p class="parity-item-name">
+                  {{ item.name }} @if (item.docs) {
+                  <a
+                    [href]="'https://docs.stripe.com/' + item.docs"
+                    target="_blank"
+                    rel="noopener"
+                    >Stripe's docs</a
+                  >
+                  }
+                </p>
+                @if (item.description) {
+                <p class="parity-item-text">{{ item.description }}</p>
+                } @if (item.note) {
+                <p class="parity-item-text note">Zoneless: {{ item.note }}</p>
+                }
+              </div>
+            </li>
+            }
+          </ul>
           } @if (feature.behaviours) {
           <p class="parity-gaps-title">
             Behaviour

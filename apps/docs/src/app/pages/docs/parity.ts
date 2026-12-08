@@ -2,7 +2,10 @@ import type {
   ParityBehaviour,
   ParityEndpoint,
   ParityFeature,
+  ParityItem,
+  ParityList,
   ParityStatus,
+  ProductArea,
 } from './data/types';
 
 export const PARITY_STATUSES: ParityStatus[] = [
@@ -19,8 +22,22 @@ export const PARITY_STATUS_LABELS: Record<ParityStatus, string> = {
   not_applicable: 'Not applicable',
 };
 
-/** `5 of 6 endpoints`, or nothing for a feature that has no endpoint. */
+/**
+ * `5 of 6 endpoints`, or for a group `3 of 34 features`, not counting those
+ * that do not apply. Nothing for a feature that has neither.
+ */
 export function ParityCoverage(feature: ParityFeature): string {
+  if (feature.items) {
+    const applicable = feature.items.filter(
+      (item) => item.status !== 'not_applicable'
+    );
+    const supported = applicable.filter((item) => item.status === 'supported');
+    return applicable.length === 0
+      ? ''
+      : `${supported.length} of ${applicable.length} ${
+          applicable.length === 1 ? 'feature' : 'features'
+        }`;
+  }
   const total = feature.endpoints.length;
   if (total === 0) {
     return '';
@@ -121,4 +138,47 @@ export function ParityMatches(count: number): string {
   return count === 1
     ? '1 behaviour that matches Stripe'
     : `${count} behaviours that match Stripe`;
+}
+
+/** The status of a group, from those of its features. */
+function GroupStatus(items: ParityItem[]): ParityStatus {
+  const applicable = items.filter((item) => item.status !== 'not_applicable');
+  if (applicable.length === 0) {
+    return 'not_applicable';
+  }
+  if (applicable.every((item) => item.status === 'supported')) {
+    return 'supported';
+  }
+  return applicable.every((item) => item.status === 'missing')
+    ? 'missing'
+    : 'partial';
+}
+
+/**
+ * The features Stripe has outside its API, in the form the table of parity
+ * shows: a row for each group, its features inside it, and a count of the
+ * features by status. There are no endpoints here and no score.
+ */
+export function ProductParity(areas: ProductArea[]): ParityList {
+  const items = areas.flatMap((area) =>
+    area.groups.flatMap((group) => group.features)
+  );
+  return {
+    totals: Object.fromEntries(
+      PARITY_STATUSES.map((status) => [
+        status,
+        items.filter((item) => item.status === status).length,
+      ])
+    ) as ParityList['totals'],
+    areas: areas.map((area) => ({
+      name: area.name,
+      description: area.description,
+      features: area.groups.map((group) => ({
+        name: group.name,
+        status: GroupStatus(group.features),
+        items: group.features,
+        endpoints: [],
+      })),
+    })),
+  };
 }

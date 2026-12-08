@@ -314,6 +314,53 @@
   }
 }
 
+.parity-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: $spacing-small;
+    padding: 6px 0;
+  }
+
+  .parity-dot {
+    transform: translateY(1px);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .parity-item-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--doc-text);
+
+    a {
+      margin-left: 6px;
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(var(--doc-text-rgb), 0.62);
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .parity-item-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(var(--doc-text-rgb), 0.68);
+
+    &.note {
+      color: rgba(var(--doc-text-rgb), 0.88);
+    }
+  }
+}
+
 .parity-endpoints {
   list-style: none;
   margin: 0;

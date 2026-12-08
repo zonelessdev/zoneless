@@ -1965,5 +1965,9 @@ $toggle-gap: 2px;
 
   .section-left {
     max-width: none;
+
+    > p {
+      max-width: $prose-max-width;
+    }
   }
 }

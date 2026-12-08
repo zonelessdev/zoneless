@@ -8,6 +8,8 @@ import {
   GeneratePagesMarkdown,
   HtmlToText,
 } from '../src/app/pages/docs/docs-markdown';
+import { PRODUCT_CATALOG } from '../src/app/pages/docs/data/parity/product';
+import { ProductParity } from '../src/app/pages/docs/parity';
 
 const defaultSiteUrl = 'https://docs.zoneless.com';
 
@@ -67,6 +69,7 @@ export async function GenerateAgentDocs({
       outputFile,
       GeneratePagesMarkdown(route.title, route.description, route.pages, {
         includeAllCodeTabs: true,
+        productParity: ProductParity(PRODUCT_CATALOG),
       })
     );
   }

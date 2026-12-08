@@ -98,6 +98,8 @@ When you change a public API, update docs and the Node SDK in the same PR.
 
 Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
+The same page lists what Stripe offers outside its API: what a person does or sees in the dashboard, on a hosted page or in an email. No spec lists these, so they are written by hand in [`data/parity/product`](apps/docs/src/app/pages/docs/data/parity/product), a file for each area, drawn up from Stripe's documentation and its dashboard. Each feature has a status and, where Zoneless has part of it, a note of what it has and lacks. When you build something a person sees or does without code, such as a screen, a setting, an email or a part of a hosted page, find its feature there and change its status and note; add the feature if it is not there. The page fetches these files when it is shown, so they are no part of what every docs page loads: import them only from [`product-parity.ts`](apps/docs/src/app/components/product-parity/product-parity.ts) and from scripts.
+
 ## Conformance with Stripe
 
 [`apps/api-e2e/src/conformance`](apps/api-e2e/src/conformance) holds tests of behaviour Zoneless shares with Stripe. Each is written with Stripe's own client, from `ConformanceClient`, and has to pass twice: against the API, in the end-to-end run, and against Stripe's test mode, which shows the test says something true of Stripe.
