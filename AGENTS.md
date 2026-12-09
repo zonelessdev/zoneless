@@ -33,7 +33,8 @@ The run against Stripe needs a test-mode key. Any Stripe account has one, and an
 - Standalone Angular components with signals for state
 - Zod for API request validation
 - Reuse styles from the styles folder
-- Remove unused code. When you build what the code only stood in for, take the stand-in out in the same pull request: a parameter that is read and discarded with `void`, the `TODO` beside it, and the sentence in the `gaps` of the parity catalogue
+- Remove unused code
+- When you build a feature, take out what stood in for it in the same pull request: a parameter that is read and discarded with `void`, the `TODO` beside it, and the sentence in the `gaps` of the parity catalogue
 - Comments only where the code cannot say it clearly
 
 ## Changes
