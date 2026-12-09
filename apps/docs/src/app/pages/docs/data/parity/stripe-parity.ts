@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 8.3,
+    percent: 8.4,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 88, of: 2389 },
+    checked: { have: 100, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   areas: [
@@ -1945,8 +1945,52 @@ export const STRIPE_PARITY: Parity = {
           gaps: [
             'The payout schedule is stored. A payout is created by the platform, never on a schedule.',
             'charges_enabled and capabilities are reported, and nothing checks them.',
-            'Deleting an account leaves its persons, wallets and balance.',
+            'An account can be deleted while it holds a balance or has payouts pending.',
             'future_requirements is always empty.',
+          ],
+          behaviours: [
+            {
+              subject: 'A connected account that is deleted',
+              name: 'is reported as deleted',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A connected account that is deleted',
+              name: 'can no longer be retrieved',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A connected account that is deleted',
+              name: 'no longer lists its persons',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A connected account that is deleted',
+              name: 'is refused as one the platform has no access to',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A connected account that has not been onboarded',
+              name: 'cannot yet take charges or be paid out',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A connected account that has not been onboarded',
+              name: 'keeps metadata it is given',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A connected account that has not been onboarded',
+              name: 'can be given a link to be onboarded through',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
           ],
           endpoints: [
             { method: 'GET', path: '/v1/account', supported: false },
@@ -1997,12 +2041,14 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/accounts/{account}',
               supported: true,
               parameters: 0,
+              checked: true,
             },
             {
               method: 'GET',
               path: '/v1/accounts/{account}',
               supported: true,
               parameters: 2,
+              checked: true,
             },
             {
               method: 'POST',
@@ -2038,6 +2084,8 @@ export const STRIPE_PARITY: Parity = {
                 'settings.treasury',
               ],
               parameters: 36,
+              checked: true,
+              checkedParameters: ['metadata'],
             },
             {
               method: 'POST',
@@ -2131,6 +2179,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/accounts/{account}/persons',
               supported: true,
               parameters: 12,
+              checked: true,
             },
             {
               method: 'POST',
@@ -2156,6 +2205,8 @@ export const STRIPE_PARITY: Parity = {
                 'us_cfpb_data',
               ],
               parameters: 36,
+              checked: true,
+              checkedParameters: ['first_name', 'last_name'],
             },
             {
               method: 'DELETE',
@@ -2227,6 +2278,13 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               missingParameters: ['collect', 'collection_options'],
               parameters: 6,
+              checked: true,
+              checkedParameters: [
+                'account',
+                'refresh_url',
+                'return_url',
+                'type',
+              ],
             },
             {
               method: 'POST',
@@ -2296,8 +2354,51 @@ export const STRIPE_PARITY: Parity = {
           name: 'Transfers',
           status: 'partial',
           gaps: [
-            'source_transaction is stored. A transfer is made from the available balance, and does not wait for the funds of the charge.',
-            'destination_payment is an ID with no object behind it.',
+            'A transfer with source_transaction is made from the available balance at once, and does not wait for the funds of the charge.',
+          ],
+          behaviours: [
+            {
+              subject: 'A transfer to a connected account',
+              name: 'is for the amount asked, with nothing reversed',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A transfer to a connected account',
+              name: 'takes its amount from the balance of the platform',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A transfer to a connected account',
+              name: 'is the only transfer to that account',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A transfer to a connected account',
+              name: 'names a payment that the connected account can read',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A transfer to a connected account',
+              name: 'adds its amount to the balance of the connected account',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A transfer drawn on a charge',
+              name: 'is tied to the charge it is drawn on',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A transfer drawn on a charge',
+              name: 'cannot be for more than is left of the charge',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
           ],
           endpoints: [
             {
@@ -2305,12 +2406,21 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/transfers',
               supported: true,
               parameters: 12,
+              checked: true,
+              checkedParameters: ['destination'],
             },
             {
               method: 'POST',
               path: '/v1/transfers',
               supported: true,
               parameters: 10,
+              checked: true,
+              checkedParameters: [
+                'amount',
+                'currency',
+                'destination',
+                'source_transaction',
+              ],
             },
             {
               method: 'GET',
@@ -2444,6 +2554,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/balance',
               supported: true,
               parameters: 2,
+              checked: true,
             },
             { method: 'GET', path: '/v1/balance_settings', supported: false },
             { method: 'POST', path: '/v1/balance_settings', supported: false },

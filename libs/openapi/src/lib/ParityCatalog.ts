@@ -179,7 +179,7 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         gaps: [
           'The payout schedule is stored. A payout is created by the platform, never on a schedule.',
           'charges_enabled and capabilities are reported, and nothing checks them.',
-          'Deleting an account leaves its persons, wallets and balance.',
+          'An account can be deleted while it holds a balance or has payouts pending.',
           'future_requirements is always empty.',
         ],
       },
@@ -200,8 +200,7 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Transfers',
         paths: ['/v1/transfers'],
         gaps: [
-          'source_transaction is stored. A transfer is made from the available balance, and does not wait for the funds of the charge.',
-          'destination_payment is an ID with no object behind it.',
+          'A transfer with source_transaction is made from the available balance at once, and does not wait for the funds of the charge.',
         ],
       },
       {

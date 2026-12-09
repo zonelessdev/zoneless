@@ -66,6 +66,7 @@ const LEFT_BEHIND: Record<string, (stripe: Stripe, id: string) => unknown> = {
   // A product that has a price cannot be deleted, so it is archived.
   '/v1/products': (stripe, id) => stripe.products.update(id, { active: false }),
   '/v1/coupons': (stripe, id) => stripe.coupons.del(id),
+  '/v1/accounts': (stripe, id) => stripe.accounts.del(id),
   // A tax rate cannot be deleted either.
   '/v1/tax_rates': (stripe, id) =>
     stripe.taxRates.update(id, { active: false }),
@@ -203,6 +204,55 @@ export async function Pay(
   });
   const completed = await CompleteCheckout(stripe, session);
   return stripe.paymentIntents.retrieve(completed.payment_intent as string);
+}
+
+/**
+ * Gives the platform a balance it can spend at once, of at least `amount`.
+ * Stripe takes it from a test card whose funds do not wait to be available,
+ * and keeps a fee, so the card is charged twice the amount. The API's test
+ * mode adds it to the balance.
+ */
+export async function Fund(stripe: Stripe, amount: number): Promise<void> {
+  if (AGAINST_STRIPE) {
+    await Unrecorded(() =>
+      stripe.paymentIntents.create({
+        amount: amount * 2,
+        currency: CURRENCY,
+        payment_method: 'pm_card_bypassPending',
+        automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
+        confirm: true,
+      })
+    );
+    return;
+  }
+  await stripe.rawRequest('POST', '/v1/test_helpers/treasury/topups', {
+    amount,
+  });
+}
+
+/**
+ * A connected account as it is before its owner has been onboarded. The two
+ * sides name the kinds of account differently, and Stripe's test mode makes
+ * a new platform only the kind whose details Stripe collects itself.
+ */
+export async function ConnectedAccount(
+  stripe: Stripe
+): Promise<Stripe.Account> {
+  const owner = { country: 'US', email: 'tomas.reyes@example.com' };
+  if (AGAINST_STRIPE) {
+    return Unrecorded(() =>
+      stripe.accounts.create({
+        ...owner,
+        controller: {
+          losses: { payments: 'stripe' },
+          fees: { payer: 'account' },
+          requirement_collection: 'stripe',
+          stripe_dashboard: { type: 'full' },
+        },
+      })
+    );
+  }
+  return stripe.accounts.create({ ...owner, type: 'express' });
 }
 
 /**
