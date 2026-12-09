@@ -51,14 +51,13 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         gaps: [
           'discounts and allow_promotion_codes are stored, and no discount is applied.',
           'automatic_tax and tax rates are stored, and no tax is added.',
-          'shipping_options are stored, and are neither shown nor added to the total.',
+          'shipping_options are not shown on the page a buyer pays on.',
           'subscription_data is not passed on to the subscription the session starts.',
           'The application fee and transfer of payment_intent_data are stored, and the platform keeps the whole payment.',
           'Only the hosted page works, in payment and subscription mode. setup mode and the embedded values of ui_mode are accepted and cannot be completed.',
           'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
           'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
           'A custom field of any type is shown as a text input.',
-          'A line item with a recurring price is refused a quantity above 1.',
         ],
       },
       {
@@ -73,9 +72,7 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Customers',
         paths: ['/v1/customers'],
         gaps: [
-          'balance is not applied to the invoices of a customer.',
-          'invoice_settings, preferred_locales and cash_balance are stored and not used.',
-          'Deleting a customer does not cancel its subscriptions.',
+          'preferred_locales, cash_balance and the default payment method of invoice_settings are stored and not used.',
         ],
       },
       { name: 'Shipping rates', paths: ['/v1/shipping_rates'] },
@@ -102,7 +99,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         paths: ['/v1/subscriptions', '/v1/subscription_items'],
         gaps: [
           'A subscription created through the API cannot collect payment. Collection needs the authorisation a customer gives in Checkout.',
-          'There is no proration. A change of price or quantity applies from the next period, with no invoice for the difference.',
           'discounts, tax rates, application_fee_percent and transfer_data are stored, and are not applied to its invoices.',
           'pause_collection stops collection, but its behavior and resumes_at are not read, and no subscription becomes paused.',
           'A subscription with collection_method send_invoice is not renewed.',

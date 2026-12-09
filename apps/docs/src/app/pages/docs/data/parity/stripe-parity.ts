@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 8.1,
+    percent: 8.2,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 32, of: 2389 },
+    checked: { have: 66, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   areas: [
@@ -317,14 +317,39 @@ export const STRIPE_PARITY: Parity = {
           gaps: [
             'discounts and allow_promotion_codes are stored, and no discount is applied.',
             'automatic_tax and tax rates are stored, and no tax is added.',
-            'shipping_options are stored, and are neither shown nor added to the total.',
+            'shipping_options are not shown on the page a buyer pays on.',
             'subscription_data is not passed on to the subscription the session starts.',
             'The application fee and transfer of payment_intent_data are stored, and the platform keeps the whole payment.',
             'Only the hosted page works, in payment and subscription mode. setup mode and the embedded values of ui_mode are accepted and cannot be completed.',
             'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
             'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
             'A custom field of any type is shown as a text input.',
-            'A line item with a recurring price is refused a quantity above 1.',
+          ],
+          behaviours: [
+            {
+              subject: 'A Checkout Session for three of a recurring price',
+              name: 'is opened, for three times the price',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A Checkout Session with one way to ship',
+              name: 'counts the goods as its subtotal',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A Checkout Session with one way to ship',
+              name: 'adds the cost of shipping to its total',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A Checkout Session with one way to ship',
+              name: 'names the way to ship among its options',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
           ],
           endpoints: [
             {
@@ -352,6 +377,28 @@ export const STRIPE_PARITY: Parity = {
                 'subscription_data.pending_invoice_item_interval',
               ],
               parameters: 250,
+              checked: true,
+              checkedParameters: [
+                'line_items',
+                'line_items[]',
+                'line_items[].price',
+                'line_items[].price_data',
+                'line_items[].price_data.currency',
+                'line_items[].price_data.product_data',
+                'line_items[].price_data.product_data.name',
+                'line_items[].price_data.unit_amount',
+                'line_items[].quantity',
+                'mode',
+                'shipping_options',
+                'shipping_options[]',
+                'shipping_options[].shipping_rate_data',
+                'shipping_options[].shipping_rate_data.display_name',
+                'shipping_options[].shipping_rate_data.fixed_amount',
+                'shipping_options[].shipping_rate_data.fixed_amount.amount',
+                'shipping_options[].shipping_rate_data.fixed_amount.currency',
+                'shipping_options[].shipping_rate_data.type',
+                'success_url',
+              ],
             },
             {
               method: 'GET',
@@ -444,9 +491,69 @@ export const STRIPE_PARITY: Parity = {
           name: 'Customers',
           status: 'partial',
           gaps: [
-            'balance is not applied to the invoices of a customer.',
-            'invoice_settings, preferred_locales and cash_balance are stored and not used.',
-            'Deleting a customer does not cancel its subscriptions.',
+            'preferred_locales, cash_balance and the default payment method of invoice_settings are stored and not used.',
+          ],
+          behaviours: [
+            {
+              subject: 'A customer with credit on its balance',
+              name: 'keeps the balance it was created with',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer with credit on its balance',
+              name: 'is invoiced for the whole of what it bought',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer with credit on its balance',
+              name: 'has the credit taken off what a finalised invoice is due',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer with credit on its balance',
+              name: 'has no credit left once the invoice has used it',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer deleted while it has a subscription',
+              name: 'is reported as deleted',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer deleted while it has a subscription',
+              name: 'is still found by its ID, marked as deleted',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer deleted while it has a subscription',
+              name: 'is no longer listed',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer deleted while it has a subscription',
+              name: 'has its subscription cancelled',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer with invoice settings',
+              name: 'gives its footer to a new invoice',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A customer with invoice settings',
+              name: 'gives its custom fields to a new invoice',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
           ],
           endpoints: [
             {
@@ -454,6 +561,8 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/customers',
               supported: true,
               parameters: 12,
+              checked: true,
+              checkedParameters: ['email'],
             },
             {
               method: 'POST',
@@ -461,19 +570,31 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               parameters: 55,
               checked: true,
-              checkedParameters: ['email', 'name'],
+              checkedParameters: [
+                'balance',
+                'email',
+                'invoice_settings',
+                'invoice_settings.custom_fields',
+                'invoice_settings.custom_fields[]',
+                'invoice_settings.custom_fields[].name',
+                'invoice_settings.custom_fields[].value',
+                'invoice_settings.footer',
+                'name',
+              ],
             },
             {
               method: 'DELETE',
               path: '/v1/customers/{customer}',
               supported: true,
               parameters: 0,
+              checked: true,
             },
             {
               method: 'GET',
               path: '/v1/customers/{customer}',
               supported: true,
               parameters: 2,
+              checked: true,
             },
             {
               method: 'POST',
@@ -657,7 +778,6 @@ export const STRIPE_PARITY: Parity = {
           status: 'partial',
           gaps: [
             'A subscription created through the API cannot collect payment. Collection needs the authorisation a customer gives in Checkout.',
-            'There is no proration. A change of price or quantity applies from the next period, with no invoice for the difference.',
             'discounts, tax rates, application_fee_percent and transfer_data are stored, and are not applied to its invoices.',
             'pause_collection stops collection, but its behavior and resumes_at are not read, and no subscription becomes paused.',
             'A subscription with collection_method send_invoice is not renewed.',
@@ -690,6 +810,18 @@ export const STRIPE_PARITY: Parity = {
             },
             {
               subject: 'A subscription whose first payment has been taken',
+              name: 'carries the price of its item in full, not its ID alone',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A subscription whose first payment has been taken',
+              name: 'leaves no invoice item pending for its customer',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A subscription whose first payment has been taken',
               name: 'is the only subscription of its customer',
               state: 'verified',
               checked: '2026-12-09',
@@ -710,6 +842,24 @@ export const STRIPE_PARITY: Parity = {
               subject: 'A paid subscription set to cancel when its period ends',
               name: 'goes on as before when the cancellation is taken back',
               state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A paid subscription moved to a dearer price',
+              name: 'is on the new price at once',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A paid subscription moved to a dearer price',
+              name: 'keeps the period it had',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A paid subscription moved to a dearer price',
+              name: 'is owed the difference for the rest of the period, as pending invoice items',
+              state: 'gap',
               checked: '2026-12-09',
             },
             {
@@ -818,7 +968,13 @@ export const STRIPE_PARITY: Parity = {
               ],
               parameters: 131,
               checked: true,
-              checkedParameters: ['cancel_at_period_end'],
+              checkedParameters: [
+                'cancel_at_period_end',
+                'items',
+                'items[]',
+                'items[].id',
+                'items[].price',
+              ],
             },
             {
               method: 'POST',
@@ -918,6 +1074,8 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/invoiceitems',
               supported: true,
               parameters: 14,
+              checked: true,
+              checkedParameters: ['customer', 'pending'],
             },
             {
               method: 'POST',
@@ -964,6 +1122,7 @@ export const STRIPE_PARITY: Parity = {
                 'collection_method',
                 'customer',
                 'days_until_due',
+                'pending_invoice_items_behavior',
               ],
             },
             {
@@ -1000,6 +1159,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/invoices/{invoice}/finalize',
               supported: true,
               parameters: 3,
+              checked: true,
             },
             {
               method: 'GET',

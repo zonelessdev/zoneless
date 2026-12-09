@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import {
   ConformanceClient,
   CURRENCY,
+  Gap,
   Subscribe,
 } from '../../support/Conformance';
 
@@ -72,6 +73,22 @@ describe('A subscription whose first payment has been taken', () => {
         end: item.current_period_end,
       },
     });
+  });
+
+  Gap('carries the price of its item in full, not its ID alone', () => {
+    expect(subscription.items.data[0].price).toMatchObject({
+      unit_amount: AMOUNT,
+      currency: CURRENCY,
+    });
+  });
+
+  Gap('leaves no invoice item pending for its customer', async () => {
+    const { data } = await stripe.invoiceItems.list({
+      customer: customer.id,
+      pending: true,
+    });
+
+    expect(data).toEqual([]);
   });
 
   it('is the only subscription of its customer', async () => {
