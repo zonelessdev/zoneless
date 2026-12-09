@@ -1,4 +1,34 @@
 {
+  "accounts/deleted.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "c37bf575290b2f26",
+    "requests": [
+      { "method": "DELETE", "path": "/v1/accounts/{}", "parameters": [] },
+      { "method": "GET", "path": "/v1/accounts/{}", "parameters": [] },
+      { "method": "GET", "path": "/v1/accounts/{}/persons", "parameters": [] },
+      {
+        "method": "POST",
+        "path": "/v1/accounts/{}/persons",
+        "parameters": ["first_name", "last_name"]
+      }
+    ]
+  },
+  "accounts/not-onboarded.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "5f42975e907a0979",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/account_links",
+        "parameters": ["account", "refresh_url", "return_url", "type"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/accounts/{}",
+        "parameters": ["metadata", "metadata.tier"]
+      }
+    ]
+  },
   "charges/paid.spec.ts": {
     "checked": "2026-12-09",
     "hash": "e6baf1c6aae32a33",
@@ -425,6 +455,34 @@
           "items[]",
           "items[].price",
           "trial_period_days"
+        ]
+      }
+    ]
+  },
+  "transfers/created.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "084a797fa5a9160b",
+    "requests": [
+      { "method": "GET", "path": "/v1/balance", "parameters": [] },
+      {
+        "method": "GET",
+        "path": "/v1/balance_transactions/{}",
+        "parameters": []
+      },
+      { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
+      {
+        "method": "GET",
+        "path": "/v1/transfers",
+        "parameters": ["destination"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/transfers",
+        "parameters": [
+          "amount",
+          "currency",
+          "destination",
+          "source_transaction"
         ]
       }
     ]
