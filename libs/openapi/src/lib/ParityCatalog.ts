@@ -24,7 +24,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         gaps: [
           'A payment intent created through the API cannot be paid, as there is no way to confirm it. One is paid through a Checkout Session or an invoice.',
           'application_fee_amount, transfer_data and on_behalf_of are stored, and no fee or transfer follows the payment.',
-          'capture_method is stored, and a payment is always captured at once.',
           'receipt_email is stored, and no receipt is sent.',
         ],
       },
@@ -33,7 +32,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         paths: ['/v1/charges'],
         gaps: [
           'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
-          'A charge has no refunds, and its refunds list is always empty.',
         ],
       },
       {
@@ -49,8 +47,8 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Checkout Sessions',
         paths: ['/v1/checkout/sessions'],
         gaps: [
-          'discounts and allow_promotion_codes are stored, and no discount is applied.',
-          'automatic_tax and tax rates are stored, and no tax is added.',
+          'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
+          'automatic_tax is stored, and no tax is worked out.',
           'shipping_options are not shown on the page a buyer pays on.',
           'subscription_data is not passed on to the subscription the session starts.',
           'The application fee and transfer of payment_intent_data are stored, and the platform keeps the whole payment.',
@@ -91,7 +89,7 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Prices',
         paths: ['/v1/prices'],
         gaps: [
-          'A price is always charged as unit_amount times the quantity. tiers, transform_quantity and metered usage are stored and not applied.',
+          'tiers and metered usage are stored and not applied: a price is charged as unit_amount times the quantity.',
         ],
       },
       {
@@ -115,7 +113,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         gaps: [
           'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
           'Nothing is sent to the customer. There is no email, and auto_advance does not finalise a draft.',
-          'Discounts, tax, shipping_cost and the balance of the customer are not applied to the total.',
         ],
       },
       {
