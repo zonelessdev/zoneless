@@ -1,0 +1,16 @@
+{
+  "checked": "2026-12-09",
+  "hash": "5f42975e907a0979",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/account_links",
+      "parameters": ["account", "refresh_url", "return_url", "type"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/accounts/{}",
+      "parameters": ["metadata", "metadata.tier"]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ParityBehaviour } from './Parity';
 
@@ -27,13 +27,20 @@ export interface ConformanceRequest {
 }
 
 /**
- * When each conformance test last passed against Stripe, by its path, the
- * text it had, and the requests it made.
+ * When a conformance test last passed against Stripe, the text it had, and
+ * the requests it made. Each test has a record of its own beside it, so that
+ * two changes to different tests do not change one file.
  */
-export type ConformanceRecord = Record<
-  string,
-  { checked: string; hash: string; requests?: ConformanceRequest[] }
->;
+export interface ConformanceRecord {
+  checked: string;
+  hash: string;
+  requests?: ConformanceRequest[];
+}
+
+/** `trial.stripe.json` for `trial.spec.ts`: the record of a test, beside it. */
+export function ConformanceRecordPath(test: string): string {
+  return test.replace(/\.spec\.ts$/, '.stripe.json');
+}
 
 const CALL = /\b(describe|it|Gap)\(\s*(['"`])((?:\\.|(?!\2).)*)\2/g;
 
@@ -121,9 +128,6 @@ export function MergeConformanceRequests(
     });
 }
 
-/** The file, beside the tests, that says when each last passed against Stripe. */
-export const CONFORMANCE_RECORD = 'stripe-verified.json';
-
 interface ConformanceTest {
   /** `invoices/invoice-items.spec.ts`: the folder of its feature and its file. */
   path: string;
@@ -140,9 +144,6 @@ interface ConformanceTest {
  * with the day it last passed against Stripe unless it has changed since.
  */
 export function ReadConformanceTests(root: string): ConformanceTest[] {
-  const record: ConformanceRecord = JSON.parse(
-    readFileSync(join(root, CONFORMANCE_RECORD), 'utf8')
-  );
   return readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .flatMap((folder) =>
@@ -152,7 +153,10 @@ export function ReadConformanceTests(root: string): ConformanceTest[] {
         .map((file) => {
           const path = `${folder.name}/${file}`;
           const source = readFileSync(join(root, path), 'utf8');
-          const entry = record[path];
+          const record = join(root, ConformanceRecordPath(path));
+          const entry: ConformanceRecord | undefined = existsSync(record)
+            ? JSON.parse(readFileSync(record, 'utf8'))
+            : undefined;
           return {
             path,
             folder: folder.name,

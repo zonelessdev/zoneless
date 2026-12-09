@@ -1,0 +1,21 @@
+{
+  "checked": "2026-12-09",
+  "hash": "b6166b27d6775bed",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/payment_intents",
+      "parameters": ["amount", "currency"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payment_intents/{}",
+      "parameters": ["amount", "description", "metadata", "metadata.order"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payment_intents/{}/cancel",
+      "parameters": ["cancellation_reason"]
+    }
+  ]
+}

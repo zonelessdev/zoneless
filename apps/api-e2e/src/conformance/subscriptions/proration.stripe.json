@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-09",
+  "hash": "7d0cf16f79f68391",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/invoiceitems",
+      "parameters": ["customer", "pending"]
+    },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": [
+        "currency",
+        "product",
+        "recurring",
+        "recurring.interval",
+        "unit_amount"
+      ]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/subscriptions/{}",
+      "parameters": ["items", "items[]", "items[].id", "items[].price"]
+    }
+  ]
+}

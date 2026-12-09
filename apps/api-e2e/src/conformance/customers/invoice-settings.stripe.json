@@ -1,0 +1,25 @@
+{
+  "checked": "2026-12-09",
+  "hash": "564660d57141dcc8",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": [
+        "email",
+        "invoice_settings",
+        "invoice_settings.custom_fields",
+        "invoice_settings.custom_fields[]",
+        "invoice_settings.custom_fields[].name",
+        "invoice_settings.custom_fields[].value",
+        "invoice_settings.footer",
+        "name"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invoices",
+      "parameters": ["collection_method", "customer", "days_until_due"]
+    }
+  ]
+}

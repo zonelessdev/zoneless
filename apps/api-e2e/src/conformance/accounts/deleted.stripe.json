@@ -1,0 +1,14 @@
+{
+  "checked": "2026-12-09",
+  "hash": "765260101c9ce522",
+  "requests": [
+    { "method": "DELETE", "path": "/v1/accounts/{}", "parameters": [] },
+    { "method": "GET", "path": "/v1/accounts/{}", "parameters": [] },
+    { "method": "GET", "path": "/v1/accounts/{}/persons", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/accounts/{}/persons",
+      "parameters": ["first_name", "last_name"]
+    }
+  ]
+}

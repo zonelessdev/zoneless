@@ -1,0 +1,48 @@
+{
+  "checked": "2026-12-09",
+  "hash": "aa2896e4b59b22b2",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/coupons",
+      "parameters": ["duration", "percent_off"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": ["email", "name"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invoiceitems",
+      "parameters": ["amount", "currency", "customer"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invoices",
+      "parameters": [
+        "collection_method",
+        "customer",
+        "days_until_due",
+        "default_tax_rates",
+        "default_tax_rates[]",
+        "discounts",
+        "discounts[]",
+        "discounts[].coupon",
+        "pending_invoice_items_behavior",
+        "shipping_cost",
+        "shipping_cost.shipping_rate_data",
+        "shipping_cost.shipping_rate_data.display_name",
+        "shipping_cost.shipping_rate_data.fixed_amount",
+        "shipping_cost.shipping_rate_data.fixed_amount.amount",
+        "shipping_cost.shipping_rate_data.fixed_amount.currency",
+        "shipping_cost.shipping_rate_data.type"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tax_rates",
+      "parameters": ["display_name", "inclusive", "percentage"]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "checked": "2026-12-09",
+  "hash": "dc9b463191999fca",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/balance_transactions/{}",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/charges",
+      "parameters": ["customer", "payment_intent"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/charges/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    { "method": "POST", "path": "/v1/charges/{}/capture", "parameters": [] },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] }
+  ]
+}

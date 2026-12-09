@@ -25,7 +25,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "mkdir -p dist/conformance && rm -f dist/conformance/requests.jsonl && jest --config apps/api-e2e/jest.conformance.config.ts --json --outputFile=dist/conformance/stripe-run.json; status=$?; npx tsx --tsconfig tsconfig.base.json apps/api-e2e/scripts/record-stripe-run.ts dist/conformance/stripe-run.json; exit $status",
+        "command": "mkdir -p dist/conformance && rm -f dist/conformance/requests.jsonl && jest --config apps/api-e2e/jest.conformance.config.ts $CONFORMANCE_TESTS --json --outputFile=dist/conformance/stripe-run.json; status=$?; npx tsx --tsconfig tsconfig.base.json apps/api-e2e/scripts/record-stripe-run.ts dist/conformance/stripe-run.json; exit $status",
         "env": {
           "CONFORMANCE_TARGET": "stripe"
         }
