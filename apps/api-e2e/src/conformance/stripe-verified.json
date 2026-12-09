@@ -110,7 +110,7 @@
   },
   "checkout-sessions/totals.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "d0c3b24f43c1fcb2",
+    "hash": "8b803fa4afec1d5d",
     "requests": [
       {
         "method": "POST",
@@ -199,7 +199,7 @@
   },
   "customers/deleted.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "9ace09945ecaccf6",
+    "hash": "a5829dd715f27267",
     "requests": [
       { "method": "DELETE", "path": "/v1/customers/{}", "parameters": [] },
       { "method": "GET", "path": "/v1/customers", "parameters": ["email"] },
@@ -251,7 +251,7 @@
   },
   "invoices/invoice-items.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "9dd18712d0fe84af",
+    "hash": "e0e96740e7fb72bd",
     "requests": [
       { "method": "GET", "path": "/v1/invoices/{}", "parameters": [] },
       {
@@ -483,7 +483,7 @@
   },
   "transfers/created.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "084a797fa5a9160b",
+    "hash": "9aa0f31273fb10a7",
     "requests": [
       { "method": "GET", "path": "/v1/balance", "parameters": [] },
       {

@@ -50,7 +50,7 @@ describe('A customer deleted while it has a subscription', () => {
     expect(data.map((each) => each.id)).not.toContain(customer.id);
   });
 
-  Gap('has its subscription cancelled', async () => {
+  it('has its subscription cancelled', async () => {
     const left = await stripe.subscriptions.retrieve(subscription.id);
 
     expect(left.status).toBe('canceled');

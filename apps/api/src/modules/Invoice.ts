@@ -855,10 +855,57 @@ export class InvoiceModule {
   ): Promise<InvoiceType> {
     const invoice = await this.RequireInvoice(invoiceId);
     const sorted = [...items].sort((a, b) => b.created - a.created);
-    const lineItems = sorted.map((item) =>
-      this.BuildLineItemFromInvoiceItem(item, invoice.id)
+    await this.SaveLines(
+      invoice,
+      sorted.map((item) => this.BuildLineItemFromInvoiceItem(item, invoice.id))
     );
 
+    return this.RequireInvoice(invoiceId);
+  }
+
+  /**
+   * Refuses an invoice item for an invoice that cannot take one: an invoice
+   * of another platform or another customer, or one that is no longer a draft.
+   */
+  async AssertTakesInvoiceItems(
+    platformAccountId: string,
+    invoiceId: string,
+    customerId?: string
+  ): Promise<void> {
+    const invoice = await this.GetInvoice(invoiceId);
+    if (!invoice || invoice.platform_account !== platformAccountId) {
+      throw new AppError(
+        ERRORS.INVOICE_NOT_FOUND.message,
+        ERRORS.INVOICE_NOT_FOUND.status,
+        ERRORS.INVOICE_NOT_FOUND.type
+      );
+    }
+    this.AssertStatus(invoice, ['draft'], 'add an item to');
+    if (customerId && ExpandableId(invoice.customer) !== customerId) {
+      throw new AppError(
+        'The invoice belongs to another customer than the invoice item.',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+  }
+
+  /**
+   * Adds an invoice item created for an invoice to its lines, ahead of the
+   * older ones, and totals the invoice again.
+   */
+  async AddInvoiceItemLine(item: InvoiceItemType): Promise<void> {
+    const invoice = await this.RequireInvoice(ExpandableId(item.invoice)!);
+    await this.SaveLines(invoice, [
+      this.BuildLineItemFromInvoiceItem(item, invoice.id),
+      ...invoice.lines.data,
+    ]);
+  }
+
+  private async SaveLines(
+    invoice: InvoiceType,
+    lineItems: InvoiceLineItem[]
+  ): Promise<void> {
     invoice.lines = {
       object: 'list',
       data: lineItems,
@@ -878,8 +925,6 @@ export class InvoiceModule {
       amount_remaining: invoice.amount_remaining,
       amount_shipping: invoice.amount_shipping,
     });
-
-    return this.RequireInvoice(invoiceId);
   }
 
   // ─────────────────────────────────────────────────────────────────────────

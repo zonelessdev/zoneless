@@ -23,6 +23,7 @@ import { Now } from '../utils/Timestamp';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import {
+  Charge as ChargeType,
   Transfer as TransferType,
   TransferSourceType,
 } from '@zoneless/shared-types';
@@ -34,6 +35,21 @@ import {
   UpdateTransferSchema,
   UpdateTransferInput,
 } from '@zoneless/shared-schemas';
+
+/**
+ * How much of a charge can still be transferred with it as the source: what
+ * was charged, less what was refunded and what earlier transfers took.
+ */
+export function LeftOfSourceTransaction(
+  charge: Pick<ChargeType, 'amount' | 'amount_refunded'>,
+  transfers: Pick<TransferType, 'amount' | 'amount_reversed'>[]
+): number {
+  const transferred = transfers.reduce(
+    (total, transfer) => total + transfer.amount - transfer.amount_reversed,
+    0
+  );
+  return charge.amount - charge.amount_refunded - transferred;
+}
 
 /**
  * Extended list options for transfers with additional filters
@@ -163,6 +179,39 @@ export class TransferModule {
    * @param input - Transfer creation parameters
    * @returns The created transfer
    */
+  /**
+   * Refuses a transfer for more than is left of the charge it is drawn on,
+   * or drawn on a charge the platform does not have.
+   */
+  private async AssertWithinSourceTransaction(
+    platformAccountId: string,
+    chargeId: string,
+    amount: number,
+    session: ClientSession
+  ): Promise<void> {
+    const charge = await this.db.Get<ChargeType>('Charges', chargeId, session);
+    if (!charge || charge.platform_account !== platformAccountId) {
+      throw new AppError(
+        `No such charge: '${chargeId}'`,
+        ERRORS.CHARGE_NOT_FOUND.status,
+        ERRORS.CHARGE_NOT_FOUND.type
+      );
+    }
+    const transfers = await this.db.Find<TransferType>(
+      'Transfers',
+      'source_transaction',
+      chargeId,
+      session
+    );
+    if (amount > LeftOfSourceTransaction(charge, transfers)) {
+      throw new AppError(
+        'The amount is more than is left of the charge given as source_transaction.',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+  }
+
   async CreateTransfer(
     sourceAccount: string,
     input: CreateTransferInput
@@ -231,6 +280,15 @@ export class TransferModule {
           sourceType: source_type ?? 'wallet',
           transferGroup: transfer_group ?? null,
         });
+
+        if (source_transaction) {
+          await this.AssertWithinSourceTransaction(
+            sourcePlatformAccountId,
+            source_transaction,
+            amount,
+            session
+          );
+        }
 
         const timestamp = Now();
         const balanceTransactionA =

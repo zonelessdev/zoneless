@@ -445,6 +445,34 @@ describe('SubscriptionModule', () => {
       );
     });
 
+    it('should cancel the subscriptions a customer still has, and no other', async () => {
+      customerModule.GetCustomer.mockImplementation(
+        async (id) => MockCustomer({ id }) as never
+      );
+      const Subscribe = (customer: string) =>
+        module.CreateSubscription(PLATFORM, {
+          customer,
+          items: [{ price: PRICE_ID }],
+        });
+      const first = await Subscribe(CUSTOMER_ID);
+      const alreadyCanceled = await Subscribe(CUSTOMER_ID);
+      const ofAnother = await Subscribe('cus_z_2');
+      await module.CancelSubscription(alreadyCanceled.id, {});
+      mockDb.Find = jest.fn(async (collection, field, value) =>
+        [...store.entries()]
+          .filter(([key]) => key.startsWith(`${collection}:`))
+          .map(([, doc]) => doc)
+          .filter((doc) => doc[field] === value)
+      ) as typeof mockDb.Find;
+
+      await module.CancelForCustomer(CUSTOMER_ID);
+
+      const Status = async (id: string) =>
+        (await module.GetSubscription(id))?.status;
+      expect(await Status(first.id)).toBe('canceled');
+      expect(await Status(ofAnother.id)).toBe('active');
+    });
+
     it('should reject already canceled subscriptions', async () => {
       const created = await module.CreateSubscription(PLATFORM, {
         customer: CUSTOMER_ID,

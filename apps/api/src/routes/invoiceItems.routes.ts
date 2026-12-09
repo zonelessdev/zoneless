@@ -28,6 +28,7 @@ import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
 import {
+  CreateInvoiceItemInput,
   CreateInvoiceItemSchema,
   UpdateInvoiceItemSchema,
 } from '@zoneless/shared-schemas';
@@ -46,6 +47,7 @@ const invoiceItemModule = new InvoiceItemModule(
   customerModule,
   priceModule
 );
+const invoiceModule = new InvoiceModule(db);
 
 RegisterExpansions('invoiceitem', {
   customer: {
@@ -56,8 +58,7 @@ RegisterExpansions('invoiceitem', {
   invoice: {
     sourcePath: 'invoice',
     targetObject: 'invoice',
-    BatchLoad: (ids, ctx) =>
-      new InvoiceModule(db).BatchGet(ids, ctx.platformAccount),
+    BatchLoad: (ids, ctx) => invoiceModule.BatchGet(ids, ctx.platformAccount),
   },
 });
 
@@ -97,10 +98,22 @@ router.post(
       fields: Object.keys(req.body),
     });
 
+    const { invoice, customer } = req.body as CreateInvoiceItemInput;
+    if (invoice) {
+      await invoiceModule.AssertTakesInvoiceItems(
+        platformAccountId,
+        invoice,
+        customer
+      );
+    }
+
     const invoiceItem = await invoiceItemModule.CreateInvoiceItem(
       platformAccountId,
       req.body
     );
+    if (invoice) {
+      await invoiceModule.AddInvoiceItemLine(invoiceItem);
+    }
 
     Logger.info('Invoice Item created successfully', {
       invoiceItemId: invoiceItem.id,

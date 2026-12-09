@@ -103,7 +103,7 @@ describe('A transfer drawn on a charge', () => {
     expect(transfer.source_transaction).toBe(charge);
   });
 
-  Gap('cannot be for more than is left of the charge', async () => {
+  it('cannot be for more than is left of the charge', async () => {
     await expect(
       stripe.transfers.create({
         amount: 2500,
