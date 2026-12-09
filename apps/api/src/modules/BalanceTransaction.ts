@@ -6,6 +6,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { AccountModule } from './Account';
 import { GetPlatformAccountId } from './PlatformAccess';
@@ -115,12 +116,11 @@ export class BalanceTransactionModule {
     );
 
     // Get the account to determine the platform
-    const account = await this.accountModule.GetAccount(
-      validatedInput.account!
-    );
+    const accountId = Present(validatedInput.account, 'The account');
+    const account = await this.accountModule.GetAccount(accountId);
     const platformAccountId = account
       ? GetPlatformAccountId(account)
-      : validatedInput.account!;
+      : accountId;
 
     const balanceTransaction = this.BalanceTransactionObject({
       ...validatedInput,
@@ -136,7 +136,7 @@ export class BalanceTransactionModule {
     if (this.eventService) {
       await this.eventService.Emit(
         'balance_transaction.created',
-        validatedInput.account!,
+        accountId,
         balanceTransaction
       );
     }
@@ -155,11 +155,11 @@ export class BalanceTransactionModule {
     input: CreateBalanceTransactionInput & { platformAccountId: string }
   ): BalanceTransactionType {
     const timestamp = Now();
-    const amount = input.amount!;
-    const currency = input.currency!;
-    const account = input.account!;
+    const amount = Present(input.amount, 'The amount');
+    const currency = Present(input.currency, 'The currency');
+    const account = Present(input.account, 'The account');
     const platformAccountId = input.platformAccountId;
-    const type = input.type!;
+    const type = Present(input.type, 'The type');
     const source = input.source ?? null;
     const description = input.description ?? null;
     const metadata = input.metadata ?? {};

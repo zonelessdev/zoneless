@@ -58,7 +58,7 @@ export interface ListConfig {
  */
 export class ListHelper<T extends { id: string; created: number }> {
   private readonly db: Database;
-  private readonly config: ListConfig;
+  private readonly config: Required<ListConfig>;
 
   constructor(db: Database, config: ListConfig) {
     this.db = db;
@@ -100,24 +100,26 @@ export class ListHelper<T extends { id: string; created: number }> {
     const isAscending = (this.config.orderDirection === 'asc') !== isReversed;
     const direction = isAscending ? 'asc' : 'desc';
 
+    const parameters: NonNullable<QueryParameters['parameters']> = account
+      ? [
+          {
+            key: this.config.accountField,
+            operator: QueryOperators['=='],
+            value: account,
+          },
+        ]
+      : [];
+
     // Build query parameters
     const queryParams: QueryParameters = {
       collection: this.config.collection,
       method: 'READ',
       orderBy: [
-        { key: this.config.orderByField!, direction },
+        { key: this.config.orderByField, direction },
         // Orders the items that share a timestamp, so a cursor skips none.
         { key: '_id', direction },
       ],
-      parameters: account
-        ? [
-            {
-              key: this.config.accountField!,
-              operator: QueryOperators['=='],
-              value: account,
-            },
-          ]
-        : [],
+      parameters,
       // Fetch one extra to determine has_more
       limit: effectiveLimit + 1,
     };
@@ -136,7 +138,7 @@ export class ListHelper<T extends { id: string; created: number }> {
     // Add created and the other range filters
     for (const [key, range] of Object.entries({ created, ...ranges })) {
       if (range !== undefined) {
-        queryParams.parameters!.push(...RangeConditions(key, range));
+        parameters.push(...RangeConditions(key, range));
       }
     }
 
@@ -144,13 +146,13 @@ export class ListHelper<T extends { id: string; created: number }> {
     for (const [key, value] of Object.entries(filters)) {
       if (value !== undefined && value !== null) {
         if (IsFilterCondition(value)) {
-          queryParams.parameters!.push({
+          parameters.push({
             key,
             operator: value.operator,
             value: value.value,
           });
         } else {
-          queryParams.parameters!.push({
+          parameters.push({
             key,
             operator: QueryOperators['=='],
             value,

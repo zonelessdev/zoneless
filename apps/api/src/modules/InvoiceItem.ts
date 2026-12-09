@@ -10,6 +10,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import type { CustomerModule } from './Customer';
 import type { PriceModule } from './Price';
@@ -459,7 +460,11 @@ export class InvoiceItemModule {
 
     const unitAmount =
       priceData.unit_amount ??
-      Math.round(ParseDecimalAmount(priceData.unit_amount_decimal!));
+      Math.round(
+        ParseDecimalAmount(
+          Present(priceData.unit_amount_decimal, 'The amount of the price')
+        )
+      );
     const unitAmountDecimal =
       priceData.unit_amount_decimal ?? String(unitAmount);
 
@@ -663,7 +668,10 @@ export class InvoiceItemModule {
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    const customer = await this.customerModule!.GetCustomer(customerId);
+    const customer = await Present(
+      this.customerModule,
+      'The customer module'
+    ).GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
       throw new AppError(
         ERRORS.CUSTOMER_NOT_FOUND.message,

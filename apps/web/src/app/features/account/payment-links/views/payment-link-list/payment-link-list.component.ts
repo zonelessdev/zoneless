@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
@@ -37,7 +38,7 @@ export class PaymentLinkListComponent implements OnInit, OnDestroy {
   readonly actions = inject(PaymentLinkActionsService);
   private sub?: Subscription;
   @ViewChild('paymentLinksList')
-  paymentLinksList?: PaginatedListComponent<any>;
+  paymentLinksList?: AnyPaginatedList;
 
   paymentLinkColumns: PaginatedListColumn[] = [
     {

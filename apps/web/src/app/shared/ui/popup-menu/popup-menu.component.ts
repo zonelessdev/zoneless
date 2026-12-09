@@ -14,12 +14,14 @@ export interface PopupMenuAction {
   description?: string;
   /** Optional section heading rendered above this item when it changes */
   section?: string;
+  // These three are written as methods so that an action can name the kind
+  // of item it takes: the menu hands on whatever item it was given.
   /** Action to perform when the action is clicked */
-  action: (item: any) => void;
+  action(item: unknown): void;
   /** Optional predicate to disable the action for a given item */
-  disabled?: (item: any) => boolean;
+  disabled?(item: unknown): boolean;
   /** Optional predicate to hide the action for a given item */
-  hidden?: (item: any) => boolean;
+  hidden?(item: unknown): boolean;
   /** Style the action as destructive (red) */
   destructive?: boolean;
   /** Show an external-link affordance next to the title */
@@ -35,7 +37,7 @@ export interface PopupMenuAction {
 })
 export class PopupMenuComponent {
   @Input() actions: PopupMenuAction[] = [];
-  @Input() item: any;
+  @Input() item: unknown;
   @Input() highlightIcon = false;
 
   menuOpen: WritableSignal<boolean> = signal(false);
@@ -54,7 +56,7 @@ export class PopupMenuComponent {
   OnActionClick(
     event: Event,
     action: PopupMenuAction,
-    item: any,
+    item: unknown,
     isDisabled: boolean
   ): void {
     event.stopPropagation();

@@ -382,3 +382,6 @@ export class PaginatedListComponent<T extends ListItem>
     return String(total);
   }
 }
+
+/** A list held by code that does not need to know what kind of item it lists. */
+export type AnyPaginatedList = PaginatedListComponent<ListItem>;

@@ -6,6 +6,7 @@
  */
 
 import { ClientSession } from 'mongoose';
+import { Present } from '../utils/Present';
 import { Database } from './Database';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
@@ -494,7 +495,7 @@ export class PayoutModule {
           session
         );
 
-        return updatedPayout!;
+        return Present(updatedPayout, 'The payout');
       }
     );
 

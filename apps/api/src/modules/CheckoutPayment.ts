@@ -7,6 +7,7 @@
  */
 
 import { ClientSession } from 'mongoose';
+import { Present } from '../utils/Present';
 import { Database } from './Database';
 import { AccountModule } from './Account';
 import { CheckoutSessionModule } from './CheckoutSession';
@@ -306,7 +307,7 @@ export class CheckoutPaymentModule {
         : await this.solana.BuildCheckoutPaymentTransaction(
             payerWallet,
             merchantWallet.wallet_address,
-            session.amount_total!,
+            Present(session.amount_total, 'The total of the session'),
             session.id,
             { feeSponsored }
           );
@@ -316,7 +317,7 @@ export class CheckoutPaymentModule {
     return {
       object: 'checkout.payment_transaction',
       checkout_session: session.id,
-      amount_total: session.amount_total!,
+      amount_total: Present(session.amount_total, 'The total of the session'),
       currency: session.currency,
       merchant_wallet_address: merchantWallet.wallet_address,
       ...prepared,
@@ -565,7 +566,7 @@ export class CheckoutPaymentModule {
 
     const verification = await this.solana.VerifyCheckoutPayment(signature, {
       merchantWalletAddress: merchantWallet.wallet_address,
-      amountInCents: session.amount_total!,
+      amountInCents: Present(session.amount_total, 'The total of the session'),
       checkoutSessionId: session.id,
     });
 
@@ -573,7 +574,7 @@ export class CheckoutPaymentModule {
       const failureMessage =
         verification.failure_reason || 'Payment verification failed';
       const failedCharge = await this.CreateCheckoutCharge(session, {
-        amount: session.amount_total!,
+        amount: Present(session.amount_total, 'The total of the session'),
         signature,
         payerAddress: verification.payer_address,
         outcome: 'failed',
@@ -781,7 +782,9 @@ export class CheckoutPaymentModule {
           planPda: price.subscription_plan_pda,
           subscriptionPda: subscriptionDelegationPda,
           destinationWallet: merchantWallet.wallet_address,
-          amountCents: price.unit_amount ?? session.amount_total!,
+          amountCents:
+            price.unit_amount ??
+            Present(session.amount_total, 'The total of the session'),
         });
         collectionSignature = collection.signature;
       } catch (error) {
@@ -815,7 +818,9 @@ export class CheckoutPaymentModule {
             quantity: session.line_items?.data?.[0]?.quantity ?? 1,
           },
         ],
-        ...(hasTrial ? { trial_period_days: trialPeriodDays! } : {}),
+        ...(hasTrial && trialPeriodDays
+          ? { trial_period_days: trialPeriodDays }
+          : {}),
         default_payment_method: subscriberWallet,
         metadata: {
           checkout_session: session.id,

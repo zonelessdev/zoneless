@@ -10,6 +10,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { AccountModule } from './Account';
 import { PersonModule } from './Person';
@@ -471,7 +472,10 @@ export class IdentityVerificationSessionModule {
     }
 
     await this.db.Update('VerificationSessions', session.id, update);
-    const updated = (await this.Get(session.id))!;
+    const updated = Present(
+      await this.Get(session.id),
+      'The verification session'
+    );
 
     const person = await this.personModule.GetPerson(session.related_person);
     if (person) {

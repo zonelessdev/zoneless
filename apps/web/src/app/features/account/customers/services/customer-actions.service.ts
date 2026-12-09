@@ -56,7 +56,7 @@ export class CustomerActionsService {
     this.events$.next(event);
   }
 
-  OpenCreate(productId?: string): void {
+  OpenCreate(): void {
     this.panelMode.set('create');
     this.customerToEdit.set(null);
     this.panelShowErrors.set(false);

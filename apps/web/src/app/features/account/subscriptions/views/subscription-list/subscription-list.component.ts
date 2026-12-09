@@ -9,6 +9,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import {
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
@@ -38,7 +39,7 @@ export class SubscriptionListComponent implements OnInit, OnDestroy {
   private readonly metaService = inject(MetaService);
   private readonly actions = inject(SubscriptionActionsService);
   @ViewChild('subscriptionsList')
-  subscriptionsList?: PaginatedListComponent<any>;
+  subscriptionsList?: AnyPaginatedList;
 
   private sub?: RxSubscription;
 

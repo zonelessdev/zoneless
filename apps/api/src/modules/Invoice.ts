@@ -11,6 +11,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import type { CustomerModule } from './Customer';
@@ -165,7 +166,7 @@ export class InvoiceModule {
       );
     } else {
       const customer = await this.RequireCustomer(
-        validatedInput.customer!,
+        Present(validatedInput.customer, 'The customer of the invoice'),
         platformAccountId
       );
       invoice = this.InvoiceObject(platformAccountId, validatedInput, customer);
@@ -488,7 +489,10 @@ export class InvoiceModule {
       );
       updatePayload.confirmation_secret = {
         type: 'payment_intent',
-        client_secret: paymentIntent.client_secret!,
+        client_secret: Present(
+          paymentIntent.client_secret,
+          'The client secret of the payment intent'
+        ),
       };
       updatePayload.payments = {
         object: 'list',
@@ -896,7 +900,9 @@ export class InvoiceModule {
    * older ones, and totals the invoice again.
    */
   async AddInvoiceItemLine(item: InvoiceItemType): Promise<void> {
-    const invoice = await this.RequireInvoice(ExpandableId(item.invoice)!);
+    const invoice = await this.RequireInvoice(
+      Present(ExpandableId(item.invoice), 'The invoice of the invoice item')
+    );
     await this.SaveLines(invoice, [
       this.BuildLineItemFromInvoiceItem(item, invoice.id),
       ...invoice.lines.data,
@@ -937,16 +943,19 @@ export class InvoiceModule {
     customerId: string,
     invoice: InvoiceType
   ): Promise<void> {
-    const pending = await this.invoiceItemModule!.ListAllPendingInvoiceItems(
-      platformAccountId,
-      customerId
-    );
+    const pending = await Present(
+      this.invoiceItemModule,
+      'The invoice item module'
+    ).ListAllPendingInvoiceItems(platformAccountId, customerId);
 
     if (pending.length === 0) {
       return;
     }
 
-    await this.invoiceItemModule!.AttachInvoiceItems(
+    await Present(
+      this.invoiceItemModule,
+      'The invoice item module'
+    ).AttachInvoiceItems(
       pending.map((item) => item.id),
       invoice.id
     );
@@ -1029,7 +1038,10 @@ export class InvoiceModule {
     platformAccountId: string,
     input: CreateInvoiceInput
   ): Promise<InvoiceType> {
-    const sourceId = input.from_invoice!.invoice;
+    const sourceId = Present(
+      input.from_invoice,
+      'The invoice to revise'
+    ).invoice;
     const source = await this.RequireInvoice(sourceId);
 
     if (source.platform_account !== platformAccountId) {
@@ -1502,7 +1514,10 @@ export class InvoiceModule {
       );
     }
 
-    const customerId = ExpandableId(invoice.customer)!;
+    const customerId = Present(
+      ExpandableId(invoice.customer),
+      'The customer of the invoice'
+    );
 
     const subscriptionId = ExpandableId(
       invoice.parent?.subscription_details?.subscription
@@ -1735,7 +1750,10 @@ export class InvoiceModule {
       throw new Error('Subscription has no items to collect');
     }
 
-    const priceId = ExpandableId(items[0].price)!;
+    const priceId = Present(
+      ExpandableId(items[0].price),
+      'The price of the subscription item'
+    );
     const price = await this.ResolvePrice(
       subscription.platform_account,
       priceId

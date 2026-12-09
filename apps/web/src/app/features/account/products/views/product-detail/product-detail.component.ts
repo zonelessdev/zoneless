@@ -17,6 +17,7 @@ import { ProductActionsHostComponent } from '../../components/product-actions-ho
 import {
   PopupMenuAction,
   PopupMenuComponent,
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
   CopyTextComponent,
@@ -58,7 +59,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   readonly MetadataToArray = MetadataToArray;
   readonly FormatIntervalPerLabel = FormatIntervalPerLabel;
 
-  @ViewChild('pricesList') pricesList?: PaginatedListComponent<any>;
+  @ViewChild('pricesList') pricesList?: AnyPaginatedList;
 
   product: WritableSignal<Product | null> = signal(null);
   loading: WritableSignal<boolean> = signal(false);

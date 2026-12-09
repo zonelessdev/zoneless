@@ -10,6 +10,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { CustomerModule } from './Customer';
 import { PriceModule } from './Price';
@@ -135,7 +136,7 @@ export class SubscriptionModule {
     }
 
     const customer = await this.RequireCustomer(
-      validatedInput.customer!,
+      Present(validatedInput.customer, 'The customer of the subscription'),
       platformAccountId
     );
 
@@ -850,7 +851,7 @@ export class SubscriptionModule {
       await this.eventService.Emit(
         'customer.subscription.updated',
         platformAccountId,
-        updatedSubscription!
+        Present(updatedSubscription, 'The subscription')
       );
     }
 
@@ -906,11 +907,11 @@ export class SubscriptionModule {
       await this.eventService.Emit(
         'customer.subscription.updated',
         platformAccountId,
-        updatedSubscription!
+        Present(updatedSubscription, 'The subscription')
       );
     }
 
-    return updated!;
+    return Present(updated, 'The subscription item');
   }
 
   async DeleteSubscriptionItem(
@@ -940,7 +941,7 @@ export class SubscriptionModule {
       await this.eventService.Emit(
         'customer.subscription.updated',
         platformAccountId,
-        updatedSubscription!
+        Present(updatedSubscription, 'The subscription')
       );
     }
 
