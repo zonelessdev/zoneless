@@ -30,6 +30,7 @@ export const ErrorHandler = (
       error: {
         message: err.message,
         type: err.type,
+        ...(err.code && { code: err.code }),
         // Include request ID for tracing in production
         ...(isProduction && { request_id: req.headers['x-request-id'] }),
       },

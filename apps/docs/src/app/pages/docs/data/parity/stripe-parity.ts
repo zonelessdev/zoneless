@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 8.4,
+    percent: 8.5,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 106, of: 2389 },
+    checked: { have: 110, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   gapReasons: {
@@ -43,6 +43,36 @@ export const STRIPE_PARITY: Parity = {
             },
           ],
           behaviours: [
+            {
+              subject: 'A payment intent that has been cancelled',
+              name: 'is cancelled, for the reason it was given',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been cancelled',
+              name: 'keeps metadata it is given afterwards',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been cancelled',
+              name: 'keeps a description it is given afterwards',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been cancelled',
+              name: 'cannot have its amount changed',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been cancelled',
+              name: 'cannot be cancelled a second time',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
             {
               subject:
                 'A payment for a connected account, with a fee for the platform',
@@ -116,7 +146,13 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A payment intent that has been paid',
               name: 'keeps metadata it is given afterwards',
-              state: 'gap',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'keeps a description it is given afterwards',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -134,7 +170,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A payment intent that has been paid',
               name: 'gives the code payment_intent_unexpected_state when its cancelling is refused',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
           ],
@@ -159,6 +195,8 @@ export const STRIPE_PARITY: Parity = {
                 'radar_options.referrer',
               ],
               parameters: 107,
+              checked: true,
+              checkedParameters: ['amount', 'currency'],
             },
             {
               method: 'GET',
@@ -179,7 +217,7 @@ export const STRIPE_PARITY: Parity = {
               ],
               parameters: 84,
               checked: true,
-              checkedParameters: ['amount', 'metadata'],
+              checkedParameters: ['amount', 'description', 'metadata'],
             },
             {
               method: 'GET',
@@ -198,6 +236,7 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               parameters: 3,
               checked: true,
+              checkedParameters: ['cancellation_reason'],
             },
             {
               method: 'POST',
@@ -277,7 +316,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'The charge of a payment that succeeded',
               name: 'gives the code charge_already_captured when a second capture is refused',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -2116,7 +2155,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A connected account that is deleted',
               name: 'is refused as one the platform has no access to',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
