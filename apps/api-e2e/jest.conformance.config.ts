@@ -12,6 +12,8 @@ export default {
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/conformance/**/*.spec.ts'],
   setupFilesAfterEnv: ['<rootDir>/src/support/conformance-setup.ts'],
+  // A test's setup can be a dozen requests to Stripe, each a round trip.
+  testTimeout: 30000,
   transform: {
     '^.+\\.[tj]s$': [
       'ts-jest',
