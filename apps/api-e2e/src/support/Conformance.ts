@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import Stripe from 'stripe';
@@ -22,7 +23,10 @@ export async function ConformanceClient(name: string): Promise<Stripe> {
     const platform = await CreatePlatform(name);
     return StripeClient(platform.apiKey);
   }
+  return StripeTestMode();
+}
 
+function StripeTestMode(): Stripe {
   const key = process.env.STRIPE_TEST_KEY ?? '';
   if (!/^(sk|rk)_test_/.test(key)) {
     throw new Error(
@@ -44,30 +48,187 @@ export const REQUEST_LOG = join(
   '../../../../dist/conformance/requests.jsonl'
 );
 
+const unrecorded = new AsyncLocalStorage<true>();
+
+/**
+ * Makes requests that are no part of what a test checks: those that pay on
+ * one side in a way the other side does not have, and those that clear up
+ * after a run. They are left out of what the page counts as checked.
+ */
+function Unrecorded<T>(work: () => Promise<T>): Promise<T> {
+  return unrecorded.run(true, work);
+}
+
+/** What a run leaves in Stripe's test mode, by the path that creates it. */
+const LEFT_BEHIND: Record<string, (stripe: Stripe, id: string) => unknown> = {
+  // Deleting a customer cancels its subscriptions too.
+  '/v1/customers': (stripe, id) => stripe.customers.del(id),
+  // A product that has a price cannot be deleted, so it is archived.
+  '/v1/products': (stripe, id) => stripe.products.update(id, { active: false }),
+};
+const leftBehind: { path: string; id: string }[] = [];
+
 /**
  * Sends a request to Stripe and notes which test made it, to which endpoint
  * and with which parameters: what the page on Stripe parity counts as
- * checked. Nothing of what was sent or returned is kept but those names.
+ * checked. Nothing of what was sent or returned is kept but those names,
+ * and the ID of what has to be cleared up when the run ends.
  */
 const LoggedFetch: typeof fetch = async (input, init) => {
   const url = new URL(String(input));
-  const sent = new URLSearchParams(
-    typeof init?.body === 'string' ? init.body : ''
-  );
-  const request = ConformanceRequest(init?.method ?? 'GET', url.pathname, [
-    ...url.searchParams.keys(),
-    ...sent.keys(),
-  ]);
-  mkdirSync(dirname(REQUEST_LOG), { recursive: true });
-  appendFileSync(
-    REQUEST_LOG,
-    `${JSON.stringify({
-      test: relative(CONFORMANCE_ROOT, expect.getState().testPath ?? ''),
-      ...request,
-    })}\n`
-  );
-  return fetch(input, init);
+  const method = init?.method ?? 'GET';
+  if (!unrecorded.getStore()) {
+    const sent = new URLSearchParams(
+      typeof init?.body === 'string' ? init.body : ''
+    );
+    const request = ConformanceRequest(method, url.pathname, [
+      ...url.searchParams.keys(),
+      ...sent.keys(),
+    ]);
+    mkdirSync(dirname(REQUEST_LOG), { recursive: true });
+    appendFileSync(
+      REQUEST_LOG,
+      `${JSON.stringify({
+        test: relative(CONFORMANCE_ROOT, expect.getState().testPath ?? ''),
+        ...request,
+      })}\n`
+    );
+  }
+
+  const response = await fetch(input, init);
+  if (method === 'POST' && response.ok && url.pathname in LEFT_BEHIND) {
+    const { id } = await response.clone().json();
+    leftBehind.push({ path: url.pathname, id });
+  }
+  return response;
 };
+
+/**
+ * Removes from Stripe's test mode what the tests of a file created there, so
+ * that runs do not fill the account. Stripe keeps a payment and an invoice
+ * for good; the customer they belonged to is deleted.
+ */
+export async function ClearUpStripe(): Promise<void> {
+  if (!AGAINST_STRIPE || leftBehind.length === 0) {
+    return;
+  }
+  const stripe = StripeTestMode();
+  await Unrecorded(() =>
+    Promise.allSettled(
+      leftBehind.splice(0).map(({ path, id }) => LEFT_BEHIND[path](stripe, id))
+    )
+  );
+}
+
+/**
+ * Reads something until it is `ready`, for what Stripe fills in a moment
+ * after the request that causes it, such as the balance transaction of a
+ * charge. Gives back the last reading if it never is, for the test to fail on.
+ */
+export async function Eventually<T>(
+  read: () => Promise<T>,
+  ready: (value: T) => boolean
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const value = await read();
+    if (ready(value) || attempt === 10) {
+      return value;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+}
+
+const PAID_URL = 'https://example.com/paid';
+
+/** Has the buyer of a Checkout Session pay it, as the API's test mode allows. */
+async function CompleteCheckout(
+  stripe: Stripe,
+  session: Stripe.Checkout.Session
+): Promise<Stripe.Checkout.Session> {
+  const completed = await stripe.rawRequest(
+    'POST',
+    `/v1/test_helpers/checkout/sessions/${session.id}/complete`,
+    { email: 'payer@example.com' }
+  );
+  return completed as unknown as Stripe.Checkout.Session;
+}
+
+/**
+ * A payment that has succeeded. The two sides take one in different ways,
+ * and a test of what follows a payment does not care which: Stripe is paid
+ * with its test card, and the API through a Checkout Session that its test
+ * mode completes. What comes back is the payment intent, read from the side
+ * it is on.
+ */
+export async function Pay(
+  stripe: Stripe,
+  payment: { amount: number; customer?: string }
+): Promise<Stripe.PaymentIntent> {
+  if (AGAINST_STRIPE) {
+    return Unrecorded(() =>
+      stripe.paymentIntents.create({
+        amount: payment.amount,
+        currency: CURRENCY,
+        customer: payment.customer,
+        payment_method: 'pm_card_visa',
+        // Keeps the card from needing a page to return to.
+        automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
+        confirm: true,
+      })
+    );
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    customer: payment.customer,
+    line_items: [
+      {
+        price_data: {
+          currency: CURRENCY,
+          unit_amount: payment.amount,
+          product_data: { name: 'Payment' },
+        },
+        quantity: 1,
+      },
+    ],
+    success_url: PAID_URL,
+  });
+  const completed = await CompleteCheckout(stripe, session);
+  return stripe.paymentIntents.retrieve(completed.payment_intent as string);
+}
+
+/**
+ * A subscription of a customer who can pay for it, whose first payment has
+ * been taken. Stripe charges a test card kept for the customer, and the API
+ * collects under what the customer authorises in a Checkout Session.
+ */
+export async function Subscribe(
+  stripe: Stripe,
+  subscription: { customer: string; price: string }
+): Promise<Stripe.Subscription> {
+  const { customer, price } = subscription;
+  if (AGAINST_STRIPE) {
+    return Unrecorded(async () => {
+      const card = await stripe.paymentMethods.attach('pm_card_visa', {
+        customer,
+      });
+      return stripe.subscriptions.create({
+        customer,
+        items: [{ price }],
+        default_payment_method: card.id,
+      });
+    });
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    mode: 'subscription',
+    customer,
+    line_items: [{ price, quantity: 1 }],
+    success_url: PAID_URL,
+  });
+  const completed = await CompleteCheckout(stripe, session);
+  return stripe.subscriptions.retrieve(completed.subscription as string);
+}
 
 /**
  * A test of something the API does not do yet. Against Stripe it has to

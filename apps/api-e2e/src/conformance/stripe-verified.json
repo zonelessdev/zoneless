@@ -1,6 +1,29 @@
 {
+  "charges/paid.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "e6baf1c6aae32a33",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/balance_transactions/{}",
+        "parameters": []
+      },
+      {
+        "method": "GET",
+        "path": "/v1/charges",
+        "parameters": ["customer", "payment_intent"]
+      },
+      {
+        "method": "GET",
+        "path": "/v1/charges/{}",
+        "parameters": ["expand", "expand[]"]
+      },
+      { "method": "POST", "path": "/v1/charges/{}/capture", "parameters": [] },
+      { "method": "POST", "path": "/v1/customers", "parameters": ["name"] }
+    ]
+  },
   "invoices/invoice-items.spec.ts": {
-    "checked": "2026-12-08",
+    "checked": "2026-12-09",
     "hash": "9dd18712d0fe84af",
     "requests": [
       { "method": "GET", "path": "/v1/invoices/{}", "parameters": [] },
@@ -21,8 +44,74 @@
       }
     ]
   },
+  "payment-intents/paid.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "7603084ea9150213",
+    "requests": [
+      { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
+      {
+        "method": "GET",
+        "path": "/v1/payment_intents",
+        "parameters": ["customer"]
+      },
+      { "method": "GET", "path": "/v1/payment_intents/{}", "parameters": [] },
+      {
+        "method": "POST",
+        "path": "/v1/customers",
+        "parameters": ["email", "name"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/payment_intents/{}",
+        "parameters": ["amount", "metadata", "metadata.order"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/payment_intents/{}/cancel",
+        "parameters": []
+      }
+    ]
+  },
+  "subscriptions/paid.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "224320b498faf68f",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/subscriptions",
+        "parameters": ["customer"]
+      },
+      {
+        "method": "GET",
+        "path": "/v1/subscriptions/{}",
+        "parameters": ["expand", "expand[]"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/customers",
+        "parameters": ["email", "name"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/prices",
+        "parameters": [
+          "currency",
+          "product",
+          "recurring",
+          "recurring.interval",
+          "unit_amount"
+        ]
+      },
+      { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+      {
+        "method": "POST",
+        "path": "/v1/subscriptions/{}",
+        "parameters": ["cancel_at_period_end"]
+      }
+    ]
+  },
   "subscriptions/trial.spec.ts": {
-    "checked": "2026-12-08",
+    "checked": "2026-12-09",
     "hash": "589ed523cdb5a091",
     "requests": [
       { "method": "DELETE", "path": "/v1/subscriptions/{}", "parameters": [] },

@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 8,
+    percent: 8.1,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 21, of: 2389 },
+    checked: { have: 32, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   areas: [
@@ -28,12 +28,70 @@ export const STRIPE_PARITY: Parity = {
             'capture_method is stored, and a payment is always captured at once.',
             'receipt_email is stored, and no receipt is sent.',
           ],
+          behaviours: [
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'has succeeded',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'has received the whole of its amount',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'belongs to the customer who paid',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'names the charge that paid it',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'cannot have its amount changed',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'keeps metadata it is given afterwards',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'is the only payment intent of its customer',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'can no longer be cancelled',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent that has been paid',
+              name: 'gives the code payment_intent_unexpected_state when its cancelling is refused',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+          ],
           endpoints: [
             {
               method: 'GET',
               path: '/v1/payment_intents',
               supported: true,
               parameters: 12,
+              checked: true,
+              checkedParameters: ['customer'],
             },
             {
               method: 'POST',
@@ -53,6 +111,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/payment_intents/{intent}',
               supported: true,
               parameters: 3,
+              checked: true,
             },
             {
               method: 'POST',
@@ -65,6 +124,8 @@ export const STRIPE_PARITY: Parity = {
                 'payment_details.lodging_data',
               ],
               parameters: 84,
+              checked: true,
+              checkedParameters: ['amount', 'metadata'],
             },
             {
               method: 'GET',
@@ -82,6 +143,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/payment_intents/{intent}/cancel',
               supported: true,
               parameters: 3,
+              checked: true,
             },
             {
               method: 'POST',
@@ -107,12 +169,70 @@ export const STRIPE_PARITY: Parity = {
             'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
             'A charge has no refunds, and its refunds list is always empty.',
           ],
+          behaviours: [
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'is paid, captured and succeeded',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'is for the whole amount, with nothing refunded',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'belongs to the customer who paid',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'is listed among the charges of its customer',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'is listed among the charges of its payment intent',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'has a balance transaction for its amount, less the fee',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'has a balance transaction in the reporting category of charges',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'cannot be captured a second time',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment that succeeded',
+              name: 'gives the code charge_already_captured when a second capture is refused',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+          ],
           endpoints: [
             {
               method: 'GET',
               path: '/v1/charges',
               supported: true,
               parameters: 13,
+              checked: true,
+              checkedParameters: ['customer', 'payment_intent'],
             },
             {
               method: 'POST',
@@ -126,6 +246,8 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/charges/{charge}',
               supported: true,
               parameters: 2,
+              checked: true,
+              checkedParameters: ['expand', 'expand[]'],
             },
             {
               method: 'POST',
@@ -139,6 +261,7 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               missingParameters: ['application_fee'],
               parameters: 10,
+              checked: true,
             },
             { method: 'GET', path: '/v1/charges/search', supported: false },
           ],
@@ -542,22 +665,70 @@ export const STRIPE_PARITY: Parity = {
           ],
           behaviours: [
             {
+              subject: 'A subscription whose first payment has been taken',
+              name: 'is active',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A subscription whose first payment has been taken',
+              name: 'has a first period of a month, which began when it was created',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A subscription whose first payment has been taken',
+              name: 'has a paid invoice for the first period',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A subscription whose first payment has been taken',
+              name: 'bills that invoice automatically, as one line for the period',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A subscription whose first payment has been taken',
+              name: 'is the only subscription of its customer',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A paid subscription set to cancel when its period ends',
+              name: 'stays active until then',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A paid subscription set to cancel when its period ends',
+              name: 'is to be cancelled at the end of the period it has paid for',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A paid subscription set to cancel when its period ends',
+              name: 'goes on as before when the cancellation is taken back',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
               subject: 'A subscription that starts with a trial',
               name: 'is trialing for the days it was given',
               state: 'verified',
-              checked: '2026-12-08',
+              checked: '2026-12-09',
             },
             {
               subject: 'A subscription that starts with a trial',
               name: 'ends its first period when the trial ends',
               state: 'verified',
-              checked: '2026-12-08',
+              checked: '2026-12-09',
             },
             {
               subject: 'A subscription that starts with a trial',
               name: 'takes no payment while the trial lasts',
               state: 'verified',
-              checked: '2026-12-08',
+              checked: '2026-12-09',
             },
           ],
           endpoints: [
@@ -598,6 +769,8 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/subscriptions',
               supported: true,
               parameters: 28,
+              checked: true,
+              checkedParameters: ['customer'],
             },
             {
               method: 'POST',
@@ -630,6 +803,8 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/subscriptions/{subscription_exposed_id}',
               supported: true,
               parameters: 2,
+              checked: true,
+              checkedParameters: ['expand', 'expand[]'],
             },
             {
               method: 'POST',
@@ -642,6 +817,8 @@ export const STRIPE_PARITY: Parity = {
                 'trial_settings.end_behavior.billing_cycle_anchor',
               ],
               parameters: 131,
+              checked: true,
+              checkedParameters: ['cancel_at_period_end'],
             },
             {
               method: 'POST',
@@ -720,13 +897,13 @@ export const STRIPE_PARITY: Parity = {
               subject: 'An invoice item created for a draft invoice',
               name: 'leaves the invoice a draft',
               state: 'verified',
-              checked: '2026-12-08',
+              checked: '2026-12-09',
             },
             {
               subject: 'An invoice item created for a draft invoice',
               name: 'adds its amount to what the invoice is due',
               state: 'gap',
-              checked: '2026-12-08',
+              checked: '2026-12-09',
             },
           ],
           endpoints: [
@@ -2024,6 +2201,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/balance_transactions/{id}',
               supported: true,
               parameters: 2,
+              checked: true,
             },
             {
               method: 'GET',

@@ -11,6 +11,7 @@ export default {
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/conformance/**/*.spec.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/support/conformance-setup.ts'],
   transform: {
     '^.+\\.[tj]s$': [
       'ts-jest',
