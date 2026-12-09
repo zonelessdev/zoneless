@@ -297,7 +297,7 @@ describe('InvoiceItemModule', () => {
           limit: 25,
           filters: expect.objectContaining({
             customer: 'cus_z_1',
-            invoice: null,
+            invoice: { operator: QueryOperators['=='], value: null },
           }),
         })
       );

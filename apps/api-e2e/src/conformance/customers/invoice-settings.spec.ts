@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { ConformanceClient, Gap } from '../../support/Conformance';
+import { ConformanceClient } from '../../support/Conformance';
 
 const FOOTER = 'Payable within thirty days.';
 const FIELD = { name: 'Purchase order', value: 'PO-4471' };
@@ -22,11 +22,11 @@ describe('A customer with invoice settings', () => {
     });
   });
 
-  Gap('gives its footer to a new invoice', () => {
+  it('gives its footer to a new invoice', () => {
     expect(invoice.footer).toBe(FOOTER);
   });
 
-  Gap('gives its custom fields to a new invoice', () => {
+  it('gives its custom fields to a new invoice', () => {
     expect(invoice.custom_fields).toEqual([FIELD]);
   });
 });

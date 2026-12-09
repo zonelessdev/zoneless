@@ -82,7 +82,7 @@ describe('A subscription whose first payment has been taken', () => {
     });
   });
 
-  Gap('leaves no invoice item pending for its customer', async () => {
+  it('leaves no invoice item pending for its customer', async () => {
     const { data } = await stripe.invoiceItems.list({
       customer: customer.id,
       pending: true,

@@ -265,7 +265,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'The charge of a payment that succeeded',
               name: 'has a balance transaction in the reporting category of charges',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -689,13 +689,13 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A customer with invoice settings',
               name: 'gives its footer to a new invoice',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
               subject: 'A customer with invoice settings',
               name: 'gives its custom fields to a new invoice',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
           ],
@@ -985,7 +985,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A subscription whose first payment has been taken',
               name: 'leaves no invoice item pending for its customer',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -1232,6 +1232,27 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'An invoice item created for a draft invoice',
               name: 'adds its amount to what the invoice is due',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'An invoice that takes in the pending items of its customer',
+              name: 'is for what was pending when it was created',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'An invoice that takes in the pending items of its customer',
+              name: 'leaves out an item that is already on another invoice',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'An invoice that takes in the pending items of its customer',
+              name: 'leaves no item pending afterwards',
               state: 'verified',
               checked: '2026-12-09',
             },

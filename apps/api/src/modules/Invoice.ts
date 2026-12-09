@@ -240,7 +240,8 @@ export class InvoiceModule {
       confirmation_secret: null,
       created: now,
       currency: 'usdc',
-      custom_fields: input.custom_fields ?? null,
+      custom_fields:
+        input.custom_fields ?? customer.invoice_settings?.custom_fields ?? null,
       customer: customer.id,
       customer_account: input.customer_account ?? null,
       customer_address: customer.address,
@@ -261,7 +262,7 @@ export class InvoiceModule {
           : null,
       effective_at: input.effective_at ?? null,
       ending_balance: null,
-      footer: input.footer ?? null,
+      footer: input.footer ?? customer.invoice_settings?.footer ?? null,
       from_invoice: null,
       hosted_invoice_url: null,
       invoice_pdf: null,

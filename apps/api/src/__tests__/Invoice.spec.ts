@@ -191,6 +191,27 @@ describe('InvoiceModule', () => {
   });
 
   describe('CreateInvoice', () => {
+    it('should take its footer and custom fields from the customer, unless given its own', async () => {
+      const settings = {
+        footer: 'Payable within thirty days.',
+        custom_fields: [{ name: 'Purchase order', value: 'PO-4471' }],
+      };
+      customerModule.GetCustomer.mockResolvedValue(
+        MockCustomer({ invoice_settings: settings }) as never
+      );
+
+      const inherited = await module.CreateInvoice(PLATFORM, {
+        customer: CUSTOMER_ID,
+      });
+      const own = await module.CreateInvoice(PLATFORM, {
+        customer: CUSTOMER_ID,
+        footer: 'Thank you.',
+      });
+
+      expect(inherited).toMatchObject(settings);
+      expect(own.footer).toBe('Thank you.');
+    });
+
     it('should persist a draft invoice and emit invoice.created', async () => {
       const invoice = await module.CreateInvoice(PLATFORM, {
         customer: CUSTOMER_ID,
