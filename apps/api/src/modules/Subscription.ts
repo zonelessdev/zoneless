@@ -508,6 +508,24 @@ export class SubscriptionModule {
   }
 
   /**
+   * Cancels every subscription a customer still has, as deleting the
+   * customer does, so that none goes on being billed.
+   */
+  async CancelForCustomer(customerId: string): Promise<void> {
+    const subscriptions = await this.db.Find<SubscriptionType>(
+      'Subscriptions',
+      'customer',
+      customerId
+    );
+    const ended = ['canceled', 'incomplete_expired'];
+    for (const subscription of subscriptions) {
+      if (!ended.includes(subscription.status)) {
+        await this.CancelSubscription(subscription.id);
+      }
+    }
+  }
+
+  /**
    * Cancel a subscription immediately.
    * Off-chain stop-collect: billing will no longer pull; the Solana
    * delegation PDA is left in place until a later customer-signed revoke.

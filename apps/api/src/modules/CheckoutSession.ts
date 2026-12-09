@@ -35,6 +35,7 @@ import { NormalizeStoredAfterCompletion } from '../utils/AfterCompletion';
 import { AssertRecurringQuantity } from '../utils/RecurringQuantity';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
+import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
 
 const DEFAULT_EXPIRY_SECONDS = 24 * 60 * 60; // Sessions expire after 24 hours by default
@@ -1018,7 +1019,7 @@ export class CheckoutSessionModule {
     metadata: Record<string, string>,
     description: string | null
   ): CheckoutSessionLineItem {
-    const amount = (price.unit_amount ?? 0) * quantity;
+    const amount = PriceAmount(price, quantity);
     return {
       id,
       object: 'item',

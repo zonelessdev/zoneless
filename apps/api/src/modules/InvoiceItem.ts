@@ -34,6 +34,7 @@ import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
+import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
 
 type ResolvedPricing = {
@@ -434,7 +435,7 @@ export class InvoiceItemModule {
     }
 
     return {
-      amount: Math.round(unitAmount * quantity),
+      amount: PriceAmount(price, quantity),
       currency: 'usdc',
       pricing: {
         price_details: {

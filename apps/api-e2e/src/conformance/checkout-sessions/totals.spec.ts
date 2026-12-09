@@ -90,7 +90,7 @@ describe('A Checkout Session for 25 of a price sold in tens', () => {
     });
   });
 
-  Gap('charges for three tens', () => {
+  it('charges for three tens', () => {
     expect(session.amount_total).toBe(3 * 900);
   });
 });

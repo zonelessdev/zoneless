@@ -1,4 +1,4 @@
-import { TransferModule } from '../modules/Transfer';
+import { LeftOfSourceTransaction, TransferModule } from '../modules/Transfer';
 import { Database } from '../modules/Database';
 import { Transfer } from '@zoneless/shared-types';
 import {
@@ -22,6 +22,26 @@ jest.mock('../modules/AppConfig', () => ({
     appSecret: 'test-secret',
   })),
 }));
+
+describe('LeftOfSourceTransaction', () => {
+  it('takes what was refunded and what was transferred off the charge', () => {
+    const left = LeftOfSourceTransaction(
+      { amount: 3000, amount_refunded: 500 },
+      [
+        { amount: 1000, amount_reversed: 0 },
+        { amount: 800, amount_reversed: 300 },
+      ]
+    );
+
+    expect(left).toBe(1000);
+  });
+
+  it('is the whole charge when nothing was taken from it', () => {
+    expect(
+      LeftOfSourceTransaction({ amount: 3000, amount_refunded: 0 }, [])
+    ).toBe(3000);
+  });
+});
 
 describe('TransferModule', () => {
   let module: TransferModule;

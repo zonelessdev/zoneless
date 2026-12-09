@@ -376,6 +376,80 @@ describe('InvoiceModule', () => {
     });
   });
 
+  describe('AssertTakesInvoiceItems', () => {
+    it('should take an item for a draft of the platform and the customer', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue(DraftInvoice());
+
+      await expect(
+        module.AssertTakesInvoiceItems(PLATFORM, 'in_z_test001', CUSTOMER_ID)
+      ).resolves.toBeUndefined();
+    });
+
+    it('should refuse an invoice that is no longer a draft', async () => {
+      mockDb.Get = jest
+        .fn()
+        .mockResolvedValue(DraftInvoice({ status: 'open' }));
+
+      await expect(
+        module.AssertTakesInvoiceItems(PLATFORM, 'in_z_test001')
+      ).rejects.toThrow("Cannot add an item to invoice with status 'open'");
+    });
+
+    it('should refuse the invoice of another platform or customer', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue(DraftInvoice());
+
+      await expect(
+        module.AssertTakesInvoiceItems('acct_z_other', 'in_z_test001')
+      ).rejects.toMatchObject({ statusCode: 404 });
+      await expect(
+        module.AssertTakesInvoiceItems(PLATFORM, 'in_z_test001', 'cus_z_other')
+      ).rejects.toThrow('belongs to another customer');
+    });
+  });
+
+  describe('AddInvoiceItemLine', () => {
+    it('should put the item ahead of the other lines and total the invoice again', async () => {
+      const Item = (id: string, amount: number) =>
+        ({
+          id,
+          object: 'invoiceitem',
+          amount,
+          invoice: 'in_z_test001',
+          metadata: {},
+          discounts: [],
+        } as unknown as InvoiceItem);
+      const earlier = module.BuildLineItemFromInvoiceItem(
+        Item('ii_z_earlier', 1099),
+        'in_z_test001'
+      );
+      mockDb.Get = jest.fn().mockResolvedValue(
+        DraftInvoice({
+          lines: { ...DraftInvoice().lines, data: [earlier], total_count: 1 },
+        })
+      );
+
+      await module.AddInvoiceItemLine(Item('ii_z_added', 4200));
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Invoices',
+        'in_z_test001',
+        expect.objectContaining({
+          subtotal: 5299,
+          total: 5299,
+          amount_due: 5299,
+          amount_remaining: 5299,
+          lines: expect.objectContaining({
+            total_count: 2,
+            data: [
+              expect.objectContaining({ amount: 4200 }),
+              expect.objectContaining({ amount: 1099 }),
+            ],
+          }),
+        })
+      );
+    });
+  });
+
   describe('DeleteInvoice', () => {
     it('should delete a draft and emit invoice.deleted', async () => {
       const existing = DraftInvoice();

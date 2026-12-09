@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { ConformanceClient, CURRENCY, Gap } from '../../support/Conformance';
+import { ConformanceClient, CURRENCY } from '../../support/Conformance';
 
 describe('An invoice item created for a draft invoice', () => {
   let stripe: Stripe;
@@ -29,7 +29,7 @@ describe('An invoice item created for a draft invoice', () => {
     expect(invoice.status).toBe('draft');
   });
 
-  Gap('adds its amount to what the invoice is due', () => {
+  it('adds its amount to what the invoice is due', () => {
     expect(invoice.amount_due).toBe(4200);
   });
 });

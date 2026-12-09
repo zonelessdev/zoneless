@@ -33,6 +33,7 @@ import { NormalizeStoredAfterCompletion } from '../utils/AfterCompletion';
 import { AssertRecurringQuantity } from '../utils/RecurringQuantity';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
+import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
 
 type LineItemInput = NonNullable<CreatePaymentLinkInput['line_items']>[number];
@@ -1123,7 +1124,7 @@ export class PaymentLinkModule {
     metadata: Record<string, string>,
     description: string | null
   ): CheckoutSessionLineItem {
-    const amount = (price.unit_amount ?? 0) * quantity;
+    const amount = PriceAmount(price, quantity);
     return {
       id,
       object: 'item',

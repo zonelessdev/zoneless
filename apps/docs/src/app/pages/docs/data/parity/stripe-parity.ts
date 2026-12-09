@@ -462,7 +462,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A Checkout Session for 25 of a price sold in tens',
               name: 'charges for three tens',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -683,7 +683,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A customer deleted while it has a subscription',
               name: 'has its subscription cancelled',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -1232,7 +1232,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'An invoice item created for a draft invoice',
               name: 'adds its amount to what the invoice is due',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
@@ -2524,7 +2524,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A transfer drawn on a charge',
               name: 'cannot be for more than is left of the charge',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
           ],

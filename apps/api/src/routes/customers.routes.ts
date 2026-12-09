@@ -8,6 +8,7 @@ import { ParseCreatedFilter } from '../utils/ListHelper';
 import { db } from '../modules/Database';
 import { EventService } from '../modules/EventService';
 import { CustomerModule } from '../modules/Customer';
+import { SubscriptionModule } from '../modules/Subscription';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
@@ -21,6 +22,7 @@ const router = express.Router();
 
 const eventService = new EventService(db);
 const customerModule = new CustomerModule(db, eventService);
+const subscriptionModule = new SubscriptionModule(db, eventService);
 
 /**
  * POST /v1/customers
@@ -165,6 +167,7 @@ router.delete(
 
     Logger.info('Deleting Customer', { customerId: id });
 
+    await subscriptionModule.CancelForCustomer(id);
     const result = await customerModule.DeleteCustomer(id);
 
     Logger.info('Customer deleted successfully', { customerId: id });
