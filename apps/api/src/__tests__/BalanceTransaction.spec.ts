@@ -88,6 +88,21 @@ describe('BalanceTransactionModule', () => {
       expect(txn.reporting_category).toBe('transfer');
     });
 
+    it('should report a payment with the charges, and its refund with the refunds', () => {
+      const Category = (type: 'payment' | 'payment_refund') =>
+        module.BalanceTransactionObject({
+          amount: 1000,
+          currency: 'usdc',
+          account: 'acct_z_1',
+          platformAccountId: 'acct_z_platform',
+          type,
+          status: 'available',
+        }).reporting_category;
+
+      expect(Category('payment')).toBe('charge');
+      expect(Category('payment_refund')).toBe('refund');
+    });
+
     it('should map payout-related types to payout reporting category', () => {
       const txn = module.BalanceTransactionObject({
         amount: -1000,

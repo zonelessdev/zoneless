@@ -74,22 +74,19 @@ describe('The charge of a payment that succeeded', () => {
     expect(transaction.net).toBe(AMOUNT - transaction.fee);
   });
 
-  Gap(
-    'has a balance transaction in the reporting category of charges',
-    async () => {
-      const settled = await Eventually(
-        () =>
-          stripe.charges.retrieve(charge.id, {
-            expand: ['balance_transaction'],
-          }),
-        (read) => read.balance_transaction !== null
-      );
+  it('has a balance transaction in the reporting category of charges', async () => {
+    const settled = await Eventually(
+      () =>
+        stripe.charges.retrieve(charge.id, {
+          expand: ['balance_transaction'],
+        }),
+      (read) => read.balance_transaction !== null
+    );
 
-      expect(settled.balance_transaction).toMatchObject({
-        reporting_category: 'charge',
-      });
-    }
-  );
+    expect(settled.balance_transaction).toMatchObject({
+      reporting_category: 'charge',
+    });
+  });
 
   it('cannot be captured a second time', async () => {
     await expect(stripe.charges.capture(charge.id)).rejects.toMatchObject({

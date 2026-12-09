@@ -191,6 +191,11 @@ export class BalanceTransactionModule {
       reportingCategory = 'payout';
     } else if (type === 'topup' || type === 'topup_reversal') {
       reportingCategory = 'topup';
+    } else if (type === 'payment') {
+      // A payment that is not from a card is reported with the charges.
+      reportingCategory = 'charge';
+    } else if (type === 'payment_refund') {
+      reportingCategory = 'refund';
     }
 
     const balanceTransaction: BalanceTransactionType = {

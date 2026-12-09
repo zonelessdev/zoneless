@@ -31,7 +31,7 @@
   },
   "charges/paid.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "e6baf1c6aae32a33",
+    "hash": "9415d7e9eaf21603",
     "requests": [
       {
         "method": "GET",
@@ -226,7 +226,7 @@
   },
   "customers/invoice-settings.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "5226ee2bfe6cb07d",
+    "hash": "564660d57141dcc8",
     "requests": [
       {
         "method": "POST",
@@ -268,6 +268,37 @@
         "method": "POST",
         "path": "/v1/invoices",
         "parameters": ["collection_method", "customer", "days_until_due"]
+      }
+    ]
+  },
+  "invoices/pending-items.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "a63411e5624d6078",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/invoiceitems",
+        "parameters": ["customer", "pending"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/customers",
+        "parameters": ["email", "name"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/invoiceitems",
+        "parameters": ["amount", "currency", "customer"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/invoices",
+        "parameters": [
+          "collection_method",
+          "customer",
+          "days_until_due",
+          "pending_invoice_items_behavior"
+        ]
       }
     ]
   },
@@ -375,7 +406,7 @@
   },
   "subscriptions/paid.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "88df0d15bf6c6296",
+    "hash": "361b270a24b88181",
     "requests": [
       {
         "method": "GET",

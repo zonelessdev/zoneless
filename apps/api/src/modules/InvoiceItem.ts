@@ -278,7 +278,9 @@ export class InvoiceItemModule {
     }
     if (invoice !== undefined) filters.invoice = invoice;
     if (pending === true) {
-      filters.invoice = null;
+      // A filter of plain null is left out of the query, which would list
+      // every item, those already on an invoice too.
+      filters.invoice = { operator: QueryOperators['=='], value: null };
     } else if (pending === false) {
       filters.invoice = {
         operator: QueryOperators['!='],
