@@ -33,7 +33,7 @@ The run against Stripe needs a test-mode key. Any Stripe account has one, and an
 - Standalone Angular components with signals for state
 - Zod for API request validation
 - Reuse styles from the styles folder
-- Remove unused code
+- Remove unused code. When you build what the code only stood in for, take the stand-in out in the same pull request: a parameter that is read and discarded with `void`, the `TODO` beside it, and the sentence in the `gaps` of the parity catalogue
 - Comments only where the code cannot say it clearly
 
 ## Changes
@@ -54,7 +54,7 @@ Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBU
 
 [`apps/api-e2e/src/conformance`](apps/api-e2e/src/conformance) holds tests of behaviour Zoneless shares with Stripe. Each is written with Stripe's own client, from `ConformanceClient`, and has to pass twice: against the API, in the end-to-end run, and against Stripe's test mode, which shows the test says something true of Stripe.
 
-Put a test there only when it describes what Stripe does too. A test of what Zoneless alone has, such as wallets, signing a payout, a test helper or an extension, stays in [`src/api`](apps/api-e2e/src/api) and is never run against Stripe.
+Put a test there only when it describes what Stripe does too. A test of what Zoneless alone has, such as wallets, signing a payout, a test helper or an extension, stays in [`src/api`](apps/api-e2e/src/api) and is never run against Stripe. Keep one test of a behaviour: when a test here covers what a test in `src/api` checks, take the one in `src/api` out.
 
 A test goes in the folder of its feature on the page on Stripe parity: `invoices` for Invoices, `checkout-sessions` for Checkout Sessions. Give it one level of `describe`, and word each title so that the two read as a sentence, since the page shows them as one: `An invoice item created for a draft invoice` and `adds its amount to what the invoice is due`.
 
