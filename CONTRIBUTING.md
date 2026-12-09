@@ -18,6 +18,8 @@ If you want to work on an issue, leave a comment before starting so we can avoid
 
 For larger changes, open an issue first and agree on the approach before writing code.
 
+The page on [Stripe parity](https://docs.zoneless.com/stripe-parity) lists every feature of Stripe and how much of it Zoneless has, so it is also the list of what is left to build. To take a feature from it, follow [Building a feature](./AGENTS.md#building-a-feature): write tests of what Stripe does, run them against Stripe's test mode with a test key of your own, and build until they pass against Zoneless too.
+
 Then:
 
 1. Set up the repo locally (below).
