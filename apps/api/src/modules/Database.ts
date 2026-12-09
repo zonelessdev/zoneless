@@ -405,6 +405,7 @@ export class Database {
       'Charges',
       'CheckoutSessions',
       'Customers',
+      'DeletedCustomers',
       'Events',
       'ExternalWallets',
       'IdempotencyKeys',

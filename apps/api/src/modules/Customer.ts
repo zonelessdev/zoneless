@@ -230,6 +230,23 @@ export class CustomerModule {
   }
 
   /**
+   * A customer of the platform that has been deleted, as retrieving it by
+   * its ID still answers with.
+   */
+  async GetDeletedCustomer(
+    id: string,
+    platformAccountId: string
+  ): Promise<CustomerDeleted | null> {
+    const deleted = await this.db.Get<{ platform_account: string }>(
+      'DeletedCustomers',
+      id
+    );
+    return deleted?.platform_account === platformAccountId
+      ? { id, object: 'customer', deleted: true }
+      : null;
+  }
+
+  /**
    * Atomically allocate the next Stripe-style invoice number for a customer
    * (`{invoice_prefix}-{NNNN}`) and advance `next_invoice_sequence`.
    */
@@ -450,6 +467,14 @@ export class CustomerModule {
     }
 
     await this.db.Delete('Customers', id);
+    // What is kept of a deleted customer: enough to say, when it is asked
+    // for by its ID, that it was deleted. Nothing of its details stays.
+    await this.db.Set('DeletedCustomers', id, {
+      id,
+      object: 'customer',
+      deleted: true,
+      platform_account: customer.platform_account,
+    });
 
     // Emit customer.deleted event
     if (this.eventService && customer) {

@@ -707,10 +707,52 @@ describe('CustomerModule', () => {
       });
     });
 
+    it('should keep that the customer was deleted, and none of its details', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'cus_z_1',
+        object: 'customer',
+        email: 'jennyrosen@example.com',
+        platform_account: 'acct_z_platform',
+      });
+
+      await module.DeleteCustomer('cus_z_1');
+
+      expect(mockDb.Set).toHaveBeenCalledWith('DeletedCustomers', 'cus_z_1', {
+        id: 'cus_z_1',
+        object: 'customer',
+        deleted: true,
+        platform_account: 'acct_z_platform',
+      });
+    });
+
     it('should throw when customer not found', async () => {
       await expect(module.DeleteCustomer('nonexistent')).rejects.toThrow(
         'Customer not found'
       );
+    });
+  });
+
+  describe('GetDeletedCustomer', () => {
+    beforeEach(() => {
+      mockDb.Get = jest
+        .fn()
+        .mockImplementation(async (collection: string) =>
+          collection === 'DeletedCustomers'
+            ? { id: 'cus_z_1', platform_account: 'acct_z_platform' }
+            : null
+        );
+    });
+
+    it('should answer for a deleted customer of the platform', async () => {
+      expect(
+        await module.GetDeletedCustomer('cus_z_1', 'acct_z_platform')
+      ).toEqual({ id: 'cus_z_1', object: 'customer', deleted: true });
+    });
+
+    it('should not answer to another platform', async () => {
+      expect(
+        await module.GetDeletedCustomer('cus_z_1', 'acct_z_other')
+      ).toBeNull();
     });
   });
 
