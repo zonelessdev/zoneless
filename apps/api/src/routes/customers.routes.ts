@@ -115,6 +115,14 @@ router.get(
     const customer = await customerModule.GetCustomer(id);
 
     if (!customer) {
+      const deleted = await customerModule.GetDeletedCustomer(
+        id,
+        platformAccountId
+      );
+      if (deleted) {
+        res.json(deleted);
+        return;
+      }
       throw new AppError(
         ERRORS.CUSTOMER_NOT_FOUND.message,
         ERRORS.CUSTOMER_NOT_FOUND.status,

@@ -2,7 +2,6 @@ import Stripe from 'stripe';
 import {
   ConformanceClient,
   CURRENCY,
-  Gap,
   Subscribe,
 } from '../../support/Conformance';
 
@@ -36,7 +35,7 @@ describe('A customer deleted while it has a subscription', () => {
     expect(deleted).toMatchObject({ id: customer.id, deleted: true });
   });
 
-  Gap('is still found by its ID, marked as deleted', async () => {
+  it('is still found by its ID, marked as deleted', async () => {
     const found = await stripe.customers.retrieve(customer.id);
 
     expect(found.deleted).toBe(true);

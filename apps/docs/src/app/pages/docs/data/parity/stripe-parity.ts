@@ -671,7 +671,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A customer deleted while it has a subscription',
               name: 'is still found by its ID, marked as deleted',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {
