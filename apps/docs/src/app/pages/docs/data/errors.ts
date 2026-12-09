@@ -19,7 +19,7 @@ export const ERRORS_PAGE: DocPage = {
       left: [
         {
           type: 'paragraph',
-          text: 'All errors return a JSON object with an <code>error</code> key containing <code>message</code> and <code>type</code> fields. In production, a <code>request_id</code> is also included for tracing.',
+          text: 'All errors return a JSON object with an <code>error</code> key containing <code>message</code> and <code>type</code> fields. Some errors also have a <code>code</code>, a short name for what went wrong that code can check, such as <code>charge_already_captured</code>. In production, a <code>request_id</code> is also included for tracing.',
           html: true,
         },
         { type: 'heading', level: 2, text: 'Attributes' },

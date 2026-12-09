@@ -1,7 +1,7 @@
 {
   "accounts/deleted.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "c37bf575290b2f26",
+    "hash": "765260101c9ce522",
     "requests": [
       { "method": "DELETE", "path": "/v1/accounts/{}", "parameters": [] },
       { "method": "GET", "path": "/v1/accounts/{}", "parameters": [] },
@@ -31,7 +31,7 @@
   },
   "charges/paid.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "9415d7e9eaf21603",
+    "hash": "dc9b463191999fca",
     "requests": [
       {
         "method": "GET",
@@ -350,6 +350,27 @@
       }
     ]
   },
+  "payment-intents/cancelled.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "b6166b27d6775bed",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/payment_intents",
+        "parameters": ["amount", "currency"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/payment_intents/{}",
+        "parameters": ["amount", "description", "metadata", "metadata.order"]
+      },
+      {
+        "method": "POST",
+        "path": "/v1/payment_intents/{}/cancel",
+        "parameters": ["cancellation_reason"]
+      }
+    ]
+  },
   "payment-intents/destination.spec.ts": {
     "checked": "2026-12-09",
     "hash": "2e785dcb0619ca78",
@@ -378,7 +399,7 @@
   },
   "payment-intents/paid.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "7603084ea9150213",
+    "hash": "27dd7ee4080ab76e",
     "requests": [
       { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
       {
@@ -395,7 +416,7 @@
       {
         "method": "POST",
         "path": "/v1/payment_intents/{}",
-        "parameters": ["amount", "metadata", "metadata.order"]
+        "parameters": ["amount", "description", "metadata", "metadata.order"]
       },
       {
         "method": "POST",

@@ -46,6 +46,15 @@ const UPDATABLE_STATUSES: ReadonlySet<PaymentIntentType['status']> = new Set([
   'requires_action',
 ]);
 
+/** What can be updated on a PaymentIntent in any status. */
+const ALWAYS_UPDATABLE: ReadonlySet<string> = new Set([
+  'description',
+  'metadata',
+]);
+
+/** The code of an error for what the status of a PaymentIntent does not allow. */
+const UNEXPECTED_STATE = 'payment_intent_unexpected_state';
+
 /** Statuses in which a PaymentIntent may be canceled. */
 const CANCELABLE_STATUSES: ReadonlySet<PaymentIntentType['status']> = new Set([
   'requires_payment_method',
@@ -672,7 +681,8 @@ export class PaymentIntentModule {
         options.invalidTransitionMessage?.(previousPaymentIntent.status) ??
           `PaymentIntent cannot transition to '${options.updatePayload.status}' from status '${previousPaymentIntent.status}'.`,
         ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+        ERRORS.INVALID_REQUEST.type,
+        UNEXPECTED_STATE
       );
     }
 
@@ -997,10 +1007,21 @@ export class PaymentIntentModule {
     input: UpdatePaymentIntentInput
   ): void {
     if (!UPDATABLE_STATUSES.has(previous.status)) {
+      // What says what the payment was for can still change once it is
+      // paid or cancelled. What says what is paid cannot.
+      const fixed = Object.keys(input).filter(
+        (field) => !ALWAYS_UPDATABLE.has(field)
+      );
+      if (fixed.length === 0) {
+        return;
+      }
       throw new AppError(
-        `PaymentIntent cannot be updated in status '${previous.status}'.`,
+        `PaymentIntent cannot have ${fixed.join(', ')} updated in status '${
+          previous.status
+        }'.`,
         ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+        ERRORS.INVALID_REQUEST.type,
+        UNEXPECTED_STATE
       );
     }
 

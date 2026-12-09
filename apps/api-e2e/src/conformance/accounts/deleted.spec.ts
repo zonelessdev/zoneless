@@ -1,9 +1,5 @@
 import Stripe from 'stripe';
-import {
-  ConformanceClient,
-  ConnectedAccount,
-  Gap,
-} from '../../support/Conformance';
+import { ConformanceClient, ConnectedAccount } from '../../support/Conformance';
 
 describe('A connected account that is deleted', () => {
   let stripe: Stripe;
@@ -36,7 +32,7 @@ describe('A connected account that is deleted', () => {
     ).rejects.toBeInstanceOf(Stripe.errors.StripeError);
   });
 
-  Gap('is refused as one the platform has no access to', async () => {
+  it('is refused as one the platform has no access to', async () => {
     await expect(stripe.accounts.retrieve(account.id)).rejects.toMatchObject({
       type: 'StripePermissionError',
     });

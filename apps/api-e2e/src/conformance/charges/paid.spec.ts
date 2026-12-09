@@ -3,7 +3,6 @@ import {
   ConformanceClient,
   CURRENCY,
   Eventually,
-  Gap,
   Pay,
 } from '../../support/Conformance';
 
@@ -94,12 +93,9 @@ describe('The charge of a payment that succeeded', () => {
     });
   });
 
-  Gap(
-    'gives the code charge_already_captured when a second capture is refused',
-    async () => {
-      await expect(stripe.charges.capture(charge.id)).rejects.toMatchObject({
-        code: 'charge_already_captured',
-      });
-    }
-  );
+  it('gives the code charge_already_captured when a second capture is refused', async () => {
+    await expect(stripe.charges.capture(charge.id)).rejects.toMatchObject({
+      code: 'charge_already_captured',
+    });
+  });
 });

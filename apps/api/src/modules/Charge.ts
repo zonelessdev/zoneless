@@ -532,7 +532,8 @@ export class ChargeModule {
       throw new AppError(
         'Charge has already been captured.',
         ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+        ERRORS.INVALID_REQUEST.type,
+        'charge_already_captured'
       );
     }
 

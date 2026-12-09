@@ -41,22 +41,17 @@ export function RequireAccountOwnership(paramName = 'id') {
       // Check if user can access this account (platform → connected account)
       const targetAccount = await accountModule.GetAccount(accountId);
 
-      if (!targetAccount) {
-        throw new AppError(
-          ERRORS.ACCOUNT_NOT_FOUND.message,
-          ERRORS.ACCOUNT_NOT_FOUND.status,
-          ERRORS.ACCOUNT_NOT_FOUND.type
-        );
-      }
-
-      if (CanAccessAccount(req.user.account, targetAccount)) {
+      // An account that is not there is answered as one of another
+      // platform is, as Stripe does: the answer does not say which IDs exist.
+      if (targetAccount && CanAccessAccount(req.user.account, targetAccount)) {
         return next();
       }
 
       throw new AppError(
         ERRORS.NOT_ACCOUNT_OWNER.message,
         ERRORS.NOT_ACCOUNT_OWNER.status,
-        ERRORS.NOT_ACCOUNT_OWNER.type
+        ERRORS.NOT_ACCOUNT_OWNER.type,
+        'account_invalid'
       );
     } catch (error) {
       next(error);

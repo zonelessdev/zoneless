@@ -632,14 +632,37 @@ describe('PaymentIntentModule', () => {
       );
     });
 
-    it('should reject updates when status is not updatable', async () => {
+    it('should refuse to change what is paid once the status is not updatable', async () => {
       SeedPaymentIntent({ status: 'succeeded' });
 
       await expect(
         module.UpdatePaymentIntent('pi_z_test001', {
+          amount: 5000,
           metadata: { order_id: '1' },
         })
-      ).rejects.toThrow(/cannot be updated in status 'succeeded'/);
+      ).rejects.toMatchObject({
+        message:
+          "PaymentIntent cannot have amount updated in status 'succeeded'.",
+        code: 'payment_intent_unexpected_state',
+      });
+    });
+
+    it('should still take metadata and a description once it is paid or cancelled', async () => {
+      SeedPaymentIntent({ status: 'succeeded' });
+
+      await module.UpdatePaymentIntent('pi_z_test001', {
+        metadata: { order_id: '1' },
+        description: 'Order 1',
+      });
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'PaymentIntents',
+        'pi_z_test001',
+        expect.objectContaining({
+          metadata: { order_id: '1' },
+          description: 'Order 1',
+        })
+      );
     });
 
     it('should reject unsupported currencies', async () => {
