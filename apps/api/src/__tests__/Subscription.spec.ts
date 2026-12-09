@@ -307,6 +307,24 @@ describe('SubscriptionModule', () => {
     });
   });
 
+  describe('GetSubscription', () => {
+    it('should carry the price of each item in full, not its ID alone', async () => {
+      const price = MockRecurringPrice();
+      store.set(StoreKey('Prices', PRICE_ID), price);
+      const created = await module.CreateSubscription(PLATFORM, {
+        customer: CUSTOMER_ID,
+        items: [{ price: PRICE_ID }],
+      });
+
+      const read = await module.GetSubscription(created.id);
+
+      expect(read?.items.data[0].price).toEqual(price);
+      expect(
+        store.get(StoreKey('SubscriptionItems', read!.items.data[0].id))
+      ).toMatchObject({ price: PRICE_ID });
+    });
+  });
+
   describe('UpdateSubscription', () => {
     it('should update metadata and emit customer.subscription.updated', async () => {
       const created = await module.CreateSubscription(PLATFORM, {

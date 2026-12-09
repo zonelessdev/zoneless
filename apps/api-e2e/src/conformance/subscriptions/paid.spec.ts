@@ -2,7 +2,6 @@ import Stripe from 'stripe';
 import {
   ConformanceClient,
   CURRENCY,
-  Gap,
   Subscribe,
 } from '../../support/Conformance';
 
@@ -75,7 +74,7 @@ describe('A subscription whose first payment has been taken', () => {
     });
   });
 
-  Gap('carries the price of its item in full, not its ID alone', () => {
+  it('carries the price of its item in full, not its ID alone', () => {
     expect(subscription.items.data[0].price).toMatchObject({
       unit_amount: AMOUNT,
       currency: CURRENCY,

@@ -979,7 +979,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A subscription whose first payment has been taken',
               name: 'carries the price of its item in full, not its ID alone',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-09',
             },
             {

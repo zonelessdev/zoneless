@@ -406,7 +406,7 @@
   },
   "subscriptions/paid.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "361b270a24b88181",
+    "hash": "24188a8774a23999",
     "requests": [
       {
         "method": "GET",
@@ -449,7 +449,7 @@
   },
   "subscriptions/proration.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "bc211666cd61cc41",
+    "hash": "7d0cf16f79f68391",
     "requests": [
       {
         "method": "GET",

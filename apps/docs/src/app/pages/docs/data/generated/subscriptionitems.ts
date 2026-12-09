@@ -83,14 +83,9 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
               },
               {
                 name: 'price',
-                type: 'string',
-                description:
-                  'The price the customer is subscribed to. Use <code>expand[]=price</code> to return the full price object.',
-                tooltip: {
-                  label: 'Expandable',
-                  content:
-                    'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
-                },
+                type: 'object',
+                description: 'The price the customer is subscribed to.',
+                enumNote: 'See the <a href="/prices/object">Price object</a>.',
               },
               {
                 name: 'quantity',
@@ -180,7 +175,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'THE SUBSCRIPTION ITEM OBJECT',
-            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": "price_z_yXmLn04Bpw9Wbjx2",\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": {\n    "id": "price_z_yXmLn04Bpw9Wbjx2",\n    "object": "price",\n    "active": true,\n    "billing_scheme": "per_unit",\n    "created": 1778605292,\n    "currency": "usdc",\n    "custom_unit_amount": null,\n    "livemode": false,\n    "lookup_key": null,\n    "metadata": {},\n    "nickname": "Pro Plan Price",\n    "product": "prod_z_oJaYlHpf6YmRzCMm",\n    "recurring": {\n      "interval": "month",\n      "interval_count": 1,\n      "meter": null,\n      "trial_period_days": null,\n      "usage_type": "licensed"\n    },\n    "tax_behavior": "unspecified",\n    "tiers_mode": null,\n    "transform_quantity": null,\n    "type": "recurring",\n    "unit_amount": 1000,\n    "unit_amount_decimal": "1000",\n    "platform_account": "acct_z_Platform123abc",\n    "subscription_plan_pda": null\n  },\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
@@ -427,7 +422,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": "price_z_yXmLn04Bpw9Wbjx2",\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": {\n    "id": "price_z_yXmLn04Bpw9Wbjx2",\n    "object": "price",\n    "active": true,\n    "billing_scheme": "per_unit",\n    "created": 1778605292,\n    "currency": "usdc",\n    "custom_unit_amount": null,\n    "livemode": false,\n    "lookup_key": null,\n    "metadata": {},\n    "nickname": "Pro Plan Price",\n    "product": "prod_z_oJaYlHpf6YmRzCMm",\n    "recurring": {\n      "interval": "month",\n      "interval_count": 1,\n      "meter": null,\n      "trial_period_days": null,\n      "usage_type": "licensed"\n    },\n    "tax_behavior": "unspecified",\n    "tiers_mode": null,\n    "transform_quantity": null,\n    "type": "recurring",\n    "unit_amount": 1000,\n    "unit_amount_decimal": "1000",\n    "platform_account": "acct_z_Platform123abc",\n    "subscription_plan_pda": null\n  },\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
@@ -673,7 +668,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": "price_z_yXmLn04Bpw9Wbjx2",\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": {\n    "id": "price_z_yXmLn04Bpw9Wbjx2",\n    "object": "price",\n    "active": true,\n    "billing_scheme": "per_unit",\n    "created": 1778605292,\n    "currency": "usdc",\n    "custom_unit_amount": null,\n    "livemode": false,\n    "lookup_key": null,\n    "metadata": {},\n    "nickname": "Pro Plan Price",\n    "product": "prod_z_oJaYlHpf6YmRzCMm",\n    "recurring": {\n      "interval": "month",\n      "interval_count": 1,\n      "meter": null,\n      "trial_period_days": null,\n      "usage_type": "licensed"\n    },\n    "tax_behavior": "unspecified",\n    "tiers_mode": null,\n    "transform_quantity": null,\n    "type": "recurring",\n    "unit_amount": 1000,\n    "unit_amount_decimal": "1000",\n    "platform_account": "acct_z_Platform123abc",\n    "subscription_plan_pda": null\n  },\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
@@ -738,7 +733,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": "price_z_yXmLn04Bpw9Wbjx2",\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
+            code: '{\n  "id": "si_z_9Km2pQxR4vL8nHw",\n  "object": "subscription_item",\n  "billed_until": null,\n  "billing_thresholds": null,\n  "created": 1784745601,\n  "current_period_end": 1787424000,\n  "current_period_start": 1784745600,\n  "discounts": [],\n  "metadata": {},\n  "price": {\n    "id": "price_z_yXmLn04Bpw9Wbjx2",\n    "object": "price",\n    "active": true,\n    "billing_scheme": "per_unit",\n    "created": 1778605292,\n    "currency": "usdc",\n    "custom_unit_amount": null,\n    "livemode": false,\n    "lookup_key": null,\n    "metadata": {},\n    "nickname": "Pro Plan Price",\n    "product": "prod_z_oJaYlHpf6YmRzCMm",\n    "recurring": {\n      "interval": "month",\n      "interval_count": 1,\n      "meter": null,\n      "trial_period_days": null,\n      "usage_type": "licensed"\n    },\n    "tax_behavior": "unspecified",\n    "tiers_mode": null,\n    "transform_quantity": null,\n    "type": "recurring",\n    "unit_amount": 1000,\n    "unit_amount_decimal": "1000",\n    "platform_account": "acct_z_Platform123abc",\n    "subscription_plan_pda": null\n  },\n  "quantity": 1,\n  "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n  "tax_rates": [],\n  "platform_account": "acct_z_Platform123abc"\n}',
           },
         ],
       },
@@ -831,7 +826,7 @@ export const SUBSCRIPTIONITEMS_PAGES: DocPage[] = [
           {
             type: 'object',
             title: 'RESPONSE',
-            code: '{\n  "object": "list",\n  "url": "/v1/subscription_items",\n  "has_more": false,\n  "data": [\n    {\n      "id": "si_z_9Km2pQxR4vL8nHw",\n      "object": "subscription_item",\n      "billed_until": null,\n      "billing_thresholds": null,\n      "created": 1784745601,\n      "current_period_end": 1787424000,\n      "current_period_start": 1784745600,\n      "discounts": [],\n      "metadata": {},\n      "price": "price_z_yXmLn04Bpw9Wbjx2",\n      "quantity": 1,\n      "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n      "tax_rates": [],\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
+            code: '{\n  "object": "list",\n  "url": "/v1/subscription_items",\n  "has_more": false,\n  "data": [\n    {\n      "id": "si_z_9Km2pQxR4vL8nHw",\n      "object": "subscription_item",\n      "billed_until": null,\n      "billing_thresholds": null,\n      "created": 1784745601,\n      "current_period_end": 1787424000,\n      "current_period_start": 1784745600,\n      "discounts": [],\n      "metadata": {},\n      "price": {\n        "id": "price_z_yXmLn04Bpw9Wbjx2",\n        "object": "price",\n        "active": true,\n        "billing_scheme": "per_unit",\n        "created": 1778605292,\n        "currency": "usdc",\n        "custom_unit_amount": null,\n        "livemode": false,\n        "lookup_key": null,\n        "metadata": {},\n        "nickname": "Pro Plan Price",\n        "product": "prod_z_oJaYlHpf6YmRzCMm",\n        "recurring": {\n          "interval": "month",\n          "interval_count": 1,\n          "meter": null,\n          "trial_period_days": null,\n          "usage_type": "licensed"\n        },\n        "tax_behavior": "unspecified",\n        "tiers_mode": null,\n        "transform_quantity": null,\n        "type": "recurring",\n        "unit_amount": 1000,\n        "unit_amount_decimal": "1000",\n        "platform_account": "acct_z_Platform123abc",\n        "subscription_plan_pda": null\n      },\n      "quantity": 1,\n      "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",\n      "tax_rates": [],\n      "platform_account": "acct_z_Platform123abc"\n    }\n  ]\n}',
           },
         ],
       },
