@@ -96,7 +96,7 @@ reports multiple environment files, infer the server's actual env file from its
 scripts and framework, then rerun once with `--target <relative-path>`.
 
 `env sync` writes `ZONELESS_API_URL` as an origin without a trailing `/v1`.
-Pass that value directly to `@zoneless/node`; the SDK adds `/v1`. For raw HTTP
+Pass that value directly to a Zoneless SDK; each adds `/v1`. For raw HTTP
 requests, append `/v1` exactly once.
 
 ## Configure test webhook delivery
@@ -155,14 +155,23 @@ secret manager.
 
 ## Choose the integration client
 
-For JavaScript or TypeScript backends, install `@zoneless/node` and initialize
-it server-side with `ZONELESS_API_KEY` and `ZONELESS_API_URL`. Use the SDK's
-types for Checkout Sessions, Subscriptions, Invoices, and Events instead of
-recreating partial local interfaces.
+Install the Zoneless SDK for the backend's language with the project's package
+manager, and initialize it server-side with `ZONELESS_API_KEY` and
+`ZONELESS_API_URL`:
 
-For other runtimes, build a small server-only HTTP adapter. Keep the API origin,
-authentication, error mapping, and `/v1` joining in that adapter rather than
-scattering raw requests through application handlers.
+- JavaScript or TypeScript: `@zoneless/node`
+- Python: `zoneless`
+- PHP: `zoneless/zoneless-php`
+
+Each has the shape of Stripe's SDK for its language and verifies webhook
+signatures. Use the SDK's types and objects for Checkout Sessions,
+Subscriptions, Invoices, and Events instead of recreating partial local
+interfaces. Read the SDK's README for its constructor and webhook helper
+rather than guessing them from another language's SDK.
+
+For any other runtime, build a small server-only HTTP adapter. Keep the API
+origin, authentication, error mapping, and `/v1` joining in that adapter rather
+than scattering raw requests through application handlers.
 
 ## Classify before editing
 

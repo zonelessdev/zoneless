@@ -104,7 +104,7 @@ Give each seller an Express-style dashboard for viewing earnings, payouts, and a
 
 Zoneless uses familiar resources such as Checkout Sessions, Payment Links, Customers, Products, Subscriptions, Accounts, Transfers, and Payouts. It also follows Stripe's object shapes, webhook patterns, and idempotency model.
 
-If you have worked with Stripe before, the SDK should feel familiar:
+If you have worked with Stripe before, the SDKs should feel familiar. There is one for [Node](sdks/node), [Python](sdks/python) and [PHP](sdks/php), each with the shape of Stripe's SDK for its language:
 
 ```typescript
 import { Zoneless } from '@zoneless/node';
@@ -196,7 +196,9 @@ zoneless/
 │   ├── shared-types/     # Shared TypeScript interfaces
 │   └── shared-schemas/   # Shared Zod schemas
 ├── sdks/
-│   └── node/             # @zoneless/node
+│   ├── node/             # @zoneless/node on npm
+│   ├── python/           # zoneless on PyPI
+│   └── php/              # zoneless/zoneless-php on Packagist
 ├── docker-compose.yml    # Full-stack Docker setup
 └── nx.json
 ```

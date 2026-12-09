@@ -171,10 +171,18 @@ unrelated parts of the application.
 
 ## Choose the integration client
 
-### JavaScript or TypeScript backend
+### JavaScript, TypeScript, Python or PHP backend
 
-Install `@zoneless/node` with the project's package manager. Create one
-server-side Zoneless client in the existing payments/integrations layer using:
+Install the Zoneless SDK for the backend's language with the project's package
+manager:
+
+- JavaScript or TypeScript: `@zoneless/node`
+- Python: `zoneless[solana]`. The `solana` extra is what signs payouts.
+- PHP: `zoneless/zoneless-php`. Signing payouts needs PHP's `sodium` extension.
+
+Read the SDK's README for its constructor and method names rather than
+guessing them from another language's SDK. Create one server-side Zoneless
+client in the existing payments/integrations layer using:
 
 - `ZONELESS_API_KEY`
 - `ZONELESS_API_URL`, using `https://api-test.zoneless.com` during integration
@@ -184,7 +192,8 @@ server-side Zoneless client in the existing payments/integrations layer using:
 Use the SDK for accounts, account links, transfers, payouts, and webhook
 verification.
 
-Use the payout helper that matches the existing worker:
+Use the payout helper that matches the existing worker. The names below are
+the Node and PHP SDKs'; Python spells them `process_all` and `process_batch`:
 
 - `payouts.processAll(SOLANA_SECRET_KEY)` when the worker intentionally
   processes every pending platform payout;
@@ -195,16 +204,18 @@ Use the payout helper that matches the existing worker:
   claimed payout ID.
 
 The SDK already builds and signs Solana transactions. In simulated test mode
-it passes dummy `sim_tx` payloads through without signing. Do not install
-`@solana/web3.js`, `@solana/spl-token`, `bs58`, or add mint, cluster, RPC, token
-account, or platform-account configuration to a Node application. Those are
-Zoneless implementation details. The marketplace app needs only the relevant
+it passes dummy `sim_tx` payloads through without signing. Do not install a
+Solana library such as `@solana/web3.js`, `@solana/spl-token` or `bs58`
+alongside the SDK, or add mint, cluster, RPC, token account, or
+platform-account configuration to the application. Those are Zoneless
+implementation details. The marketplace app needs only the relevant
 environment variables listed above.
 
 ### Other backend runtimes
 
-Use the project's existing HTTP client and create one small Zoneless adapter.
-Do not add Node as an application runtime dependency.
+For a backend in a language with no Zoneless SDK, use the project's existing
+HTTP client and create one small Zoneless adapter. Do not add Node, Python or
+PHP as an application runtime dependency to get an SDK.
 
 The adapter must:
 
@@ -293,7 +304,7 @@ Follow the project's architecture, but preserve these invariants:
    - Create the payout on behalf of the connected account using the
      `Zoneless-Account` context; `destination` is an optional external wallet
      ID, not the connected account ID.
-   - Process it with the Node SDK helper or explicit-ID flow chosen above.
+   - Process it with the SDK helper or explicit-ID flow chosen above.
      Remember that `processAll()` and `processBatch()` select pending payouts
      platform-wide; use explicit `build`/`sign`/`broadcast` when the worker must
      process one claimed payout.
