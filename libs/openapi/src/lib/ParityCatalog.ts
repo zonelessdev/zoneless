@@ -22,16 +22,24 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Payment Intents',
         paths: ['/v1/payment_intents'],
         gaps: [
-          'A payment intent created through the API cannot be paid, as there is no way to confirm it. One is paid through a Checkout Session or an invoice.',
-          'application_fee_amount, transfer_data and on_behalf_of are stored, and no fee or transfer follows the payment.',
-          'receipt_email is stored, and no receipt is sent.',
+          {
+            text: 'A payment intent created through the API cannot be paid, as there is no way to confirm it. One is paid through a Checkout Session or an invoice.',
+            reason: 'payment',
+          },
+          {
+            text: 'receipt_email is stored, and no receipt is sent.',
+            reason: 'sent',
+          },
         ],
       },
       {
         name: 'Charges',
         paths: ['/v1/charges'],
         gaps: [
-          'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
+          {
+            text: 'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
+            reason: 'payment',
+          },
         ],
       },
       {
@@ -47,30 +55,62 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Checkout Sessions',
         paths: ['/v1/checkout/sessions'],
         gaps: [
-          'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
-          'automatic_tax is stored, and no tax is worked out.',
-          'shipping_options are not shown on the page a buyer pays on.',
-          'subscription_data is not passed on to the subscription the session starts.',
-          'The application fee and transfer of payment_intent_data are stored, and the platform keeps the whole payment.',
-          'Only the hosted page works, in payment and subscription mode. setup mode and the embedded values of ui_mode are accepted and cannot be completed.',
-          'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
-          'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
-          'A custom field of any type is shown as a text input.',
+          {
+            text: 'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
+            reason: 'page',
+          },
+          {
+            text: 'automatic_tax is stored, and no tax is worked out.',
+            reason: 'setup',
+          },
+          {
+            text: 'shipping_options are not shown on the page a buyer pays on.',
+            reason: 'page',
+          },
+          {
+            text: 'subscription_data is not passed on to the subscription the session starts.',
+            reason: 'page',
+          },
+          {
+            text: 'Only the hosted page works, in payment and subscription mode. setup mode and the embedded values of ui_mode are accepted and cannot be completed.',
+            reason: 'page',
+          },
+          {
+            text: 'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
+            reason: 'time',
+          },
+          {
+            text: 'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
+            reason: 'page',
+          },
+          {
+            text: 'A custom field of any type is shown as a text input.',
+            reason: 'page',
+          },
         ],
       },
       {
         name: 'Payment Links',
         paths: ['/v1/payment_links'],
         gaps: [
-          'A link opens a Checkout Session, and has the gaps of one.',
-          'application_fee_amount, application_fee_percent, on_behalf_of and transfer_data are stored, and are not passed on to the session.',
+          {
+            text: 'A link opens a Checkout Session, and has the gaps of one.',
+            reason: 'page',
+          },
+          {
+            text: 'application_fee_amount, application_fee_percent, on_behalf_of and transfer_data are stored, and are not passed on to the session.',
+            reason: 'page',
+          },
         ],
       },
       {
         name: 'Customers',
         paths: ['/v1/customers'],
         gaps: [
-          'preferred_locales, cash_balance and the default payment method of invoice_settings are stored and not used.',
+          {
+            text: 'preferred_locales, cash_balance and the default payment method of invoice_settings are stored and not used.',
+            reason: 'payment',
+          },
         ],
       },
       { name: 'Shipping rates', paths: ['/v1/shipping_rates'] },
@@ -89,18 +129,33 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Prices',
         paths: ['/v1/prices'],
         gaps: [
-          'tiers and metered usage are stored and not applied: a price is charged as unit_amount times the quantity.',
+          { text: 'Metered usage is stored and not billed.', reason: 'time' },
         ],
       },
       {
         name: 'Subscriptions',
         paths: ['/v1/subscriptions', '/v1/subscription_items'],
         gaps: [
-          'A subscription created through the API cannot collect payment. Collection needs the authorisation a customer gives in Checkout.',
-          'discounts, tax rates, application_fee_percent and transfer_data are stored, and are not applied to its invoices.',
-          'pause_collection stops collection, but its behavior and resumes_at are not read, and no subscription becomes paused.',
-          'A subscription with collection_method send_invoice is not renewed.',
-          'billing_thresholds, add_invoice_items and pending_invoice_item_interval have no effect.',
+          {
+            text: 'A subscription created through the API cannot collect payment. Collection needs the authorisation a customer gives in Checkout.',
+            reason: 'payment',
+          },
+          {
+            text: 'discounts, tax rates, application_fee_percent and transfer_data are stored, and are not applied to its invoices.',
+            reason: 'time',
+          },
+          {
+            text: 'pause_collection stops collection, but its behavior and resumes_at are not read.',
+            reason: 'time',
+          },
+          {
+            text: 'A subscription with collection_method send_invoice is not renewed.',
+            reason: 'time',
+          },
+          {
+            text: 'billing_thresholds, add_invoice_items and pending_invoice_item_interval have no effect.',
+            reason: 'time',
+          },
         ],
       },
       {
@@ -111,8 +166,15 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Invoices',
         paths: ['/v1/invoices', '/v1/invoiceitems', '/v1/invoice_payments'],
         gaps: [
-          'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
-          'Nothing is sent to the customer. There is no email, and auto_advance does not finalise a draft.',
+          {
+            text: 'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
+            reason: 'payment',
+          },
+          {
+            text: 'Nothing is sent to the customer: there is no email.',
+            reason: 'sent',
+          },
+          { text: 'auto_advance does not finalise a draft.', reason: 'time' },
         ],
       },
       {
@@ -177,10 +239,19 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Accounts',
         paths: ['/v1/accounts', '/v1/account'],
         gaps: [
-          'The payout schedule is stored. A payout is created by the platform, never on a schedule.',
-          'charges_enabled and capabilities are reported, and nothing checks them.',
-          'An account can be deleted while it holds a balance or has payouts pending.',
-          'future_requirements is always empty.',
+          {
+            text: 'The payout schedule is stored. A payout is created by the platform, never on a schedule.',
+            reason: 'time',
+          },
+          {
+            text: 'charges_enabled and capabilities are reported, and nothing checks them.',
+            reason: 'test_mode',
+          },
+          {
+            text: 'An account can be deleted while it holds a balance or has payouts pending.',
+            reason: 'test_mode',
+          },
+          { text: 'future_requirements is always empty.', reason: 'test_mode' },
         ],
       },
       {
@@ -200,7 +271,10 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Transfers',
         paths: ['/v1/transfers'],
         gaps: [
-          'A transfer with source_transaction is made from the available balance at once, and does not wait for the funds of the charge.',
+          {
+            text: 'A transfer with source_transaction is made from the available balance at once, and does not wait for the funds of the charge.',
+            reason: 'test_mode',
+          },
         ],
       },
       {
@@ -216,7 +290,10 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Top-ups',
         paths: ['/v1/topups'],
         gaps: [
-          'A top-up created through the API stays pending. One is recorded as succeeded when a deposit reaches the platform wallet.',
+          {
+            text: 'A top-up created through the API stays pending. One is recorded as succeeded when a deposit reaches the platform wallet.',
+            reason: 'payment',
+          },
         ],
       },
       {
@@ -241,14 +318,20 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         name: 'Webhook endpoints',
         paths: ['/v1/webhook_endpoints'],
         gaps: [
-          'connect is ignored. An endpoint receives the events of the platform and of its connected accounts.',
+          {
+            text: 'connect is ignored. An endpoint receives the events of the platform and of its connected accounts.',
+            reason: 'sent',
+          },
         ],
       },
       {
         name: 'Identity verification',
         paths: ['/v1/identity'],
         gaps: [
-          'type and options are stored. The checks made are those of the workflow the platform set up with its provider.',
+          {
+            text: 'type and options are stored. The checks made are those of the workflow the platform set up with its provider.',
+            reason: 'setup',
+          },
         ],
       },
       { name: 'Files', paths: ['/v1/files', '/v1/file_links'] },

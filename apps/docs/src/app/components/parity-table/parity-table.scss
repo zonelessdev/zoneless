@@ -284,6 +284,12 @@
   margin-bottom: $spacing-small;
 }
 
+.parity-gap-reason {
+  display: block;
+  font-size: 12px;
+  color: rgba(var(--doc-text-rgb), 0.55);
+}
+
 .parity-show {
   display: block;
   margin: 0 0 $spacing-small;

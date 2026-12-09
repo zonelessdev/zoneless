@@ -195,8 +195,8 @@ function ParityToMarkdown(parity: ParityList): string {
             : 'Stripe does this and Zoneless does not yet'
         }: ${subject} ${name}.\n`;
       }
-      for (const gap of gaps) {
-        markdown += `- Not carried out yet: ${gap}\n`;
+      for (const { text, reason } of gaps) {
+        markdown += `- Not carried out yet: ${text} No test checks this against Stripe: ${parity.gapReasons?.[reason]}\n`;
       }
       for (const { endpoint, note } of notes) {
         const Names = (label: string, names: string[] = []) =>

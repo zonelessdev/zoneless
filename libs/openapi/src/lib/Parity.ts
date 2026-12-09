@@ -34,6 +34,30 @@ export interface ParityEndpoint {
   checkedParameters?: string[];
 }
 
+/**
+ * Why no conformance test can show a gap against Stripe. A difference a test
+ * can show is written as one, and is no sentence of the catalogue.
+ */
+export const PARITY_GAP_REASONS = {
+  page: "It shows on the page a buyer pays on, or once a buyer has paid there, and only a browser can pay on Stripe's page.",
+  time: 'It shows as time passes, and a test cannot move time yet.',
+  sent: 'It is in an email or in what a webhook endpoint is sent, and a test cannot receive those from Stripe.',
+  payment:
+    'Stripe is paid from a card and the API from a wallet, so one test cannot do it on both.',
+  test_mode: 'The test mode of one of the two does not show it.',
+  setup:
+    'It needs something registered by hand, with Stripe or with a provider.',
+} as const;
+
+export type ParityGapReason = keyof typeof PARITY_GAP_REASONS;
+
+/** What a feature does not carry out, where no test can show it. */
+export interface ParityGap {
+  text: string;
+  /** Why it is a sentence and not a test. */
+  reason: ParityGapReason;
+}
+
 /** One row of the catalogue: a feature, and the Stripe endpoints it is made of. */
 export interface ParityFeatureSpec {
   name: string;
@@ -48,10 +72,11 @@ export interface ParityFeatureSpec {
   /** A sentence shown with the feature, such as why it is left out. */
   note?: string;
   /**
-   * What the endpoints take or return that is not carried out, a sentence
-   * each. A feature that has every endpoint and a gap is `partial`.
+   * What the endpoints take or return that is not carried out, and that no
+   * test can show against Stripe. A feature that has every endpoint and a
+   * gap is `partial`.
    */
-  gaps?: string[];
+  gaps?: ParityGap[];
 }
 
 export interface ParityAreaSpec {
@@ -76,7 +101,7 @@ export interface ParityFeature {
   name: string;
   status: ParityStatus;
   note?: string;
-  gaps?: string[];
+  gaps?: ParityGap[];
   /** What the conformance tests of the feature check. */
   behaviours?: ParityBehaviour[];
   endpoints: ParityEndpoint[];
@@ -118,6 +143,8 @@ export interface Parity {
   score: ParityScore;
   /** How many features have each status. */
   totals: Record<ParityStatus, number>;
+  /** The reasons a gap can have, each as a sentence. */
+  gapReasons: Record<ParityGapReason, string>;
   areas: ParityArea[];
 }
 
@@ -315,6 +342,7 @@ export function BuildParity(
         features.filter((feature) => feature.status === status).length,
       ])
     ) as Record<ParityStatus, number>,
+    gapReasons: PARITY_GAP_REASONS,
     areas,
   };
 }

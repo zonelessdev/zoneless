@@ -167,8 +167,18 @@ async function CompleteCheckout(
  */
 export async function Pay(
   stripe: Stripe,
-  payment: { amount: number; customer?: string; capture?: 'manual' }
+  payment: {
+    amount: number;
+    customer?: string;
+    capture?: 'manual';
+    /** The connected account the payment is for, and what the platform keeps. */
+    destination?: { account: string; fee: number };
+  }
 ): Promise<Stripe.PaymentIntent> {
+  const forAccount = payment.destination && {
+    application_fee_amount: payment.destination.fee,
+    transfer_data: { destination: payment.destination.account },
+  };
   if (AGAINST_STRIPE) {
     return Unrecorded(() =>
       stripe.paymentIntents.create({
@@ -176,6 +186,7 @@ export async function Pay(
         currency: CURRENCY,
         customer: payment.customer,
         capture_method: payment.capture,
+        ...forAccount,
         payment_method: 'pm_card_visa',
         // Keeps the card from needing a page to return to.
         automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
@@ -187,8 +198,9 @@ export async function Pay(
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     customer: payment.customer,
-    payment_intent_data: payment.capture && {
+    payment_intent_data: (payment.capture || forAccount) && {
       capture_method: payment.capture,
+      ...forAccount,
     },
     line_items: [
       {

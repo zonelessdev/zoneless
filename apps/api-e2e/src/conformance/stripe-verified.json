@@ -110,7 +110,7 @@
   },
   "checkout-sessions/totals.spec.ts": {
     "checked": "2026-12-09",
-    "hash": "c0aedf3247bb7933",
+    "hash": "d0c3b24f43c1fcb2",
     "requests": [
       {
         "method": "POST",
@@ -145,8 +145,16 @@
         "method": "POST",
         "path": "/v1/prices",
         "parameters": [
+          "billing_scheme",
           "currency",
           "product",
+          "recurring",
+          "recurring.interval",
+          "tiers",
+          "tiers[]",
+          "tiers[].unit_amount",
+          "tiers[].up_to",
+          "tiers_mode",
           "transform_quantity",
           "transform_quantity.divide_by",
           "transform_quantity.round",
@@ -308,6 +316,20 @@
         "method": "POST",
         "path": "/v1/tax_rates",
         "parameters": ["display_name", "inclusive", "percentage"]
+      }
+    ]
+  },
+  "payment-intents/destination.spec.ts": {
+    "checked": "2026-12-09",
+    "hash": "2e785dcb0619ca78",
+    "requests": [
+      { "method": "GET", "path": "/v1/balance", "parameters": [] },
+      { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
+      { "method": "GET", "path": "/v1/payment_intents/{}", "parameters": [] },
+      {
+        "method": "GET",
+        "path": "/v1/transfers",
+        "parameters": ["destination"]
       }
     ]
   },

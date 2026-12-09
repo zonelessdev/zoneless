@@ -1,6 +1,11 @@
 import { CompareSpecs } from './CompareSpecs';
 import type { JsonSchema, OpenApiDocument, OpenApiOperation } from './OpenApi';
-import { BuildParity, type ParityAreaSpec } from './Parity';
+import {
+  BuildParity,
+  PARITY_GAP_REASONS,
+  type ParityAreaSpec,
+  type ParityGap,
+} from './Parity';
 
 const wallet: JsonSchema = {
   type: 'object',
@@ -201,12 +206,18 @@ describe('BuildParity', () => {
   });
 
   it('calls a feature partial when part of it is not carried out', () => {
-    const gaps = ['label is stored and not shown.'];
+    const gaps: ParityGap[] = [
+      { text: 'label is stored and not shown.', reason: 'page' },
+    ];
     const [area] = Build(
       Area([{ name: 'Wallets', paths: ['/v1/wallets'], gaps }])
     ).areas;
 
     expect(area.features[0]).toMatchObject({ status: 'partial', gaps });
+  });
+
+  it('gives the page the reasons a gap can have', () => {
+    expect(Build(Area([])).gapReasons).toEqual(PARITY_GAP_REASONS);
   });
 
   it('keeps the status and the note the catalogue gives', () => {
