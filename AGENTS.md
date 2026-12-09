@@ -2,13 +2,13 @@
 
 Zoneless is an open-source, Stripe-compatible payments platform that uses USDC on Solana. Platforms like marketplaces can self-host their own instance.
 
-This is an Nx monorepo with an Angular frontend (dashboard, checkout, connected-account onboarding, and docs), an Express API, and the Node SDK in [`sdks/node`](sdks/node).
+This is an Nx monorepo with an Angular frontend (dashboard, checkout, connected-account onboarding, and docs), an Express API, and the Node, Python and PHP SDKs in [`sdks`](sdks).
 
 Public product docs live in [`apps/docs`](apps/docs). Serve them with `npx nx serve docs`. Edit the TypeScript page trees, not generated Markdown.
 
 ## Design
 
-The API, object shapes, webhook events, and dashboard flows should match Stripe. If you are unsure how something should look, check the [Stripe docs](https://docs.stripe.com/api) and follow that structure. Zoneless uses USDC, Solana wallets, and crypto instead of cards and bank accounts.
+The API, object shapes, webhook events, and dashboard flows should match Stripe. Before you build or change a feature, read what Stripe's documentation says of it: the [API reference](https://docs.stripe.com/api) for an endpoint, and the guides at [docs.stripe.com](https://docs.stripe.com) for how the feature behaves and what a person sees. Follow its structure, its behaviour and its names for things, in the API and in the dashboard. Write the words yourself: do not copy Stripe's text. Zoneless uses USDC, Solana wallets, and crypto instead of cards and bank accounts.
 
 Prefer existing patterns in this repo over new ones. Do not add a dependency unless the work cannot be done with what is already here.
 
@@ -16,11 +16,11 @@ Prefer existing patterns in this repo over new ones. Do not add a dependency unl
 
 The page on [Stripe parity](https://docs.zoneless.com/stripe-parity) lists every feature of Stripe, how much of it Zoneless has, and a score. It is the list of what is left to build, and a feature is done when the page says so. Build one in this order; the sections below say how each step is done.
 
-1. **Pick it from the page.** A feature of the API has a name, such as Refunds. One outside the API has an `id`, such as `payments.refunds.refund-part-of-a-payment`. Name it in the issue and in the pull request, and take one feature, or one part of one, for a pull request.
+1. **Pick it from the page.** A feature of the API has a name, such as Refunds. One outside the API has an `id`, such as `payments.refunds.refund-part-of-a-payment`, and names in `docs` the page of Stripe's documentation that describes it. Name it in the issue and in the pull request, and take one feature, or one part of one, for a pull request.
 2. **Write what Stripe does as tests.** Put [conformance tests](#conformance-with-stripe) of the behaviour in the folder of the feature, with `Gap` in place of `it`, and run them against Stripe's test mode. A test that fails there is wrong: change it until it passes.
 3. **Build it** until the same tests pass against the API, and change each `Gap` to `it`. Declare the endpoints and fields in the [spec](#openapi-spec). Add a parameter in the pull request that acts on it, not before.
 4. **Run every `generate` command**: the spec, each SDK, the reference and the parity page.
-5. **Change what is written by hand.** Take out of the [parity catalogue](libs/openapi/src/lib/ParityCatalog.ts) the `gaps` you closed. For what a person can now see or do without code, change the status of its features [outside the API](#changes).
+5. **Change what is written by hand.** Take out of the [parity catalogue](libs/openapi/src/lib/ParityCatalog.ts) the `gaps` you closed. For what a person can now see or do without code, change the status of its features [outside the API](#parity-page).
 6. **Open the pull request.** The tests fail if an SDK, the reference or the page is behind the code, or if a conformance test has not passed against Stripe as it is now.
 
 The run against Stripe needs a test-mode key. Any Stripe account has one, and an account costs nothing. If you cannot use one, write the tests all the same, leave [`stripe-verified.json`](apps/api-e2e/src/conformance/stripe-verified.json) as it is, and say in the pull request that the tests have not run against Stripe. The docs tests fail until a maintainer runs them.
@@ -83,8 +83,6 @@ Which error an SDK raises for a response is declared once, in [`SdkErrors.ts`](l
 
 To see where the API differs from Stripe, run `npx nx run openapi:compare-stripe`. It writes a report to `dist/openapi/stripe-parity.md`.
 
-The docs page on [Stripe parity](apps/docs/src/app/pages/docs/data/stripe-parity.ts) lists every feature of Stripe's API, of its v1 and v2 versions, and how much of it Zoneless has. Its data is generated from the same comparison into [`data/parity`](apps/docs/src/app/pages/docs/data/parity); do not edit that file. [`ParityCatalog.ts`](libs/openapi/src/lib/ParityCatalog.ts) names the features, the endpoints each is made of, and which Zoneless will not have. The comparison sees what an endpoint takes and returns, not what the API does with it, so the catalogue also lists a feature's `gaps`: a parameter that is stored and not acted on, or a field that is always empty. When you add or remove an endpoint, change the catalogue if a feature gains one, and run `npx nx run docs:generate-parity`; the docs tests fail when the page is behind the spec or the catalogue. When you carry out what a gap describes, take its sentence out. When you add a parameter or a field that nothing acts on yet, add one. The command downloads Stripe's spec once; give it `--args="--refresh"` to compare with Stripe's latest. The Deploy Docs workflow runs it with `--refresh` before it builds, so the published page is compared with Stripe's latest spec at each deploy.
-
 ## Python SDK
 
 [`sdks/python`](sdks/python) has the same shape as Stripe's Python SDK, so that a Stripe integration switches by changing its import and client constructor. Its services, parameter types and resource classes are generated from the OpenAPI spec; do not edit files that start with `# File generated from the OpenAPI spec`. It covers every operation in the spec. What a service has beyond its endpoints is written by hand in a class the generated service inherits, as [`_payout_service_helpers.py`](sdks/python/zoneless/_payout_service_helpers.py) is for the helpers that sign a batch; they need the `solana` extra.
@@ -107,9 +105,13 @@ The API reads a request body as JSON or as a form, the way Stripe's clients send
 
 An empty value unsets a field, as on Stripe. Mark a request field that can be unset `.nullable()` in its schema: the API then reads an empty string for it as null, in a form and in JSON, and the module writes null, or an empty list where the object's list cannot be null. An update merges `metadata` into what the object has: write it with `MergeMetadata` from [`Util.ts`](apps/api/src/modules/Util.ts), which keeps the keys that are not given and removes one given an empty value.
 
-When you change a public API, update docs and the Node SDK in the same PR.
+When you change a public API, update the docs and every SDK in the same PR.
 
 Human process, PR size, and how to pick work are in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Parity page
+
+The docs page on [Stripe parity](apps/docs/src/app/pages/docs/data/stripe-parity.ts) lists every feature of Stripe's API, of its v1 and v2 versions, and how much of it Zoneless has. Its data is generated from the same comparison into [`data/parity`](apps/docs/src/app/pages/docs/data/parity); do not edit that file. [`ParityCatalog.ts`](libs/openapi/src/lib/ParityCatalog.ts) names the features, the endpoints each is made of, and which Zoneless will not have. The comparison sees what an endpoint takes and returns, not what the API does with it, so the catalogue also lists a feature's `gaps`: a parameter that is stored and not acted on, or a field that is always empty. When you add or remove an endpoint, change the catalogue if a feature gains one, and run `npx nx run docs:generate-parity`; the docs tests fail when the page is behind the spec or the catalogue. When you carry out what a gap describes, take its sentence out. When you add a parameter or a field that nothing acts on yet, add one. The command downloads Stripe's spec once; give it `--args="--refresh"` to compare with Stripe's latest. The Deploy Docs workflow runs it with `--refresh` before it builds, so the published page is compared with Stripe's latest spec at each deploy.
 
 The same page lists what Stripe offers outside its API: what a person does or sees in the dashboard, on a hosted page or in an email. No spec lists these, so they are written by hand in [`data/parity/product`](apps/docs/src/app/pages/docs/data/parity/product), a file for each area, drawn up from Stripe's documentation and its dashboard. Each feature has an `id`, a status and, where Zoneless has part of it, a note of what it has and lacks. When you build something a person sees or does without code, such as a screen, a setting, an email or a part of a hosted page, find its feature there and change its status and note; add the feature if it is not there. Change a status to supported in the pull request that builds the feature, and put a screenshot of it in the description.
 
