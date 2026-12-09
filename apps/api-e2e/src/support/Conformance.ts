@@ -65,6 +65,10 @@ const LEFT_BEHIND: Record<string, (stripe: Stripe, id: string) => unknown> = {
   '/v1/customers': (stripe, id) => stripe.customers.del(id),
   // A product that has a price cannot be deleted, so it is archived.
   '/v1/products': (stripe, id) => stripe.products.update(id, { active: false }),
+  '/v1/coupons': (stripe, id) => stripe.coupons.del(id),
+  // A tax rate cannot be deleted either.
+  '/v1/tax_rates': (stripe, id) =>
+    stripe.taxRates.update(id, { active: false }),
 };
 const leftBehind: { path: string; id: string }[] = [];
 
@@ -162,7 +166,7 @@ async function CompleteCheckout(
  */
 export async function Pay(
   stripe: Stripe,
-  payment: { amount: number; customer?: string }
+  payment: { amount: number; customer?: string; capture?: 'manual' }
 ): Promise<Stripe.PaymentIntent> {
   if (AGAINST_STRIPE) {
     return Unrecorded(() =>
@@ -170,6 +174,7 @@ export async function Pay(
         amount: payment.amount,
         currency: CURRENCY,
         customer: payment.customer,
+        capture_method: payment.capture,
         payment_method: 'pm_card_visa',
         // Keeps the card from needing a page to return to.
         automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
@@ -181,6 +186,9 @@ export async function Pay(
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     customer: payment.customer,
+    payment_intent_data: payment.capture && {
+      capture_method: payment.capture,
+    },
     line_items: [
       {
         price_data: {

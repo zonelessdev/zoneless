@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 8.2,
+    percent: 8.3,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 66, of: 2389 },
+    checked: { have: 88, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   areas: [
@@ -25,10 +25,21 @@ export const STRIPE_PARITY: Parity = {
           gaps: [
             'A payment intent created through the API cannot be paid, as there is no way to confirm it. One is paid through a Checkout Session or an invoice.',
             'application_fee_amount, transfer_data and on_behalf_of are stored, and no fee or transfer follows the payment.',
-            'capture_method is stored, and a payment is always captured at once.',
             'receipt_email is stored, and no receipt is sent.',
           ],
           behaviours: [
+            {
+              subject: 'A payment intent paid with its capture left for later',
+              name: 'waits to be captured, with nothing received yet',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A payment intent paid with its capture left for later',
+              name: 'succeeds for its whole amount once it is captured',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
             {
               subject: 'A payment intent that has been paid',
               name: 'has succeeded',
@@ -167,7 +178,6 @@ export const STRIPE_PARITY: Parity = {
           status: 'partial',
           gaps: [
             'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
-            'A charge has no refunds, and its refunds list is always empty.',
           ],
           behaviours: [
             {
@@ -221,6 +231,24 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'The charge of a payment that succeeded',
               name: 'gives the code charge_already_captured when a second capture is refused',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment refunded in full',
+              name: 'has a refund of its whole amount, which succeeds',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment refunded in full',
+              name: 'is marked as refunded',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'The charge of a payment refunded in full',
+              name: 'is the charge its refund is listed under',
               state: 'gap',
               checked: '2026-12-09',
             },
@@ -315,8 +343,8 @@ export const STRIPE_PARITY: Parity = {
           name: 'Checkout Sessions',
           status: 'partial',
           gaps: [
-            'discounts and allow_promotion_codes are stored, and no discount is applied.',
-            'automatic_tax and tax rates are stored, and no tax is added.',
+            'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
+            'automatic_tax is stored, and no tax is worked out.',
             'shipping_options are not shown on the page a buyer pays on.',
             'subscription_data is not passed on to the subscription the session starts.',
             'The application fee and transfer of payment_intent_data are stored, and the platform keeps the whole payment.',
@@ -350,6 +378,30 @@ export const STRIPE_PARITY: Parity = {
               state: 'verified',
               checked: '2026-12-09',
             },
+            {
+              subject: 'A Checkout Session with a coupon for a fifth off',
+              name: 'takes the discount off its total',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A Checkout Session with a tax rate on its line',
+              name: 'adds the tax to its total',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A Checkout Session for 25 of a price sold in tens',
+              name: 'charges for three tens',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'A Checkout Session to be embedded in a page',
+              name: 'has a client secret for the page, and no URL of its own',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
           ],
           endpoints: [
             {
@@ -379,6 +431,9 @@ export const STRIPE_PARITY: Parity = {
               parameters: 250,
               checked: true,
               checkedParameters: [
+                'discounts',
+                'discounts[]',
+                'discounts[].coupon',
                 'line_items',
                 'line_items[]',
                 'line_items[].price',
@@ -388,7 +443,10 @@ export const STRIPE_PARITY: Parity = {
                 'line_items[].price_data.product_data.name',
                 'line_items[].price_data.unit_amount',
                 'line_items[].quantity',
+                'line_items[].tax_rates',
+                'line_items[].tax_rates[]',
                 'mode',
+                'return_url',
                 'shipping_options',
                 'shipping_options[]',
                 'shipping_options[].shipping_rate_data',
@@ -398,6 +456,7 @@ export const STRIPE_PARITY: Parity = {
                 'shipping_options[].shipping_rate_data.fixed_amount.currency',
                 'shipping_options[].shipping_rate_data.type',
                 'success_url',
+                'ui_mode',
               ],
             },
             {
@@ -734,7 +793,7 @@ export const STRIPE_PARITY: Parity = {
           name: 'Prices',
           status: 'partial',
           gaps: [
-            'A price is always charged as unit_amount times the quantity. tiers, transform_quantity and metered usage are stored and not applied.',
+            'tiers and metered usage are stored and not applied: a price is charged as unit_amount times the quantity.',
           ],
           endpoints: [
             {
@@ -755,6 +814,9 @@ export const STRIPE_PARITY: Parity = {
                 'product',
                 'recurring',
                 'recurring.interval',
+                'transform_quantity',
+                'transform_quantity.divide_by',
+                'transform_quantity.round',
                 'unit_amount',
               ],
             },
@@ -1046,7 +1108,6 @@ export const STRIPE_PARITY: Parity = {
           gaps: [
             'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
             'Nothing is sent to the customer. There is no email, and auto_advance does not finalise a draft.',
-            'Discounts, tax, shipping_cost and the balance of the customer are not applied to the total.',
           ],
           behaviours: [
             {
@@ -1058,6 +1119,30 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'An invoice item created for a draft invoice',
               name: 'adds its amount to what the invoice is due',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'An invoice for one item',
+              name: 'totals the amount of the item',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'An invoice for one item',
+              name: 'adds the tax of a tax rate it is given to its total',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'An invoice for one item',
+              name: 'takes the discount of a coupon it is given off its total',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject: 'An invoice for one item',
+              name: 'adds a cost of shipping it is given to its total',
               state: 'gap',
               checked: '2026-12-09',
             },
@@ -1122,7 +1207,19 @@ export const STRIPE_PARITY: Parity = {
                 'collection_method',
                 'customer',
                 'days_until_due',
+                'default_tax_rates',
+                'default_tax_rates[]',
+                'discounts',
+                'discounts[]',
+                'discounts[].coupon',
                 'pending_invoice_items_behavior',
+                'shipping_cost',
+                'shipping_cost.shipping_rate_data',
+                'shipping_cost.shipping_rate_data.display_name',
+                'shipping_cost.shipping_rate_data.fixed_amount',
+                'shipping_cost.shipping_rate_data.fixed_amount.amount',
+                'shipping_cost.shipping_rate_data.fixed_amount.currency',
+                'shipping_cost.shipping_rate_data.type',
               ],
             },
             {
