@@ -1,0 +1,61 @@
+{
+  "checked": "2026-12-09",
+  "hash": "8b803fa4afec1d5d",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/checkout/sessions",
+      "parameters": [
+        "discounts",
+        "discounts[]",
+        "discounts[].coupon",
+        "line_items",
+        "line_items[]",
+        "line_items[].price",
+        "line_items[].price_data",
+        "line_items[].price_data.currency",
+        "line_items[].price_data.product_data",
+        "line_items[].price_data.product_data.name",
+        "line_items[].price_data.unit_amount",
+        "line_items[].quantity",
+        "line_items[].tax_rates",
+        "line_items[].tax_rates[]",
+        "mode",
+        "return_url",
+        "success_url",
+        "ui_mode"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/coupons",
+      "parameters": ["duration", "percent_off"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": [
+        "billing_scheme",
+        "currency",
+        "product",
+        "recurring",
+        "recurring.interval",
+        "tiers",
+        "tiers[]",
+        "tiers[].unit_amount",
+        "tiers[].up_to",
+        "tiers_mode",
+        "transform_quantity",
+        "transform_quantity.divide_by",
+        "transform_quantity.round",
+        "unit_amount"
+      ]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/tax_rates",
+      "parameters": ["display_name", "inclusive", "percentage"]
+    }
+  ]
+}

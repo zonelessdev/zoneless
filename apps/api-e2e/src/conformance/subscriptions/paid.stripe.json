@@ -1,0 +1,43 @@
+{
+  "checked": "2026-12-09",
+  "hash": "24188a8774a23999",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/invoiceitems",
+      "parameters": ["customer", "pending"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/subscriptions",
+      "parameters": ["customer"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/subscriptions/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": ["email", "name"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": [
+        "currency",
+        "product",
+        "recurring",
+        "recurring.interval",
+        "unit_amount"
+      ]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/subscriptions/{}",
+      "parameters": ["cancel_at_period_end"]
+    }
+  ]
+}

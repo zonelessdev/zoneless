@@ -1,0 +1,43 @@
+{
+  "checked": "2026-12-09",
+  "hash": "db8bb31742e57a51",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/checkout/sessions",
+      "parameters": [
+        "line_items",
+        "line_items[]",
+        "line_items[].price",
+        "line_items[].price_data",
+        "line_items[].price_data.currency",
+        "line_items[].price_data.product_data",
+        "line_items[].price_data.product_data.name",
+        "line_items[].price_data.unit_amount",
+        "line_items[].quantity",
+        "mode",
+        "shipping_options",
+        "shipping_options[]",
+        "shipping_options[].shipping_rate_data",
+        "shipping_options[].shipping_rate_data.display_name",
+        "shipping_options[].shipping_rate_data.fixed_amount",
+        "shipping_options[].shipping_rate_data.fixed_amount.amount",
+        "shipping_options[].shipping_rate_data.fixed_amount.currency",
+        "shipping_options[].shipping_rate_data.type",
+        "success_url"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": [
+        "currency",
+        "product",
+        "recurring",
+        "recurring.interval",
+        "unit_amount"
+      ]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] }
+  ]
+}

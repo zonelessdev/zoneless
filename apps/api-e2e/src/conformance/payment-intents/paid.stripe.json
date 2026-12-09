@@ -1,0 +1,28 @@
+{
+  "checked": "2026-12-09",
+  "hash": "27dd7ee4080ab76e",
+  "requests": [
+    { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
+    {
+      "method": "GET",
+      "path": "/v1/payment_intents",
+      "parameters": ["customer"]
+    },
+    { "method": "GET", "path": "/v1/payment_intents/{}", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": ["email", "name"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payment_intents/{}",
+      "parameters": ["amount", "description", "metadata", "metadata.order"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/payment_intents/{}/cancel",
+      "parameters": []
+    }
+  ]
+}

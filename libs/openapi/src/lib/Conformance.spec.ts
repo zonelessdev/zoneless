@@ -1,9 +1,14 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   ConformanceBehaviours,
   ConformanceFolder,
   ConformanceHash,
+  ConformanceRecordPath,
   ConformanceRequest,
   MergeConformanceRequests,
+  ReadConformanceTests,
 } from './Conformance';
 
 const source = `
@@ -81,6 +86,57 @@ describe('MergeConformanceRequests', () => {
     ).toEqual([
       { method: 'GET', path: '/v1/wallets', parameters: [] },
       { method: 'POST', path: '/v1/wallets', parameters: ['label', 'memo'] },
+    ]);
+  });
+});
+
+describe('ReadConformanceTests', () => {
+  let root: string;
+
+  const Write = (path: string, text: string) =>
+    writeFileSync(join(root, path), text);
+  const Record = (test: string, hash: string) =>
+    Write(
+      ConformanceRecordPath(test),
+      JSON.stringify({ checked: '2026-12-01', hash, requests: [] })
+    );
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'conformance-'));
+    mkdirSync(join(root, 'wallets'));
+  });
+
+  afterEach(() => rmSync(root, { recursive: true }));
+
+  it('keeps the record of a test beside it', () => {
+    expect(ConformanceRecordPath('wallets/frozen.spec.ts')).toBe(
+      'wallets/frozen.stripe.json'
+    );
+  });
+
+  it('gives the day a test passed against Stripe, from the record beside it', () => {
+    Write('wallets/frozen.spec.ts', source);
+    Record('wallets/frozen.spec.ts', ConformanceHash(source));
+
+    expect(ReadConformanceTests(root)).toMatchObject([
+      {
+        path: 'wallets/frozen.spec.ts',
+        folder: 'wallets',
+        checked: '2026-12-01',
+      },
+    ]);
+  });
+
+  it('counts a test as unchecked when it has changed since, or has no record', () => {
+    Write('wallets/frozen.spec.ts', source);
+    Record('wallets/frozen.spec.ts', ConformanceHash('an older text'));
+    Write('wallets/closed.spec.ts', source);
+
+    expect(
+      ReadConformanceTests(root).map(({ path, checked }) => ({ path, checked }))
+    ).toEqual([
+      { path: 'wallets/closed.spec.ts', checked: undefined },
+      { path: 'wallets/frozen.spec.ts', checked: undefined },
     ]);
   });
 });

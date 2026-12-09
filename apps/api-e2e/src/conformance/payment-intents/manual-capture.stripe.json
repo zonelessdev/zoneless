@@ -1,0 +1,12 @@
+{
+  "checked": "2026-12-09",
+  "hash": "30143ceafbbdb820",
+  "requests": [
+    { "method": "GET", "path": "/v1/payment_intents/{}", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/payment_intents/{}/capture",
+      "parameters": []
+    }
+  ]
+}

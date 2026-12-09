@@ -1,0 +1,19 @@
+{
+  "checked": "2026-12-09",
+  "hash": "9aa0f31273fb10a7",
+  "requests": [
+    { "method": "GET", "path": "/v1/balance", "parameters": [] },
+    {
+      "method": "GET",
+      "path": "/v1/balance_transactions/{}",
+      "parameters": []
+    },
+    { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
+    { "method": "GET", "path": "/v1/transfers", "parameters": ["destination"] },
+    {
+      "method": "POST",
+      "path": "/v1/transfers",
+      "parameters": ["amount", "currency", "destination", "source_transaction"]
+    }
+  ]
+}

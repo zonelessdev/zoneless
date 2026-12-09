@@ -1,16 +1,22 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, relative } from 'node:path';
 import { config } from 'dotenv';
 import * as prettier from 'prettier';
 import {
   ConformanceHash,
+  ConformanceRecordPath,
   MergeConformanceRequests,
   type ConformanceRecord,
   type ConformanceRequest,
 } from '@zoneless/openapi';
 
 const ROOT = join(__dirname, '../src/conformance');
-const RECORD = join(ROOT, 'stripe-verified.json');
 const REQUEST_LOG = join(__dirname, '../../../dist/conformance/requests.jsonl');
 
 /** The requests each test made in the run, by the path of the test. */
@@ -30,60 +36,66 @@ interface JestRun {
   testResults: { name: string; status: 'passed' | 'failed' }[];
 }
 
+/** Every file under `folder`, by its path. */
+function Files(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? Files(join(folder, entry.name))
+      : [join(folder, entry.name)]
+  );
+}
+
 /**
  * Usage: record-stripe-run.ts <the JSON a run of Jest against Stripe wrote>
- * Writes down which conformance tests passed against Stripe, and the text
- * they had, so that a test changed since is known not to have been checked.
+ * Writes beside each conformance test that passed against Stripe the day it
+ * did, the text it had and the requests it made, so that a test changed
+ * since is known not to have been checked. A test that failed loses its
+ * record, and one that was not part of the run keeps it.
  */
 async function Main(): Promise<void> {
   config({ path: join(__dirname, '../.env'), quiet: true });
   if (!process.env.STRIPE_TEST_KEY) {
     // Without a key every test fails, which says nothing about the tests.
     console.error(
-      'No STRIPE_TEST_KEY: the record of the run is left as it was.'
+      'No STRIPE_TEST_KEY: the records of the tests are left as they were.'
     );
     process.exit(1);
   }
 
   const run: JestRun = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  const previous: ConformanceRecord = existsSync(RECORD)
-    ? JSON.parse(readFileSync(RECORD, 'utf8'))
-    : {};
   const checked = new Date().toISOString().slice(0, 10);
   const requests = RequestsByTest();
-  const record: ConformanceRecord = {};
 
   for (const result of run.testResults) {
-    const path = relative(ROOT, result.name);
-    if (result.status === 'passed') {
-      record[path] = {
-        checked,
-        hash: ConformanceHash(readFileSync(result.name, 'utf8')),
-        requests: MergeConformanceRequests(requests.get(path) ?? []),
-      };
+    const path = ConformanceRecordPath(result.name);
+    if (result.status !== 'passed') {
+      rmSync(path, { force: true });
+      continue;
     }
-  }
-  // A test that was not part of this run keeps what was known of it.
-  for (const [path, entry] of Object.entries(previous)) {
-    const ran = run.testResults.some(
-      (result) => relative(ROOT, result.name) === path
+    const record: ConformanceRecord = {
+      checked,
+      hash: ConformanceHash(readFileSync(result.name, 'utf8')),
+      requests: MergeConformanceRequests(
+        requests.get(relative(ROOT, result.name)) ?? []
+      ),
+    };
+    writeFileSync(
+      path,
+      await prettier.format(JSON.stringify(record), { parser: 'json' })
     );
-    if (!ran && existsSync(join(ROOT, path))) {
-      record[path] = entry;
+  }
+
+  // A record whose test is gone says nothing of any test.
+  const records = Files(ROOT).filter((file) => file.endsWith('.stripe.json'));
+  for (const record of records) {
+    if (!existsSync(record.replace(/\.stripe\.json$/, '.spec.ts'))) {
+      rmSync(record);
     }
   }
 
-  const sorted = Object.fromEntries(
-    Object.entries(record).sort(([a], [b]) => a.localeCompare(b))
-  );
-  writeFileSync(
-    RECORD,
-    await prettier.format(JSON.stringify(sorted), { parser: 'json' })
-  );
+  const left = Files(ROOT).filter((file) => file.endsWith('.stripe.json'));
   console.log(
-    `${
-      Object.keys(sorted).length
-    } conformance tests are recorded as passing against Stripe.`
+    `${left.length} conformance tests are recorded as passing against Stripe.`
   );
 }
 

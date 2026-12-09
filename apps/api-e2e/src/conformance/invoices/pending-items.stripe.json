@@ -1,0 +1,31 @@
+{
+  "checked": "2026-12-09",
+  "hash": "a63411e5624d6078",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/invoiceitems",
+      "parameters": ["customer", "pending"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": ["email", "name"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invoiceitems",
+      "parameters": ["amount", "currency", "customer"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invoices",
+      "parameters": [
+        "collection_method",
+        "customer",
+        "days_until_due",
+        "pending_invoice_items_behavior"
+      ]
+    }
+  ]
+}
