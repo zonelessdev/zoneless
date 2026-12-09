@@ -105,12 +105,27 @@ describe('The page on Stripe parity', () => {
     expect(total).toBe(features.length);
   });
 
+  it('says of every gap why no test checks it against Stripe', () => {
+    const reasons = STRIPE_PARITY.areas.flatMap((area) =>
+      area.features.flatMap((feature) =>
+        (feature.gaps ?? []).map(({ reason }) => reason)
+      )
+    );
+
+    expect(reasons.length).toBeGreaterThan(0);
+    expect(
+      reasons.filter((reason) => !STRIPE_PARITY.gapReasons?.[reason])
+    ).toEqual([]);
+  });
+
   it('is written out for an agent as a table and the gaps of each feature', () => {
     const markdown = GeneratePageMarkdown(STRIPE_PARITY_PAGE);
 
     expect(markdown).toContain('| Feature | Status | Endpoints | Note |');
     expect(markdown).toMatch(/\| Refunds \| Missing \| 0 of \d+ endpoints \|/);
-    expect(markdown).toContain('- Not carried out yet: ');
+    expect(markdown).toMatch(
+      /- Not carried out yet: .+ No test checks this against Stripe: \w/
+    );
     expect(markdown).toMatch(
       /Behaviour checked against Stripe's test mode on \d{4}-\d{2}-\d{2}:/
     );

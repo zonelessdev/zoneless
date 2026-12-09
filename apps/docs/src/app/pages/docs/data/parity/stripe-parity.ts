@@ -11,9 +11,19 @@ export const STRIPE_PARITY: Parity = {
     percent: 8.4,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 100, of: 2389 },
+    checked: { have: 106, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
+  gapReasons: {
+    page: "It shows on the page a buyer pays on, or once a buyer has paid there, and only a browser can pay on Stripe's page.",
+    time: 'It shows as time passes, and a test cannot move time yet.',
+    sent: 'It is in an email or in what a webhook endpoint is sent, and a test cannot receive those from Stripe.',
+    payment:
+      'Stripe is paid from a card and the API from a wallet, so one test cannot do it on both.',
+    test_mode: 'The test mode of one of the two does not show it.',
+    setup:
+      'It needs something registered by hand, with Stripe or with a provider.',
+  },
   areas: [
     {
       name: 'Payments',
@@ -23,11 +33,44 @@ export const STRIPE_PARITY: Parity = {
           name: 'Payment Intents',
           status: 'partial',
           gaps: [
-            'A payment intent created through the API cannot be paid, as there is no way to confirm it. One is paid through a Checkout Session or an invoice.',
-            'application_fee_amount, transfer_data and on_behalf_of are stored, and no fee or transfer follows the payment.',
-            'receipt_email is stored, and no receipt is sent.',
+            {
+              text: 'A payment intent created through the API cannot be paid, as there is no way to confirm it. One is paid through a Checkout Session or an invoice.',
+              reason: 'payment',
+            },
+            {
+              text: 'receipt_email is stored, and no receipt is sent.',
+              reason: 'sent',
+            },
           ],
           behaviours: [
+            {
+              subject:
+                'A payment for a connected account, with a fee for the platform',
+              name: 'keeps the fee and the account it was given',
+              state: 'verified',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'A payment for a connected account, with a fee for the platform',
+              name: 'is followed by a transfer to the account, drawn on its charge',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'A payment for a connected account, with a fee for the platform',
+              name: 'names that transfer on its charge',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'A payment for a connected account, with a fee for the platform',
+              name: 'leaves the account with the payment less the fee',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
             {
               subject: 'A payment intent paid with its capture left for later',
               name: 'waits to be captured, with nothing received yet',
@@ -177,7 +220,10 @@ export const STRIPE_PARITY: Parity = {
           name: 'Charges',
           status: 'partial',
           gaps: [
-            'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
+            {
+              text: 'A charge created through the API is recorded without any money moving, and capturing one changes its status only. A real charge is made by a Checkout Session or an invoice.',
+              reason: 'payment',
+            },
           ],
           behaviours: [
             {
@@ -343,15 +389,38 @@ export const STRIPE_PARITY: Parity = {
           name: 'Checkout Sessions',
           status: 'partial',
           gaps: [
-            'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
-            'automatic_tax is stored, and no tax is worked out.',
-            'shipping_options are not shown on the page a buyer pays on.',
-            'subscription_data is not passed on to the subscription the session starts.',
-            'The application fee and transfer of payment_intent_data are stored, and the platform keeps the whole payment.',
-            'Only the hosted page works, in payment and subscription mode. setup mode and the embedded values of ui_mode are accepted and cannot be completed.',
-            'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
-            'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
-            'A custom field of any type is shown as a text input.',
+            {
+              text: 'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
+              reason: 'page',
+            },
+            {
+              text: 'automatic_tax is stored, and no tax is worked out.',
+              reason: 'setup',
+            },
+            {
+              text: 'shipping_options are not shown on the page a buyer pays on.',
+              reason: 'page',
+            },
+            {
+              text: 'subscription_data is not passed on to the subscription the session starts.',
+              reason: 'page',
+            },
+            {
+              text: 'Only the hosted page works, in payment and subscription mode. setup mode and the embedded values of ui_mode are accepted and cannot be completed.',
+              reason: 'page',
+            },
+            {
+              text: 'A session is not expired when expires_at passes. It is refused when someone tries to pay it.',
+              reason: 'time',
+            },
+            {
+              text: 'invoice_creation, adjustable_quantity, optional_items, custom_text and locale have no effect.',
+              reason: 'page',
+            },
+            {
+              text: 'A custom field of any type is shown as a text input.',
+              reason: 'page',
+            },
           ],
           behaviours: [
             {
@@ -393,6 +462,13 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A Checkout Session for 25 of a price sold in tens',
               name: 'charges for three tens',
+              state: 'gap',
+              checked: '2026-12-09',
+            },
+            {
+              subject:
+                'A Checkout Session for ten of a price that is cheaper in volume',
+              name: 'charges every one of them at the price of its tier',
               state: 'gap',
               checked: '2026-12-09',
             },
@@ -490,8 +566,14 @@ export const STRIPE_PARITY: Parity = {
           name: 'Payment Links',
           status: 'partial',
           gaps: [
-            'A link opens a Checkout Session, and has the gaps of one.',
-            'application_fee_amount, application_fee_percent, on_behalf_of and transfer_data are stored, and are not passed on to the session.',
+            {
+              text: 'A link opens a Checkout Session, and has the gaps of one.',
+              reason: 'page',
+            },
+            {
+              text: 'application_fee_amount, application_fee_percent, on_behalf_of and transfer_data are stored, and are not passed on to the session.',
+              reason: 'page',
+            },
           ],
           endpoints: [
             {
@@ -550,7 +632,10 @@ export const STRIPE_PARITY: Parity = {
           name: 'Customers',
           status: 'partial',
           gaps: [
-            'preferred_locales, cash_balance and the default payment method of invoice_settings are stored and not used.',
+            {
+              text: 'preferred_locales, cash_balance and the default payment method of invoice_settings are stored and not used.',
+              reason: 'payment',
+            },
           ],
           behaviours: [
             {
@@ -793,7 +878,7 @@ export const STRIPE_PARITY: Parity = {
           name: 'Prices',
           status: 'partial',
           gaps: [
-            'tiers and metered usage are stored and not applied: a price is charged as unit_amount times the quantity.',
+            { text: 'Metered usage is stored and not billed.', reason: 'time' },
           ],
           endpoints: [
             {
@@ -810,10 +895,16 @@ export const STRIPE_PARITY: Parity = {
               parameters: 45,
               checked: true,
               checkedParameters: [
+                'billing_scheme',
                 'currency',
                 'product',
                 'recurring',
                 'recurring.interval',
+                'tiers',
+                'tiers[]',
+                'tiers[].unit_amount',
+                'tiers[].up_to',
+                'tiers_mode',
                 'transform_quantity',
                 'transform_quantity.divide_by',
                 'transform_quantity.round',
@@ -839,11 +930,26 @@ export const STRIPE_PARITY: Parity = {
           name: 'Subscriptions',
           status: 'partial',
           gaps: [
-            'A subscription created through the API cannot collect payment. Collection needs the authorisation a customer gives in Checkout.',
-            'discounts, tax rates, application_fee_percent and transfer_data are stored, and are not applied to its invoices.',
-            'pause_collection stops collection, but its behavior and resumes_at are not read, and no subscription becomes paused.',
-            'A subscription with collection_method send_invoice is not renewed.',
-            'billing_thresholds, add_invoice_items and pending_invoice_item_interval have no effect.',
+            {
+              text: 'A subscription created through the API cannot collect payment. Collection needs the authorisation a customer gives in Checkout.',
+              reason: 'payment',
+            },
+            {
+              text: 'discounts, tax rates, application_fee_percent and transfer_data are stored, and are not applied to its invoices.',
+              reason: 'time',
+            },
+            {
+              text: 'pause_collection stops collection, but its behavior and resumes_at are not read.',
+              reason: 'time',
+            },
+            {
+              text: 'A subscription with collection_method send_invoice is not renewed.',
+              reason: 'time',
+            },
+            {
+              text: 'billing_thresholds, add_invoice_items and pending_invoice_item_interval have no effect.',
+              reason: 'time',
+            },
           ],
           behaviours: [
             {
@@ -1106,8 +1212,15 @@ export const STRIPE_PARITY: Parity = {
           name: 'Invoices',
           status: 'partial',
           gaps: [
-            'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
-            'Nothing is sent to the customer. There is no email, and auto_advance does not finalise a draft.',
+            {
+              text: 'An invoice that does not belong to a subscription cannot be collected. It can be recorded as paid.',
+              reason: 'payment',
+            },
+            {
+              text: 'Nothing is sent to the customer: there is no email.',
+              reason: 'sent',
+            },
+            { text: 'auto_advance does not finalise a draft.', reason: 'time' },
           ],
           behaviours: [
             {
@@ -1943,10 +2056,22 @@ export const STRIPE_PARITY: Parity = {
           name: 'Accounts',
           status: 'partial',
           gaps: [
-            'The payout schedule is stored. A payout is created by the platform, never on a schedule.',
-            'charges_enabled and capabilities are reported, and nothing checks them.',
-            'An account can be deleted while it holds a balance or has payouts pending.',
-            'future_requirements is always empty.',
+            {
+              text: 'The payout schedule is stored. A payout is created by the platform, never on a schedule.',
+              reason: 'time',
+            },
+            {
+              text: 'charges_enabled and capabilities are reported, and nothing checks them.',
+              reason: 'test_mode',
+            },
+            {
+              text: 'An account can be deleted while it holds a balance or has payouts pending.',
+              reason: 'test_mode',
+            },
+            {
+              text: 'future_requirements is always empty.',
+              reason: 'test_mode',
+            },
           ],
           behaviours: [
             {
@@ -2354,7 +2479,10 @@ export const STRIPE_PARITY: Parity = {
           name: 'Transfers',
           status: 'partial',
           gaps: [
-            'A transfer with source_transaction is made from the available balance at once, and does not wait for the funds of the charge.',
+            {
+              text: 'A transfer with source_transaction is made from the available balance at once, and does not wait for the funds of the charge.',
+              reason: 'test_mode',
+            },
           ],
           behaviours: [
             {
@@ -2509,7 +2637,10 @@ export const STRIPE_PARITY: Parity = {
           name: 'Top-ups',
           status: 'partial',
           gaps: [
-            'A top-up created through the API stays pending. One is recorded as succeeded when a deposit reaches the platform wallet.',
+            {
+              text: 'A top-up created through the API stays pending. One is recorded as succeeded when a deposit reaches the platform wallet.',
+              reason: 'payment',
+            },
           ],
           endpoints: [
             {
@@ -2670,7 +2801,10 @@ export const STRIPE_PARITY: Parity = {
           name: 'Webhook endpoints',
           status: 'partial',
           gaps: [
-            'connect is ignored. An endpoint receives the events of the platform and of its connected accounts.',
+            {
+              text: 'connect is ignored. An endpoint receives the events of the platform and of its connected accounts.',
+              reason: 'sent',
+            },
           ],
           endpoints: [
             {
@@ -2709,7 +2843,10 @@ export const STRIPE_PARITY: Parity = {
           name: 'Identity verification',
           status: 'partial',
           gaps: [
-            'type and options are stored. The checks made are those of the workflow the platform set up with its provider.',
+            {
+              text: 'type and options are stored. The checks made are those of the workflow the platform set up with its provider.',
+              reason: 'setup',
+            },
           ],
           endpoints: [
             {

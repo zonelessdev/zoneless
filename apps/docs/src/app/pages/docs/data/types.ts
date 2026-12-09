@@ -162,12 +162,19 @@ export interface ParityBehaviour {
   checked: string;
 }
 
+/** What a feature does not carry out, where no test can show it. */
+export interface ParityGap {
+  text: string;
+  /** Why it is a sentence and not a test: a key of `gapReasons`. */
+  reason: string;
+}
+
 export interface ParityFeature {
   name: string;
   status: ParityStatus;
   note?: string;
   /** What its endpoints take or return that is not carried out. */
-  gaps?: string[];
+  gaps?: ParityGap[];
   behaviours?: ParityBehaviour[];
   /** The features of a group, where the row is a group of them. */
   items?: ParityItem[];
@@ -203,6 +210,8 @@ export interface ParityScore {
 export interface ParityList {
   /** Only a list that is worked out from the two APIs has one. */
   score?: ParityScore;
+  /** The reasons a gap can have, each as a sentence. */
+  gapReasons?: Record<string, string>;
   /** What would have to be built, for a list whose features name it. */
   capabilities?: ParityCapability[];
   totals: Record<ParityStatus, number>;

@@ -148,10 +148,18 @@
             }
           </ul>
           } } } } } @if (feature.gaps) {
-          <p class="parity-gaps-title">Not carried out yet</p>
+          <p class="parity-gaps-title">
+            Not carried out yet
+            <span class="parity-checked">and not checked against Stripe</span>
+          </p>
           <ul class="parity-gaps">
-            @for (gap of feature.gaps; track gap) {
-            <li>{{ gap }}</li>
+            @for (gap of feature.gaps; track gap.text) {
+            <li>
+              {{ gap.text }}
+              <span class="parity-gap-reason">
+                No test: {{ parity().gapReasons?.[gap.reason] }}
+              </span>
+            </li>
             }
           </ul>
           }

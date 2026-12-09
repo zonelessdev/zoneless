@@ -95,6 +95,36 @@ describe('A Checkout Session for 25 of a price sold in tens', () => {
   });
 });
 
+describe('A Checkout Session for ten of a price that is cheaper in volume', () => {
+  let stripe: Stripe;
+
+  beforeAll(async () => {
+    stripe = await ConformanceClient('Checkout Tiers Conformance');
+  });
+
+  Gap('charges every one of them at the price of its tier', async () => {
+    const product = await stripe.products.create({ name: 'Licence' });
+    const price = await stripe.prices.create({
+      product: product.id,
+      currency: CURRENCY,
+      recurring: { interval: 'month' },
+      billing_scheme: 'tiered',
+      tiers_mode: 'volume',
+      tiers: [
+        { up_to: 5, unit_amount: 1000 },
+        { up_to: 'inf', unit_amount: 800 },
+      ],
+    });
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      line_items: [{ price: price.id, quantity: 10 }],
+      success_url: SUCCESS_URL,
+    });
+
+    expect(session.amount_total).toBe(10 * 800);
+  });
+});
+
 describe('A Checkout Session to be embedded in a page', () => {
   let stripe: Stripe;
   let session: Stripe.Checkout.Session;
