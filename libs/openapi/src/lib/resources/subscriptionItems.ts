@@ -12,7 +12,7 @@ export const SUBSCRIPTION_ITEM_EXAMPLE: SubscriptionItem = {
   current_period_start: 1784745600,
   discounts: [],
   metadata: {},
-  price: PRICE_EXAMPLE.id,
+  price: PRICE_EXAMPLE,
   quantity: 1,
   subscription: 'sub_z_1QvK9mR2eZvKYlo2CxH4pN8w',
   tax_rates: [],

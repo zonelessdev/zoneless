@@ -39,12 +39,8 @@ describe('A paid subscription moved to a dearer price', () => {
   });
 
   it('is on the new price at once', () => {
-    // Whether an item carries its price in full is checked with a paid
-    // subscription, so that this says only which price it is.
-    const price: string | Stripe.Price = after.items.data[0].price;
-
     expect(after.items.data).toHaveLength(1);
-    expect(typeof price === 'string' ? price : price.id).toBe(dearer.id);
+    expect(after.items.data[0].price.id).toBe(dearer.id);
   });
 
   it('keeps the period it had', () => {

@@ -144,7 +144,7 @@ describe('SubscriptionModule - Subscription Items', () => {
 
       expect(item.object).toBe('subscription_item');
       expect(item.subscription).toBe(SUBSCRIPTION_ID);
-      expect(item.price).toBe(PRICE_ID);
+      expect(item.price).toMatchObject({ id: PRICE_ID });
       expect(item.quantity).toBe(2);
 
       const savedItem = store.get(StoreKey('SubscriptionItems', item.id));

@@ -290,8 +290,14 @@ async function ExpandObjects(
     }
 
     const idToParents = new Map<string, AnyObject[]>();
+    // What a response already holds in full, as an item of a subscription
+    // holds its price: the rest of a path is followed from it.
+    const included: AnyObject[] = [];
     for (const item of items) {
       const value = GetByPath(item, field.sourcePath);
+      if (value && typeof value === 'object' && tails.length > 0) {
+        included.push(value as AnyObject);
+      }
       if (typeof value !== 'string') continue;
       const parents = idToParents.get(value) ?? [];
       parents.push(item);
@@ -311,7 +317,7 @@ async function ExpandObjects(
       }
     }
 
-    const nextItems: AnyObject[] = [];
+    const nextItems: AnyObject[] = [...included];
     for (const [id, parents] of idToParents) {
       const loaded = ctx.cache.get(CacheKey(field.targetObject, id));
       // What the account that asks may not read, or what is gone, stays an ID.

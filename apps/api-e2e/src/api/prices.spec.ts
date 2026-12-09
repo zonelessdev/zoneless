@@ -159,7 +159,7 @@ describe('Prices and default prices', () => {
       days_until_due: 30,
     });
     const { data: price } = await platform.api.get(
-      `/prices/${subscription.items.data[0].price}`
+      `/prices/${subscription.items.data[0].price.id}`
     );
     expect(price.unit_amount_decimal).toBe('1250.5');
   });

@@ -42125,7 +42125,35 @@
                   "current_period_start": 1784745600,
                   "discounts": [],
                   "metadata": {},
-                  "price": "price_z_yXmLn04Bpw9Wbjx2",
+                  "price": {
+                    "id": "price_z_yXmLn04Bpw9Wbjx2",
+                    "object": "price",
+                    "active": true,
+                    "billing_scheme": "per_unit",
+                    "created": 1778605292,
+                    "currency": "usdc",
+                    "custom_unit_amount": null,
+                    "livemode": false,
+                    "lookup_key": null,
+                    "metadata": {},
+                    "nickname": "Pro Plan Price",
+                    "product": "prod_z_oJaYlHpf6YmRzCMm",
+                    "recurring": {
+                      "interval": "month",
+                      "interval_count": 1,
+                      "meter": null,
+                      "trial_period_days": null,
+                      "usage_type": "licensed"
+                    },
+                    "tax_behavior": "unspecified",
+                    "tiers_mode": null,
+                    "transform_quantity": null,
+                    "type": "recurring",
+                    "unit_amount": 1000,
+                    "unit_amount_decimal": "1000",
+                    "platform_account": "acct_z_Platform123abc",
+                    "subscription_plan_pda": null
+                  },
                   "quantity": 1,
                   "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",
                   "tax_rates": [],
@@ -42575,15 +42603,8 @@
             }
           },
           "price": {
-            "description": "The price the customer is subscribed to. Use `expand[]=price` to return the full price object.",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "$ref": "#/components/schemas/Price"
-              }
-            ]
+            "description": "The price the customer is subscribed to.",
+            "$ref": "#/components/schemas/Price"
           },
           "quantity": {
             "description": "The quantity of the plan to which the customer should be subscribed. Defaults to `1` when the item is created.",
@@ -42633,7 +42654,35 @@
             "current_period_start": 1784745600,
             "discounts": [],
             "metadata": {},
-            "price": "price_z_yXmLn04Bpw9Wbjx2",
+            "price": {
+              "id": "price_z_yXmLn04Bpw9Wbjx2",
+              "object": "price",
+              "active": true,
+              "billing_scheme": "per_unit",
+              "created": 1778605292,
+              "currency": "usdc",
+              "custom_unit_amount": null,
+              "livemode": false,
+              "lookup_key": null,
+              "metadata": {},
+              "nickname": "Pro Plan Price",
+              "product": "prod_z_oJaYlHpf6YmRzCMm",
+              "recurring": {
+                "interval": "month",
+                "interval_count": 1,
+                "meter": null,
+                "trial_period_days": null,
+                "usage_type": "licensed"
+              },
+              "tax_behavior": "unspecified",
+              "tiers_mode": null,
+              "transform_quantity": null,
+              "type": "recurring",
+              "unit_amount": 1000,
+              "unit_amount_decimal": "1000",
+              "platform_account": "acct_z_Platform123abc",
+              "subscription_plan_pda": null
+            },
             "quantity": 1,
             "subscription": "sub_z_1QvK9mR2eZvKYlo2CxH4pN8w",
             "tax_rates": [],

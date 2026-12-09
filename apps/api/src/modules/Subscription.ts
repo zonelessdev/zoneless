@@ -15,7 +15,12 @@ import { CustomerModule } from './Customer';
 import { PriceModule } from './Price';
 import type { InvoiceModule } from './Invoice';
 import { GenerateId } from '../utils/IdGenerator';
-import { MergeMetadata, StripUndefined, ValidateUpdate } from './Util';
+import {
+  ExpandableId,
+  MergeMetadata,
+  StripUndefined,
+  ValidateUpdate,
+} from './Util';
 import { ExtractChangedFields } from './Event';
 import {
   ListHelper,
@@ -65,6 +70,14 @@ type CreateItemInput = z.infer<typeof SubscriptionCreateItemSchema>;
 type UpdateItemInput = z.infer<typeof SubscriptionUpdateItemSchema>;
 
 const THREE_DAYS_SECONDS = 3 * SECONDS_PER_DAY;
+
+/**
+ * An item as it is stored, with the ID of its price. What is read back
+ * carries the price in full, as Stripe's does.
+ */
+type StoredSubscriptionItem = Omit<SubscriptionItemType, 'price'> & {
+  price: string;
+};
 
 export class SubscriptionModule {
   private readonly db: Database;
@@ -855,7 +868,8 @@ export class SubscriptionModule {
     if (!item || item.platform_account !== platformAccountId) {
       return null;
     }
-    return item;
+    const [withPrice] = await this.WithPrices([item]);
+    return withPrice;
   }
 
   async UpdateSubscriptionItem(
@@ -938,13 +952,14 @@ export class SubscriptionModule {
   ): Promise<ListResult<SubscriptionItemType>> {
     const { subscription, ...listOptions } = options;
 
-    return this.itemsListHelper.List({
+    const list = await this.itemsListHelper.List({
       ...listOptions,
       filters: {
         ...listOptions.filters,
         subscription,
       },
     });
+    return { ...list, data: await this.WithPrices(list.data) };
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -1402,7 +1417,7 @@ export class SubscriptionModule {
     const taxRates =
       taxRatesInput === undefined || taxRatesInput === '' ? [] : taxRatesInput;
 
-    const item: SubscriptionItemType = {
+    const item: StoredSubscriptionItem = {
       id: GenerateId('si_z'),
       object: 'subscription_item',
       billed_until: null,
@@ -1420,7 +1435,7 @@ export class SubscriptionModule {
     };
 
     await this.db.Set('SubscriptionItems', item.id, item);
-    return item;
+    return { ...item, price };
   }
 
   private async ApplyItemUpdates(
@@ -1466,7 +1481,7 @@ export class SubscriptionModule {
         );
       }
 
-      const payload: Partial<SubscriptionItemType> = {};
+      const payload: Partial<StoredSubscriptionItem> = {};
       if (itemInput.metadata !== undefined) {
         payload.metadata = MergeMetadata(existing.metadata, itemInput.metadata);
       }
@@ -1503,7 +1518,7 @@ export class SubscriptionModule {
         }
       }
 
-      await this.db.Update<SubscriptionItemType>(
+      await this.db.Update<StoredSubscriptionItem>(
         'SubscriptionItems',
         itemInput.id,
         payload
@@ -1584,7 +1599,30 @@ export class SubscriptionModule {
       ],
     });
     items.sort((a, b) => a.created - b.created);
-    return this.ToItemsList(subscriptionId, items);
+    return this.ToItemsList(subscriptionId, await this.WithPrices(items));
+  }
+
+  /**
+   * Gives each item the price it is of in full. An item whose price is gone
+   * keeps the ID of it.
+   */
+  private async WithPrices(
+    items: SubscriptionItemType[]
+  ): Promise<SubscriptionItemType[]> {
+    const ids = [...new Set(items.map((item) => ExpandableId(item.price)))];
+    if (items.length === 0) {
+      return items;
+    }
+    const prices = await this.db.Query<PriceType>({
+      collection: 'Prices',
+      method: 'READ',
+      parameters: [{ key: 'id', operator: QueryOperators['in'], value: ids }],
+    });
+    const byId = new Map(prices.map((price) => [price.id, price]));
+    return items.map((item) => ({
+      ...item,
+      price: byId.get(ExpandableId(item.price) ?? '') ?? item.price,
+    }));
   }
 
   private ToItemsList(

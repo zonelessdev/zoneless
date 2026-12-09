@@ -164,6 +164,27 @@ describe('ExpandResponses', () => {
     });
   });
 
+  it('expands a field of an object that the answer already holds in full', async () => {
+    const withAccount = {
+      ...transfer,
+      destination: {
+        id: 'acct_z_2',
+        object: 'account',
+        latest_transfer: 'tr_z_1',
+      },
+    };
+    const { Answer } = Call({
+      body: { expand: ['destination.latest_transfer'] },
+    });
+
+    expect(await Answer(structuredClone(withAccount))).toMatchObject({
+      destination: {
+        id: 'acct_z_2',
+        latest_transfer: { id: 'tr_z_1', object: 'transfer' },
+      },
+    });
+  });
+
   it('refuses the part of an object a nested field is in', () => {
     const run = () => Call({ body: { expand: ['transfer_data'] } });
 

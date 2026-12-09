@@ -58,9 +58,9 @@ class SubscriptionItem(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
-    price: Union[str, "Price"]
+    price: "Price"
     """
-    The price the customer is subscribed to. Use `expand[]=price` to return the full price object.
+    The price the customer is subscribed to.
     """
     quantity: Optional[int]
     """

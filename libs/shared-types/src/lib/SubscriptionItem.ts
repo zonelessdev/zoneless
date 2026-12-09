@@ -42,10 +42,8 @@ export interface SubscriptionItem {
    * additional information about the object in a structured format.
    */
   metadata: Record<string, string>;
-  /**
-   * The price the customer is subscribed to. Use `expand[]=price` to return the full price object.
-   */
-  price: string | Price;
+  /** The price the customer is subscribed to. */
+  price: Price;
   /**
    * The quantity of the plan to which the customer should be subscribed. Defaults to `1` when the item is created.
    * @integer
