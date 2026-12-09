@@ -155,11 +155,11 @@ export class ProfileStore {
       this.secretStore.Get(GetApiKeyAccount(testEntry[0])),
     ]);
     if (requireSecrets && (!liveKey || !testKey)) return null;
-    const currentProfile = [liveEntry[0], testEntry[0]].includes(
-      config.currentProfile || ''
-    )
-      ? config.currentProfile!
-      : testEntry[0];
+    const current = config.currentProfile;
+    const currentProfile =
+      current && [liveEntry[0], testEntry[0]].includes(current)
+        ? current
+        : testEntry[0];
     return {
       currentProfile,
       live,

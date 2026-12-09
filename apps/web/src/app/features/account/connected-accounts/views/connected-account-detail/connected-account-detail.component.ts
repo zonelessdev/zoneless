@@ -30,6 +30,7 @@ import { IsPlatformAccount, MetaService } from '../../../../../core';
 import {
   CopyTextComponent,
   PaginatedListColumn,
+  AnyPaginatedList,
   PaginatedListComponent,
   PopupMenuAction,
   PopupMenuComponent,
@@ -372,13 +373,13 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
   private actionsSub?: Subscription;
 
   @ViewChild('overviewTransfers')
-  overviewTransfersList?: PaginatedListComponent<any>;
+  overviewTransfersList?: AnyPaginatedList;
   @ViewChild('overviewPayouts')
-  overviewPayoutsList?: PaginatedListComponent<any>;
+  overviewPayoutsList?: AnyPaginatedList;
   @ViewChild('paymentsTransfers')
-  paymentsTransfersList?: PaginatedListComponent<any>;
+  paymentsTransfersList?: AnyPaginatedList;
   @ViewChild('paymentsPayouts')
-  paymentsPayoutsList?: PaginatedListComponent<any>;
+  paymentsPayoutsList?: AnyPaginatedList;
 
   async ngOnInit(): Promise<void> {
     this.sub = this.route.paramMap.subscribe((params) => {
@@ -612,8 +613,8 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
 
   GetIdentityStatusLabel(): string | null {
     const reason = this.GetDisabledReason();
-    if (IsRejectedAccountReason(reason)) {
-      return `Rejected (${reason!.replace('rejected.', '')})`;
+    if (reason && IsRejectedAccountReason(reason)) {
+      return `Rejected (${reason.replace('rejected.', '')})`;
     }
     if (reason === 'under_review' || this.GetPendingVerification().length > 0) {
       return 'Needs review';

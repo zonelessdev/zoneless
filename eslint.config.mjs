@@ -51,4 +51,13 @@ export default [
       ],
     },
   },
+  {
+    // A test that says a value is there fails when it is not, which is what
+    // a test is for, and a mock does not fill the type it stands in for.
+    files: ['**/*.spec.ts', '**/__tests__/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
 ];

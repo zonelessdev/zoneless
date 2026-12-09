@@ -9,6 +9,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import {
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
@@ -33,7 +34,7 @@ export class ProductCatalogueComponent implements OnInit, OnDestroy {
   readonly actions = inject(ProductActionsService);
   private sub?: Subscription;
   private readonly metaService = inject(MetaService);
-  @ViewChild('productsList') productsList?: PaginatedListComponent<any>;
+  @ViewChild('productsList') productsList?: AnyPaginatedList;
 
   productsTab: WritableSignal<'all'> = signal('all');
   productsActiveTab: WritableSignal<'all' | 'active' | 'archived'> =

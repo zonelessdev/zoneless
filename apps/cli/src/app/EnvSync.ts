@@ -147,8 +147,8 @@ export function MergeEnvironment(
   const lines = contents ? contents.replace(/\n$/, '').split('\n') : [];
   const merged = lines.map((line) => {
     const match = line.match(/^([A-Za-z_][A-Za-z0-9_]*)=/);
-    if (!match || !remaining.has(match[1])) return line;
-    const value = remaining.get(match[1])!;
+    const value = match ? remaining.get(match[1]) : undefined;
+    if (!match || value === undefined) return line;
     remaining.delete(match[1]);
     return `${match[1]}=${value}`;
   });

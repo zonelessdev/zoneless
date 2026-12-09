@@ -9,6 +9,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { AccountModule } from './Account';
 import type { CustomerModule } from './Customer';
@@ -532,7 +533,7 @@ export class PaymentIntentModule {
           payment_method: options.paymentMethod,
           last_payment_error: null,
         });
-        return (await this.GetPaymentIntent(id))!;
+        return this.RequirePaymentIntent(id);
       }
       return previous;
     }
@@ -576,7 +577,7 @@ export class PaymentIntentModule {
         next_action: nextAction,
         last_payment_error: null,
       });
-      return (await this.GetPaymentIntent(id))!;
+      return this.RequirePaymentIntent(id);
     }
 
     return this.ApplyStatusTransition(id, {
@@ -1109,7 +1110,10 @@ export class PaymentIntentModule {
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    const customer = await this.customerModule!.GetCustomer(customerId);
+    const customer = await Present(
+      this.customerModule,
+      'The customer module'
+    ).GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
       throw new AppError(
         ERRORS.CUSTOMER_NOT_FOUND.message,

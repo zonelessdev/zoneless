@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  OnInit,
   signal,
   WritableSignal,
 } from '@angular/core';
@@ -38,7 +39,7 @@ import { Subscription } from 'rxjs';
   styleUrl: './price-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PriceDetailComponent {
+export class PriceDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly priceService = inject(PriceService);

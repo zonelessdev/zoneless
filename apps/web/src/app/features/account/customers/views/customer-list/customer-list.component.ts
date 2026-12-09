@@ -9,6 +9,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import {
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
@@ -30,7 +31,7 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
   private readonly metaService = inject(MetaService);
   readonly actions = inject(CustomerActionsService);
-  @ViewChild('customersList') customersList?: PaginatedListComponent<any>;
+  @ViewChild('customersList') customersList?: AnyPaginatedList;
 
   customerColumns: PaginatedListColumn[] = [
     {

@@ -5,6 +5,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { GenerateId, GenerateUrlSlug } from '../utils/IdGenerator';
@@ -1199,7 +1200,9 @@ export class PaymentLinkModule {
 
     return this.priceModule.CreatePrice(
       platformAccountId,
-      this.ToCreatePriceInput(input.price_data!)
+      this.ToCreatePriceInput(
+        Present(input.price_data, 'The price data of the line item')
+      )
     );
   }
 
@@ -1218,7 +1221,11 @@ export class PaymentLinkModule {
       recurring: priceData.recurring,
       tax_behavior: priceData.tax_behavior,
       unit_amount:
-        priceData.unit_amount ?? parseInt(priceData.unit_amount_decimal!, 10),
+        priceData.unit_amount ??
+        parseInt(
+          Present(priceData.unit_amount_decimal, 'The amount of the price'),
+          10
+        ),
       unit_amount_decimal: priceData.unit_amount_decimal,
     };
   }

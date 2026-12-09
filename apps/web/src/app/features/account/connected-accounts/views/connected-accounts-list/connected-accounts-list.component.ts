@@ -12,7 +12,10 @@ import { Router } from '@angular/router';
 
 import type { PaginatedListColumn } from '../../../../../shared';
 import { MetaService } from '../../../../../core';
-import { PaginatedListComponent } from '../../../../../shared';
+import {
+  AnyPaginatedList,
+  PaginatedListComponent,
+} from '../../../../../shared';
 
 import { CreateConnectedAccountHostComponent } from '../../components/create-connected-account-host/create-connected-account-host.component';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
@@ -41,7 +44,7 @@ export class ConnectedAccountsListComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private sub?: Subscription;
 
-  @ViewChild('accountsList') accountsList?: PaginatedListComponent<any>;
+  @ViewChild('accountsList') accountsList?: AnyPaginatedList;
 
   statusTab: WritableSignal<ConnectedAccountListStatus> = signal('all');
   accountsQueryParams: WritableSignal<Record<string, string>> = signal({});

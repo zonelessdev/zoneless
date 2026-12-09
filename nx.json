@@ -27,7 +27,10 @@
         "{workspaceRoot}/.eslintrc.json",
         "{workspaceRoot}/.eslintignore",
         "{workspaceRoot}/eslint.config.mjs"
-      ]
+      ],
+      "options": {
+        "maxWarnings": 0
+      }
     },
     "@nx/jest:jest": {
       "cache": true,
@@ -46,6 +49,11 @@
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
+    },
+    "lint": {
+      "options": {
+        "args": ["--max-warnings=0"]
+      }
     }
   },
   "generators": {

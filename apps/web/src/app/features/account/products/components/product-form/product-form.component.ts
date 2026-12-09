@@ -25,6 +25,7 @@ import {
   UpdateProductInput,
 } from '@zoneless/shared-schemas';
 import {
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
@@ -53,7 +54,7 @@ export class ProductFormComponent implements OnInit, OnChanges {
   readonly configService = inject(ConfigService);
   readonly priceActions = inject(PriceActionsService);
   private sub?: Subscription;
-  @ViewChild('pricesList') pricesList?: PaginatedListComponent<any>;
+  @ViewChild('pricesList') pricesList?: AnyPaginatedList;
 
   @Input() product: Product | null = null;
   @Input() mode: ProductFormMode = 'create';

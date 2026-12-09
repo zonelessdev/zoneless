@@ -1,4 +1,5 @@
 import * as express from 'express';
+import { Present } from '../utils/Present';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -78,7 +79,10 @@ router.post(
   ValidateRequest(CreatePayoutSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     // The connected account is verified by RequireConnectedAccountOwnership middleware
-    const connectedAccount = req.connectedAccount!.id;
+    const connectedAccount = Present(
+      req.connectedAccount,
+      'The connected account'
+    ).id;
 
     const {
       amount,

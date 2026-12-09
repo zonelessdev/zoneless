@@ -6,6 +6,7 @@
  */
 
 import { Database } from './Database';
+import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { GenerateId, GenerateUrlSlug } from '../utils/IdGenerator';
 import {
@@ -1114,7 +1115,9 @@ export class CheckoutSessionModule {
 
     return this.priceModule.CreatePrice(
       platformAccountId,
-      this.ToCreatePriceInput(input.price_data!)
+      this.ToCreatePriceInput(
+        Present(input.price_data, 'The price data of the line item')
+      )
     );
   }
 
@@ -1133,7 +1136,11 @@ export class CheckoutSessionModule {
       recurring: priceData.recurring,
       tax_behavior: priceData.tax_behavior,
       unit_amount:
-        priceData.unit_amount ?? parseInt(priceData.unit_amount_decimal!, 10),
+        priceData.unit_amount ??
+        parseInt(
+          Present(priceData.unit_amount_decimal, 'The amount of the price'),
+          10
+        ),
       unit_amount_decimal: priceData.unit_amount_decimal,
     };
   }
@@ -1235,7 +1242,7 @@ export class CheckoutSessionModule {
       input.payment_intent_data ?? {};
 
     return {
-      amount: session.amount_total!,
+      amount: Present(session.amount_total, 'The total of the session'),
       currency: session.currency ?? 'usdc',
       customer: ExpandableId(session.customer) ?? undefined,
       customer_account: session.customer_account ?? undefined,
