@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-09",
-  "hash": "9aa0f31273fb10a7",
+  "hash": "43afa74d225714e6",
   "requests": [
     { "method": "GET", "path": "/v1/balance", "parameters": [] },
     {

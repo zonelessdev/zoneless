@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-09",
-  "hash": "e0e96740e7fb72bd",
+  "hash": "a4e05936d651d31a",
   "requests": [
     { "method": "GET", "path": "/v1/invoices/{}", "parameters": [] },
     {

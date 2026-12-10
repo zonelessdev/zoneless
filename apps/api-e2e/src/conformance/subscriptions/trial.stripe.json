@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-09",
-  "hash": "589ed523cdb5a091",
+  "hash": "f1d6990fca9104ec",
   "requests": [
     { "method": "DELETE", "path": "/v1/subscriptions/{}", "parameters": [] },
     { "method": "GET", "path": "/v1/invoices", "parameters": ["subscription"] },
