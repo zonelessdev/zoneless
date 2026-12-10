@@ -437,12 +437,6 @@ export const EVENTS_PAGES: DocPage[] = [
                   'Occurs whenever funds are added to the available balance of your platform or of a connected account, such as when a payment is made, a transfer arrives or a payout is cancelled. It is not sent when funds leave a balance. <code>data.object</code> is a <a href="/balance/object">Balance</a>.',
               },
               {
-                name: 'balance_transaction.created',
-                type: 'Balance Transaction',
-                description:
-                  '<strong>Zoneless extension:</strong> Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.). <code>data.object</code> is a <a href="/balance-transactions/object">Balance Transaction</a>.',
-              },
-              {
                 name: 'charge.captured',
                 type: 'Charge',
                 description:

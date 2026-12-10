@@ -44,12 +44,6 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
     description:
       'Occurs whenever funds are added to the available balance of your platform or of a connected account, such as when a payment is made, a transfer arrives or a payout is cancelled. It is not sent when funds leave a balance.',
   },
-  'balance_transaction.created': {
-    payload: 'BalanceTransaction',
-    extension: true,
-    description:
-      'Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.).',
-  },
   'charge.captured': {
     payload: 'Charge',
     description: 'Occurs whenever a previously uncaptured charge is captured.',

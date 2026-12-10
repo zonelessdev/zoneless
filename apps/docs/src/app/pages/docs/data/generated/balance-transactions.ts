@@ -34,14 +34,6 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
         title: 'List all balance transactions',
       },
     ],
-    events: [
-      {
-        name: 'balance_transaction.created',
-        type: 'event',
-        description:
-          'Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.).',
-      },
-    ],
     sections: [
       {
         left: [
