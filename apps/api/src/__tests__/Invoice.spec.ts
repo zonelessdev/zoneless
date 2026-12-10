@@ -796,6 +796,19 @@ describe('InvoiceModule', () => {
             return null;
           }) as typeof mockDb.Get;
 
+        mockDb.Find = jest.fn().mockImplementation(async (collection: string) =>
+          collection === 'Balances'
+            ? [
+                {
+                  id: 'bal_z_1',
+                  account: PLATFORM,
+                  available: [],
+                  pending: [],
+                },
+              ]
+            : []
+        ) as typeof mockDb.Find;
+
         return module.PayInvoice(
           existing.id,
           {},
