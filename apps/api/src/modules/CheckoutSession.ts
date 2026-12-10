@@ -151,11 +151,7 @@ export class CheckoutSessionModule {
         validatedInput.customer
       );
       if (!customer || customer.platform_account !== platformAccountId) {
-        throw new AppError(
-          ERRORS.CUSTOMER_NOT_FOUND.message,
-          ERRORS.CUSTOMER_NOT_FOUND.status,
-          ERRORS.CUSTOMER_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
       }
       customerEmail = customerEmail ?? customer.email ?? undefined;
     }
@@ -485,18 +481,13 @@ export class CheckoutSessionModule {
 
     const previousSession = await this.GetCheckoutSession(id);
     if (!previousSession) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     if (previousSession.status !== 'open') {
-      throw new AppError(
-        'Only Checkout Sessions with an `open` status can be updated',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only Checkout Sessions with an `open` status can be updated'
       );
     }
 
@@ -587,11 +578,7 @@ export class CheckoutSessionModule {
 
     const session = await this.GetCheckoutSession(id);
     if (!session) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     return session;
@@ -609,18 +596,13 @@ export class CheckoutSessionModule {
   async ExpireCheckoutSession(id: string): Promise<CheckoutSessionType> {
     const previousSession = await this.GetCheckoutSession(id);
     if (!previousSession) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     if (previousSession.status !== 'open') {
-      throw new AppError(
-        'Only Checkout Sessions with an `open` status can be expired',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only Checkout Sessions with an `open` status can be expired'
       );
     }
 
@@ -639,11 +621,7 @@ export class CheckoutSessionModule {
 
     const session = await this.GetCheckoutSession(id);
     if (!session) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -680,18 +658,13 @@ export class CheckoutSessionModule {
   ): Promise<CheckoutSessionType> {
     const previousSession = await this.GetCheckoutSession(id);
     if (!previousSession) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     if (previousSession.status !== 'open') {
-      throw new AppError(
-        'Only Checkout Sessions with an `open` status can be completed',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only Checkout Sessions with an `open` status can be completed'
       );
     }
 
@@ -717,20 +690,15 @@ export class CheckoutSessionModule {
       }
     );
     if (!completed) {
-      throw new AppError(
-        'Only Checkout Sessions with an `open` status can be completed',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only Checkout Sessions with an `open` status can be completed'
       );
     }
 
     const session = await this.GetCheckoutSession(id);
     if (!session) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -978,10 +946,9 @@ export class CheckoutSessionModule {
     if (startingAfter) {
       const index = items.findIndex((item) => item.id === startingAfter);
       if (index === -1) {
-        throw new AppError(
-          'Invalid starting_after ID',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Invalid starting_after ID'
         );
       }
       start = index + 1;
@@ -989,11 +956,7 @@ export class CheckoutSessionModule {
     if (endingBefore) {
       const index = items.findIndex((item) => item.id === endingBefore);
       if (index === -1) {
-        throw new AppError(
-          'Invalid ending_before ID',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
+        throw AppError.From(ERRORS.INVALID_REQUEST, 'Invalid ending_before ID');
       }
       end = index;
     }
@@ -1076,10 +1039,9 @@ export class CheckoutSessionModule {
 
         const existing = existingById.get(input.id);
         if (!existing) {
-          throw new AppError(
-            `No such line item on this Checkout Session: '${input.id}'`,
-            ERRORS.INVALID_REQUEST.status,
-            ERRORS.INVALID_REQUEST.type
+          throw AppError.From(
+            ERRORS.INVALID_REQUEST,
+            `No such line item on this Checkout Session: '${input.id}'`
           );
         }
 
@@ -1111,21 +1073,13 @@ export class CheckoutSessionModule {
     input: { price?: string; price_data?: PriceDataInput }
   ): Promise<PriceType> {
     if (!this.priceModule) {
-      throw new AppError(
-        'PriceModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
     if (input.price) {
       const price = await this.priceModule.GetPrice(input.price);
       if (!price || price.platform_account !== platformAccountId) {
-        throw new AppError(
-          ERRORS.PRICE_NOT_FOUND.message,
-          ERRORS.PRICE_NOT_FOUND.status,
-          ERRORS.PRICE_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
       }
       return price;
     }

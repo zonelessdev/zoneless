@@ -123,11 +123,7 @@ export class TransferModule {
     const transfer = await this.GetTransfer(id);
 
     if (!transfer) {
-      throw new AppError(
-        ERRORS.TRANSFER_NOT_FOUND.message,
-        ERRORS.TRANSFER_NOT_FOUND.status,
-        ERRORS.TRANSFER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
     }
 
     // Emit transfer.updated event
@@ -191,10 +187,9 @@ export class TransferModule {
   ): Promise<void> {
     const charge = await this.db.Get<ChargeType>('Charges', chargeId, session);
     if (!charge || charge.platform_account !== platformAccountId) {
-      throw new AppError(
-        `No such charge: '${chargeId}'`,
-        ERRORS.CHARGE_NOT_FOUND.status,
-        ERRORS.CHARGE_NOT_FOUND.type
+      throw AppError.From(
+        ERRORS.CHARGE_NOT_FOUND,
+        `No such charge: '${chargeId}'`
       );
     }
     const transfers = await this.db.Find<TransferType>(
@@ -204,10 +199,9 @@ export class TransferModule {
       session
     );
     if (amount > LeftOfSourceTransaction(charge, transfers)) {
-      throw new AppError(
-        'The amount is more than is left of the charge given as source_transaction.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'The amount is more than is left of the charge given as source_transaction.'
       );
     }
   }
@@ -230,10 +224,9 @@ export class TransferModule {
     } = validatedInput;
 
     if (sourceAccount === destination) {
-      throw new AppError(
-        'Cannot transfer to the same account.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot transfer to the same account.'
       );
     }
 
@@ -242,10 +235,9 @@ export class TransferModule {
       destination
     );
     if (!destinationAccountData) {
-      throw new AppError(
-        `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${destination}'`,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
+      throw AppError.From(
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${destination}'`
       );
     }
 
@@ -254,11 +246,7 @@ export class TransferModule {
       sourceAccount
     );
     if (!sourceAccountData) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
     const sourcePlatformAccountId = GetPlatformAccountId(sourceAccountData);
     const destPlatformAccountId = GetPlatformAccountId(destinationAccountData);

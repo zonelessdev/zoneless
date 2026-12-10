@@ -62,11 +62,7 @@ router.get(
     const balance = await balanceModule.GetBalance(accountId);
 
     if (!balance) {
-      throw new AppError(
-        ERRORS.BALANCE_NOT_FOUND.message,
-        ERRORS.BALANCE_NOT_FOUND.status,
-        ERRORS.BALANCE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.BALANCE_NOT_FOUND);
     }
 
     Logger.info('Balance retrieved successfully', {
@@ -99,10 +95,9 @@ router.get(
     const details = await balanceModule.GetBalanceDetails(accountId);
 
     if (!details) {
-      throw new AppError(
-        'No wallet configured. Please complete setup first.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'No wallet configured. Please complete setup first.'
       );
     }
 
@@ -133,10 +128,9 @@ router.post(
     const details = await balanceModule.SyncBalance(accountId);
 
     if (!details) {
-      throw new AppError(
-        'No wallet configured. Please complete setup first.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'No wallet configured. Please complete setup first.'
       );
     }
 

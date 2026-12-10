@@ -390,11 +390,7 @@ export class PaymentIntentModule {
 
     const previousPaymentIntent = await this.GetPaymentIntent(id);
     if (!previousPaymentIntent) {
-      throw new AppError(
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.message,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.status,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_INTENT_NOT_FOUND);
     }
 
     this.AssertUpdateConstraints(previousPaymentIntent, validatedUpdate);
@@ -421,11 +417,7 @@ export class PaymentIntentModule {
 
     const paymentIntent = await this.GetPaymentIntent(id);
     if (!paymentIntent) {
-      throw new AppError(
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.message,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.status,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_INTENT_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -469,11 +461,7 @@ export class PaymentIntentModule {
   ): Promise<PaymentIntentType> {
     const paymentIntent = await this.GetPaymentIntent(id);
     if (!paymentIntent) {
-      throw new AppError(
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.message,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.status,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_INTENT_NOT_FOUND);
     }
 
     if (clientSecret !== undefined) {
@@ -678,11 +666,10 @@ export class PaymentIntentModule {
     const previousPaymentIntent = await this.RequirePaymentIntent(id);
 
     if (!options.allowedFromStatuses.has(previousPaymentIntent.status)) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
         options.invalidTransitionMessage?.(previousPaymentIntent.status) ??
           `PaymentIntent cannot transition to '${options.updatePayload.status}' from status '${previousPaymentIntent.status}'.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type,
         UNEXPECTED_STATE
       );
     }
@@ -718,11 +705,7 @@ export class PaymentIntentModule {
   private async RequirePaymentIntent(id: string): Promise<PaymentIntentType> {
     const paymentIntent = await this.GetPaymentIntent(id);
     if (!paymentIntent) {
-      throw new AppError(
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.message,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.status,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_INTENT_NOT_FOUND);
     }
     return paymentIntent;
   }
@@ -736,11 +719,7 @@ export class PaymentIntentModule {
     clientSecret: string
   ): void {
     if (paymentIntent.client_secret !== clientSecret) {
-      throw new AppError(
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.message,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.status,
-        ERRORS.PAYMENT_INTENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_INTENT_NOT_FOUND);
     }
   }
 
@@ -820,10 +799,9 @@ export class PaymentIntentModule {
     if (startingAfter) {
       const index = items.findIndex((item) => item.id === startingAfter);
       if (index === -1) {
-        throw new AppError(
-          'Invalid starting_after ID',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Invalid starting_after ID'
         );
       }
       start = index + 1;
@@ -831,11 +809,7 @@ export class PaymentIntentModule {
     if (endingBefore) {
       const index = items.findIndex((item) => item.id === endingBefore);
       if (index === -1) {
-        throw new AppError(
-          'Invalid ending_before ID',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
+        throw AppError.From(ERRORS.INVALID_REQUEST, 'Invalid ending_before ID');
       }
       end = index;
     }
@@ -937,10 +911,9 @@ export class PaymentIntentModule {
 
     if (transfer_data !== undefined) {
       if (!previous.transfer_data) {
-        throw new AppError(
-          'transfer_data can only be updated when it was set at creation time. Destination cannot be added later.',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'transfer_data can only be updated when it was set at creation time. Destination cannot be added later.'
         );
       }
       payload.transfer_data = {
@@ -976,26 +949,23 @@ export class PaymentIntentModule {
    */
   private AssertCreateConstraints(input: CreatePaymentIntentInput): void {
     if (input.confirm) {
-      throw new AppError(
-        'Confirming a PaymentIntent at creation time is not yet supported. Create the PaymentIntent, then confirm it separately.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Confirming a PaymentIntent at creation time is not yet supported. Create the PaymentIntent, then confirm it separately.'
       );
     }
 
     if (input.payment_method_data) {
-      throw new AppError(
-        'Creating a PaymentMethod via payment_method_data is not yet supported. Pass an existing payment_method ID instead.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Creating a PaymentMethod via payment_method_data is not yet supported. Pass an existing payment_method ID instead.'
       );
     }
 
     if (input.confirmation_token) {
-      throw new AppError(
-        'confirmation_token is not yet supported.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'confirmation_token is not yet supported.'
       );
     }
 
@@ -1016,21 +986,19 @@ export class PaymentIntentModule {
       if (fixed.length === 0) {
         return;
       }
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
         `PaymentIntent cannot have ${fixed.join(', ')} updated in status '${
           previous.status
         }'.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type,
         UNEXPECTED_STATE
       );
     }
 
     if (input.payment_method_data) {
-      throw new AppError(
-        'Creating a PaymentMethod via payment_method_data is not yet supported. Pass an existing payment_method ID instead.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Creating a PaymentMethod via payment_method_data is not yet supported. Pass an existing payment_method ID instead.'
       );
     }
 
@@ -1042,10 +1010,9 @@ export class PaymentIntentModule {
       input.transfer_group !== undefined &&
       previous.transfer_group !== null
     ) {
-      throw new AppError(
-        'transfer_group can only be set if it has not already been set on the PaymentIntent.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'transfer_group can only be set if it has not already been set on the PaymentIntent.'
       );
     }
 
@@ -1076,10 +1043,9 @@ export class PaymentIntentModule {
       input.application_fee_amount !== null &&
       input.application_fee_amount > amount
     ) {
-      throw new AppError(
-        'application_fee_amount cannot exceed the PaymentIntent amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'application_fee_amount cannot exceed the PaymentIntent amount.'
       );
     }
 
@@ -1088,20 +1054,18 @@ export class PaymentIntentModule {
       input.transfer_data.amount !== null &&
       input.transfer_data.amount > amount
     ) {
-      throw new AppError(
-        'transfer_data[amount] cannot exceed the PaymentIntent amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'transfer_data[amount] cannot exceed the PaymentIntent amount.'
       );
     }
   }
 
   private AssertSupportedCurrency(currency: string): void {
     if (currency !== 'usdc') {
-      throw new AppError(
-        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`
       );
     }
   }
@@ -1115,11 +1079,7 @@ export class PaymentIntentModule {
       'The customer module'
     ).GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
   }
 
@@ -1129,10 +1089,9 @@ export class PaymentIntentModule {
   ): Promise<void> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account || GetPlatformAccountId(account) !== platformAccountId) {
-      throw new AppError(
-        `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${accountId}'`,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
+      throw AppError.From(
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${accountId}'`
       );
     }
   }

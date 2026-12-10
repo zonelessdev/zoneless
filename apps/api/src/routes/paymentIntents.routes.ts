@@ -62,11 +62,7 @@ async function GetOwnedPaymentIntent(
   const paymentIntent = await paymentIntentModule.GetPaymentIntent(id);
 
   if (!paymentIntent || paymentIntent.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.PAYMENT_INTENT_NOT_FOUND.message,
-      ERRORS.PAYMENT_INTENT_NOT_FOUND.status,
-      ERRORS.PAYMENT_INTENT_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.PAYMENT_INTENT_NOT_FOUND);
   }
 
   return paymentIntent;

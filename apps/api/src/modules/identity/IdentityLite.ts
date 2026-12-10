@@ -114,11 +114,7 @@ export class IdentityLiteModule {
   ): Promise<IdentityLiteEvaluation> {
     let account = await this.accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     if (options.clearReviewDismiss) {
@@ -183,18 +179,13 @@ export class IdentityLiteModule {
   async ApproveIdentity(accountId: string): Promise<AccountType> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     if (IsRejectedAccountReason(account.requirements?.disabled_reason)) {
-      throw new AppError(
-        'Cannot approve identity for a rejected account',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot approve identity for a rejected account'
       );
     }
 
@@ -215,11 +206,7 @@ export class IdentityLiteModule {
 
     const updated = await this.accountModule.GetAccount(accountId);
     if (!updated) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     return updated;
@@ -233,18 +220,13 @@ export class IdentityLiteModule {
   async RefreshIdentityRequirements(accountId: string): Promise<AccountType> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     if (IsRejectedAccountReason(account.requirements?.disabled_reason)) {
-      throw new AppError(
-        'Cannot refresh identity requirements for a rejected account',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot refresh identity requirements for a rejected account'
       );
     }
 
@@ -258,11 +240,7 @@ export class IdentityLiteModule {
 
     const updated = await this.accountModule.GetAccount(accountId);
     if (!updated) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     return updated;
@@ -291,7 +269,7 @@ export class IdentityLiteModule {
       message = `Outstanding identity requirements: ${due.join(', ')}`;
     }
 
-    throw new AppError(message, 400, 'invalid_request_error');
+    throw AppError.From(ERRORS.INVALID_REQUEST, message);
   }
 
   private EvaluatePerson(

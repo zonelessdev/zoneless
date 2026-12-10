@@ -107,11 +107,7 @@ async function GetOwnedInvoice(
   const invoice = await invoiceModule.GetInvoice(id);
 
   if (!invoice || invoice.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.INVOICE_NOT_FOUND.message,
-      ERRORS.INVOICE_NOT_FOUND.status,
-      ERRORS.INVOICE_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
   }
 
   return invoice;

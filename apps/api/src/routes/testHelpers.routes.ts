@@ -95,10 +95,9 @@ const topUpModule = new TopUpModule(db, eventService);
 
 function AssertSimulatedSettlement(): void {
   if (!IsSimulatedSettlement()) {
-    throw new AppError(
-      'Test helpers are only available in simulated test mode',
-      400,
-      'invalid_request_error'
+    throw AppError.From(
+      ERRORS.INVALID_REQUEST,
+      'Test helpers are only available in simulated test mode'
     );
   }
 }
@@ -119,18 +118,10 @@ router.post(
       req.params.id
     );
     if (!session) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
     if (session.platform_account !== req.user.account) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     const { payer_wallet: payerWallet, ...details } =

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodSchema } from 'zod';
 import { AppError } from '../utils/AppError';
+import { ERRORS } from '../utils/Errors';
 import {
   CoerceFormBody,
   FORM_CONTENT_TYPE,
@@ -53,10 +54,9 @@ export const ValidateRequest =
       });
       if (emptied) {
         next(
-          new AppError(
-            CannotUnset(ParameterName(emptied.path)),
-            400,
-            'invalid_request_error'
+          AppError.From(
+            ERRORS.INVALID_REQUEST,
+            CannotUnset(ParameterName(emptied.path))
           )
         );
         return;
@@ -69,10 +69,9 @@ export const ValidateRequest =
 
       // Throw our custom AppError with 400 Bad Request
       next(
-        new AppError(
-          `Validation Error: ${errorMessage}`,
-          400,
-          'invalid_request_error'
+        AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `Validation Error: ${errorMessage}`
         )
       );
       return;

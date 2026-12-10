@@ -360,10 +360,9 @@ export class AccountModule {
     };
 
     if (!IsIdentityProviderConfigured(candidate)) {
-      throw new AppError(
-        'Configure an identity provider API key and workflow ID before setting volume thresholds.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Configure an identity provider API key and workflow ID before setting volume thresholds.'
       );
     }
   }
@@ -636,11 +635,7 @@ export class AccountModule {
     if (Object.keys(validatedUpdate).length === 0) {
       const account = await this.GetAccount(accountId);
       if (!account) {
-        throw new AppError(
-          ERRORS.ACCOUNT_NOT_FOUND.message,
-          ERRORS.ACCOUNT_NOT_FOUND.status,
-          ERRORS.ACCOUNT_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
       }
       return account;
     }
@@ -737,11 +732,7 @@ export class AccountModule {
 
     const account = await this.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Emit account.updated event
@@ -777,11 +768,7 @@ export class AccountModule {
     const account = await this.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     await this.db.Delete('Accounts', accountId);
@@ -810,11 +797,7 @@ export class AccountModule {
     const account = await this.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const pausePayouts = input.pause_payouts !== false;
@@ -853,18 +836,13 @@ export class AccountModule {
     const account = await this.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     if (!IsRejectedAccountReason(account.requirements?.disabled_reason)) {
-      throw new AppError(
-        'Only accounts rejected by the platform can be unrejected',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only accounts rejected by the platform can be unrejected'
       );
     }
 
@@ -976,21 +954,16 @@ export class AccountModule {
   private async RequireAccount(accountId: string): Promise<AccountType> {
     const account = await this.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
     return account;
   }
 
   private AssertNotRejected(account: AccountType): void {
     if (IsRejectedAccountReason(account.requirements?.disabled_reason)) {
-      throw new AppError(
-        'Cannot enable payments or payouts on a rejected account. Unreject the account first.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot enable payments or payouts on a rejected account. Unreject the account first.'
       );
     }
   }

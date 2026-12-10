@@ -38,11 +38,7 @@ router.post(
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const body = req.body as UpdateTelemetryRequest;
     if (typeof body?.enabled !== 'boolean') {
-      throw new AppError(
-        'enabled must be a boolean',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
-      );
+      throw AppError.From(ERRORS.VALIDATION_ERROR, 'enabled must be a boolean');
     }
 
     const status = await telemetry.SetEnabled(body.enabled);

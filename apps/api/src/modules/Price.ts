@@ -46,10 +46,9 @@ function ResolveUnitAmount(
       ? null
       : WholeUnitAmount(unitAmountDecimal));
   if (amount === null) {
-    throw new AppError(
-      'unit_amount: Either `unit_amount` or a positive whole `unit_amount_decimal` is required',
-      ERRORS.VALIDATION_ERROR.status,
-      ERRORS.VALIDATION_ERROR.type
+    throw AppError.From(
+      ERRORS.VALIDATION_ERROR,
+      'unit_amount: Either `unit_amount` or a positive whole `unit_amount_decimal` is required'
     );
   }
   return {
@@ -221,10 +220,9 @@ export class PriceModule {
       return product.id;
     }
     if (!input.product) {
-      throw new AppError(
-        'product id or product_data is required',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'product id or product_data is required'
       );
     }
     // A price created with its product names one that is not saved yet.
@@ -232,11 +230,7 @@ export class PriceModule {
 
     const product = await this.RequireProductModule().GetProduct(input.product);
     if (!product || product.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
     return product.id;
   }
@@ -271,10 +265,9 @@ export class PriceModule {
     });
     const holders = prices.filter((price) => price.id !== priceId);
     if (holders.length > 0 && !input.transfer_lookup_key) {
-      throw new AppError(
-        `lookup_key: The price ${holders[0].id} already has this lookup key. Give a key no price has, or set transfer_lookup_key to move it to this price.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `lookup_key: The price ${holders[0].id} already has this lookup key. Give a key no price has, or set transfer_lookup_key to move it to this price.`
       );
     }
     return holders;
@@ -319,10 +312,9 @@ export class PriceModule {
 
   private RequireProductModule(): ProductModule {
     if (!this.productModule) {
-      throw new AppError(
-        'ProductModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'ProductModule not configured'
       );
     }
     return this.productModule;
@@ -345,10 +337,9 @@ export class PriceModule {
     const platformWallet =
       wallets.find((w) => w.default_for_currency) || wallets[0];
     if (!platformWallet) {
-      throw new AppError(
-        'Platform wallet not found. Please set up your wallet first.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Platform wallet not found. Please set up your wallet first.'
       );
     }
     return platformWallet.wallet_address;
@@ -430,11 +421,7 @@ export class PriceModule {
 
     const price = await this.GetPrice(id);
     if (!price) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
 
     // Emit price.updated event

@@ -77,21 +77,13 @@ const requireTransferReadAccess = AsyncHandler(
     const transferId = req.params.id;
 
     if (!req.user) {
-      throw new AppError(
-        ERRORS.UNAUTHORIZED.message,
-        ERRORS.UNAUTHORIZED.status,
-        ERRORS.UNAUTHORIZED.type
-      );
+      throw AppError.From(ERRORS.UNAUTHORIZED);
     }
 
     const transfer = await transferModule.GetTransfer(transferId);
 
     if (!transfer) {
-      throw new AppError(
-        ERRORS.TRANSFER_NOT_FOUND.message,
-        ERRORS.TRANSFER_NOT_FOUND.status,
-        ERRORS.TRANSFER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
     }
 
     // Platform can only access transfers involving their connected accounts
@@ -108,11 +100,7 @@ const requireTransferReadAccess = AsyncHandler(
         receiverAccount && CanAccessAccount(req.user.account, receiverAccount);
 
       if (!canAccessSender && !canAccessReceiver) {
-        throw new AppError(
-          ERRORS.NOT_RESOURCE_OWNER.message,
-          ERRORS.NOT_RESOURCE_OWNER.status,
-          ERRORS.NOT_RESOURCE_OWNER.type
-        );
+        throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
       }
 
       req.transfer = transfer;
@@ -124,11 +112,7 @@ const requireTransferReadAccess = AsyncHandler(
     const isReceiver = transfer.destination === req.user.account;
 
     if (!isOwner && !isReceiver) {
-      throw new AppError(
-        ERRORS.NOT_RESOURCE_OWNER.message,
-        ERRORS.NOT_RESOURCE_OWNER.status,
-        ERRORS.NOT_RESOURCE_OWNER.type
-      );
+      throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
     }
 
     req.transfer = transfer;
@@ -152,10 +136,9 @@ router.post(
     // Pull funds: platform acts on behalf of connected account → platform balance
     if (req.connectedAccount) {
       if (destination !== platformAccountId) {
-        throw new AppError(
-          'When using Zoneless-Account, destination must be the platform account.',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'When using Zoneless-Account, destination must be the platform account.'
         );
       }
 
@@ -184,20 +167,12 @@ router.post(
     const destinationAccount = await accountModule.GetAccount(destination);
 
     if (!destinationAccount) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
 
     // Ensure the destination is a connected account owned by this platform
     if (destinationAccount.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
 
     Logger.info('Creating transfer', {

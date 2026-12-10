@@ -258,11 +258,7 @@ export class CustomerModule {
     );
 
     if (!updated?.invoice_prefix || updated.next_invoice_sequence == null) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     const sequence = updated.next_invoice_sequence - 1;
@@ -311,11 +307,7 @@ export class CustomerModule {
     // to merge against, so we fetch it upfront rather than only for the event.
     const previousCustomer = await this.GetCustomer(id);
     if (!previousCustomer) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     const updatePayload = this.BuildUpdatePayload(
@@ -327,11 +319,7 @@ export class CustomerModule {
 
     const customer = await this.GetCustomer(id);
     if (!customer) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     // Emit customer.updated event
@@ -459,11 +447,7 @@ export class CustomerModule {
     const customer = await this.GetCustomer(id);
 
     if (!customer) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     await this.db.Delete('Customers', id);

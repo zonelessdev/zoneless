@@ -257,11 +257,7 @@ export class CheckoutPaymentModule {
     customerDetails?: Omit<PrepareCheckoutPaymentInput, 'payer_wallet'>
   ): Promise<PreparedCheckoutPayment> {
     if (!payerWallet || typeof payerWallet !== 'string') {
-      throw new AppError(
-        'payer_wallet is required',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
-      );
+      throw AppError.From(ERRORS.VALIDATION_ERROR, 'payer_wallet is required');
     }
 
     const session = await this.GetSessionOrThrow(urlSlug);
@@ -342,10 +338,9 @@ export class CheckoutPaymentModule {
   > {
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
-      throw new AppError(
-        'This subscription price has no on-chain plan. Recreate the price and try again.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This subscription price has no on-chain plan. Recreate the price and try again.'
       );
     }
 
@@ -448,22 +443,17 @@ export class CheckoutPaymentModule {
           );
         resolvedSignature = broadcast.signature;
       } catch (error) {
-        throw new AppError(
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
           error instanceof Error
             ? error.message
-            : 'Failed to broadcast checkout transaction',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+            : 'Failed to broadcast checkout transaction'
         );
       }
     }
 
     if (!resolvedSignature || typeof resolvedSignature !== 'string') {
-      throw new AppError(
-        'signature is required',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
-      );
+      throw AppError.From(ERRORS.VALIDATION_ERROR, 'signature is required');
     }
 
     if (
@@ -478,10 +468,9 @@ export class CheckoutPaymentModule {
         resolvedSignature
       );
     if (existingSession) {
-      throw new AppError(
-        'This transaction has already been used for another Checkout Session',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This transaction has already been used for another Checkout Session'
       );
     }
 
@@ -533,12 +522,11 @@ export class CheckoutPaymentModule {
     try {
       await this.solana.WaitForSubscriptionAuthority(subscriberWallet);
     } catch (error) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
         error instanceof Error
           ? error.message
-          : 'Subscription authority init did not confirm on-chain',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+          : 'Subscription authority init did not confirm on-chain'
       );
     }
 
@@ -566,10 +554,9 @@ export class CheckoutPaymentModule {
     const settled = await this.db.Get<{ settles: string }>(SETTLED, signature);
     // The same session again is a request that is being made a second time.
     if (settled?.settles !== sessionId) {
-      throw new AppError(
-        'This transaction has already been used for another payment',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This transaction has already been used for another payment'
       );
     }
   }
@@ -610,11 +597,7 @@ export class CheckoutPaymentModule {
         failureMessage,
         failedCharge?.id ?? null
       );
-      throw new AppError(
-        failureMessage,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, failureMessage);
     }
 
     await this.ClaimTransaction(signature, session.id);
@@ -682,10 +665,9 @@ export class CheckoutPaymentModule {
   ): Promise<CheckoutSession> {
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
-      throw new AppError(
-        'This subscription price has no on-chain plan',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This subscription price has no on-chain plan'
       );
     }
 
@@ -707,10 +689,9 @@ export class CheckoutPaymentModule {
     );
 
     if (!verification.verified || !verification.subscription_delegation_pda) {
-      throw new AppError(
-        verification.failure_reason || 'Subscription verification failed',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        verification.failure_reason || 'Subscription verification failed'
       );
     }
 
@@ -730,10 +711,9 @@ export class CheckoutPaymentModule {
   ): Promise<CheckoutSession> {
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
-      throw new AppError(
-        'This subscription price has no on-chain plan',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This subscription price has no on-chain plan'
       );
     }
 
@@ -748,10 +728,9 @@ export class CheckoutPaymentModule {
     );
 
     if (!delegationPda) {
-      throw new AppError(
-        'No on-chain subscription found for this wallet and plan',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'No on-chain subscription found for this wallet and plan'
       );
     }
 
@@ -781,10 +760,9 @@ export class CheckoutPaymentModule {
       subscriptionDelegationPda
     );
     if (subscriptions.length > 0) {
-      throw new AppError(
-        'This wallet has already subscribed to this plan. Use another wallet.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This wallet has already subscribed to this plan. Use another wallet.'
       );
     }
   }
@@ -798,19 +776,17 @@ export class CheckoutPaymentModule {
     }
   ): Promise<CheckoutSession> {
     if (!this.subscriptionModule || !this.customerModule) {
-      throw new AppError(
-        'Subscription checkout is not configured',
-        ERRORS.INTERNAL_ERROR.status,
-        ERRORS.INTERNAL_ERROR.type
+      throw AppError.From(
+        ERRORS.INTERNAL_ERROR,
+        'Subscription checkout is not configured'
       );
     }
 
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
-      throw new AppError(
-        'This subscription price has no on-chain plan',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This subscription price has no on-chain plan'
       );
     }
 
@@ -852,10 +828,9 @@ export class CheckoutPaymentModule {
           checkoutSessionId: session.id,
           error: message,
         });
-        throw new AppError(
-          `Subscription authorized on-chain, but the first payment could not be collected: ${message}`,
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `Subscription authorized on-chain, but the first payment could not be collected: ${message}`
         );
       }
     }
@@ -939,10 +914,9 @@ export class CheckoutPaymentModule {
       }
     }
 
-    throw new AppError(
-      'Missing subscriber wallet for this Checkout Session. Call prepare again.',
-      ERRORS.INVALID_REQUEST.status,
-      ERRORS.INVALID_REQUEST.type
+    throw AppError.From(
+      ERRORS.INVALID_REQUEST,
+      'Missing subscriber wallet for this Checkout Session. Call prepare again.'
     );
   }
 
@@ -962,10 +936,9 @@ export class CheckoutPaymentModule {
     const customerId = ExpandableId(session.customer);
     if (customerId) return customerId;
     if (!this.customerModule) {
-      throw new AppError(
-        'Customer module is not configured',
-        ERRORS.INTERNAL_ERROR.status,
-        ERRORS.INTERNAL_ERROR.type
+      throw AppError.From(
+        ERRORS.INTERNAL_ERROR,
+        'Customer module is not configured'
       );
     }
 
@@ -1033,27 +1006,24 @@ export class CheckoutPaymentModule {
   private RequireRecurringCheckoutPrice(session: CheckoutSession): Price {
     const lineItems = session.line_items?.data ?? [];
     if (lineItems.length !== 1) {
-      throw new AppError(
-        'Subscription checkout currently supports exactly one line item',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Subscription checkout currently supports exactly one line item'
       );
     }
 
     const price = lineItems[0]?.price;
     if (!price || typeof price === 'string') {
-      throw new AppError(
-        'Subscription checkout requires an expanded recurring price',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Subscription checkout requires an expanded recurring price'
       );
     }
 
     if (price.type !== 'recurring' || !price.recurring) {
-      throw new AppError(
-        'Subscription checkout requires a recurring price',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Subscription checkout requires a recurring price'
       );
     }
 
@@ -1201,11 +1171,7 @@ export class CheckoutPaymentModule {
       await this.checkoutSessionModule.GetCheckoutSessionByUrlSlug(urlSlug);
 
     if (!session) {
-      throw new AppError(
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-        ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     return session;
@@ -1239,18 +1205,16 @@ export class CheckoutPaymentModule {
    */
   private AssertSessionPayable(session: CheckoutSession): void {
     if (session.status !== 'open' || session.payment_status !== 'unpaid') {
-      throw new AppError(
-        'This Checkout Session is no longer accepting payments',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This Checkout Session is no longer accepting payments'
       );
     }
 
     if (session.expires_at && session.expires_at < Now()) {
-      throw new AppError(
-        'This Checkout Session has expired',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This Checkout Session has expired'
       );
     }
 
@@ -1258,10 +1222,9 @@ export class CheckoutPaymentModule {
       session.mode !== 'subscription' &&
       (!session.amount_total || session.amount_total <= 0)
     ) {
-      throw new AppError(
-        'This Checkout Session has no amount due',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This Checkout Session has no amount due'
       );
     }
   }
@@ -1276,11 +1239,7 @@ export class CheckoutPaymentModule {
   ): void {
     const Require = (condition: boolean, message: string): void => {
       if (condition) {
-        throw new AppError(
-          message,
-          ERRORS.VALIDATION_ERROR.status,
-          ERRORS.VALIDATION_ERROR.type
-        );
+        throw AppError.From(ERRORS.VALIDATION_ERROR, message);
       }
     };
 

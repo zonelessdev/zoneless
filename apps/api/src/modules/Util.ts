@@ -30,11 +30,7 @@ export function ValidateUpdate<T extends z.ZodTypeAny>(
       .map((err) => `${err.path.join('.')}: ${err.message}`)
       .join(', ');
 
-    throw new AppError(
-      errorMessages,
-      ERRORS.VALIDATION_ERROR.status,
-      ERRORS.VALIDATION_ERROR.type
-    );
+    throw AppError.From(ERRORS.VALIDATION_ERROR, errorMessages);
   }
 
   return result.data;

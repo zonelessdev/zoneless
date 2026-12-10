@@ -55,18 +55,16 @@ router.get(
       end = Number(req.query.end);
 
       if (!Number.isFinite(start) || !Number.isFinite(end)) {
-        throw new AppError(
-          'start and end are required unix timestamps (or use preset=today)',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'start and end are required unix timestamps (or use preset=today)'
         );
       }
 
       if (start >= end) {
-        throw new AppError(
-          'start must be less than end',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'start must be less than end'
         );
       }
     }

@@ -207,10 +207,9 @@ export class TopUpModule {
     platformAccountId: string
   ): Promise<TopUpType> {
     if (!Number.isInteger(amountCents) || amountCents <= 0) {
-      throw new AppError(
-        'Amount must be a positive integer number of cents',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
+      throw AppError.From(
+        ERRORS.VALIDATION_ERROR,
+        'Amount must be a positive integer number of cents'
       );
     }
 
@@ -238,18 +237,13 @@ export class TopUpModule {
   async Cancel(topUpId: string): Promise<TopUpType> {
     const topUp = await this.GetTopUp(topUpId);
     if (!topUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     if (topUp.status !== 'pending') {
-      throw new AppError(
-        'Only pending top-ups can be canceled',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only pending top-ups can be canceled'
       );
     }
 
@@ -261,11 +255,7 @@ export class TopUpModule {
 
     const updatedTopUp = await this.GetTopUp(topUpId);
     if (!updatedTopUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     // Emit topup.canceled event
@@ -297,11 +287,7 @@ export class TopUpModule {
   ): Promise<TopUpType> {
     const topUp = await this.GetTopUp(topUpId);
     if (!topUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     const update: Partial<TopUpType> = {
@@ -314,11 +300,7 @@ export class TopUpModule {
 
     const updatedTopUp = await this.GetTopUp(topUpId);
     if (!updatedTopUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     // Emit topup.failed event

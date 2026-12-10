@@ -8,11 +8,7 @@ import { ERRORS } from './Errors';
  */
 export function Present<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) {
-    throw new AppError(
-      `${what} is missing`,
-      ERRORS.INTERNAL_ERROR.status,
-      ERRORS.INTERNAL_ERROR.type
-    );
+    throw AppError.From(ERRORS.INTERNAL_ERROR, `${what} is missing`);
   }
   return value;
 }

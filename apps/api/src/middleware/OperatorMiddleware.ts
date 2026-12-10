@@ -32,29 +32,20 @@ function SecureCompare(a: string, b: string): boolean {
 export const ValidateOperatorKey = AsyncHandler(
   async (req: Request, res: Response, next: NextFunction) => {
     if (!IsOperatorMode()) {
-      throw new AppError(
-        'Operator mode is not enabled on this instance',
-        ERRORS.PERMISSION_DENIED.status,
-        ERRORS.PERMISSION_DENIED.type
+      throw AppError.From(
+        ERRORS.PERMISSION_DENIED,
+        'Operator mode is not enabled on this instance'
       );
     }
 
     const providedKey = req.headers['x-operator-key'];
 
     if (!providedKey || typeof providedKey !== 'string') {
-      throw new AppError(
-        ERRORS.UNAUTHORIZED.message,
-        ERRORS.UNAUTHORIZED.status,
-        ERRORS.UNAUTHORIZED.type
-      );
+      throw AppError.From(ERRORS.UNAUTHORIZED);
     }
 
     if (!SecureCompare(providedKey, GetOperatorApiKey())) {
-      throw new AppError(
-        ERRORS.INVALID_API_KEY.message,
-        ERRORS.INVALID_API_KEY.status,
-        ERRORS.INVALID_API_KEY.type
-      );
+      throw AppError.From(ERRORS.INVALID_API_KEY);
     }
 
     next();

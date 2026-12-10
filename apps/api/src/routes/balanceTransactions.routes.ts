@@ -107,11 +107,7 @@ router.get(
     );
 
     if (!transaction) {
-      throw new AppError(
-        ERRORS.BALANCE_TRANSACTION_NOT_FOUND.message,
-        ERRORS.BALANCE_TRANSACTION_NOT_FOUND.status,
-        ERRORS.BALANCE_TRANSACTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.BALANCE_TRANSACTION_NOT_FOUND);
     }
 
     // Direct ownership check
@@ -139,11 +135,7 @@ router.get(
       return res.json(transaction);
     }
 
-    throw new AppError(
-      ERRORS.NOT_RESOURCE_OWNER.message,
-      ERRORS.NOT_RESOURCE_OWNER.status,
-      ERRORS.NOT_RESOURCE_OWNER.type
-    );
+    throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
   })
 );
 

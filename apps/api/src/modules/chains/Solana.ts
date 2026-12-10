@@ -58,6 +58,7 @@ import {
   RequireSubscriptionOperatorSecretKey,
 } from '../AppConfig';
 import { AppError } from '../../utils/AppError';
+import { ERRORS } from '../../utils/Errors';
 
 /** The ID of a Checkout Session, which its payment carries as a memo. */
 const CHECKOUT_SESSION_ID = /^cs_z_[0-9A-Za-z]{24}$/;
@@ -342,10 +343,9 @@ export class Solana {
     );
 
     if (recipients.some((r) => r.destinationAddress === senderPublicKey)) {
-      throw new AppError(
-        `The payout destination is the platform wallet ${senderPublicKey} itself. Choose a different destination wallet.`,
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `The payout destination is the platform wallet ${senderPublicKey} itself. Choose a different destination wallet.`
       );
     }
 
@@ -435,12 +435,11 @@ export class Solana {
     const requiredLamports =
       (fee.value || 0) + accountsToCreate * TOKEN_ACCOUNT_RENT_LAMPORTS;
     if ((senderInfo?.lamports ?? 0) < requiredLamports) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
         `Platform wallet ${senderPublicKey} needs at least ${
           requiredLamports / 1_000_000_000
-        } SOL to pay network fees. Send SOL to it and try again.`,
-        400,
-        'invalid_request_error'
+        } SOL to pay network fees. Send SOL to it and try again.`
       );
     }
 

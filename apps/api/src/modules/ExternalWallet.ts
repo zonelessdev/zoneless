@@ -87,11 +87,7 @@ export class ExternalWalletModule {
     // Get the account to determine the platform
     const accountData = await this.accountModule.GetAccount(account);
     if (!accountData) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
     const platformAccountId = GetPlatformAccountId(accountData);
 
@@ -181,11 +177,7 @@ export class ExternalWalletModule {
 
     const wallet = await this.GetExternalWallet(walletId);
     if (!wallet) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
     if (validatedUpdate.default_for_currency) {
       await this.ClearOtherDefaults(wallet);
@@ -330,11 +322,7 @@ export class ExternalWalletModule {
     const wallet = await this.GetExternalWallet(walletId);
 
     if (!wallet) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     await this.db.Update<ExternalWalletType>('ExternalWallets', walletId, {

@@ -87,11 +87,7 @@ export class IdentityVerificationSessionModule {
       platformAccountId
     );
     if (!platformAccount) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const person = await this.ResolvePerson(
@@ -203,11 +199,7 @@ export class IdentityVerificationSessionModule {
   ): Promise<IdentityVerificationSessionType> {
     const session = await this.Get(sessionId);
     if (!session || session.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.message,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.status,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.VERIFICATION_SESSION_NOT_FOUND);
     }
     return session;
   }
@@ -246,10 +238,9 @@ export class IdentityVerificationSessionModule {
   ): Promise<IdentityVerificationSessionType> {
     const session = await this.RequireSession(sessionId, platformAccountId);
     if (session.status !== 'requires_input') {
-      throw new AppError(
-        'Only sessions in requires_input status can be updated',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only sessions in requires_input status can be updated'
       );
     }
 
@@ -278,11 +269,7 @@ export class IdentityVerificationSessionModule {
     await this.db.Update('VerificationSessions', sessionId, update);
     const updated = await this.Get(sessionId);
     if (!updated) {
-      throw new AppError(
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.message,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.status,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.VERIFICATION_SESSION_NOT_FOUND);
     }
     return updated;
   }
@@ -293,10 +280,9 @@ export class IdentityVerificationSessionModule {
   ): Promise<IdentityVerificationSessionType> {
     const session = await this.RequireSession(sessionId, platformAccountId);
     if (session.status === 'canceled' || session.status === 'verified') {
-      throw new AppError(
-        `Cannot cancel a session with status ${session.status}`,
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Cannot cancel a session with status ${session.status}`
       );
     }
 
@@ -308,11 +294,7 @@ export class IdentityVerificationSessionModule {
 
     const updated = await this.Get(sessionId);
     if (!updated) {
-      throw new AppError(
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.message,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.status,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.VERIFICATION_SESSION_NOT_FOUND);
     }
 
     await this.personModule.UpdatePersonInternal(session.related_person, {
@@ -359,11 +341,7 @@ export class IdentityVerificationSessionModule {
 
     const updated = await this.Get(sessionId);
     if (!updated) {
-      throw new AppError(
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.message,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.status,
-        ERRORS.VERIFICATION_SESSION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.VERIFICATION_SESSION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -389,10 +367,9 @@ export class IdentityVerificationSessionModule {
     const providerSessionId =
       typeof body.session_id === 'string' ? body.session_id : null;
     if (!providerSessionId) {
-      throw new AppError(
-        'Missing session_id in Didit webhook',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Missing session_id in Didit webhook'
       );
     }
 
@@ -417,10 +394,9 @@ export class IdentityVerificationSessionModule {
       platformAccount.settings?.identity?.didit?.webhook_secret
     );
     if (!webhookSecret) {
-      throw new AppError(
-        'Didit webhook secret is not configured on the platform account',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Didit webhook secret is not configured on the platform account'
       );
     }
 
@@ -608,18 +584,10 @@ export class IdentityVerificationSessionModule {
   ): Promise<AccountType> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
     if (account.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
     return account;
   }
@@ -631,21 +599,16 @@ export class IdentityVerificationSessionModule {
     if (relatedPersonId) {
       const person = await this.personModule.GetPerson(relatedPersonId);
       if (!person || person.account !== account.id) {
-        throw new AppError(
-          ERRORS.PERSON_NOT_FOUND.message,
-          ERRORS.PERSON_NOT_FOUND.status,
-          ERRORS.PERSON_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.PERSON_NOT_FOUND);
       }
       return person;
     }
 
     const person = await this.personModule.GetPersonByAccount(account.id);
     if (!person) {
-      throw new AppError(
-        'No person found on this account. Create a person before starting identity verification.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'No person found on this account. Create a person before starting identity verification.'
       );
     }
     return person;

@@ -70,20 +70,12 @@ router.post(
 
     // Customer exists
     if (!existingCustomer) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     // Customer belongs to this platform
     if (existingCustomer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     Logger.info('Updating Customer', {
@@ -123,20 +115,12 @@ router.get(
         res.json(deleted);
         return;
       }
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     // Verify the API key belongs to this platform
     if (customer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     res.json(customer);
@@ -158,19 +142,11 @@ router.delete(
     const existingCustomer = await customerModule.GetCustomer(id);
 
     if (!existingCustomer) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     if (existingCustomer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
 
     Logger.info('Deleting Customer', { customerId: id });

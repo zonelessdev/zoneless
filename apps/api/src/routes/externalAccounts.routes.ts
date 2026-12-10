@@ -42,11 +42,7 @@ router.post(
 
     const account = await accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Connected accounts only — platform accounts are not subject to Connect KYC
@@ -54,11 +50,7 @@ router.post(
       await identityLiteModule.EvaluateAndApply(accountId);
       const refreshed = await accountModule.GetAccount(accountId);
       if (!refreshed) {
-        throw new AppError(
-          ERRORS.ACCOUNT_NOT_FOUND.message,
-          ERRORS.ACCOUNT_NOT_FOUND.status,
-          ERRORS.ACCOUNT_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
       }
       identityLiteModule.AssertCanEnablePayouts(refreshed);
     }
@@ -124,19 +116,11 @@ router.get(
     );
 
     if (!externalWallet) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     if (externalWallet.account !== id) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     res.json(externalWallet);
@@ -157,19 +141,11 @@ router.post(
     );
 
     if (!existingWallet) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     if (existingWallet.account !== id) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     Logger.info('Updating external wallet', {
@@ -200,19 +176,11 @@ router.delete(
     );
 
     if (!existingWallet) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     if (existingWallet.account !== id) {
-      throw new AppError(
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
     }
 
     Logger.info('Deleting external wallet', { externalAccountId });

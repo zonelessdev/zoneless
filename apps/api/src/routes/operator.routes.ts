@@ -78,11 +78,7 @@ async function GetPlatformOrThrow(accountId: string): Promise<AccountType> {
   const account = await accountModule.GetAccount(accountId);
 
   if (!account || !IsPlatformAccount(account)) {
-    throw new AppError(
-      ERRORS.ACCOUNT_NOT_FOUND.message,
-      ERRORS.ACCOUNT_NOT_FOUND.status,
-      ERRORS.ACCOUNT_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
   }
 
   return account;
@@ -220,10 +216,9 @@ router.post(
     const platform = await GetPlatformOrThrow(req.params.id);
     const slot = typeof req.body.slot === 'string' ? req.body.slot.trim() : '';
     if (!/^[a-f0-9]{64}$/.test(slot)) {
-      throw new AppError(
-        'A valid agent key slot is required.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'A valid agent key slot is required.'
       );
     }
 

@@ -128,20 +128,12 @@ router.get(
     const endpointRecord = await webhookEndpointModule.GetWebhookEndpoint(id);
 
     if (!endpointRecord) {
-      throw new AppError(
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.message,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.status,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
     }
 
     // Verify the endpoint belongs to this platform
     if (endpointRecord.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.message,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.status,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
     }
 
     // Return public type (without internal fields or secret)
@@ -177,19 +169,11 @@ router.post(
     const existingEndpoint = await webhookEndpointModule.GetWebhookEndpoint(id);
 
     if (!existingEndpoint) {
-      throw new AppError(
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.message,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.status,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
     }
 
     if (existingEndpoint.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.message,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.status,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
     }
 
     Logger.info('Updating webhook endpoint', {
@@ -227,19 +211,11 @@ router.delete(
     const existingEndpoint = await webhookEndpointModule.GetWebhookEndpoint(id);
 
     if (!existingEndpoint) {
-      throw new AppError(
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.message,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.status,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
     }
 
     if (existingEndpoint.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.message,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.status,
-        ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
     }
 
     Logger.info('Deleting webhook endpoint', { webhookEndpointId: id });

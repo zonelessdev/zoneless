@@ -125,35 +125,28 @@ export class PayoutModule {
     } = validatedInput;
 
     if (amount <= 0) {
-      throw new AppError(
-        'Amount must be greater than 0',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Amount must be greater than 0'
       );
     }
 
     const accountRecord = await this.accountModule.GetAccount(account);
     if (!accountRecord) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     if (IsRejectedAccountReason(accountRecord.requirements?.disabled_reason)) {
-      throw new AppError(
-        'This account has been rejected and cannot create payouts.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This account has been rejected and cannot create payouts.'
       );
     }
 
     if (!accountRecord.payouts_enabled) {
-      throw new AppError(
-        'Payouts are not enabled for this account. Complete onboarding and identity requirements first.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Payouts are not enabled for this account. Complete onboarding and identity requirements first.'
       );
     }
 
@@ -165,26 +158,20 @@ export class PayoutModule {
       wallet = await this.externalWalletModule.GetExternalWallet(destination);
 
       if (!wallet) {
-        throw new AppError(
-          ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-          ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-          ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
       }
 
       if (wallet.status === 'archived') {
-        throw new AppError(
-          'Cannot create a payout to an archived wallet. Please use an active wallet.',
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Cannot create a payout to an archived wallet. Please use an active wallet.'
         );
       }
 
       if (wallet.account !== account) {
-        throw new AppError(
-          'Destination wallet does not belong to this account',
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Destination wallet does not belong to this account'
         );
       }
     } else {
@@ -193,10 +180,9 @@ export class PayoutModule {
         await this.externalWalletModule.GetExternalWalletsByAccount(account);
 
       if (wallets.length === 0) {
-        throw new AppError(
-          'No external wallet found for this account. Please add a payout method first.',
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'No external wallet found for this account. Please add a payout method first.'
         );
       }
 
@@ -210,21 +196,16 @@ export class PayoutModule {
       wallet.wallet_address
     );
     if (!walletExists) {
-      throw new AppError(
-        'Destination wallet address is not valid on the Solana network',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Destination wallet address is not valid on the Solana network'
       );
     }
 
     // Get the account to determine the platform
     const payoutAccount = await this.accountModule.GetAccount(account);
     if (!payoutAccount) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
     const platformAccountId = GetPlatformAccountId(payoutAccount);
 
@@ -266,11 +247,7 @@ export class PayoutModule {
           session
         );
         if (!balanceData) {
-          throw new AppError(
-            ERRORS.BALANCE_NOT_FOUND.message,
-            ERRORS.BALANCE_NOT_FOUND.status,
-            ERRORS.BALANCE_NOT_FOUND.type
-          );
+          throw AppError.From(ERRORS.BALANCE_NOT_FOUND);
         }
 
         const availableAmount =
@@ -359,11 +336,7 @@ export class PayoutModule {
 
     const payout = await this.GetPayout(payoutId);
     if (!payout) {
-      throw new AppError(
-        ERRORS.PAYOUT_NOT_FOUND.message,
-        ERRORS.PAYOUT_NOT_FOUND.status,
-        ERRORS.PAYOUT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYOUT_NOT_FOUND);
     }
 
     // Emit payout.updated event
@@ -451,18 +424,13 @@ export class PayoutModule {
     const payout = await this.GetPayout(payoutId);
 
     if (!payout) {
-      throw new AppError(
-        ERRORS.PAYOUT_NOT_FOUND.message,
-        ERRORS.PAYOUT_NOT_FOUND.status,
-        ERRORS.PAYOUT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYOUT_NOT_FOUND);
     }
 
     if (payout.status !== 'pending') {
-      throw new AppError(
-        `Payout cannot be canceled because it has status: ${payout.status}`,
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Payout cannot be canceled because it has status: ${payout.status}`
       );
     }
 
@@ -478,10 +446,9 @@ export class PayoutModule {
           session
         );
         if (!moved) {
-          throw new AppError(
-            'Payout cannot be canceled because it is no longer pending',
-            ERRORS.INVALID_REQUEST.status,
-            ERRORS.INVALID_REQUEST.type
+          throw AppError.From(
+            ERRORS.INVALID_REQUEST,
+            'Payout cannot be canceled because it is no longer pending'
           );
         }
 
@@ -536,10 +503,9 @@ export class PayoutModule {
     const platformWallet =
       wallets.find((w) => w.default_for_currency) || wallets[0];
     if (!platformWallet) {
-      throw new AppError(
-        'Platform wallet not found. Please set up your wallet first.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Platform wallet not found. Please set up your wallet first.'
       );
     }
     return platformWallet.wallet_address;
@@ -566,38 +532,34 @@ export class PayoutModule {
       const payout = await this.GetPayout(payoutId);
 
       if (!payout) {
-        throw new AppError(
-          `Payout ${payoutId} not found`,
-          ERRORS.PAYOUT_NOT_FOUND.status,
-          ERRORS.PAYOUT_NOT_FOUND.type
+        throw AppError.From(
+          ERRORS.PAYOUT_NOT_FOUND,
+          `Payout ${payoutId} not found`
         );
       }
 
       // Verify payout is pending
       if (payout.status !== 'pending') {
-        throw new AppError(
-          `Payout ${payoutId} is not pending (status: ${payout.status})`,
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `Payout ${payoutId} is not pending (status: ${payout.status})`
         );
       }
 
       // Verify payout belongs to a connected account of this platform
       const payoutAccount = await this.accountModule.GetAccount(payout.account);
       if (!payoutAccount) {
-        throw new AppError(
-          `Account ${payout.account} not found for payout ${payoutId}`,
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `Account ${payout.account} not found for payout ${payoutId}`
         );
       }
 
       const accountPlatformId = GetPlatformAccountId(payoutAccount);
       if (accountPlatformId !== platformAccountId) {
-        throw new AppError(
-          `Payout ${payoutId} does not belong to your platform`,
-          403,
-          'permission_denied'
+        throw AppError.From(
+          ERRORS.PERMISSION_DENIED,
+          `Payout ${payoutId} does not belong to your platform`
         );
       }
 
@@ -614,10 +576,9 @@ export class PayoutModule {
       );
 
       if (!wallet) {
-        throw new AppError(
-          `External wallet ${payout.destination} not found for payout ${payout.id}`,
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `External wallet ${payout.destination} not found for payout ${payout.id}`
         );
       }
 
@@ -672,38 +633,34 @@ export class PayoutModule {
       const payout = await this.GetPayout(payoutId);
 
       if (!payout) {
-        throw new AppError(
-          `Payout ${payoutId} not found`,
-          ERRORS.PAYOUT_NOT_FOUND.status,
-          ERRORS.PAYOUT_NOT_FOUND.type
+        throw AppError.From(
+          ERRORS.PAYOUT_NOT_FOUND,
+          `Payout ${payoutId} not found`
         );
       }
 
       // Accept legacy processing payouts as well as newly built pending payouts.
       if (payout.status !== 'processing' && payout.status !== 'pending') {
-        throw new AppError(
-          `Payout ${payoutId} is not ready for broadcast (status: ${payout.status})`,
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `Payout ${payoutId} is not ready for broadcast (status: ${payout.status})`
         );
       }
 
       // Verify payout belongs to a connected account of this platform
       const payoutAccount = await this.accountModule.GetAccount(payout.account);
       if (!payoutAccount) {
-        throw new AppError(
-          `Account ${payout.account} not found for payout ${payoutId}`,
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `Account ${payout.account} not found for payout ${payoutId}`
         );
       }
 
       const accountPlatformId = GetPlatformAccountId(payoutAccount);
       if (accountPlatformId !== platformAccountId) {
-        throw new AppError(
-          `Payout ${payoutId} does not belong to your platform`,
-          403,
-          'permission_denied'
+        throw AppError.From(
+          ERRORS.PERMISSION_DENIED,
+          `Payout ${payoutId} does not belong to your platform`
         );
       }
 
@@ -722,10 +679,9 @@ export class PayoutModule {
           session
         );
         if (!moved) {
-          throw new AppError(
-            `Payout ${payout.id} is no longer ready for broadcast`,
-            ERRORS.INVALID_REQUEST.status,
-            ERRORS.INVALID_REQUEST.type
+          throw AppError.From(
+            ERRORS.INVALID_REQUEST,
+            `Payout ${payout.id} is no longer ready for broadcast`
           );
         }
       }

@@ -30,11 +30,7 @@ import { Logger } from '../utils/Logger';
  */
 export function ValidateSetupRequest(request: SetupRequest): void {
   if (!request.platform_name || request.platform_name.trim().length === 0) {
-    throw new AppError(
-      'platform_name is required',
-      ERRORS.VALIDATION_ERROR.status,
-      ERRORS.VALIDATION_ERROR.type
-    );
+    throw AppError.From(ERRORS.VALIDATION_ERROR, 'platform_name is required');
   }
 
   // Validate wallet public key format (base58 Solana address)
@@ -46,10 +42,9 @@ export function ValidateSetupRequest(request: SetupRequest): void {
     walletKey.length > 44 ||
     !solanaBase58Regex.test(walletKey)
   ) {
-    throw new AppError(
-      'solana_public_key must be a valid Solana address (32-44 base58 characters)',
-      ERRORS.VALIDATION_ERROR.status,
-      ERRORS.VALIDATION_ERROR.type
+    throw AppError.From(
+      ERRORS.VALIDATION_ERROR,
+      'solana_public_key must be a valid Solana address (32-44 base58 characters)'
     );
   }
 }
@@ -92,10 +87,9 @@ export class SetupModule {
   async CreatePlatformAccount(request: SetupRequest): Promise<SetupResponse> {
     // Validate wallet public key is provided
     if (!request.solana_public_key || !request.solana_public_key.trim()) {
-      throw new AppError(
-        'solana_public_key is required',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
+      throw AppError.From(
+        ERRORS.VALIDATION_ERROR,
+        'solana_public_key is required'
       );
     }
 

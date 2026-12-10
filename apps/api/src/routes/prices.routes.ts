@@ -79,20 +79,12 @@ router.post(
 
     // Price exists
     if (!existingPrice) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
 
     // Price belongs to this platform
     if (existingPrice.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
 
     Logger.info('Updating Price', {
@@ -124,20 +116,12 @@ router.get(
     const price = await priceModule.GetPrice(id);
 
     if (!price) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
 
     // Verify the API key belongs to this platform
     if (price.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
 
     res.json(price);

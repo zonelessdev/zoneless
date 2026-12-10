@@ -45,20 +45,12 @@ router.post(
       // Connected account — may only verify themselves
       const selfId = req.user.account;
       if (input.related_account && input.related_account !== selfId) {
-        throw new AppError(
-          ERRORS.PERMISSION_DENIED.message,
-          ERRORS.PERMISSION_DENIED.status,
-          ERRORS.PERMISSION_DENIED.type
-        );
+        throw AppError.From(ERRORS.PERMISSION_DENIED);
       }
 
       const account = await accountModule.GetAccount(selfId);
       if (!account) {
-        throw new AppError(
-          ERRORS.ACCOUNT_NOT_FOUND.message,
-          ERRORS.ACCOUNT_NOT_FOUND.status,
-          ERRORS.ACCOUNT_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
       }
 
       platformAccountId = account.platform_account;

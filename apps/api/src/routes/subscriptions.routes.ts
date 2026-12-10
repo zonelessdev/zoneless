@@ -121,11 +121,7 @@ async function GetOwnedSubscription(
   const subscription = await subscriptionModule.GetSubscription(id);
 
   if (!subscription || subscription.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-      ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-      ERRORS.SUBSCRIPTION_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
   }
 
   return subscription;

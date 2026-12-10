@@ -38,20 +38,12 @@ router.post(
     const account = await accountModule.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Ensure the platform owns this account
     if (account.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
 
     // Get the platform's display name for the login link

@@ -83,20 +83,12 @@ router.post(
 
     // Product exists
     if (!existingProduct) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     // Product belongs to this platform
     if (existingProduct.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     Logger.info('Updating Product', {
@@ -128,20 +120,12 @@ router.get(
     const product = await productModule.GetProduct(id);
 
     if (!product) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     // Verify the API key belongs to this platform
     if (product.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     res.json(product);
@@ -163,19 +147,11 @@ router.delete(
     const existingProduct = await productModule.GetProduct(id);
 
     if (!existingProduct) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     if (existingProduct.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     Logger.info('Deleting Product', { productId: id });
