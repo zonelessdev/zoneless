@@ -13,6 +13,7 @@ import {
   UpdateCustomerSchema,
 } from '@zoneless/shared-schemas';
 import { customerModule, subscriptionModule } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -58,17 +59,11 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingCustomer = await customerModule.GetCustomer(id);
-
-    // Customer exists
-    if (!existingCustomer) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
-
-    // Customer belongs to this platform
-    if (existingCustomer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await customerModule.GetCustomer(id),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
 
     Logger.info('Updating Customer', {
       customerId: id,
@@ -131,15 +126,11 @@ router.delete(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingCustomer = await customerModule.GetCustomer(id);
-
-    if (!existingCustomer) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
-
-    if (existingCustomer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await customerModule.GetCustomer(id),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
 
     Logger.info('Deleting Customer', { customerId: id });
 

@@ -37,7 +37,7 @@ import { Now } from '../utils/Timestamp';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
-import { GetPlatformAccountId } from './PlatformAccess';
+import { GetPlatformAccountId, OwnedByPlatform } from './PlatformAccess';
 
 type AddressInput = NonNullable<
   NonNullable<CreateChargeInput['shipping']>['address']
@@ -932,13 +932,13 @@ export class ChargeModule {
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    const customer = await Present(
-      this.customerModule,
-      'The customer module'
-    ).GetCustomer(customerId);
-    if (!customer || customer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await Present(this.customerModule, 'The customer module').GetCustomer(
+        customerId
+      ),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
   }
 
   private async AssertConnectedAccount(

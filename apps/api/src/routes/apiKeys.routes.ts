@@ -13,6 +13,7 @@ import {
   UpdateApiKeySchema,
 } from '@zoneless/shared-schemas';
 import { apiKeyModule } from '../Modules';
+import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -119,16 +120,11 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const apiKey = await apiKeyModule.GetApiKey(id);
-
-    if (!apiKey) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
-
-    // Verify the API key belongs to this platform
-    if (apiKey.account !== platformAccountId) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
+    const apiKey = OwnedByAccount(
+      await apiKeyModule.GetApiKey(id),
+      platformAccountId,
+      ERRORS.API_KEY_NOT_FOUND
+    );
 
     res.json(apiKey);
   })
@@ -154,15 +150,11 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingApiKey = await apiKeyModule.GetApiKey(id);
-
-    if (!existingApiKey) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
-
-    if (existingApiKey.account !== platformAccountId) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await apiKeyModule.GetApiKey(id),
+      platformAccountId,
+      ERRORS.API_KEY_NOT_FOUND
+    );
 
     Logger.info('Updating API key', {
       apiKeyId: id,
@@ -194,15 +186,11 @@ router.delete(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingApiKey = await apiKeyModule.GetApiKey(id);
-
-    if (!existingApiKey) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
-
-    if (existingApiKey.account !== platformAccountId) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await apiKeyModule.GetApiKey(id),
+      platformAccountId,
+      ERRORS.API_KEY_NOT_FOUND
+    );
 
     // Check if this is the last active API key
     const allApiKeysResult = await apiKeyModule.ListApiKeys({
@@ -248,15 +236,11 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingApiKey = await apiKeyModule.GetApiKey(id);
-
-    if (!existingApiKey) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
-
-    if (existingApiKey.account !== platformAccountId) {
-      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
-    }
+    const existingApiKey = OwnedByAccount(
+      await apiKeyModule.GetApiKey(id),
+      platformAccountId,
+      ERRORS.API_KEY_NOT_FOUND
+    );
 
     Logger.info('Rolling API key', { apiKeyId: id });
 

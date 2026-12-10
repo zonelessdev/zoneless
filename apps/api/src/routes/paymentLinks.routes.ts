@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseOptionalQueryBoolean } from '../utils/ListHelper';
@@ -14,6 +13,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { RegisterExpansions } from '../utils/Expand';
 import { paymentLinkModule, references } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -32,10 +32,11 @@ RegisterExpansions('payment_link', {
 });
 
 async function GetOwnedPaymentLink(id: string, platformAccountId: string) {
-  const paymentLink = await paymentLinkModule.GetPaymentLink(id);
-  if (!paymentLink || paymentLink.platform_account !== platformAccountId) {
-    throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
-  }
+  const paymentLink = OwnedByPlatform(
+    await paymentLinkModule.GetPaymentLink(id),
+    platformAccountId,
+    ERRORS.PAYMENT_LINK_NOT_FOUND
+  );
   return paymentLink;
 }
 

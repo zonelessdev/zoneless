@@ -7,7 +7,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { db } from '../modules/Database';
 import { AccountModule } from '../modules/Account';
-import { CanAccessAccount } from '../modules/PlatformAccess';
+import { CanAccessAccount, OwnedByPlatform } from '../modules/PlatformAccess';
 import { AppError } from '../utils/AppError';
 import { ERRORS, ErrorDefinition } from '../utils/Errors';
 import { Account as AccountType } from '@zoneless/shared-types';
@@ -185,18 +185,11 @@ export function RequireConnectedAccountOwnership() {
         );
       }
 
-      const connectedAccount = await accountModule.GetAccount(
-        connectedAccountId
+      const connectedAccount = OwnedByPlatform(
+        await accountModule.GetAccount(connectedAccountId),
+        req.user.account,
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT
       );
-
-      if (!connectedAccount) {
-        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-      }
-
-      // Verify this connected account belongs to the requesting platform
-      if (connectedAccount.platform_account !== req.user.account) {
-        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-      }
 
       // Attach the connected account to the request for use in handlers
       (req as unknown as Record<string, unknown>).connectedAccount =
@@ -232,18 +225,11 @@ export function OptionalConnectedAccount() {
         throw AppError.From(ERRORS.PERMISSION_DENIED);
       }
 
-      const connectedAccount = await accountModule.GetAccount(
-        connectedAccountId
+      const connectedAccount = OwnedByPlatform(
+        await accountModule.GetAccount(connectedAccountId),
+        req.user.account,
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT
       );
-
-      if (!connectedAccount) {
-        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-      }
-
-      // Verify this connected account belongs to the requesting platform
-      if (connectedAccount.platform_account !== req.user.account) {
-        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-      }
 
       // Attach the connected account to the request
       (req as unknown as Record<string, unknown>).connectedAccount =

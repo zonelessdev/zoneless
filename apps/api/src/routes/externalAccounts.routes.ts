@@ -7,7 +7,7 @@ import { ParseCreatedFilter } from '../utils/ListHelper';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequireAccountOwnership } from '../middleware/Authorization';
-import { IsPlatformAccount } from '../modules/PlatformAccess';
+import { IsPlatformAccount, OwnedByAccount } from '../modules/PlatformAccess';
 
 import {
   CreateExternalWalletSchema,
@@ -105,17 +105,11 @@ router.get(
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const { id, externalAccountId } = req.params;
 
-    const externalWallet = await externalWalletModule.GetExternalWallet(
-      externalAccountId
+    const externalWallet = OwnedByAccount(
+      await externalWalletModule.GetExternalWallet(externalAccountId),
+      id,
+      ERRORS.EXTERNAL_WALLET_NOT_FOUND
     );
-
-    if (!externalWallet) {
-      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
-    }
-
-    if (externalWallet.account !== id) {
-      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
-    }
 
     res.json(externalWallet);
   })
@@ -130,17 +124,11 @@ router.post(
     const { id, externalAccountId } = req.params;
 
     // Verify wallet exists and belongs to account
-    const existingWallet = await externalWalletModule.GetExternalWallet(
-      externalAccountId
+    OwnedByAccount(
+      await externalWalletModule.GetExternalWallet(externalAccountId),
+      id,
+      ERRORS.EXTERNAL_WALLET_NOT_FOUND
     );
-
-    if (!existingWallet) {
-      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
-    }
-
-    if (existingWallet.account !== id) {
-      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
-    }
 
     Logger.info('Updating external wallet', {
       externalAccountId,
@@ -165,17 +153,11 @@ router.delete(
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const { id, externalAccountId } = req.params;
 
-    const existingWallet = await externalWalletModule.GetExternalWallet(
-      externalAccountId
+    OwnedByAccount(
+      await externalWalletModule.GetExternalWallet(externalAccountId),
+      id,
+      ERRORS.EXTERNAL_WALLET_NOT_FOUND
     );
-
-    if (!existingWallet) {
-      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
-    }
-
-    if (existingWallet.account !== id) {
-      throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
-    }
 
     Logger.info('Deleting external wallet', { externalAccountId });
 

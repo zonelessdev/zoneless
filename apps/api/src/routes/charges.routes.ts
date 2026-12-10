@@ -8,7 +8,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
@@ -29,6 +28,7 @@ import {
   paymentIntentModule,
   references,
 } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -61,11 +61,11 @@ async function GetOwnedCharge(
   id: string,
   platformAccountId: string
 ): Promise<Charge> {
-  const charge = await chargeModule.GetCharge(id);
-
-  if (!charge || charge.platform_account !== platformAccountId) {
-    throw AppError.From(ERRORS.CHARGE_NOT_FOUND);
-  }
+  const charge = OwnedByPlatform(
+    await chargeModule.GetCharge(id),
+    platformAccountId,
+    ERRORS.CHARGE_NOT_FOUND
+  );
 
   return charge;
 }

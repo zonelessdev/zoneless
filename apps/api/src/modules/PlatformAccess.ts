@@ -11,6 +11,8 @@
  */
 
 import { Account as AccountType } from '@zoneless/shared-types';
+import { AppError } from '../utils/AppError';
+import type { ErrorDefinition } from '../utils/Errors';
 
 /**
  * Determines if an account is a platform (root account).
@@ -94,4 +96,36 @@ export function IsPlatformOwner(
     targetAccount.platform_account === userAccountId &&
     targetAccount.id !== userAccountId
   );
+}
+
+/**
+ * The object, when the platform owns it. One that is missing and one that
+ * another platform owns are refused with the same error, so the answer does
+ * not say which IDs exist.
+ */
+export function OwnedByPlatform<T extends { platform_account?: string | null }>(
+  found: T | null | undefined,
+  platformAccountId: string,
+  notFound: ErrorDefinition
+): T {
+  if (!found || found.platform_account !== platformAccountId) {
+    throw AppError.From(notFound);
+  }
+  return found;
+}
+
+/**
+ * The object, when the account holds it: a person or a wallet of the account,
+ * or an API key or a webhook endpoint of the platform. It is refused as
+ * `OwnedByPlatform` refuses.
+ */
+export function OwnedByAccount<T extends { account?: string | null }>(
+  found: T | null | undefined,
+  accountId: string,
+  notFound: ErrorDefinition
+): T {
+  if (!found || found.account !== accountId) {
+    throw AppError.From(notFound);
+  }
+  return found;
 }

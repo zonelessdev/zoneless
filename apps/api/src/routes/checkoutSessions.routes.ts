@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
@@ -24,6 +23,7 @@ import {
   references,
   subscriptionModule,
 } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -71,11 +71,11 @@ async function GetOwnedCheckoutSession(
   id: string,
   platformAccountId: string
 ): Promise<CheckoutSession> {
-  const session = await checkoutSessionModule.GetCheckoutSession(id);
-
-  if (!session || session.platform_account !== platformAccountId) {
-    throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
-  }
+  const session = OwnedByPlatform(
+    await checkoutSessionModule.GetCheckoutSession(id),
+    platformAccountId,
+    ERRORS.CHECKOUT_SESSION_NOT_FOUND
+  );
 
   return session;
 }

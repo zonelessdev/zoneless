@@ -8,7 +8,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import {
@@ -27,6 +26,7 @@ import {
 import { InvoiceItem } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import { customerModule, invoiceItemModule, invoiceModule } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -50,11 +50,11 @@ async function GetOwnedInvoiceItem(
   id: string,
   platformAccountId: string
 ): Promise<InvoiceItem> {
-  const invoiceItem = await invoiceItemModule.GetInvoiceItem(id);
-
-  if (!invoiceItem || invoiceItem.platform_account !== platformAccountId) {
-    throw AppError.From(ERRORS.INVOICE_ITEM_NOT_FOUND);
-  }
+  const invoiceItem = OwnedByPlatform(
+    await invoiceItemModule.GetInvoiceItem(id),
+    platformAccountId,
+    ERRORS.INVOICE_ITEM_NOT_FOUND
+  );
 
   return invoiceItem;
 }

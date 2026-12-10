@@ -38,6 +38,7 @@ import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
+import { OwnedByPlatform } from './PlatformAccess';
 
 const DEFAULT_EXPIRY_SECONDS = 24 * 60 * 60; // Sessions expire after 24 hours by default
 
@@ -147,12 +148,11 @@ export class CheckoutSessionModule {
 
     let customerEmail = validatedInput.customer_email;
     if (validatedInput.customer && this.customerModule) {
-      const customer = await this.customerModule.GetCustomer(
-        validatedInput.customer
+      const customer = OwnedByPlatform(
+        await this.customerModule.GetCustomer(validatedInput.customer),
+        platformAccountId,
+        ERRORS.CUSTOMER_NOT_FOUND
       );
-      if (!customer || customer.platform_account !== platformAccountId) {
-        throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-      }
       customerEmail = customerEmail ?? customer.email ?? undefined;
     }
 
@@ -1077,10 +1077,11 @@ export class CheckoutSessionModule {
     }
 
     if (input.price) {
-      const price = await this.priceModule.GetPrice(input.price);
-      if (!price || price.platform_account !== platformAccountId) {
-        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-      }
+      const price = OwnedByPlatform(
+        await this.priceModule.GetPrice(input.price),
+        platformAccountId,
+        ERRORS.PRICE_NOT_FOUND
+      );
       return price;
     }
 

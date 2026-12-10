@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 
@@ -16,6 +15,7 @@ import {
 import { RegisterExpansions } from '../utils/Expand';
 import type { RecurringInterval } from '@zoneless/shared-types';
 import { priceModule, productModule } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -67,17 +67,11 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingPrice = await priceModule.GetPrice(id);
-
-    // Price exists
-    if (!existingPrice) {
-      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-    }
-
-    // Price belongs to this platform
-    if (existingPrice.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await priceModule.GetPrice(id),
+      platformAccountId,
+      ERRORS.PRICE_NOT_FOUND
+    );
 
     Logger.info('Updating Price', {
       priceId: id,
@@ -105,16 +99,11 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const price = await priceModule.GetPrice(id);
-
-    if (!price) {
-      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-    }
-
-    // Verify the API key belongs to this platform
-    if (price.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-    }
+    const price = OwnedByPlatform(
+      await priceModule.GetPrice(id),
+      platformAccountId,
+      ERRORS.PRICE_NOT_FOUND
+    );
 
     res.json(price);
   })

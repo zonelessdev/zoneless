@@ -45,6 +45,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { ProviderWebhookHeaders } from './identity/IdentityVerificationProvider';
 import { diditProvider } from './identity/DiditProvider';
+import { OwnedByAccount, OwnedByPlatform } from './PlatformAccess';
 
 export class IdentityVerificationSessionModule {
   private readonly db: Database;
@@ -197,10 +198,11 @@ export class IdentityVerificationSessionModule {
     sessionId: string,
     platformAccountId: string
   ): Promise<IdentityVerificationSessionType> {
-    const session = await this.Get(sessionId);
-    if (!session || session.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.VERIFICATION_SESSION_NOT_FOUND);
-    }
+    const session = OwnedByPlatform(
+      await this.Get(sessionId),
+      platformAccountId,
+      ERRORS.VERIFICATION_SESSION_NOT_FOUND
+    );
     return session;
   }
 
@@ -597,10 +599,11 @@ export class IdentityVerificationSessionModule {
     relatedPersonId?: string
   ): Promise<PersonType> {
     if (relatedPersonId) {
-      const person = await this.personModule.GetPerson(relatedPersonId);
-      if (!person || person.account !== account.id) {
-        throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-      }
+      const person = OwnedByAccount(
+        await this.personModule.GetPerson(relatedPersonId),
+        account.id,
+        ERRORS.PERSON_NOT_FOUND
+      );
       return person;
     }
 

@@ -9,7 +9,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
@@ -33,6 +32,7 @@ import {
   references,
   subscriptionModule,
 } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -78,11 +78,11 @@ async function GetOwnedSubscription(
   id: string,
   platformAccountId: string
 ): Promise<Subscription> {
-  const subscription = await subscriptionModule.GetSubscription(id);
-
-  if (!subscription || subscription.platform_account !== platformAccountId) {
-    throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
-  }
+  const subscription = OwnedByPlatform(
+    await subscriptionModule.GetSubscription(id),
+    platformAccountId,
+    ERRORS.SUBSCRIPTION_NOT_FOUND
+  );
 
   return subscription;
 }
