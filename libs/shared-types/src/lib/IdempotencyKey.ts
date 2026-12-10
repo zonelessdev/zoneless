@@ -1,5 +1,5 @@
 export interface IdempotencyKey {
-  /** The idempotency key sent with the request. */
+  /** The account that sent the idempotency key, then the key, joined by a colon. */
   id: string;
   /** Whether the first request with this key is still running, completed, or failed. */
   status: 'processing' | 'completed' | 'error';

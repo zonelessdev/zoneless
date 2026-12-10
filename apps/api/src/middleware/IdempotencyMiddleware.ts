@@ -17,7 +17,7 @@ const IDEMPOTENCY_COLLECTION = 'IdempotencyKeys';
  * @returns The existing key if found, or null if we just created a new one
  */
 async function AcquireIdempotencyLock(
-  key: string,
+  id: string,
   req: Request
 ): Promise<IdempotencyKey | null> {
   // One model type for both branches. Left as a union of the two, whether
@@ -37,15 +37,15 @@ async function AcquireIdempotencyLock(
   // $setOnInsert only applies if this is an insert (new document)
   const result = await model
     .findOneAndUpdate(
-      { id: key },
+      { id },
       {
         $setOnInsert: {
-          id: key,
+          id,
           status: 'processing',
           createdAt: Now(),
           path: req.path,
           method: req.method,
-          account: req.user?.account,
+          account: req.user.account,
         },
       },
       {
@@ -75,8 +75,12 @@ export const IdempotencyMiddleware = AsyncHandler(
       );
     }
 
+    // A key belongs to the account that sends it, so that another account
+    // sending the same key is not given this one's response.
+    const id = `${req.user.account}:${key}`;
+
     // Atomically check/create the idempotency key
-    const existingKey = await AcquireIdempotencyLock(key, req);
+    const existingKey = await AcquireIdempotencyLock(id, req);
 
     if (existingKey) {
       // Case 1: Request is already completed - return cached response
@@ -115,7 +119,7 @@ export const IdempotencyMiddleware = AsyncHandler(
         completedAt: Now(),
       };
 
-      db.Update(IDEMPOTENCY_COLLECTION, key, updateData).catch((err) =>
+      db.Update(IDEMPOTENCY_COLLECTION, id, updateData).catch((err) =>
         Logger.error('Failed to save idempotency result', err)
       );
 
