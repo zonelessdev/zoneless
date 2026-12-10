@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import { AddressSchema, ShippingSchema } from './AddressSchema';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
@@ -519,6 +520,7 @@ export const CreatePaymentIntentSchema = z
     return_url: z
       .string()
       .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
       .optional()
       .describe(
         'The URL to redirect your customer back to after they authenticate or cancel their payment.'

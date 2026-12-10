@@ -1,3 +1,4 @@
+import { IsHttpUrl } from '@zoneless/shared-schemas';
 import { CheckoutSession, CustomerAddress } from '@zoneless/shared-types';
 import { GetCountryName } from '../../../utils';
 import { CustomFieldLabel } from './checkout-collection';
@@ -34,7 +35,9 @@ export function GetCheckoutRedirectUrl(
       ? session.after_completion.redirect?.url
       : null) || session.success_url;
   if (!raw?.trim()) return null;
-  return raw.replace(/\{CHECKOUT_SESSION_ID\}/g, session.id);
+  const url = raw.replace(/\{CHECKOUT_SESSION_ID\}/g, session.id);
+  // The page is sent to this URL, so it is followed only to a web page.
+  return IsHttpUrl(url) ? url : null;
 }
 
 /**

@@ -30,7 +30,10 @@ import {
   SlidePanelComponent,
   PlatformLogoComponent,
 } from '../../shared';
-import { GetFormBlockingIdentityRequirements } from '@zoneless/shared-schemas';
+import {
+  GetFormBlockingIdentityRequirements,
+  IsHttpUrl,
+} from '@zoneless/shared-schemas';
 import { IsBusinessAccount } from '../../utils';
 
 enum OnboardStep {
@@ -363,7 +366,7 @@ export class OnboardComponent implements OnInit {
 
   Finish(): void {
     const linkContext = this.accountLinkService.linkContext();
-    if (linkContext?.return_url) {
+    if (linkContext?.return_url && IsHttpUrl(linkContext.return_url)) {
       window.location.href = linkContext.return_url;
     } else {
       window.location.href = '/';

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 import { ExpandableSchema } from './ExpandableSchema';
@@ -97,6 +98,7 @@ export const CreateIdentityVerificationSessionSchema = z.object({
   return_url: z
     .string()
     .url()
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .optional()
     .describe(
       'The URL the seller is redirected to when they finish or leave the verification flow.'

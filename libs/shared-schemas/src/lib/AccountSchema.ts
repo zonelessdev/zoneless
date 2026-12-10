@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 import { ExpandableSchema } from './ExpandableSchema';
@@ -60,11 +61,13 @@ const BusinessProfileSchema = z
     support_url: z
       .string()
       .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
       .nullable()
       .describe('A publicly available website for handling support issues.'),
     url: z
       .string()
       .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
       .nullable()
       .describe("The business's publicly available website."),
   })
@@ -350,16 +353,26 @@ const SettingsSchema = z
         'Identity verification (KYC) provider configuration. Only applicable for platform accounts.',
       'x-zoneless-extension': true,
     }),
-    terms_url: z.string().url().nullable().meta({
-      description:
-        "URL to the platform's Terms of Service page, shown during connected account onboarding. Only applicable for platform accounts.",
-      'x-zoneless-extension': true,
-    }),
-    privacy_url: z.string().url().nullable().meta({
-      description:
-        "URL to the platform's Privacy Policy page, shown during connected account onboarding. Only applicable for platform accounts.",
-      'x-zoneless-extension': true,
-    }),
+    terms_url: z
+      .string()
+      .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
+      .nullable()
+      .meta({
+        description:
+          "URL to the platform's Terms of Service page, shown during connected account onboarding. Only applicable for platform accounts.",
+        'x-zoneless-extension': true,
+      }),
+    privacy_url: z
+      .string()
+      .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
+      .nullable()
+      .meta({
+        description:
+          "URL to the platform's Privacy Policy page, shown during connected account onboarding. Only applicable for platform accounts.",
+        'x-zoneless-extension': true,
+      }),
   })
   .partial();
 
