@@ -1439,6 +1439,25 @@ export class SubscriptionModule {
     return { ...item, price };
   }
 
+  /** An item, which has to be one of the subscription that is updated. */
+  private async RequireItemOf(
+    id: string,
+    subscriptionId: string
+  ): Promise<SubscriptionItemType> {
+    const item = await this.db.Get<SubscriptionItemType>(
+      'SubscriptionItems',
+      id
+    );
+    if (!item || item.subscription !== subscriptionId) {
+      throw new AppError(
+        'Subscription item not found',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+    return item;
+  }
+
   private async ApplyItemUpdates(
     platformAccountId: string,
     subscriptionId: string,
@@ -1454,6 +1473,7 @@ export class SubscriptionModule {
             ERRORS.VALIDATION_ERROR.type
           );
         }
+        await this.RequireItemOf(itemInput.id, subscriptionId);
         // TODO: clear_usage for metered items when usage records exist
         void itemInput.clear_usage;
         await this.db.Delete('SubscriptionItems', itemInput.id);
@@ -1470,17 +1490,7 @@ export class SubscriptionModule {
         continue;
       }
 
-      const existing = await this.db.Get<SubscriptionItemType>(
-        'SubscriptionItems',
-        itemInput.id
-      );
-      if (!existing || existing.subscription !== subscriptionId) {
-        throw new AppError(
-          'Subscription item not found',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
+      const existing = await this.RequireItemOf(itemInput.id, subscriptionId);
 
       const payload: Partial<StoredSubscriptionItem> = {};
       if (itemInput.metadata !== undefined) {
