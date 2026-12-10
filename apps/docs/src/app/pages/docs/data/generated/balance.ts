@@ -32,7 +32,7 @@ export const BALANCE_PAGES: DocPage[] = [
         name: 'balance.available',
         type: 'event',
         description:
-          'Occurs whenever your platform balance or a connected account balance has been updated (e.g., when a transfer is created or a payout is processed).',
+          'Occurs whenever funds are added to the available balance of your platform or of a connected account, such as when a payment is made, a transfer arrives or a payout is cancelled. It is not sent when funds leave a balance.',
       },
     ],
     sections: [

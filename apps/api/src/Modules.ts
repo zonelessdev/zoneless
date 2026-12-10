@@ -122,5 +122,6 @@ export const checkoutPaymentModule = new CheckoutPaymentModule(
   paymentLinkModule,
   undefined,
   customerModule,
-  subscriptionModule
+  subscriptionModule,
+  balanceModule
 );

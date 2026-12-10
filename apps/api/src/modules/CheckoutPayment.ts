@@ -133,14 +133,15 @@ export class CheckoutPaymentModule {
     paymentLinkModule: PaymentLinkModule,
     solana: Settlement | undefined,
     customerModule: CustomerModule,
-    subscriptionModule: SubscriptionModule
+    subscriptionModule: SubscriptionModule,
+    balanceModule: BalanceModule
   ) {
     this.db = db;
     this.accountModule = new AccountModule(db);
     this.checkoutSessionModule = checkoutSessionModule;
     this.externalWalletModule = externalWalletModule;
     this.productModule = productModule;
-    this.balanceModule = new BalanceModule(db);
+    this.balanceModule = balanceModule;
     this.balanceTransactionModule = new BalanceTransactionModule(db);
     this.paymentIntentModule = paymentIntentModule;
     this.chargeModule = chargeModule;

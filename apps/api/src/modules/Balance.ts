@@ -2,7 +2,7 @@
  * @fileOverview Methods for Balances
  *
  * Handles balance retrieval and updates for accounts.
- * Emits 'balance.available' events when balance changes.
+ * Emits 'balance.available' events when funds are added to a balance.
  *
  *
  * @module Balance
@@ -51,7 +51,9 @@ export class BalanceModule {
   /**
    * Puts an entry on the ledger and its amount on the available balance of
    * its account, within the transaction it is given. Money moves through
-   * here, so that a balance changes only with the entry that says why.
+   * here, so that a balance changes only with the entry that says why. Once
+   * the transaction is committed, an amount that was added is announced with
+   * `balance.available`.
    */
   async Post(
     posting: Posting,
@@ -89,6 +91,17 @@ export class BalanceModule {
       { available: updated.available },
       session
     );
+
+    // The event is for funds that arrive, and not for funds that leave.
+    const { eventService } = this;
+    if (eventService && amount > 0) {
+      this.db.AfterCommit(session, async () => {
+        const credited = await this.GetBalance(account);
+        if (credited) {
+          await eventService.Emit('balance.available', account, credited);
+        }
+      });
+    }
 
     return balanceTransaction;
   }
@@ -365,7 +378,7 @@ export class BalanceModule {
    *   platform_available = wallet_usdc_cents - connected_accounts_owed
    *
    * Only adjusts if there is a discrepancy. Emits a balance.available event
-   * after syncing.
+   * when the balance has grown.
    *
    * @param platformAccountId - The platform account ID
    * @returns The updated balance details after sync
@@ -400,7 +413,10 @@ export class BalanceModule {
         pendingUsdc.amount = 0;
       }
 
-      await this.SaveBalance(balance, true);
+      await this.SaveBalance(
+        balance,
+        expectedAvailable > details.platform_available
+      );
 
       return {
         ...details,

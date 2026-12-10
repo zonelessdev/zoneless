@@ -60,9 +60,18 @@ export function CreateMockDatabase(): jest.Mocked<Database> {
   mockDb.GetAll = jest.fn().mockResolvedValue([]);
   mockDb.Query = jest.fn().mockResolvedValue([]);
   mockDb.Aggregate = jest.fn().mockResolvedValue([]);
+  const afterCommit: Array<() => Promise<void>> = [];
+  mockDb.AfterCommit = jest.fn().mockImplementation((_session, task) => {
+    afterCommit.push(task);
+  });
   mockDb.RunTransaction = jest.fn().mockImplementation(async (fn) => {
     const fakeSession = {} as any;
-    return fn(fakeSession);
+    afterCommit.length = 0;
+    const result = await fn(fakeSession);
+    for (const task of afterCommit.splice(0)) {
+      await task();
+    }
+    return result;
   });
 
   return mockDb;

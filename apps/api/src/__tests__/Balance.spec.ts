@@ -1,5 +1,6 @@
 import { BalanceModule } from '../modules/Balance';
 import { Database } from '../modules/Database';
+import { EventService } from '../modules/EventService';
 import { Balance } from '@zoneless/shared-types';
 import { ClientSession } from 'mongoose';
 import {
@@ -244,6 +245,49 @@ describe('BalanceModule', () => {
         statusCode: 404,
       });
       expect(mockDb.Set).not.toHaveBeenCalled();
+    });
+
+    describe('with an event service', () => {
+      const Emit = jest.fn();
+
+      beforeEach(() => {
+        Emit.mockReset();
+        module = new BalanceModule(mockDb, { Emit } as unknown as EventService);
+        HoldBalance(1000);
+      });
+
+      it('should announce an amount that is added, once the transaction is committed', async () => {
+        await mockDb.RunTransaction(async (transaction) => {
+          await module.Post({ ...posting, amount: 400 }, transaction);
+          expect(Emit).not.toHaveBeenCalled();
+        });
+
+        expect(Emit).toHaveBeenCalledTimes(1);
+        expect(Emit).toHaveBeenCalledWith(
+          'balance.available',
+          'acct_z_1',
+          expect.objectContaining({ id: 'bal_z_1' })
+        );
+      });
+
+      it('should not announce an amount that is taken', async () => {
+        await mockDb.RunTransaction((transaction) =>
+          module.Post(posting, transaction)
+        );
+
+        expect(Emit).not.toHaveBeenCalled();
+      });
+
+      it('should announce nothing when the transaction fails', async () => {
+        await expect(
+          mockDb.RunTransaction(async (transaction) => {
+            await module.Post({ ...posting, amount: 400 }, transaction);
+            throw new Error('refused');
+          })
+        ).rejects.toThrow('refused');
+
+        expect(Emit).not.toHaveBeenCalled();
+      });
     });
   });
 });

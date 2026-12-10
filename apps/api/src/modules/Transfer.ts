@@ -252,7 +252,10 @@ export class TransferModule {
 
     const transfer = await this.db.RunTransaction(
       async (session: ClientSession) => {
-        const balanceModule = new BalanceModule(this.db);
+        const balanceModule = new BalanceModule(
+          this.db,
+          this.eventService ?? undefined
+        );
 
         const transferObj = this.TransferObject({
           amount,

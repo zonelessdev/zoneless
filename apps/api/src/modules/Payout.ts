@@ -78,7 +78,7 @@ export class PayoutModule {
     this.eventService = eventService || null;
     this.accountModule = new AccountModule(db);
     this.externalWalletModule = new ExternalWalletModule(db);
-    this.balanceModule = new BalanceModule(db);
+    this.balanceModule = new BalanceModule(db, eventService);
     this.solana = GetSettlement();
     this.listHelper = new ListHelper<PayoutType>(db, {
       collection: 'Payouts',
