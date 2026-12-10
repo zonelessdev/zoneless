@@ -48,22 +48,22 @@ export class PaymentLinkModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<PaymentLinkType>;
-  private readonly priceModule: PriceModule | null;
-  private readonly productModule: ProductModule | null;
-  private readonly checkoutSessionModule: CheckoutSessionModule | null;
+  private readonly priceModule: PriceModule;
+  private readonly productModule: ProductModule;
+  private readonly checkoutSessionModule: CheckoutSessionModule;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    priceModule?: PriceModule,
-    productModule?: ProductModule,
-    checkoutSessionModule?: CheckoutSessionModule
+    eventService: EventService | undefined,
+    priceModule: PriceModule,
+    productModule: ProductModule,
+    checkoutSessionModule: CheckoutSessionModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
-    this.priceModule = priceModule || null;
-    this.productModule = productModule || null;
-    this.checkoutSessionModule = checkoutSessionModule || null;
+    this.priceModule = priceModule;
+    this.productModule = productModule;
+    this.checkoutSessionModule = checkoutSessionModule;
     this.listHelper = new ListHelper<PaymentLinkType>(db, {
       collection: 'PaymentLinks',
       orderByField: 'created',
@@ -797,13 +797,6 @@ export class PaymentLinkModule {
    * @param urlSlug - Opaque `url_slug` from the shareable URL
    */
   async OpenPaymentLink(urlSlug: string) {
-    if (!this.checkoutSessionModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'CheckoutSessionModule not configured'
-      );
-    }
-
     const paymentLink = await this.GetPaymentLinkByUrlSlug(urlSlug);
     if (!paymentLink) {
       throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
@@ -1172,10 +1165,6 @@ export class PaymentLinkModule {
     platformAccountId: string,
     input: { price?: string; price_data?: PriceDataInput }
   ): Promise<PriceType> {
-    if (!this.priceModule) {
-      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
-    }
-
     if (input.price) {
       const price = await this.priceModule.GetOwnedPrice(
         input.price,
@@ -1220,7 +1209,6 @@ export class PaymentLinkModule {
     if (typeof price.product !== 'string') {
       return price.product?.name ?? null;
     }
-    if (!this.productModule) return null;
     const product = await this.productModule.GetProduct(price.product);
     return product?.name ?? null;
   }

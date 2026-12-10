@@ -11,6 +11,10 @@ import {
   ResetIdCounter,
   GetFixedTimestamp,
 } from './Setup';
+import { PaymentIntentModule } from '../modules/PaymentIntent';
+import { ChargeModule } from '../modules/Charge';
+import { PriceModule } from '../modules/Price';
+import { ProductModule } from '../modules/Product';
 
 jest.mock('../modules/Database');
 jest.mock('../utils/IdGenerator', () => ({
@@ -187,7 +191,10 @@ describe('InvoiceModule', () => {
       mockDb,
       eventService,
       customerModule,
-      invoiceItemModule
+      invoiceItemModule,
+      {} as PaymentIntentModule,
+      {} as ChargeModule,
+      {} as PriceModule
     );
   });
 
@@ -585,7 +592,9 @@ describe('InvoiceModule', () => {
         eventService,
         customerModule,
         invoiceItemModule,
-        paymentIntentModule as never
+        paymentIntentModule as never,
+        {} as ChargeModule,
+        {} as PriceModule
       );
 
       mockDb.Get = jest
@@ -764,7 +773,8 @@ describe('InvoiceModule', () => {
           customerModule,
           invoiceItemModule,
           paymentIntentModule as never,
-          chargeModule as never
+          chargeModule as never,
+          {} as PriceModule
         );
 
         const paidInvoice = {
@@ -962,7 +972,7 @@ describe('InvoiceModule', () => {
         invoiceItemModule,
         paymentIntentModule as never,
         chargeModule as never,
-        undefined,
+        new PriceModule(mockDb, undefined, {} as ProductModule),
         solana as never
       );
 

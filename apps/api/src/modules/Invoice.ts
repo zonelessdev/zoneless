@@ -35,7 +35,6 @@ import {
   InvoiceLineItem,
   InvoicePayment,
   InvoiceStatus,
-  Price as PriceType,
   QueryOperators,
   Subscription as SubscriptionType,
   SubscriptionItem as SubscriptionItemType,
@@ -106,23 +105,23 @@ export class InvoiceModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<InvoiceType>;
-  private readonly customerModule: CustomerModule | null;
-  private readonly invoiceItemModule: InvoiceItemModule | null;
-  private readonly paymentIntentModule: PaymentIntentModule | null;
-  private readonly chargeModule: ChargeModule | null;
-  private readonly priceModule: PriceModule | null;
+  private readonly customerModule: CustomerModule;
+  private readonly invoiceItemModule: InvoiceItemModule;
+  private readonly paymentIntentModule: PaymentIntentModule;
+  private readonly chargeModule: ChargeModule;
+  private readonly priceModule: PriceModule;
   private readonly balanceModule: BalanceModule;
   private readonly balanceTransactionModule: BalanceTransactionModule;
   private readonly solana: Settlement;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    customerModule?: CustomerModule,
-    invoiceItemModule?: InvoiceItemModule,
-    paymentIntentModule?: PaymentIntentModule,
-    chargeModule?: ChargeModule,
-    priceModule?: PriceModule,
+    eventService: EventService | undefined,
+    customerModule: CustomerModule,
+    invoiceItemModule: InvoiceItemModule,
+    paymentIntentModule: PaymentIntentModule,
+    chargeModule: ChargeModule,
+    priceModule: PriceModule,
     solana?: Settlement
   ) {
     this.db = db;
@@ -134,11 +133,11 @@ export class InvoiceModule {
       urlPath: '/v1/invoices',
       accountField: 'platform_account',
     });
-    this.customerModule = customerModule || null;
-    this.invoiceItemModule = invoiceItemModule || null;
-    this.paymentIntentModule = paymentIntentModule || null;
-    this.chargeModule = chargeModule || null;
-    this.priceModule = priceModule || null;
+    this.customerModule = customerModule;
+    this.invoiceItemModule = invoiceItemModule;
+    this.paymentIntentModule = paymentIntentModule;
+    this.chargeModule = chargeModule;
+    this.priceModule = priceModule;
     this.balanceModule = new BalanceModule(db);
     this.balanceTransactionModule = new BalanceTransactionModule(db);
     this.solana = solana || GetSettlement();
@@ -166,7 +165,7 @@ export class InvoiceModule {
         validatedInput
       );
     } else {
-      const customer = await this.RequireCustomer(
+      const customer = await this.customerModule.GetOwnedCustomer(
         Present(validatedInput.customer, 'The customer of the invoice'),
         platformAccountId
       );
@@ -181,7 +180,7 @@ export class InvoiceModule {
 
       const behavior =
         validatedInput.pending_invoice_items_behavior ?? 'exclude';
-      if (behavior === 'include' && this.invoiceItemModule) {
+      if (behavior === 'include') {
         await this.IncludePendingInvoiceItems(
           platformAccountId,
           customer.id,
@@ -617,51 +616,49 @@ export class InvoiceModule {
         options.settlementSignature
       );
 
-      if (this.chargeModule && this.paymentIntentModule) {
-        const charge = await this.chargeModule.CreateFromPaymentAttempt(
-          previous.platform_account,
-          {
-            amount: previous.amount_due,
-            currency: previous.currency,
-            payment_intent: paymentIntentId,
-            payment_method:
-              previous.default_payment_method ??
-              settlement.subscriberWallet ??
-              null,
-            customer: ExpandableId(previous.customer),
-            description: previous.description,
-            metadata: previous.metadata ?? {},
-            crypto: {
-              buyer_address: settlement.subscriberWallet,
-              transaction_hash: settlement.signature,
-            },
-            outcome: 'succeeded',
-          }
-        );
+      const charge = await this.chargeModule.CreateFromPaymentAttempt(
+        previous.platform_account,
+        {
+          amount: previous.amount_due,
+          currency: previous.currency,
+          payment_intent: paymentIntentId,
+          payment_method:
+            previous.default_payment_method ??
+            settlement.subscriberWallet ??
+            null,
+          customer: ExpandableId(previous.customer),
+          description: previous.description,
+          metadata: previous.metadata ?? {},
+          crypto: {
+            buyer_address: settlement.subscriberWallet,
+            transaction_hash: settlement.signature,
+          },
+          outcome: 'succeeded',
+        }
+      );
 
-        await this.paymentIntentModule.MarkSucceeded(paymentIntentId, {
-          amountReceived: previous.amount_due,
-          latestCharge: charge.id,
-        });
+      await this.paymentIntentModule.MarkSucceeded(paymentIntentId, {
+        amountReceived: previous.amount_due,
+        latestCharge: charge.id,
+      });
 
-        await this.SyncInvoicePaymentPaid(
-          previous,
-          paymentIntentId,
-          charge.id,
-          previous.amount_due
-        );
+      await this.SyncInvoicePaymentPaid(
+        previous,
+        paymentIntentId,
+        charge.id,
+        previous.amount_due
+      );
 
-        const balanceTransaction = await this.RecordPaymentOnLedger(
-          previous,
-          charge,
-          settlement.subscriberWallet,
-          settlement.signature
-        );
-        await this.chargeModule.AttachBalanceTransaction(
-          charge.id,
-          balanceTransaction.id
-        );
-      }
+      const balanceTransaction = await this.RecordPaymentOnLedger(
+        previous,
+        charge,
+        settlement.subscriberWallet,
+        settlement.signature
+      );
+      await this.chargeModule.AttachBalanceTransaction(
+        charge.id,
+        balanceTransaction.id
+      );
 
       return this.MarkInvoicePaid(previous, {
         amountPaidOffStripe: 0,
@@ -674,26 +671,24 @@ export class InvoiceModule {
         error: message,
       });
 
-      if (this.paymentIntentModule) {
-        try {
-          await this.paymentIntentModule.MarkPaymentFailed(paymentIntentId, {
-            advice_code: null,
-            charge: null,
-            code: 'payment_intent_payment_attempt_failed',
-            decline_code: null,
-            doc_url: null,
-            message,
-            network_advice_code: null,
-            network_decline_code: null,
-            param: null,
-            payment_method: null,
-            payment_method_type: 'crypto',
-            source: null,
-            type: 'invalid_request_error',
-          });
-        } catch {
-          // Best-effort PI failure update
-        }
+      try {
+        await this.paymentIntentModule.MarkPaymentFailed(paymentIntentId, {
+          advice_code: null,
+          charge: null,
+          code: 'payment_intent_payment_attempt_failed',
+          decline_code: null,
+          doc_url: null,
+          message,
+          network_advice_code: null,
+          network_decline_code: null,
+          param: null,
+          payment_method: null,
+          payment_method_type: 'crypto',
+          source: null,
+          type: 'invalid_request_error',
+        });
+      } catch {
+        // Best-effort PI failure update
       }
 
       return this.RecordInvoicePaymentFailure(previous, message);
@@ -790,13 +785,6 @@ export class InvoiceModule {
       settlementSignature?: string;
     }
   ): Promise<InvoiceType> {
-    if (!this.invoiceItemModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'InvoiceItemModule not configured'
-      );
-    }
-
     let invoice = await this.CreateInvoice(platformAccountId, {
       customer: options.customer,
       subscription: options.subscription,
@@ -956,19 +944,16 @@ export class InvoiceModule {
     customerId: string,
     invoice: InvoiceType
   ): Promise<void> {
-    const pending = await Present(
-      this.invoiceItemModule,
-      'The invoice item module'
-    ).ListAllPendingInvoiceItems(platformAccountId, customerId);
+    const pending = await this.invoiceItemModule.ListAllPendingInvoiceItems(
+      platformAccountId,
+      customerId
+    );
 
     if (pending.length === 0) {
       return;
     }
 
-    await Present(
-      this.invoiceItemModule,
-      'The invoice item module'
-    ).AttachInvoiceItems(
+    await this.invoiceItemModule.AttachInvoiceItems(
       pending.map((item) => item.id),
       invoice.id
     );
@@ -1323,18 +1308,15 @@ export class InvoiceModule {
    * `invoice_prefix` + `next_invoice_sequence` (e.g. `NO8CVRTT-0001`).
    */
   private async AllocateInvoiceNumber(invoice: InvoiceType): Promise<string> {
-    if (!this.customerModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'CustomerModule not configured'
-      );
-    }
     const customerId = ExpandableId(invoice.customer);
     if (!customerId) {
       throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
     // Ensure the customer belongs to this platform before claiming a number.
-    await this.RequireCustomer(customerId, invoice.platform_account);
+    await this.customerModule.GetOwnedCustomer(
+      customerId,
+      invoice.platform_account
+    );
     return this.customerModule.ClaimNextInvoiceNumber(customerId);
   }
 
@@ -1410,19 +1392,6 @@ export class InvoiceModule {
       throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
     }
     return invoice;
-  }
-
-  private async RequireCustomer(
-    customerId: string,
-    platformAccountId: string
-  ): Promise<CustomerType> {
-    if (!this.customerModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'CustomerModule not configured'
-      );
-    }
-    return this.customerModule.GetOwnedCustomer(customerId, platformAccountId);
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -1514,13 +1483,6 @@ export class InvoiceModule {
   }
 
   private async CreateInvoicePaymentIntent(invoice: InvoiceType) {
-    if (!this.paymentIntentModule) {
-      throw AppError.From(
-        ERRORS.INTERNAL_ERROR,
-        'PaymentIntentModule not configured for invoice finalization'
-      );
-    }
-
     const customerId = Present(
       ExpandableId(invoice.customer),
       'The customer of the invoice'
@@ -1753,9 +1715,9 @@ export class InvoiceModule {
       ExpandableId(items[0].price),
       'The price of the subscription item'
     );
-    const price = await this.ResolvePrice(
-      subscription.platform_account,
-      priceId
+    const price = await this.priceModule.GetOwnedPrice(
+      priceId,
+      subscription.platform_account
     );
     if (!price.subscription_plan_pda) {
       throw new Error('Subscription price has no on-chain plan PDA');
@@ -1797,21 +1759,5 @@ export class InvoiceModule {
       signature: collection.signature,
       subscriberWallet,
     };
-  }
-
-  private async ResolvePrice(
-    platformAccountId: string,
-    priceId: string
-  ): Promise<PriceType> {
-    if (this.priceModule) {
-      return this.priceModule.GetOwnedPrice(priceId, platformAccountId);
-    }
-
-    const price = OwnedByPlatform(
-      await this.db.Get<PriceType>('Prices', priceId),
-      platformAccountId,
-      ERRORS.PRICE_NOT_FOUND
-    );
-    return price;
   }
 }

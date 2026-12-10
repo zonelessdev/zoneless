@@ -116,11 +116,11 @@ export class CheckoutPaymentModule {
   private readonly productModule: ProductModule;
   private readonly balanceModule: BalanceModule;
   private readonly balanceTransactionModule: BalanceTransactionModule;
-  private readonly paymentIntentModule: PaymentIntentModule | null;
-  private readonly chargeModule: ChargeModule | null;
-  private readonly paymentLinkModule: PaymentLinkModule | null;
-  private readonly customerModule: CustomerModule | null;
-  private readonly subscriptionModule: SubscriptionModule | null;
+  private readonly paymentIntentModule: PaymentIntentModule;
+  private readonly chargeModule: ChargeModule;
+  private readonly paymentLinkModule: PaymentLinkModule;
+  private readonly customerModule: CustomerModule;
+  private readonly subscriptionModule: SubscriptionModule;
   private readonly solana: Settlement;
 
   constructor(
@@ -128,12 +128,12 @@ export class CheckoutPaymentModule {
     checkoutSessionModule: CheckoutSessionModule,
     externalWalletModule: ExternalWalletModule,
     productModule: ProductModule,
-    paymentIntentModule?: PaymentIntentModule,
-    chargeModule?: ChargeModule,
-    paymentLinkModule?: PaymentLinkModule,
-    solana?: Settlement,
-    customerModule?: CustomerModule,
-    subscriptionModule?: SubscriptionModule
+    paymentIntentModule: PaymentIntentModule,
+    chargeModule: ChargeModule,
+    paymentLinkModule: PaymentLinkModule,
+    solana: Settlement | undefined,
+    customerModule: CustomerModule,
+    subscriptionModule: SubscriptionModule
   ) {
     this.db = db;
     this.accountModule = new AccountModule(db);
@@ -142,11 +142,11 @@ export class CheckoutPaymentModule {
     this.productModule = productModule;
     this.balanceModule = new BalanceModule(db);
     this.balanceTransactionModule = new BalanceTransactionModule(db);
-    this.paymentIntentModule = paymentIntentModule || null;
-    this.chargeModule = chargeModule || null;
-    this.paymentLinkModule = paymentLinkModule || null;
-    this.customerModule = customerModule || null;
-    this.subscriptionModule = subscriptionModule || null;
+    this.paymentIntentModule = paymentIntentModule;
+    this.chargeModule = chargeModule;
+    this.paymentLinkModule = paymentLinkModule;
+    this.customerModule = customerModule;
+    this.subscriptionModule = subscriptionModule;
     this.solana = solana || GetSettlement();
   }
 
@@ -619,7 +619,6 @@ export class CheckoutPaymentModule {
     // A payment that was verified has the address of its payer.
     if (
       this.ShouldCreateCheckoutCustomer(session) &&
-      this.customerModule &&
       verification.payer_address
     ) {
       await this.EnsureCheckoutCustomer(session, verification.payer_address);
@@ -632,7 +631,7 @@ export class CheckoutPaymentModule {
       });
 
     const paymentLink = ExpandableId(completedSession.payment_link);
-    if (paymentLink && this.paymentLinkModule) {
+    if (paymentLink) {
       await this.paymentLinkModule.RecordCompletedSession(paymentLink);
     }
 
@@ -643,7 +642,7 @@ export class CheckoutPaymentModule {
       signature
     );
 
-    if (charge && this.chargeModule) {
+    if (charge) {
       await this.chargeModule.AttachBalanceTransaction(
         charge.id,
         balanceTransaction.id
@@ -775,13 +774,6 @@ export class CheckoutPaymentModule {
       signature: string;
     }
   ): Promise<CheckoutSession> {
-    if (!this.subscriptionModule || !this.customerModule) {
-      throw AppError.From(
-        ERRORS.INTERNAL_ERROR,
-        'Subscription checkout is not configured'
-      );
-    }
-
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
       throw AppError.From(
@@ -883,7 +875,7 @@ export class CheckoutPaymentModule {
       );
 
     const paymentLink = ExpandableId(completedSession.payment_link);
-    if (paymentLink && this.paymentLinkModule) {
+    if (paymentLink) {
       await this.paymentLinkModule.RecordCompletedSession(paymentLink);
     }
 
@@ -905,7 +897,7 @@ export class CheckoutPaymentModule {
     }
 
     const paymentIntentId = ExpandableId(session.payment_intent);
-    if (paymentIntentId && this.paymentIntentModule) {
+    if (paymentIntentId) {
       const paymentIntent = await this.paymentIntentModule.GetPaymentIntent(
         paymentIntentId
       );
@@ -935,13 +927,6 @@ export class CheckoutPaymentModule {
   ): Promise<string> {
     const customerId = ExpandableId(session.customer);
     if (customerId) return customerId;
-    if (!this.customerModule) {
-      throw AppError.From(
-        ERRORS.INTERNAL_ERROR,
-        'Customer module is not configured'
-      );
-    }
-
     const details = session.customer_details;
     const email = session.customer_email ?? details?.email ?? undefined;
     const individualName = details?.individual_name ?? undefined;
@@ -1344,7 +1329,7 @@ export class CheckoutPaymentModule {
     });
 
     const paymentIntentId = ExpandableId(session.payment_intent);
-    if (!paymentIntentId || !this.paymentIntentModule) return;
+    if (!paymentIntentId) return;
 
     // Until crypto PaymentMethods exist, store the payer wallet address as
     // the payment_method stand-in so the PI reflects that details were
@@ -1358,7 +1343,7 @@ export class CheckoutPaymentModule {
     session: CheckoutSession
   ): Promise<void> {
     const paymentIntentId = ExpandableId(session.payment_intent);
-    if (!paymentIntentId || !this.paymentIntentModule) return;
+    if (!paymentIntentId) return;
     await this.paymentIntentModule.MarkProcessing(paymentIntentId);
   }
 
@@ -1367,7 +1352,7 @@ export class CheckoutPaymentModule {
     details: { amountReceived: number; latestCharge: string | null }
   ): Promise<void> {
     const paymentIntentId = ExpandableId(session.payment_intent);
-    if (!paymentIntentId || !this.paymentIntentModule) return;
+    if (!paymentIntentId) return;
 
     await this.paymentIntentModule.MarkSucceeded(paymentIntentId, {
       amountReceived: details.amountReceived,
@@ -1381,7 +1366,7 @@ export class CheckoutPaymentModule {
     chargeId: string | null = null
   ): Promise<void> {
     const paymentIntentId = ExpandableId(session.payment_intent);
-    if (!paymentIntentId || !this.paymentIntentModule) return;
+    if (!paymentIntentId) return;
 
     await this.paymentIntentModule.MarkPaymentFailed(paymentIntentId, {
       advice_code: null,
@@ -1415,7 +1400,7 @@ export class CheckoutPaymentModule {
     }
   ): Promise<Charge | null> {
     const paymentIntentId = ExpandableId(session.payment_intent);
-    if (!paymentIntentId || !this.chargeModule) return null;
+    if (!paymentIntentId) return null;
 
     const paymentIntent = this.paymentIntentModule
       ? await this.paymentIntentModule.GetPaymentIntent(paymentIntentId)

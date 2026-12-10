@@ -27,10 +27,10 @@ export class ReferenceExpansions {
   private readonly personModule: PersonModule;
   private readonly chargeModule: ChargeModule;
 
-  constructor(db: Database) {
+  constructor(db: Database, chargeModule: ChargeModule) {
     this.db = db;
     this.personModule = new PersonModule(db);
-    this.chargeModule = new ChargeModule(db);
+    this.chargeModule = chargeModule;
   }
 
   /** An account, as a list of accounts gives it. */

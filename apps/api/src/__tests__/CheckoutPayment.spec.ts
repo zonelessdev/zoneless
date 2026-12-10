@@ -23,6 +23,8 @@ import {
   GetFixedTimestamp,
   ResetIdCounter,
 } from './Setup';
+import { PriceModule } from '../modules/Price';
+import { PaymentLinkModule } from '../modules/PaymentLink';
 
 jest.mock('../modules/Database');
 jest.mock('../utils/IdGenerator', () => ({
@@ -142,14 +144,18 @@ describe('CheckoutPaymentModule', () => {
     } as unknown as jest.Mocked<EventService>;
 
     const productModule = new ProductModule(mockDb);
-    paymentIntentModule = new PaymentIntentModule(mockDb, eventService);
-    chargeModule = new ChargeModule(mockDb, eventService);
+    paymentIntentModule = new PaymentIntentModule(
+      mockDb,
+      eventService,
+      {} as CustomerModule
+    );
+    chargeModule = new ChargeModule(mockDb, eventService, {} as CustomerModule);
     checkoutSessionModule = new CheckoutSessionModule(
       mockDb,
       eventService,
-      undefined,
+      {} as PriceModule,
       productModule,
-      undefined,
+      {} as CustomerModule,
       paymentIntentModule
     );
 
@@ -196,8 +202,12 @@ describe('CheckoutPaymentModule', () => {
       productModule,
       paymentIntentModule,
       chargeModule,
-      undefined,
-      mockSolana as unknown as Solana
+      {} as PaymentLinkModule,
+      mockSolana as unknown as Solana,
+      {
+        CreateCustomer: jest.fn().mockResolvedValue({ id: 'cus_z_1' }),
+      } as unknown as CustomerModule,
+      {} as SubscriptionModule
     );
   });
 
@@ -438,7 +448,7 @@ describe('CheckoutPaymentModule', () => {
         new ProductModule(mockDb),
         paymentIntentModule,
         chargeModule,
-        undefined,
+        {} as PaymentLinkModule,
         mockSolana as unknown as Solana,
         {} as CustomerModule,
         subscriptionModule as unknown as SubscriptionModule

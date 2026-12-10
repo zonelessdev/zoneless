@@ -84,24 +84,24 @@ type StoredSubscriptionItem = Omit<SubscriptionItemType, 'price'> & {
 export class SubscriptionModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
-  private readonly customerModule: CustomerModule | null;
-  private readonly priceModule: PriceModule | null;
-  private readonly invoiceModule: InvoiceModule | null;
+  private readonly customerModule: CustomerModule;
+  private readonly priceModule: PriceModule;
+  private readonly invoiceModule: InvoiceModule;
   private readonly listHelper: ListHelper<SubscriptionType>;
   private readonly itemsListHelper: ListHelper<SubscriptionItemType>;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    customerModule?: CustomerModule,
-    priceModule?: PriceModule,
-    invoiceModule?: InvoiceModule
+    eventService: EventService | undefined,
+    customerModule: CustomerModule,
+    priceModule: PriceModule,
+    invoiceModule: InvoiceModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
-    this.customerModule = customerModule || null;
-    this.priceModule = priceModule || null;
-    this.invoiceModule = invoiceModule || null;
+    this.customerModule = customerModule;
+    this.priceModule = priceModule;
+    this.invoiceModule = invoiceModule;
     this.listHelper = new ListHelper<SubscriptionType>(db, {
       collection: 'Subscriptions',
       orderByField: 'created',
@@ -136,7 +136,7 @@ export class SubscriptionModule {
       this.AssertSupportedCurrency(validatedInput.currency);
     }
 
-    const customer = await this.RequireCustomer(
+    const customer = await this.customerModule.GetOwnedCustomer(
       Present(validatedInput.customer, 'The customer of the subscription'),
       platformAccountId
     );
@@ -1520,10 +1520,6 @@ export class SubscriptionModule {
     platformAccountId: string,
     itemInput: CreateItemInput | UpdateItemInput
   ): Promise<PriceType> {
-    if (!this.priceModule) {
-      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
-    }
-
     if (itemInput.price) {
       const price = await this.priceModule.GetOwnedPrice(
         itemInput.price,
@@ -1677,13 +1673,6 @@ export class SubscriptionModule {
       settlementSignature?: string;
     }
   ): Promise<InvoiceType> {
-    if (!this.invoiceModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'InvoiceModule not configured'
-      );
-    }
-
     const customerId =
       typeof subscription.customer === 'string'
         ? subscription.customer
@@ -1933,7 +1922,7 @@ export class SubscriptionModule {
     items: SubscriptionItemType[],
     invoiceId?: string
   ): Promise<void> {
-    if (invoiceId && this.invoiceModule) {
+    if (invoiceId) {
       try {
         const invoice = await this.invoiceModule.GetInvoice(invoiceId);
         if (invoice?.status === 'draft') {
@@ -1984,18 +1973,5 @@ export class SubscriptionModule {
       throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
     return subscription;
-  }
-
-  private async RequireCustomer(
-    customerId: string,
-    platformAccountId: string
-  ): Promise<CustomerType> {
-    if (!this.customerModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'CustomerModule not configured'
-      );
-    }
-    return this.customerModule.GetOwnedCustomer(customerId, platformAccountId);
   }
 }
