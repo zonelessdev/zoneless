@@ -5,6 +5,7 @@ import ts from 'typescript';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const resourcesDir = join(root, 'sdks/node/src/generated');
+const schemasDir = join(root, 'libs/shared-schemas/src/lib');
 const outputPath = join(root, 'sdks/node/src/generated/Inputs.ts');
 const virtualPath = join(root, 'sdks/node/scripts/__inputs-probe.ts');
 
@@ -26,6 +27,24 @@ function CollectInputNames(): string[] {
     }
   }
   return [...names].sort();
+}
+
+/**
+ * The schema each input type is inferred from. `z.infer` gives what the API
+ * has after it has parsed a request, where a field with a default is always
+ * there. A caller writes what goes in, so the SDK takes its types from the
+ * schema with `z.input`, where such a field can be left out.
+ */
+function CollectSchemaNames(): Map<string, string> {
+  const schemas = new Map<string, string>();
+  const aliasPattern = /export type (\w+) = z\.infer<\s*typeof (\w+)\s*>/g;
+  for (const file of readdirSync(schemasDir)) {
+    const text = readFileSync(join(schemasDir, file), 'utf8');
+    for (const [, alias, schema] of text.matchAll(aliasPattern)) {
+      schemas.set(alias, schema);
+    }
+  }
+  return schemas;
 }
 
 function PrintResolved(
@@ -80,9 +99,18 @@ if (inputNames.length === 0) {
   throw new Error('No shared-schema input types found in SDK resources');
 }
 
+const schemaNames = CollectSchemaNames();
+const unknown = inputNames.filter((name) => !schemaNames.has(name));
+if (unknown.length > 0) {
+  throw new Error(`No schema found for the input types: ${unknown.join(', ')}`);
+}
+
 const virtualContent = [
+  "import type { z } from 'zod';",
   "import type * as S from '@zoneless/shared-schemas';",
-  ...inputNames.map((name) => `type ${name} = S.${name};`),
+  ...inputNames.map(
+    (name) => `type ${name} = z.input<typeof S.${schemaNames.get(name)}>;`
+  ),
   '',
 ].join('\n');
 
@@ -147,10 +175,6 @@ const banner = `/**
  *
  * These are plain object types so the published SDK does not import Zod.
  */
-
-export interface MarketingFeature {
-  name: string | null;
-}
 `;
 
 mkdirSync(dirname(outputPath), { recursive: true });
