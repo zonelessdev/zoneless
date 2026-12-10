@@ -1624,6 +1624,17 @@ export const PrepareCheckoutPaymentShippingAddressSchema =
     name: z.string().max(150).optional(),
   });
 
+/** What the hosted page sends once the buyer's wallet has signed. */
+export const ConfirmCheckoutPaymentSchema = z.object({
+  signature: z.string().min(1).max(200).optional(),
+  signed_transaction: z.string().min(1).optional(),
+  already_subscribed: z.boolean().optional(),
+  subscription_step: z.enum(['init_authority', 'subscribe']).optional(),
+});
+export type ConfirmCheckoutPaymentInput = z.infer<
+  typeof ConfirmCheckoutPaymentSchema
+>;
+
 export const PrepareCheckoutPaymentSchema = z.object({
   payer_wallet: z.string().min(1),
   email: z.string().email().max(512).optional(),

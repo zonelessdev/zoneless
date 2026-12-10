@@ -407,7 +407,6 @@ export class CheckoutPaymentModule {
     options?: {
       signed_transaction?: string;
       already_subscribed?: boolean;
-      subscription_delegation_pda?: string;
       subscription_step?: 'init_authority' | 'subscribe';
     }
   ): Promise<CheckoutSession> {
@@ -434,10 +433,7 @@ export class CheckoutPaymentModule {
     this.AssertSessionPayable(session);
 
     if (session.mode === 'subscription' && options?.already_subscribed) {
-      return this.ConfirmSubscriptionFromExistingOnChain(
-        session,
-        options.subscription_delegation_pda
-      );
+      return this.ConfirmSubscriptionFromExistingOnChain(session);
     }
 
     let resolvedSignature = signature;
@@ -699,8 +695,7 @@ export class CheckoutPaymentModule {
    * broadcast succeeded but confirm failed on a stale blockhash).
    */
   private async ConfirmSubscriptionFromExistingOnChain(
-    session: CheckoutSession,
-    subscriptionDelegationPda?: string
+    session: CheckoutSession
   ): Promise<CheckoutSession> {
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
@@ -714,12 +709,12 @@ export class CheckoutPaymentModule {
     const subscriberWallet = await this.ResolvePreparedSubscriberWallet(
       session
     );
-    const delegationPda =
-      subscriptionDelegationPda ||
-      (await this.solana.FindExistingSubscriptionDelegation(
-        price.subscription_plan_pda,
-        subscriberWallet
-      ));
+    // Looked up on-chain for this plan and wallet, never taken from the
+    // request: what authorises collection has to be what is there.
+    const delegationPda = await this.solana.FindExistingSubscriptionDelegation(
+      price.subscription_plan_pda,
+      subscriberWallet
+    );
 
     if (!delegationPda) {
       throw new AppError(
@@ -739,6 +734,28 @@ export class CheckoutPaymentModule {
       subscriptionDelegationPda: delegationPda,
       signature: `onchain:${delegationPda}`,
     });
+  }
+
+  /**
+   * Refuses an on-chain authorisation that a subscription already has, or
+   * had. One wallet authorises one subscription to a plan, so a second
+   * checkout that rests on the same authorisation is not its owner's.
+   */
+  private async AssertDelegationBacksNoSubscription(
+    subscriptionDelegationPda: string
+  ): Promise<void> {
+    const subscriptions = await this.db.Find<{ id: string }>(
+      'Subscriptions',
+      'subscription_delegation_pda',
+      subscriptionDelegationPda
+    );
+    if (subscriptions.length > 0) {
+      throw new AppError(
+        'This wallet has already subscribed to this plan. Use another wallet.',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
   }
 
   private async FinalizeSubscriptionCheckout(
@@ -771,6 +788,8 @@ export class CheckoutPaymentModule {
     );
     const { subscriberWallet, subscriptionDelegationPda, signature } = details;
 
+    await this.AssertDelegationBacksNoSubscription(subscriptionDelegationPda);
+
     const trialPeriodDays = price.recurring?.trial_period_days ?? null;
     const hasTrial = !!trialPeriodDays && trialPeriodDays > 0;
     let collectionSignature = signature;
@@ -786,6 +805,13 @@ export class CheckoutPaymentModule {
             price.unit_amount ??
             Present(session.amount_total, 'The total of the session'),
         });
+        // Nothing moved: the period of this authorisation was paid for
+        // before, so it is not a payment for this checkout.
+        if (collection.alreadyCollected) {
+          throw new Error(
+            'this period of the authorisation has already been collected'
+          );
+        }
         collectionSignature = collection.signature;
       } catch (error) {
         // Subscribe already landed — surface the collect error instead of

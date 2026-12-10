@@ -602,7 +602,6 @@ export class CheckoutComponent implements OnInit {
     this.paymentPhase.set('processing');
     return this.checkoutSessionService.ConfirmPayment(session.url_slug, {
       already_subscribed: true,
-      subscription_delegation_pda: prepared.subscription_delegation_pda,
     });
   }
 
