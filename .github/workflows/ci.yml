@@ -179,3 +179,6 @@ jobs:
 
       - name: Type check Node SDK
         run: npx tsc --project sdks/node/tsconfig.lib.json --noEmit
+
+      - name: Type check the generator scripts
+        run: npx tsc --project tsconfig.tools.json

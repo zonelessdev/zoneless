@@ -49,6 +49,7 @@ interface Parameter {
   in: string;
   required: boolean;
   description?: string;
+  style?: string;
   schema: Schema;
 }
 

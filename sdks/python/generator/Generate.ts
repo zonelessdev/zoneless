@@ -26,6 +26,7 @@ interface Schema {
   items?: Schema;
   anyOf?: Schema[];
   additionalProperties?: boolean | Schema;
+  'x-zoneless-extension'?: boolean;
 }
 
 interface Parameter {
