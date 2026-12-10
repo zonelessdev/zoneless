@@ -468,13 +468,22 @@ export class PayoutModule {
 
     const canceledPayout = await this.db.RunTransaction(
       async (session: ClientSession) => {
-        // Mark payout as canceled
-        await this.db.Update(
-          'Payouts',
+        // Only the request that takes the payout out of `pending` refunds
+        // it: a second cancel, or a broadcast that got there first, finds
+        // nothing to move.
+        const moved = await this.MoveStatus(
           payoutId,
+          ['pending'],
           { status: 'canceled' },
           session
         );
+        if (!moved) {
+          throw new AppError(
+            'Payout cannot be canceled because it is no longer pending',
+            ERRORS.INVALID_REQUEST.status,
+            ERRORS.INVALID_REQUEST.type
+          );
+        }
 
         // Update balance transaction status
         if (payout.balance_transaction) {
@@ -701,15 +710,24 @@ export class PayoutModule {
       payouts.push(payout);
     }
 
-    // Mark payouts as in_transit before broadcasting
+    // Mark payouts as in_transit before broadcasting. One that was
+    // cancelled, or sent by another request, since it was read stops the
+    // broadcast: its balance is no longer set aside for it.
     await this.db.RunTransaction(async (session: ClientSession) => {
       for (const payout of payouts) {
-        await this.db.Update(
-          'Payouts',
+        const moved = await this.MoveStatus(
           payout.id,
+          ['pending', 'processing'],
           { status: 'in_transit' },
           session
         );
+        if (!moved) {
+          throw new AppError(
+            `Payout ${payout.id} is no longer ready for broadcast`,
+            ERRORS.INVALID_REQUEST.status,
+            ERRORS.INVALID_REQUEST.type
+          );
+        }
       }
     });
 
@@ -764,6 +782,25 @@ export class PayoutModule {
   }
 
   /**
+   * Changes a payout that is in one of the statuses `from`, in one step, and
+   * gives it back, or null if it was in none of them. What follows a change
+   * of status, such as a refund, is done only by the request that made it.
+   */
+  private MoveStatus(
+    payoutId: string,
+    from: PayoutType['status'][],
+    update: Record<string, unknown>,
+    session: ClientSession
+  ): Promise<PayoutType | null> {
+    return this.db.FindOneAndUpdateByFilter<PayoutType>(
+      'Payouts',
+      { id: payoutId, status: { $in: from } },
+      { $set: update },
+      session
+    );
+  }
+
+  /**
    * Mark a payout as paid and emit the payout.paid event.
    */
   private async MarkPayoutPaid(
@@ -787,9 +824,14 @@ export class PayoutModule {
         'metadata.viewer_url': response.viewer_url,
       };
 
-      await this.db.Update('Payouts', payout.id, updateData, session);
+      const moved = await this.MoveStatus(
+        payout.id,
+        ['in_transit'],
+        updateData,
+        session
+      );
 
-      if (payout.balance_transaction) {
+      if (moved && payout.balance_transaction) {
         await this.db.Update(
           'BalanceTransactions',
           IdOf(payout.balance_transaction),
@@ -834,9 +876,11 @@ export class PayoutModule {
     failureMessage: string
   ): Promise<void> {
     await this.db.RunTransaction(async (session: ClientSession) => {
-      await this.db.Update(
-        'Payouts',
+      // A payout is failed, and refunded, once: by the request that takes
+      // it out of a status in which its balance is still set aside.
+      const moved = await this.MoveStatus(
         payout.id,
+        ['pending', 'processing', 'in_transit'],
         {
           status: 'failed',
           failure_code: failureCode,
@@ -844,6 +888,9 @@ export class PayoutModule {
         },
         session
       );
+      if (!moved) {
+        return;
+      }
 
       if (payout.balance_transaction) {
         await this.db.Update(

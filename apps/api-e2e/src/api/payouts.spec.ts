@@ -173,3 +173,62 @@ describe('Filtering payouts by arrival date', () => {
     expect(later.ids.sort()).toEqual([second.id, third.id].sort());
   });
 });
+
+describe('A payout that several requests act on at once', () => {
+  const AMOUNT = 1200;
+  let platform: Platform;
+  let accountId: string;
+
+  const Payout = async (): Promise<string> => {
+    const { data } = await platform.api.post(
+      '/payouts',
+      { amount: AMOUNT, currency: 'usdc' },
+      AsAccount(accountId)
+    );
+    return data.id;
+  };
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Payout Races E2E');
+    await platform.api.post('/test_helpers/treasury/topups', {
+      amount: FUNDING,
+    });
+    accountId = await CreatePayableAccount(platform.api);
+    await platform.api.post('/transfers', {
+      amount: TRANSFER,
+      currency: 'usdc',
+      destination: accountId,
+    });
+  });
+
+  it('is refunded once when it is cancelled five times at the same moment', async () => {
+    const payout = await Payout();
+    expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER - AMOUNT);
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: 5 }, () =>
+        platform.api.post(`/payouts/${payout}/cancel`)
+      )
+    );
+
+    expect(
+      outcomes.filter((outcome) => outcome.status === 'fulfilled')
+    ).toHaveLength(1);
+    expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER);
+  });
+
+  it('is refused when a batch names it twice', async () => {
+    const payout = await Payout();
+
+    await expect(
+      platform.api.post('/payouts/build', { payouts: [payout, payout] })
+    ).rejects.toMatchObject({ response: { status: 400 } });
+    await expect(
+      platform.api.post('/payouts/broadcast', {
+        signed_transaction: 'sim_tx',
+        payouts: [payout, payout],
+      })
+    ).rejects.toMatchObject({ response: { status: 400 } });
+    expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER - AMOUNT);
+  });
+});

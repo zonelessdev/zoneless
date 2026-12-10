@@ -109,7 +109,10 @@ export type ListPayoutsInput = z.infer<typeof ListPayoutsSchema>;
 const PayoutIdsSchema = z
   .array(z.string().min(1, 'Payout ID cannot be empty'))
   .min(1, 'At least one payout ID is required')
-  .max(10, 'Maximum 10 payouts per batch transaction');
+  .max(10, 'Maximum 10 payouts per batch transaction')
+  .refine((ids) => new Set(ids).size === ids.length, {
+    message: 'A payout can be named once in a batch',
+  });
 
 /**
  * Schema for building a batch payout transaction.
