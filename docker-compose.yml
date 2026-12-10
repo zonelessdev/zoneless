@@ -3,8 +3,9 @@ services:
     image: mongo:7
     container_name: zoneless-mongodb
     restart: unless-stopped
+    # Published to this machine alone: the database takes no password.
     ports:
-      - '27017:27017'
+      - '127.0.0.1:27017:27017'
     volumes:
       - mongodb_data:/data/db
     environment:
@@ -21,13 +22,13 @@ services:
         aliases:
           - mongo
 
-  # MongoDB admin UI (local development only — not included in production deployments)
+  # MongoDB admin UI, published to this machine alone
   mongo-express:
     image: mongo-express:latest
     container_name: zoneless-mongo-express
     restart: unless-stopped
     ports:
-      - '8082:8081'
+      - '127.0.0.1:8082:8081'
     environment:
       - ME_CONFIG_MONGODB_URL=mongodb://mongodb:27017/?directConnection=true
       - ME_CONFIG_BASICAUTH_USERNAME=${ME_BASICAUTH_USERNAME:-admin}
