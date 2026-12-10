@@ -1447,9 +1447,9 @@ export class InvoiceModule {
         available_on: timestamp,
       });
 
-    const balanceData =
-      (await this.balanceModule.GetBalance(merchantAccountId)) ??
-      (await this.balanceModule.CreateBalance(merchantAccountId));
+    if (!(await this.balanceModule.GetBalance(merchantAccountId))) {
+      await this.balanceModule.CreateBalance(merchantAccountId);
+    }
 
     await this.db.RunTransaction(async (mongoSession: ClientSession) => {
       await this.db.Set(
@@ -1459,6 +1459,12 @@ export class InvoiceModule {
         mongoSession
       );
 
+      // Read within the transaction, so that what another request has
+      // done to the balance since is not written over.
+      const balanceData = Present(
+        await this.balanceModule.GetBalance(merchantAccountId, mongoSession),
+        'The balance of the account'
+      );
       const updatedBalance = this.balanceModule.UpdateBalance(
         balanceData,
         invoice.amount_due,

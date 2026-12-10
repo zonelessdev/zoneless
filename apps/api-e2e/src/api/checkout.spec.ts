@@ -415,3 +415,94 @@ describe('A Checkout Session that is completed five times at the same moment', (
     ).toHaveLength(1);
   });
 });
+
+describe('Five subscriptions that are paid for at the same moment', () => {
+  const AMOUNT = 900;
+  const SUBSCRIPTIONS = 5;
+  let platform: Platform;
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Invoice Races E2E');
+    const { api } = platform;
+
+    const { data: product } = await api.post('/products', { name: 'Gazette' });
+    const { data: price } = await api.post('/prices', {
+      currency: 'usdc',
+      unit_amount: AMOUNT,
+      product: product.id,
+      recurring: { interval: 'month' },
+    });
+    const sessions = [];
+    for (let index = 0; index < SUBSCRIPTIONS; index++) {
+      const { data: session } = await api.post('/checkout/sessions', {
+        mode: 'subscription',
+        line_items: [{ price: price.id, quantity: 1 }],
+        success_url: 'https://example.com/thanks',
+      });
+      sessions.push(session.id);
+    }
+
+    await Promise.all(
+      sessions.map((id, index) =>
+        api.post(`/test_helpers/checkout/sessions/${id}/complete`, {
+          email: `reader${index}@example.com`,
+        })
+      )
+    );
+  });
+
+  it('are each put on the balance', async () => {
+    expect(await GetLedgerTotal(platform.api)).toBe(AMOUNT * SUBSCRIPTIONS);
+    expect(await GetAvailable(platform.api)).toBe(AMOUNT * SUBSCRIPTIONS);
+  });
+});
+
+describe('Five payments that are made to one platform at the same moment', () => {
+  const AMOUNT = 700;
+  const PAYMENTS = 5;
+  let platform: Platform;
+  let outcomes: PromiseSettledResult<unknown>[];
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Payment Races E2E');
+    const { api } = platform;
+
+    const sessions = [];
+    for (let index = 0; index < PAYMENTS; index++) {
+      const { data: session } = await api.post('/checkout/sessions', {
+        mode: 'payment',
+        line_items: [
+          {
+            price_data: {
+              currency: 'usdc',
+              unit_amount: AMOUNT,
+              product_data: { name: 'Barometer' },
+            },
+            quantity: 1,
+          },
+        ],
+        success_url: 'https://example.com/thanks',
+      });
+      sessions.push(session.id);
+    }
+
+    outcomes = await Promise.allSettled(
+      sessions.map((id, index) =>
+        api.post(`/test_helpers/checkout/sessions/${id}/complete`, {
+          email: `buyer${index}@example.com`,
+        })
+      )
+    );
+  });
+
+  it('are each taken', () => {
+    expect(outcomes.map((outcome) => outcome.status)).toEqual(
+      Array(PAYMENTS).fill('fulfilled')
+    );
+  });
+
+  it('are each put on the balance', async () => {
+    expect(await GetLedgerTotal(platform.api)).toBe(AMOUNT * PAYMENTS);
+    expect(await GetAvailable(platform.api)).toBe(AMOUNT * PAYMENTS);
+  });
+});

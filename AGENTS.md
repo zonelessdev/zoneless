@@ -49,7 +49,7 @@ Keep diffs small and focused. Add tests for behaviour you change. Do not produce
 
 To run one file of tests, name it after the project: `npx nx test api Payout.spec`, or `npx nx e2e api-e2e list-cursors.spec`. Do not select tests with `--testPathPattern`: it is ignored, and every test runs. A run that finds no tests fails.
 
-When you change how money moves (checkout, balances, transfers, payouts), run `npx nx e2e api-e2e` and extend [`apps/api-e2e`](apps/api-e2e) to cover the new behaviour.
+When you change how money moves (checkout, balances, transfers, payouts), run `npx nx e2e api-e2e` and extend [`apps/api-e2e`](apps/api-e2e) to cover the new behaviour. Change a balance within `db.RunTransaction`. It runs its function again when two transactions write the same document at once, so read what the function changes inside it, with the session it is given.
 
 The API reads a request body as JSON or as a form, the way Stripe's clients send theirs. A form's values are text, and [`ValidateRequest`](apps/api/src/middleware/ValidateRequest.ts) turns them into what the route's schema says they are, so give a route that reads a body a schema. It reads the parameters of a DELETE from the query string too, where Stripe's clients put them. CI runs the end-to-end tests a second time with every body sent as a form: `E2E_FORM_BODIES=true npx nx e2e api-e2e`.
 

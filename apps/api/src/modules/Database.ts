@@ -196,28 +196,19 @@ export class Database {
   }
 
   /**
-   * Run a MongoDB transaction
+   * Run a transaction. The database refuses one of two transactions that
+   * write the same document at the same moment, and asks for it again, so
+   * the function can run more than once: let it read what it changes with
+   * the session it is given, and change nothing but the database.
    */
   async RunTransaction<T>(
     updateFunction: (session: ClientSession) => Promise<T>
   ): Promise<T> {
     const session = await mongoose.startSession();
-    let commitCalled = false;
     try {
-      session.startTransaction();
-      const result = await updateFunction(session);
-      commitCalled = true;
-      await session.commitTransaction();
-      return result;
-    } catch (error) {
-      // Only abort if we haven't attempted to commit yet
-      // MongoDB doesn't allow abort after commit is called
-      if (!commitCalled) {
-        await session.abortTransaction();
-      }
-      throw error;
+      return await session.withTransaction(() => updateFunction(session));
     } finally {
-      session.endSession();
+      await session.endSession();
     }
   }
 
