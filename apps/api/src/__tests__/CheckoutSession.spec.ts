@@ -840,22 +840,27 @@ describe('CheckoutSessionModule', () => {
         .fn()
         .mockResolvedValueOnce(openSession)
         .mockResolvedValueOnce(completedSession);
+      mockDb.FindOneAndUpdateByFilter = jest
+        .fn()
+        .mockResolvedValue(completedSession);
 
       const result = await module.CompleteCheckoutSession(openSession.id, {
         transaction_signature: 'sig_abc',
         payer_wallet: 'payer_wallet_1',
       });
 
-      expect(mockDb.Update).toHaveBeenCalledWith(
+      expect(mockDb.FindOneAndUpdateByFilter).toHaveBeenCalledWith(
         'CheckoutSessions',
-        openSession.id,
+        { id: openSession.id, status: 'open' },
         {
-          status: 'complete',
-          payment_status: 'paid',
-          url: null,
-          payment_details: {
-            transaction_signature: 'sig_abc',
-            payer_wallet: 'payer_wallet_1',
+          $set: {
+            status: 'complete',
+            payment_status: 'paid',
+            url: null,
+            payment_details: {
+              transaction_signature: 'sig_abc',
+              payer_wallet: 'payer_wallet_1',
+            },
           },
         }
       );
@@ -870,6 +875,9 @@ describe('CheckoutSessionModule', () => {
     it('should record the subscription a session started and its first invoice', async () => {
       const openSession = BuildOpenSession();
       mockDb.Get = jest.fn().mockResolvedValue(openSession);
+      mockDb.FindOneAndUpdateByFilter = jest
+        .fn()
+        .mockResolvedValue(openSession);
 
       await module.CompleteCheckoutSession(
         openSession.id,
@@ -877,11 +885,30 @@ describe('CheckoutSessionModule', () => {
         { subscription: 'sub_z_1', invoice: 'in_z_1' }
       );
 
-      expect(mockDb.Update).toHaveBeenCalledWith(
+      expect(mockDb.FindOneAndUpdateByFilter).toHaveBeenCalledWith(
         'CheckoutSessions',
-        openSession.id,
-        expect.objectContaining({ subscription: 'sub_z_1', invoice: 'in_z_1' })
+        { id: openSession.id, status: 'open' },
+        {
+          $set: expect.objectContaining({
+            subscription: 'sub_z_1',
+            invoice: 'in_z_1',
+          }),
+        }
       );
+    });
+
+    it('should not complete a session that another request completed first', async () => {
+      // Read as open, and no longer open by the time it is completed.
+      mockDb.Get = jest.fn().mockResolvedValue(BuildOpenSession());
+      mockDb.FindOneAndUpdateByFilter = jest.fn().mockResolvedValue(null);
+
+      await expect(
+        module.CompleteCheckoutSession('cs_z_1', {
+          transaction_signature: 'sig_abc',
+          payer_wallet: 'payer_wallet_1',
+        })
+      ).rejects.toThrow('can be completed');
+      expect(eventService.Emit).not.toHaveBeenCalled();
     });
   });
 

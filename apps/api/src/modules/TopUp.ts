@@ -10,7 +10,7 @@
  */
 
 import { ClientSession } from 'mongoose';
-import { Database } from './Database';
+import { Database, SETTLED } from './Database';
 import { EventService } from './EventService';
 import { BalanceTransactionModule } from './BalanceTransaction';
 import { BalanceModule } from './Balance';
@@ -96,6 +96,19 @@ export class TopUpModule {
   ): Promise<TopUpType> {
     return this.db
       .RunTransaction(async (session: ClientSession) => {
+        // A deposit is credited once. A second request for the same
+        // transaction is refused here, and its database transaction ends.
+        await this.db.Insert(
+          SETTLED,
+          deposit.signature,
+          {
+            object: 'settled_transaction',
+            settles: platformAccountId,
+            created: Now(),
+          },
+          session
+        );
+
         const balanceTransactionModule = new BalanceTransactionModule(this.db);
         const balanceModule = new BalanceModule(this.db);
 
@@ -327,6 +340,11 @@ export class TopUpModule {
    * @returns True if already processed, false otherwise
    */
   async IsSignatureProcessed(signature: string): Promise<boolean> {
+    if (await this.db.Get(SETTLED, signature)) {
+      return true;
+    }
+    // A deposit credited before that record was kept is known by the
+    // metadata of its top-up alone.
     const existingTopUps = await this.db.Find<TopUpType>(
       'TopUps',
       'metadata.blockchain_tx',

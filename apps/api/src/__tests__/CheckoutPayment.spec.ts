@@ -496,6 +496,61 @@ describe('CheckoutPaymentModule', () => {
   });
 
   describe('ConfirmPayment', () => {
+    describe('of a transaction that is already written down as used', () => {
+      let createCharge: jest.SpyInstance;
+
+      const Confirm = (settles: string) => {
+        const session = BuildOpenSession();
+        jest
+          .spyOn(checkoutSessionModule, 'GetCheckoutSessionByUrlSlug')
+          .mockResolvedValue(session);
+        jest
+          .spyOn(
+            checkoutSessionModule,
+            'GetCheckoutSessionByTransactionSignature'
+          )
+          .mockResolvedValue(null);
+        jest
+          .spyOn(paymentIntentModule, 'MarkProcessing')
+          .mockResolvedValue(BuildPaymentIntent('processing') as never);
+        createCharge = jest
+          .spyOn(chargeModule, 'CreateFromPaymentAttempt')
+          .mockRejectedValue(new Error('reached'));
+        mockSolana.VerifyCheckoutPayment.mockResolvedValue({
+          verified: true,
+          amount_cents: 1000,
+          payer_address: 'PayerWallet111',
+        });
+        mockDb.Insert = jest.fn().mockResolvedValue(false);
+        mockDb.Get = jest
+          .fn()
+          .mockImplementation(async (collection: string) =>
+            collection === 'SettledTransactions'
+              ? { settles: settles === 'this session' ? session.id : settles }
+              : BuildPaymentIntent('processing')
+          );
+
+        return module.ConfirmPayment(session.url_slug, 'sig_abc');
+      };
+
+      it('should refuse it as the payment of another session', async () => {
+        await expect(Confirm('cs_z_another')).rejects.toThrow(
+          'This transaction has already been used for another payment'
+        );
+
+        expect(mockDb.Insert).toHaveBeenCalledWith(
+          'SettledTransactions',
+          'sig_abc',
+          expect.objectContaining({ settles: expect.any(String) })
+        );
+        expect(createCharge).not.toHaveBeenCalled();
+      });
+
+      it('should go on when it is the same session, confirmed a second time', async () => {
+        await expect(Confirm('this session')).rejects.toThrow('reached');
+      });
+    });
+
     it('should relay signed transactions before completing the session', async () => {
       const session = BuildOpenSession();
       const requiresConfirmation = BuildPaymentIntent('requires_confirmation');

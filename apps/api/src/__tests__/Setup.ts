@@ -49,6 +49,7 @@ export function CreateMockDatabase(): jest.Mocked<Database> {
   const mockDb = new Database() as jest.Mocked<Database>;
 
   mockDb.Set = jest.fn().mockResolvedValue(undefined);
+  mockDb.Insert = jest.fn().mockResolvedValue(true);
   mockDb.Get = jest.fn().mockResolvedValue(null);
   mockDb.Update = jest.fn().mockResolvedValue(undefined);
   mockDb.FindOneAndUpdateByFilter = jest.fn().mockResolvedValue(null);

@@ -20,6 +20,7 @@
  */
 
 import { Database } from './Database';
+import { IsDuplicateKey } from './Database';
 import { TopUpModule } from './TopUp';
 import { AccountModule } from './Account';
 import { ExternalWalletModule } from './ExternalWallet';
@@ -345,10 +346,19 @@ export class TopUpMonitor {
     });
 
     // Create the TopUp (this also creates BalanceTransaction, updates balance, and emits events)
-    const topUp = await this.topUpModule.CreateFromDeposit(
-      deposit,
-      platformAccountId
-    );
+    let topUp: TopUp;
+    try {
+      topUp = await this.topUpModule.CreateFromDeposit(
+        deposit,
+        platformAccountId
+      );
+    } catch (error) {
+      // Another check credited it between the look above and the write.
+      if (IsDuplicateKey(error)) {
+        return null;
+      }
+      throw error;
+    }
 
     // Detailed audit log for the created TopUp
     Logger.info('TopUp processed successfully', {
