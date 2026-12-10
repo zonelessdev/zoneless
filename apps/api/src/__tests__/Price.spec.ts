@@ -1,5 +1,6 @@
 import { PriceModule } from '../modules/Price';
 import { Database } from '../modules/Database';
+import { EventService } from '../modules/EventService';
 import { Price, QueryOperators } from '@zoneless/shared-types';
 import { ProductModule } from '../modules/Product';
 import { ListHelper } from '../utils/ListHelper';
@@ -207,6 +208,96 @@ describe('PriceModule', () => {
       });
     });
 
+    it('should refuse a lookup key another price of the platform has', async () => {
+      mockDb.Query.mockResolvedValueOnce([
+        { id: 'price_z_holder', lookup_key: 'standard_monthly' },
+      ]);
+
+      await expect(
+        module.CreatePrice(
+          'acct_z_platform',
+          {
+            currency: 'usdc',
+            product: 'prod_z_1',
+            unit_amount: 2000,
+            lookup_key: 'standard_monthly',
+          },
+          true
+        )
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        type: 'invalid_request_error',
+        message: expect.stringContaining('price_z_holder'),
+      });
+      expect(mockDb.Query).toHaveBeenCalledWith({
+        collection: 'Prices',
+        method: 'READ',
+        parameters: [
+          {
+            key: 'lookup_key',
+            operator: QueryOperators['=='],
+            value: 'standard_monthly',
+          },
+          {
+            key: 'platform_account',
+            operator: QueryOperators['=='],
+            value: 'acct_z_platform',
+          },
+        ],
+      });
+      expect(mockDb.Set).not.toHaveBeenCalled();
+    });
+
+    it('should take the lookup key from the price that has it when transfer_lookup_key is set', async () => {
+      const holder = {
+        id: 'price_z_holder',
+        platform_account: 'acct_z_platform',
+        lookup_key: 'standard_monthly',
+      } as Price;
+      const eventService = { Emit: jest.fn() };
+      module = new PriceModule(
+        mockDb,
+        eventService as unknown as EventService,
+        productModule
+      );
+      mockDb.Query.mockResolvedValueOnce([holder]);
+
+      const price = await module.CreatePrice(
+        'acct_z_platform',
+        {
+          currency: 'usdc',
+          product: 'prod_z_1',
+          unit_amount: 2000,
+          lookup_key: 'standard_monthly',
+          transfer_lookup_key: true,
+        },
+        true
+      );
+
+      const session = expect.anything();
+      expect(price.lookup_key).toBe('standard_monthly');
+      expect(price).not.toHaveProperty('transfer_lookup_key');
+      expect(mockDb.RunTransaction).toHaveBeenCalledTimes(1);
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Prices',
+        'price_z_holder',
+        { lookup_key: null },
+        session
+      );
+      expect(mockDb.Set).toHaveBeenCalledWith(
+        'Prices',
+        price.id,
+        price,
+        session
+      );
+      expect(eventService.Emit).toHaveBeenCalledWith(
+        'price.updated',
+        'acct_z_platform',
+        { ...holder, lookup_key: null },
+        { previousAttributes: { lookup_key: 'standard_monthly' } }
+      );
+    });
+
     it('should keep a fractional unit_amount_decimal given with a unit_amount', async () => {
       const price = await module.CreatePrice(
         'acct_z_platform',
@@ -268,6 +359,78 @@ describe('PriceModule', () => {
         expect.objectContaining({ metadata: { tracking_number: '12345' } })
       );
       expect(result).toEqual(existingPrice);
+    });
+
+    it('should refuse a lookup key another price of the platform has', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'price_z_1',
+        platform_account: 'acct_z_1',
+        metadata: {},
+      });
+      mockDb.Query.mockResolvedValueOnce([
+        { id: 'price_z_holder', lookup_key: 'standard_monthly' },
+      ]);
+
+      await expect(
+        module.UpdatePrice('price_z_1', { lookup_key: 'standard_monthly' })
+      ).rejects.toThrow('price_z_holder already has this lookup key');
+      expect(mockDb.Update).not.toHaveBeenCalled();
+    });
+
+    it('should let a price be given the lookup key it has', async () => {
+      const existingPrice = {
+        id: 'price_z_1',
+        platform_account: 'acct_z_1',
+        lookup_key: 'standard_monthly',
+        metadata: {},
+      } as Price;
+      mockDb.Get = jest.fn().mockResolvedValue(existingPrice);
+      mockDb.Query.mockResolvedValueOnce([existingPrice]);
+
+      await module.UpdatePrice('price_z_1', { lookup_key: 'standard_monthly' });
+
+      expect(mockDb.RunTransaction).not.toHaveBeenCalled();
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Prices',
+        'price_z_1',
+        expect.objectContaining({ lookup_key: 'standard_monthly' })
+      );
+    });
+
+    it('should take the lookup key from the price that has it, and not store transfer_lookup_key', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'price_z_1',
+        platform_account: 'acct_z_1',
+        metadata: {},
+      });
+      mockDb.Query.mockResolvedValueOnce([
+        { id: 'price_z_holder', lookup_key: 'standard_monthly' },
+      ]);
+
+      await module.UpdatePrice('price_z_1', {
+        lookup_key: 'standard_monthly',
+        transfer_lookup_key: true,
+      });
+
+      const session = expect.anything();
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Prices',
+        'price_z_holder',
+        { lookup_key: null },
+        session
+      );
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Prices',
+        'price_z_1',
+        expect.objectContaining({ lookup_key: 'standard_monthly' }),
+        session
+      );
+      expect(mockDb.Update).not.toHaveBeenCalledWith(
+        'Prices',
+        'price_z_1',
+        expect.objectContaining({ transfer_lookup_key: true }),
+        session
+      );
     });
 
     it('should throw when price not found', async () => {

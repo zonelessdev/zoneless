@@ -1,0 +1,30 @@
+{
+  "checked": "2026-12-10",
+  "hash": "4c5a3d14122e13e9",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/prices",
+      "parameters": ["lookup_keys", "lookup_keys[]"]
+    },
+    { "method": "GET", "path": "/v1/prices/{}", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": [
+        "currency",
+        "lookup_key",
+        "product",
+        "recurring",
+        "recurring.interval",
+        "unit_amount"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/prices/{}",
+      "parameters": ["lookup_key", "transfer_lookup_key"]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] }
+  ]
+}

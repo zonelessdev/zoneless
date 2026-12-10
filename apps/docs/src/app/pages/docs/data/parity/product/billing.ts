@@ -2026,7 +2026,7 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
           needs: ['dashboard-crud'],
           description:
             'Give a price a stable key so a pricing page can fetch the current price',
-          note: 'A key can be set in the price form and queried by API; it cannot be moved to a new price in one step',
+          note: 'A key can be set in the price form and queried by API; moving it to a new price is API only (transfer_lookup_key)',
           docs: 'products-prices/manage-prices',
         },
         {
