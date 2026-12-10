@@ -23,13 +23,12 @@ export class PriceService {
 
   async UpdatePrice(priceId: string, data: UpdatePriceInput): Promise<Price> {
     this.loading.set(true);
-    data.expand = ['default_price'];
     try {
-      const price = await this.api.Call<Price>(
-        'POST',
-        `prices/${priceId}`,
-        data
-      );
+      // The price comes back with its product, as `GetPrice` reads it.
+      const price = await this.api.Call<Price>('POST', `prices/${priceId}`, {
+        ...data,
+        expand: ['product'],
+      });
       return price;
     } finally {
       this.loading.set(false);
