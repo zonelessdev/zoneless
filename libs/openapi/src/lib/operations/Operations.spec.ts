@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApiOperation } from '../OpenApi';
+import { OPERATIONS } from './index';
 import { ACCOUNT_LINK_OPERATIONS } from './accountLinks';
 import { ACCOUNT_OPERATIONS } from './accounts';
 import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
@@ -173,6 +174,25 @@ const RESOURCES: {
   },
 ];
 
+/**
+ * Route files with no operations in the spec: what the dashboard, the hosted
+ * pages, an operator and the test helpers call. A resource of the public API
+ * goes in `RESOURCES`.
+ */
+const UNDECLARED_ROUTE_FILES = [
+  'apiKeys.routes.ts',
+  'config.routes.ts',
+  'exchange.routes.ts',
+  'identityWebhooks.routes.ts',
+  'operator.routes.ts',
+  'paymentPages.routes.ts',
+  'reporting.routes.ts',
+  'setup.routes.ts',
+  'telemetry.routes.ts',
+  'testHelpers.routes.ts',
+  'webhookDeliveries.routes.ts',
+];
+
 function Endpoint(method: string, path: string): string {
   const normalized = path.replace(/:\w+|\{\w+\}/g, '{}').replace(/\/$/, '');
   return `${method} ${normalized}`;
@@ -189,6 +209,27 @@ function RouteEndpoints(routeFile: string, mountPath: string): string[] {
 }
 
 describe('operations', () => {
+  it('list every route file, as a resource or as one the spec leaves out', () => {
+    const listed = [
+      ...RESOURCES.map(({ routeFile }) => routeFile),
+      ...UNDECLARED_ROUTE_FILES,
+    ];
+
+    expect(listed.sort()).toEqual(
+      readdirSync(ROUTES_DIR)
+        .filter((file) => file.endsWith('.routes.ts'))
+        .sort()
+    );
+  });
+
+  it('are all in the list the spec is built from', () => {
+    const InSpec = ({ method, path }: ApiOperation) => Endpoint(method, path);
+
+    expect(OPERATIONS.map(InSpec).sort()).toEqual(
+      RESOURCES.flatMap(({ operations }) => operations.map(InSpec)).sort()
+    );
+  });
+
   it.each(RESOURCES)(
     'declare or exclude every route in $routeFile',
     ({ routeFile, mountPath, operations, internal = [] }) => {
