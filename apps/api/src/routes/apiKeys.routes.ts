@@ -13,7 +13,6 @@ import {
   UpdateApiKeySchema,
 } from '@zoneless/shared-schemas';
 import { apiKeyModule } from '../Modules';
-import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -120,11 +119,7 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const apiKey = OwnedByAccount(
-      await apiKeyModule.GetApiKey(id),
-      platformAccountId,
-      ERRORS.API_KEY_NOT_FOUND
-    );
+    const apiKey = await apiKeyModule.GetOwnedApiKey(id, platformAccountId);
 
     res.json(apiKey);
   })
@@ -150,11 +145,7 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    OwnedByAccount(
-      await apiKeyModule.GetApiKey(id),
-      platformAccountId,
-      ERRORS.API_KEY_NOT_FOUND
-    );
+    await apiKeyModule.GetOwnedApiKey(id, platformAccountId);
 
     Logger.info('Updating API key', {
       apiKeyId: id,
@@ -186,11 +177,7 @@ router.delete(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    OwnedByAccount(
-      await apiKeyModule.GetApiKey(id),
-      platformAccountId,
-      ERRORS.API_KEY_NOT_FOUND
-    );
+    await apiKeyModule.GetOwnedApiKey(id, platformAccountId);
 
     // Check if this is the last active API key
     const allApiKeysResult = await apiKeyModule.ListApiKeys({
@@ -236,10 +223,9 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingApiKey = OwnedByAccount(
-      await apiKeyModule.GetApiKey(id),
-      platformAccountId,
-      ERRORS.API_KEY_NOT_FOUND
+    const existingApiKey = await apiKeyModule.GetOwnedApiKey(
+      id,
+      platformAccountId
     );
 
     Logger.info('Rolling API key', { apiKeyId: id });

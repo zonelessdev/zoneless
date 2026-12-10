@@ -175,6 +175,7 @@ describe('InvoiceModule', () => {
       Emit: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<EventService>;
     customerModule = {
+      GetOwnedCustomer: CustomerModule.prototype.GetOwnedCustomer,
       GetCustomer: jest.fn().mockResolvedValue(MockCustomer()),
       ClaimNextInvoiceNumber: jest.fn().mockResolvedValue('TESTPREF-0001'),
     } as unknown as jest.Mocked<CustomerModule>;

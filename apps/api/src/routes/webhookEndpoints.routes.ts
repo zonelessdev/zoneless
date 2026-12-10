@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
@@ -12,7 +11,6 @@ import {
   UpdateWebhookEndpointSchema,
 } from '@zoneless/shared-schemas';
 import { webhookEndpointModule } from '../Modules';
-import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -121,11 +119,7 @@ router.get(
     const id = req.params.id;
 
     // Get internal record for authorization check
-    OwnedByAccount(
-      await webhookEndpointModule.GetWebhookEndpoint(id),
-      platformAccountId,
-      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
-    );
+    await webhookEndpointModule.GetOwnedWebhookEndpoint(id, platformAccountId);
 
     // Return public type (without internal fields or secret)
     const publicEndpoint = await webhookEndpointModule.GetWebhookEndpointPublic(
@@ -157,11 +151,7 @@ router.post(
     const id = req.params.id;
 
     // Verify the endpoint exists and belongs to this platform
-    OwnedByAccount(
-      await webhookEndpointModule.GetWebhookEndpoint(id),
-      platformAccountId,
-      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
-    );
+    await webhookEndpointModule.GetOwnedWebhookEndpoint(id, platformAccountId);
 
     Logger.info('Updating webhook endpoint', {
       webhookEndpointId: id,
@@ -195,11 +185,7 @@ router.delete(
     const id = req.params.id;
 
     // Verify the endpoint exists and belongs to this platform
-    OwnedByAccount(
-      await webhookEndpointModule.GetWebhookEndpoint(id),
-      platformAccountId,
-      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
-    );
+    await webhookEndpointModule.GetOwnedWebhookEndpoint(id, platformAccountId);
 
     Logger.info('Deleting webhook endpoint', { webhookEndpointId: id });
 

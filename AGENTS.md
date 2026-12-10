@@ -35,7 +35,7 @@ The run against Stripe needs a test-mode key. Any Stripe account has one, and an
 - Standalone Angular components with signals for state
 - Zod for API request validation
 - Refuse a request with `AppError.From`, which takes an entry of `ERRORS` in [`Errors.ts`](apps/api/src/utils/Errors.ts), then a message of its own if the entry's does not say enough, then Stripe's `code` where Stripe has one
-- Check that an object is the platform's with `OwnedByPlatform`, or an account's with `OwnedByAccount`, both in [`PlatformAccess.ts`](apps/api/src/modules/PlatformAccess.ts). They refuse an object that is missing and one that is another's with the same error
+- Load an object a request names with its module's `GetOwned` method, as in `customerModule.GetOwnedCustomer(id, platformAccountId)`, which refuses one that is missing and one that is another's with the same error. Write that method for a new object with `OwnedByPlatform` or `OwnedByAccount`, both in [`PlatformAccess.ts`](apps/api/src/modules/PlatformAccess.ts), and add it to [`OwnedObjects.spec.ts`](apps/api/src/__tests__/OwnedObjects.spec.ts)
 - A route takes its modules from [`Modules.ts`](apps/api/src/Modules.ts), which builds each one once with everything it needs. Add a new module there, and do not build one in a route
 - Unit tests of the API are in [`apps/api/src/__tests__`](apps/api/src/__tests__), a file for each module
 - Reuse styles from the styles folder

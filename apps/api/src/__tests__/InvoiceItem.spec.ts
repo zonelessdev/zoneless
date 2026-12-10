@@ -42,12 +42,14 @@ describe('InvoiceItemModule', () => {
       Emit: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<EventService>;
     customerModule = {
+      GetOwnedCustomer: CustomerModule.prototype.GetOwnedCustomer,
       GetCustomer: jest.fn().mockResolvedValue({
         id: 'cus_z_1',
         platform_account: 'acct_z_platform',
       }),
     } as unknown as jest.Mocked<CustomerModule>;
     priceModule = {
+      GetOwnedPrice: PriceModule.prototype.GetOwnedPrice,
       GetPrice: jest.fn().mockResolvedValue({
         id: 'price_z_1',
         platform_account: 'acct_z_platform',

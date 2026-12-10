@@ -372,6 +372,21 @@ export class PaymentLinkModule {
     return this.db.Get<PaymentLinkType>('PaymentLinks', id);
   }
 
+  /**
+   * A payment link that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedPaymentLink(
+    id: string,
+    platformAccountId: string
+  ): Promise<PaymentLinkType> {
+    return OwnedByPlatform(
+      await this.GetPaymentLink(id),
+      platformAccountId,
+      ERRORS.PAYMENT_LINK_NOT_FOUND
+    );
+  }
+
   async BatchGet(
     ids: string[],
     platformAccount: string
@@ -1162,10 +1177,9 @@ export class PaymentLinkModule {
     }
 
     if (input.price) {
-      const price = OwnedByPlatform(
-        await this.priceModule.GetPrice(input.price),
-        platformAccountId,
-        ERRORS.PRICE_NOT_FOUND
+      const price = await this.priceModule.GetOwnedPrice(
+        input.price,
+        platformAccountId
       );
       return price;
     }

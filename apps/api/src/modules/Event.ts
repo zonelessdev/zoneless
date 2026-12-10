@@ -19,7 +19,7 @@ import {
 } from '@zoneless/shared-types';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { GetAppConfig } from './AppConfig';
-import { GetPlatformAccountId } from './PlatformAccess';
+import { GetPlatformAccountId, OwnedByPlatform } from './PlatformAccess';
 import { AccountModule } from './Account';
 
 /**
@@ -197,6 +197,21 @@ export class EventModule {
    */
   async GetEvent(eventId: string): Promise<Event | null> {
     return await this.db.Get<Event>('Events', eventId);
+  }
+
+  /**
+   * An event that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedEvent(
+    eventId: string,
+    platformAccountId: string
+  ): Promise<Event> {
+    return OwnedByPlatform(
+      await this.GetEvent(eventId),
+      platformAccountId,
+      ERRORS.EVENT_NOT_FOUND
+    );
   }
 
   /**

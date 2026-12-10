@@ -121,10 +121,12 @@ describe('SubscriptionModule', () => {
     } as unknown as jest.Mocked<EventService>;
 
     customerModule = {
+      GetOwnedCustomer: CustomerModule.prototype.GetOwnedCustomer,
       GetCustomer: jest.fn().mockResolvedValue(MockCustomer()),
     } as unknown as jest.Mocked<CustomerModule>;
 
     priceModule = {
+      GetOwnedPrice: PriceModule.prototype.GetOwnedPrice,
       GetPrice: jest.fn().mockResolvedValue(MockRecurringPrice()),
       CreatePrice: jest.fn(),
     } as unknown as jest.Mocked<PriceModule>;

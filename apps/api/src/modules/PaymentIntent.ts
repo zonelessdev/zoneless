@@ -448,6 +448,21 @@ export class PaymentIntentModule {
   }
 
   /**
+   * A PaymentIntent that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedPaymentIntent(
+    id: string,
+    platformAccountId: string
+  ): Promise<PaymentIntentType> {
+    return OwnedByPlatform(
+      await this.GetPaymentIntent(id),
+      platformAccountId,
+      ERRORS.PAYMENT_INTENT_NOT_FOUND
+    );
+  }
+
+  /**
    * Retrieve a PaymentIntent, optionally verifying its client_secret.
    * When `client_secret` is supplied (e.g. client-side retrieve), it must match.
    *
@@ -1074,12 +1089,9 @@ export class PaymentIntentModule {
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    OwnedByPlatform(
-      await Present(this.customerModule, 'The customer module').GetCustomer(
-        customerId
-      ),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
+    await Present(this.customerModule, 'The customer module').GetOwnedCustomer(
+      customerId,
+      platformAccountId
     );
   }
 

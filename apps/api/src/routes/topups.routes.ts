@@ -21,7 +21,6 @@ import { CreateTopUpSchema, UpdateTopUpSchema } from '@zoneless/shared-schemas';
 import { TopUp as TopUpType } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import { references, topUpModule } from '../Modules';
-import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -186,11 +185,7 @@ router.get(
     const topUpId = req.params.id;
     const platformAccountId = req.user.account;
 
-    const topUp = OwnedByAccount(
-      await topUpModule.GetTopUp(topUpId),
-      platformAccountId,
-      ERRORS.TOPUP_NOT_FOUND
-    );
+    const topUp = await topUpModule.GetOwnedTopUp(topUpId, platformAccountId);
 
     res.json(topUp);
   })
@@ -209,11 +204,7 @@ router.post(
     const platformAccountId = req.user.account;
 
     // Verify the top-up exists and belongs to this platform
-    OwnedByAccount(
-      await topUpModule.GetTopUp(topUpId),
-      platformAccountId,
-      ERRORS.TOPUP_NOT_FOUND
-    );
+    await topUpModule.GetOwnedTopUp(topUpId, platformAccountId);
 
     Logger.info('Updating top-up', { topUpId });
 
@@ -241,11 +232,7 @@ router.post(
     const platformAccountId = req.user.account;
 
     // Verify the top-up exists and belongs to this platform
-    OwnedByAccount(
-      await topUpModule.GetTopUp(topUpId),
-      platformAccountId,
-      ERRORS.TOPUP_NOT_FOUND
-    );
+    await topUpModule.GetOwnedTopUp(topUpId, platformAccountId);
 
     Logger.info('Canceling top-up', { topUpId });
 

@@ -9,7 +9,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
 
@@ -23,7 +22,6 @@ import {
   ResumeSubscriptionSchema,
   UpdateSubscriptionSchema,
 } from '@zoneless/shared-schemas';
-import { Subscription } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import {
   customerModule,
@@ -32,7 +30,6 @@ import {
   references,
   subscriptionModule,
 } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -70,22 +67,6 @@ RegisterExpansions('subscription_item', {
     BatchLoad: (ids, ctx) => priceModule.BatchGet(ids, ctx.platformAccount),
   },
 });
-
-/**
- * Fetch a Subscription and verify it belongs to the requesting platform.
- */
-async function GetOwnedSubscription(
-  id: string,
-  platformAccountId: string
-): Promise<Subscription> {
-  const subscription = OwnedByPlatform(
-    await subscriptionModule.GetSubscription(id),
-    platformAccountId,
-    ERRORS.SUBSCRIPTION_NOT_FOUND
-  );
-
-  return subscription;
-}
 
 /**
  * POST /v1/subscriptions
@@ -128,7 +109,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedSubscription(id, platformAccountId);
+    await subscriptionModule.GetOwnedSubscription(id, platformAccountId);
 
     Logger.info('Migrating Subscription', { subscriptionId: id });
 
@@ -155,7 +136,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedSubscription(id, platformAccountId);
+    await subscriptionModule.GetOwnedSubscription(id, platformAccountId);
 
     Logger.info('Resuming Subscription', { subscriptionId: id });
 
@@ -183,7 +164,10 @@ router.get(
 
     Logger.info('Retrieving Subscription', { subscriptionId: id });
 
-    const subscription = await GetOwnedSubscription(id, platformAccountId);
+    const subscription = await subscriptionModule.GetOwnedSubscription(
+      id,
+      platformAccountId
+    );
 
     res.json(subscription);
   })
@@ -201,7 +185,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedSubscription(id, platformAccountId);
+    await subscriptionModule.GetOwnedSubscription(id, platformAccountId);
 
     Logger.info('Updating Subscription', {
       subscriptionId: id,
@@ -231,7 +215,7 @@ router.delete(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedSubscription(id, platformAccountId);
+    await subscriptionModule.GetOwnedSubscription(id, platformAccountId);
 
     Logger.info('Canceling Subscription', { subscriptionId: id });
 

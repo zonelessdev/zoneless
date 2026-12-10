@@ -90,6 +90,7 @@ describe('SubscriptionModule - Subscription Items', () => {
     } as unknown as jest.Mocked<EventService>;
 
     customerModule = {
+      GetOwnedCustomer: CustomerModule.prototype.GetOwnedCustomer,
       GetCustomer: jest.fn().mockResolvedValue({
         id: CUSTOMER_ID,
         platform_account: PLATFORM,
@@ -97,6 +98,7 @@ describe('SubscriptionModule - Subscription Items', () => {
     } as unknown as jest.Mocked<CustomerModule>;
 
     priceModule = {
+      GetOwnedPrice: PriceModule.prototype.GetOwnedPrice,
       GetPrice: jest.fn().mockResolvedValue({
         id: PRICE_ID,
         platform_account: PLATFORM,

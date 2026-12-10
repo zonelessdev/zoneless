@@ -29,6 +29,7 @@ import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { IncomingDeposit, SolanaExplorerUrl } from './chains/Solana';
 import { CreateTopUpInput, UpdateTopUpInput } from '@zoneless/shared-schemas';
 import { MergeMetadata } from './Util';
+import { OwnedByAccount } from './PlatformAccess';
 
 export class TopUpModule {
   private readonly db: Database;
@@ -378,6 +379,18 @@ export class TopUpModule {
    */
   async GetTopUp(topUpId: string): Promise<TopUpType | null> {
     return this.db.Get<TopUpType>('TopUps', topUpId);
+  }
+
+  /**
+   * A top-up that is the account's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedTopUp(topUpId: string, accountId: string): Promise<TopUpType> {
+    return OwnedByAccount(
+      await this.GetTopUp(topUpId),
+      accountId,
+      ERRORS.TOPUP_NOT_FOUND
+    );
   }
 
   /**

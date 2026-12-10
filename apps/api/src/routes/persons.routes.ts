@@ -22,7 +22,6 @@ import {
   ParseRelationshipFilters,
 } from '@zoneless/shared-schemas';
 import { accountModule, identityLiteModule, personModule } from '../Modules';
-import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -123,11 +122,7 @@ router.get(
       throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
-    const person = OwnedByAccount(
-      await personModule.GetPerson(personId),
-      accountId,
-      ERRORS.PERSON_NOT_FOUND
-    );
+    const person = await personModule.GetOwnedPerson(personId, accountId);
 
     res.json(person);
   })
@@ -158,10 +153,9 @@ router.post(
     }
 
     // Verify person exists and belongs to the account
-    const existingPerson = OwnedByAccount(
-      await personModule.GetPerson(personId),
-      accountId,
-      ERRORS.PERSON_NOT_FOUND
+    const existingPerson = await personModule.GetOwnedPerson(
+      personId,
+      accountId
     );
 
     const person = await personModule.UpdatePerson(personId, req.body);
@@ -208,11 +202,7 @@ router.delete(
     }
 
     // Verify person exists and belongs to the account
-    OwnedByAccount(
-      await personModule.GetPerson(personId),
-      accountId,
-      ERRORS.PERSON_NOT_FOUND
-    );
+    await personModule.GetOwnedPerson(personId, accountId);
 
     const result = await personModule.DeletePerson(personId);
 

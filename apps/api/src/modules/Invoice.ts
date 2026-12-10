@@ -374,6 +374,21 @@ export class InvoiceModule {
     return this.db.Get<InvoiceType>('Invoices', id);
   }
 
+  /**
+   * An invoice that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedInvoice(
+    id: string,
+    platformAccountId: string
+  ): Promise<InvoiceType> {
+    return OwnedByPlatform(
+      await this.GetInvoice(id),
+      platformAccountId,
+      ERRORS.INVOICE_NOT_FOUND
+    );
+  }
+
   async BatchGet(
     ids: string[],
     platformAccount: string
@@ -883,11 +898,7 @@ export class InvoiceModule {
     invoiceId: string,
     customerId?: string
   ): Promise<void> {
-    const invoice = OwnedByPlatform(
-      await this.GetInvoice(invoiceId),
-      platformAccountId,
-      ERRORS.INVOICE_NOT_FOUND
-    );
+    const invoice = await this.GetOwnedInvoice(invoiceId, platformAccountId);
     this.AssertStatus(invoice, ['draft'], 'add an item to');
     if (customerId && ExpandableId(invoice.customer) !== customerId) {
       throw AppError.From(
@@ -1044,11 +1055,7 @@ export class InvoiceModule {
       input.from_invoice,
       'The invoice to revise'
     ).invoice;
-    const source = OwnedByPlatform(
-      await this.RequireInvoice(sourceId),
-      platformAccountId,
-      ERRORS.INVOICE_NOT_FOUND
-    );
+    const source = await this.GetOwnedInvoice(sourceId, platformAccountId);
 
     const now = Now();
     const id = GenerateId('in_z');
@@ -1415,12 +1422,7 @@ export class InvoiceModule {
         'CustomerModule not configured'
       );
     }
-    const customer = OwnedByPlatform(
-      await this.customerModule.GetCustomer(customerId),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
-    );
-    return customer;
+    return this.customerModule.GetOwnedCustomer(customerId, platformAccountId);
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -1802,12 +1804,7 @@ export class InvoiceModule {
     priceId: string
   ): Promise<PriceType> {
     if (this.priceModule) {
-      const price = OwnedByPlatform(
-        await this.priceModule.GetPrice(priceId),
-        platformAccountId,
-        ERRORS.PRICE_NOT_FOUND
-      );
-      return price;
+      return this.priceModule.GetOwnedPrice(priceId, platformAccountId);
     }
 
     const price = OwnedByPlatform(

@@ -30,7 +30,8 @@ jest.mock('../modules/AppConfig', () => ({
 describe('ChargeModule', () => {
   let module: ChargeModule;
   let mockDb: jest.Mocked<Database>;
-  let mockCustomerModule: jest.Mocked<Pick<CustomerModule, 'GetCustomer'>>;
+  let mockCustomerModule: jest.Mocked<Pick<CustomerModule, 'GetCustomer'>> &
+    Pick<CustomerModule, 'GetOwnedCustomer'>;
   let eventService: jest.Mocked<EventService>;
 
   beforeEach(() => {
@@ -38,6 +39,7 @@ describe('ChargeModule', () => {
     ResetIdCounter();
     mockDb = CreateMockDatabase();
     mockCustomerModule = {
+      GetOwnedCustomer: CustomerModule.prototype.GetOwnedCustomer,
       GetCustomer: jest.fn(),
     };
     eventService = {

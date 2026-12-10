@@ -9,7 +9,7 @@ import { Database } from './Database';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { AccountModule } from './Account';
-import { GetPlatformAccountId } from './PlatformAccess';
+import { GetPlatformAccountId, OwnedByAccount } from './PlatformAccess';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
@@ -229,6 +229,21 @@ export class ExternalWalletModule {
     walletId: string
   ): Promise<ExternalWalletType | null> {
     return this.db.Get<ExternalWalletType>('ExternalWallets', walletId);
+  }
+
+  /**
+   * A wallet that is the account's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedExternalWallet(
+    walletId: string,
+    accountId: string
+  ): Promise<ExternalWalletType> {
+    return OwnedByAccount(
+      await this.GetExternalWallet(walletId),
+      accountId,
+      ERRORS.EXTERNAL_WALLET_NOT_FOUND
+    );
   }
 
   /**

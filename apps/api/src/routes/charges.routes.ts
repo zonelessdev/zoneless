@@ -8,7 +8,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
@@ -20,7 +19,6 @@ import {
   UpdateChargeSchema,
   CaptureChargeSchema,
 } from '@zoneless/shared-schemas';
-import { Charge } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import {
   chargeModule,
@@ -28,7 +26,6 @@ import {
   paymentIntentModule,
   references,
 } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -53,22 +50,6 @@ RegisterExpansions('charge', {
       paymentIntentModule.BatchGet(ids, ctx.platformAccount),
   },
 });
-
-/**
- * Fetch a Charge and verify it belongs to the requesting platform.
- */
-async function GetOwnedCharge(
-  id: string,
-  platformAccountId: string
-): Promise<Charge> {
-  const charge = OwnedByPlatform(
-    await chargeModule.GetCharge(id),
-    platformAccountId,
-    ERRORS.CHARGE_NOT_FOUND
-  );
-
-  return charge;
-}
 
 /**
  * POST /v1/charges
@@ -111,7 +92,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedCharge(id, platformAccountId);
+    await chargeModule.GetOwnedCharge(id, platformAccountId);
 
     Logger.info('Capturing Charge', {
       chargeId: id,
@@ -141,7 +122,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedCharge(id, platformAccountId);
+    await chargeModule.GetOwnedCharge(id, platformAccountId);
 
     Logger.info('Updating Charge', {
       chargeId: id,
@@ -169,7 +150,7 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedCharge(id, platformAccountId);
+    await chargeModule.GetOwnedCharge(id, platformAccountId);
 
     const charge = await chargeModule.RetrieveCharge(id);
 

@@ -28,6 +28,7 @@ import { GetAppConfig } from './AppConfig';
 import type { PriceModule } from './Price';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
+import { OwnedByPlatform } from './PlatformAccess';
 
 export class ProductModule {
   private readonly db: Database;
@@ -140,6 +141,21 @@ export class ProductModule {
    */
   async GetProduct(id: string): Promise<ProductType | null> {
     return this.db.Get<ProductType>('Products', id);
+  }
+
+  /**
+   * A product that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedProduct(
+    id: string,
+    platformAccountId: string
+  ): Promise<ProductType> {
+    return OwnedByPlatform(
+      await this.GetProduct(id),
+      platformAccountId,
+      ERRORS.PRODUCT_NOT_FOUND
+    );
   }
 
   /**

@@ -13,7 +13,6 @@ import {
   UpdateCustomerSchema,
 } from '@zoneless/shared-schemas';
 import { customerModule, subscriptionModule } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -59,11 +58,7 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    OwnedByPlatform(
-      await customerModule.GetCustomer(id),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
-    );
+    await customerModule.GetOwnedCustomer(id, platformAccountId);
 
     Logger.info('Updating Customer', {
       customerId: id,
@@ -126,11 +121,7 @@ router.delete(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    OwnedByPlatform(
-      await customerModule.GetCustomer(id),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
-    );
+    await customerModule.GetOwnedCustomer(id, platformAccountId);
 
     Logger.info('Deleting Customer', { customerId: id });
 

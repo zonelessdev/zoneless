@@ -229,10 +229,9 @@ export class PriceModule {
     // A price created with its product names one that is not saved yet.
     if (skipProductCheck) return input.product;
 
-    const product = OwnedByPlatform(
-      await this.RequireProductModule().GetProduct(input.product),
-      platformAccountId,
-      ERRORS.PRODUCT_NOT_FOUND
+    const product = await this.RequireProductModule().GetOwnedProduct(
+      input.product,
+      platformAccountId
     );
     return product.id;
   }
@@ -359,6 +358,21 @@ export class PriceModule {
    */
   async GetPrice(id: string): Promise<PriceType | null> {
     return this.db.Get<PriceType>('Prices', id);
+  }
+
+  /**
+   * A price that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedPrice(
+    id: string,
+    platformAccountId: string
+  ): Promise<PriceType> {
+    return OwnedByPlatform(
+      await this.GetPrice(id),
+      platformAccountId,
+      ERRORS.PRICE_NOT_FOUND
+    );
   }
 
   /**
