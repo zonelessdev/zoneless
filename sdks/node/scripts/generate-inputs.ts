@@ -1,7 +1,19 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import prettier from 'prettier';
 import ts from 'typescript';
+
+/**
+ * Writes the input types of the Node SDK. With --check it writes nothing, and
+ * fails when the file on disk is not what it would write.
+ */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const resourcesDir = join(root, 'sdks/node/src/generated');
@@ -177,9 +189,6 @@ const banner = `/**
  */
 `;
 
-mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, `${banner}\n${body}\n`);
-
 if (
   body.includes('zod') ||
   /\bS\./.test(body) ||
@@ -191,4 +200,18 @@ if (
   );
 }
 
-console.log(`Wrote ${inputNames.length} SDK input types to ${outputPath}`);
+const content = prettier.format(`${banner}\n${body}\n`, {
+  parser: 'typescript',
+  singleQuote: true,
+});
+
+if (process.argv.includes('--check')) {
+  if (!existsSync(outputPath) || readFileSync(outputPath, 'utf8') !== content) {
+    console.error('Out of date: Inputs.ts. Run npx nx run node-sdk:generate');
+    process.exit(1);
+  }
+} else {
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, content);
+  console.log(`Wrote ${inputNames.length} SDK input types to ${outputPath}`);
+}

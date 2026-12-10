@@ -9,20 +9,20 @@
     "generate": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx tsx --tsconfig tsconfig.base.json sdks/node/generator/Generate.ts && npx tsx sdks/node/scripts/generate-inputs.ts && npx prettier --write sdks/node/src/generated/Inputs.ts"
+        "command": "npx tsx --tsconfig tsconfig.base.json sdks/node/generator/Generate.ts && npx tsx sdks/node/scripts/generate-inputs.ts"
       }
     },
     "check": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx tsx --tsconfig tsconfig.base.json sdks/node/generator/Generate.ts --check"
+        "command": "npx tsx --tsconfig tsconfig.base.json sdks/node/generator/Generate.ts --check && npx tsx sdks/node/scripts/generate-inputs.ts --check"
       }
     },
     "build": {
       "executor": "nx:run-commands",
       "outputs": ["{projectRoot}/dist"],
       "options": {
-        "command": "npx tsx sdks/node/scripts/generate-inputs.ts && npx prettier --write sdks/node/src/generated/Inputs.ts && tsup --config sdks/node/tsup.config.ts && node sdks/node/scripts/assert-bundled-dts.mjs"
+        "command": "npx tsx sdks/node/scripts/generate-inputs.ts && tsup --config sdks/node/tsup.config.ts && node sdks/node/scripts/assert-bundled-dts.mjs"
       }
     },
     "pack": {
