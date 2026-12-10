@@ -59,6 +59,9 @@ import {
 } from '../AppConfig';
 import { AppError } from '../../utils/AppError';
 
+/** The ID of a Checkout Session, which its payment carries as a memo. */
+const CHECKOUT_SESSION_ID = /^cs_z_[0-9A-Za-z]{24}$/;
+
 /**
  * Derive a deterministic on-chain planId (u64) from an off-chain price id string.
  * Same price id always maps to the same plan PDA for a given merchant.
@@ -772,6 +775,19 @@ export class Solana {
     tokenAccountStr: string
   ): IncomingDeposit | null {
     if (!tx.meta || !tx.transaction.message.instructions) {
+      return null;
+    }
+
+    // The payment of a Checkout Session carries the session's ID in a memo,
+    // and is put on the ledger as a payment when the session is confirmed.
+    const isCheckoutPayment = tx.transaction.message.instructions.some(
+      (instruction) =>
+        'parsed' in instruction &&
+        instruction.program === 'spl-memo' &&
+        typeof instruction.parsed === 'string' &&
+        CHECKOUT_SESSION_ID.test(instruction.parsed)
+    );
+    if (isCheckoutPayment) {
       return null;
     }
 
