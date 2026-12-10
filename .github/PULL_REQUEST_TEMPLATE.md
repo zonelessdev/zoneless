@@ -18,6 +18,10 @@
 
 <!-- Brief description of what you tested -->
 
+## Found along the way
+
+<!-- Anything wrong that you noticed and did not fix here, a line each. Leave out what could be used against a deployment: report that as SECURITY.md says. -->
+
 ## Screenshots (if applicable)
 
 ## Checklist
