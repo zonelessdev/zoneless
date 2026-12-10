@@ -9,7 +9,17 @@
  */
 
 import { Database } from '../modules/Database';
+import { AppError } from './AppError';
+import { ERRORS } from './Errors';
 import { QueryParameters, QueryOperators } from '@zoneless/shared-types';
+
+/** What the request asked of a list that no list can do. */
+const InvalidRequest = (message: string): AppError =>
+  new AppError(
+    message,
+    ERRORS.INVALID_REQUEST.status,
+    ERRORS.INVALID_REQUEST.type
+  );
 
 export interface ListOptions {
   /** Account ID to filter by. Omit for unscoped lists (e.g. operator-wide). */
@@ -86,7 +96,7 @@ export class ListHelper<T extends { id: string; created: number }> {
 
     // Validate pagination parameters
     if (startingAfter && endingBefore) {
-      throw new Error(
+      throw InvalidRequest(
         'You cannot parameterize both starting_after and ending_before.'
       );
     }
@@ -139,7 +149,7 @@ export class ListHelper<T extends { id: string; created: number }> {
         item !== null &&
         (!account || item[this.config.accountField] === account);
       if (!inList) {
-        throw new Error(
+        throw InvalidRequest(
           `Invalid ${startingAfter ? 'starting_after' : 'ending_before'} ID`
         );
       }

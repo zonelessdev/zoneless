@@ -283,35 +283,17 @@ router.get(
       transferGroup,
     });
 
-    try {
-      const result = await transferModule.ListTransfers({
-        account,
-        limit,
-        startingAfter,
-        endingBefore,
-        destination,
-        transferGroup,
-        created,
-      });
+    const result = await transferModule.ListTransfers({
+      account,
+      limit,
+      startingAfter,
+      endingBefore,
+      destination,
+      transferGroup,
+      created,
+    });
 
-      res.json(result);
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-
-      if (
-        message ===
-          'You cannot parameterize both starting_after and ending_before.' ||
-        message === 'Invalid starting_after ID' ||
-        message === 'Invalid ending_before ID'
-      ) {
-        throw new AppError(
-          message,
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
-      throw error;
-    }
+    res.json(result);
   })
 );
 

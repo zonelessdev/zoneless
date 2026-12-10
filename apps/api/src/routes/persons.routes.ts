@@ -110,32 +110,14 @@ router.get(
       );
     }
 
-    try {
-      const result = await personModule.ListPersons(accountId, {
-        limit,
-        startingAfter,
-        endingBefore,
-        relationship,
-      });
+    const result = await personModule.ListPersons(accountId, {
+      limit,
+      startingAfter,
+      endingBefore,
+      relationship,
+    });
 
-      res.json(result);
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-
-      if (
-        message ===
-          'You cannot parameterize both starting_after and ending_before.' ||
-        message === 'Invalid starting_after ID' ||
-        message === 'Invalid ending_before ID'
-      ) {
-        throw new AppError(
-          message,
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
-      throw error;
-    }
+    res.json(result);
   })
 );
 

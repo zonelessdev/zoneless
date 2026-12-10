@@ -1,7 +1,6 @@
 import * as express from 'express';
 import { Present } from '../utils/Present';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
@@ -327,66 +326,48 @@ router.get(
       | 'canceled'
       | undefined;
 
-    try {
-      // Platform acting on behalf of a connected account
-      if (req.connectedAccount) {
-        const result = await payoutModule.ListPayouts({
-          account: req.connectedAccount.id,
-          limit,
-          startingAfter,
-          endingBefore,
-          status: statusFilter,
-          destination,
-          created,
-          arrivalDate,
-        });
+    // Platform acting on behalf of a connected account
+    if (req.connectedAccount) {
+      const result = await payoutModule.ListPayouts({
+        account: req.connectedAccount.id,
+        limit,
+        startingAfter,
+        endingBefore,
+        status: statusFilter,
+        destination,
+        created,
+        arrivalDate,
+      });
 
-        res.json(result);
-      } else if (req.user.platform) {
-        // For platforms, get payouts for all connected accounts using platform_account
-        const result = await payoutModule.ListPayoutsByPlatform({
-          platformAccount: req.user.account,
-          limit,
-          startingAfter,
-          endingBefore,
-          status: statusFilter,
-          destination,
-          created,
-          arrivalDate,
-        });
+      res.json(result);
+    } else if (req.user.platform) {
+      // For platforms, get payouts for all connected accounts using platform_account
+      const result = await payoutModule.ListPayoutsByPlatform({
+        platformAccount: req.user.account,
+        limit,
+        startingAfter,
+        endingBefore,
+        status: statusFilter,
+        destination,
+        created,
+        arrivalDate,
+      });
 
-        res.json(result);
-      } else {
-        // Connected account - only their own payouts
-        const result = await payoutModule.ListPayouts({
-          account: req.user.account,
-          limit,
-          startingAfter,
-          endingBefore,
-          status: statusFilter,
-          destination,
-          created,
-          arrivalDate,
-        });
+      res.json(result);
+    } else {
+      // Connected account - only their own payouts
+      const result = await payoutModule.ListPayouts({
+        account: req.user.account,
+        limit,
+        startingAfter,
+        endingBefore,
+        status: statusFilter,
+        destination,
+        created,
+        arrivalDate,
+      });
 
-        res.json(result);
-      }
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-
-      if (
-        message ===
-          'You cannot parameterize both starting_after and ending_before.' ||
-        message === 'Invalid starting_after ID' ||
-        message === 'Invalid ending_before ID'
-      ) {
-        throw new AppError(
-          message,
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
-      throw error;
+      res.json(result);
     }
   })
 );
