@@ -33,9 +33,62 @@ describe('ConformanceBehaviours', () => {
 });
 
 describe('ConformanceHash', () => {
-  it('changes when the test does', () => {
-    expect(ConformanceHash(source)).toBe(ConformanceHash(source));
-    expect(ConformanceHash(`${source} `)).not.toBe(ConformanceHash(source));
+  const gap = `
+import {
+  ConformanceClient,
+  CURRENCY,
+  Gap,
+  Pay,
+} from '../../support/Conformance';
+
+describe('A wallet that is frozen', () => {
+  // Stripe keeps the balance of a frozen wallet.
+  Gap(
+    "keeps the customer's balance, whatever the currency of the wallet",
+    async () => {
+      const wallet = await Pay(ConformanceClient(), { currency: CURRENCY });
+      expect(wallet.balance).toBe(0);
+    }
+  );
+});
+`;
+  const closed = `
+import { ConformanceClient, CURRENCY, Pay } from '../../support/Conformance';
+
+describe('A wallet that is frozen', () => {
+  it("keeps the customer's balance, whatever the currency of the wallet", async () => {
+    const wallet = await Pay(ConformanceClient(), { currency: CURRENCY });
+    expect(wallet.balance).toBe(0);
+  });
+});
+`;
+
+  it('is the same once a gap is closed, however the test is then laid out', () => {
+    expect(ConformanceHash(closed)).toBe(ConformanceHash(gap));
+  });
+
+  it('changes when what the test asks does', () => {
+    for (const [from, to] of [
+      ['toBe(0)', 'toBe(1)'],
+      ['wallet.balance', 'wallet.amount'],
+      ['{ currency: CURRENCY }', '{}'],
+      ["keeps the customer's balance", "keeps  the customer's balance"],
+      ['A wallet that is frozen', 'A wallet that is closed'],
+    ]) {
+      expect(closed).toContain(from);
+      expect(ConformanceHash(closed.replace(from, to))).not.toBe(
+        ConformanceHash(closed)
+      );
+    }
+  });
+
+  it('keeps apart two words that only a space parts', () => {
+    expect(ConformanceHash('await Gap("a", check)')).toBe(
+      ConformanceHash('await it("a", check)')
+    );
+    for (const parted of ['return value', 'return /* it */ value']) {
+      expect(ConformanceHash(parted)).not.toBe(ConformanceHash('returnvalue'));
+    }
   });
 });
 

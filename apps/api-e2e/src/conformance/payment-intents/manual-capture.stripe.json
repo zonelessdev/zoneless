@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-09",
-  "hash": "30143ceafbbdb820",
+  "hash": "4fec43b5a7a81d05",
   "requests": [
     { "method": "GET", "path": "/v1/payment_intents/{}", "parameters": [] },
     {

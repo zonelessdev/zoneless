@@ -63,9 +63,48 @@ export function ConformanceBehaviours(source: string): ConformanceBehaviour[] {
   return behaviours;
 }
 
-/** Changes when a test does, so a pass against Stripe is known to be of this text. */
+// A string, a comment, a run of space, or code up to the next of those.
+const PIECE =
+  /(['"`])(?:\\[\s\S]|(?!\1)[^\\])*\1|\/\/[^\n]*|\/\*[\s\S]*?\*\/|\s+|[^\s'"`/]+|\//g;
+
+/**
+ * What a test asks of Stripe, whatever its layout: its text without the
+ * comments, the space and the closing commas that are outside a string, and
+ * with `it` for `Gap`, which is an `it` when the test runs against Stripe.
+ */
+function AskedOfStripe(source: string): string {
+  const Code = (code: string) =>
+    code
+      .replace(/ (?![\w$])|(?<![\w$]) /g, '')
+      .replace(/\bGap\(/g, 'it(')
+      .replace(/\bGap\b,?/g, '')
+      .replace(/,(?=[)\]}])/g, '');
+
+  let asked = '';
+  let code = '';
+  for (const [piece, quote] of source.matchAll(PIECE)) {
+    if (quote) {
+      asked += Code(code) + piece;
+      code = '';
+    } else if (/^\s|^\/[/*]/.test(piece)) {
+      code = code.replace(/ ?$/, ' ');
+    } else {
+      code += piece;
+    }
+  }
+  return asked + Code(code);
+}
+
+/**
+ * Changes when what a test asks of Stripe does, so a pass against Stripe is
+ * known to be of this test. Closing a gap, which changes `Gap` to `it`, leaves
+ * it as it was, as does a change to the layout or to a comment.
+ */
 export function ConformanceHash(source: string): string {
-  return createHash('sha256').update(source).digest('hex').slice(0, 16);
+  return createHash('sha256')
+    .update(AskedOfStripe(source))
+    .digest('hex')
+    .slice(0, 16);
 }
 
 /** `checkout-sessions` for `Checkout Sessions`: the folder of a feature's tests. */
