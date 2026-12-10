@@ -5,12 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { AccountModule } from '../modules/Account';
-import { ExternalWalletModule } from '../modules/ExternalWallet';
-import { IdentityLiteModule } from '../modules/identity/IdentityLite';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequireAccountOwnership } from '../middleware/Authorization';
 import { IsPlatformAccount } from '../modules/PlatformAccess';
@@ -19,13 +13,13 @@ import {
   CreateExternalWalletSchema,
   UpdateExternalWalletSchema,
 } from '@zoneless/shared-schemas';
+import {
+  accountModule,
+  externalWalletModule,
+  identityLiteModule,
+} from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const accountModule = new AccountModule(db, eventService);
-const externalWalletModule = new ExternalWalletModule(db, eventService);
-const identityLiteModule = new IdentityLiteModule(db, eventService);
 
 // POST /v1/accounts/:id/external_accounts
 router.post(

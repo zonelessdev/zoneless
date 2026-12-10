@@ -5,17 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { CheckoutSessionModule } from '../modules/CheckoutSession';
-import { PriceModule } from '../modules/Price';
-import { ProductModule } from '../modules/Product';
-import { CustomerModule } from '../modules/Customer';
-import { PaymentIntentModule } from '../modules/PaymentIntent';
-import { InvoiceModule } from '../modules/Invoice';
-import { PaymentLinkModule } from '../modules/PaymentLink';
-import { SubscriptionModule } from '../modules/Subscription';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -26,29 +15,17 @@ import {
 } from '@zoneless/shared-schemas';
 import { CheckoutSession } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import {
+  checkoutSessionModule,
+  customerModule,
+  invoiceModule,
+  paymentIntentModule,
+  paymentLinkModule,
+  references,
+  subscriptionModule,
+} from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const productModule = new ProductModule(db, eventService);
-const priceModule = new PriceModule(db, eventService, productModule);
-const customerModule = new CustomerModule(db, eventService);
-const paymentIntentModule = new PaymentIntentModule(
-  db,
-  eventService,
-  customerModule
-);
-const checkoutSessionModule = new CheckoutSessionModule(
-  db,
-  eventService,
-  priceModule,
-  productModule,
-  customerModule,
-  paymentIntentModule
-);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('checkout.session', {
   'automatic_tax.liability.account': references.Account(
@@ -65,8 +42,7 @@ RegisterExpansions('checkout.session', {
   invoice: {
     sourcePath: 'invoice',
     targetObject: 'invoice',
-    BatchLoad: (ids, ctx) =>
-      new InvoiceModule(db).BatchGet(ids, ctx.platformAccount),
+    BatchLoad: (ids, ctx) => invoiceModule.BatchGet(ids, ctx.platformAccount),
   },
   payment_intent: {
     sourcePath: 'payment_intent',
@@ -78,13 +54,13 @@ RegisterExpansions('checkout.session', {
     sourcePath: 'payment_link',
     targetObject: 'payment_link',
     BatchLoad: (ids, ctx) =>
-      new PaymentLinkModule(db).BatchGet(ids, ctx.platformAccount),
+      paymentLinkModule.BatchGet(ids, ctx.platformAccount),
   },
   subscription: {
     sourcePath: 'subscription',
     targetObject: 'subscription',
     BatchLoad: (ids, ctx) =>
-      new SubscriptionModule(db).BatchGet(ids, ctx.platformAccount),
+      subscriptionModule.BatchGet(ids, ctx.platformAccount),
   },
 });
 

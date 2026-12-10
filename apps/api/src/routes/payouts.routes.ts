@@ -4,9 +4,6 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
-import { db } from '../modules/Database';
-import { PayoutModule } from '../modules/Payout';
-import { EventService } from '../modules/EventService';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import {
   RequirePlatform,
@@ -20,15 +17,10 @@ import {
   BuildPayoutsBatchSchema,
   BroadcastPayoutsBatchSchema,
 } from '@zoneless/shared-schemas';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 import { RegisterExpansions } from '../utils/Expand';
+import { payoutModule, references } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const payoutModule = new PayoutModule(db, eventService);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('payout', {
   balance_transaction: references.BalanceTransaction('balance_transaction'),

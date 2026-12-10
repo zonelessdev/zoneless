@@ -13,10 +13,6 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
-import { db } from '../modules/Database';
-import { TransferModule } from '../modules/Transfer';
-import { AccountModule } from '../modules/Account';
-import { EventService } from '../modules/EventService';
 import { CanAccessAccount } from '../modules/PlatformAccess';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import {
@@ -30,22 +26,16 @@ import {
 } from '@zoneless/shared-schemas';
 import { Transfer as TransferType } from '@zoneless/shared-types';
 import { IdOf } from '../modules/Util';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 import { RegisterExpansions } from '../utils/Expand';
+import { accountModule, references, transferModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const transferModule = new TransferModule(db, eventService);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('transfer', {
   balance_transaction: references.BalanceTransaction('balance_transaction'),
   destination: references.Account('destination'),
   source_transaction: references.Charge('source_transaction'),
 });
-const accountModule = new AccountModule(db);
 
 // Extend Request type for transfer
 declare global {

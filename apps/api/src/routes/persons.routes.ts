@@ -13,12 +13,6 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 
-import { db } from '../modules/Database';
-import { PersonModule } from '../modules/Person';
-import { AccountModule } from '../modules/Account';
-import { EventService } from '../modules/EventService';
-import { IdentityLiteModule } from '../modules/identity/IdentityLite';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequireAccountOwnership } from '../middleware/Authorization';
 
@@ -27,13 +21,9 @@ import {
   UpdatePersonSchema,
   ParseRelationshipFilters,
 } from '@zoneless/shared-schemas';
+import { accountModule, identityLiteModule, personModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const accountModule = new AccountModule(db, eventService);
-const personModule = new PersonModule(db, eventService);
-const identityLiteModule = new IdentityLiteModule(db, eventService);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /v1/accounts/:id/persons - Create a person

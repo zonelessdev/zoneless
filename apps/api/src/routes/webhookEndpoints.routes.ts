@@ -5,9 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { WebhookEndpointModule } from '../modules/WebhookEndpoint';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -15,10 +12,9 @@ import {
   CreateWebhookEndpointSchema,
   UpdateWebhookEndpointSchema,
 } from '@zoneless/shared-schemas';
+import { webhookEndpointModule } from '../Modules';
 
 const router = express.Router();
-
-const webhookEndpointModule = new WebhookEndpointModule(db);
 
 /**
  * POST /v1/webhook_endpoints

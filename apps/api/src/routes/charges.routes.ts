@@ -13,12 +13,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { CustomerModule } from '../modules/Customer';
-import { ChargeModule } from '../modules/Charge';
-import { PaymentIntentModule } from '../modules/PaymentIntent';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -29,15 +23,14 @@ import {
 } from '@zoneless/shared-schemas';
 import { Charge } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import {
+  chargeModule,
+  customerModule,
+  paymentIntentModule,
+  references,
+} from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const customerModule = new CustomerModule(db, eventService);
-const chargeModule = new ChargeModule(db, eventService, customerModule);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('charge', {
   'transfer_data.destination': references.Account('transfer_data.destination'),
@@ -57,7 +50,7 @@ RegisterExpansions('charge', {
     sourcePath: 'payment_intent',
     targetObject: 'payment_intent',
     BatchLoad: (ids, ctx) =>
-      new PaymentIntentModule(db).BatchGet(ids, ctx.platformAccount),
+      paymentIntentModule.BatchGet(ids, ctx.platformAccount),
   },
 });
 

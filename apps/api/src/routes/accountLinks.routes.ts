@@ -3,17 +3,12 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { Database } from '../modules/Database';
-import { AccountLinkModule } from '../modules/AccountLink';
-import { AccountModule } from '../modules/Account';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 import { CreateAccountLinkSchema } from '@zoneless/shared-schemas';
+import { accountLinkModule, accountModule } from '../Modules';
 
 const router = express.Router();
-const db = new Database();
-const accountLinkModule = new AccountLinkModule(db);
-const accountModule = new AccountModule(db);
 
 /**
  * POST /v1/account_links

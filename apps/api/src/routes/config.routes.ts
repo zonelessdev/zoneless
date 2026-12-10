@@ -8,11 +8,6 @@
 
 import * as express from 'express';
 import { PublicConfig, DepositInfo, Account } from '@zoneless/shared-types';
-import { db } from '../modules/Database';
-import { AccountModule } from '../modules/Account';
-import { AccountLinkModule } from '../modules/AccountLink';
-import { ExternalWalletModule } from '../modules/ExternalWallet';
-import { ApiKeyModule } from '../modules/ApiKey';
 import { GetPlatformAccountId } from '../modules/PlatformAccess';
 import { ValidateApiKey } from '../middleware/AuthMiddleware';
 import { RequirePlatform } from '../middleware/Authorization';
@@ -23,13 +18,14 @@ import { ERRORS } from '../utils/Errors';
 import { VerifyToken } from '../utils/Token';
 import { GetJwtSecret, GetAppConfig } from '../modules/AppConfig';
 import { SolanaExplorerUrl } from '../modules/chains/Solana';
+import {
+  accountLinkModule,
+  accountModule,
+  apiKeyModule,
+  externalWalletModule,
+} from '../Modules';
 
 const router = express.Router();
-
-const accountModule = new AccountModule(db);
-const accountLinkModule = new AccountLinkModule(db);
-const externalWalletModule = new ExternalWalletModule(db);
-const apiKeyModule = new ApiKeyModule(db);
 
 /**
  * Helper to build PublicConfig from a platform account.

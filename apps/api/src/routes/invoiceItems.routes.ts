@@ -16,14 +16,6 @@ import {
   ParseOptionalQueryBoolean,
 } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { CustomerModule } from '../modules/Customer';
-import { PriceModule } from '../modules/Price';
-import { ProductModule } from '../modules/Product';
-import { InvoiceItemModule } from '../modules/InvoiceItem';
-import { InvoiceModule } from '../modules/Invoice';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -34,20 +26,9 @@ import {
 } from '@zoneless/shared-schemas';
 import { InvoiceItem } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
+import { customerModule, invoiceItemModule, invoiceModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const customerModule = new CustomerModule(db, eventService);
-const productModule = new ProductModule(db, eventService);
-const priceModule = new PriceModule(db, eventService, productModule);
-const invoiceItemModule = new InvoiceItemModule(
-  db,
-  eventService,
-  customerModule,
-  priceModule
-);
-const invoiceModule = new InvoiceModule(db);
 
 RegisterExpansions('invoiceitem', {
   customer: {

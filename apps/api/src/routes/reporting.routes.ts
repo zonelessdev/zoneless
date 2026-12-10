@@ -12,18 +12,16 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { RequirePlatform } from '../middleware/Authorization';
-import { db } from '../modules/Database';
 import {
   ParseCompare,
   ParseInterval,
   ParseMetricIds,
   ParseTimezone,
-  ReportingModule,
   ResolveTodayPreset,
 } from '../modules/Reporting';
+import { reportingModule } from '../Modules';
 
 const router = express.Router();
-const reportingModule = new ReportingModule(db);
 
 /**
  * GET /v1/reporting/metrics

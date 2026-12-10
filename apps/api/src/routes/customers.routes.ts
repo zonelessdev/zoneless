@@ -5,11 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { CustomerModule } from '../modules/Customer';
-import { SubscriptionModule } from '../modules/Subscription';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -17,12 +12,9 @@ import {
   CreateCustomerSchema,
   UpdateCustomerSchema,
 } from '@zoneless/shared-schemas';
+import { customerModule, subscriptionModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const customerModule = new CustomerModule(db, eventService);
-const subscriptionModule = new SubscriptionModule(db, eventService);
 
 /**
  * POST /v1/customers
