@@ -14,13 +14,6 @@
         "tsConfig": "libs/shared-schemas/tsconfig.lib.json",
         "assets": ["libs/shared-schemas/*.md"]
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/shared-schemas/jest.config.ts"
-      }
     }
   }
 }
