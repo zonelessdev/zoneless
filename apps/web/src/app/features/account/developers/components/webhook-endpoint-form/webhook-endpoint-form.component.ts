@@ -62,7 +62,18 @@ export class WebhookEndpointFormComponent implements OnChanges {
       this.url.set(this.endpoint.url || '');
       this.description.set(this.endpoint.description || '');
       this.disabled.set(this.endpoint.status === 'disabled');
-      this.selectedEvents.set(new Set(this.endpoint.enabled_events || ['*']));
+      // A type that is no longer sent has no box to untick, and the API
+      // refuses it.
+      const offered = new Set<string>(
+        this.eventTypes.map(({ value }) => value)
+      );
+      this.selectedEvents.set(
+        new Set(
+          (this.endpoint.enabled_events || ['*']).filter((type) =>
+            offered.has(type)
+          )
+        )
+      );
     } else {
       this.url.set('');
       this.description.set('');

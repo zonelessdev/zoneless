@@ -36,7 +36,6 @@ const EVENT_TYPE_LABELS: Record<(typeof EVENT_TYPES)[number], string> = {
   'api_key.updated': 'API key updated',
   'api_key.deleted': 'API key deleted',
   'balance.available': 'Balance available',
-  'balance_transaction.created': 'Balance transaction created',
   'charge.captured': 'Charge captured',
   'charge.expired': 'Charge expired',
   'charge.failed': 'Charge failed',

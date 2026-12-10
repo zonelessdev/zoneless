@@ -42,7 +42,6 @@ export const EVENT_TYPES = [
   'balance.available',
 
   // Balance transaction events
-  'balance_transaction.created',
 
   // Charge events
   'charge.captured',

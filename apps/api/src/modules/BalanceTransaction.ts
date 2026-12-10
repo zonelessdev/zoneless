@@ -7,9 +7,6 @@
 
 import { Database } from './Database';
 import { Present } from '../utils/Present';
-import { EventService } from './EventService';
-import { AccountModule } from './Account';
-import { GetPlatformAccountId } from './PlatformAccess';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
 import {
@@ -18,22 +15,14 @@ import {
   QueryOperators,
 } from '@zoneless/shared-types';
 import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
-import { ValidateUpdate } from './Util';
-import {
-  CreateBalanceTransactionSchema,
-  CreateBalanceTransactionInput,
-} from '@zoneless/shared-schemas';
+import { CreateBalanceTransactionInput } from '@zoneless/shared-schemas';
 
 export class BalanceTransactionModule {
   db: Database;
   private readonly listHelper: ListHelper<BalanceTransactionType>;
-  private readonly eventService: EventService | null;
-  private readonly accountModule: AccountModule;
 
-  constructor(db: Database, eventService?: EventService) {
+  constructor(db: Database) {
     this.db = db;
-    this.eventService = eventService || null;
-    this.accountModule = new AccountModule(db);
     this.listHelper = new ListHelper<BalanceTransactionType>(db, {
       collection: 'BalanceTransactions',
       orderByField: 'created',
@@ -100,53 +89,8 @@ export class BalanceTransactionModule {
   }
 
   /**
-   * Creates a balance transaction and saves it to the database.
-   * Emits a 'balance_transaction.created' event if EventService is configured.
-   *
-   * @param input - Balance transaction creation input (validated against schema)
-   * @returns The created balance transaction
-   */
-  async CreateBalanceTransaction(
-    input: CreateBalanceTransactionInput
-  ): Promise<BalanceTransactionType> {
-    // Validate input if provided
-    const validatedInput = ValidateUpdate(
-      CreateBalanceTransactionSchema,
-      input
-    );
-
-    // Get the account to determine the platform
-    const accountId = Present(validatedInput.account, 'The account');
-    const account = await this.accountModule.GetAccount(accountId);
-    const platformAccountId = account
-      ? GetPlatformAccountId(account)
-      : accountId;
-
-    const balanceTransaction = this.BalanceTransactionObject({
-      ...validatedInput,
-      platformAccountId,
-    });
-    await this.db.Set(
-      'BalanceTransactions',
-      balanceTransaction.id,
-      balanceTransaction
-    );
-
-    // Emit balance_transaction.created event
-    if (this.eventService) {
-      await this.eventService.Emit(
-        'balance_transaction.created',
-        accountId,
-        balanceTransaction
-      );
-    }
-
-    return balanceTransaction;
-  }
-
-  /**
    * Creates a balance transaction object without saving to database.
-   * Use CreateBalanceTransaction to save and emit events.
+   * `balanceModule.Post` saves one with the change it makes to a balance.
    *
    * @param input - Balance transaction creation input (must include platformAccountId)
    * @returns The balance transaction object

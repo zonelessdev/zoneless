@@ -42,10 +42,7 @@ export const accountModule = new AccountModule(db, eventService);
 export const accountLinkModule = new AccountLinkModule(db);
 export const apiKeyModule = new ApiKeyModule(db, eventService);
 export const balanceModule = new BalanceModule(db, eventService);
-export const balanceTransactionModule = new BalanceTransactionModule(
-  db,
-  eventService
-);
+export const balanceTransactionModule = new BalanceTransactionModule(db);
 export const eventModule = new EventModule(db);
 export const externalWalletModule = new ExternalWalletModule(db, eventService);
 export const identityLiteModule = new IdentityLiteModule(db, eventService);

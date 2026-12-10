@@ -25944,56 +25944,6 @@
         }
       }
     },
-    "balance_transaction.created": {
-      "post": {
-        "operationId": "WebhookBalanceTransactionCreated",
-        "summary": "balance_transaction.created",
-        "description": "Occurs whenever a new balance transaction is created (transfers, payouts, top-ups, etc.).",
-        "x-zoneless-extension": true,
-        "tags": ["Webhooks"],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ZonelessSignature"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/Event"
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "type": {
-                        "type": "string",
-                        "enum": ["balance_transaction.created"]
-                      },
-                      "data": {
-                        "type": "object",
-                        "properties": {
-                          "object": {
-                            "$ref": "#/components/schemas/BalanceTransaction"
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Return any 2xx status to acknowledge receipt."
-          }
-        }
-      }
-    },
     "charge.captured": {
       "post": {
         "operationId": "WebhookChargeCaptured",
@@ -35468,7 +35418,6 @@
               "api_key.updated",
               "api_key.deleted",
               "balance.available",
-              "balance_transaction.created",
               "charge.captured",
               "charge.expired",
               "charge.failed",
