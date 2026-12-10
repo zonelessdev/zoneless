@@ -10,7 +10,6 @@
  */
 
 import { Database } from './Database';
-import { Present } from '../utils/Present';
 import { EventService } from './EventService';
 import { AccountModule } from './Account';
 import type { CustomerModule } from './Customer';
@@ -139,12 +138,12 @@ export class ChargeModule {
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<ChargeType>;
   private readonly accountModule: AccountModule;
-  private readonly customerModule: CustomerModule | null;
+  private readonly customerModule: CustomerModule;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    customerModule?: CustomerModule
+    eventService: EventService | undefined,
+    customerModule: CustomerModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
@@ -156,7 +155,7 @@ export class ChargeModule {
       accountField: 'platform_account',
     });
     this.accountModule = new AccountModule(db);
-    this.customerModule = customerModule || null;
+    this.customerModule = customerModule;
   }
 
   /**
@@ -175,8 +174,8 @@ export class ChargeModule {
 
     this.AssertCreateConstraints(validatedInput);
 
-    if (validatedInput.customer && this.customerModule) {
-      await this.AssertCustomerBelongsToPlatform(
+    if (validatedInput.customer) {
+      await this.customerModule.GetOwnedCustomer(
         validatedInput.customer,
         platformAccountId
       );
@@ -467,8 +466,8 @@ export class ChargeModule {
 
     this.AssertUpdateConstraints(previousCharge, validatedUpdate);
 
-    if (validatedUpdate.customer && this.customerModule) {
-      await this.AssertCustomerBelongsToPlatform(
+    if (validatedUpdate.customer) {
+      await this.customerModule.GetOwnedCustomer(
         validatedUpdate.customer,
         previousCharge.platform_account
       );
@@ -941,16 +940,6 @@ export class ChargeModule {
         `Currency '${currency}' is not supported. Only 'usdc' is accepted.`
       );
     }
-  }
-
-  private async AssertCustomerBelongsToPlatform(
-    customerId: string,
-    platformAccountId: string
-  ): Promise<void> {
-    await Present(this.customerModule, 'The customer module').GetOwnedCustomer(
-      customerId,
-      platformAccountId
-    );
   }
 
   private async AssertConnectedAccount(

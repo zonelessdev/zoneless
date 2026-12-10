@@ -49,14 +49,14 @@ export class InvoiceItemModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<InvoiceItemType>;
-  private readonly customerModule: CustomerModule | null;
-  private readonly priceModule: PriceModule | null;
+  private readonly customerModule: CustomerModule;
+  private readonly priceModule: PriceModule;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    customerModule?: CustomerModule,
-    priceModule?: PriceModule
+    eventService: EventService | undefined,
+    customerModule: CustomerModule,
+    priceModule: PriceModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
@@ -67,8 +67,8 @@ export class InvoiceItemModule {
       urlPath: '/v1/invoiceitems',
       accountField: 'platform_account',
     });
-    this.customerModule = customerModule || null;
-    this.priceModule = priceModule || null;
+    this.customerModule = customerModule;
+    this.priceModule = priceModule;
   }
 
   /**
@@ -81,8 +81,8 @@ export class InvoiceItemModule {
   ): Promise<InvoiceItemType> {
     const validatedInput = ValidateUpdate(CreateInvoiceItemSchema, input);
 
-    if (validatedInput.customer && this.customerModule) {
-      await this.AssertCustomerBelongsToPlatform(
+    if (validatedInput.customer) {
+      await this.customerModule.GetOwnedCustomer(
         validatedInput.customer,
         platformAccountId
       );
@@ -382,7 +382,7 @@ export class InvoiceItemModule {
     );
 
     if (input.pricing?.price) {
-      const price = await this.GetOwnedPrice(
+      const price = await this.priceModule.GetOwnedPrice(
         input.pricing.price,
         platformAccountId
       );
@@ -478,10 +478,6 @@ export class InvoiceItemModule {
       );
     const unitAmountDecimal =
       priceData.unit_amount_decimal ?? String(unitAmount);
-
-    if (!this.priceModule) {
-      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
-    }
 
     // CreatePriceSchema requires a positive amount; free prices skip create.
     if (unitAmount > 0) {
@@ -637,17 +633,6 @@ export class InvoiceItemModule {
       .filter((id): id is string => !!id);
   }
 
-  private async GetOwnedPrice(
-    priceId: string,
-    platformAccountId: string
-  ): Promise<PriceType> {
-    if (!this.priceModule) {
-      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
-    }
-
-    return this.priceModule.GetOwnedPrice(priceId, platformAccountId);
-  }
-
   private AssertSupportedCurrency(currency: string): void {
     if (currency !== 'usdc') {
       throw AppError.From(
@@ -668,16 +653,6 @@ export class InvoiceItemModule {
       ),
       platformAccountId,
       ERRORS.SUBSCRIPTION_NOT_FOUND
-    );
-  }
-
-  private async AssertCustomerBelongsToPlatform(
-    customerId: string,
-    platformAccountId: string
-  ): Promise<void> {
-    await Present(this.customerModule, 'The customer module').GetOwnedCustomer(
-      customerId,
-      platformAccountId
     );
   }
 }

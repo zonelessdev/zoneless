@@ -37,7 +37,6 @@ import { UsageModule } from './modules/Usage';
 import { WebhookEndpointModule } from './modules/WebhookEndpoint';
 
 export const eventService = new EventService(db);
-export const references = new ReferenceExpansions(db);
 
 export const accountModule = new AccountModule(db, eventService);
 export const accountLinkModule = new AccountLinkModule(db);
@@ -75,6 +74,7 @@ export const paymentIntentModule = new PaymentIntentModule(
   customerModule
 );
 export const chargeModule = new ChargeModule(db, eventService, customerModule);
+export const references = new ReferenceExpansions(db, chargeModule);
 export const invoiceItemModule = new InvoiceItemModule(
   db,
   eventService,

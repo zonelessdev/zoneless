@@ -93,18 +93,18 @@ export class CheckoutSessionModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<CheckoutSessionType>;
-  private readonly priceModule: PriceModule | null;
-  private readonly productModule: ProductModule | null;
-  private readonly customerModule: CustomerModule | null;
-  private readonly paymentIntentModule: PaymentIntentModule | null;
+  private readonly priceModule: PriceModule;
+  private readonly productModule: ProductModule;
+  private readonly customerModule: CustomerModule;
+  private readonly paymentIntentModule: PaymentIntentModule;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    priceModule?: PriceModule,
-    productModule?: ProductModule,
-    customerModule?: CustomerModule,
-    paymentIntentModule?: PaymentIntentModule
+    eventService: EventService | undefined,
+    priceModule: PriceModule,
+    productModule: ProductModule,
+    customerModule: CustomerModule,
+    paymentIntentModule: PaymentIntentModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
@@ -115,10 +115,10 @@ export class CheckoutSessionModule {
       urlPath: '/v1/checkout/sessions',
       accountField: 'platform_account',
     });
-    this.priceModule = priceModule || null;
-    this.productModule = productModule || null;
-    this.customerModule = customerModule || null;
-    this.paymentIntentModule = paymentIntentModule || null;
+    this.priceModule = priceModule;
+    this.productModule = productModule;
+    this.customerModule = customerModule;
+    this.paymentIntentModule = paymentIntentModule;
   }
 
   /**
@@ -147,7 +147,7 @@ export class CheckoutSessionModule {
     );
 
     let customerEmail = validatedInput.customer_email;
-    if (validatedInput.customer && this.customerModule) {
+    if (validatedInput.customer) {
       const customer = await this.customerModule.GetOwnedCustomer(
         validatedInput.customer,
         platformAccountId
@@ -172,7 +172,7 @@ export class CheckoutSessionModule {
       options?.payment_link ?? null
     );
 
-    if (session.mode === 'payment' && this.paymentIntentModule) {
+    if (session.mode === 'payment') {
       const paymentIntent = await this.paymentIntentModule.CreatePaymentIntent(
         platformAccountId,
         this.BuildPaymentIntentCreateInput(session, validatedInput)
@@ -575,7 +575,6 @@ export class CheckoutSessionModule {
       const paymentIntentId = ExpandableId(previousSession.payment_intent);
       if (
         paymentIntentId &&
-        this.paymentIntentModule &&
         totals.amount_total !== previousSession.amount_total
       ) {
         await this.paymentIntentModule.UpdatePaymentIntent(paymentIntentId, {
@@ -621,7 +620,7 @@ export class CheckoutSessionModule {
     }
 
     const paymentIntentId = ExpandableId(previousSession.payment_intent);
-    if (paymentIntentId && this.paymentIntentModule) {
+    if (paymentIntentId) {
       await this.paymentIntentModule.CancelPaymentIntent(paymentIntentId, {
         cancellation_reason: 'abandoned',
       });
@@ -1086,10 +1085,6 @@ export class CheckoutSessionModule {
     platformAccountId: string,
     input: { price?: string; price_data?: PriceDataInput }
   ): Promise<PriceType> {
-    if (!this.priceModule) {
-      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
-    }
-
     if (input.price) {
       const price = await this.priceModule.GetOwnedPrice(
         input.price,
@@ -1135,7 +1130,6 @@ export class CheckoutSessionModule {
     if (typeof price.product !== 'string') {
       return price.product?.name ?? null;
     }
-    if (!this.productModule) return null;
     const product = await this.productModule.GetProduct(price.product);
     return product?.name ?? null;
   }

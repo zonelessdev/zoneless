@@ -3,6 +3,8 @@ import { Database } from '../modules/Database';
 import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 import { ExpansionField } from '../utils/Expand';
 import { CreateMockDatabase } from './Setup';
+import { ChargeModule } from '../modules/Charge';
+import { CustomerModule } from '../modules/Customer';
 
 jest.mock('../modules/Database');
 
@@ -77,7 +79,10 @@ describe('ReferenceExpansions', () => {
         ) as never[];
       }
     );
-    references = new ReferenceExpansions(mockDb);
+    references = new ReferenceExpansions(
+      mockDb,
+      new ChargeModule(mockDb, undefined, {} as CustomerModule)
+    );
   });
 
   it('gives a platform its own account and the accounts it is the platform of', async () => {

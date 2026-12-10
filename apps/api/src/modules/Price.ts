@@ -119,12 +119,12 @@ export class PriceModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<PriceType>;
-  private readonly productModule: ProductModule | null;
+  private readonly productModule: ProductModule;
 
   constructor(
     db: Database,
-    eventService?: EventService,
-    productModule?: ProductModule
+    eventService: EventService | undefined,
+    productModule: ProductModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
@@ -135,7 +135,7 @@ export class PriceModule {
       urlPath: '/v1/prices',
       accountField: 'platform_account',
     });
-    this.productModule = productModule || null;
+    this.productModule = productModule;
   }
 
   /**
@@ -214,7 +214,7 @@ export class PriceModule {
     skipProductCheck: boolean
   ): Promise<string> {
     if (input.product_data) {
-      const product = await this.RequireProductModule().CreateProduct(
+      const product = await this.productModule.CreateProduct(
         platformAccountId,
         input.product_data
       );
@@ -229,7 +229,7 @@ export class PriceModule {
     // A price created with its product names one that is not saved yet.
     if (skipProductCheck) return input.product;
 
-    const product = await this.RequireProductModule().GetOwnedProduct(
+    const product = await this.productModule.GetOwnedProduct(
       input.product,
       platformAccountId
     );
@@ -309,16 +309,6 @@ export class PriceModule {
         );
       }
     }
-  }
-
-  private RequireProductModule(): ProductModule {
-    if (!this.productModule) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'ProductModule not configured'
-      );
-    }
-    return this.productModule;
   }
 
   /**
