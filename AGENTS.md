@@ -35,8 +35,8 @@ The run against Stripe needs a test-mode key. Any Stripe account has one, and an
 - Standalone Angular components with signals for state
 - Zod for API request validation
 - Refuse a request with `AppError.From`, which takes an entry of `ERRORS` in [`Errors.ts`](apps/api/src/utils/Errors.ts), then a message of its own if the entry's does not say enough, then Stripe's `code` where Stripe has one
-- Load an object a request names with its module's `GetOwned` method, as in `customerModule.GetOwnedCustomer(id, platformAccountId)`, which refuses one that is missing and one that is another's with the same error. Write that method for a new object with `OwnedByPlatform` or `OwnedByAccount`, both in [`PlatformAccess.ts`](apps/api/src/modules/PlatformAccess.ts), and add it to [`OwnedObjects.spec.ts`](apps/api/src/__tests__/OwnedObjects.spec.ts)
-- A route takes its modules from [`Modules.ts`](apps/api/src/Modules.ts), which builds each one once with everything it needs. Add a new module there, and do not build one in a route. A module takes the modules it needs in its constructor, and none of them is optional
+- Load an object a request names with its module's `GetOwned` method, as in `customerModule.GetOwnedCustomer(id, platformAccountId)`, which refuses one that is missing and one that is another's as not found
+- Add a new module to [`Modules.ts`](apps/api/src/Modules.ts), which builds each one once
 - Unit tests of the API are in [`apps/api/src/__tests__`](apps/api/src/__tests__), a file for each module
 - Reuse styles from the styles folder
 - Remove unused code
@@ -49,7 +49,7 @@ Keep diffs small and focused. Add tests for behaviour you change. Do not produce
 
 To run one file of tests, name it after the project: `npx nx test api Payout.spec`, or `npx nx e2e api-e2e list-cursors.spec`. Do not select tests with `--testPathPattern`: it is ignored, and every test runs. A run that finds no tests fails.
 
-When you change how money moves (checkout, balances, transfers, payouts), run `npx nx e2e api-e2e` and extend [`apps/api-e2e`](apps/api-e2e) to cover the new behaviour. Change a balance within `db.RunTransaction`. It runs its function again when two transactions write the same document at once, so read what the function changes inside it, with the session it is given.
+When you change how money moves (checkout, balances, transfers, payouts), run `npx nx e2e api-e2e` and extend [`apps/api-e2e`](apps/api-e2e) to cover the new behaviour.
 
 The API reads a request body as JSON or as a form, the way Stripe's clients send theirs. A form's values are text, and [`ValidateRequest`](apps/api/src/middleware/ValidateRequest.ts) turns them into what the route's schema says they are, so give a route that reads a body a schema. It reads the parameters of a DELETE from the query string too, where Stripe's clients put them. CI runs the end-to-end tests a second time with every body sent as a form: `E2E_FORM_BODIES=true npx nx e2e api-e2e`.
 
@@ -144,3 +144,7 @@ Call a feature by its `id` in an issue, a pull request and a test, as in `invoic
 
 - Commit messages and PR titles use [Conventional Commits](./CONTRIBUTING.md#commit-messages), for example `feat: add payout failure webhook`. The PR title becomes the squash commit on `main`.
 - Fill out the PR template. In the description, say what changed and why in a sentence or two. Leave out how you did it and the choices you made along the way.
+
+## This file
+
+Add a sentence here only for what an agent cannot learn from the code, or from a check that fails, at the moment it needs it. Before you add one, try a lint rule or a test whose failure says what to do, then a comment on the function. Write a rule that holds from now on, not a record of what a pull request changed. When a rule you add makes an older sentence untrue or unneeded, change or remove that sentence in the same pull request.
