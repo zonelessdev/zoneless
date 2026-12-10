@@ -68,3 +68,35 @@ describe('The default wallet of an account', () => {
     expect(payout.destination).toBe(third.id);
   });
 });
+
+describe('A wallet of an account of another platform', () => {
+  let other: Platform;
+  let theirs: string;
+  let wallet: string;
+  let mine: string;
+
+  beforeAll(async () => {
+    other = await CreatePlatform('External Accounts E2E, the other platform');
+    theirs = await CreatePayableAccount(other.api);
+    const { data } = await other.api.get(
+      `/accounts/${theirs}/external_accounts`
+    );
+    wallet = data.data[0].id;
+
+    const platform = await CreatePlatform('External Accounts E2E, a stranger');
+    mine = `/accounts/${platform.id}/external_accounts/${wallet}`;
+    const Refused = (request: Promise<unknown>) =>
+      expect(request).rejects.toMatchObject({ response: { status: 404 } });
+    await Refused(platform.api.get(mine));
+    await Refused(platform.api.post(mine, { default_for_currency: true }));
+    await Refused(platform.api.delete(mine));
+  });
+
+  it('is still there after a platform that does not own it asked for it by its ID', async () => {
+    const { data } = await other.api.get(
+      `/accounts/${theirs}/external_accounts/${wallet}`
+    );
+
+    expect(data).toMatchObject({ id: wallet, account: theirs });
+  });
+});

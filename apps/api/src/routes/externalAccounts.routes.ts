@@ -207,15 +207,12 @@ router.delete(
       );
     }
 
-    // Platform/master key bypasses ownership check
-    if (!req.user.platform) {
-      if (existingWallet.account !== id) {
-        throw new AppError(
-          ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
-          ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
-          ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
-        );
-      }
+    if (existingWallet.account !== id) {
+      throw new AppError(
+        ERRORS.EXTERNAL_WALLET_NOT_FOUND.message,
+        ERRORS.EXTERNAL_WALLET_NOT_FOUND.status,
+        ERRORS.EXTERNAL_WALLET_NOT_FOUND.type
+      );
     }
 
     Logger.info('Deleting external wallet', { externalAccountId });
