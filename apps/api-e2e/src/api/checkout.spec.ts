@@ -358,3 +358,60 @@ describe('A recurring line item', () => {
     expect(session.amount_total).toBe(1200);
   });
 });
+
+describe('A Checkout Session that is completed five times at the same moment', () => {
+  const AMOUNT = 1700;
+  let platform: Platform;
+  let outcomes: PromiseSettledResult<unknown>[];
+  let id: string;
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Checkout Races E2E');
+    const { data: created } = await platform.api.post('/checkout/sessions', {
+      mode: 'payment',
+      line_items: [
+        {
+          price_data: {
+            currency: 'usdc',
+            unit_amount: AMOUNT,
+            product_data: { name: 'Sextant' },
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: 'https://example.com/thanks',
+    });
+    id = created.id;
+    outcomes = await Promise.allSettled(
+      Array.from({ length: 5 }, () =>
+        platform.api.post(`/test_helpers/checkout/sessions/${id}/complete`, {
+          email: 'buyer@example.com',
+        })
+      )
+    );
+  });
+
+  it('is completed by at least one of the requests', async () => {
+    const { data } = await platform.api.get(`/checkout/sessions/${id}`);
+
+    expect(outcomes.some((outcome) => outcome.status === 'fulfilled')).toBe(
+      true
+    );
+    expect(data).toMatchObject({ status: 'complete', payment_status: 'paid' });
+  });
+
+  it('is put on the balance once', async () => {
+    expect(await GetAvailable(platform.api)).toBe(AMOUNT);
+    expect(await GetLedgerTotal(platform.api)).toBe(AMOUNT);
+  });
+
+  it('has one payment on the ledger', async () => {
+    const { data } = await platform.api.get('/balance_transactions', {
+      params: { limit: 100 },
+    });
+
+    expect(
+      data.data.filter((each: { type: string }) => each.type === 'payment')
+    ).toHaveLength(1);
+  });
+});

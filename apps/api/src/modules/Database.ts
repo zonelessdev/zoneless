@@ -7,6 +7,17 @@ import mongoose, { ClientSession } from 'mongoose';
 import { AssertQueryValue, IsScalar } from '../utils/QueryValue';
 import { QueryParameters, QueryOperators } from '@zoneless/shared-types';
 
+/** True for the error of a write that a unique index refused. */
+export function IsDuplicateKey(error: unknown): boolean {
+  return (error as { code?: number } | null)?.code === 11000;
+}
+
+/**
+ * Where it is written that a thing was done, so that it is done once: a
+ * document for each, with the name of the thing as its ID.
+ */
+export const SETTLED = 'SettledTransactions';
+
 export class Database {
   /**
    * Get a document from MongoDB by ID
@@ -28,6 +39,34 @@ export class Database {
       return doc ? this.StripMongoFields(doc as T) : null;
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Writes a document that no other has the ID of, and says whether it did.
+   * `Set` writes over a document that is there, so two requests that both
+   * mean to be the first can both write. Of two that insert, one is refused.
+   * Within a transaction the refusal is thrown, as it ends the transaction:
+   * see `IsDuplicateKey`.
+   */
+  async Insert(
+    collection: string,
+    documentId: string,
+    data: Record<string, unknown>,
+    session?: ClientSession
+  ): Promise<boolean> {
+    const model = this.GetModel(collection);
+    try {
+      await model.create(
+        [{ ...data, id: documentId }],
+        session ? { session } : {}
+      );
+      return true;
+    } catch (error) {
+      if (!session && IsDuplicateKey(error)) {
+        return false;
+      }
+      throw error;
     }
   }
 
@@ -429,6 +468,7 @@ export class Database {
       'Persons',
       'Prices',
       'Products',
+      'SettledTransactions',
       'SubscriptionItems',
       'Subscriptions',
       'TelemetryConfigs',

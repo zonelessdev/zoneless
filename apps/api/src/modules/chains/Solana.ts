@@ -1586,6 +1586,7 @@ export class Solana {
     let transferredAtomic = 0;
     let payerAddress: string | null = null;
     let memoMatches = false;
+    let memos = 0;
 
     for (const instruction of tx.transaction.message.instructions) {
       if (!('parsed' in instruction)) continue;
@@ -1613,10 +1614,17 @@ export class Solana {
 
       if (instruction.program === 'spl-memo') {
         // Parsed memo instructions expose the memo string directly
+        memos++;
         if (instruction.parsed === expected.checkoutSessionId) {
           memoMatches = true;
         }
       }
+    }
+
+    // A payment names the one session it pays. With the IDs of two sessions
+    // it would pass as the payment of each.
+    if (memos > 1) {
+      memoMatches = false;
     }
 
     const transferredCents = Math.floor(transferredAtomic / 10_000);

@@ -8,7 +8,7 @@
 
 import { ClientSession } from 'mongoose';
 import { Present } from '../utils/Present';
-import { Database } from './Database';
+import { Database, IsDuplicateKey, SETTLED } from './Database';
 import { AccountModule } from './Account';
 import { CheckoutSessionModule } from './CheckoutSession';
 import { ExternalWalletModule } from './ExternalWallet';
@@ -545,6 +545,35 @@ export class CheckoutPaymentModule {
     return this.SanitizeCheckoutSession(session);
   }
 
+  /**
+   * Keeps a transaction for the one session it pays. A transaction can be
+   * found paying a second session only by looking, and of two requests that
+   * look at the same moment both find nothing. Of two that write this, one
+   * is refused.
+   */
+  private async ClaimTransaction(
+    signature: string,
+    sessionId: string
+  ): Promise<void> {
+    const claimed = await this.db.Insert(SETTLED, signature, {
+      object: 'settled_transaction',
+      settles: sessionId,
+      created: Now(),
+    });
+    if (claimed) {
+      return;
+    }
+    const settled = await this.db.Get<{ settles: string }>(SETTLED, signature);
+    // The same session again is a request that is being made a second time.
+    if (settled?.settles !== sessionId) {
+      throw new AppError(
+        'This transaction has already been used for another payment',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+  }
+
   private async ConfirmOneTimePayment(
     session: CheckoutSession,
     signature: string
@@ -587,6 +616,8 @@ export class CheckoutPaymentModule {
         ERRORS.INVALID_REQUEST.type
       );
     }
+
+    await this.ClaimTransaction(signature, session.id);
 
     // Stripe order: charge.succeeded → payment_intent.succeeded →
     // checkout.session.completed.
@@ -1052,10 +1083,8 @@ export class CheckoutPaymentModule {
       paymentIntentId && this.chargeModule
         ? await this.chargeModule.ListByPaymentIntent(paymentIntentId)
         : [];
-    const existing = await this.balanceTransactionModule.FindPayment([
-      session.id,
-      ...charges.map((charge) => charge.id),
-    ]);
+    const sources = [session.id, ...charges.map((charge) => charge.id)];
+    const existing = await this.balanceTransactionModule.FindPayment(sources);
     if (existing) return existing;
 
     // A session is paid once, so one of its charges succeeded.
@@ -1084,31 +1113,59 @@ export class CheckoutPaymentModule {
       });
 
     // The merchant may not have a ledger balance yet (e.g. fresh setup)
-    const balanceData =
-      (await this.balanceModule.GetBalance(merchantAccountId)) ??
-      (await this.balanceModule.CreateBalance(merchantAccountId));
+    if (!(await this.balanceModule.GetBalance(merchantAccountId))) {
+      await this.balanceModule.CreateBalance(merchantAccountId);
+    }
 
-    await this.db.RunTransaction(async (mongoSession: ClientSession) => {
-      await this.db.Set(
-        'BalanceTransactions',
-        balanceTransaction.id,
-        balanceTransaction,
-        mongoSession
-      );
+    try {
+      await this.db.RunTransaction(async (mongoSession: ClientSession) => {
+        // A session is put on the ledger once. A second request for the
+        // same session is refused here, and its transaction ends.
+        await this.db.Insert(
+          SETTLED,
+          `ledger:${session.id}`,
+          {
+            object: 'settled_transaction',
+            settles: balanceTransaction.id,
+            created: timestamp,
+          },
+          mongoSession
+        );
+        await this.db.Set(
+          'BalanceTransactions',
+          balanceTransaction.id,
+          balanceTransaction,
+          mongoSession
+        );
 
-      const updatedBalance = this.balanceModule.UpdateBalance(
-        balanceData,
-        amountCents,
-        balanceTransaction.currency,
-        'available'
-      );
-      await this.db.Update(
-        'Balances',
-        updatedBalance.id,
-        { available: updatedBalance.available },
-        mongoSession
-      );
-    });
+        // Read within the transaction, so that what another request has
+        // done to the balance since is not written over.
+        const balanceData = Present(
+          await this.balanceModule.GetBalance(merchantAccountId, mongoSession),
+          'The balance of the account'
+        );
+        const updatedBalance = this.balanceModule.UpdateBalance(
+          balanceData,
+          amountCents,
+          balanceTransaction.currency,
+          'available'
+        );
+        await this.db.Update(
+          'Balances',
+          updatedBalance.id,
+          { available: updatedBalance.available },
+          mongoSession
+        );
+      });
+    } catch (error) {
+      const recorded = IsDuplicateKey(error)
+        ? await this.balanceTransactionModule.FindPayment(sources)
+        : null;
+      if (!recorded) {
+        throw error;
+      }
+      return recorded;
+    }
 
     Logger.info('Recorded checkout payment on ledger', {
       checkoutSessionId: session.id,

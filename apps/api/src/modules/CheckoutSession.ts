@@ -695,17 +695,34 @@ export class CheckoutSessionModule {
       );
     }
 
-    // The session url is only present while the session is active.
-    await this.db.Update<CheckoutSessionType>('CheckoutSessions', id, {
-      status: 'complete',
-      payment_status: 'paid',
-      url: null,
-      payment_details: paymentDetails,
-      ...(options?.subscription !== undefined
-        ? { subscription: options.subscription }
-        : {}),
-      ...(options?.invoice !== undefined ? { invoice: options.invoice } : {}),
-    });
+    // The session url is only present while the session is active. Only an
+    // open session is completed, in one step, so that of two requests that
+    // both read it as open one completes it.
+    const completed = await this.db.FindOneAndUpdateByFilter(
+      'CheckoutSessions',
+      { id, status: 'open' },
+      {
+        $set: {
+          status: 'complete',
+          payment_status: 'paid',
+          url: null,
+          payment_details: paymentDetails,
+          ...(options?.subscription !== undefined
+            ? { subscription: options.subscription }
+            : {}),
+          ...(options?.invoice !== undefined
+            ? { invoice: options.invoice }
+            : {}),
+        },
+      }
+    );
+    if (!completed) {
+      throw new AppError(
+        'Only Checkout Sessions with an `open` status can be completed',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
 
     const session = await this.GetCheckoutSession(id);
     if (!session) {
