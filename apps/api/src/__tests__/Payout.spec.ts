@@ -211,15 +211,44 @@ describe('PayoutModule', () => {
         .mockResolvedValueOnce(pendingPayout) // GetPayout
         .mockResolvedValue(pendingPayout); // subsequent gets
       mockDb.Find = jest.fn().mockResolvedValue([balance]);
+      mockDb.FindOneAndUpdateByFilter = jest
+        .fn()
+        .mockResolvedValue({ ...pendingPayout, status: 'canceled' });
 
       await module.CancelPayout('po_z_1');
 
-      expect(mockDb.Update).toHaveBeenCalledWith(
+      expect(mockDb.FindOneAndUpdateByFilter).toHaveBeenCalledWith(
         'Payouts',
-        'po_z_1',
-        { status: 'canceled' },
+        { id: 'po_z_1', status: { $in: ['pending'] } },
+        { $set: { status: 'canceled' } },
         expect.anything()
       );
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Balances',
+        'bal_z_1',
+        { available: [{ amount: 1000, currency: 'usdc' }] },
+        expect.anything()
+      );
+    });
+
+    it('should refund nothing when another request took the payout out of pending first', async () => {
+      const pendingPayout = {
+        id: 'po_z_1',
+        object: 'payout',
+        status: 'pending',
+        amount: 1000,
+        currency: 'usdc',
+        account: 'acct_z_1',
+        balance_transaction: 'txn_z_1',
+      } as Payout;
+      // Read as pending, and no longer pending by the time it is moved.
+      mockDb.Get = jest.fn().mockResolvedValue(pendingPayout);
+      mockDb.FindOneAndUpdateByFilter = jest.fn().mockResolvedValue(null);
+
+      await expect(module.CancelPayout('po_z_1')).rejects.toThrow(
+        'no longer pending'
+      );
+      expect(mockDb.Update).not.toHaveBeenCalled();
     });
 
     it('should throw when payout not found', async () => {
