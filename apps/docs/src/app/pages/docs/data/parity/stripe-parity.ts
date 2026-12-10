@@ -11,7 +11,7 @@ export const STRIPE_PARITY: Parity = {
     percent: 8.5,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 110, of: 2389 },
+    checked: { have: 116, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   gapReasons: {
@@ -919,12 +919,76 @@ export const STRIPE_PARITY: Parity = {
           gaps: [
             { text: 'Metered usage is stored and not billed.', reason: 'time' },
           ],
+          behaviours: [
+            {
+              subject:
+                'A price created with transfer_lookup_key and the lookup key of another price',
+              name: 'has the lookup key',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject:
+                'A price created with transfer_lookup_key and the lookup key of another price',
+              name: 'leaves the other price without a lookup key',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject:
+                'A price created with transfer_lookup_key and the lookup key of another price',
+              name: 'is the only price listed for the key',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject: 'A lookup key that a price has',
+              name: 'is refused to a new price that does not ask for its transfer',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject: 'A lookup key that a price has',
+              name: 'is refused to another price updated without asking for its transfer',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject: 'A lookup key that a price has',
+              name: 'can be given again to the price that has it',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject:
+                'A price updated with transfer_lookup_key and the lookup key of another price',
+              name: 'has the lookup key',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject:
+                'A price updated with transfer_lookup_key and the lookup key of another price',
+              name: 'leaves the other price without a lookup key',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject:
+                'A price updated with transfer_lookup_key and the lookup key of another price',
+              name: 'is the only price listed for the key',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+          ],
           endpoints: [
             {
               method: 'GET',
               path: '/v1/prices',
               supported: true,
               parameters: 20,
+              checked: true,
+              checkedParameters: ['lookup_keys', 'lookup_keys[]'],
             },
             {
               method: 'POST',
@@ -936,6 +1000,7 @@ export const STRIPE_PARITY: Parity = {
               checkedParameters: [
                 'billing_scheme',
                 'currency',
+                'lookup_key',
                 'product',
                 'recurring',
                 'recurring.interval',
@@ -944,6 +1009,7 @@ export const STRIPE_PARITY: Parity = {
                 'tiers[].unit_amount',
                 'tiers[].up_to',
                 'tiers_mode',
+                'transfer_lookup_key',
                 'transform_quantity',
                 'transform_quantity.divide_by',
                 'transform_quantity.round',
@@ -955,12 +1021,15 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/prices/{price}',
               supported: true,
               parameters: 2,
+              checked: true,
             },
             {
               method: 'POST',
               path: '/v1/prices/{price}',
               supported: true,
               parameters: 9,
+              checked: true,
+              checkedParameters: ['lookup_key', 'transfer_lookup_key'],
             },
             { method: 'GET', path: '/v1/prices/search', supported: false },
           ],

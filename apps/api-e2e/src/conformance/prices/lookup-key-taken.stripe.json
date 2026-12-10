@@ -1,0 +1,20 @@
+{
+  "checked": "2026-12-10",
+  "hash": "6f63ef09f3d60ade",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": [
+        "currency",
+        "lookup_key",
+        "product",
+        "recurring",
+        "recurring.interval",
+        "unit_amount"
+      ]
+    },
+    { "method": "POST", "path": "/v1/prices/{}", "parameters": ["lookup_key"] },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] }
+  ]
+}

@@ -5,6 +5,7 @@
  * @module Price
  */
 
+import type { ClientSession } from 'mongoose';
 import { Database } from './Database';
 import { EventService } from './EventService';
 import { GenerateId } from '../utils/IdGenerator';
@@ -150,6 +151,10 @@ export class PriceModule {
     skipProductCheck = false
   ): Promise<PriceType> {
     const validatedInput = ValidateUpdate(CreatePriceSchema, input);
+    const formerHolders = await this.LookupKeyHolders(
+      platformAccountId,
+      validatedInput
+    );
 
     const price = this.PriceObject(platformAccountId, {
       ...validatedInput,
@@ -185,7 +190,9 @@ export class PriceModule {
       );
     }
 
-    await this.db.Set('Prices', price.id, price);
+    await this.WriteTakingLookupKey(formerHolders, (...session) =>
+      this.db.Set('Prices', price.id, price, ...session)
+    );
 
     if (this.eventService) {
       await this.eventService.Emit(
@@ -232,6 +239,82 @@ export class PriceModule {
       );
     }
     return product.id;
+  }
+
+  /**
+   * The other prices of the platform that have the lookup key a price asks
+   * for. A key belongs to one price: the request is refused unless it asks
+   * for the key to be transferred from the price that has it.
+   */
+  private async LookupKeyHolders(
+    platformAccountId: string,
+    input: Pick<UpdatePriceInput, 'lookup_key' | 'transfer_lookup_key'>,
+    priceId?: string
+  ): Promise<PriceType[]> {
+    if (!input.lookup_key) return [];
+
+    const prices = await this.db.Query<PriceType>({
+      collection: 'Prices',
+      method: 'READ',
+      parameters: [
+        {
+          key: 'lookup_key',
+          operator: QueryOperators['=='],
+          value: input.lookup_key,
+        },
+        {
+          key: 'platform_account',
+          operator: QueryOperators['=='],
+          value: platformAccountId,
+        },
+      ],
+    });
+    const holders = prices.filter((price) => price.id !== priceId);
+    if (holders.length > 0 && !input.transfer_lookup_key) {
+      throw new AppError(
+        `lookup_key: The price ${holders[0].id} already has this lookup key. Give a key no price has, or set transfer_lookup_key to move it to this price.`,
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
+    }
+    return holders;
+  }
+
+  /**
+   * Writes a price and, in the same transaction, takes its lookup key from
+   * the prices that had it, so that the key is never on two prices.
+   */
+  private async WriteTakingLookupKey(
+    formerHolders: PriceType[],
+    Write: (...session: [ClientSession?]) => Promise<unknown>
+  ): Promise<void> {
+    if (formerHolders.length === 0) {
+      await Write();
+      return;
+    }
+
+    await this.db.RunTransaction(async (session) => {
+      for (const holder of formerHolders) {
+        await this.db.Update<PriceType>(
+          'Prices',
+          holder.id,
+          { lookup_key: null },
+          session
+        );
+      }
+      await Write(session);
+    });
+
+    if (this.eventService) {
+      for (const holder of formerHolders) {
+        await this.eventService.Emit(
+          'price.updated',
+          holder.platform_account,
+          { ...holder, lookup_key: null },
+          { previousAttributes: { lookup_key: holder.lookup_key } }
+        );
+      }
+    }
   }
 
   private RequireProductModule(): ProductModule {
@@ -322,7 +405,15 @@ export class PriceModule {
 
     // The previous state, for the event and to merge metadata into
     const previousPrice = await this.GetPrice(id);
-    const { currency_options, metadata, ...rest } = validatedUpdate;
+    const { currency_options, metadata, transfer_lookup_key, ...rest } =
+      validatedUpdate;
+    const formerHolders = previousPrice
+      ? await this.LookupKeyHolders(
+          previousPrice.platform_account,
+          { lookup_key: rest.lookup_key, transfer_lookup_key },
+          id
+        )
+      : [];
     const updatePayload = {
       ...rest,
       ...(currency_options !== undefined && {
@@ -333,7 +424,9 @@ export class PriceModule {
       }),
     };
 
-    await this.db.Update<PriceType>('Prices', id, updatePayload);
+    await this.WriteTakingLookupKey(formerHolders, (...session) =>
+      this.db.Update<PriceType>('Prices', id, updatePayload, ...session)
+    );
 
     const price = await this.GetPrice(id);
     if (!price) {
