@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import { ExpandableSchema } from './ExpandableSchema';
 
 /**
@@ -24,6 +25,7 @@ export const CreateAccountLinkSchema = z.object({
   refresh_url: z
     .string()
     .url('Refresh URL must be a valid URL')
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .optional()
     .describe(
       "The URL the user will be redirected to if the account link is expired, has been previously visited, or is otherwise invalid. It should generate a new account link with the same parameters and redirect the user to that link's URL."
@@ -31,6 +33,7 @@ export const CreateAccountLinkSchema = z.object({
   return_url: z
     .string()
     .url('Return URL must be a valid URL')
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .optional()
     .describe(
       'The URL that the user will be redirected to upon leaving or completing the linked flow.'

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import { EVENT_TYPES, EventType } from '@zoneless/shared-types';
 import { PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
@@ -29,6 +30,7 @@ export const CreateWebhookEndpointSchema = z.object({
   url: z
     .string()
     .url('URL must be a valid URL')
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .describe(
       'The URL of the webhook endpoint. Must use HTTPS in production; HTTP is allowed in test mode for local development.'
     ),
@@ -66,6 +68,7 @@ export const UpdateWebhookEndpointSchema = z
     url: z
       .string()
       .url('URL must be a valid URL')
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
       .describe('The URL of the webhook endpoint.'),
     enabled_events: z
       .array(z.string())

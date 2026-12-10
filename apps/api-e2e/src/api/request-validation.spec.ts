@@ -69,3 +69,64 @@ describe('A request body that does not fit its endpoint', () => {
     expect(data.object).toBe('billing.run');
   });
 });
+
+describe('A URL that is not the address of a web page', () => {
+  let platform: Platform;
+
+  const refused = { response: { status: 400 } };
+  const Session = (url: string) =>
+    platform.api.post('/checkout/sessions', {
+      mode: 'payment',
+      line_items: [
+        {
+          price_data: {
+            currency: 'usdc',
+            unit_amount: 500,
+            product_data: { name: 'Bookmark' },
+          },
+          quantity: 1,
+        },
+      ],
+      ...(url && { success_url: url }),
+    });
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('URL validation E2E');
+  });
+
+  it.each(['javascript:alert(1)', 'data:text/html,hello', 'ftp://example.com'])(
+    'is refused as where a Checkout Session sends its buyer: %s',
+    async (url) => {
+      await expect(Session(url)).rejects.toMatchObject(refused);
+    }
+  );
+
+  it('is refused as where an account link returns to, and as a webhook endpoint', async () => {
+    const { data: account } = await platform.api.post('/accounts', {
+      type: 'express',
+      country: 'US',
+      email: 'url.validation@example.com',
+    });
+
+    await expect(
+      platform.api.post('/account_links', {
+        account: account.id,
+        type: 'account_onboarding',
+        refresh_url: 'https://example.com/again',
+        return_url: 'javascript:alert(1)',
+      })
+    ).rejects.toMatchObject(refused);
+    await expect(
+      platform.api.post('/webhook_endpoints', {
+        url: 'javascript:alert(1)',
+        enabled_events: ['charge.succeeded'],
+      })
+    ).rejects.toMatchObject(refused);
+  });
+
+  it('leaves an http or https URL as it was', async () => {
+    const { data } = await Session('https://example.com/thanks');
+
+    expect(data.success_url).toBe('https://example.com/thanks');
+  });
+});

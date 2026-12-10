@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
@@ -66,6 +67,7 @@ const CheckoutSessionBrandingImageSchema = z.object({
   url: z
     .string()
     .url()
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .optional()
     .describe('The URL of the image. Used when `type` is `url`.'),
 });
@@ -280,6 +282,7 @@ export const CheckoutSessionAfterCompletionSchema = z
         url: z
           .string()
           .url()
+          .refine(IsHttpUrl, HTTP_URL_MESSAGE)
           .describe(
             'The URL the customer is redirected to after the purchase is complete.'
           ),
@@ -1115,6 +1118,7 @@ const CreateCheckoutSessionBaseSchema = z
     cancel_url: z
       .string()
       .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
       .optional()
       .describe(
         'If set, Checkout displays a back button and customers are directed to this URL if they decide to cancel payment. Not allowed when `ui_mode` is `embedded_page` or `elements`.'
@@ -1281,6 +1285,7 @@ const CreateCheckoutSessionBaseSchema = z
     return_url: z
       .string()
       .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
       .optional()
       .describe(
         'Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer to after they authenticate or cancel their payment.'
@@ -1311,12 +1316,17 @@ const CreateCheckoutSessionBaseSchema = z
       CheckoutSessionSubscriptionDataSchema.optional().describe(
         'A subset of parameters passed to Subscription creation for Checkout Sessions in `subscription` mode.'
       ),
-    success_url: z.string().url().optional().meta({
-      description:
-        'The URL to redirect your customer to after they complete payment successfully.',
-      'x-zoneless-required':
-        'Required unless ui_mode is embedded_page or elements',
-    }),
+    success_url: z
+      .string()
+      .url()
+      .refine(IsHttpUrl, HTTP_URL_MESSAGE)
+      .optional()
+      .meta({
+        description:
+          'The URL to redirect your customer to after they complete payment successfully.',
+        'x-zoneless-required':
+          'Required unless ui_mode is embedded_page or elements',
+      }),
     tax_id_collection: CheckoutSessionTaxIdCollectionSchema.optional().describe(
       'Controls tax ID collection settings for the session.'
     ),

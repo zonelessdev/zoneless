@@ -27,3 +27,4 @@ export * from './TopUpSchema';
 
 export * from './TransferSchema';
 export * from './WebhookEndpointSchema';
+export * from './HttpUrl';

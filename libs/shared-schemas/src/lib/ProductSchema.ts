@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HTTP_URL_MESSAGE, IsHttpUrl } from './HttpUrl';
 import type { MarketingFeature } from '@zoneless/shared-types';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
@@ -107,6 +108,7 @@ const ProductWritableFields = {
   url: z
     .string()
     .url()
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .nullable()
     .optional()
     .describe('A URL of a publicly-accessible webpage for this product.'),
@@ -225,6 +227,7 @@ const ProductFilterFields = {
   url: z
     .string()
     .url()
+    .refine(IsHttpUrl, HTTP_URL_MESSAGE)
     .optional()
     .describe('Only return products with the given URL.'),
 };
