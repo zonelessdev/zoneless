@@ -48,6 +48,35 @@ describe('ListHelper', () => {
     );
   });
 
+  it('refuses a cursor that is an item of another account', async () => {
+    db.Get.mockResolvedValue({ ...ITEMS[1], account: 'acct_2' });
+
+    await expect(
+      helper.List({ account: 'acct_1', startingAfter: 'cus_b' })
+    ).rejects.toThrow('Invalid starting_after ID');
+    expect(db.Query).not.toHaveBeenCalled();
+  });
+
+  it('takes a cursor that is an item of the account', async () => {
+    db.Get.mockResolvedValue({ ...ITEMS[1], account: 'acct_1' });
+
+    await helper.List({ account: 'acct_1', startingAfter: 'cus_b' });
+
+    expect(db.Query).toHaveBeenCalledWith(
+      expect.objectContaining({ startAfter: 'cus_b' })
+    );
+  });
+
+  it('falls back to ten items for a limit that is not a whole number above zero', async () => {
+    for (const limit of [NaN, 0, -5, 2.5]) {
+      await helper.List({ account: 'acct_1', limit });
+    }
+
+    expect(db.Query.mock.calls.map(([query]) => query.limit)).toEqual([
+      11, 11, 11, 11,
+    ]);
+  });
+
   it('reads backwards from ending_before and returns the page in list order', async () => {
     db.Query.mockResolvedValue([ITEMS[1], ITEMS[0]]);
 

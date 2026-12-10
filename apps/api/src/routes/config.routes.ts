@@ -97,8 +97,8 @@ router.get(
     let platformAccount: Account | null = null;
 
     // Priority 1: AccountLink token (for onboarding pages)
-    const token = req.query.token as string;
-    if (token) {
+    const { token } = req.query;
+    if (typeof token === 'string' && token) {
       // Look up the AccountLink (works even if consumed)
       const accountLink = await accountLinkModule.GetAccountLinkByToken(token);
       if (accountLink) {

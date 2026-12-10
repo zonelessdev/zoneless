@@ -4,6 +4,7 @@
  */
 
 import mongoose, { ClientSession } from 'mongoose';
+import { AssertQueryValue, IsScalar } from '../utils/QueryValue';
 import { QueryParameters, QueryOperators } from '@zoneless/shared-types';
 
 export class Database {
@@ -15,6 +16,10 @@ export class Database {
     documentId: string,
     session?: ClientSession
   ): Promise<T | null> {
+    // An ID is text. Anything else that reaches here is no ID of a document.
+    if (typeof documentId !== 'string') {
+      return null;
+    }
     try {
       const model = this.GetModel(collection);
       const query = model.findOne({ id: documentId });
@@ -139,6 +144,11 @@ export class Database {
     value: unknown,
     session?: ClientSession
   ): Promise<T[]> {
+    // Only a plain value is looked for. An object would be read as a
+    // condition, and would match documents the caller did not name.
+    if (!IsScalar(value)) {
+      return [];
+    }
     const model = this.GetModel(collection);
     const query = model.find({ [field]: value });
     if (session) query.session(session);
@@ -323,7 +333,7 @@ export class Database {
   ): Promise<Record<string, unknown>> {
     const orderBy = options.orderBy ?? [];
     const cursor = await this.GetModel(options.collection)
-      .findOne({ id: options.startAfter })
+      .findOne({ id: String(options.startAfter) })
       .lean<Record<string, unknown>>()
       .exec();
     if (!cursor || orderBy.length === 0) {
@@ -357,6 +367,7 @@ export class Database {
     operator: string,
     value: unknown
   ): Record<string, unknown> {
+    AssertQueryValue(field, operator, value);
     switch (operator) {
       case '<':
       case QueryOperators['<']:

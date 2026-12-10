@@ -91,8 +91,10 @@ export class ListHelper<T extends { id: string; created: number }> {
       );
     }
 
-    // Cap limit at 100
-    const effectiveLimit = Math.min(limit, 100);
+    // Cap limit at 100. What is not a whole number above zero, as a limit
+    // read from `?limit=abc` is not, would leave the query with no limit.
+    const effectiveLimit =
+      Number.isInteger(limit) && limit > 0 ? Math.min(limit, 100) : 10;
 
     // Paging backwards reads the list in reverse from the cursor. The page
     // is put back into the list's order before it is returned.
@@ -127,7 +129,16 @@ export class ListHelper<T extends { id: string; created: number }> {
     // Handle cursor pagination
     const cursor = startingAfter ?? endingBefore;
     if (cursor) {
-      if (!(await this.db.Get<T>(this.config.collection, cursor))) {
+      // The cursor has to be an item of the list it is a cursor of. One of
+      // another account would say, by being accepted, that its ID exists.
+      const item = await this.db.Get<Record<string, unknown>>(
+        this.config.collection,
+        cursor
+      );
+      const inList =
+        item !== null &&
+        (!account || item[this.config.accountField] === account);
+      if (!inList) {
         throw new Error(
           `Invalid ${startingAfter ? 'starting_after' : 'ending_before'} ID`
         );
