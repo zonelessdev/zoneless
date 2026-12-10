@@ -333,6 +333,16 @@ router.post(
     const accountId = req.params.id;
     const isPlatformRequest = !!req.user.platform;
 
+    // What a platform keeps on an account in `metadata` is the platform's:
+    // the account, signed in to itself, does not change it.
+    if (!isPlatformRequest && req.body.metadata !== undefined) {
+      throw new AppError(
+        ERRORS.PERMISSION_DENIED.message,
+        ERRORS.PERMISSION_DENIED.status,
+        ERRORS.PERMISSION_DENIED.type
+      );
+    }
+
     Logger.info('Updating account', {
       accountId,
       fields: Object.keys(req.body),
