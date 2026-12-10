@@ -8,6 +8,8 @@
 import { Database } from './Database';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
+import { AppError } from '../utils/AppError';
+import { ERRORS } from '../utils/Errors';
 import {
   Event,
   EventDataObject,
@@ -265,11 +267,19 @@ export class EventModule {
    */
   private ValidateTypeOptions(type?: string, types?: string[]): void {
     if (type && types) {
-      throw new Error('You may pass either type or types, but not both.');
+      throw new AppError(
+        'You may pass either type or types, but not both.',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
     }
 
     if (types && types.length > 20) {
-      throw new Error('types array cannot contain more than 20 items.');
+      throw new AppError(
+        'types array cannot contain more than 20 items.',
+        ERRORS.INVALID_REQUEST.status,
+        ERRORS.INVALID_REQUEST.type
+      );
     }
   }
 

@@ -106,39 +106,19 @@ router.get(
       types,
     });
 
-    try {
-      // Query events directly by platform_account
-      const result = await eventModule.ListEventsByPlatform({
-        platformAccount: platformAccountId,
-        limit,
-        startingAfter,
-        endingBefore,
-        created,
-        relatedObject,
-        type,
-        types,
-      });
+    // Query events directly by platform_account
+    const result = await eventModule.ListEventsByPlatform({
+      platformAccount: platformAccountId,
+      limit,
+      startingAfter,
+      endingBefore,
+      created,
+      relatedObject,
+      type,
+      types,
+    });
 
-      res.json(result);
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-
-      if (
-        message ===
-          'You cannot parameterize both starting_after and ending_before.' ||
-        message === 'Invalid starting_after ID' ||
-        message === 'Invalid ending_before ID' ||
-        message === 'You may pass either type or types, but not both.' ||
-        message === 'types array cannot contain more than 20 items.'
-      ) {
-        throw new AppError(
-          message,
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
-      }
-      throw error;
-    }
+    res.json(result);
   })
 );
 
