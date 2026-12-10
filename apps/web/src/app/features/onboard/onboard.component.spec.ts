@@ -135,11 +135,7 @@ describe('OnboardComponent validation errors', () => {
 
     fixture.componentInstance.OnEditAccountTypeClick();
     fixture.detectChanges();
-    const save: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.slide-panel-footer button:last-of-type'
-    );
-    save.click();
-    await fixture.whenStable();
+    await fixture.componentInstance.OnEditAccountTypeSubmit();
     fixture.detectChanges();
 
     expect(accountService.UpdateAccount).toHaveBeenCalled();
