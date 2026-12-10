@@ -171,6 +171,12 @@ const RPC_DELAY_MS = 2000;
 // Confirmation polling should be snappy — not the deposit-scan delay.
 const CONFIRM_POLL_MS = 400;
 const CONFIRM_MAX_ATTEMPTS = 75; // ~30s at 400ms
+// A transaction can land only in the blocks its blockhash is good for.
+const BLOCKHASH_LIFETIME_BLOCKS = 150;
+// How often the wait asks whether those blocks have passed: every ~2s.
+const EXPIRY_CHECK_EVERY = 5;
+// The longest a transaction is waited for: ~3 min, should blocks come slowly.
+const EXPIRY_MAX_ATTEMPTS = 450;
 const MAX_RETRIES = 3;
 const INITIAL_RETRY_DELAY_MS = 2000;
 // An RPC node that is a slot or two behind catches up within this window.
@@ -471,7 +477,10 @@ export class Solana {
       const signature = await this.SendRawTransaction(transactionBuffer);
 
       // Poll via HTTP — confirmTransaction's websocket path hangs on many RPCs.
-      const confirmed = await this.WaitForSignatureConfirmation(signature);
+      const confirmed = await this.WaitForSignatureConfirmation(
+        signature,
+        await this.ExpiryHeight()
+      );
       if (!confirmed.ok) {
         return {
           signature,
@@ -547,27 +556,85 @@ export class Solana {
     }
   }
 
-  private async WaitForSignatureConfirmation(
-    signature: string
-  ): Promise<{ ok: boolean; failure_message?: string }> {
-    for (let attempt = 0; attempt < CONFIRM_MAX_ATTEMPTS; attempt++) {
-      const statuses = await this.WithRetry(() =>
-        this.connection.getSignatureStatuses([signature], {
-          searchTransactionHistory: true,
-        })
+  /**
+   * The height of the chain past which a transaction sent now cannot land:
+   * its blockhash is no newer than the latest block. Undefined when the
+   * node does not say.
+   */
+  private async ExpiryHeight(): Promise<number | undefined> {
+    try {
+      return (
+        (await this.connection.getBlockHeight('confirmed')) +
+        BLOCKHASH_LIFETIME_BLOCKS
       );
-      const status = statuses?.value?.[0];
-      if (status?.err) {
-        return {
-          ok: false,
-          failure_message: `Transaction failed: ${JSON.stringify(status.err)}`,
-        };
-      }
-      if (
-        status?.confirmationStatus === 'confirmed' ||
-        status?.confirmationStatus === 'finalized'
-      ) {
-        return { ok: true };
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Whether a transaction landed or failed, or null while the chain has neither. */
+  private async SignatureOutcome(
+    signature: string
+  ): Promise<{ ok: boolean; failure_message?: string } | null> {
+    const statuses = await this.WithRetry(() =>
+      this.connection.getSignatureStatuses([signature], {
+        searchTransactionHistory: true,
+      })
+    );
+    const status = statuses?.value?.[0];
+    if (status?.err) {
+      return {
+        ok: false,
+        failure_message: `Transaction failed: ${JSON.stringify(status.err)}`,
+      };
+    }
+    if (
+      status?.confirmationStatus === 'confirmed' ||
+      status?.confirmationStatus === 'finalized'
+    ) {
+      return { ok: true };
+    }
+    return null;
+  }
+
+  /**
+   * Waits for a transaction to land or to fail. Given `expiryHeight`, it
+   * waits until the chain has finalized past that height: a transaction that
+   * has not landed by then never will, so it is safe to call it failed.
+   * Without, it waits about thirty seconds, and a transaction it gives up
+   * on may still land.
+   */
+  private async WaitForSignatureConfirmation(
+    signature: string,
+    expiryHeight?: number
+  ): Promise<{ ok: boolean; failure_message?: string }> {
+    const attempts =
+      expiryHeight === undefined ? CONFIRM_MAX_ATTEMPTS : EXPIRY_MAX_ATTEMPTS;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      try {
+        const outcome = await this.SignatureOutcome(signature);
+        if (outcome) {
+          return outcome;
+        }
+        if (
+          expiryHeight !== undefined &&
+          attempt % EXPIRY_CHECK_EVERY === EXPIRY_CHECK_EVERY - 1 &&
+          (await this.connection.getBlockHeight('finalized')) > expiryHeight
+        ) {
+          // It may have landed in the last block that could take it.
+          return (
+            (await this.SignatureOutcome(signature)) ?? {
+              ok: false,
+              failure_message: 'Transaction expired before it was confirmed',
+            }
+          );
+        }
+      } catch (error) {
+        // A node that does not answer says nothing of the transaction.
+        console.log(
+          `[Solana] Could not read the status of ${signature}, asking again:`,
+          error instanceof Error ? error.message : error
+        );
       }
       await Sleep(CONFIRM_POLL_MS);
     }
