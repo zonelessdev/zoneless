@@ -6,7 +6,7 @@ import type { PopupMenuAction } from '../../../../shared';
 import type { SubscriptionCancelMode } from '../components/subscription-cancel-modal/subscription-cancel-modal.component';
 import { IsSubscriptionCancelingAtPeriodEnd } from '../util/subscription-display';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type SubscriptionActionEvent =
   | { type: 'updated'; subscription: Subscription }

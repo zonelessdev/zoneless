@@ -8,7 +8,7 @@ import {
   UpdateProductInput,
 } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type ProductActionEvent =
   | { type: 'created'; product: Product }

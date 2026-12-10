@@ -3,7 +3,7 @@ import type { Invoice } from '@zoneless/shared-types';
 import { Subject } from 'rxjs';
 import { InvoiceService } from '../../../../data';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type InvoiceActionEvent = {
   type: 'updated';
