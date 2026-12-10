@@ -65,40 +65,6 @@ export function CanAccessAccount(
 }
 
 /**
- * Checks if a user account can access a resource owned by another account.
- *
- * @param userAccountId - The requesting user's account ID
- * @param resourceOwnerAccount - The account that owns the resource
- * @returns True if access is allowed
- */
-export function CanAccessResource(
-  userAccountId: string,
-  resourceOwnerAccount: AccountType
-): boolean {
-  return CanAccessAccount(userAccountId, resourceOwnerAccount);
-}
-
-/**
- * Checks if a user account has platform-level access over another account.
- * This is true if the user IS the platform that owns the target account
- * (and the target is not the platform itself).
- *
- * @param userAccountId - The requesting user's account ID
- * @param targetAccount - The target account
- * @returns True if the user is the platform owner of a connected account
- */
-export function IsPlatformOwner(
-  userAccountId: string,
-  targetAccount: AccountType
-): boolean {
-  // User owns target if target's platform is the user AND target is not the user itself
-  return (
-    targetAccount.platform_account === userAccountId &&
-    targetAccount.id !== userAccountId
-  );
-}
-
-/**
  * The object, when the platform owns it. One that is missing and one that
  * another platform owns are refused with the same error, so the answer does
  * not say which IDs exist.

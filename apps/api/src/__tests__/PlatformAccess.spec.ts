@@ -2,7 +2,6 @@ import {
   IsPlatformAccount,
   GetPlatformAccountId,
   CanAccessAccount,
-  IsPlatformOwner,
   OwnedByAccount,
   OwnedByPlatform,
 } from '../modules/PlatformAccess';
@@ -71,23 +70,6 @@ describe('PlatformAccess', () => {
     it('should deny connected accounts from accessing the platform', () => {
       const platform = MakeAccount('acct_z_platform', 'acct_z_platform');
       expect(CanAccessAccount('acct_z_seller', platform)).toBe(false);
-    });
-  });
-
-  describe('IsPlatformOwner', () => {
-    it('should return true when user is the owning platform', () => {
-      const connected = MakeAccount('acct_z_seller', 'acct_z_platform');
-      expect(IsPlatformOwner('acct_z_platform', connected)).toBe(true);
-    });
-
-    it('should return false for self-ownership (platform accessing itself)', () => {
-      const platform = MakeAccount('acct_z_platform', 'acct_z_platform');
-      expect(IsPlatformOwner('acct_z_platform', platform)).toBe(false);
-    });
-
-    it('should return false for unrelated accounts', () => {
-      const connected = MakeAccount('acct_z_seller', 'acct_z_platform');
-      expect(IsPlatformOwner('acct_z_other', connected)).toBe(false);
     });
   });
 
