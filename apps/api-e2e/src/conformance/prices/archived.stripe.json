@@ -1,0 +1,17 @@
+{
+  "checked": "2026-12-10",
+  "hash": "2eac3281d00c55ec",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": ["currency", "product", "unit_amount"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/prices/{}",
+      "parameters": ["active", "nickname"]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] }
+  ]
+}

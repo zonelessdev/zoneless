@@ -362,7 +362,11 @@ export type CreatePriceInput = z.infer<typeof CreatePriceSchema>;
  */
 export const UpdatePriceSchema = z
   .object({
-    active: PriceActiveSchema,
+    // No default: an update that leaves `active` out leaves it as it is.
+    active: z
+      .boolean()
+      .optional()
+      .describe('Whether the price can be used for new purchases.'),
     metadata: MetadataSchema,
     nickname: PriceNicknameSchema,
     tax_behavior: PriceTaxBehaviorSchema,
