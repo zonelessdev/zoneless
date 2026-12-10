@@ -34,7 +34,7 @@ import {
   GetFormBlockingIdentityRequirements,
   IsHttpUrl,
 } from '@zoneless/shared-schemas';
-import { IsBusinessAccount } from '../../utils';
+import { IsBusinessAccount, RunAction } from '../../utils';
 
 enum OnboardStep {
   PERSON = 1,
@@ -93,6 +93,9 @@ export class OnboardComponent implements OnInit {
 
   showPersonErrors: WritableSignal<boolean> = signal(false);
   showWalletErrors: WritableSignal<boolean> = signal(false);
+
+  /** What the API said of the last panel save that failed. */
+  panelError: WritableSignal<string> = signal('');
 
   // Edit panel state
   editPersonPanelOpen: WritableSignal<boolean> = signal(false);
@@ -379,6 +382,7 @@ export class OnboardComponent implements OnInit {
 
   // Edit Person Panel
   OnEditPersonClick(): void {
+    this.panelError.set('');
     this.editPersonShowErrors.set(false);
     this.editPersonPanelOpen.set(true);
   }
@@ -401,21 +405,16 @@ export class OnboardComponent implements OnInit {
     const person = this.personService.person();
     if (!account || !person) return;
 
-    this.editPersonLoading.set(true);
-
-    try {
+    await RunAction(this.editPersonLoading, this.panelError, async () => {
       const updateData = this.editPersonForm.GetUpdateData();
       await this.personService.UpdatePerson(account.id, person.id, updateData);
       this.editPersonPanelOpen.set(false);
       this.editPersonShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update person:', error);
-    } finally {
-      this.editPersonLoading.set(false);
-    }
+    });
   }
 
   OnEditAccountTypeClick(): void {
+    this.panelError.set('');
     this.editAccountTypeShowErrors.set(false);
     this.editAccountTypePanelOpen.set(true);
   }
@@ -437,24 +436,19 @@ export class OnboardComponent implements OnInit {
     const account = this.accountService.account();
     if (!account) return;
 
-    this.editAccountTypeLoading.set(true);
-
-    try {
+    await RunAction(this.editAccountTypeLoading, this.panelError, async () => {
       await this.accountService.UpdateAccount(
         account.id,
         this.editAccountTypeForm.GetUpdateData()
       );
       this.editAccountTypePanelOpen.set(false);
       this.editAccountTypeShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update account type:', error);
-    } finally {
-      this.editAccountTypeLoading.set(false);
-    }
+    });
   }
 
   // Edit Wallet Panel
   OnEditWalletClick(): void {
+    this.panelError.set('');
     this.editWalletShowErrors.set(false);
     this.editWalletPanelOpen.set(true);
   }
@@ -476,9 +470,7 @@ export class OnboardComponent implements OnInit {
     const account = this.accountService.account();
     if (!account) return;
 
-    this.editWalletLoading.set(true);
-
-    try {
+    await RunAction(this.editWalletLoading, this.panelError, async () => {
       const data = this.editWalletForm.GetFormData();
       await this.externalWalletService.SaveExternalWallet(account.id, {
         wallet_address: data.walletAddress,
@@ -489,10 +481,6 @@ export class OnboardComponent implements OnInit {
 
       this.editWalletPanelOpen.set(false);
       this.editWalletShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update wallet:', error);
-    } finally {
-      this.editWalletLoading.set(false);
-    }
+    });
   }
 }

@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { PriceService } from '../../../../data';
 import { CreatePriceInput, UpdatePriceInput } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type PriceActionEvent =
   | { type: 'created'; price: Price }

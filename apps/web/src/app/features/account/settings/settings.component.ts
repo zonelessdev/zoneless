@@ -45,6 +45,7 @@ import {
   NeedsIdentityDocumentRemediation,
 } from '../connected-accounts/util/identity-requirements';
 import { IsRejectedAccountReason } from '@zoneless/shared-schemas';
+import { RunAction } from '../../../utils';
 
 @Component({
   selector: 'app-settings',
@@ -86,6 +87,9 @@ export class SettingsComponent implements OnInit {
   readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly metaService = inject(MetaService);
+
+  /** What the API said of the last panel save that failed. */
+  panelError: WritableSignal<string> = signal('');
 
   // Edit person panel state
   editPersonPanelOpen: WritableSignal<boolean> = signal(false);
@@ -246,6 +250,7 @@ export class SettingsComponent implements OnInit {
 
   // Edit Business Panel
   OnEditBusinessClick(): void {
+    this.panelError.set('');
     this.editBusinessShowErrors.set(false);
     this.editBusinessPanelOpen.set(true);
   }
@@ -267,24 +272,19 @@ export class SettingsComponent implements OnInit {
     const account = this.GetAccount();
     if (!account) return;
 
-    this.editBusinessLoading.set(true);
-
-    try {
+    await RunAction(this.editBusinessLoading, this.panelError, async () => {
       const updateData = this.editBusinessForm.GetUpdateData();
       await this.accountService.UpdateAccount(account.id, updateData);
       this.configService.ClearConfig();
       await this.configService.LoadConfig();
       this.editBusinessPanelOpen.set(false);
       this.editBusinessShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update business details:', error);
-    } finally {
-      this.editBusinessLoading.set(false);
-    }
+    });
   }
 
   // Edit Identity Panel
   OnEditIdentityClick(): void {
+    this.panelError.set('');
     this.editIdentityShowErrors.set(false);
     this.editIdentityPanelOpen.set(true);
   }
@@ -306,21 +306,16 @@ export class SettingsComponent implements OnInit {
     const account = this.GetAccount();
     if (!account) return;
 
-    this.editIdentityLoading.set(true);
-
-    try {
+    await RunAction(this.editIdentityLoading, this.panelError, async () => {
       const updateData = this.editIdentityForm.GetUpdateData();
       await this.accountService.UpdateAccount(account.id, updateData);
       this.editIdentityPanelOpen.set(false);
       this.editIdentityShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update identity settings:', error);
-    } finally {
-      this.editIdentityLoading.set(false);
-    }
+    });
   }
 
   OnEditAccountTypeClick(): void {
+    this.panelError.set('');
     this.editAccountTypeShowErrors.set(false);
     this.editAccountTypePanelOpen.set(true);
   }
@@ -342,24 +337,19 @@ export class SettingsComponent implements OnInit {
     const account = this.GetAccount();
     if (!account) return;
 
-    this.editAccountTypeLoading.set(true);
-
-    try {
+    await RunAction(this.editAccountTypeLoading, this.panelError, async () => {
       await this.accountService.UpdateAccount(
         account.id,
         this.editAccountTypeForm.GetUpdateData()
       );
       this.editAccountTypePanelOpen.set(false);
       this.editAccountTypeShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update account type:', error);
-    } finally {
-      this.editAccountTypeLoading.set(false);
-    }
+    });
   }
 
   // Edit Person Panel
   OnEditPersonClick(): void {
+    this.panelError.set('');
     this.editPersonShowErrors.set(false);
     this.editPersonPanelOpen.set(true);
   }
@@ -382,22 +372,17 @@ export class SettingsComponent implements OnInit {
     const person = this.personService.person();
     if (!account || !person) return;
 
-    this.editPersonLoading.set(true);
-
-    try {
+    await RunAction(this.editPersonLoading, this.panelError, async () => {
       const updateData = this.editPersonForm.GetUpdateData();
       await this.personService.UpdatePerson(account.id, person.id, updateData);
       this.editPersonPanelOpen.set(false);
       this.editPersonShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update person:', error);
-    } finally {
-      this.editPersonLoading.set(false);
-    }
+    });
   }
 
   // Edit Wallet Panel
   OnEditWalletClick(): void {
+    this.panelError.set('');
     this.editWalletShowErrors.set(false);
     this.editWalletPanelOpen.set(true);
   }
@@ -423,9 +408,7 @@ export class SettingsComponent implements OnInit {
     const account = this.GetAccount();
     if (!account) return;
 
-    this.editWalletLoading.set(true);
-
-    try {
+    await RunAction(this.editWalletLoading, this.panelError, async () => {
       const data = this.editWalletForm.GetFormData();
       await this.externalWalletService.SaveExternalWallet(account.id, {
         wallet_address: data.walletAddress,
@@ -436,11 +419,7 @@ export class SettingsComponent implements OnInit {
 
       this.editWalletPanelOpen.set(false);
       this.editWalletShowErrors.set(false);
-    } catch (error) {
-      console.error('Failed to update wallet:', error);
-    } finally {
-      this.editWalletLoading.set(false);
-    }
+    });
   }
 
   GetAccount() {

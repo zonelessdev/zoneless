@@ -127,4 +127,21 @@ describe('OnboardComponent validation errors', () => {
     expect(ErrorMessages()).toEqual(['Please enter a wallet address']);
     expect(externalWalletService.SaveExternalWallet).not.toHaveBeenCalled();
   });
+
+  it('shows in a panel why its save was refused', async () => {
+    accountService.UpdateAccount.mockRejectedValue(
+      new Error('The account type can no longer be changed.')
+    );
+
+    fixture.componentInstance.OnEditAccountTypeClick();
+    fixture.detectChanges();
+    await fixture.componentInstance.OnEditAccountTypeSubmit();
+    fixture.detectChanges();
+
+    expect(accountService.UpdateAccount).toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector('.slide-panel-error')?.textContent
+    ).toContain('The account type can no longer be changed.');
+    expect(fixture.componentInstance.editAccountTypePanelOpen()).toBe(true);
+  });
 });

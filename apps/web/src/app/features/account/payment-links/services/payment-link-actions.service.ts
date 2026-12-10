@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { PaymentLinkService, PriceService } from '../../../../data';
 import { CreatePaymentLinkInput } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type PaymentLinkActionEvent =
   | { type: 'created'; paymentLink: PaymentLink }

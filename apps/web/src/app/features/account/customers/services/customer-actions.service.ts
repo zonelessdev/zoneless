@@ -8,7 +8,7 @@ import {
   UpdateCustomerInput,
 } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type CustomerActionEvent =
   | { type: 'created'; customer: Customer }

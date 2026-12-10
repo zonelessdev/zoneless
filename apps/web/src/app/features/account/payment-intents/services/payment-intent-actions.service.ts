@@ -11,7 +11,7 @@ import {
   FetchAllPages,
 } from '../util/transaction-export';
 import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../util/action';
+import { RunAction } from '../../../../utils';
 
 export type PaymentIntentActionEvent = {
   type: 'updated';
