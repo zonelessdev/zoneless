@@ -13,6 +13,28 @@ Instead, please report them via one of the following methods:
 1. **GitHub Security Advisories**: Use the "Report a vulnerability" button in the Security tab of this repository
 2. **Email**: Contact the maintainers directly
 
+### From the command line
+
+A coding agent, or anyone with [GitHub's CLI](https://cli.github.com), can report in private without the website:
+
+```bash
+gh api repos/zonelessdev/zoneless/security-advisories/reports \
+  -f summary="A short title" \
+  -f description="What is wrong, how to reproduce it, and what it affects"
+```
+
+A maintainer opens a draft advisory instead:
+
+```bash
+gh api repos/zonelessdev/zoneless/security-advisories \
+  -f summary="A short title" \
+  -f description="What is wrong, how to reproduce it, and what it affects" \
+  -f severity=medium \
+  -f "vulnerabilities[][package][ecosystem]=other"
+```
+
+Both are seen by the maintainers alone until an advisory is published.
+
 ### What to Include
 
 Please include the following information in your report:
