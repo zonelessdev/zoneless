@@ -5,10 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { ApiKeyModule } from '../modules/ApiKey';
-import { EventService } from '../modules/EventService';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -16,11 +12,9 @@ import {
   CreateApiKeySchema,
   UpdateApiKeySchema,
 } from '@zoneless/shared-schemas';
+import { apiKeyModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const apiKeyModule = new ApiKeyModule(db, eventService);
 
 /**
  * POST /v1/api_keys

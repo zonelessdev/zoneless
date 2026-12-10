@@ -12,14 +12,10 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { db } from '../modules/Database';
-import { LoginLinkModule } from '../modules/LoginLink';
-import { AccountModule } from '../modules/Account';
 import { RequirePlatform } from '../middleware/Authorization';
+import { accountModule, loginLinkModule } from '../Modules';
 
 const router = express.Router();
-const loginLinkModule = new LoginLinkModule(db);
-const accountModule = new AccountModule(db);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /v1/accounts/:id/login_links - Create a login link

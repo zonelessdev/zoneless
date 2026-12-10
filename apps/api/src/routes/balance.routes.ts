@@ -13,18 +13,13 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 
-import { db } from '../modules/Database';
-import { BalanceModule } from '../modules/Balance';
-import { EventService } from '../modules/EventService';
 import {
   OptionalConnectedAccount,
   RequirePlatform,
 } from '../middleware/Authorization';
+import { balanceModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const balanceModule = new BalanceModule(db, eventService);
 
 /**
  * GET /v1/balance

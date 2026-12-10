@@ -5,22 +5,20 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { BalanceTransactionModule } from '../modules/BalanceTransaction';
-import { AccountModule } from '../modules/Account';
 import { CanAccessAccount } from '../modules/PlatformAccess';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 import { RegisterExpansions } from '../utils/Expand';
 import { OptionalConnectedAccount } from '../middleware/Authorization';
 import { BalanceTransactionType } from '@zoneless/shared-types';
+import {
+  accountModule,
+  balanceTransactionModule,
+  references,
+} from '../Modules';
 
 const router = express.Router();
 
-const balanceTransactionModule = new BalanceTransactionModule(db);
-const accountModule = new AccountModule(db);
-
 RegisterExpansions('balance_transaction', {
-  source: new ReferenceExpansions(db).BalanceTransactionSource('source'),
+  source: references.BalanceTransactionSource('source'),
 });
 
 /**

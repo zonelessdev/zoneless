@@ -52,6 +52,21 @@ export default [
     },
   },
   {
+    // A module a route builds for itself can lack what the others were given.
+    files: ['apps/api/src/routes/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'NewExpression[callee.name=/(Module|EventService|ReferenceExpansions)$/]',
+          message:
+            'Take the module from Modules.ts, which builds each one once.',
+        },
+      ],
+    },
+  },
+  {
     // A test that says a value is there fails when it is not, which is what
     // a test is for, and a mock does not fill the type it stands in for.
     files: ['**/*.spec.ts', '**/__tests__/**/*.ts'],

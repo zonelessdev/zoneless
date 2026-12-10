@@ -5,15 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseOptionalQueryBoolean } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { ProductModule } from '../modules/Product';
-import { PriceModule } from '../modules/Price';
-import { CustomerModule } from '../modules/Customer';
-import { PaymentIntentModule } from '../modules/PaymentIntent';
-import { CheckoutSessionModule } from '../modules/CheckoutSession';
-import { PaymentLinkModule } from '../modules/PaymentLink';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -21,37 +12,10 @@ import {
   CreatePaymentLinkSchema,
   UpdatePaymentLinkSchema,
 } from '@zoneless/shared-schemas';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 import { RegisterExpansions } from '../utils/Expand';
+import { paymentLinkModule, references } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const productModule = new ProductModule(db, eventService);
-const priceModule = new PriceModule(db, eventService, productModule);
-const customerModule = new CustomerModule(db, eventService);
-const paymentIntentModule = new PaymentIntentModule(
-  db,
-  eventService,
-  customerModule
-);
-const checkoutSessionModule = new CheckoutSessionModule(
-  db,
-  eventService,
-  priceModule,
-  productModule,
-  customerModule,
-  paymentIntentModule
-);
-const paymentLinkModule = new PaymentLinkModule(
-  db,
-  eventService,
-  priceModule,
-  productModule,
-  checkoutSessionModule
-);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('payment_link', {
   'automatic_tax.liability.account': references.Account(

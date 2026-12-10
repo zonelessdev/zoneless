@@ -5,14 +5,7 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { AccountModule } from '../modules/Account';
-import { PersonModule } from '../modules/Person';
-import { BalanceModule } from '../modules/Balance';
-import { ExternalWalletModule } from '../modules/ExternalWallet';
-import { LoginLinkModule, ToLoginLinkResponse } from '../modules/LoginLink';
-import { EventService } from '../modules/EventService';
-import { IdentityLiteModule } from '../modules/identity/IdentityLite';
+import { ToLoginLinkResponse } from '../modules/LoginLink';
 import { RedactAccountIdentitySecrets } from '../modules/identity/IdentitySettingsCrypto';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
@@ -31,16 +24,16 @@ import {
 } from '@zoneless/shared-schemas';
 
 import { Account as AccountType } from '@zoneless/shared-types';
+import {
+  accountModule,
+  balanceModule,
+  externalWalletModule,
+  identityLiteModule,
+  loginLinkModule,
+  personModule,
+} from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const accountModule = new AccountModule(db, eventService);
-const personModule = new PersonModule(db, eventService);
-const balanceModule = new BalanceModule(db, eventService);
-const externalWalletModule = new ExternalWalletModule(db);
-const loginLinkModule = new LoginLinkModule(db);
-const identityLiteModule = new IdentityLiteModule(db, eventService);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helper: Populate account with related resources

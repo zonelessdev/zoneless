@@ -3,22 +3,19 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Now } from '../utils/Timestamp';
-import { db } from '../modules/Database';
-import { AccountModule } from '../modules/Account';
-import { AccountLinkModule } from '../modules/AccountLink';
-import { LoginLinkModule } from '../modules/LoginLink';
-import { ApiKeyModule } from '../modules/ApiKey';
 import { GetPlatformAccountId } from '../modules/PlatformAccess';
 import { GetJwtSecret } from '../modules/AppConfig';
 import { SignToken } from '../utils/Token';
 import { RateLimiters } from '../middleware/RateLimiter';
 import { AccountLinkRecord, LoginLinkRecord } from '@zoneless/shared-types';
+import {
+  accountLinkModule,
+  accountModule,
+  apiKeyModule,
+  loginLinkModule,
+} from '../Modules';
 
 const router = express.Router();
-const accountModule = new AccountModule(db);
-const accountLinkModule = new AccountLinkModule(db);
-const loginLinkModule = new LoginLinkModule(db);
-const apiKeyModule = new ApiKeyModule(db);
 
 // Context returned to the frontend after token exchange
 interface ExchangeContext {

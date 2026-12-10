@@ -10,14 +10,11 @@ import { SetupRequest, SetupResponse } from '@zoneless/shared-types';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { Logger } from '../utils/Logger';
-import { db } from '../modules/Database';
-import { SetupModule, ValidateSetupRequest } from '../modules/Setup';
-import { AccountModule } from '../modules/Account';
+import { ValidateSetupRequest } from '../modules/Setup';
 import { IsSingleTenantMode, IsOperatorMode } from '../modules/AppConfig';
+import { accountModule, apiKeyModule, setupModule } from '../Modules';
 
 const router = express.Router();
-const setupModule = new SetupModule(db);
-const accountModule = new AccountModule(db);
 
 /**
  * GET /v1/setup/status
@@ -87,11 +84,9 @@ router.get(
 
     // Try to validate the auth and get account info
     try {
-      const { ApiKeyModule } = await import('../modules/ApiKey');
       const { VerifyToken } = await import('../utils/Token');
       const { GetJwtSecret } = await import('../modules/AppConfig');
 
-      const apiKeyModule = new ApiKeyModule(db);
       let accountId: string | null = null;
 
       if (authHeader.startsWith('Bearer ')) {

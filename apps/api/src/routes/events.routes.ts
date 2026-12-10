@@ -6,12 +6,9 @@ import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseQueryArray } from '../utils/ListHelper';
 import { RequirePlatform } from '../middleware/Authorization';
 
-import { db } from '../modules/Database';
-import { EventModule } from '../modules/Event';
+import { eventModule } from '../Modules';
 
 const router = express.Router();
-
-const eventModule = new EventModule(db);
 
 /**
  * GET /v1/events/:id

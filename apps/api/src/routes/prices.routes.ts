@@ -4,11 +4,6 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { PriceModule } from '../modules/Price';
-import { ProductModule } from '../modules/Product';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -20,12 +15,9 @@ import {
 } from '../utils/ListHelper';
 import { RegisterExpansions } from '../utils/Expand';
 import type { RecurringInterval } from '@zoneless/shared-types';
+import { priceModule, productModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const productModule = new ProductModule(db, eventService); //Pass into price module to enable creating products.
-const priceModule = new PriceModule(db, eventService, productModule);
 
 RegisterExpansions('price', {
   product: {

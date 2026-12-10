@@ -14,22 +14,15 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
 import { db } from '../modules/Database';
-import { TopUpModule } from '../modules/TopUp';
-import { EventService } from '../modules/EventService';
 import { GetTopUpMonitor, TopUpMonitor } from '../modules/TopUpMonitor';
 import { RequirePlatform } from '../middleware/Authorization';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { CreateTopUpSchema, UpdateTopUpSchema } from '@zoneless/shared-schemas';
 import { TopUp as TopUpType } from '@zoneless/shared-types';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
 import { RegisterExpansions } from '../utils/Expand';
+import { references, topUpModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const topUpModule = new TopUpModule(db, eventService);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('topup', {
   balance_transaction: references.BalanceTransaction('balance_transaction'),

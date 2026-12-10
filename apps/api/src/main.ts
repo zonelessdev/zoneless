@@ -29,8 +29,7 @@ import {
   GetTelemetryMonitor,
   TelemetryMonitor,
 } from './modules/TelemetryMonitor';
-import { AccountModule } from './modules/Account';
-import { ExternalWalletModule } from './modules/ExternalWallet';
+import { accountModule, externalWalletModule } from './Modules';
 
 // Get app config (secrets will be empty until InitializeAppConfig is called)
 const appConfig = GetAppConfig();
@@ -128,9 +127,6 @@ function LogSecurityWarnings(): void {
  * Used to determine if TopUp monitor should start.
  */
 async function GetPlatformWalletCount(): Promise<number> {
-  const accountModule = new AccountModule(db);
-  const externalWalletModule = new ExternalWalletModule(db);
-
   const platformAccounts = await accountModule.GetPlatformAccounts();
 
   let walletCount = 0;

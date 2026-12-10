@@ -9,11 +9,6 @@ import {
   ParseQueryArray,
 } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { ProductModule } from '../modules/Product';
-import { PriceModule } from '../modules/Price';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -22,12 +17,9 @@ import {
   UpdateProductSchema,
 } from '@zoneless/shared-schemas';
 import { RegisterExpansions } from '../utils/Expand';
+import { priceModule, productModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const priceModule = new PriceModule(db, eventService); //Pass into product module to enable creating prices.
-const productModule = new ProductModule(db, eventService, priceModule);
 
 RegisterExpansions('product', {
   default_price: {

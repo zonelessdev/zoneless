@@ -5,11 +5,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { AccountModule } from '../modules/Account';
-import { EventService } from '../modules/EventService';
-import { IdentityVerificationSessionModule } from '../modules/IdentityVerificationSession';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -17,12 +12,9 @@ import {
   CreateIdentityVerificationSessionSchema,
   UpdateIdentityVerificationSessionSchema,
 } from '@zoneless/shared-schemas';
+import { accountModule, sessionModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const sessionModule = new IdentityVerificationSessionModule(db, eventService);
-const accountModule = new AccountModule(db);
 
 /**
  * POST /v1/identity/verification_sessions

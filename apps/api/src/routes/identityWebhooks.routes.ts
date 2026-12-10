@@ -2,14 +2,9 @@ import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { Logger } from '../utils/Logger';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { IdentityVerificationSessionModule } from '../modules/IdentityVerificationSession';
+import { sessionModule } from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const sessionModule = new IdentityVerificationSessionModule(db, eventService);
 
 /**
  * POST /v1/identity/webhooks/didit

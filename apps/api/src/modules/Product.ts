@@ -33,7 +33,7 @@ export class ProductModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly listHelper: ListHelper<ProductType>;
-  private readonly priceModule: PriceModule | null;
+  private priceModule: PriceModule | null;
 
   constructor(
     db: Database,
@@ -50,6 +50,14 @@ export class ProductModule {
       accountField: 'platform_account',
     });
     this.priceModule = priceModule || null;
+  }
+
+  /**
+   * Products and prices each need the other, so the one that is built first
+   * is given the other here.
+   */
+  UsePriceModule(priceModule: PriceModule): void {
+    this.priceModule = priceModule;
   }
 
   /**

@@ -32,20 +32,18 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { SignToken } from '../utils/Token';
 import { db } from '../modules/Database';
-import { SetupModule, ValidateSetupRequest } from '../modules/Setup';
-import { AccountModule } from '../modules/Account';
-import { ApiKeyModule } from '../modules/ApiKey';
-import { EventService } from '../modules/EventService';
-import { UsageModule } from '../modules/Usage';
+import { ValidateSetupRequest } from '../modules/Setup';
 import { IsPlatformAccount } from '../modules/PlatformAccess';
 import { GetAppConfig, GetJwtSecret } from '../modules/AppConfig';
 import { ValidateOperatorKey } from '../middleware/OperatorMiddleware';
+import {
+  accountModule,
+  apiKeyModule,
+  setupModule,
+  usageModule,
+} from '../Modules';
 
 const router = express.Router();
-const setupModule = new SetupModule(db);
-const accountModule = new AccountModule(db);
-const usageModule = new UsageModule(db);
-const apiKeyModule = new ApiKeyModule(db, new EventService(db));
 
 // Login links minted by the operator use the same session lifetime as setup
 const LOGIN_TOKEN_DURATION = '7d';

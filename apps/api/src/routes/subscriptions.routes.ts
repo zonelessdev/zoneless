@@ -14,17 +14,6 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
 
-import { db } from '../modules/Database';
-import { EventService } from '../modules/EventService';
-import { CustomerModule } from '../modules/Customer';
-import { PriceModule } from '../modules/Price';
-import { ProductModule } from '../modules/Product';
-import { InvoiceItemModule } from '../modules/InvoiceItem';
-import { InvoiceModule } from '../modules/Invoice';
-import { SubscriptionModule } from '../modules/Subscription';
-import { PaymentIntentModule } from '../modules/PaymentIntent';
-import { ChargeModule } from '../modules/Charge';
-
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
@@ -37,44 +26,15 @@ import {
 } from '@zoneless/shared-schemas';
 import { Subscription } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
-import { ReferenceExpansions } from '../modules/ReferenceExpansions';
+import {
+  customerModule,
+  invoiceModule,
+  priceModule,
+  references,
+  subscriptionModule,
+} from '../Modules';
 
 const router = express.Router();
-
-const eventService = new EventService(db);
-const customerModule = new CustomerModule(db, eventService);
-const productModule = new ProductModule(db, eventService);
-const priceModule = new PriceModule(db, eventService, productModule);
-const paymentIntentModule = new PaymentIntentModule(
-  db,
-  eventService,
-  customerModule
-);
-const chargeModule = new ChargeModule(db, eventService, customerModule);
-const invoiceItemModule = new InvoiceItemModule(
-  db,
-  eventService,
-  customerModule,
-  priceModule
-);
-const invoiceModule = new InvoiceModule(
-  db,
-  eventService,
-  customerModule,
-  invoiceItemModule,
-  paymentIntentModule,
-  chargeModule,
-  priceModule
-);
-const subscriptionModule = new SubscriptionModule(
-  db,
-  eventService,
-  customerModule,
-  priceModule,
-  invoiceModule
-);
-
-const references = new ReferenceExpansions(db);
 
 RegisterExpansions('subscription', {
   'automatic_tax.liability.account': references.Account(
