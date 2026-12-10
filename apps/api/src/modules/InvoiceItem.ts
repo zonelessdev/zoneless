@@ -87,6 +87,13 @@ export class InvoiceItemModule {
       );
     }
 
+    if (validatedInput.subscription) {
+      await this.AssertSubscriptionBelongsToPlatform(
+        validatedInput.subscription,
+        platformAccountId
+      );
+    }
+
     if (validatedInput.currency) {
       this.AssertSupportedCurrency(validatedInput.currency);
     }
@@ -660,6 +667,23 @@ export class InvoiceItemModule {
         `Currency '${currency}' is not supported. Only 'usdc' is accepted.`,
         ERRORS.INVALID_REQUEST.status,
         ERRORS.INVALID_REQUEST.type
+      );
+    }
+  }
+
+  private async AssertSubscriptionBelongsToPlatform(
+    subscriptionId: string,
+    platformAccountId: string
+  ): Promise<void> {
+    const subscription = await this.db.Get<{ platform_account: string }>(
+      'Subscriptions',
+      subscriptionId
+    );
+    if (subscription?.platform_account !== platformAccountId) {
+      throw new AppError(
+        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
+        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
+        ERRORS.SUBSCRIPTION_NOT_FOUND.type
       );
     }
   }

@@ -231,7 +231,7 @@ export class PriceModule {
     if (skipProductCheck) return input.product;
 
     const product = await this.RequireProductModule().GetProduct(input.product);
-    if (!product) {
+    if (!product || product.platform_account !== platformAccountId) {
       throw new AppError(
         ERRORS.PRODUCT_NOT_FOUND.message,
         ERRORS.PRODUCT_NOT_FOUND.status,

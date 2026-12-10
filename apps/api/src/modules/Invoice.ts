@@ -169,6 +169,13 @@ export class InvoiceModule {
         Present(validatedInput.customer, 'The customer of the invoice'),
         platformAccountId
       );
+      if (validatedInput.subscription) {
+        await this.RequireSubscriptionOf(
+          validatedInput.subscription,
+          platformAccountId,
+          customer.id
+        );
+      }
       invoice = this.InvoiceObject(platformAccountId, validatedInput, customer);
 
       const behavior =
@@ -1383,6 +1390,34 @@ export class InvoiceModule {
     }
   }
 
+  /**
+   * The subscription an invoice names. It has to be one of the platform,
+   * and of the customer where one is given: collecting an invoice takes
+   * payment under the subscription it names.
+   */
+  private async RequireSubscriptionOf(
+    id: string,
+    platformAccountId: string,
+    customerId?: string
+  ): Promise<SubscriptionType> {
+    const subscription = await this.db.Get<SubscriptionType>(
+      'Subscriptions',
+      id
+    );
+    if (
+      !subscription ||
+      subscription.platform_account !== platformAccountId ||
+      (customerId && ExpandableId(subscription.customer) !== customerId)
+    ) {
+      throw new AppError(
+        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
+        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
+        ERRORS.SUBSCRIPTION_NOT_FOUND.type
+      );
+    }
+    return subscription;
+  }
+
   private async RequireInvoice(id: string): Promise<InvoiceType> {
     const invoice = await this.GetInvoice(id);
     if (!invoice) {
@@ -1723,17 +1758,10 @@ export class InvoiceModule {
       );
     }
 
-    const subscription = await this.db.Get<SubscriptionType>(
-      'Subscriptions',
-      subscriptionId
+    const subscription = await this.RequireSubscriptionOf(
+      subscriptionId,
+      invoice.platform_account
     );
-    if (!subscription) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
-    }
 
     if (!subscription.subscription_delegation_pda) {
       throw new Error(
