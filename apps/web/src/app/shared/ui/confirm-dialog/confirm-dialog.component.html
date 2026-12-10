@@ -5,12 +5,11 @@
   [submitLabel]="confirmLabel"
   [closeLabel]="cancelLabel"
   [destructive]="destructive"
+  [error]="error"
   (closed)="cancelled.emit()"
   (submitted)="confirmed.emit()"
 >
   @if (description) {
   <p class="dialog-description">{{ description }}</p>
-  } @if (error) {
-  <p class="dialog-error">{{ error }}</p>
   }
 </app-modal>

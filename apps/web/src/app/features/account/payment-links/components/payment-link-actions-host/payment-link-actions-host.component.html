@@ -113,6 +113,7 @@
   description="Customers will no longer be able to pay with this link. You can reactivate it later."
   confirmLabel="Deactivate"
   [loading]="actions.deactivating()"
+  [error]="actions.actionError()"
   [destructive]="true"
   (confirmed)="actions.ConfirmDeactivate()"
   (cancelled)="actions.deactivateDialogOpen.set(false)"
@@ -124,6 +125,7 @@
   description="Customers will be able to pay with this link again."
   confirmLabel="Activate"
   [loading]="actions.activating()"
+  [error]="actions.actionError()"
   (confirmed)="actions.ConfirmActivate()"
   (cancelled)="actions.activateDialogOpen.set(false)"
 ></app-confirm-dialog>
@@ -131,6 +133,7 @@
 <app-metadata-edit-modal
   [isOpen]="actions.metadataDialogOpen()"
   [loading]="actions.metadataSaving()"
+  [error]="actions.actionError()"
   title="Edit metadata"
   [metadata]="actions.metadataDraft()"
   (formChange)="actions.OnMetadataChange($event)"

@@ -23,6 +23,8 @@ export class MetadataEditModalComponent {
 
   @Input() isOpen = false;
 
+  @Input() error = '';
+
   @Output() confirmed = new EventEmitter<void>();
 
   @Output() cancelled = new EventEmitter<void>();

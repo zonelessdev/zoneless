@@ -6,6 +6,7 @@ import type { PopupMenuAction } from '../../../../shared';
 import type { SubscriptionCancelMode } from '../components/subscription-cancel-modal/subscription-cancel-modal.component';
 import { IsSubscriptionCancelingAtPeriodEnd } from '../util/subscription-display';
 import { MetadataUpdate } from '../../util/metadata';
+import { RunAction } from '../../util/action';
 
 export type SubscriptionActionEvent =
   | { type: 'updated'; subscription: Subscription }
@@ -14,6 +15,9 @@ export type SubscriptionActionEvent =
 @Injectable()
 export class SubscriptionActionsService {
   private readonly subscriptionService = inject(SubscriptionService);
+
+  /** What the API said of the last panel or dialog action that failed. */
+  actionError: WritableSignal<string> = signal('');
 
   metadataDialogOpen: WritableSignal<boolean> = signal(false);
   metadataSaving: WritableSignal<boolean> = signal(false);
@@ -59,6 +63,7 @@ export class SubscriptionActionsService {
   }
 
   OpenEditMetadata(subscription: Subscription): void {
+    this.actionError.set('');
     this.metadataTarget.set(subscription);
     this.metadataDraft.set({ ...(subscription.metadata ?? {}) });
     this.metadataDialogOpen.set(true);
@@ -71,8 +76,7 @@ export class SubscriptionActionsService {
   async ConfirmEditMetadata(): Promise<void> {
     const subscription = this.metadataTarget();
     if (!subscription) return;
-    this.metadataSaving.set(true);
-    try {
+    await RunAction(this.metadataSaving, this.actionError, async () => {
       const updated = await this.subscriptionService.UpdateSubscription(
         subscription.id,
         {
@@ -81,12 +85,11 @@ export class SubscriptionActionsService {
       );
       this.events$.next({ type: 'updated', subscription: updated });
       this.metadataDialogOpen.set(false);
-    } finally {
-      this.metadataSaving.set(false);
-    }
+    });
   }
 
   OpenCancel(subscription: Subscription): void {
+    this.actionError.set('');
     this.cancelTarget.set(subscription);
     this.cancelDialogOpen.set(true);
   }
@@ -108,8 +111,7 @@ export class SubscriptionActionsService {
   async ConfirmCancel(mode: SubscriptionCancelMode): Promise<void> {
     const subscription = this.cancelTarget();
     if (!subscription) return;
-    this.cancelSaving.set(true);
-    try {
+    await RunAction(this.cancelSaving, this.actionError, async () => {
       const updated =
         mode === 'immediately'
           ? await this.subscriptionService.CancelSubscription(subscription.id)
@@ -122,9 +124,7 @@ export class SubscriptionActionsService {
       });
       this.cancelDialogOpen.set(false);
       this.cancelTarget.set(null);
-    } finally {
-      this.cancelSaving.set(false);
-    }
+    });
   }
 
   CopySubscriptionId(subscription: Subscription): void {

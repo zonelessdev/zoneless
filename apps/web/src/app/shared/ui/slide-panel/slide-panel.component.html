@@ -32,6 +32,9 @@
 
     @if (!viewOnly) {
     <div class="slide-panel-footer">
+      @if (error) {
+      <p class="slide-panel-error" role="alert">{{ error }}</p>
+      }
       <button
         type="button"
         class="action-button action-button-dainty outline"

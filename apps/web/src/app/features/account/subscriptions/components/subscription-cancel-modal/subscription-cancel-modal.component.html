@@ -5,6 +5,7 @@
   submitLabel="Cancel subscription"
   [destructive]="true"
   [loading]="loading"
+  [error]="error"
   (submitted)="OnConfirm()"
   (closed)="cancelled.emit()"
 >

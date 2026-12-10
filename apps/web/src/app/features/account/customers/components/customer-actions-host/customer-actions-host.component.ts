@@ -44,11 +44,7 @@ export class CustomerActionsHostComponent {
       this.actions.panelMode() === 'create'
         ? this.customerForm.CreateCustomerFormData()
         : this.customerForm.UpdateCustomerFormData();
-    try {
-      await this.actions.Save(data);
-    } catch (error) {
-      console.error('Failed to save customer:', error);
-    }
+    await this.actions.Save(data);
   }
 
   OnValidationChange(isValid: boolean): void {

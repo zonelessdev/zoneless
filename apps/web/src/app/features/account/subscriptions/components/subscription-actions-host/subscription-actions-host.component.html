@@ -1,6 +1,7 @@
 <app-metadata-edit-modal
   [isOpen]="actions.metadataDialogOpen()"
   [loading]="actions.metadataSaving()"
+  [error]="actions.actionError()"
   title="Edit metadata"
   [metadata]="actions.metadataDraft()"
   (formChange)="actions.OnMetadataChange($event)"
@@ -11,6 +12,7 @@
 <app-subscription-cancel-modal
   [isOpen]="actions.cancelDialogOpen()"
   [loading]="actions.cancelSaving()"
+  [error]="actions.actionError()"
   [subscription]="actions.cancelTarget()"
   (confirmed)="actions.ConfirmCancel($event)"
   (cancelled)="actions.CloseCancel()"

@@ -26,6 +26,8 @@ export class SlidePanelComponent implements OnChanges {
   @Input() loading = false;
   @Input() submitLabel = 'Submit';
   @Input() submitDisabled = false;
+  /** Why the last attempt to submit failed, shown beside the buttons */
+  @Input() error = '';
   /** When true, hides form footer and shows view-only mode */
   @Input() viewOnly = false;
 

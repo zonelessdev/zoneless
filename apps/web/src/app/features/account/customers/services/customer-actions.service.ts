@@ -8,6 +8,7 @@ import {
   UpdateCustomerInput,
 } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
+import { RunAction } from '../../util/action';
 
 export type CustomerActionEvent =
   | { type: 'created'; customer: Customer }
@@ -20,6 +21,9 @@ export type CustomerActionEvent =
 export class CustomerActionsService {
   private readonly customerService = inject(CustomerService);
   private readonly router = inject(Router);
+
+  /** What the API said of the last panel or dialog action that failed. */
+  actionError: WritableSignal<string> = signal('');
 
   // Edit/create panel state
   panelOpen: WritableSignal<boolean> = signal(false);
@@ -57,6 +61,7 @@ export class CustomerActionsService {
   }
 
   OpenCreate(): void {
+    this.actionError.set('');
     this.panelMode.set('create');
     this.customerToEdit.set(null);
     this.panelShowErrors.set(false);
@@ -64,6 +69,7 @@ export class CustomerActionsService {
   }
 
   OpenEdit(customer: Customer): void {
+    this.actionError.set('');
     this.panelMode.set('edit');
     this.customerToEdit.set(customer);
     this.panelShowErrors.set(false);
@@ -77,8 +83,7 @@ export class CustomerActionsService {
   }
 
   async Save(data: CreateCustomerInput | UpdateCustomerInput): Promise<void> {
-    this.panelLoading.set(true);
-    try {
+    await RunAction(this.panelLoading, this.actionError, async () => {
       if (this.panelMode() === 'create') {
         const createData = data as CreateCustomerInput;
         const customer = await this.customerService.CreateCustomer(createData);
@@ -94,14 +99,11 @@ export class CustomerActionsService {
         }
       }
       this.ClosePanel();
-    } catch (error) {
-      console.error('Failed to create customer:', error);
-    } finally {
-      this.panelLoading.set(false);
-    }
+    });
   }
 
   OpenDelete(customer: Customer): void {
+    this.actionError.set('');
     this.customerToDelete.set(customer);
     this.deleteDialogOpen.set(true);
   }
@@ -109,15 +111,12 @@ export class CustomerActionsService {
   async ConfirmDelete(): Promise<void> {
     const customer = this.customerToDelete();
     if (!customer) return;
-    this.deleting.set(true);
-    try {
+    await RunAction(this.deleting, this.actionError, async () => {
       await this.customerService.DeleteCustomer(customer.id);
       this.CreateEvent({ type: 'deleted', customerId: customer.id });
       this.deleteDialogOpen.set(false);
       this.customerToDelete.set(null);
-    } finally {
-      this.deleting.set(false);
-    }
+    });
   }
 
   CopyCustomerId(customer: Customer): void {
@@ -125,6 +124,7 @@ export class CustomerActionsService {
   }
 
   OpenEditMetadata(customer: Customer): void {
+    this.actionError.set('');
     this.metadataTarget.set(customer);
     this.metadataDraft.set({ ...(customer.metadata ?? {}) });
     this.metadataDialogOpen.set(true);
@@ -137,15 +137,12 @@ export class CustomerActionsService {
   async ConfirmEditMetadata(): Promise<void> {
     const customer = this.metadataTarget();
     if (!customer) return;
-    this.metadataSaving.set(true);
-    try {
+    await RunAction(this.metadataSaving, this.actionError, async () => {
       const updated = await this.customerService.UpdateCustomer(customer.id, {
         metadata: MetadataUpdate(customer.metadata, this.metadataDraft()),
       });
       this.CreateEvent({ type: 'updated', customer: updated });
       this.metadataDialogOpen.set(false);
-    } finally {
-      this.metadataSaving.set(false);
-    }
+    });
   }
 }

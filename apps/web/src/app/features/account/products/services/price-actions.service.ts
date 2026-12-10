@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { PriceService } from '../../../../data';
 import { CreatePriceInput, UpdatePriceInput } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
+import { RunAction } from '../../util/action';
 
 export type PriceActionEvent =
   | { type: 'created'; price: Price }
@@ -17,6 +18,9 @@ export type PriceActionEvent =
 export class PriceActionsService {
   private readonly priceService = inject(PriceService);
   private readonly router = inject(Router);
+
+  /** What the API said of the last panel or dialog action that failed. */
+  actionError: WritableSignal<string> = signal('');
 
   // Edit/create panel state
   panelOpen: WritableSignal<boolean> = signal(false);
@@ -56,6 +60,7 @@ export class PriceActionsService {
   }
 
   OpenCreate(productId?: string): void {
+    this.actionError.set('');
     this.productId.set(productId ?? null);
     this.panelMode.set('create');
     this.priceToEdit.set(null);
@@ -64,6 +69,7 @@ export class PriceActionsService {
   }
 
   OpenEdit(price: Price): void {
+    this.actionError.set('');
     this.panelMode.set('edit');
     this.priceToEdit.set(price);
     this.panelShowErrors.set(false);
@@ -77,8 +83,7 @@ export class PriceActionsService {
   }
 
   async Save(data: CreatePriceInput | UpdatePriceInput): Promise<void> {
-    this.panelLoading.set(true);
-    try {
+    await RunAction(this.panelLoading, this.actionError, async () => {
       if (this.panelMode() === 'create') {
         const createData = data as CreatePriceInput;
         const productId = this.productId();
@@ -98,14 +103,11 @@ export class PriceActionsService {
         }
       }
       this.ClosePanel();
-    } catch (error) {
-      console.error('Failed to create price:', error);
-    } finally {
-      this.panelLoading.set(false);
-    }
+    });
   }
 
   OpenArchive(price: Price): void {
+    this.actionError.set('');
     this.priceToArchive.set(price);
     this.archiveDialogOpen.set(true);
   }
@@ -113,20 +115,18 @@ export class PriceActionsService {
   async ConfirmArchive(): Promise<void> {
     const price = this.priceToArchive();
     if (!price) return;
-    this.archiving.set(true);
-    try {
+    await RunAction(this.archiving, this.actionError, async () => {
       const updatedPrice = await this.priceService.UpdatePrice(price.id, {
         active: false,
       });
       this.CreateEvent({ type: 'archived', price: updatedPrice });
       this.archiveDialogOpen.set(false);
       this.priceToArchive.set(null);
-    } finally {
-      this.archiving.set(false);
-    }
+    });
   }
 
   OpenUnarchive(price: Price): void {
+    this.actionError.set('');
     this.priceToUnarchive.set(price);
     this.unarchiveDialogOpen.set(true);
   }
@@ -134,20 +134,18 @@ export class PriceActionsService {
   async ConfirmUnarchive(): Promise<void> {
     const price = this.priceToUnarchive();
     if (!price) return;
-    this.unarchiving.set(true);
-    try {
+    await RunAction(this.unarchiving, this.actionError, async () => {
       const updatedPrice = await this.priceService.UpdatePrice(price.id, {
         active: true,
       });
       this.CreateEvent({ type: 'unarchived', price: updatedPrice });
       this.unarchiveDialogOpen.set(false);
       this.priceToUnarchive.set(null);
-    } finally {
-      this.unarchiving.set(false);
-    }
+    });
   }
 
   OpenDelete(price: Price): void {
+    this.actionError.set('');
     this.priceToDelete.set(price);
     this.deleteDialogOpen.set(true);
   }
@@ -155,15 +153,12 @@ export class PriceActionsService {
   async ConfirmDelete(): Promise<void> {
     const price = this.priceToDelete();
     if (!price) return;
-    this.deleting.set(true);
-    try {
+    await RunAction(this.deleting, this.actionError, async () => {
       await this.priceService.DeletePrice(price.id);
       this.CreateEvent({ type: 'deleted', priceId: price.id });
       this.deleteDialogOpen.set(false);
       this.priceToDelete.set(null);
-    } finally {
-      this.deleting.set(false);
-    }
+    });
   }
 
   CopyPriceId(price: Price): void {
@@ -171,6 +166,7 @@ export class PriceActionsService {
   }
 
   OpenEditMetadata(price: Price): void {
+    this.actionError.set('');
     this.metadataTarget.set(price);
     this.metadataDraft.set({ ...(price.metadata ?? {}) });
     this.metadataDialogOpen.set(true);
@@ -183,15 +179,12 @@ export class PriceActionsService {
   async ConfirmEditMetadata(): Promise<void> {
     const price = this.metadataTarget();
     if (!price) return;
-    this.metadataSaving.set(true);
-    try {
+    await RunAction(this.metadataSaving, this.actionError, async () => {
       const updated = await this.priceService.UpdatePrice(price.id, {
         metadata: MetadataUpdate(price.metadata, this.metadataDraft()),
       });
       this.CreateEvent({ type: 'updated', price: updated });
       this.metadataDialogOpen.set(false);
-    } finally {
-      this.metadataSaving.set(false);
-    }
+    });
   }
 }

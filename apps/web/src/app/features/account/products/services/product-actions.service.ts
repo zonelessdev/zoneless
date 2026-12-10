@@ -8,6 +8,7 @@ import {
   UpdateProductInput,
 } from '@zoneless/shared-schemas';
 import { MetadataUpdate } from '../../util/metadata';
+import { RunAction } from '../../util/action';
 
 export type ProductActionEvent =
   | { type: 'created'; product: Product }
@@ -20,6 +21,9 @@ export type ProductActionEvent =
 export class ProductActionsService {
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
+
+  /** What the API said of the last panel or dialog action that failed. */
+  actionError: WritableSignal<string> = signal('');
 
   // Edit/create panel state
   panelOpen: WritableSignal<boolean> = signal(false);
@@ -57,6 +61,7 @@ export class ProductActionsService {
   }
 
   OpenCreate(): void {
+    this.actionError.set('');
     this.panelMode.set('create');
     this.productToEdit.set(null);
     this.panelShowErrors.set(false);
@@ -64,6 +69,7 @@ export class ProductActionsService {
   }
 
   OpenEdit(product: Product): void {
+    this.actionError.set('');
     this.panelMode.set('edit');
     this.productToEdit.set(product);
     this.panelShowErrors.set(false);
@@ -77,8 +83,7 @@ export class ProductActionsService {
   }
 
   async Save(data: CreateProductInput | UpdateProductInput): Promise<void> {
-    this.panelLoading.set(true);
-    try {
+    await RunAction(this.panelLoading, this.actionError, async () => {
       if (this.panelMode() === 'create') {
         const product = await this.productService.CreateProduct(
           data as CreateProductInput
@@ -95,14 +100,11 @@ export class ProductActionsService {
         }
       }
       this.ClosePanel();
-    } catch (error) {
-      console.error('Failed to create product:', error);
-    } finally {
-      this.panelLoading.set(false);
-    }
+    });
   }
 
   OpenArchive(product: Product): void {
+    this.actionError.set('');
     this.productToArchive.set(product);
     this.archiveDialogOpen.set(true);
   }
@@ -110,8 +112,7 @@ export class ProductActionsService {
   async ConfirmArchive(): Promise<void> {
     const product = this.productToArchive();
     if (!product) return;
-    this.archiving.set(true);
-    try {
+    await RunAction(this.archiving, this.actionError, async () => {
       const updatedProduct = await this.productService.UpdateProduct(
         product.id,
         { active: false }
@@ -119,12 +120,11 @@ export class ProductActionsService {
       this.CreateEvent({ type: 'archived', product: updatedProduct });
       this.archiveDialogOpen.set(false);
       this.productToArchive.set(null);
-    } finally {
-      this.archiving.set(false);
-    }
+    });
   }
 
   OpenUnarchive(product: Product): void {
+    this.actionError.set('');
     this.productToUnarchive.set(product);
     this.unarchiveDialogOpen.set(true);
   }
@@ -132,8 +132,7 @@ export class ProductActionsService {
   async ConfirmUnarchive(): Promise<void> {
     const product = this.productToUnarchive();
     if (!product) return;
-    this.unarchiving.set(true);
-    try {
+    await RunAction(this.unarchiving, this.actionError, async () => {
       const updatedProduct = await this.productService.UpdateProduct(
         product.id,
         { active: true }
@@ -141,12 +140,11 @@ export class ProductActionsService {
       this.CreateEvent({ type: 'unarchived', product: updatedProduct });
       this.unarchiveDialogOpen.set(false);
       this.productToUnarchive.set(null);
-    } finally {
-      this.unarchiving.set(false);
-    }
+    });
   }
 
   OpenDelete(product: Product): void {
+    this.actionError.set('');
     this.productToDelete.set(product);
     this.deleteDialogOpen.set(true);
   }
@@ -154,15 +152,12 @@ export class ProductActionsService {
   async ConfirmDelete(): Promise<void> {
     const product = this.productToDelete();
     if (!product) return;
-    this.deleting.set(true);
-    try {
+    await RunAction(this.deleting, this.actionError, async () => {
       await this.productService.DeleteProduct(product.id);
       this.CreateEvent({ type: 'deleted', productId: product.id });
       this.deleteDialogOpen.set(false);
       this.productToDelete.set(null);
-    } finally {
-      this.deleting.set(false);
-    }
+    });
   }
 
   async SetDefaultPrice(price: Price): Promise<void> {
@@ -174,6 +169,7 @@ export class ProductActionsService {
   }
 
   OpenEditMetadata(product: Product): void {
+    this.actionError.set('');
     this.metadataTarget.set(product);
     this.metadataDraft.set({ ...(product.metadata ?? {}) });
     this.metadataDialogOpen.set(true);
@@ -186,15 +182,12 @@ export class ProductActionsService {
   async ConfirmEditMetadata(): Promise<void> {
     const product = this.metadataTarget();
     if (!product) return;
-    this.metadataSaving.set(true);
-    try {
+    await RunAction(this.metadataSaving, this.actionError, async () => {
       const updated = await this.productService.UpdateProduct(product.id, {
         metadata: MetadataUpdate(product.metadata, this.metadataDraft()),
       });
       this.CreateEvent({ type: 'updated', product: updated });
       this.metadataDialogOpen.set(false);
-    } finally {
-      this.metadataSaving.set(false);
-    }
+    });
   }
 }
