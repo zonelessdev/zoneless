@@ -8,7 +8,8 @@ const reportPath = join(CACHE_DIR, 'stripe-parity.md');
 
 /**
  * Usage: nx run openapi:compare-stripe [--args="--prefix=/v1/customers --refresh"]
- * Compares the whole API by default. `--refresh` downloads Stripe's spec again.
+ * Compares the whole API by default, with the commit of Stripe's spec that
+ * `stripe-spec.ts` names. `--refresh` compares it with Stripe's spec as it is now.
  */
 async function Main(): Promise<void> {
   const args = process.argv.slice(2);

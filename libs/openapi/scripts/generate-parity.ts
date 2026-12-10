@@ -47,8 +47,9 @@ function Behaviours(): Map<string, ParityBehaviour[]> {
 
 /**
  * Usage: nx run docs:generate-parity [--args="--refresh"]
- * Writes what the docs page on Stripe parity shows. `--refresh` downloads
- * Stripe's spec again.
+ * Writes what the docs page on Stripe parity shows, compared with the commit
+ * of Stripe's spec that `stripe-spec.ts` names. `--refresh` compares it with
+ * Stripe's spec as it is now.
  */
 async function Main(): Promise<void> {
   const stripe = await LoadStripeSpec(process.argv.includes('--refresh'));
