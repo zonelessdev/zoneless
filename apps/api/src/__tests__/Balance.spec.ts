@@ -1,6 +1,7 @@
 import { BalanceModule } from '../modules/Balance';
 import { Database } from '../modules/Database';
 import { Balance } from '@zoneless/shared-types';
+import { ClientSession } from 'mongoose';
 import {
   CreateMockDatabase,
   DeterministicId,
@@ -154,6 +155,95 @@ describe('BalanceModule', () => {
 
       expect(updated.pending[0].amount).toBe(800);
       expect(updated.available[0].amount).toBe(1000);
+    });
+  });
+
+  describe('Post', () => {
+    const session = {} as ClientSession;
+    const posting = {
+      account: 'acct_z_1',
+      platformAccountId: 'acct_z_platform',
+      amount: -400,
+      currency: 'usdc',
+      type: 'payout' as const,
+      source: 'po_z_1',
+    };
+
+    function HoldBalance(amount: number): void {
+      mockDb.Find = jest.fn().mockResolvedValue([
+        {
+          id: 'bal_z_1',
+          account: 'acct_z_1',
+          available: [{ amount, currency: 'usdc' }],
+          pending: [],
+        },
+      ]) as typeof mockDb.Find;
+    }
+
+    it('should write the entry and change the balance by its amount, in the transaction', async () => {
+      HoldBalance(1000);
+
+      const entry = await module.Post(posting, session);
+
+      expect(entry).toMatchObject({
+        account: 'acct_z_1',
+        amount: -400,
+        type: 'payout',
+        source: 'po_z_1',
+      });
+      expect(mockDb.Find).toHaveBeenCalledWith(
+        'Balances',
+        'account',
+        'acct_z_1',
+        session
+      );
+      expect(mockDb.Set).toHaveBeenCalledWith(
+        'BalanceTransactions',
+        entry.id,
+        entry,
+        session
+      );
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Balances',
+        'bal_z_1',
+        { available: [{ amount: 600, currency: 'usdc' }] },
+        session
+      );
+    });
+
+    it('should refuse an amount the balance does not cover, when asked to', async () => {
+      HoldBalance(300);
+
+      await expect(
+        module.Post({ ...posting, insufficientFunds: 'Not enough.' }, session)
+      ).rejects.toMatchObject({ statusCode: 402, message: 'Not enough.' });
+      expect(mockDb.Set).not.toHaveBeenCalled();
+      expect(mockDb.Update).not.toHaveBeenCalled();
+    });
+
+    it('should take an amount equal to the balance', async () => {
+      HoldBalance(400);
+
+      await module.Post(
+        { ...posting, insufficientFunds: 'Not enough.' },
+        session
+      );
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Balances',
+        'bal_z_1',
+        { available: [{ amount: 0, currency: 'usdc' }] },
+        session
+      );
+    });
+
+    it('should refuse an account that has no balance', async () => {
+      mockDb.Find = jest.fn().mockResolvedValue([]) as typeof mockDb.Find;
+
+      await expect(module.Post(posting, session)).rejects.toMatchObject({
+        statusCode: 404,
+      });
+      expect(mockDb.Set).not.toHaveBeenCalled();
     });
   });
 });

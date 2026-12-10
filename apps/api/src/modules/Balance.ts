@@ -13,25 +13,91 @@ import {
   Balance as BalanceType,
   BalanceAmount,
   BalanceDetails,
+  BalanceTransaction as BalanceTransactionType,
 } from '@zoneless/shared-types';
+import { CreateBalanceTransactionInput } from '@zoneless/shared-schemas';
+import { AppError } from '../utils/AppError';
+import { ERRORS } from '../utils/Errors';
 import { GenerateId } from '../utils/IdGenerator';
 import { Database } from './Database';
 import { EventService } from './EventService';
 import { GetAppConfig } from './AppConfig';
 import { GetPlatformAccountId } from './PlatformAccess';
 import { AccountModule } from './Account';
+import { BalanceTransactionModule } from './BalanceTransaction';
 import { ExternalWalletModule } from './ExternalWallet';
 import { GetSettlement, IsSimulatedSettlement } from './chains/Settlement';
+
+/** An entry for the ledger, with the platform of its account. */
+export type Posting = CreateBalanceTransactionInput & {
+  platformAccountId: string;
+  /** Refuse, with this message, an amount the available balance does not cover. */
+  insufficientFunds?: string;
+};
 
 export class BalanceModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
   private readonly accountModule: AccountModule;
+  private readonly balanceTransactionModule: BalanceTransactionModule;
 
   constructor(db: Database, eventService?: EventService) {
     this.db = db;
     this.eventService = eventService || null;
     this.accountModule = new AccountModule(db);
+    this.balanceTransactionModule = new BalanceTransactionModule(db);
+  }
+
+  /**
+   * Puts an entry on the ledger and its amount on the available balance of
+   * its account, within the transaction it is given. Money moves through
+   * here, so that a balance changes only with the entry that says why.
+   */
+  async Post(
+    posting: Posting,
+    session: ClientSession
+  ): Promise<BalanceTransactionType> {
+    const { insufficientFunds, ...entry } = posting;
+    const balanceTransaction =
+      this.balanceTransactionModule.BalanceTransactionObject(entry);
+    const { account, amount, currency } = balanceTransaction;
+
+    // Read within the transaction, so that what another request has done to
+    // the balance since is not written over.
+    const balance = await this.GetBalance(account, session);
+    if (!balance) {
+      throw AppError.From(ERRORS.BALANCE_NOT_FOUND);
+    }
+
+    const available =
+      balance.available?.find((each) => each.currency === currency)?.amount ??
+      0;
+    if (insufficientFunds && available + amount < 0) {
+      throw new AppError(insufficientFunds, 402, 'insufficient_funds');
+    }
+
+    await this.db.Set(
+      'BalanceTransactions',
+      balanceTransaction.id,
+      balanceTransaction,
+      session
+    );
+    const updated = this.UpdateBalance(balance, amount, currency, 'available');
+    await this.db.Update(
+      'Balances',
+      updated.id,
+      { available: updated.available },
+      session
+    );
+
+    return balanceTransaction;
+  }
+
+  /** Gives an account that has no balance yet one of zero. */
+  async EnsureBalance(accountId: string): Promise<void> {
+    if (!(await this.GetBalance(accountId))) {
+      await this.CreateBalance(accountId);
+    }
   }
 
   /**

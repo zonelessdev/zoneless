@@ -12,7 +12,6 @@
 import { ClientSession } from 'mongoose';
 import { Database, SETTLED } from './Database';
 import { EventService } from './EventService';
-import { BalanceTransactionModule } from './BalanceTransaction';
 import { BalanceModule } from './Balance';
 import { GetAppConfig } from './AppConfig';
 import { GenerateId } from '../utils/IdGenerator';
@@ -110,7 +109,6 @@ export class TopUpModule {
           session
         );
 
-        const balanceTransactionModule = new BalanceTransactionModule(this.db);
         const balanceModule = new BalanceModule(this.db);
 
         const metadata: Record<string, string> = {
@@ -135,8 +133,8 @@ export class TopUpModule {
         topUp.status = 'succeeded';
         topUp.arrival_date = timestamp;
 
-        const balanceTransaction =
-          balanceTransactionModule.BalanceTransactionObject({
+        const balanceTransaction = await balanceModule.Post(
+          {
             amount: deposit.amountCents,
             currency: 'usdc',
             account: platformAccountId,
@@ -147,38 +145,12 @@ export class TopUpModule {
             metadata: {},
             status: 'available',
             available_on: timestamp,
-          });
+          },
+          session
+        );
 
         topUp.balance_transaction = balanceTransaction.id;
-
-        const balanceData = await balanceModule.GetBalance(
-          platformAccountId,
-          session
-        );
-        if (!balanceData) {
-          throw new Error(`Balance not found for platform account`);
-        }
-
         await this.db.Set('TopUps', topUp.id, topUp, session);
-        await this.db.Set(
-          'BalanceTransactions',
-          balanceTransaction.id,
-          balanceTransaction,
-          session
-        );
-
-        const updatedBalance = balanceModule.UpdateBalance(
-          balanceData,
-          deposit.amountCents,
-          'usdc',
-          'available'
-        );
-        await this.db.Update(
-          'Balances',
-          updatedBalance.id,
-          { available: updatedBalance.available },
-          session
-        );
 
         return topUp;
       })

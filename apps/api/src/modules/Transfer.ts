@@ -14,7 +14,6 @@ import { Database } from './Database';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { AccountModule } from './Account';
-import { BalanceTransactionModule } from './BalanceTransaction';
 import { BalanceModule } from './Balance';
 import { GetAppConfig } from './AppConfig';
 import { GetPlatformAccountId } from './PlatformAccess';
@@ -253,7 +252,6 @@ export class TransferModule {
 
     const transfer = await this.db.RunTransaction(
       async (session: ClientSession) => {
-        const balanceTransactionModule = new BalanceTransactionModule(this.db);
         const balanceModule = new BalanceModule(this.db);
 
         const transferObj = this.TransferObject({
@@ -279,113 +277,43 @@ export class TransferModule {
         }
 
         const timestamp = Now();
-        const balanceTransactionA =
-          balanceTransactionModule.BalanceTransactionObject({
+        // The sender pays, if its balance covers the amount, and the
+        // destination is paid.
+        const entry = {
+          currency: currency,
+          type: 'transfer' as const,
+          source: transferObj.id,
+          description: description ?? null,
+          metadata: {},
+          status: 'available' as const,
+          available_on: timestamp,
+        };
+        const balanceTransactionA = await balanceModule.Post(
+          {
+            ...entry,
             amount: -amount,
-            currency: currency,
             account: sourceAccount,
             platformAccountId: sourcePlatformAccountId,
-            type: 'transfer',
-            source: transferObj.id,
-            description: description ?? null,
-            metadata: {},
-            status: 'available',
-            available_on: timestamp,
-          });
-        const balanceTransactionB =
-          balanceTransactionModule.BalanceTransactionObject({
+            insufficientFunds: 'Insufficient funds.',
+          },
+          session
+        );
+        await balanceModule.Post(
+          {
+            ...entry,
             amount: amount,
-            currency: currency,
             account: destination,
             platformAccountId: destPlatformAccountId,
-            type: 'transfer',
-            source: transferObj.id,
-            description: description ?? null,
-            metadata: {},
-            status: 'available',
-            available_on: timestamp,
-          });
+          },
+          session
+        );
 
         transferObj.balance_transaction = balanceTransactionA.id;
 
         // Generate a destination payment ID for the receiving account
         transferObj.destination_payment = GenerateId('py_z');
 
-        const balanceDataA = await balanceModule.GetBalance(
-          sourceAccount,
-          session
-        );
-        if (!balanceDataA) {
-          throw new AppError(
-            `Balance not found for account ${sourceAccount}`,
-            404,
-            'resource_missing'
-          );
-        }
-
-        // Check for sufficient funds
-        const sourceBalanceItem = (balanceDataA.available || []).find(
-          (b) => b.currency === currency
-        );
-        const availableAmount = sourceBalanceItem
-          ? sourceBalanceItem.amount
-          : 0;
-
-        if (availableAmount < amount) {
-          throw new AppError('Insufficient funds.', 402, 'insufficient_funds');
-        }
-
-        const balanceDataB = await balanceModule.GetBalance(
-          destination,
-          session
-        );
-        if (!balanceDataB) {
-          throw new AppError(
-            `Balance not found for account ${destination}`,
-            404,
-            'resource_missing'
-          );
-        }
-
         await this.db.Set('Transfers', transferObj.id, transferObj, session);
-        await this.db.Set(
-          'BalanceTransactions',
-          balanceTransactionA.id,
-          balanceTransactionA,
-          session
-        );
-        await this.db.Set(
-          'BalanceTransactions',
-          balanceTransactionB.id,
-          balanceTransactionB,
-          session
-        );
-
-        const updatedBalanceA = balanceModule.UpdateBalance(
-          balanceDataA,
-          -amount,
-          currency,
-          'available'
-        );
-        await this.db.Update(
-          'Balances',
-          updatedBalanceA.id,
-          { available: updatedBalanceA.available },
-          session
-        );
-
-        const updatedBalanceB = balanceModule.UpdateBalance(
-          balanceDataB,
-          amount,
-          currency,
-          'available'
-        );
-        await this.db.Update(
-          'Balances',
-          updatedBalanceB.id,
-          { available: updatedBalanceB.available },
-          session
-        );
 
         return transferObj;
       }

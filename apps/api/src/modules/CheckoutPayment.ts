@@ -12,7 +12,7 @@ import { Database, IsDuplicateKey, SETTLED } from './Database';
 import { AccountModule } from './Account';
 import { CheckoutSessionModule } from './CheckoutSession';
 import { ExternalWalletModule } from './ExternalWallet';
-import { BalanceModule } from './Balance';
+import { BalanceModule, Posting } from './Balance';
 import { BalanceTransactionModule } from './BalanceTransaction';
 import { ProductModule } from './Product';
 import type { CustomerModule } from './Customer';
@@ -1048,70 +1048,47 @@ export class CheckoutPaymentModule {
     const merchantAccountId = session.platform_account;
     const timestamp = Now();
 
-    const balanceTransaction =
-      this.balanceTransactionModule.BalanceTransactionObject({
-        amount: amountCents,
-        currency: session.currency ?? 'usdc',
-        account: merchantAccountId,
-        platformAccountId: merchantAccountId,
-        type: 'payment',
-        source: charge?.id ?? session.id,
-        description: `Payment for Checkout Session ${session.id}`,
-        metadata: {
-          blockchain_tx: signature,
-          network: 'solana',
-          sender_address: payerWallet ?? '',
-          explorer_url: SolanaExplorerUrl('tx', signature),
-        },
-        status: 'available',
-        available_on: timestamp,
-      });
+    const posting: Posting = {
+      amount: amountCents,
+      currency: session.currency ?? 'usdc',
+      account: merchantAccountId,
+      platformAccountId: merchantAccountId,
+      type: 'payment',
+      source: charge?.id ?? session.id,
+      description: `Payment for Checkout Session ${session.id}`,
+      metadata: {
+        blockchain_tx: signature,
+        network: 'solana',
+        sender_address: payerWallet ?? '',
+        explorer_url: SolanaExplorerUrl('tx', signature),
+      },
+      status: 'available',
+      available_on: timestamp,
+    };
 
     // The merchant may not have a ledger balance yet (e.g. fresh setup)
-    if (!(await this.balanceModule.GetBalance(merchantAccountId))) {
-      await this.balanceModule.CreateBalance(merchantAccountId);
-    }
+    await this.balanceModule.EnsureBalance(merchantAccountId);
 
+    let balanceTransaction: BalanceTransaction;
     try {
-      await this.db.RunTransaction(async (mongoSession: ClientSession) => {
-        // A session is put on the ledger once. A second request for the
-        // same session is refused here, and its transaction ends.
-        await this.db.Insert(
-          SETTLED,
-          `ledger:${session.id}`,
-          {
-            object: 'settled_transaction',
-            settles: balanceTransaction.id,
-            created: timestamp,
-          },
-          mongoSession
-        );
-        await this.db.Set(
-          'BalanceTransactions',
-          balanceTransaction.id,
-          balanceTransaction,
-          mongoSession
-        );
-
-        // Read within the transaction, so that what another request has
-        // done to the balance since is not written over.
-        const balanceData = Present(
-          await this.balanceModule.GetBalance(merchantAccountId, mongoSession),
-          'The balance of the account'
-        );
-        const updatedBalance = this.balanceModule.UpdateBalance(
-          balanceData,
-          amountCents,
-          balanceTransaction.currency,
-          'available'
-        );
-        await this.db.Update(
-          'Balances',
-          updatedBalance.id,
-          { available: updatedBalance.available },
-          mongoSession
-        );
-      });
+      balanceTransaction = await this.db.RunTransaction(
+        async (mongoSession: ClientSession) => {
+          const posted = await this.balanceModule.Post(posting, mongoSession);
+          // A session is put on the ledger once. A second request for the
+          // same session is refused here, and its transaction ends.
+          await this.db.Insert(
+            SETTLED,
+            `ledger:${session.id}`,
+            {
+              object: 'settled_transaction',
+              settles: posted.id,
+              created: timestamp,
+            },
+            mongoSession
+          );
+          return posted;
+        }
+      );
     } catch (error) {
       const recorded = IsDuplicateKey(error)
         ? await this.balanceTransactionModule.FindPayment(sources)
