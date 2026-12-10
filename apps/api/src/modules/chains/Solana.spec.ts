@@ -260,6 +260,126 @@ describe('Solana batch payout wallet checks', () => {
   });
 });
 
+describe('A transaction that has been sent', () => {
+  const LANDED = { value: [{ err: null, confirmationStatus: 'confirmed' }] };
+  const NOT_YET = { value: [null] };
+  /** The height of the chain when the transaction is sent. */
+  const SENT_AT = 1000;
+  const EXPIRED = SENT_AT + 151;
+
+  /** A Solana whose chain is at `finalized`, and answers for the transaction in turn. */
+  function StubSolana(
+    getSignatureStatuses: jest.Mock,
+    finalized: number | Error = SENT_AT
+  ) {
+    const solana = new Solana();
+    Object.assign(solana.connection, {
+      sendRawTransaction: jest.fn().mockResolvedValue('sig_sent'),
+      getSignatureStatuses,
+      getBlockHeight: jest.fn(async (commitment: string) => {
+        const height = commitment === 'finalized' ? finalized : SENT_AT;
+        if (height instanceof Error) {
+          throw height;
+        }
+        return height;
+      }),
+    });
+    return solana;
+  }
+
+  async function Broadcast(solana: Solana) {
+    const result = solana.BroadcastSignedTransaction('c2lnbmVk');
+    await jest.runAllTimersAsync();
+    return result;
+  }
+
+  /** Answers `NOT_YET` for a number of polls, then `then`. */
+  const After = (polls: number, then: unknown) => {
+    const statuses = jest.fn().mockResolvedValue(then);
+    for (let poll = 0; poll < polls; poll++) {
+      statuses.mockResolvedValueOnce(NOT_YET);
+    }
+    return statuses;
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('is paid when it lands after more than thirty seconds', async () => {
+    const result = await Broadcast(StubSolana(After(120, LANDED)));
+
+    expect(result).toMatchObject({ status: 'paid', signature: 'sig_sent' });
+  });
+
+  it('has failed once the chain is past the last block it could land in', async () => {
+    const statuses = jest.fn().mockResolvedValue(NOT_YET);
+
+    const result = await Broadcast(StubSolana(statuses, EXPIRED));
+
+    expect(result).toMatchObject({
+      status: 'failed',
+      failure_message: 'Transaction expired before it was confirmed',
+    });
+  });
+
+  it('has not failed while the chain is at the last block it could land in', async () => {
+    const result = await Broadcast(StubSolana(After(120, LANDED), EXPIRED - 1));
+
+    expect(result.status).toBe('paid');
+  });
+
+  it('is paid when it landed in the last block it could', async () => {
+    // Five polls find nothing, the chain is past it, and one more finds it.
+    const result = await Broadcast(StubSolana(After(5, LANDED), EXPIRED));
+
+    expect(result.status).toBe('paid');
+  });
+
+  it('is waited for when the node does not answer', async () => {
+    const statuses = After(3, LANDED).mockRejectedValueOnce(
+      new Error('fetch failed')
+    );
+
+    const result = await Broadcast(StubSolana(statuses));
+
+    expect(result.status).toBe('paid');
+  });
+
+  it('has not failed because the node did not answer once the chain was past it', async () => {
+    const statuses = jest.fn().mockResolvedValue(LANDED);
+    for (let poll = 0; poll < 5; poll++) {
+      statuses.mockResolvedValueOnce(NOT_YET);
+    }
+    statuses.mockRejectedValueOnce(new Error('fetch failed'));
+
+    const result = await Broadcast(StubSolana(statuses, EXPIRED));
+
+    expect(result.status).toBe('paid');
+  });
+
+  it('is given up on after thirty seconds when the node does not say how far the chain is', async () => {
+    const statuses = jest.fn().mockResolvedValue(NOT_YET);
+    const solana = StubSolana(statuses);
+    Object.assign(solana.connection, {
+      getBlockHeight: jest.fn().mockRejectedValue(new Error('fetch failed')),
+    });
+
+    const result = await Broadcast(solana);
+
+    expect(result).toMatchObject({
+      status: 'failed',
+      failure_message: 'Transaction confirmation timed out',
+    });
+    expect(statuses).toHaveBeenCalledTimes(75);
+  });
+});
+
 describe('Solana broadcast preflight retries', () => {
   const SIGNATURE = 'sig_broadcast';
 
@@ -279,6 +399,7 @@ describe('Solana broadcast preflight retries', () => {
       getSignatureStatuses: jest.fn().mockResolvedValue({
         value: [{ err: null, confirmationStatus: 'confirmed' }],
       }),
+      getBlockHeight: jest.fn().mockResolvedValue(1000),
     });
     return solana;
   }
