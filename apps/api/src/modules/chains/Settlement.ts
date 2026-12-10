@@ -22,6 +22,9 @@ const SIM_SIG_PREFIX = 'sim_sig:';
 export const SIMULATED_TEST_WALLET =
   'D8VMZCmmTUUfhejNhNQKAmqvZCKfUq1qU6RqQKxQwXyX';
 
+/** A signed transaction that simulated funds refuse, to test a payout that fails. */
+export const SIMULATED_FAILED_TRANSACTION = 'sim_tx_fail';
+
 export function IsSimulatedSettlement(): boolean {
   return GetAppConfig().settlement_rail === 'simulated';
 }
@@ -200,12 +203,20 @@ export class SimulatedSettlement {
     };
   }
 
-  async BroadcastSignedTransaction(_signedTransaction: string): Promise<{
+  async BroadcastSignedTransaction(signedTransaction: string): Promise<{
     signature: string;
     status: 'paid' | 'failed';
     viewer_url: string;
     failure_message?: string;
   }> {
+    if (signedTransaction === SIMULATED_FAILED_TRANSACTION) {
+      return {
+        signature: '',
+        status: 'failed',
+        viewer_url: '',
+        failure_message: 'Simulated failure',
+      };
+    }
     return {
       signature: 'sim_sig_payout',
       status: 'paid',
