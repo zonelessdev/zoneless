@@ -10,7 +10,6 @@ import { Present } from '../utils/Present';
 import { Database } from './Database';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
-import { BalanceTransactionModule } from './BalanceTransaction';
 import { BalanceModule } from './Balance';
 import { ExternalWalletModule } from './ExternalWallet';
 import { AccountModule } from './Account';
@@ -72,7 +71,6 @@ export class PayoutModule {
   private readonly accountModule: AccountModule;
   private readonly externalWalletModule: ExternalWalletModule;
   private readonly balanceModule: BalanceModule;
-  private readonly balanceTransactionModule: BalanceTransactionModule;
   private readonly solana: ReturnType<typeof GetSettlement>;
 
   constructor(db: Database, eventService?: EventService) {
@@ -81,7 +79,6 @@ export class PayoutModule {
     this.accountModule = new AccountModule(db);
     this.externalWalletModule = new ExternalWalletModule(db);
     this.balanceModule = new BalanceModule(db);
-    this.balanceTransactionModule = new BalanceTransactionModule(db);
     this.solana = GetSettlement();
     this.listHelper = new ListHelper<PayoutType>(db, {
       collection: 'Payouts',
@@ -225,8 +222,9 @@ export class PayoutModule {
         });
 
         const timestamp = Now();
-        const balanceTransaction =
-          this.balanceTransactionModule.BalanceTransactionObject({
+        // The account pays for the payout, if its balance covers it.
+        const balanceTransaction = await this.balanceModule.Post(
+          {
             amount: -amount,
             currency: currency ?? 'usdc',
             account: account,
@@ -237,53 +235,13 @@ export class PayoutModule {
             metadata: {},
             status: 'pending',
             available_on: timestamp,
-          });
+            insufficientFunds: 'Insufficient funds in account balance',
+          },
+          session
+        );
 
         newPayout.balance_transaction = balanceTransaction.id;
-
-        // Verify account has sufficient funds
-        const balanceData = await this.balanceModule.GetBalance(
-          account,
-          session
-        );
-        if (!balanceData) {
-          throw AppError.From(ERRORS.BALANCE_NOT_FOUND);
-        }
-
-        const availableAmount =
-          balanceData.available.find((b) => b.currency === (currency ?? 'usdc'))
-            ?.amount || 0;
-
-        if (availableAmount < amount) {
-          throw new AppError(
-            'Insufficient funds in account balance',
-            402,
-            'insufficient_funds'
-          );
-        }
-
-        // Persist payout and balance transaction
         await this.db.Set('Payouts', newPayout.id, newPayout, session);
-        await this.db.Set(
-          'BalanceTransactions',
-          balanceTransaction.id,
-          balanceTransaction,
-          session
-        );
-
-        // Deduct from available balance
-        const updatedBalance = this.balanceModule.UpdateBalance(
-          balanceData,
-          -amount,
-          currency ?? 'usdc',
-          'available'
-        );
-        await this.db.Update(
-          'Balances',
-          updatedBalance.id,
-          { available: updatedBalance.available },
-          session
-        );
 
         return newPayout;
       }

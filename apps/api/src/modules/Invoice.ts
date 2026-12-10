@@ -1428,56 +1428,31 @@ export class InvoiceModule {
         ? SolanaExplorerUrl('tx', signature)
         : '';
 
-    const balanceTransaction =
-      this.balanceTransactionModule.BalanceTransactionObject({
-        amount: invoice.amount_due,
-        currency: invoice.currency,
-        account: merchantAccountId,
-        platformAccountId: merchantAccountId,
-        type: 'payment',
-        source: charge.id,
-        description: `Payment for Invoice ${invoice.id}`,
-        metadata: {
-          blockchain_tx: signature,
-          network: 'solana',
-          sender_address: payerWallet ?? '',
-          explorer_url: explorerUrl,
-        },
-        status: 'available',
-        available_on: timestamp,
-      });
+    await this.balanceModule.EnsureBalance(merchantAccountId);
 
-    if (!(await this.balanceModule.GetBalance(merchantAccountId))) {
-      await this.balanceModule.CreateBalance(merchantAccountId);
-    }
-
-    await this.db.RunTransaction(async (mongoSession: ClientSession) => {
-      await this.db.Set(
-        'BalanceTransactions',
-        balanceTransaction.id,
-        balanceTransaction,
-        mongoSession
-      );
-
-      // Read within the transaction, so that what another request has
-      // done to the balance since is not written over.
-      const balanceData = Present(
-        await this.balanceModule.GetBalance(merchantAccountId, mongoSession),
-        'The balance of the account'
-      );
-      const updatedBalance = this.balanceModule.UpdateBalance(
-        balanceData,
-        invoice.amount_due,
-        balanceTransaction.currency,
-        'available'
-      );
-      await this.db.Update(
-        'Balances',
-        updatedBalance.id,
-        { available: updatedBalance.available },
-        mongoSession
-      );
-    });
+    const balanceTransaction = await this.db.RunTransaction(
+      (mongoSession: ClientSession) =>
+        this.balanceModule.Post(
+          {
+            amount: invoice.amount_due,
+            currency: invoice.currency,
+            account: merchantAccountId,
+            platformAccountId: merchantAccountId,
+            type: 'payment',
+            source: charge.id,
+            description: `Payment for Invoice ${invoice.id}`,
+            metadata: {
+              blockchain_tx: signature,
+              network: 'solana',
+              sender_address: payerWallet ?? '',
+              explorer_url: explorerUrl,
+            },
+            status: 'available',
+            available_on: timestamp,
+          },
+          mongoSession
+        )
+    );
 
     Logger.info('Recorded invoice payment on ledger', {
       invoiceId: invoice.id,
