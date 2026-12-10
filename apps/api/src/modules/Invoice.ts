@@ -64,6 +64,7 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ClientSession } from 'mongoose';
+import { OwnedByPlatform } from './PlatformAccess';
 
 /** Fields that may only be changed while the invoice is a draft. */
 const DRAFT_ONLY_UPDATE_FIELDS = new Set([
@@ -882,10 +883,11 @@ export class InvoiceModule {
     invoiceId: string,
     customerId?: string
   ): Promise<void> {
-    const invoice = await this.GetInvoice(invoiceId);
-    if (!invoice || invoice.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
-    }
+    const invoice = OwnedByPlatform(
+      await this.GetInvoice(invoiceId),
+      platformAccountId,
+      ERRORS.INVOICE_NOT_FOUND
+    );
     this.AssertStatus(invoice, ['draft'], 'add an item to');
     if (customerId && ExpandableId(invoice.customer) !== customerId) {
       throw AppError.From(
@@ -1042,11 +1044,11 @@ export class InvoiceModule {
       input.from_invoice,
       'The invoice to revise'
     ).invoice;
-    const source = await this.RequireInvoice(sourceId);
-
-    if (source.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
-    }
+    const source = OwnedByPlatform(
+      await this.RequireInvoice(sourceId),
+      platformAccountId,
+      ERRORS.INVOICE_NOT_FOUND
+    );
 
     const now = Now();
     const id = GenerateId('in_z');
@@ -1413,10 +1415,11 @@ export class InvoiceModule {
         'CustomerModule not configured'
       );
     }
-    const customer = await this.customerModule.GetCustomer(customerId);
-    if (!customer || customer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
+    const customer = OwnedByPlatform(
+      await this.customerModule.GetCustomer(customerId),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
     return customer;
   }
 
@@ -1799,17 +1802,19 @@ export class InvoiceModule {
     priceId: string
   ): Promise<PriceType> {
     if (this.priceModule) {
-      const price = await this.priceModule.GetPrice(priceId);
-      if (!price || price.platform_account !== platformAccountId) {
-        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-      }
+      const price = OwnedByPlatform(
+        await this.priceModule.GetPrice(priceId),
+        platformAccountId,
+        ERRORS.PRICE_NOT_FOUND
+      );
       return price;
     }
 
-    const price = await this.db.Get<PriceType>('Prices', priceId);
-    if (!price || price.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-    }
+    const price = OwnedByPlatform(
+      await this.db.Get<PriceType>('Prices', priceId),
+      platformAccountId,
+      ERRORS.PRICE_NOT_FOUND
+    );
     return price;
   }
 }

@@ -66,6 +66,7 @@ import {
   AddRecurringInterval,
   SECONDS_PER_DAY,
 } from '../utils/RecurringInterval';
+import { OwnedByPlatform } from './PlatformAccess';
 
 type CreateItemInput = z.infer<typeof SubscriptionCreateItemSchema>;
 type UpdateItemInput = z.infer<typeof SubscriptionUpdateItemSchema>;
@@ -1509,10 +1510,11 @@ export class SubscriptionModule {
     }
 
     if (itemInput.price) {
-      const price = await this.priceModule.GetPrice(itemInput.price);
-      if (!price || price.platform_account !== platformAccountId) {
-        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-      }
+      const price = OwnedByPlatform(
+        await this.priceModule.GetPrice(itemInput.price),
+        platformAccountId,
+        ERRORS.PRICE_NOT_FOUND
+      );
       if (price.type !== 'recurring' || !price.recurring) {
         throw AppError.From(
           ERRORS.INVALID_REQUEST,
@@ -1980,10 +1982,11 @@ export class SubscriptionModule {
         'CustomerModule not configured'
       );
     }
-    const customer = await this.customerModule.GetCustomer(customerId);
-    if (!customer || customer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
+    const customer = OwnedByPlatform(
+      await this.customerModule.GetCustomer(customerId),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
     return customer;
   }
 }

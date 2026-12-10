@@ -37,6 +37,7 @@ import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
+import { OwnedByPlatform } from './PlatformAccess';
 
 type ResolvedPricing = {
   amount: number;
@@ -629,10 +630,11 @@ export class InvoiceItemModule {
       throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
-    const price = await this.priceModule.GetPrice(priceId);
-    if (!price || price.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-    }
+    const price = OwnedByPlatform(
+      await this.priceModule.GetPrice(priceId),
+      platformAccountId,
+      ERRORS.PRICE_NOT_FOUND
+    );
 
     return price;
   }
@@ -650,26 +652,27 @@ export class InvoiceItemModule {
     subscriptionId: string,
     platformAccountId: string
   ): Promise<void> {
-    const subscription = await this.db.Get<{ platform_account: string }>(
-      'Subscriptions',
-      subscriptionId
+    OwnedByPlatform(
+      await this.db.Get<{ platform_account: string }>(
+        'Subscriptions',
+        subscriptionId
+      ),
+      platformAccountId,
+      ERRORS.SUBSCRIPTION_NOT_FOUND
     );
-    if (subscription?.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
-    }
   }
 
   private async AssertCustomerBelongsToPlatform(
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    const customer = await Present(
-      this.customerModule,
-      'The customer module'
-    ).GetCustomer(customerId);
-    if (!customer || customer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await Present(this.customerModule, 'The customer module').GetCustomer(
+        customerId
+      ),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
   }
 }
 

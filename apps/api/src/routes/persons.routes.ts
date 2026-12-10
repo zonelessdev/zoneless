@@ -22,6 +22,7 @@ import {
   ParseRelationshipFilters,
 } from '@zoneless/shared-schemas';
 import { accountModule, identityLiteModule, personModule } from '../Modules';
+import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -122,16 +123,11 @@ router.get(
       throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
-    const person = await personModule.GetPerson(personId);
-
-    if (!person) {
-      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-    }
-
-    // Verify person belongs to the account
-    if (person.account !== accountId) {
-      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-    }
+    const person = OwnedByAccount(
+      await personModule.GetPerson(personId),
+      accountId,
+      ERRORS.PERSON_NOT_FOUND
+    );
 
     res.json(person);
   })
@@ -162,14 +158,11 @@ router.post(
     }
 
     // Verify person exists and belongs to the account
-    const existingPerson = await personModule.GetPerson(personId);
-    if (!existingPerson) {
-      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-    }
-
-    if (existingPerson.account !== accountId) {
-      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-    }
+    const existingPerson = OwnedByAccount(
+      await personModule.GetPerson(personId),
+      accountId,
+      ERRORS.PERSON_NOT_FOUND
+    );
 
     const person = await personModule.UpdatePerson(personId, req.body);
 
@@ -215,14 +208,11 @@ router.delete(
     }
 
     // Verify person exists and belongs to the account
-    const existingPerson = await personModule.GetPerson(personId);
-    if (!existingPerson) {
-      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-    }
-
-    if (existingPerson.account !== accountId) {
-      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await personModule.GetPerson(personId),
+      accountId,
+      ERRORS.PERSON_NOT_FOUND
+    );
 
     const result = await personModule.DeletePerson(personId);
 

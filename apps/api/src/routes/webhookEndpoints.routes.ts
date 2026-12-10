@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
@@ -13,6 +12,7 @@ import {
   UpdateWebhookEndpointSchema,
 } from '@zoneless/shared-schemas';
 import { webhookEndpointModule } from '../Modules';
+import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -121,16 +121,11 @@ router.get(
     const id = req.params.id;
 
     // Get internal record for authorization check
-    const endpointRecord = await webhookEndpointModule.GetWebhookEndpoint(id);
-
-    if (!endpointRecord) {
-      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
-    }
-
-    // Verify the endpoint belongs to this platform
-    if (endpointRecord.account !== platformAccountId) {
-      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await webhookEndpointModule.GetWebhookEndpoint(id),
+      platformAccountId,
+      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
+    );
 
     // Return public type (without internal fields or secret)
     const publicEndpoint = await webhookEndpointModule.GetWebhookEndpointPublic(
@@ -162,15 +157,11 @@ router.post(
     const id = req.params.id;
 
     // Verify the endpoint exists and belongs to this platform
-    const existingEndpoint = await webhookEndpointModule.GetWebhookEndpoint(id);
-
-    if (!existingEndpoint) {
-      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
-    }
-
-    if (existingEndpoint.account !== platformAccountId) {
-      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await webhookEndpointModule.GetWebhookEndpoint(id),
+      platformAccountId,
+      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
+    );
 
     Logger.info('Updating webhook endpoint', {
       webhookEndpointId: id,
@@ -204,15 +195,11 @@ router.delete(
     const id = req.params.id;
 
     // Verify the endpoint exists and belongs to this platform
-    const existingEndpoint = await webhookEndpointModule.GetWebhookEndpoint(id);
-
-    if (!existingEndpoint) {
-      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
-    }
-
-    if (existingEndpoint.account !== platformAccountId) {
-      throw AppError.From(ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await webhookEndpointModule.GetWebhookEndpoint(id),
+      platformAccountId,
+      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
+    );
 
     Logger.info('Deleting webhook endpoint', { webhookEndpointId: id });
 

@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import {
@@ -18,6 +17,7 @@ import {
 } from '@zoneless/shared-schemas';
 import { RegisterExpansions } from '../utils/Expand';
 import { priceModule, productModule } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -71,17 +71,11 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingProduct = await productModule.GetProduct(id);
-
-    // Product exists
-    if (!existingProduct) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
-
-    // Product belongs to this platform
-    if (existingProduct.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await productModule.GetProduct(id),
+      platformAccountId,
+      ERRORS.PRODUCT_NOT_FOUND
+    );
 
     Logger.info('Updating Product', {
       productId: id,
@@ -109,16 +103,11 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const product = await productModule.GetProduct(id);
-
-    if (!product) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
-
-    // Verify the API key belongs to this platform
-    if (product.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
+    const product = OwnedByPlatform(
+      await productModule.GetProduct(id),
+      platformAccountId,
+      ERRORS.PRODUCT_NOT_FOUND
+    );
 
     res.json(product);
   })
@@ -136,15 +125,11 @@ router.delete(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    const existingProduct = await productModule.GetProduct(id);
-
-    if (!existingProduct) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
-
-    if (existingProduct.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
+    OwnedByPlatform(
+      await productModule.GetProduct(id),
+      platformAccountId,
+      ERRORS.PRODUCT_NOT_FOUND
+    );
 
     Logger.info('Deleting Product', { productId: id });
 

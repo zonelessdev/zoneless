@@ -35,6 +35,7 @@ import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { RecurringIntervalToHours } from '../utils/RecurringInterval';
+import { OwnedByPlatform } from './PlatformAccess';
 
 function ResolveUnitAmount(
   unitAmount?: number,
@@ -228,10 +229,11 @@ export class PriceModule {
     // A price created with its product names one that is not saved yet.
     if (skipProductCheck) return input.product;
 
-    const product = await this.RequireProductModule().GetProduct(input.product);
-    if (!product || product.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
-    }
+    const product = OwnedByPlatform(
+      await this.RequireProductModule().GetProduct(input.product),
+      platformAccountId,
+      ERRORS.PRODUCT_NOT_FOUND
+    );
     return product.id;
   }
 

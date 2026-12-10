@@ -1,12 +1,12 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 import { CreateAccountLinkSchema } from '@zoneless/shared-schemas';
 import { accountLinkModule, accountModule } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -28,16 +28,11 @@ router.post(
     const { account, type, refresh_url, return_url } = req.body;
 
     // Verify the account belongs to this platform
-    const targetAccount = await accountModule.GetAccount(account);
-
-    if (!targetAccount) {
-      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-    }
-
-    // Ensure the account is a connected account owned by this platform
-    if (targetAccount.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-    }
+    OwnedByPlatform(
+      await accountModule.GetAccount(account),
+      platformAccountId,
+      ERRORS.NO_SUCH_CONNECTED_ACCOUNT
+    );
 
     Logger.info('Creating account link', {
       account,

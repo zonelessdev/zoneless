@@ -9,7 +9,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
@@ -33,6 +32,7 @@ import {
   references,
   subscriptionModule,
 } from '../Modules';
+import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -63,11 +63,11 @@ async function GetOwnedInvoice(
   id: string,
   platformAccountId: string
 ): Promise<Invoice> {
-  const invoice = await invoiceModule.GetInvoice(id);
-
-  if (!invoice || invoice.platform_account !== platformAccountId) {
-    throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
-  }
+  const invoice = OwnedByPlatform(
+    await invoiceModule.GetInvoice(id),
+    platformAccountId,
+    ERRORS.INVOICE_NOT_FOUND
+  );
 
   return invoice;
 }

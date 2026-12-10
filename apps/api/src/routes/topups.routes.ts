@@ -21,6 +21,7 @@ import { CreateTopUpSchema, UpdateTopUpSchema } from '@zoneless/shared-schemas';
 import { TopUp as TopUpType } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import { references, topUpModule } from '../Modules';
+import { OwnedByAccount } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -185,16 +186,11 @@ router.get(
     const topUpId = req.params.id;
     const platformAccountId = req.user.account;
 
-    const topUp = await topUpModule.GetTopUp(topUpId);
-
-    if (!topUp) {
-      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
-    }
-
-    // Verify the top-up belongs to this platform
-    if (topUp.account !== platformAccountId) {
-      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
-    }
+    const topUp = OwnedByAccount(
+      await topUpModule.GetTopUp(topUpId),
+      platformAccountId,
+      ERRORS.TOPUP_NOT_FOUND
+    );
 
     res.json(topUp);
   })
@@ -213,15 +209,11 @@ router.post(
     const platformAccountId = req.user.account;
 
     // Verify the top-up exists and belongs to this platform
-    const existingTopUp = await topUpModule.GetTopUp(topUpId);
-
-    if (!existingTopUp) {
-      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
-    }
-
-    if (existingTopUp.account !== platformAccountId) {
-      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await topUpModule.GetTopUp(topUpId),
+      platformAccountId,
+      ERRORS.TOPUP_NOT_FOUND
+    );
 
     Logger.info('Updating top-up', { topUpId });
 
@@ -249,15 +241,11 @@ router.post(
     const platformAccountId = req.user.account;
 
     // Verify the top-up exists and belongs to this platform
-    const existingTopUp = await topUpModule.GetTopUp(topUpId);
-
-    if (!existingTopUp) {
-      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
-    }
-
-    if (existingTopUp.account !== platformAccountId) {
-      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
-    }
+    OwnedByAccount(
+      await topUpModule.GetTopUp(topUpId),
+      platformAccountId,
+      ERRORS.TOPUP_NOT_FOUND
+    );
 
     Logger.info('Canceling top-up', { topUpId });
 

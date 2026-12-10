@@ -13,7 +13,7 @@ import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
-import { CanAccessAccount } from '../modules/PlatformAccess';
+import { CanAccessAccount, OwnedByPlatform } from '../modules/PlatformAccess';
 import { ValidateRequest } from '../middleware/ValidateRequest';
 import {
   RequirePlatform,
@@ -154,16 +154,11 @@ router.post(
     }
 
     // Add funds: platform → connected account
-    const destinationAccount = await accountModule.GetAccount(destination);
-
-    if (!destinationAccount) {
-      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-    }
-
-    // Ensure the destination is a connected account owned by this platform
-    if (destinationAccount.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
-    }
+    OwnedByPlatform(
+      await accountModule.GetAccount(destination),
+      platformAccountId,
+      ERRORS.NO_SUCH_CONNECTED_ACCOUNT
+    );
 
     Logger.info('Creating transfer', {
       account: platformAccountId,

@@ -2,8 +2,10 @@ import {
   IsPlatformAccount,
   GetPlatformAccountId,
   CanAccessAccount,
-  IsPlatformOwner,
+  OwnedByAccount,
+  OwnedByPlatform,
 } from '../modules/PlatformAccess';
+import { ERRORS } from '../utils/Errors';
 import { Account } from '@zoneless/shared-types';
 
 function MakeAccount(id: string, platformAccount: string): Account {
@@ -71,20 +73,51 @@ describe('PlatformAccess', () => {
     });
   });
 
-  describe('IsPlatformOwner', () => {
-    it('should return true when user is the owning platform', () => {
-      const connected = MakeAccount('acct_z_seller', 'acct_z_platform');
-      expect(IsPlatformOwner('acct_z_platform', connected)).toBe(true);
+  describe('OwnedByPlatform', () => {
+    const customer = { id: 'cus_1', platform_account: 'acct_platform' };
+
+    it('should return an object of the platform', () => {
+      expect(
+        OwnedByPlatform(customer, 'acct_platform', ERRORS.CUSTOMER_NOT_FOUND)
+      ).toBe(customer);
     });
 
-    it('should return false for self-ownership (platform accessing itself)', () => {
-      const platform = MakeAccount('acct_z_platform', 'acct_z_platform');
-      expect(IsPlatformOwner('acct_z_platform', platform)).toBe(false);
+    it.each([
+      ['an object of another platform', customer],
+      ['an object that is missing', null],
+    ])('should refuse %s as not found', (_case, found) => {
+      expect(() =>
+        OwnedByPlatform(found, 'acct_other', ERRORS.CUSTOMER_NOT_FOUND)
+      ).toThrow(
+        expect.objectContaining({
+          statusCode: ERRORS.CUSTOMER_NOT_FOUND.status,
+          message: ERRORS.CUSTOMER_NOT_FOUND.message,
+        })
+      );
+    });
+  });
+
+  describe('OwnedByAccount', () => {
+    const person = { id: 'person_1', account: 'acct_connected' };
+
+    it('should return an object of the account', () => {
+      expect(
+        OwnedByAccount(person, 'acct_connected', ERRORS.PERSON_NOT_FOUND)
+      ).toBe(person);
     });
 
-    it('should return false for unrelated accounts', () => {
-      const connected = MakeAccount('acct_z_seller', 'acct_z_platform');
-      expect(IsPlatformOwner('acct_z_other', connected)).toBe(false);
+    it.each([
+      ['an object of another account', person],
+      ['an object that is missing', null],
+    ])('should refuse %s as not found', (_case, found) => {
+      expect(() =>
+        OwnedByAccount(found, 'acct_other', ERRORS.PERSON_NOT_FOUND)
+      ).toThrow(
+        expect.objectContaining({
+          statusCode: ERRORS.PERSON_NOT_FOUND.status,
+          message: ERRORS.PERSON_NOT_FOUND.message,
+        })
+      );
     });
   });
 });

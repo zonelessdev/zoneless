@@ -36,6 +36,7 @@ import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
+import { OwnedByPlatform } from './PlatformAccess';
 
 type LineItemInput = NonNullable<CreatePaymentLinkInput['line_items']>[number];
 type UpdateLineItemInput = NonNullable<
@@ -1161,10 +1162,11 @@ export class PaymentLinkModule {
     }
 
     if (input.price) {
-      const price = await this.priceModule.GetPrice(input.price);
-      if (!price || price.platform_account !== platformAccountId) {
-        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
-      }
+      const price = OwnedByPlatform(
+        await this.priceModule.GetPrice(input.price),
+        platformAccountId,
+        ERRORS.PRICE_NOT_FOUND
+      );
       return price;
     }
 
