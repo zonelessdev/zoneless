@@ -148,10 +148,9 @@ export class CheckoutSessionModule {
 
     let customerEmail = validatedInput.customer_email;
     if (validatedInput.customer && this.customerModule) {
-      const customer = OwnedByPlatform(
-        await this.customerModule.GetCustomer(validatedInput.customer),
-        platformAccountId,
-        ERRORS.CUSTOMER_NOT_FOUND
+      const customer = await this.customerModule.GetOwnedCustomer(
+        validatedInput.customer,
+        platformAccountId
       );
       customerEmail = customerEmail ?? customer.email ?? undefined;
     }
@@ -447,6 +446,21 @@ export class CheckoutSessionModule {
    */
   async GetCheckoutSession(id: string): Promise<CheckoutSessionType | null> {
     return this.db.Get<CheckoutSessionType>('CheckoutSessions', id);
+  }
+
+  /**
+   * A Checkout Session that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedCheckoutSession(
+    id: string,
+    platformAccountId: string
+  ): Promise<CheckoutSessionType> {
+    return OwnedByPlatform(
+      await this.GetCheckoutSession(id),
+      platformAccountId,
+      ERRORS.CHECKOUT_SESSION_NOT_FOUND
+    );
   }
 
   /**
@@ -1077,10 +1091,9 @@ export class CheckoutSessionModule {
     }
 
     if (input.price) {
-      const price = OwnedByPlatform(
-        await this.priceModule.GetPrice(input.price),
-        platformAccountId,
-        ERRORS.PRICE_NOT_FOUND
+      const price = await this.priceModule.GetOwnedPrice(
+        input.price,
+        platformAccountId
       );
       return price;
     }

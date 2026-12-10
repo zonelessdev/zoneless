@@ -645,6 +645,21 @@ export class ChargeModule {
   }
 
   /**
+   * A charge that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedCharge(
+    id: string,
+    platformAccountId: string
+  ): Promise<ChargeType> {
+    return OwnedByPlatform(
+      await this.GetCharge(id),
+      platformAccountId,
+      ERRORS.CHARGE_NOT_FOUND
+    );
+  }
+
+  /**
    * Retrieve a Charge by ID, throwing if not found.
    */
   async RetrieveCharge(id: string): Promise<ChargeType> {
@@ -932,12 +947,9 @@ export class ChargeModule {
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    OwnedByPlatform(
-      await Present(this.customerModule, 'The customer module').GetCustomer(
-        customerId
-      ),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
+    await Present(this.customerModule, 'The customer module').GetOwnedCustomer(
+      customerId,
+      platformAccountId
     );
   }
 

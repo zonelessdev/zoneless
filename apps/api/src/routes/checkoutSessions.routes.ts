@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
@@ -12,7 +11,6 @@ import {
   UpdateCheckoutSessionSchema,
   ExpireCheckoutSessionSchema,
 } from '@zoneless/shared-schemas';
-import { CheckoutSession } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import {
   checkoutSessionModule,
@@ -23,7 +21,6 @@ import {
   references,
   subscriptionModule,
 } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -63,22 +60,6 @@ RegisterExpansions('checkout.session', {
       subscriptionModule.BatchGet(ids, ctx.platformAccount),
   },
 });
-
-/**
- * Fetch a checkout session and verify it belongs to the requesting platform.
- */
-async function GetOwnedCheckoutSession(
-  id: string,
-  platformAccountId: string
-): Promise<CheckoutSession> {
-  const session = OwnedByPlatform(
-    await checkoutSessionModule.GetCheckoutSession(id),
-    platformAccountId,
-    ERRORS.CHECKOUT_SESSION_NOT_FOUND
-  );
-
-  return session;
-}
 
 /**
  * POST /v1/checkout/sessions
@@ -121,7 +102,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedCheckoutSession(id, platformAccountId);
+    await checkoutSessionModule.GetOwnedCheckoutSession(id, platformAccountId);
 
     Logger.info('Updating checkout session', {
       checkoutSessionId: id,
@@ -152,7 +133,10 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const session = await GetOwnedCheckoutSession(id, platformAccountId);
+    const session = await checkoutSessionModule.GetOwnedCheckoutSession(
+      id,
+      platformAccountId
+    );
 
     res.json(session);
   })
@@ -170,7 +154,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedCheckoutSession(id, platformAccountId);
+    await checkoutSessionModule.GetOwnedCheckoutSession(id, platformAccountId);
 
     Logger.info('Expiring checkout session', { checkoutSessionId: id });
 
@@ -197,7 +181,10 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const session = await GetOwnedCheckoutSession(id, platformAccountId);
+    const session = await checkoutSessionModule.GetOwnedCheckoutSession(
+      id,
+      platformAccountId
+    );
 
     const limit = req.query.limit
       ? parseInt(req.query.limit as string, 10)

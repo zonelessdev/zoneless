@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
@@ -15,7 +14,6 @@ import {
 import { RegisterExpansions } from '../utils/Expand';
 import type { RecurringInterval } from '@zoneless/shared-types';
 import { priceModule, productModule } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -67,11 +65,7 @@ router.post(
     const id = req.params.id;
 
     // Verify the API key exists and belongs to this platform
-    OwnedByPlatform(
-      await priceModule.GetPrice(id),
-      platformAccountId,
-      ERRORS.PRICE_NOT_FOUND
-    );
+    await priceModule.GetOwnedPrice(id, platformAccountId);
 
     Logger.info('Updating Price', {
       priceId: id,
@@ -99,11 +93,7 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const price = OwnedByPlatform(
-      await priceModule.GetPrice(id),
-      platformAccountId,
-      ERRORS.PRICE_NOT_FOUND
-    );
+    const price = await priceModule.GetOwnedPrice(id, platformAccountId);
 
     res.json(price);
   })

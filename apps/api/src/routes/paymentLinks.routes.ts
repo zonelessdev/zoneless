@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseOptionalQueryBoolean } from '../utils/ListHelper';
 
@@ -13,7 +12,6 @@ import {
 } from '@zoneless/shared-schemas';
 import { RegisterExpansions } from '../utils/Expand';
 import { paymentLinkModule, references } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -30,15 +28,6 @@ RegisterExpansions('payment_link', {
   'transfer_data.destination': references.Account('transfer_data.destination'),
   on_behalf_of: references.Account('on_behalf_of'),
 });
-
-async function GetOwnedPaymentLink(id: string, platformAccountId: string) {
-  const paymentLink = OwnedByPlatform(
-    await paymentLinkModule.GetPaymentLink(id),
-    platformAccountId,
-    ERRORS.PAYMENT_LINK_NOT_FOUND
-  );
-  return paymentLink;
-}
 
 /**
  * POST /v1/payment_links
@@ -78,7 +67,7 @@ router.get(
   RequirePlatform(),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const platformAccountId = req.user.account;
-    const paymentLink = await GetOwnedPaymentLink(
+    const paymentLink = await paymentLinkModule.GetOwnedPaymentLink(
       req.params.id,
       platformAccountId
     );
@@ -111,7 +100,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedPaymentLink(id, platformAccountId);
+    await paymentLinkModule.GetOwnedPaymentLink(id, platformAccountId);
 
     Logger.info('Updating payment link', {
       paymentLinkId: id,
@@ -137,7 +126,7 @@ router.get(
   RequirePlatform(),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const platformAccountId = req.user.account;
-    const paymentLink = await GetOwnedPaymentLink(
+    const paymentLink = await paymentLinkModule.GetOwnedPaymentLink(
       req.params.id,
       platformAccountId
     );

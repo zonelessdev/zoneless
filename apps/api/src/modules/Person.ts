@@ -15,7 +15,7 @@ import {
   PersonVerification,
   PersonRelationship,
 } from '@zoneless/shared-types';
-import { GetPlatformAccountId } from './PlatformAccess';
+import { GetPlatformAccountId, OwnedByAccount } from './PlatformAccess';
 import { AccountModule } from './Account';
 import { Database } from './Database';
 import { EventService } from './EventService';
@@ -219,6 +219,21 @@ export class PersonModule {
    */
   async GetPerson(personId: string): Promise<PersonType | null> {
     return this.db.Get<PersonType>('Persons', personId);
+  }
+
+  /**
+   * A person that is the account's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedPerson(
+    personId: string,
+    accountId: string
+  ): Promise<PersonType> {
+    return OwnedByAccount(
+      await this.GetPerson(personId),
+      accountId,
+      ERRORS.PERSON_NOT_FOUND
+    );
   }
 
   /**

@@ -8,7 +8,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import {
   ParseCreatedFilter,
@@ -23,10 +22,8 @@ import {
   CreateInvoiceItemSchema,
   UpdateInvoiceItemSchema,
 } from '@zoneless/shared-schemas';
-import { InvoiceItem } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import { customerModule, invoiceItemModule, invoiceModule } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -42,22 +39,6 @@ RegisterExpansions('invoiceitem', {
     BatchLoad: (ids, ctx) => invoiceModule.BatchGet(ids, ctx.platformAccount),
   },
 });
-
-/**
- * Fetch an Invoice Item and verify it belongs to the requesting platform.
- */
-async function GetOwnedInvoiceItem(
-  id: string,
-  platformAccountId: string
-): Promise<InvoiceItem> {
-  const invoiceItem = OwnedByPlatform(
-    await invoiceItemModule.GetInvoiceItem(id),
-    platformAccountId,
-    ERRORS.INVOICE_ITEM_NOT_FOUND
-  );
-
-  return invoiceItem;
-}
 
 /**
  * POST /v1/invoiceitems
@@ -112,7 +93,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoiceItem(id, platformAccountId);
+    await invoiceItemModule.GetOwnedInvoiceItem(id, platformAccountId);
 
     Logger.info('Updating Invoice Item', {
       invoiceItemId: id,
@@ -140,7 +121,10 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const invoiceItem = await GetOwnedInvoiceItem(id, platformAccountId);
+    const invoiceItem = await invoiceItemModule.GetOwnedInvoiceItem(
+      id,
+      platformAccountId
+    );
 
     res.json(invoiceItem);
   })
@@ -157,7 +141,7 @@ router.delete(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoiceItem(id, platformAccountId);
+    await invoiceItemModule.GetOwnedInvoiceItem(id, platformAccountId);
 
     Logger.info('Deleting Invoice Item', { invoiceItemId: id });
 

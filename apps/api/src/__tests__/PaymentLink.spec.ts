@@ -163,7 +163,8 @@ describe('PaymentLinkModule', () => {
   let module: PaymentLinkModule;
   let mockDb: jest.Mocked<Database>;
   let eventService: jest.Mocked<EventService>;
-  let priceModule: jest.Mocked<Pick<PriceModule, 'GetPrice' | 'CreatePrice'>>;
+  let priceModule: jest.Mocked<Pick<PriceModule, 'GetPrice' | 'CreatePrice'>> &
+    Pick<PriceModule, 'GetOwnedPrice'>;
   let productModule: jest.Mocked<Pick<ProductModule, 'GetProduct'>>;
   let checkoutSessionModule: jest.Mocked<
     Pick<CheckoutSessionModule, 'CreateCheckoutSession'>
@@ -178,6 +179,7 @@ describe('PaymentLinkModule', () => {
     } as unknown as jest.Mocked<EventService>;
 
     priceModule = {
+      GetOwnedPrice: PriceModule.prototype.GetOwnedPrice,
       GetPrice: jest.fn().mockResolvedValue(BuildPrice()),
       CreatePrice: jest
         .fn()

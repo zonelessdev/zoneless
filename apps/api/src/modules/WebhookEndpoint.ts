@@ -27,6 +27,8 @@ import {
   UpdateWebhookEndpointSchema,
   UpdateWebhookEndpointInput,
 } from '@zoneless/shared-schemas';
+import { OwnedByAccount } from './PlatformAccess';
+import { ERRORS } from '../utils/Errors';
 
 export class WebhookEndpointModule {
   private readonly db: Database;
@@ -109,6 +111,21 @@ export class WebhookEndpointModule {
    */
   async GetWebhookEndpoint(id: string): Promise<WebhookEndpointRecord | null> {
     return this.db.Get<WebhookEndpointRecord>('WebhookEndpoints', id);
+  }
+
+  /**
+   * A webhook endpoint that is the account's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedWebhookEndpoint(
+    id: string,
+    accountId: string
+  ): Promise<WebhookEndpointRecord> {
+    return OwnedByAccount(
+      await this.GetWebhookEndpoint(id),
+      accountId,
+      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
+    );
   }
 
   /**

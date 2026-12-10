@@ -181,6 +181,21 @@ export class InvoiceItemModule {
   }
 
   /**
+   * An invoice item that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedInvoiceItem(
+    id: string,
+    platformAccountId: string
+  ): Promise<InvoiceItemType> {
+    return OwnedByPlatform(
+      await this.GetInvoiceItem(id),
+      platformAccountId,
+      ERRORS.INVOICE_ITEM_NOT_FOUND
+    );
+  }
+
+  /**
    * Batch-load invoice items by id, scoped to a single platform account.
    * Used by the expansion engine.
    */
@@ -630,13 +645,7 @@ export class InvoiceItemModule {
       throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
-    const price = OwnedByPlatform(
-      await this.priceModule.GetPrice(priceId),
-      platformAccountId,
-      ERRORS.PRICE_NOT_FOUND
-    );
-
-    return price;
+    return this.priceModule.GetOwnedPrice(priceId, platformAccountId);
   }
 
   private AssertSupportedCurrency(currency: string): void {
@@ -666,12 +675,9 @@ export class InvoiceItemModule {
     customerId: string,
     platformAccountId: string
   ): Promise<void> {
-    OwnedByPlatform(
-      await Present(this.customerModule, 'The customer module').GetCustomer(
-        customerId
-      ),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
+    await Present(this.customerModule, 'The customer module').GetOwnedCustomer(
+      customerId,
+      platformAccountId
     );
   }
 }

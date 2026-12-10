@@ -1,12 +1,10 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseQueryArray } from '../utils/ListHelper';
 import { RequirePlatform } from '../middleware/Authorization';
 
 import { eventModule } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -31,11 +29,7 @@ router.get(
 
     Logger.info('Retrieving event', { eventId, accountId: platformAccountId });
 
-    const event = OwnedByPlatform(
-      await eventModule.GetEvent(eventId),
-      platformAccountId,
-      ERRORS.EVENT_NOT_FOUND
-    );
+    const event = await eventModule.GetOwnedEvent(eventId, platformAccountId);
 
     Logger.info('Event retrieved successfully', { eventId });
     res.json(event);

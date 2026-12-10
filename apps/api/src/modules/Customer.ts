@@ -28,6 +28,7 @@ import { Now } from '../utils/Timestamp';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
+import { OwnedByPlatform } from './PlatformAccess';
 
 type AddressInput = NonNullable<CreateCustomerInput['address']>;
 
@@ -227,6 +228,21 @@ export class CustomerModule {
    */
   async GetCustomer(id: string): Promise<CustomerType | null> {
     return this.db.Get<CustomerType>('Customers', id);
+  }
+
+  /**
+   * A customer that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedCustomer(
+    id: string,
+    platformAccountId: string
+  ): Promise<CustomerType> {
+    return OwnedByPlatform(
+      await this.GetCustomer(id),
+      platformAccountId,
+      ERRORS.CUSTOMER_NOT_FOUND
+    );
   }
 
   /**

@@ -18,7 +18,6 @@ import {
   checkoutSessionModule,
   topUpModule,
 } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -43,10 +42,9 @@ router.post(
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     AssertSimulatedSettlement();
 
-    const session = OwnedByPlatform(
-      await checkoutSessionModule.GetCheckoutSession(req.params.id),
-      req.user.account,
-      ERRORS.CHECKOUT_SESSION_NOT_FOUND
+    const session = await checkoutSessionModule.GetOwnedCheckoutSession(
+      req.params.id,
+      req.user.account
     );
 
     const { payer_wallet: payerWallet, ...details } =

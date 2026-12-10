@@ -1,6 +1,5 @@
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
@@ -13,7 +12,6 @@ import {
   CancelPaymentIntentSchema,
   ListPaymentIntentsFiltersInput,
 } from '@zoneless/shared-schemas';
-import { PaymentIntent } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import {
   chargeModule,
@@ -21,7 +19,6 @@ import {
   paymentIntentModule,
   references,
 } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -39,22 +36,6 @@ RegisterExpansions('payment_intent', {
     BatchLoad: (ids, ctx) => chargeModule.BatchGet(ids, ctx.platformAccount),
   },
 });
-
-/**
- * Fetch a PaymentIntent and verify it belongs to the requesting platform.
- */
-async function GetOwnedPaymentIntent(
-  id: string,
-  platformAccountId: string
-): Promise<PaymentIntent> {
-  const paymentIntent = OwnedByPlatform(
-    await paymentIntentModule.GetPaymentIntent(id),
-    platformAccountId,
-    ERRORS.PAYMENT_INTENT_NOT_FOUND
-  );
-
-  return paymentIntent;
-}
 
 /**
  * POST /v1/payment_intents
@@ -97,7 +78,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedPaymentIntent(id, platformAccountId);
+    await paymentIntentModule.GetOwnedPaymentIntent(id, platformAccountId);
 
     Logger.info('Updating PaymentIntent', {
       paymentIntentId: id,
@@ -129,7 +110,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedPaymentIntent(id, platformAccountId);
+    await paymentIntentModule.GetOwnedPaymentIntent(id, platformAccountId);
 
     Logger.info('Canceling PaymentIntent', {
       paymentIntentId: id,
@@ -161,7 +142,10 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const paymentIntent = await GetOwnedPaymentIntent(id, platformAccountId);
+    const paymentIntent = await paymentIntentModule.GetOwnedPaymentIntent(
+      id,
+      platformAccountId
+    );
 
     const limit = req.query.limit
       ? parseInt(req.query.limit as string, 10)
@@ -196,7 +180,7 @@ router.get(
     const clientSecret = req.query.client_secret as string | undefined;
 
     // Ownership check first (secret-key path); then optional client_secret verify.
-    await GetOwnedPaymentIntent(id, platformAccountId);
+    await paymentIntentModule.GetOwnedPaymentIntent(id, platformAccountId);
 
     const paymentIntent = await paymentIntentModule.RetrievePaymentIntent(
       id,

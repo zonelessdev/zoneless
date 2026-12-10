@@ -9,7 +9,6 @@
 
 import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
-import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
 
@@ -24,7 +23,6 @@ import {
   UpdateInvoiceSchema,
   VoidInvoiceSchema,
 } from '@zoneless/shared-schemas';
-import { Invoice } from '@zoneless/shared-types';
 import { RegisterExpansions } from '../utils/Expand';
 import {
   customerModule,
@@ -32,7 +30,6 @@ import {
   references,
   subscriptionModule,
 } from '../Modules';
-import { OwnedByPlatform } from '../modules/PlatformAccess';
 
 const router = express.Router();
 
@@ -55,22 +52,6 @@ RegisterExpansions('invoice', {
       subscriptionModule.BatchGet(ids, ctx.platformAccount),
   },
 });
-
-/**
- * Fetch an Invoice and verify it belongs to the requesting platform.
- */
-async function GetOwnedInvoice(
-  id: string,
-  platformAccountId: string
-): Promise<Invoice> {
-  const invoice = OwnedByPlatform(
-    await invoiceModule.GetInvoice(id),
-    platformAccountId,
-    ERRORS.INVOICE_NOT_FOUND
-  );
-
-  return invoice;
-}
 
 /**
  * POST /v1/invoices
@@ -111,7 +92,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoice(id, platformAccountId);
+    await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     Logger.info('Finalizing Invoice', { invoiceId: id });
 
@@ -135,7 +116,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoice(id, platformAccountId);
+    await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     Logger.info('Marking Invoice uncollectible', { invoiceId: id });
 
@@ -159,7 +140,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoice(id, platformAccountId);
+    await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     Logger.info('Paying Invoice', { invoiceId: id });
 
@@ -183,7 +164,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoice(id, platformAccountId);
+    await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     Logger.info('Voiding Invoice', { invoiceId: id });
 
@@ -207,7 +188,7 @@ router.post(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoice(id, platformAccountId);
+    await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     Logger.info('Updating Invoice', {
       invoiceId: id,
@@ -233,7 +214,7 @@ router.get(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    const invoice = await GetOwnedInvoice(id, platformAccountId);
+    const invoice = await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     res.json(invoice);
   })
@@ -250,7 +231,7 @@ router.delete(
     const platformAccountId = req.user.account;
     const id = req.params.id;
 
-    await GetOwnedInvoice(id, platformAccountId);
+    await invoiceModule.GetOwnedInvoice(id, platformAccountId);
 
     Logger.info('Deleting Invoice', { invoiceId: id });
 

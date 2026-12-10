@@ -283,6 +283,21 @@ export class SubscriptionModule {
   }
 
   /**
+   * A subscription that is the platform's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedSubscription(
+    id: string,
+    platformAccountId: string
+  ): Promise<SubscriptionType> {
+    return OwnedByPlatform(
+      await this.GetSubscription(id),
+      platformAccountId,
+      ERRORS.SUBSCRIPTION_NOT_FOUND
+    );
+  }
+
+  /**
    * Batch-load subscriptions by id, scoped to a single platform account.
    */
   async BatchGet(
@@ -1510,10 +1525,9 @@ export class SubscriptionModule {
     }
 
     if (itemInput.price) {
-      const price = OwnedByPlatform(
-        await this.priceModule.GetPrice(itemInput.price),
-        platformAccountId,
-        ERRORS.PRICE_NOT_FOUND
+      const price = await this.priceModule.GetOwnedPrice(
+        itemInput.price,
+        platformAccountId
       );
       if (price.type !== 'recurring' || !price.recurring) {
         throw AppError.From(
@@ -1982,11 +1996,6 @@ export class SubscriptionModule {
         'CustomerModule not configured'
       );
     }
-    const customer = OwnedByPlatform(
-      await this.customerModule.GetCustomer(customerId),
-      platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
-    );
-    return customer;
+    return this.customerModule.GetOwnedCustomer(customerId, platformAccountId);
   }
 }

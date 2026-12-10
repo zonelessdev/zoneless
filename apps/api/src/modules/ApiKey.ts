@@ -28,6 +28,8 @@ import {
   UpdateApiKeySchema,
   UpdateApiKeyInput,
 } from '@zoneless/shared-schemas';
+import { OwnedByAccount } from './PlatformAccess';
+import { ERRORS } from '../utils/Errors';
 
 /**
  * Hash an API key token using SHA-256.
@@ -142,6 +144,18 @@ export class ApiKeyModule {
    */
   async GetApiKey(id: string): Promise<ApiKey | null> {
     return this.db.Get<ApiKey>('ApiKeys', id);
+  }
+
+  /**
+   * An API key that is the account's. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedApiKey(id: string, accountId: string): Promise<ApiKey> {
+    return OwnedByAccount(
+      await this.GetApiKey(id),
+      accountId,
+      ERRORS.API_KEY_NOT_FOUND
+    );
   }
 
   /**
