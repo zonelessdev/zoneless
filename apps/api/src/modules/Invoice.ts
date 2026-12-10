@@ -589,10 +589,9 @@ export class InvoiceModule {
 
     const paymentIntentId = this.GetDefaultPaymentIntentId(previous);
     if (!paymentIntentId) {
-      throw new AppError(
-        'Invoice has no PaymentIntent. Finalize the invoice before paying, or pass `paid_out_of_band=true`.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Invoice has no PaymentIntent. Finalize the invoice before paying, or pass `paid_out_of_band=true`.'
       );
     }
 
@@ -776,10 +775,9 @@ export class InvoiceModule {
     }
   ): Promise<InvoiceType> {
     if (!this.invoiceItemModule) {
-      throw new AppError(
-        'InvoiceItemModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'InvoiceItemModule not configured'
       );
     }
 
@@ -886,18 +884,13 @@ export class InvoiceModule {
   ): Promise<void> {
     const invoice = await this.GetInvoice(invoiceId);
     if (!invoice || invoice.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.INVOICE_NOT_FOUND.message,
-        ERRORS.INVOICE_NOT_FOUND.status,
-        ERRORS.INVOICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
     }
     this.AssertStatus(invoice, ['draft'], 'add an item to');
     if (customerId && ExpandableId(invoice.customer) !== customerId) {
-      throw new AppError(
-        'The invoice belongs to another customer than the invoice item.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'The invoice belongs to another customer than the invoice item.'
       );
     }
   }
@@ -1052,11 +1045,7 @@ export class InvoiceModule {
     const source = await this.RequireInvoice(sourceId);
 
     if (source.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.INVOICE_NOT_FOUND.message,
-        ERRORS.INVOICE_NOT_FOUND.status,
-        ERRORS.INVOICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
     }
 
     const now = Now();
@@ -1326,19 +1315,14 @@ export class InvoiceModule {
    */
   private async AllocateInvoiceNumber(invoice: InvoiceType): Promise<string> {
     if (!this.customerModule) {
-      throw new AppError(
-        'CustomerModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'CustomerModule not configured'
       );
     }
     const customerId = ExpandableId(invoice.customer);
     if (!customerId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
     // Ensure the customer belongs to this platform before claiming a number.
     await this.RequireCustomer(customerId, invoice.platform_account);
@@ -1356,10 +1340,9 @@ export class InvoiceModule {
       DRAFT_ONLY_UPDATE_FIELDS.has(key)
     );
     if (attempted.length > 0) {
-      throw new AppError(
-        `Cannot update ${attempted.join(', ')} on a non-draft invoice`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Cannot update ${attempted.join(', ')} on a non-draft invoice`
       );
     }
   }
@@ -1370,22 +1353,20 @@ export class InvoiceModule {
     action: string
   ): void {
     if (!invoice.status || !allowed.includes(invoice.status)) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
         `Cannot ${action} invoice with status '${
           invoice.status
-        }'. Allowed: ${allowed.join(', ')}.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+        }'. Allowed: ${allowed.join(', ')}.`
       );
     }
   }
 
   private AssertSupportedCurrency(currency: string): void {
     if (currency !== 'usdc') {
-      throw new AppError(
-        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`
       );
     }
   }
@@ -1409,11 +1390,7 @@ export class InvoiceModule {
       subscription.platform_account !== platformAccountId ||
       (customerId && ExpandableId(subscription.customer) !== customerId)
     ) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
     return subscription;
   }
@@ -1421,11 +1398,7 @@ export class InvoiceModule {
   private async RequireInvoice(id: string): Promise<InvoiceType> {
     const invoice = await this.GetInvoice(id);
     if (!invoice) {
-      throw new AppError(
-        ERRORS.INVOICE_NOT_FOUND.message,
-        ERRORS.INVOICE_NOT_FOUND.status,
-        ERRORS.INVOICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.INVOICE_NOT_FOUND);
     }
     return invoice;
   }
@@ -1435,19 +1408,14 @@ export class InvoiceModule {
     platformAccountId: string
   ): Promise<CustomerType> {
     if (!this.customerModule) {
-      throw new AppError(
-        'CustomerModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'CustomerModule not configured'
       );
     }
     const customer = await this.customerModule.GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
     return customer;
   }
@@ -1542,10 +1510,9 @@ export class InvoiceModule {
 
   private async CreateInvoicePaymentIntent(invoice: InvoiceType) {
     if (!this.paymentIntentModule) {
-      throw new AppError(
-        'PaymentIntentModule not configured for invoice finalization',
-        ERRORS.INTERNAL_ERROR.status,
-        ERRORS.INTERNAL_ERROR.type
+      throw AppError.From(
+        ERRORS.INTERNAL_ERROR,
+        'PaymentIntentModule not configured for invoice finalization'
       );
     }
 
@@ -1751,10 +1718,9 @@ export class InvoiceModule {
       invoice.parent?.subscription_details?.subscription
     );
     if (!subscriptionId) {
-      throw new AppError(
-        'Only the invoice of a subscription can be collected. Pass `paid_out_of_band=true` to record a payment made outside Zoneless.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only the invoice of a subscription can be collected. Pass `paid_out_of_band=true` to record a payment made outside Zoneless.'
       );
     }
 
@@ -1835,22 +1801,14 @@ export class InvoiceModule {
     if (this.priceModule) {
       const price = await this.priceModule.GetPrice(priceId);
       if (!price || price.platform_account !== platformAccountId) {
-        throw new AppError(
-          ERRORS.PRICE_NOT_FOUND.message,
-          ERRORS.PRICE_NOT_FOUND.status,
-          ERRORS.PRICE_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
       }
       return price;
     }
 
     const price = await this.db.Get<PriceType>('Prices', priceId);
     if (!price || price.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
     return price;
   }

@@ -104,19 +104,11 @@ async function RequirePlatformOwnedAccount(
   const account = await accountModule.GetAccount(accountId);
 
   if (!account) {
-    throw new AppError(
-      ERRORS.ACCOUNT_NOT_FOUND.message,
-      ERRORS.ACCOUNT_NOT_FOUND.status,
-      ERRORS.ACCOUNT_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
   }
 
   if (account.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-      ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-      ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-    );
+    throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
   }
 
   return account;
@@ -225,11 +217,7 @@ router.get(
     const account = await accountModule.GetAccount(req.user.account);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Connected accounts accessing their own data - not a platform request
@@ -287,11 +275,7 @@ router.get(
     const account = await accountModule.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const populatedAccount = await PopulateAccountResources(
@@ -318,11 +302,7 @@ router.post(
     // What a platform keeps on an account in `metadata` is the platform's:
     // the account, signed in to itself, does not change it.
     if (!isPlatformRequest && req.body.metadata !== undefined) {
-      throw new AppError(
-        ERRORS.PERMISSION_DENIED.message,
-        ERRORS.PERMISSION_DENIED.status,
-        ERRORS.PERMISSION_DENIED.type
-      );
+      throw AppError.From(ERRORS.PERMISSION_DENIED);
     }
 
     Logger.info('Updating account', {
@@ -356,20 +336,12 @@ router.delete(
     const account = await accountModule.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Ensure the platform owns this account
     if (account.platform_account !== req.user.account) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
 
     Logger.info('Deleting account', { accountId });
@@ -557,11 +529,7 @@ router.post(
     const account = await accountModule.GetAccount(accountId);
 
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const populatedAccount = await PopulateAccountResources(account, false);

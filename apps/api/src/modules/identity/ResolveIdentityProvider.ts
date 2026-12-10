@@ -9,6 +9,7 @@ import {
   AccountBusinessType,
 } from '@zoneless/shared-types';
 import { AppError } from '../../utils/AppError';
+import { ERRORS } from '../../utils/Errors';
 import { DecryptIdentitySecret } from './IdentitySettingsCrypto';
 import { diditProvider } from './DiditProvider';
 import { IdentityVerificationProvider } from './IdentityVerificationProvider';
@@ -39,10 +40,9 @@ export function ResolveIdentityProvider(
   const providerName = identity?.provider ?? 'didit';
 
   if (providerName !== 'didit') {
-    throw new AppError(
-      `Unsupported identity provider: ${providerName}`,
-      400,
-      'invalid_request_error'
+    throw AppError.From(
+      ERRORS.INVALID_REQUEST,
+      `Unsupported identity provider: ${providerName}`
     );
   }
 
@@ -52,10 +52,9 @@ export function ResolveIdentityProvider(
   const webhookSecret = DecryptIdentitySecret(identity?.didit?.webhook_secret);
 
   if (!apiKey || !workflowId) {
-    throw new AppError(
-      'Identity verification is not configured. Set settings.identity provider credentials (api_key and workflow_id) on the platform account.',
-      400,
-      'invalid_request_error'
+    throw AppError.From(
+      ERRORS.INVALID_REQUEST,
+      'Identity verification is not configured. Set settings.identity provider credentials (api_key and workflow_id) on the platform account.'
     );
   }
 

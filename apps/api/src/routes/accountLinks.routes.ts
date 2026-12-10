@@ -36,20 +36,12 @@ router.post(
     const targetAccount = await accountModule.GetAccount(account);
 
     if (!targetAccount) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
 
     // Ensure the account is a connected account owned by this platform
     if (targetAccount.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-      );
+      throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
     }
 
     Logger.info('Creating account link', {

@@ -216,11 +216,7 @@ export class InvoiceItemModule {
     const existing = await this.GetInvoiceItem(id);
 
     if (!existing) {
-      throw new AppError(
-        ERRORS.INVOICE_ITEM_NOT_FOUND.message,
-        ERRORS.INVOICE_ITEM_NOT_FOUND.status,
-        ERRORS.INVOICE_ITEM_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.INVOICE_ITEM_NOT_FOUND);
     }
 
     const updatePayload = await this.BuildUpdatePayload(
@@ -246,11 +242,7 @@ export class InvoiceItemModule {
     const invoiceItem = await this.GetInvoiceItem(id);
 
     if (!invoiceItem) {
-      throw new AppError(
-        ERRORS.INVOICE_ITEM_NOT_FOUND.message,
-        ERRORS.INVOICE_ITEM_NOT_FOUND.status,
-        ERRORS.INVOICE_ITEM_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.INVOICE_ITEM_NOT_FOUND);
     }
 
     await this.db.Delete('InvoiceItems', id);
@@ -437,11 +429,7 @@ export class InvoiceItemModule {
       typeof price.product === 'string' ? price.product : price.product?.id;
 
     if (!productId) {
-      throw new AppError(
-        'Price is missing a product',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'Price is missing a product');
     }
 
     return {
@@ -476,11 +464,7 @@ export class InvoiceItemModule {
       priceData.unit_amount_decimal ?? String(unitAmount);
 
     if (!this.priceModule) {
-      throw new AppError(
-        'PriceModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
     // CreatePriceSchema requires a positive amount; free prices skip create.
@@ -642,20 +626,12 @@ export class InvoiceItemModule {
     platformAccountId: string
   ): Promise<PriceType> {
     if (!this.priceModule) {
-      throw new AppError(
-        'PriceModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
     const price = await this.priceModule.GetPrice(priceId);
     if (!price || price.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.PRICE_NOT_FOUND.message,
-        ERRORS.PRICE_NOT_FOUND.status,
-        ERRORS.PRICE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRICE_NOT_FOUND);
     }
 
     return price;
@@ -663,10 +639,9 @@ export class InvoiceItemModule {
 
   private AssertSupportedCurrency(currency: string): void {
     if (currency !== 'usdc') {
-      throw new AppError(
-        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`
       );
     }
   }
@@ -680,11 +655,7 @@ export class InvoiceItemModule {
       subscriptionId
     );
     if (subscription?.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
   }
 
@@ -697,11 +668,7 @@ export class InvoiceItemModule {
       'The customer module'
     ).GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
   }
 }
@@ -709,10 +676,9 @@ export class InvoiceItemModule {
 function ParseDecimalAmount(value: string): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
-    throw new AppError(
-      `Invalid decimal amount: '${value}'`,
-      ERRORS.VALIDATION_ERROR.status,
-      ERRORS.VALIDATION_ERROR.type
+    throw AppError.From(
+      ERRORS.VALIDATION_ERROR,
+      `Invalid decimal amount: '${value}'`
     );
   }
   return parsed;

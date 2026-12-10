@@ -70,11 +70,7 @@ RegisterExpansions('payment_link', {
 async function GetOwnedPaymentLink(id: string, platformAccountId: string) {
   const paymentLink = await paymentLinkModule.GetPaymentLink(id);
   if (!paymentLink || paymentLink.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.PAYMENT_LINK_NOT_FOUND.message,
-      ERRORS.PAYMENT_LINK_NOT_FOUND.status,
-      ERRORS.PAYMENT_LINK_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
   }
   return paymentLink;
 }

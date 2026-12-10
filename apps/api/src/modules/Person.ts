@@ -67,11 +67,7 @@ export class PersonModule {
     // Get the account to determine the platform
     const account = await this.accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
     const platformAccountId = GetPlatformAccountId(account);
 
@@ -324,11 +320,7 @@ export class PersonModule {
       : null;
 
     if (!previousPerson && this.eventService) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     // Process the update to handle nested objects and special fields
@@ -344,11 +336,7 @@ export class PersonModule {
 
     const person = await this.GetPerson(personId);
     if (!person) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     // Emit person.updated event (routed to platform via EventService)
@@ -479,11 +467,7 @@ export class PersonModule {
     const person = await this.GetPerson(personId);
 
     if (!person) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     await this.db.Delete('Persons', personId);
@@ -537,11 +521,7 @@ export class PersonModule {
     if (Object.keys(update).length === 0) {
       const existing = await this.GetPerson(personId);
       if (!existing) {
-        throw new AppError(
-          ERRORS.PERSON_NOT_FOUND.message,
-          ERRORS.PERSON_NOT_FOUND.status,
-          ERRORS.PERSON_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.PERSON_NOT_FOUND);
       }
       return existing;
     }
@@ -550,11 +530,7 @@ export class PersonModule {
 
     const person = await this.GetPerson(personId);
     if (!person) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     return person;

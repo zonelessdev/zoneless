@@ -69,10 +69,9 @@ export class ProductModule {
 
     if (validatedInput.default_price_data) {
       if (!this.priceModule) {
-        throw new AppError(
-          'Price module is not configured',
-          ERRORS.INTERNAL_ERROR.status,
-          ERRORS.INTERNAL_ERROR.type
+        throw AppError.From(
+          ERRORS.INTERNAL_ERROR,
+          'Price module is not configured'
         );
       }
       // The price is for this product, which is not stored yet, so the
@@ -229,11 +228,7 @@ export class ProductModule {
     const product = await this.GetProduct(id);
 
     if (!product) {
-      throw new AppError(
-        ERRORS.PRODUCT_NOT_FOUND.message,
-        ERRORS.PRODUCT_NOT_FOUND.status,
-        ERRORS.PRODUCT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PRODUCT_NOT_FOUND);
     }
 
     await this.db.Delete('Products', id);

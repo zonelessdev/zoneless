@@ -32,10 +32,6 @@ export function AssertQueryValue(
     ? Array.isArray(value) && value.every(IsScalar)
     : IsScalar(value);
   if (!fits) {
-    throw new AppError(
-      `Invalid value for ${field}`,
-      ERRORS.INVALID_REQUEST.status,
-      ERRORS.INVALID_REQUEST.type
-    );
+    throw AppError.From(ERRORS.INVALID_REQUEST, `Invalid value for ${field}`);
   }
 }

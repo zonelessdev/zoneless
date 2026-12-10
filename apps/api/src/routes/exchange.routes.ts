@@ -59,11 +59,7 @@ router.post(
     const { token } = req.body;
 
     if (!token || typeof token !== 'string') {
-      throw new AppError(
-        'Missing or invalid token',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'Missing or invalid token');
     }
 
     let link: AccountLinkRecord | LoginLinkRecord | null = null;
@@ -77,35 +73,19 @@ router.post(
       link = await loginLinkModule.GetLoginLinkByToken(token);
       linkType = 'login_link';
     } else {
-      throw new AppError(
-        'Invalid token format',
-        ERRORS.INVALID_TOKEN.status,
-        ERRORS.INVALID_TOKEN.type
-      );
+      throw AppError.From(ERRORS.INVALID_TOKEN, 'Invalid token format');
     }
 
     if (!link) {
-      throw new AppError(
-        'Invalid token',
-        ERRORS.INVALID_TOKEN.status,
-        ERRORS.INVALID_TOKEN.type
-      );
+      throw AppError.From(ERRORS.INVALID_TOKEN, 'Invalid token');
     }
 
     if (link.consumed) {
-      throw new AppError(
-        ERRORS.LINK_ALREADY_USED.message,
-        ERRORS.LINK_ALREADY_USED.status,
-        ERRORS.LINK_ALREADY_USED.type
-      );
+      throw AppError.From(ERRORS.LINK_ALREADY_USED);
     }
 
     if (link.expires_at < Now()) {
-      throw new AppError(
-        'Token expired',
-        ERRORS.INVALID_TOKEN.status,
-        ERRORS.INVALID_TOKEN.type
-      );
+      throw AppError.From(ERRORS.INVALID_TOKEN, 'Token expired');
     }
 
     // Mark the link as consumed before issuing the JWT
@@ -158,30 +138,18 @@ router.post(
     const { api_key } = req.body;
 
     if (!api_key || typeof api_key !== 'string') {
-      throw new AppError(
-        'Missing or invalid API key',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'Missing or invalid API key');
     }
 
     // First check if it's a valid API key in the database
     const apiKey = await apiKeyModule.GetApiKeyByToken(api_key);
 
     if (!apiKey) {
-      throw new AppError(
-        'Invalid API key',
-        ERRORS.INVALID_API_KEY.status,
-        ERRORS.INVALID_API_KEY.type
-      );
+      throw AppError.From(ERRORS.INVALID_API_KEY, 'Invalid API key');
     }
 
     if (apiKey.status !== 'active') {
-      throw new AppError(
-        'API key has been revoked',
-        ERRORS.INVALID_API_KEY.status,
-        ERRORS.INVALID_API_KEY.type
-      );
+      throw AppError.From(ERRORS.INVALID_API_KEY, 'API key has been revoked');
     }
 
     // Create JWT session for the account

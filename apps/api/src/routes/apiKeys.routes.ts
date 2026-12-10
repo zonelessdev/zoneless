@@ -128,20 +128,12 @@ router.get(
     const apiKey = await apiKeyModule.GetApiKey(id);
 
     if (!apiKey) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     // Verify the API key belongs to this platform
     if (apiKey.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     res.json(apiKey);
@@ -171,19 +163,11 @@ router.post(
     const existingApiKey = await apiKeyModule.GetApiKey(id);
 
     if (!existingApiKey) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     if (existingApiKey.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     Logger.info('Updating API key', {
@@ -219,19 +203,11 @@ router.delete(
     const existingApiKey = await apiKeyModule.GetApiKey(id);
 
     if (!existingApiKey) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     if (existingApiKey.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     // Check if this is the last active API key
@@ -244,10 +220,9 @@ router.delete(
     );
 
     if (activeKeys.length === 1 && activeKeys[0].id === id) {
-      throw new AppError(
-        'Cannot delete the last active API key. Create a new key first or deactivate this one instead.',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot delete the last active API key. Create a new key first or deactivate this one instead.'
       );
     }
 
@@ -282,19 +257,11 @@ router.post(
     const existingApiKey = await apiKeyModule.GetApiKey(id);
 
     if (!existingApiKey) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     if (existingApiKey.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.API_KEY_NOT_FOUND.message,
-        ERRORS.API_KEY_NOT_FOUND.status,
-        ERRORS.API_KEY_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.API_KEY_NOT_FOUND);
     }
 
     Logger.info('Rolling API key', { apiKeyId: id });

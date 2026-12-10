@@ -81,11 +81,7 @@ async function GetOwnedSubscriptionItem(
   );
 
   if (!subscriptionItem) {
-    throw new AppError(
-      ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.message,
-      ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.status,
-      ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND);
   }
 
   return subscriptionItem;
@@ -220,10 +216,9 @@ router.get(
     const subscription = req.query.subscription as string | undefined;
 
     if (!subscription) {
-      throw new AppError(
-        'Missing required parameter: subscription',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
+      throw AppError.From(
+        ERRORS.VALIDATION_ERROR,
+        'Missing required parameter: subscription'
       );
     }
 

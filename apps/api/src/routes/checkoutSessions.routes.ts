@@ -98,11 +98,7 @@ async function GetOwnedCheckoutSession(
   const session = await checkoutSessionModule.GetCheckoutSession(id);
 
   if (!session || session.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.CHECKOUT_SESSION_NOT_FOUND.message,
-      ERRORS.CHECKOUT_SESSION_NOT_FOUND.status,
-      ERRORS.CHECKOUT_SESSION_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
   }
 
   return session;

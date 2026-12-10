@@ -195,20 +195,12 @@ router.get(
     const topUp = await topUpModule.GetTopUp(topUpId);
 
     if (!topUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     // Verify the top-up belongs to this platform
     if (topUp.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     res.json(topUp);
@@ -231,19 +223,11 @@ router.post(
     const existingTopUp = await topUpModule.GetTopUp(topUpId);
 
     if (!existingTopUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     if (existingTopUp.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     Logger.info('Updating top-up', { topUpId });
@@ -251,11 +235,7 @@ router.post(
     const topUp = await topUpModule.UpdateTopUp(topUpId, req.body);
 
     if (!topUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     Logger.info('Top-up updated', { topUpId });
@@ -279,19 +259,11 @@ router.post(
     const existingTopUp = await topUpModule.GetTopUp(topUpId);
 
     if (!existingTopUp) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     if (existingTopUp.account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.TOPUP_NOT_FOUND.message,
-        ERRORS.TOPUP_NOT_FOUND.status,
-        ERRORS.TOPUP_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.TOPUP_NOT_FOUND);
     }
 
     Logger.info('Canceling top-up', { topUpId });

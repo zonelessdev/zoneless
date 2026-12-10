@@ -37,20 +37,12 @@ router.get(
     const event = await eventModule.GetEvent(eventId);
 
     if (!event) {
-      throw new AppError(
-        ERRORS.EVENT_NOT_FOUND.message,
-        ERRORS.EVENT_NOT_FOUND.status,
-        ERRORS.EVENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EVENT_NOT_FOUND);
     }
 
     // Check if event belongs to this platform (using platform_account field)
     if (event.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.EVENT_NOT_FOUND.message,
-        ERRORS.EVENT_NOT_FOUND.status,
-        ERRORS.EVENT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.EVENT_NOT_FOUND);
     }
 
     Logger.info('Event retrieved successfully', { eventId });

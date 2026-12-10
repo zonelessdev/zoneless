@@ -17,10 +17,9 @@ export function AssertRecurringQuantity(
       (item.quantity ?? 1) > 1
   );
   if (isOver) {
-    throw new AppError(
-      'A line item with a recurring price supports a quantity of 1',
-      ERRORS.INVALID_REQUEST.status,
-      ERRORS.INVALID_REQUEST.type
+    throw AppError.From(
+      ERRORS.INVALID_REQUEST,
+      'A line item with a recurring price supports a quantity of 1'
     );
   }
 }

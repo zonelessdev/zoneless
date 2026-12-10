@@ -26,11 +26,7 @@ export function RequireAccountOwnership(paramName = 'id') {
       const accountId = req.params[paramName];
 
       if (!req.user) {
-        throw new AppError(
-          ERRORS.UNAUTHORIZED.message,
-          ERRORS.UNAUTHORIZED.status,
-          ERRORS.UNAUTHORIZED.type
-        );
+        throw AppError.From(ERRORS.UNAUTHORIZED);
       }
 
       // Self-access is always allowed
@@ -47,10 +43,9 @@ export function RequireAccountOwnership(paramName = 'id') {
         return next();
       }
 
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.NOT_ACCOUNT_OWNER,
         ERRORS.NOT_ACCOUNT_OWNER.message,
-        ERRORS.NOT_ACCOUNT_OWNER.status,
-        ERRORS.NOT_ACCOUNT_OWNER.type,
         'account_invalid'
       );
     } catch (error) {
@@ -67,19 +62,11 @@ export function RequireAccountOwnership(paramName = 'id') {
 export function RequireRole(...roles: string[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
-      throw new AppError(
-        ERRORS.UNAUTHORIZED.message,
-        ERRORS.UNAUTHORIZED.status,
-        ERRORS.UNAUTHORIZED.type
-      );
+      throw AppError.From(ERRORS.UNAUTHORIZED);
     }
 
     if (!roles.includes(req.user.role || '')) {
-      throw new AppError(
-        ERRORS.PERMISSION_DENIED.message,
-        ERRORS.PERMISSION_DENIED.status,
-        ERRORS.PERMISSION_DENIED.type
-      );
+      throw AppError.From(ERRORS.PERMISSION_DENIED);
     }
 
     next();
@@ -93,11 +80,7 @@ export function RequireRole(...roles: string[]) {
 export function RequirePlatform() {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user?.platform) {
-      throw new AppError(
-        ERRORS.PERMISSION_DENIED.message,
-        ERRORS.PERMISSION_DENIED.status,
-        ERRORS.PERMISSION_DENIED.type
-      );
+      throw AppError.From(ERRORS.PERMISSION_DENIED);
     }
 
     next();
@@ -135,21 +118,13 @@ export function RequireResourceOwnership<T extends { account: string }>(
       const resourceId = req.params[paramName];
 
       if (!req.user) {
-        throw new AppError(
-          ERRORS.UNAUTHORIZED.message,
-          ERRORS.UNAUTHORIZED.status,
-          ERRORS.UNAUTHORIZED.type
-        );
+        throw AppError.From(ERRORS.UNAUTHORIZED);
       }
 
       const resource = await fetchFn(resourceId);
 
       if (!resource) {
-        throw new AppError(
-          notFoundError.message,
-          notFoundError.status,
-          notFoundError.type
-        );
+        throw AppError.From(notFoundError);
       }
 
       // Direct ownership check
@@ -171,11 +146,7 @@ export function RequireResourceOwnership<T extends { account: string }>(
         return next();
       }
 
-      throw new AppError(
-        ERRORS.NOT_RESOURCE_OWNER.message,
-        ERRORS.NOT_RESOURCE_OWNER.status,
-        ERRORS.NOT_RESOURCE_OWNER.type
-      );
+      throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
     } catch (error) {
       next(error);
     }
@@ -202,20 +173,15 @@ export function RequireConnectedAccountOwnership() {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!req.user?.platform) {
-        throw new AppError(
-          ERRORS.PERMISSION_DENIED.message,
-          ERRORS.PERMISSION_DENIED.status,
-          ERRORS.PERMISSION_DENIED.type
-        );
+        throw AppError.From(ERRORS.PERMISSION_DENIED);
       }
 
       const connectedAccountId = ConnectedAccountId(req);
 
       if (!connectedAccountId) {
-        throw new AppError(
-          'Header Zoneless-Account is required',
-          400,
-          'invalid_request_error'
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Header Zoneless-Account is required'
         );
       }
 
@@ -224,20 +190,12 @@ export function RequireConnectedAccountOwnership() {
       );
 
       if (!connectedAccount) {
-        throw new AppError(
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-        );
+        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
       }
 
       // Verify this connected account belongs to the requesting platform
       if (connectedAccount.platform_account !== req.user.account) {
-        throw new AppError(
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-        );
+        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
       }
 
       // Attach the connected account to the request for use in handlers
@@ -271,11 +229,7 @@ export function OptionalConnectedAccount() {
 
       // Header provided - user must be a platform to act on behalf of a connected account
       if (!req.user?.platform) {
-        throw new AppError(
-          ERRORS.PERMISSION_DENIED.message,
-          ERRORS.PERMISSION_DENIED.status,
-          ERRORS.PERMISSION_DENIED.type
-        );
+        throw AppError.From(ERRORS.PERMISSION_DENIED);
       }
 
       const connectedAccount = await accountModule.GetAccount(
@@ -283,20 +237,12 @@ export function OptionalConnectedAccount() {
       );
 
       if (!connectedAccount) {
-        throw new AppError(
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-        );
+        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
       }
 
       // Verify this connected account belongs to the requesting platform
       if (connectedAccount.platform_account !== req.user.account) {
-        throw new AppError(
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-          ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
-        );
+        throw AppError.From(ERRORS.NO_SUCH_CONNECTED_ACCOUNT);
       }
 
       // Attach the connected account to the request

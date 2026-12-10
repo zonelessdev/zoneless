@@ -79,10 +79,9 @@ export function ParseExpand(req: express.Request): string[] {
     given !== undefined &&
     entries.some((entry) => typeof entry !== 'string')
   ) {
-    throw new AppError(
-      'Validation Error: expand: expected a list of the fields to expand',
-      ERRORS.INVALID_REQUEST.status,
-      ERRORS.INVALID_REQUEST.type
+    throw AppError.From(
+      ERRORS.INVALID_REQUEST,
+      'Validation Error: expand: expected a list of the fields to expand'
     );
   }
   return ParseQueryArray(given) ?? [];
@@ -181,11 +180,7 @@ function InvalidExpand(path: string, detail?: string): AppError {
   const message = detail
     ? `${detail} (path: '${path}')`
     : `Invalid expand path: '${path}'`;
-  return new AppError(
-    message,
-    ERRORS.INVALID_REQUEST.status,
-    ERRORS.INVALID_REQUEST.type
-  );
+  return AppError.From(ERRORS.INVALID_REQUEST, message);
 }
 
 type AnyObject = Record<string, unknown>;

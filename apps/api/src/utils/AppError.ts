@@ -1,3 +1,5 @@
+import type { ErrorDefinition } from './Errors';
+
 export class AppError extends Error {
   statusCode: number;
   type: string;
@@ -16,5 +18,17 @@ export class AppError extends Error {
     this.code = code;
     // Restore prototype chain
     Object.setPrototypeOf(this, AppError.prototype);
+  }
+
+  /**
+   * The error of an entry of `ERRORS`. Give it a message where the entry's
+   * does not say enough, and Stripe's code where Stripe has one.
+   */
+  static From(
+    entry: ErrorDefinition,
+    message: string = entry.message,
+    code?: string
+  ): AppError {
+    return new AppError(message, entry.status, entry.type, code);
   }
 }

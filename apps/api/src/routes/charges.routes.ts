@@ -71,11 +71,7 @@ async function GetOwnedCharge(
   const charge = await chargeModule.GetCharge(id);
 
   if (!charge || charge.platform_account !== platformAccountId) {
-    throw new AppError(
-      ERRORS.CHARGE_NOT_FOUND.message,
-      ERRORS.CHARGE_NOT_FOUND.status,
-      ERRORS.CHARGE_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.CHARGE_NOT_FOUND);
   }
 
   return charge;

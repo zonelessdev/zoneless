@@ -93,10 +93,9 @@ app.get('/api/health', (req, res) => {
 // Catch-all for other routes
 app.all('*', (req, res, next) => {
   next(
-    new AppError(
-      `Route ${req.method} ${req.path} not found`,
-      ERRORS.ROUTE_NOT_FOUND.status,
-      ERRORS.ROUTE_NOT_FOUND.type
+    AppError.From(
+      ERRORS.ROUTE_NOT_FOUND,
+      `Route ${req.method} ${req.path} not found`
     )
   );
 });

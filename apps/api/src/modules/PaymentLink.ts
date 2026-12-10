@@ -413,20 +413,12 @@ export class PaymentLinkModule {
     const validatedUpdate = ValidateUpdate(UpdatePaymentLinkSchema, input);
     const previous = this.eventService ? await this.GetPaymentLink(id) : null;
     if (!previous && this.eventService) {
-      throw new AppError(
-        ERRORS.PAYMENT_LINK_NOT_FOUND.message,
-        ERRORS.PAYMENT_LINK_NOT_FOUND.status,
-        ERRORS.PAYMENT_LINK_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
     }
 
     const existing = previous ?? (await this.GetPaymentLink(id));
     if (!existing) {
-      throw new AppError(
-        ERRORS.PAYMENT_LINK_NOT_FOUND.message,
-        ERRORS.PAYMENT_LINK_NOT_FOUND.status,
-        ERRORS.PAYMENT_LINK_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
     }
 
     const updatePayload: Partial<PaymentLinkType> = {};
@@ -756,10 +748,9 @@ export class PaymentLinkModule {
     if (startingAfter) {
       const index = items.findIndex((item) => item.id === startingAfter);
       if (index === -1) {
-        throw new AppError(
-          'Invalid starting_after ID',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Invalid starting_after ID'
         );
       }
       start = index + 1;
@@ -767,11 +758,7 @@ export class PaymentLinkModule {
     if (endingBefore) {
       const index = items.findIndex((item) => item.id === endingBefore);
       if (index === -1) {
-        throw new AppError(
-          'Invalid ending_before ID',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
-        );
+        throw AppError.From(ERRORS.INVALID_REQUEST, 'Invalid ending_before ID');
       }
       end = index;
     }
@@ -795,37 +782,30 @@ export class PaymentLinkModule {
    */
   async OpenPaymentLink(urlSlug: string) {
     if (!this.checkoutSessionModule) {
-      throw new AppError(
-        'CheckoutSessionModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'CheckoutSessionModule not configured'
       );
     }
 
     const paymentLink = await this.GetPaymentLinkByUrlSlug(urlSlug);
     if (!paymentLink) {
-      throw new AppError(
-        ERRORS.PAYMENT_LINK_NOT_FOUND.message,
-        ERRORS.PAYMENT_LINK_NOT_FOUND.status,
-        ERRORS.PAYMENT_LINK_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
     }
 
     if (!paymentLink.active) {
-      throw new AppError(
-        paymentLink.inactive_message ?? ERRORS.PAYMENT_LINK_INACTIVE.message,
-        ERRORS.PAYMENT_LINK_INACTIVE.status,
-        ERRORS.PAYMENT_LINK_INACTIVE.type
+      throw AppError.From(
+        ERRORS.PAYMENT_LINK_INACTIVE,
+        paymentLink.inactive_message ?? ERRORS.PAYMENT_LINK_INACTIVE.message
       );
     }
 
     const completed = paymentLink.restrictions?.completed_sessions;
     if (completed && completed.count >= completed.limit) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.PAYMENT_LINK_INACTIVE,
         paymentLink.inactive_message ??
-          'This payment link has reached its completion limit',
-        ERRORS.PAYMENT_LINK_INACTIVE.status,
-        ERRORS.PAYMENT_LINK_INACTIVE.type
+          'This payment link has reached its completion limit'
       );
     }
 
@@ -882,10 +862,9 @@ export class PaymentLinkModule {
       const priceId =
         typeof item.price === 'string' ? item.price : item.price?.id;
       if (!priceId) {
-        throw new AppError(
-          'Payment link line item is missing a price',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Payment link line item is missing a price'
         );
       }
       return {
@@ -1155,10 +1134,9 @@ export class PaymentLinkModule {
       inputItems.map(async (input) => {
         const existing = existingById.get(input.id);
         if (!existing) {
-          throw new AppError(
-            `No such line item on this Payment Link: '${input.id}'`,
-            ERRORS.INVALID_REQUEST.status,
-            ERRORS.INVALID_REQUEST.type
+          throw AppError.From(
+            ERRORS.INVALID_REQUEST,
+            `No such line item on this Payment Link: '${input.id}'`
           );
         }
 
@@ -1179,21 +1157,13 @@ export class PaymentLinkModule {
     input: { price?: string; price_data?: PriceDataInput }
   ): Promise<PriceType> {
     if (!this.priceModule) {
-      throw new AppError(
-        'PriceModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
     if (input.price) {
       const price = await this.priceModule.GetPrice(input.price);
       if (!price || price.platform_account !== platformAccountId) {
-        throw new AppError(
-          ERRORS.PRICE_NOT_FOUND.message,
-          ERRORS.PRICE_NOT_FOUND.status,
-          ERRORS.PRICE_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
       }
       return price;
     }

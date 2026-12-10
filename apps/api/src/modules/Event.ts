@@ -267,18 +267,16 @@ export class EventModule {
    */
   private ValidateTypeOptions(type?: string, types?: string[]): void {
     if (type && types) {
-      throw new AppError(
-        'You may pass either type or types, but not both.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'You may pass either type or types, but not both.'
       );
     }
 
     if (types && types.length > 20) {
-      throw new AppError(
-        'types array cannot contain more than 20 items.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'types array cannot contain more than 20 items.'
       );
     }
   }

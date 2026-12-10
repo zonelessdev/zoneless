@@ -54,11 +54,7 @@ router.post(
     // Verify account exists
     const account = await accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const person = await personModule.CreatePerson(accountId, req.body);
@@ -103,11 +99,7 @@ router.get(
     // Verify account exists
     const account = await accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const result = await personModule.ListPersons(accountId, {
@@ -137,30 +129,18 @@ router.get(
     // Verify account exists
     const account = await accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     const person = await personModule.GetPerson(personId);
 
     if (!person) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     // Verify person belongs to the account
     if (person.account !== accountId) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     res.json(person);
@@ -188,29 +168,17 @@ router.post(
     // Verify account exists
     const account = await accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Verify person exists and belongs to the account
     const existingPerson = await personModule.GetPerson(personId);
     if (!existingPerson) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     if (existingPerson.account !== accountId) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     const person = await personModule.UpdatePerson(personId, req.body);
@@ -253,29 +221,17 @@ router.delete(
     // Verify account exists
     const account = await accountModule.GetAccount(accountId);
     if (!account) {
-      throw new AppError(
-        ERRORS.ACCOUNT_NOT_FOUND.message,
-        ERRORS.ACCOUNT_NOT_FOUND.status,
-        ERRORS.ACCOUNT_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
     }
 
     // Verify person exists and belongs to the account
     const existingPerson = await personModule.GetPerson(personId);
     if (!existingPerson) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     if (existingPerson.account !== accountId) {
-      throw new AppError(
-        ERRORS.PERSON_NOT_FOUND.message,
-        ERRORS.PERSON_NOT_FOUND.status,
-        ERRORS.PERSON_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.PERSON_NOT_FOUND);
     }
 
     const result = await personModule.DeletePerson(personId);

@@ -244,11 +244,7 @@ export class SubscriptionModule {
 
     const created = await this.GetSubscription(id);
     if (!created) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -374,11 +370,7 @@ export class SubscriptionModule {
 
     const subscription = await this.GetSubscription(id);
     if (!subscription) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -553,10 +545,9 @@ export class SubscriptionModule {
     const previous = await this.RequireSubscription(id);
 
     if (previous.status === 'canceled') {
-      throw new AppError(
-        'Subscription is already canceled',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Subscription is already canceled'
       );
     }
 
@@ -602,11 +593,7 @@ export class SubscriptionModule {
 
     const subscription = await this.GetSubscription(id);
     if (!subscription) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -657,11 +644,7 @@ export class SubscriptionModule {
 
     const subscription = await this.GetSubscription(id);
     if (!subscription) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -712,11 +695,7 @@ export class SubscriptionModule {
 
     const subscription = await this.GetSubscription(id);
     if (!subscription) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -747,18 +726,16 @@ export class SubscriptionModule {
     const previous = await this.RequireSubscription(id);
 
     if (previous.status !== 'paused') {
-      throw new AppError(
-        'Only paused subscriptions can be resumed',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Only paused subscriptions can be resumed'
       );
     }
 
     if (previous.collection_method !== 'charge_automatically') {
-      throw new AppError(
-        'Resume is only available for subscriptions with collection_method=charge_automatically',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Resume is only available for subscriptions with collection_method=charge_automatically'
       );
     }
 
@@ -795,11 +772,7 @@ export class SubscriptionModule {
 
     const subscription = await this.GetSubscription(id);
     if (!subscription) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -882,11 +855,7 @@ export class SubscriptionModule {
 
     const existing = await this.GetSubscriptionItem(id, platformAccountId);
     if (!existing) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND);
     }
     const subscription = await this.RequireSubscription(
       existing.subscription,
@@ -921,11 +890,7 @@ export class SubscriptionModule {
   ) {
     const existing = await this.GetSubscriptionItem(id, platformAccountId);
     if (!existing) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND);
     }
 
     const subscription = await this.RequireSubscription(
@@ -1449,10 +1414,9 @@ export class SubscriptionModule {
       id
     );
     if (!item || item.subscription !== subscriptionId) {
-      throw new AppError(
-        'Subscription item not found',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Subscription item not found'
       );
     }
     return item;
@@ -1467,10 +1431,9 @@ export class SubscriptionModule {
     for (const itemInput of itemsInput) {
       if (itemInput.deleted) {
         if (!itemInput.id) {
-          throw new AppError(
-            '`id` is required when `deleted` is true',
-            ERRORS.VALIDATION_ERROR.status,
-            ERRORS.VALIDATION_ERROR.type
+          throw AppError.From(
+            ERRORS.VALIDATION_ERROR,
+            '`id` is required when `deleted` is true'
           );
         }
         await this.RequireItemOf(itemInput.id, subscriptionId);
@@ -1542,37 +1505,27 @@ export class SubscriptionModule {
     itemInput: CreateItemInput | UpdateItemInput
   ): Promise<PriceType> {
     if (!this.priceModule) {
-      throw new AppError(
-        'PriceModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
-      );
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'PriceModule not configured');
     }
 
     if (itemInput.price) {
       const price = await this.priceModule.GetPrice(itemInput.price);
       if (!price || price.platform_account !== platformAccountId) {
-        throw new AppError(
-          ERRORS.PRICE_NOT_FOUND.message,
-          ERRORS.PRICE_NOT_FOUND.status,
-          ERRORS.PRICE_NOT_FOUND.type
-        );
+        throw AppError.From(ERRORS.PRICE_NOT_FOUND);
       }
       if (price.type !== 'recurring' || !price.recurring) {
-        throw new AppError(
-          'Subscription items require a recurring price',
-          ERRORS.INVALID_REQUEST.status,
-          ERRORS.INVALID_REQUEST.type
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          'Subscription items require a recurring price'
         );
       }
       return price;
     }
 
     if (!itemInput.price_data) {
-      throw new AppError(
-        'Either `price` or `price_data` is required',
-        ERRORS.VALIDATION_ERROR.status,
-        ERRORS.VALIDATION_ERROR.type
+      throw AppError.From(
+        ERRORS.VALIDATION_ERROR,
+        'Either `price` or `price_data` is required'
       );
     }
 
@@ -1709,10 +1662,9 @@ export class SubscriptionModule {
     }
   ): Promise<InvoiceType> {
     if (!this.invoiceModule) {
-      throw new AppError(
-        'InvoiceModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'InvoiceModule not configured'
       );
     }
 
@@ -1987,10 +1939,9 @@ export class SubscriptionModule {
 
   private AssertSupportedCurrency(currency: string): void {
     if (currency !== 'usdc') {
-      throw new AppError(
-        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`
       );
     }
   }
@@ -2014,11 +1965,7 @@ export class SubscriptionModule {
       !subscription ||
       (platformAccountId && subscription.platform_account !== platformAccountId)
     ) {
-      throw new AppError(
-        ERRORS.SUBSCRIPTION_NOT_FOUND.message,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.status,
-        ERRORS.SUBSCRIPTION_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
     }
     return subscription;
   }
@@ -2028,19 +1975,14 @@ export class SubscriptionModule {
     platformAccountId: string
   ): Promise<CustomerType> {
     if (!this.customerModule) {
-      throw new AppError(
-        'CustomerModule not configured',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'CustomerModule not configured'
       );
     }
     const customer = await this.customerModule.GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
     return customer;
   }

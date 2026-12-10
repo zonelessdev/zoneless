@@ -49,11 +49,7 @@ async function GetAuthenticatedUser(
   const account = await accountModule.GetAccount(accountId);
 
   if (!account) {
-    throw new AppError(
-      ERRORS.ACCOUNT_NOT_FOUND.message,
-      ERRORS.ACCOUNT_NOT_FOUND.status,
-      ERRORS.ACCOUNT_NOT_FOUND.type
-    );
+    throw AppError.From(ERRORS.ACCOUNT_NOT_FOUND);
   }
 
   // Check if this account is a platform (has no parent platform_account)
@@ -88,11 +84,7 @@ export const ValidateApiKey = AsyncHandler(
     const credential = ReadCredential(req);
 
     if (!credential) {
-      throw new AppError(
-        ERRORS.UNAUTHORIZED.message,
-        ERRORS.UNAUTHORIZED.status,
-        ERRORS.UNAUTHORIZED.type
-      );
+      throw AppError.From(ERRORS.UNAUTHORIZED);
     }
     const { token } = credential;
 
@@ -102,11 +94,7 @@ export const ValidateApiKey = AsyncHandler(
         const decoded = VerifyToken(token, GetJwtSecret());
 
         if (!IsValidJwtPayload(decoded)) {
-          throw new AppError(
-            ERRORS.INVALID_TOKEN.message,
-            ERRORS.INVALID_TOKEN.status,
-            ERRORS.INVALID_TOKEN.type
-          );
+          throw AppError.From(ERRORS.INVALID_TOKEN);
         }
 
         req.user = {
@@ -118,11 +106,7 @@ export const ValidateApiKey = AsyncHandler(
         // If it's already our AppError, rethrow it
         if (error instanceof AppError) throw error;
 
-        throw new AppError(
-          ERRORS.INVALID_TOKEN.message,
-          ERRORS.INVALID_TOKEN.status,
-          ERRORS.INVALID_TOKEN.type
-        );
+        throw AppError.From(ERRORS.INVALID_TOKEN);
       }
     }
 
@@ -131,19 +115,11 @@ export const ValidateApiKey = AsyncHandler(
       const apiKey = await apiKeyModule.GetApiKeyByToken(token);
 
       if (!apiKey) {
-        throw new AppError(
-          ERRORS.INVALID_API_KEY.message,
-          ERRORS.INVALID_API_KEY.status,
-          ERRORS.INVALID_API_KEY.type
-        );
+        throw AppError.From(ERRORS.INVALID_API_KEY);
       }
 
       if (apiKey.status !== 'active') {
-        throw new AppError(
-          'API key has been revoked',
-          ERRORS.INVALID_API_KEY.status,
-          ERRORS.INVALID_API_KEY.type
-        );
+        throw AppError.From(ERRORS.INVALID_API_KEY, 'API key has been revoked');
       }
 
       req.user = {
@@ -165,11 +141,7 @@ export const ValidateApiKey = AsyncHandler(
       if (error instanceof AppError) throw error;
 
       Logger.error('Auth Error', error);
-      throw new AppError(
-        ERRORS.INTERNAL_ERROR.message,
-        ERRORS.INTERNAL_ERROR.status,
-        ERRORS.INTERNAL_ERROR.type
-      );
+      throw AppError.From(ERRORS.INTERNAL_ERROR);
     }
   }
 );

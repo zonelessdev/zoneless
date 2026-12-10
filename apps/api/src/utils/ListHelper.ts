@@ -15,11 +15,7 @@ import { QueryParameters, QueryOperators } from '@zoneless/shared-types';
 
 /** What the request asked of a list that no list can do. */
 const InvalidRequest = (message: string): AppError =>
-  new AppError(
-    message,
-    ERRORS.INVALID_REQUEST.status,
-    ERRORS.INVALID_REQUEST.type
-  );
+  AppError.From(ERRORS.INVALID_REQUEST, message);
 
 export interface ListOptions {
   /** Account ID to filter by. Omit for unscoped lists (e.g. operator-wide). */

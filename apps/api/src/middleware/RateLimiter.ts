@@ -74,11 +74,7 @@ export function RateLimiter(options: RateLimitOptions) {
         'Retry-After',
         Math.ceil((store[key].resetTime - now) / 1000)
       );
-      throw new AppError(
-        ERRORS.RATE_LIMITED.message,
-        ERRORS.RATE_LIMITED.status,
-        ERRORS.RATE_LIMITED.type
-      );
+      throw AppError.From(ERRORS.RATE_LIMITED);
     }
 
     next();

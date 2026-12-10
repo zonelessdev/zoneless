@@ -462,11 +462,7 @@ export class ChargeModule {
 
     const previousCharge = await this.GetCharge(id);
     if (!previousCharge) {
-      throw new AppError(
-        ERRORS.CHARGE_NOT_FOUND.message,
-        ERRORS.CHARGE_NOT_FOUND.status,
-        ERRORS.CHARGE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHARGE_NOT_FOUND);
     }
 
     this.AssertUpdateConstraints(previousCharge, validatedUpdate);
@@ -489,11 +485,7 @@ export class ChargeModule {
 
     const charge = await this.GetCharge(id);
     if (!charge) {
-      throw new AppError(
-        ERRORS.CHARGE_NOT_FOUND.message,
-        ERRORS.CHARGE_NOT_FOUND.status,
-        ERRORS.CHARGE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHARGE_NOT_FOUND);
     }
 
     if (this.eventService) {
@@ -530,28 +522,25 @@ export class ChargeModule {
     const previousCharge = await this.RequireCharge(id);
 
     if (previousCharge.captured) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
         'Charge has already been captured.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type,
         'charge_already_captured'
       );
     }
 
     if (previousCharge.status === 'failed') {
-      throw new AppError(
-        'Cannot capture a failed charge.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot capture a failed charge.'
       );
     }
 
     const captureAmount = validatedInput.amount ?? previousCharge.amount;
     if (captureAmount > previousCharge.amount) {
-      throw new AppError(
-        'Capture amount cannot exceed the authorized charge amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Capture amount cannot exceed the authorized charge amount.'
       );
     }
 
@@ -559,10 +548,9 @@ export class ChargeModule {
       validatedInput.application_fee_amount !== undefined &&
       validatedInput.application_fee_amount > captureAmount
     ) {
-      throw new AppError(
-        'application_fee_amount cannot exceed the capture amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'application_fee_amount cannot exceed the capture amount.'
       );
     }
 
@@ -570,10 +558,9 @@ export class ChargeModule {
       validatedInput.transfer_data?.amount !== undefined &&
       validatedInput.transfer_data.amount > captureAmount
     ) {
-      throw new AppError(
-        'transfer_data[amount] cannot exceed the capture amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'transfer_data[amount] cannot exceed the capture amount.'
       );
     }
 
@@ -581,10 +568,9 @@ export class ChargeModule {
       validatedInput.transfer_group !== undefined &&
       previousCharge.transfer_group !== null
     ) {
-      throw new AppError(
-        'transfer_group can only be set if it has not already been set on the Charge.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'transfer_group can only be set if it has not already been set on the Charge.'
       );
     }
 
@@ -766,10 +752,9 @@ export class ChargeModule {
     const previous = await this.RequireCharge(id);
 
     if (previous.captured) {
-      throw new AppError(
-        'Cannot expire a captured charge.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Cannot expire a captured charge.'
       );
     }
 
@@ -801,10 +786,9 @@ export class ChargeModule {
     const previous = await this.RequireCharge(id);
 
     if (amountRefunded < 0 || amountRefunded > previous.amount) {
-      throw new AppError(
-        'Refund amount must be between 0 and the charge amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Refund amount must be between 0 and the charge amount.'
       );
     }
 
@@ -830,11 +814,7 @@ export class ChargeModule {
   private async RequireCharge(id: string): Promise<ChargeType> {
     const charge = await this.GetCharge(id);
     if (!charge) {
-      throw new AppError(
-        ERRORS.CHARGE_NOT_FOUND.message,
-        ERRORS.CHARGE_NOT_FOUND.status,
-        ERRORS.CHARGE_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CHARGE_NOT_FOUND);
     }
     return charge;
   }
@@ -873,10 +853,9 @@ export class ChargeModule {
 
   private AssertCreateConstraints(input: CreateChargeInput): void {
     if (!input.source && !input.customer) {
-      throw new AppError(
-        'Must provide either a source or a customer to create a charge.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Must provide either a source or a customer to create a charge.'
       );
     }
 
@@ -893,10 +872,9 @@ export class ChargeModule {
       previous.customer !== null &&
       input.customer !== previous.customer
     ) {
-      throw new AppError(
-        'customer can only be set if there is no existing associated customer with this charge.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'customer can only be set if there is no existing associated customer with this charge.'
       );
     }
 
@@ -904,10 +882,9 @@ export class ChargeModule {
       input.transfer_group !== undefined &&
       previous.transfer_group !== null
     ) {
-      throw new AppError(
-        'transfer_group can only be set if it has not already been set on the Charge.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'transfer_group can only be set if it has not already been set on the Charge.'
       );
     }
   }
@@ -924,10 +901,9 @@ export class ChargeModule {
       input.application_fee_amount !== null &&
       input.application_fee_amount > amount
     ) {
-      throw new AppError(
-        'application_fee_amount cannot exceed the Charge amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'application_fee_amount cannot exceed the Charge amount.'
       );
     }
 
@@ -936,20 +912,18 @@ export class ChargeModule {
       input.transfer_data.amount !== null &&
       input.transfer_data.amount > amount
     ) {
-      throw new AppError(
-        'transfer_data[amount] cannot exceed the Charge amount.',
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'transfer_data[amount] cannot exceed the Charge amount.'
       );
     }
   }
 
   private AssertSupportedCurrency(currency: string): void {
     if (currency !== 'usdc') {
-      throw new AppError(
-        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`,
-        ERRORS.INVALID_REQUEST.status,
-        ERRORS.INVALID_REQUEST.type
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        `Currency '${currency}' is not supported. Only 'usdc' is accepted.`
       );
     }
   }
@@ -963,11 +937,7 @@ export class ChargeModule {
       'The customer module'
     ).GetCustomer(customerId);
     if (!customer || customer.platform_account !== platformAccountId) {
-      throw new AppError(
-        ERRORS.CUSTOMER_NOT_FOUND.message,
-        ERRORS.CUSTOMER_NOT_FOUND.status,
-        ERRORS.CUSTOMER_NOT_FOUND.type
-      );
+      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
     }
   }
 
@@ -977,10 +947,9 @@ export class ChargeModule {
   ): Promise<void> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account || GetPlatformAccountId(account) !== platformAccountId) {
-      throw new AppError(
-        `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${accountId}'`,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.status,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT.type
+      throw AppError.From(
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${accountId}'`
       );
     }
   }

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
+import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { Now } from '../utils/Timestamp';
 import { Database } from '../modules/Database';
@@ -68,10 +69,9 @@ export const IdempotencyMiddleware = AsyncHandler(
     }
 
     if (typeof key !== 'string') {
-      throw new AppError(
-        'Invalid Idempotency-Key header',
-        400,
-        'invalid_request_error'
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'Invalid Idempotency-Key header'
       );
     }
 
