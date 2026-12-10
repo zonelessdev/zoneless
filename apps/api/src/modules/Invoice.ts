@@ -138,7 +138,7 @@ export class InvoiceModule {
     this.paymentIntentModule = paymentIntentModule;
     this.chargeModule = chargeModule;
     this.priceModule = priceModule;
-    this.balanceModule = new BalanceModule(db);
+    this.balanceModule = new BalanceModule(db, eventService);
     this.balanceTransactionModule = new BalanceTransactionModule(db);
     this.solana = solana || GetSettlement();
   }

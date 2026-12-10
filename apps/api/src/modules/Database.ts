@@ -4,6 +4,7 @@
  */
 
 import mongoose, { ClientSession } from 'mongoose';
+import { Logger } from '../utils/Logger';
 import { AssertQueryValue, IsScalar } from '../utils/QueryValue';
 import { QueryParameters, QueryOperators } from '@zoneless/shared-types';
 
@@ -19,6 +20,11 @@ export function IsDuplicateKey(error: unknown): boolean {
 export const SETTLED = 'SettledTransactions';
 
 export class Database {
+  private readonly afterCommit = new WeakMap<
+    ClientSession,
+    Array<() => Promise<void>>
+  >();
+
   /**
    * Get a document from MongoDB by ID
    */
@@ -206,10 +212,34 @@ export class Database {
   ): Promise<T> {
     const session = await mongoose.startSession();
     try {
-      return await session.withTransaction(() => updateFunction(session));
+      const result = await session.withTransaction(() => {
+        // What an earlier run of the function asked for goes with what it wrote.
+        this.afterCommit.set(session, []);
+        return updateFunction(session);
+      });
+      for (const task of this.afterCommit.get(session) ?? []) {
+        // The transaction stands whether or not the task can be done.
+        await task().catch((error) =>
+          Logger.error('A task that follows a transaction failed', error)
+        );
+      }
+      return result;
     } finally {
       await session.endSession();
     }
+  }
+
+  /**
+   * Does a task once the transaction of a session is committed, and not at
+   * all if it is not. It is for what a transaction cannot take back, such as
+   * an event, which must not be sent for a change that was never made.
+   */
+  AfterCommit(session: ClientSession, task: () => Promise<void>): void {
+    const tasks = this.afterCommit.get(session);
+    if (!tasks) {
+      throw new Error('AfterCommit needs a session of RunTransaction');
+    }
+    tasks.push(task);
   }
 
   /**

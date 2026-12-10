@@ -109,7 +109,10 @@ export class TopUpModule {
           session
         );
 
-        const balanceModule = new BalanceModule(this.db);
+        const balanceModule = new BalanceModule(
+          this.db,
+          this.eventService ?? undefined
+        );
 
         const metadata: Record<string, string> = {
           blockchain_tx: deposit.signature,

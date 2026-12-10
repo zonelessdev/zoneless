@@ -1,6 +1,7 @@
 import { CheckoutPaymentModule } from '../modules/CheckoutPayment';
 import type { CustomerModule } from '../modules/Customer';
 import type { SubscriptionModule } from '../modules/Subscription';
+import { BalanceModule } from '../modules/Balance';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
 import { ChargeModule } from '../modules/Charge';
 import { Database } from '../modules/Database';
@@ -207,7 +208,8 @@ describe('CheckoutPaymentModule', () => {
       {
         CreateCustomer: jest.fn().mockResolvedValue({ id: 'cus_z_1' }),
       } as unknown as CustomerModule,
-      {} as SubscriptionModule
+      {} as SubscriptionModule,
+      new BalanceModule(mockDb)
     );
   });
 
@@ -451,7 +453,8 @@ describe('CheckoutPaymentModule', () => {
         {} as PaymentLinkModule,
         mockSolana as unknown as Solana,
         {} as CustomerModule,
-        subscriptionModule as unknown as SubscriptionModule
+        subscriptionModule as unknown as SubscriptionModule,
+        new BalanceModule(mockDb)
       );
     });
 
