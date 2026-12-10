@@ -4,10 +4,6 @@
  * These are plain object types so the published SDK does not import Zod.
  */
 
-export interface MarketingFeature {
-  name: string | null;
-}
-
 export type BroadcastPayoutsBatchInput = {
   signed_transaction: string;
   payouts: string[];
@@ -189,7 +185,7 @@ export type CreateAccountInput = {
         privacy_url?: string | null | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -203,12 +199,12 @@ export type CreateAccountLinkInput = {
 
 export type CreateChargeInput = {
   amount: number;
-  currency: string;
+  currency?: string | undefined;
   application_fee_amount?: number | undefined;
   capture?: boolean | undefined;
   customer?: string | undefined;
   description?: string | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   on_behalf_of?: string | undefined;
   radar_options?: { session?: string | undefined } | undefined;
   receipt_email?: string | undefined;
@@ -243,7 +239,7 @@ export type CreateChargeInput = {
 };
 
 export type CreateCheckoutSessionInput = {
-  mode: 'payment' | 'setup' | 'subscription';
+  mode?: 'payment' | 'setup' | 'subscription' | undefined;
   adaptive_pricing?: { enabled?: boolean | undefined } | undefined;
   after_completion?:
     | {
@@ -371,7 +367,7 @@ export type CreateCheckoutSessionInput = {
               issuer?:
                 | { type: 'account' | 'self'; account?: string | undefined }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               rendering_options?:
                 | {
                     amount_tax_display?:
@@ -395,7 +391,7 @@ export type CreateCheckoutSessionInput = {
             }
           | undefined;
         dynamic_tax_rates?: string[] | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         price?: string | undefined;
         price_data?:
           | {
@@ -406,7 +402,7 @@ export type CreateCheckoutSessionInput = {
                     name: string;
                     description?: string | undefined;
                     images?: string[] | undefined;
-                    metadata?: Record<string, string> | null | undefined;
+                    metadata?: Record<string, string | null> | null | undefined;
                     tax_code?: string | undefined;
                     tax_details?:
                       | {
@@ -438,7 +434,7 @@ export type CreateCheckoutSessionInput = {
     | undefined;
   locale?: string | undefined;
   managed_payments?: { enabled?: boolean | undefined } | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   name_collection?:
     | {
         business?:
@@ -468,7 +464,7 @@ export type CreateCheckoutSessionInput = {
         application_fee_amount?: number | undefined;
         capture_method?: 'manual' | 'automatic' | 'automatic_async' | undefined;
         description?: string | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         on_behalf_of?: string | undefined;
         receipt_email?: string | undefined;
         setup_future_usage?: 'off_session' | 'on_session' | undefined;
@@ -519,7 +515,7 @@ export type CreateCheckoutSessionInput = {
   setup_intent_data?:
     | {
         description?: string | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         on_behalf_of?: string | undefined;
       }
     | undefined;
@@ -575,7 +571,7 @@ export type CreateCheckoutSessionInput = {
                       | undefined;
                   }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               tax_behavior?:
                 | 'inclusive'
                 | 'exclusive'
@@ -600,7 +596,7 @@ export type CreateCheckoutSessionInput = {
                 | undefined;
             }
           | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         on_behalf_of?: string | undefined;
         proration_behavior?: 'none' | 'create_prorations' | undefined;
         transfer_data?:
@@ -686,7 +682,7 @@ export type CreateCustomerInput = {
           | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   name?: string | null | undefined;
   next_invoice_sequence?: number | undefined;
   phone?: string | null | undefined;
@@ -719,16 +715,16 @@ export type CreateExternalWalletInput = {
   account_holder_name?: string | null | undefined;
   account_holder_type?: 'individual' | 'company' | null | undefined;
   default_for_currency?: boolean | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
 };
 
 export type CreateIdentityVerificationSessionInput = {
-  type: 'address' | 'document' | 'id_number' | 'verification_flow';
   related_account: string;
   expand?: string[] | undefined;
+  type?: 'address' | 'document' | 'id_number' | 'verification_flow' | undefined;
   related_person?: string | undefined;
   client_reference_id?: string | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   options?:
     | {
         document?:
@@ -791,7 +787,7 @@ export type CreateInvoiceInput = {
   issuer?:
     | { type: 'account' | 'self'; account?: string | undefined }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   number?: string | null | undefined;
   on_behalf_of?: string | null | undefined;
   payment_settings?:
@@ -820,7 +816,7 @@ export type CreateInvoiceInput = {
         shipping_rate_data?:
           | {
               display_name: string;
-              type: 'fixed_amount';
+              type?: 'fixed_amount' | undefined;
               delivery_estimate?:
                 | {
                     maximum?:
@@ -866,7 +862,7 @@ export type CreateInvoiceInput = {
                       | undefined;
                   }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               tax_behavior?:
                 | 'inclusive'
                 | 'exclusive'
@@ -913,7 +909,7 @@ export type CreateInvoiceItemInput = {
   amount?: number | undefined;
   description?: string | null | undefined;
   discountable?: boolean | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   period?: { end: number; start: number } | undefined;
   price_data?:
     | {
@@ -935,7 +931,7 @@ export type CreateInvoiceItemInput = {
 
 export type CreatePaymentIntentInput = {
   amount: number;
-  currency: string;
+  currency?: string | undefined;
   automatic_payment_methods?:
     | { enabled: boolean; allow_redirects?: 'never' | 'always' | undefined }
     | undefined;
@@ -1007,7 +1003,7 @@ export type CreatePaymentIntentInput = {
   hooks?:
     | { inputs?: { tax?: { calculation: string } | undefined } | undefined }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   payment_details?:
     | {
         customer_reference?: string | undefined;
@@ -1039,7 +1035,7 @@ export type CreatePaymentIntentInput = {
             }
           | undefined;
         crypto?: Record<string, never> | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         shared_payment_granted_token?: string | undefined;
       }
     | undefined;
@@ -1092,7 +1088,7 @@ export type CreatePaymentLinkInput = {
                 name: string;
                 description?: string | undefined;
                 images?: string[] | undefined;
-                metadata?: Record<string, string> | null | undefined;
+                metadata?: Record<string, string | null> | null | undefined;
                 tax_code?: string | undefined;
                 tax_details?:
                   | {
@@ -1235,7 +1231,7 @@ export type CreatePaymentLinkInput = {
               issuer?:
                 | { type: 'account' | 'self'; account?: string | undefined }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               rendering_options?:
                 | {
                     amount_tax_display?:
@@ -1249,7 +1245,7 @@ export type CreatePaymentLinkInput = {
           | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   name_collection?:
     | {
         business?:
@@ -1314,12 +1310,12 @@ export type CreatePaymentLinkInput = {
 
 export type CreatePayoutInput = {
   amount: number;
-  currency: string;
   expand?: string[] | undefined;
+  currency?: string | undefined;
   destination?: string | undefined;
   description?: string | null | undefined;
   method?: 'standard' | 'instant' | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   statement_descriptor?: string | undefined;
 };
 
@@ -1356,7 +1352,7 @@ export type CreatePersonInput = {
     | undefined;
   ssn_last_4?: string | undefined;
   id_number?: string | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   verification?:
     | {
         additional_document?:
@@ -1373,7 +1369,7 @@ export type CreatePersonInput = {
 export type CreatePriceInput = {
   currency: string;
   active?: boolean | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   nickname?: string | null | undefined;
   product?: string | undefined;
   recurring?:
@@ -1394,7 +1390,7 @@ export type CreatePriceInput = {
         {
           custom_unit_amount?:
             | {
-                enabled: boolean;
+                enabled?: boolean | undefined;
                 maximum?: number | undefined;
                 minimum?: number | undefined;
                 preset?: number | undefined;
@@ -1417,7 +1413,7 @@ export type CreatePriceInput = {
     | undefined;
   custom_unit_amount?:
     | {
-        enabled: boolean;
+        enabled?: boolean | undefined;
         maximum?: number | undefined;
         minimum?: number | undefined;
         preset?: number | undefined;
@@ -1428,7 +1424,7 @@ export type CreatePriceInput = {
     | {
         name: string;
         active?: boolean | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         statement_descriptor?: string | undefined;
         tax_code?: string | undefined;
         tax_details?:
@@ -1475,7 +1471,7 @@ export type CreateProductInput = {
               {
                 custom_unit_amount?:
                   | {
-                      enabled: boolean;
+                      enabled?: boolean | undefined;
                       maximum?: number | undefined;
                       minimum?: number | undefined;
                       preset?: number | undefined;
@@ -1502,13 +1498,13 @@ export type CreateProductInput = {
           | undefined;
         custom_unit_amount?:
           | {
-              enabled: boolean;
+              enabled?: boolean | undefined;
               maximum?: number | undefined;
               minimum?: number | undefined;
               preset?: number | undefined;
             }
           | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         recurring?:
           | {
               interval: 'hour' | 'day' | 'week' | 'month' | 'year';
@@ -1521,10 +1517,13 @@ export type CreateProductInput = {
       }
     | undefined;
   description?: string | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   tax_code?: string | null | undefined;
   images?: string[] | null | undefined;
-  marketing_features?: MarketingFeature[] | null | undefined;
+  marketing_features?:
+    | { name?: string | null | undefined }[]
+    | null
+    | undefined;
   package_dimensions?:
     | { height: number; length: number; weight: number; width: number }
     | null
@@ -1546,7 +1545,7 @@ export type CreateSubscriptionInput = {
           promotion_code?: string | undefined;
         }[]
       | undefined;
-    metadata?: Record<string, string> | null | undefined;
+    metadata?: Record<string, string | null> | null | undefined;
     price?: string | undefined;
     price_data?:
       | {
@@ -1638,7 +1637,7 @@ export type CreateSubscriptionInput = {
               promotion_code?: string | undefined;
             }[]
           | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         period?:
           | {
               end: {
@@ -1702,7 +1701,7 @@ export type CreateSubscriptionInput = {
           | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   off_session?: boolean | undefined;
   on_behalf_of?: string | null | undefined;
   payment_settings?:
@@ -1726,7 +1725,11 @@ export type CreateSubscriptionInput = {
   trial_settings?:
     | {
         end_behavior: {
-          missing_payment_method: 'cancel' | 'create_invoice' | 'pause';
+          missing_payment_method?:
+            | 'cancel'
+            | 'create_invoice'
+            | 'pause'
+            | undefined;
         };
       }
     | undefined;
@@ -1743,7 +1746,7 @@ export type CreateSubscriptionItemInput = {
         promotion_code?: string | undefined;
       }[]
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   payment_behavior?:
     | 'allow_incomplete'
     | 'default_incomplete'
@@ -1780,7 +1783,7 @@ export type CreateTopUpInput = {
   currency: string;
   expand?: string[] | undefined;
   description?: string | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   source?: string | undefined;
   statement_descriptor?: string | undefined;
   transfer_group?: string | undefined;
@@ -1792,7 +1795,7 @@ export type CreateTransferInput = {
   destination: string;
   expand?: string[] | undefined;
   description?: string | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   source_transaction?: string | undefined;
   source_type?: 'wallet' | 'card' | 'fpx' | 'bank_account' | undefined;
   transfer_group?: string | undefined;
@@ -1805,7 +1808,7 @@ export type CreateWebhookEndpointInput = {
   api_version?: string | undefined;
   connect?: boolean | undefined;
   description?: string | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
 };
 
 export type DeleteSubscriptionItemInput = {
@@ -2523,7 +2526,7 @@ export type UpdateAccountInput = {
         privacy_url?: string | null | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -2531,7 +2534,7 @@ export type UpdateChargeInput = {
   customer?: string | undefined;
   description?: string | null | undefined;
   fraud_details?: { user_report: 'safe' | 'fraudulent' } | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   receipt_email?: string | null | undefined;
   shipping?:
     | {
@@ -2582,7 +2585,7 @@ export type UpdateCheckoutSessionInput = {
             }
           | undefined;
         id?: string | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         price?: string | undefined;
         price_data?:
           | {
@@ -2593,7 +2596,7 @@ export type UpdateCheckoutSessionInput = {
                     name: string;
                     description?: string | undefined;
                     images?: string[] | undefined;
-                    metadata?: Record<string, string> | null | undefined;
+                    metadata?: Record<string, string | null> | null | undefined;
                     tax_code?: string | undefined;
                     tax_details?:
                       | {
@@ -2623,7 +2626,7 @@ export type UpdateCheckoutSessionInput = {
         tax_rates?: string[] | undefined;
       }[]
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   shipping_options?:
     | {
         shipping_rate?: string | undefined;
@@ -2675,7 +2678,7 @@ export type UpdateCheckoutSessionInput = {
                       | undefined;
                   }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               tax_behavior?:
                 | 'inclusive'
                 | 'exclusive'
@@ -2747,7 +2750,7 @@ export type UpdateCustomerInput = {
           | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   name?: string | null | undefined;
   next_invoice_sequence?: number | undefined;
   phone?: string | null | undefined;
@@ -2776,12 +2779,12 @@ export type UpdateExternalWalletInput = {
   account_holder_name?: string | null | undefined;
   account_holder_type?: 'individual' | 'company' | null | undefined;
   default_for_currency?: boolean | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   expand?: string[] | undefined;
 };
 
 export type UpdateIdentityVerificationSessionInput = {
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   provided_details?:
     | { email?: string | null | undefined; phone?: string | null | undefined }
     | undefined;
@@ -2839,7 +2842,7 @@ export type UpdateInvoiceInput = {
   issuer?:
     | { type: 'account' | 'self'; account?: string | undefined }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   number?: string | null | undefined;
   on_behalf_of?: string | null | undefined;
   payment_settings?:
@@ -2868,7 +2871,7 @@ export type UpdateInvoiceInput = {
         shipping_rate_data?:
           | {
               display_name: string;
-              type: 'fixed_amount';
+              type?: 'fixed_amount' | undefined;
               delivery_estimate?:
                 | {
                     maximum?:
@@ -2914,7 +2917,7 @@ export type UpdateInvoiceInput = {
                       | undefined;
                   }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               tax_behavior?:
                 | 'inclusive'
                 | 'exclusive'
@@ -2957,7 +2960,7 @@ export type UpdateInvoiceItemInput = {
   amount?: number | undefined;
   description?: string | null | undefined;
   discountable?: boolean | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   period?: { end: number; start: number } | undefined;
   price_data?:
     | {
@@ -3027,7 +3030,7 @@ export type UpdatePaymentIntentInput = {
   hooks?:
     | { inputs?: { tax?: { calculation: string } | undefined } | undefined }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   payment_details?:
     | {
         customer_reference?: string | undefined;
@@ -3059,7 +3062,7 @@ export type UpdatePaymentIntentInput = {
             }
           | undefined;
         crypto?: Record<string, never> | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         shared_payment_granted_token?: string | undefined;
       }
     | undefined;
@@ -3206,7 +3209,7 @@ export type UpdatePaymentLinkInput = {
               issuer?:
                 | { type: 'account' | 'self'; account?: string | undefined }
                 | undefined;
-              metadata?: Record<string, string> | null | undefined;
+              metadata?: Record<string, string | null> | null | undefined;
               rendering_options?:
                 | {
                     amount_tax_display?:
@@ -3220,7 +3223,7 @@ export type UpdatePaymentLinkInput = {
           | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   name_collection?:
     | {
         business?:
@@ -3284,7 +3287,7 @@ export type UpdatePaymentLinkInput = {
 };
 
 export type UpdatePayoutInput = {
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   expand?: string[] | undefined;
 };
 
@@ -3321,7 +3324,7 @@ export type UpdatePersonInput = {
     | undefined;
   ssn_last_4?: string | undefined;
   id_number?: string | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   verification?:
     | {
         additional_document?:
@@ -3337,7 +3340,7 @@ export type UpdatePersonInput = {
 
 export type UpdatePriceInput = {
   active?: boolean | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   nickname?: string | null | undefined;
   tax_behavior?: 'inclusive' | 'exclusive' | 'unspecified' | undefined;
   currency_options?:
@@ -3346,7 +3349,7 @@ export type UpdatePriceInput = {
         {
           custom_unit_amount?:
             | {
-                enabled: boolean;
+                enabled?: boolean | undefined;
                 maximum?: number | undefined;
                 minimum?: number | undefined;
                 preset?: number | undefined;
@@ -3377,10 +3380,13 @@ export type UpdateProductInput = {
   default_price?: string | undefined;
   name?: string | undefined;
   description?: string | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   tax_code?: string | null | undefined;
   images?: string[] | null | undefined;
-  marketing_features?: MarketingFeature[] | null | undefined;
+  marketing_features?:
+    | { name?: string | null | undefined }[]
+    | null
+    | undefined;
   package_dimensions?:
     | { height: number; length: number; weight: number; width: number }
     | null
@@ -3459,7 +3465,7 @@ export type UpdateSubscriptionInput = {
               promotion_code?: string | undefined;
             }[]
           | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         price?: string | undefined;
         price_data?:
           | {
@@ -3515,7 +3521,7 @@ export type UpdateSubscriptionInput = {
               promotion_code?: string | undefined;
             }[]
           | undefined;
-        metadata?: Record<string, string> | null | undefined;
+        metadata?: Record<string, string | null> | null | undefined;
         period?:
           | {
               end: {
@@ -3579,7 +3585,7 @@ export type UpdateSubscriptionInput = {
           | undefined;
       }
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   off_session?: boolean | undefined;
   on_behalf_of?: string | null | undefined;
   payment_settings?:
@@ -3603,7 +3609,11 @@ export type UpdateSubscriptionInput = {
   trial_settings?:
     | {
         end_behavior: {
-          missing_payment_method: 'cancel' | 'create_invoice' | 'pause';
+          missing_payment_method?:
+            | 'cancel'
+            | 'create_invoice'
+            | 'pause'
+            | undefined;
         };
       }
     | undefined;
@@ -3620,7 +3630,7 @@ export type UpdateSubscriptionItemInput = {
         promotion_code?: string | undefined;
       }[]
     | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   off_session?: boolean | undefined;
   payment_behavior?:
     | 'allow_incomplete'
@@ -3656,13 +3666,13 @@ export type UpdateSubscriptionItemInput = {
 export type UpdateTopUpInput = {
   expand?: string[] | undefined;
   description?: string | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
 };
 
 export type UpdateTransferInput = {
   expand?: string[] | undefined;
   description?: string | null | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
 };
 
 export type UpdateWebhookEndpointInput = {
@@ -3670,7 +3680,7 @@ export type UpdateWebhookEndpointInput = {
   enabled_events?: string[] | undefined;
   description?: string | null | undefined;
   disabled?: boolean | undefined;
-  metadata?: Record<string, string> | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   expand?: string[] | undefined;
 };
 
