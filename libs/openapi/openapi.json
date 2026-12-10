@@ -18301,7 +18301,6 @@
                 "properties": {
                   "active": {
                     "description": "Whether the price can be used for new purchases.",
-                    "default": true,
                     "type": "boolean"
                   },
                   "currency_options": {

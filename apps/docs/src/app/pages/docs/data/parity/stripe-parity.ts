@@ -11,7 +11,7 @@ export const STRIPE_PARITY: Parity = {
     percent: 8.5,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 116, of: 2389 },
+    checked: { have: 118, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   gapReasons: {
@@ -921,6 +921,24 @@ export const STRIPE_PARITY: Parity = {
           ],
           behaviours: [
             {
+              subject: 'An archived price that is given a nickname',
+              name: 'takes the nickname',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject: 'An archived price that is given a nickname',
+              name: 'stays archived',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
+              subject: 'An archived price that is given a nickname',
+              name: 'is active again once it is told to be',
+              state: 'verified',
+              checked: '2026-12-10',
+            },
+            {
               subject:
                 'A price created with transfer_lookup_key and the lookup key of another price',
               name: 'has the lookup key',
@@ -1029,7 +1047,12 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               parameters: 9,
               checked: true,
-              checkedParameters: ['lookup_key', 'transfer_lookup_key'],
+              checkedParameters: [
+                'active',
+                'lookup_key',
+                'nickname',
+                'transfer_lookup_key',
+              ],
             },
             { method: 'GET', path: '/v1/prices/search', supported: false },
           ],

@@ -361,6 +361,21 @@ describe('PriceModule', () => {
       expect(result).toEqual(existingPrice);
     });
 
+    it('should leave an archived price archived when the update does not say', async () => {
+      mockDb.Get = jest.fn().mockResolvedValue({
+        id: 'price_z_1',
+        platform_account: 'acct_z_1',
+        active: false,
+        metadata: {},
+      });
+
+      await module.UpdatePrice('price_z_1', { nickname: 'Retired' });
+
+      expect(mockDb.Update).toHaveBeenCalledWith('Prices', 'price_z_1', {
+        nickname: 'Retired',
+      });
+    });
+
     it('should refuse a lookup key another price of the platform has', async () => {
       mockDb.Get = jest.fn().mockResolvedValue({
         id: 'price_z_1',
