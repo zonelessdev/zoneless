@@ -1,5 +1,22 @@
 import nx from '@nx/eslint-plugin';
 
+// A balance that is changed where no entry is written no longer adds up to
+// its ledger.
+const LEDGER_WRITES = [
+  {
+    selector:
+      "CallExpression[callee.property.name=/^(Set|Update)$/][arguments.0.value='Balances']",
+    message:
+      'Change a balance with balanceModule.Post, which writes its ledger entry in the same step.',
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='Set'][arguments.0.value='BalanceTransactions']",
+    message:
+      'Write a ledger entry with balanceModule.Post, which changes the balance in the same step.',
+  },
+];
+
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -52,11 +69,22 @@ export default [
     },
   },
   {
+    files: ['apps/api/src/**/*.ts'],
+    ignores: [
+      'apps/api/src/modules/Balance.ts',
+      'apps/api/src/modules/BalanceTransaction.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': ['error', ...LEDGER_WRITES],
+    },
+  },
+  {
     // A module a route builds for itself can lack what the others were given.
     files: ['apps/api/src/routes/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
+        ...LEDGER_WRITES,
         {
           selector:
             'NewExpression[callee.name=/(Module|EventService|ReferenceExpansions)$/]',

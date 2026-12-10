@@ -229,6 +229,18 @@ describe('PayoutModule', () => {
         { available: [{ amount: 1000, currency: 'usdc' }] },
         expect.anything()
       );
+      expect(mockDb.Set).toHaveBeenCalledWith(
+        'BalanceTransactions',
+        expect.any(String),
+        expect.objectContaining({
+          type: 'payout_cancel',
+          amount: 1000,
+          source: 'po_z_1',
+          account: 'acct_z_1',
+          status: 'available',
+        }),
+        expect.anything()
+      );
     });
 
     it('should refund nothing when another request took the payout out of pending first', async () => {

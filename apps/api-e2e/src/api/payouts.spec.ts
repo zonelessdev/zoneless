@@ -215,6 +215,7 @@ describe('A payout that several requests act on at once', () => {
       outcomes.filter((outcome) => outcome.status === 'fulfilled')
     ).toHaveLength(1);
     expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER);
+    expect(await GetLedgerTotal(platform.api, accountId)).toBe(TRANSFER);
   });
 
   it('is refused when a batch names it twice', async () => {
@@ -230,5 +231,83 @@ describe('A payout that several requests act on at once', () => {
       })
     ).rejects.toMatchObject({ response: { status: 400 } });
     expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER - AMOUNT);
+  });
+});
+
+describe('A payout whose amount comes back to the balance', () => {
+  const AMOUNT = 1200;
+  let platform: Platform;
+  let accountId: string;
+
+  const Payout = async (): Promise<string> => {
+    const { data } = await platform.api.post(
+      '/payouts',
+      { amount: AMOUNT, currency: 'usdc' },
+      AsAccount(accountId)
+    );
+    return data.id;
+  };
+
+  const EntriesOf = async (payout: string) => {
+    const { data } = await platform.api.get('/balance_transactions', {
+      params: { source: payout },
+      ...AsAccount(accountId),
+    });
+    return data.data.map(
+      (entry: { type: string; amount: number; status: string }) => ({
+        type: entry.type,
+        amount: entry.amount,
+        status: entry.status,
+      })
+    );
+  };
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Payout Returns E2E');
+    await platform.api.post('/test_helpers/treasury/topups', {
+      amount: FUNDING,
+    });
+    accountId = await CreatePayableAccount(platform.api);
+    await platform.api.post('/transfers', {
+      amount: TRANSFER,
+      currency: 'usdc',
+      destination: accountId,
+    });
+  });
+
+  it('has an entry on the ledger for what a cancelled payout gives back', async () => {
+    const payout = await Payout();
+
+    await platform.api.post(`/payouts/${payout}/cancel`);
+
+    expect(await EntriesOf(payout)).toEqual(
+      expect.arrayContaining([
+        { type: 'payout', amount: -AMOUNT, status: 'available' },
+        { type: 'payout_cancel', amount: AMOUNT, status: 'available' },
+      ])
+    );
+    expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER);
+    expect(await GetLedgerTotal(platform.api, accountId)).toBe(TRANSFER);
+  });
+
+  it('has an entry on the ledger for what a failed payout gives back', async () => {
+    const payout = await Payout();
+
+    const { data: broadcast } = await platform.api.post('/payouts/broadcast', {
+      signed_transaction: 'sim_tx_fail',
+      payouts: [payout],
+    });
+    expect(broadcast.status).toBe('failed');
+
+    const { data: failed } = await platform.api.get(`/payouts/${payout}`);
+    expect(failed.status).toBe('failed');
+    expect(await EntriesOf(payout)).toEqual(
+      expect.arrayContaining([
+        { type: 'payout', amount: -AMOUNT, status: 'available' },
+        { type: 'payout_failure', amount: AMOUNT, status: 'available' },
+      ])
+    );
+    expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER);
+    expect(await GetLedgerTotal(platform.api, accountId)).toBe(TRANSFER);
   });
 });

@@ -410,18 +410,7 @@ export class PayoutModule {
           );
         }
 
-        // Update balance transaction status
-        if (payout.balance_transaction) {
-          await this.db.Update(
-            'BalanceTransactions',
-            IdOf(payout.balance_transaction),
-            { status: 'canceled' },
-            session
-          );
-        }
-
-        // Refund the balance
-        await this.RefundPayoutBalance(payout, session);
+        await this.ReturnToBalance(payout, 'payout_cancel', session);
 
         const updatedPayout = await this.db.Get<PayoutType>(
           'Payouts',
@@ -806,16 +795,7 @@ export class PayoutModule {
         return;
       }
 
-      if (payout.balance_transaction) {
-        await this.db.Update(
-          'BalanceTransactions',
-          IdOf(payout.balance_transaction),
-          { status: 'failed' },
-          session
-        );
-      }
-
-      await this.RefundPayoutBalance(payout, session);
+      await this.ReturnToBalance(payout, 'payout_failure', session);
     });
 
     // Emit payout.failed event
@@ -832,35 +812,40 @@ export class PayoutModule {
   }
 
   /**
-   * Refunds the payout amount back to the account's available balance.
-   * Used when a payout is canceled, blocked, or fails.
-   *
-   * @param payout - The payout to refund
-   * @param session - Optional database session for transaction
+   * Puts the amount of a payout that was cancelled, or that failed, back on
+   * the balance of its account, with a ledger entry of its own. The entry of
+   * the payout stays, so the two add up to nothing.
    */
-  private async RefundPayoutBalance(
+  private async ReturnToBalance(
     payout: PayoutType,
-    session?: ClientSession
+    type: 'payout_cancel' | 'payout_failure',
+    session: ClientSession
   ): Promise<void> {
-    const balanceData = await this.balanceModule.GetBalance(
-      payout.account,
-      session
-    );
-
-    if (balanceData) {
-      const updatedBalance = this.balanceModule.UpdateBalance(
-        balanceData,
-        payout.amount,
-        payout.currency,
-        'available'
-      );
+    if (payout.balance_transaction) {
       await this.db.Update(
-        'Balances',
-        updatedBalance.id,
-        { available: updatedBalance.available },
+        'BalanceTransactions',
+        IdOf(payout.balance_transaction),
+        { status: 'available' },
         session
       );
     }
+
+    await this.balanceModule.Post(
+      {
+        amount: payout.amount,
+        currency: payout.currency,
+        account: payout.account,
+        platformAccountId: payout.platform_account,
+        type,
+        source: payout.id,
+        description:
+          type === 'payout_cancel'
+            ? `Payout ${payout.id} canceled`
+            : `Payout ${payout.id} failed`,
+        status: 'available',
+      },
+      session
+    );
   }
 
   /**
