@@ -329,3 +329,74 @@ describe('Solana broadcast preflight retries', () => {
     expect(sendRawTransaction).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Solana incoming deposits', () => {
+  const wallet = Keypair.generate().publicKey.toBase58();
+  const payer = Keypair.generate().publicKey.toBase58();
+
+  /** USDC sent to the platform wallet, with whatever memo the sender added. */
+  async function Deposits(memo?: string) {
+    const solana = new Solana();
+    const tokenAccount = (await solana.GetUSDCTokenAccount(wallet)).toBase58();
+    const instructions = [
+      {
+        program: 'spl-token',
+        parsed: {
+          type: 'transferChecked',
+          info: {
+            destination: tokenAccount,
+            authority: payer,
+            tokenAmount: { amount: '25000000' },
+          },
+        },
+      },
+      ...(memo ? [{ program: 'spl-memo', parsed: memo }] : []),
+    ];
+    Object.assign(solana.connection, {
+      getSignaturesForAddress: jest.fn().mockResolvedValue([
+        {
+          signature: 'sig_deposit',
+          slot: 1,
+          blockTime: 1700000000,
+          err: null,
+        },
+      ]),
+      getParsedTransaction: jest.fn().mockResolvedValue({
+        meta: { err: null },
+        transaction: { message: { instructions } },
+      }),
+    });
+    const deposits = solana.GetIncomingDeposits(wallet, 1);
+    await jest.runAllTimersAsync();
+    return deposits;
+  }
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('takes USDC sent to the platform wallet as a deposit', async () => {
+    const deposits = await Deposits();
+
+    expect(deposits).toEqual([
+      expect.objectContaining({ signature: 'sig_deposit', amountCents: 2500 }),
+    ]);
+  });
+
+  it('takes a deposit whose sender added a memo of its own', async () => {
+    const deposits = await Deposits('withdrawal 8812');
+
+    expect(deposits).toHaveLength(1);
+  });
+
+  it('takes a deposit whose memo only looks like a Checkout Session ID', async () => {
+    const deposits = await Deposits('cs_refund 2024-03');
+
+    expect(deposits).toHaveLength(1);
+  });
+
+  it('leaves out the payment of a Checkout Session, which is on the ledger as a payment', async () => {
+    const deposits = await Deposits('cs_z_4mQe8TkWn2RbXcVd7LpYs0Ha');
+
+    expect(deposits).toEqual([]);
+  });
+});
