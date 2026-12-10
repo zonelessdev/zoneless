@@ -3,6 +3,7 @@
   [isOpen]="actions.panelOpen()"
   [title]="GetPanelTitle()"
   [loading]="actions.panelLoading()"
+  [error]="actions.actionError()"
   submitLabel="Save"
   [submitDisabled]="false"
   (closed)="actions.ClosePanel()"
@@ -24,6 +25,7 @@
   description="Archiving will hide this product from new purchases. Are you sure you want to archive this product?"
   confirmLabel="Archive product"
   [loading]="actions.archiving()"
+  [error]="actions.actionError()"
   (confirmed)="actions.ConfirmArchive()"
   (cancelled)="actions.archiveDialogOpen.set(false)"
 ></app-confirm-dialog>
@@ -34,6 +36,7 @@
   description="Unarchiving will make this product available for new purchases. Are you sure you want to unarchive this product?"
   confirmLabel="Unarchive product"
   [loading]="actions.unarchiving()"
+  [error]="actions.actionError()"
   (confirmed)="actions.ConfirmUnarchive()"
   (cancelled)="actions.unarchiveDialogOpen.set(false)"
 ></app-confirm-dialog>
@@ -44,6 +47,7 @@
   description="Deleting this product will permanently remove it from the product catalogue. Are you sure you want to delete this product?"
   confirmLabel="Delete product"
   [loading]="actions.deleting()"
+  [error]="actions.actionError()"
   [destructive]="true"
   (confirmed)="actions.ConfirmDelete()"
   (cancelled)="actions.deleteDialogOpen.set(false)"
@@ -52,6 +56,7 @@
 <app-metadata-edit-modal
   [isOpen]="actions.metadataDialogOpen()"
   [loading]="actions.metadataSaving()"
+  [error]="actions.actionError()"
   title="Edit metadata"
   [metadata]="actions.metadataDraft()"
   (formChange)="actions.OnMetadataChange($event)"

@@ -30,6 +30,9 @@
 
     <div class="modal-body">
       <ng-content></ng-content>
+      @if (error) {
+      <p class="modal-error" role="alert">{{ error }}</p>
+      }
     </div>
 
     <div class="modal-actions">

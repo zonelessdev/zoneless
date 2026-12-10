@@ -28,6 +28,7 @@ export type SubscriptionCancelMode = 'immediately' | 'period_end';
 export class SubscriptionCancelModalComponent implements OnChanges {
   @Input() isOpen = false;
   @Input() loading = false;
+  @Input() error = '';
   @Input() subscription: Subscription | null = null;
 
   @Output() confirmed = new EventEmitter<SubscriptionCancelMode>();

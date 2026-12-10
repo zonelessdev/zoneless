@@ -44,11 +44,7 @@ export class ProductActionsHostComponent {
       this.actions.panelMode() === 'create'
         ? this.productForm.CreateProductFormData()
         : this.productForm.UpdateProductFormData();
-    try {
-      await this.actions.Save(data);
-    } catch (error) {
-      console.error('Failed to save product:', error);
-    }
+    await this.actions.Save(data);
   }
 
   OnValidationChange(isValid: boolean): void {

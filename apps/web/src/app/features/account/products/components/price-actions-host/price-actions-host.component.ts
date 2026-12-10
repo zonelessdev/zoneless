@@ -44,11 +44,7 @@ export class PriceActionsHostComponent {
       this.actions.panelMode() === 'create'
         ? this.priceForm.CreatePriceFormData()
         : this.priceForm.UpdatePriceFormData();
-    try {
-      await this.actions.Save(data);
-    } catch (error) {
-      console.error('Failed to save price:', error);
-    }
+    await this.actions.Save(data);
   }
 
   OnValidationChange(isValid: boolean): void {

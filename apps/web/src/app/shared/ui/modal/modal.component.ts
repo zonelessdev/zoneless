@@ -35,6 +35,8 @@ export class ModalComponent implements OnChanges {
   @Input() loading = false;
   /** Disable the confirm button without showing a loader */
   @Input() submitDisabled = false;
+  /** Why the last attempt to confirm failed, shown under the content */
+  @Input() error = '';
 
   @Output() submitted = new EventEmitter<void>();
   @Output() closed = new EventEmitter<void>();

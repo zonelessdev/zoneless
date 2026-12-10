@@ -1,3 +1,10 @@
 @use '../../../styles/base.scss' as *;
 @use '../../../styles/buttons.scss' as *;
 @use '../../../styles/modal.scss' as *;
+
+.modal-error {
+  margin: $spacing-small 0 0;
+  font-size: $font-size-small;
+  color: #dc2626;
+  line-height: 1.4;
+}

@@ -11,6 +11,7 @@ import {
   FetchAllPages,
 } from '../util/transaction-export';
 import { MetadataUpdate } from '../../util/metadata';
+import { RunAction } from '../../util/action';
 
 export type PaymentIntentActionEvent = {
   type: 'updated';
@@ -21,6 +22,9 @@ export type PaymentIntentActionEvent = {
 export class PaymentIntentActionsService {
   private readonly paymentIntentService = inject(PaymentIntentService);
   private readonly api = inject(ApiService);
+
+  /** What the API said of the last panel or dialog action that failed. */
+  actionError: WritableSignal<string> = signal('');
 
   metadataDialogOpen: WritableSignal<boolean> = signal(false);
   metadataSaving: WritableSignal<boolean> = signal(false);
@@ -83,6 +87,7 @@ export class PaymentIntentActionsService {
   }
 
   OpenEditMetadata(paymentIntent: PaymentIntent): void {
+    this.actionError.set('');
     this.metadataTarget.set(paymentIntent);
     this.metadataDraft.set({ ...(paymentIntent.metadata ?? {}) });
     this.metadataDialogOpen.set(true);
@@ -95,8 +100,7 @@ export class PaymentIntentActionsService {
   async ConfirmEditMetadata(): Promise<void> {
     const paymentIntent = this.metadataTarget();
     if (!paymentIntent) return;
-    this.metadataSaving.set(true);
-    try {
+    await RunAction(this.metadataSaving, this.actionError, async () => {
       const updated = await this.paymentIntentService.UpdatePaymentIntent(
         paymentIntent.id,
         {
@@ -108,8 +112,6 @@ export class PaymentIntentActionsService {
       );
       this.events$.next({ type: 'updated', paymentIntent: updated });
       this.metadataDialogOpen.set(false);
-    } finally {
-      this.metadataSaving.set(false);
-    }
+    });
   }
 }

@@ -3,6 +3,7 @@
   [isOpen]="actions.panelOpen()"
   [title]="GetPanelTitle()"
   [loading]="actions.panelLoading()"
+  [error]="actions.actionError()"
   [submitLabel]="actions.panelMode() === 'create' ? 'Create' : 'Save'"
   [submitDisabled]="false"
   (closed)="actions.ClosePanel()"
@@ -24,6 +25,7 @@
   description="This will permanently remove the customer's billing information and immediately cancel any current subscriptions. Past payments or invoices associated with the customer will still remain."
   confirmLabel="Delete customer"
   [loading]="actions.deleting()"
+  [error]="actions.actionError()"
   [destructive]="true"
   (confirmed)="actions.ConfirmDelete()"
   (cancelled)="actions.deleteDialogOpen.set(false)"
@@ -32,6 +34,7 @@
 <app-metadata-edit-modal
   [isOpen]="actions.metadataDialogOpen()"
   [loading]="actions.metadataSaving()"
+  [error]="actions.actionError()"
   title="Edit metadata"
   [metadata]="actions.metadataDraft()"
   (formChange)="actions.OnMetadataChange($event)"
