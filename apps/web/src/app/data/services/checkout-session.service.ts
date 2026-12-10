@@ -180,7 +180,6 @@ export class CheckoutSessionService {
       signature?: string;
       signed_transaction?: string;
       already_subscribed?: boolean;
-      subscription_delegation_pda?: string;
       subscription_step?: 'init_authority' | 'subscribe';
     }
   ): Promise<CheckoutSession> {

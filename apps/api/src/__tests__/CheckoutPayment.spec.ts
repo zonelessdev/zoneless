@@ -1,4 +1,6 @@
 import { CheckoutPaymentModule } from '../modules/CheckoutPayment';
+import type { CustomerModule } from '../modules/Customer';
+import type { SubscriptionModule } from '../modules/Subscription';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
 import { ChargeModule } from '../modules/Charge';
 import { Database } from '../modules/Database';
@@ -385,6 +387,111 @@ describe('CheckoutPaymentModule', () => {
       expect(mockSolana.BuildSubscribeTransaction).not.toHaveBeenCalled();
       expect(result.unsigned_transaction).toBe('unsigned_init_base64');
       expect(result.subscription_step).toBe('init_authority');
+    });
+  });
+
+  describe('ConfirmPayment of a subscription already authorised on-chain', () => {
+    let subscriptionModule: { CreateSubscription: jest.Mock };
+
+    beforeEach(() => {
+      const recurringPrice = BuildPrice({
+        type: 'recurring',
+        recurring: {
+          interval: 'month',
+          interval_count: 1,
+          meter: null,
+          trial_period_days: null,
+          usage_type: 'licensed',
+        },
+        subscription_plan_pda: 'PlanPda111',
+      });
+      const session = BuildOpenSession({
+        mode: 'subscription',
+        payment_intent: null,
+        customer: 'cus_z_1',
+        payment_details: {
+          transaction_signature: null,
+          payer_wallet: 'PayerWallet111',
+        },
+        line_items: {
+          object: 'list',
+          data: [BuildLineItem({ price: recurringPrice })],
+          has_more: false,
+          url: '/v1/checkout/sessions/cs_z_1/line_items',
+        },
+      });
+      jest
+        .spyOn(checkoutSessionModule, 'GetCheckoutSessionByUrlSlug')
+        .mockResolvedValue(session);
+      mockSolana.FindExistingSubscriptionDelegation.mockResolvedValue(
+        'DelegationOnChain111'
+      );
+      mockDb.Find = jest.fn().mockResolvedValue([]);
+
+      subscriptionModule = {
+        CreateSubscription: jest.fn().mockRejectedValue(new Error('reached')),
+      };
+      module = new CheckoutPaymentModule(
+        mockDb,
+        checkoutSessionModule,
+        mockExternalWalletModule as unknown as ExternalWalletModule,
+        new ProductModule(mockDb),
+        paymentIntentModule,
+        chargeModule,
+        undefined,
+        mockSolana as unknown as Solana,
+        {} as CustomerModule,
+        subscriptionModule as unknown as SubscriptionModule
+      );
+    });
+
+    const Confirm = () =>
+      module.ConfirmPayment('slug', undefined, { already_subscribed: true });
+
+    it('should collect on the authorisation found on-chain for the wallet and the plan', async () => {
+      await expect(Confirm()).rejects.toThrow('reached');
+
+      expect(
+        mockSolana.FindExistingSubscriptionDelegation
+      ).toHaveBeenCalledWith('PlanPda111', 'PayerWallet111');
+      expect(mockSolana.CollectSubscriptionPayment).toHaveBeenCalledWith(
+        expect.objectContaining({ subscriptionPda: 'DelegationOnChain111' })
+      );
+    });
+
+    it('should refuse an authorisation that a subscription already has', async () => {
+      mockDb.Find = jest.fn().mockResolvedValue([{ id: 'sub_z_other' }]);
+
+      await expect(Confirm()).rejects.toThrow(
+        'This wallet has already subscribed to this plan'
+      );
+      expect(mockDb.Find).toHaveBeenCalledWith(
+        'Subscriptions',
+        'subscription_delegation_pda',
+        'DelegationOnChain111'
+      );
+      expect(mockSolana.CollectSubscriptionPayment).not.toHaveBeenCalled();
+      expect(subscriptionModule.CreateSubscription).not.toHaveBeenCalled();
+    });
+
+    it('should not count a period that was collected before as a payment', async () => {
+      mockSolana.CollectSubscriptionPayment.mockResolvedValue({
+        signature: 'already_collected',
+        alreadyCollected: true,
+      });
+
+      await expect(Confirm()).rejects.toThrow(
+        'the first payment could not be collected'
+      );
+      expect(subscriptionModule.CreateSubscription).not.toHaveBeenCalled();
+    });
+
+    it('should refuse a wallet that has no authorisation on-chain', async () => {
+      mockSolana.FindExistingSubscriptionDelegation.mockResolvedValue(null);
+
+      await expect(Confirm()).rejects.toThrow(
+        'No on-chain subscription found for this wallet and plan'
+      );
     });
   });
 

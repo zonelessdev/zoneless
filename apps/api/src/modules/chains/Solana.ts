@@ -1245,9 +1245,28 @@ export class Solana {
         ? feePayer
         : feePayer?.pubkey?.toBase58?.() ?? null;
 
+    const accountKeys = tx.transaction.message.accountKeys;
+
+    // The transaction has to be the one that authorised this subscription.
+    // Any other that the wallet once signed does not name the account of
+    // the authorisation.
+    const namesSubscription = accountKeys.some(
+      (key) =>
+        (typeof key === 'string' ? key : key?.pubkey?.toBase58?.()) ===
+        String(subscriptionPda)
+    );
+    if (!namesSubscription) {
+      return {
+        verified: false,
+        subscriber_address: expected.subscriberWallet,
+        subscription_delegation_pda: null,
+        failure_reason:
+          'Transaction does not authorise this subscription for this wallet',
+      };
+    }
+
     // Fee payer may be the platform sponsor; subscriber must still appear as a
     // signer on the transaction (account key with signer flag).
-    const accountKeys = tx.transaction.message.accountKeys;
     const subscriberSigned = accountKeys.some((key) => {
       const address =
         typeof key === 'string' ? key : key?.pubkey?.toBase58?.() ?? '';

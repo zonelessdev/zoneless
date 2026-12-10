@@ -17,7 +17,11 @@ import { InvoiceModule } from '../modules/Invoice';
 import { SubscriptionModule } from '../modules/Subscription';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
-import { PrepareCheckoutPaymentSchema } from '@zoneless/shared-schemas';
+import {
+  ConfirmCheckoutPaymentInput,
+  ConfirmCheckoutPaymentSchema,
+  PrepareCheckoutPaymentSchema,
+} from '@zoneless/shared-schemas';
 
 const router = express.Router();
 
@@ -165,20 +169,14 @@ router.post(
  */
 router.post(
   '/:urlSlug/confirm',
+  ValidateRequest(ConfirmCheckoutPaymentSchema),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
     const {
       signature,
       signed_transaction: signedTransaction,
       already_subscribed: alreadySubscribed,
-      subscription_delegation_pda: subscriptionDelegationPda,
       subscription_step: subscriptionStep,
-    } = req.body as {
-      signature?: string;
-      signed_transaction?: string;
-      already_subscribed?: boolean;
-      subscription_delegation_pda?: string;
-      subscription_step?: 'init_authority' | 'subscribe';
-    };
+    } = req.body as ConfirmCheckoutPaymentInput;
 
     const session = await checkoutPaymentModule.ConfirmPayment(
       req.params.urlSlug,
@@ -186,7 +184,6 @@ router.post(
       {
         signed_transaction: signedTransaction,
         already_subscribed: alreadySubscribed,
-        subscription_delegation_pda: subscriptionDelegationPda,
         subscription_step: subscriptionStep,
       }
     );
