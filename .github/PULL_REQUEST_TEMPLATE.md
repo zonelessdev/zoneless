@@ -20,7 +20,7 @@
 
 ## Found along the way
 
-<!-- Anything wrong that you noticed and did not fix here, a line each. Leave out what could be used against a deployment: report that as SECURITY.md says. -->
+<!-- What you noticed and did not fix here, each with a link to where it is recorded: a Gap test for a difference from Stripe, an issue for anything else. Leave out what could be used against a deployment: report that as SECURITY.md says. -->
 
 ## Screenshots (if applicable)
 
