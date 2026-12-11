@@ -31,23 +31,23 @@ export class ProductActionsHostComponent {
   @ViewChild('productForm') productForm!: ProductFormComponent;
 
   GetPanelTitle(): string {
-    return this.actions.panelMode() === 'create'
+    return this.actions.panel.mode() === 'create'
       ? 'Add a product'
       : 'Update a product';
   }
 
   async OnSubmit(): Promise<void> {
     if (!this.productForm) return;
-    this.actions.panelShowErrors.set(true);
+    this.actions.panel.showErrors.set(true);
     if (!this.productForm.ValidateAll()) return;
     const data =
-      this.actions.panelMode() === 'create'
+      this.actions.panel.mode() === 'create'
         ? this.productForm.CreateProductFormData()
         : this.productForm.UpdateProductFormData();
-    await this.actions.Save(data);
+    await this.actions.panel.Save(data);
   }
 
   OnValidationChange(isValid: boolean): void {
-    this.actions.panelShowErrors.set(isValid);
+    this.actions.panel.showErrors.set(isValid);
   }
 }

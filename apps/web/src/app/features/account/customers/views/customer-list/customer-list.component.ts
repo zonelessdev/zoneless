@@ -81,7 +81,7 @@ export class CustomerListComponent implements OnInit, OnDestroy {
       actions: [
         {
           title: 'Delete customer',
-          action: (item: Customer) => this.actions.OpenDelete(item),
+          action: (item: Customer) => this.actions.delete.Open(item),
         },
       ],
     },

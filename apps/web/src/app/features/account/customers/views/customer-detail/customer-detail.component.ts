@@ -281,17 +281,17 @@ export class CustomerDetailComponent implements OnInit, OnDestroy {
 
   OnEdit(): void {
     const p = this.customer();
-    if (p) this.actions.OpenEdit(p);
+    if (p) this.actions.panel.OpenEdit(p);
   }
 
   OnDelete(): void {
     const p = this.customer();
-    if (p) this.actions.OpenDelete(p);
+    if (p) this.actions.delete.Open(p);
   }
 
   OnEditMetadata(): void {
     const p = this.customer();
-    if (p) this.actions.OpenEditMetadata(p);
+    if (p) this.actions.metadata.Open(p);
   }
 
   ToggleDetailsExpanded(): void {

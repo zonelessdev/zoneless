@@ -136,27 +136,27 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   OnEdit(): void {
     const p = this.product();
-    if (p) this.actions.OpenEdit(p);
+    if (p) this.actions.panel.OpenEdit(p);
   }
 
   OnArchive(): void {
     const p = this.product();
-    if (p) this.actions.OpenArchive(p);
+    if (p) this.actions.archive.Open(p);
   }
 
   OnUnarchive(): void {
     const p = this.product();
-    if (p) this.actions.OpenUnarchive(p);
+    if (p) this.actions.unarchive.Open(p);
   }
 
   OnDelete(): void {
     const p = this.product();
-    if (p) this.actions.OpenDelete(p);
+    if (p) this.actions.delete.Open(p);
   }
 
   OnEditMetadata(): void {
     const p = this.product();
-    if (p) this.actions.OpenEditMetadata(p);
+    if (p) this.actions.metadata.Open(p);
   }
 
   ToggleDetailsExpanded(): void {
@@ -237,19 +237,19 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
           },
           {
             title: 'Edit price',
-            action: (item: Price) => this.priceActions.OpenEdit(item),
+            action: (item: Price) => this.priceActions.panel.OpenEdit(item),
             disabled: (item: Price) => !item.active,
           },
           {
             title: 'Archive price',
-            action: (item: Price) => this.priceActions.OpenArchive(item),
+            action: (item: Price) => this.priceActions.archive.Open(item),
             hidden: (item: Price) => !item.active,
             disabled: (item: Price) =>
               item.id === (this.product()?.default_price as Price)?.id,
           },
           {
             title: 'Unarchive price',
-            action: (item: Price) => this.priceActions.OpenUnarchive(item),
+            action: (item: Price) => this.priceActions.unarchive.Open(item),
             hidden: (item: Price) => item.active,
           },
         ],

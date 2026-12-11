@@ -1,21 +1,14 @@
-<app-metadata-edit-modal
-  [isOpen]="actions.metadataDialogOpen()"
-  [loading]="actions.metadataSaving()"
-  [error]="actions.actionError()"
-  title="Edit metadata"
-  [metadata]="actions.metadataDraft()"
-  (formChange)="actions.OnMetadataChange($event)"
-  (confirmed)="actions.ConfirmEditMetadata()"
-  (cancelled)="actions.metadataDialogOpen.set(false)"
-></app-metadata-edit-modal>
+<app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>
 
 <app-confirm-dialog
-  [isOpen]="actions.exportDialogOpen()"
-  [title]="'Export ' + actions.exportTabLabel()"
-  [description]="'Export these ' + actions.exportTabLabel() + ' to a CSV file.'"
+  [isOpen]="actions.export.open()"
+  [title]="'Export ' + actions.export.target()?.tabLabel"
+  [description]="
+    'Export these ' + actions.export.target()?.tabLabel + ' to a CSV file.'
+  "
   confirmLabel="Export"
-  [loading]="actions.exporting()"
-  [error]="actions.exportError()"
-  (confirmed)="actions.ConfirmExport()"
-  (cancelled)="actions.CloseExport()"
+  [loading]="actions.export.loading()"
+  [error]="actions.export.error()"
+  (confirmed)="actions.export.Confirm()"
+  (cancelled)="actions.export.Close()"
 ></app-confirm-dialog>

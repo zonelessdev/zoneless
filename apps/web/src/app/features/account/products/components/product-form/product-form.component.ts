@@ -343,19 +343,19 @@ export class ProductFormComponent implements OnInit, OnChanges {
           },
           {
             title: 'Edit price',
-            action: (item: Price) => this.priceActions.OpenEdit(item),
+            action: (item: Price) => this.priceActions.panel.OpenEdit(item),
             disabled: (item: Price) => !item.active,
           },
           {
             title: 'Archive price',
-            action: (item: Price) => this.priceActions.OpenArchive(item),
+            action: (item: Price) => this.priceActions.archive.Open(item),
             hidden: (item: Price) => !item.active,
             disabled: (item: Price) =>
               item.id === (this.product?.default_price as Price)?.id,
           },
           {
             title: 'Unarchive price',
-            action: (item: Price) => this.priceActions.OpenUnarchive(item),
+            action: (item: Price) => this.priceActions.unarchive.Open(item),
             hidden: (item: Price) => item.active,
           },
         ],
@@ -374,6 +374,6 @@ export class ProductFormComponent implements OnInit, OnChanges {
   }
 
   OnPriceListClick(price: Price): void {
-    this.priceActions.OpenEdit(price);
+    this.priceActions.panel.OpenEdit(price);
   }
 }

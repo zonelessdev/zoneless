@@ -33,7 +33,7 @@ import {
   GetCountryName,
   DollarsToCents,
 } from '../../../../utils';
-import { MetadataUpdate } from '../../util/metadata';
+import { MetadataEdit } from '../../util/actions';
 
 export type CreateConnectedAccountStep = 'summary' | 'edit-details' | 'success';
 
@@ -152,10 +152,6 @@ export class ConnectedAccountActionsService {
   verificationLinkCopied: WritableSignal<boolean> = signal(false);
   verificationLinkError: WritableSignal<string> = signal('');
 
-  metadataDialogOpen: WritableSignal<boolean> = signal(false);
-  metadataSaving: WritableSignal<boolean> = signal(false);
-  metadataDraft: WritableSignal<Record<string, string>> = signal({});
-
   pausePaymentsOpen: WritableSignal<boolean> = signal(false);
   pausePayoutsOpen: WritableSignal<boolean> = signal(false);
   resumePaymentsOpen: WritableSignal<boolean> = signal(false);
@@ -206,6 +202,14 @@ export class ConnectedAccountActionsService {
   });
 
   readonly events$ = new Subject<ConnectedAccountActionEvent>();
+
+  readonly metadata = new MetadataEdit<Account>(async (account, metadata) => {
+    const updated = await this.accountService.UpdateAccount(account.id, {
+      metadata,
+    });
+    this.activeAccount.set(updated);
+    this.events$.next({ type: 'updated', account: updated });
+  });
 
   // ── Create flow methods ──────────────────────────────────────────────────
 
@@ -807,36 +811,6 @@ export class ConnectedAccountActionsService {
       setTimeout(() => this.verificationLinkCopied.set(false), 2000);
     } catch {
       this.verificationLinkError.set('Could not copy to clipboard.');
-    }
-  }
-
-  // ── Metadata ─────────────────────────────────────────────────────────────
-
-  OpenEditMetadata(account: Account): void {
-    this.activeAccount.set(account);
-    this.metadataDraft.set({ ...(account.metadata ?? {}) });
-    this.metadataDialogOpen.set(true);
-  }
-
-  OnMetadataChange(metadata: Record<string, string>): void {
-    this.metadataDraft.set(metadata);
-  }
-
-  async ConfirmEditMetadata(): Promise<void> {
-    const account = this.activeAccount();
-    if (!account) return;
-    this.metadataSaving.set(true);
-    try {
-      const updated = await this.accountService.UpdateAccount(account.id, {
-        metadata: MetadataUpdate(account.metadata, this.metadataDraft()),
-      });
-      this.activeAccount.set(updated);
-      this.events$.next({ type: 'updated', account: updated });
-      this.metadataDialogOpen.set(false);
-    } catch (err) {
-      console.error('Failed to update metadata:', err);
-    } finally {
-      this.metadataSaving.set(false);
     }
   }
 

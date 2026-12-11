@@ -1,14 +1,14 @@
 <app-modal
-  [isOpen]="isOpen"
-  [title]="title"
-  [loading]="loading"
-  [error]="error"
-  (closed)="cancelled.emit()"
-  (submitted)="confirmed.emit()"
+  [isOpen]="edit().open()"
+  title="Edit metadata"
+  [loading]="edit().loading()"
+  [error]="edit().error()"
+  (closed)="edit().Close()"
+  (submitted)="edit().Confirm()"
 >
   <app-metadata-editor
-    [metadata]="metadata"
-    (formChange)="formChange.emit($event)"
+    [metadata]="edit().draft()"
+    (formChange)="edit().draft.set($event)"
   >
   </app-metadata-editor>
 </app-modal>

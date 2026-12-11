@@ -1,65 +1,56 @@
 <!-- Create Price Slide Panel -->
 <app-slide-panel
-  [isOpen]="actions.panelOpen()"
+  [isOpen]="actions.panel.open()"
   [title]="GetPanelTitle()"
-  [loading]="actions.panelLoading()"
-  [error]="actions.actionError()"
+  [loading]="actions.panel.loading()"
+  [error]="actions.panel.error()"
   submitLabel="Save"
   [submitDisabled]="false"
-  (closed)="actions.ClosePanel()"
+  (closed)="actions.panel.Close()"
   (submitted)="OnSubmit()"
 >
   <app-price-form
     #priceForm
-    [mode]="actions.panelMode()"
-    [price]="actions.priceToEdit()"
-    [isOpen]="actions.panelOpen()"
-    [showErrors]="actions.panelShowErrors()"
+    [mode]="actions.panel.mode()"
+    [price]="actions.panel.editing()"
+    [isOpen]="actions.panel.open()"
+    [showErrors]="actions.panel.showErrors()"
     (validationChange)="OnValidationChange($event)"
   ></app-price-form>
 </app-slide-panel>
 
 <app-confirm-dialog
-  [isOpen]="actions.archiveDialogOpen()"
+  [isOpen]="actions.archive.open()"
   title="Archive price"
   description="Archiving will hide this price from new purchases. Are you sure you want to archive this price?"
   confirmLabel="Archive price"
-  [loading]="actions.archiving()"
-  [error]="actions.actionError()"
-  (confirmed)="actions.ConfirmArchive()"
-  (cancelled)="actions.archiveDialogOpen.set(false)"
+  [loading]="actions.archive.loading()"
+  [error]="actions.archive.error()"
+  (confirmed)="actions.archive.Confirm()"
+  (cancelled)="actions.archive.Close()"
 ></app-confirm-dialog>
 
 <app-confirm-dialog
-  [isOpen]="actions.unarchiveDialogOpen()"
+  [isOpen]="actions.unarchive.open()"
   title="Unarchive price"
   description="Unarchiving will make this price available for new purchases. Are you sure you want to unarchive this price?"
   confirmLabel="Unarchive price"
-  [loading]="actions.unarchiving()"
-  [error]="actions.actionError()"
-  (confirmed)="actions.ConfirmUnarchive()"
-  (cancelled)="actions.unarchiveDialogOpen.set(false)"
+  [loading]="actions.unarchive.loading()"
+  [error]="actions.unarchive.error()"
+  (confirmed)="actions.unarchive.Confirm()"
+  (cancelled)="actions.unarchive.Close()"
 ></app-confirm-dialog>
 
 <app-confirm-dialog
-  [isOpen]="actions.deleteDialogOpen()"
+  [isOpen]="actions.delete.open()"
   title="Delete price"
   description="Deleting this price will permanently remove it from the price catalogue. Are you sure you want to delete this price?"
   confirmLabel="Delete price"
-  [loading]="actions.deleting()"
-  [error]="actions.actionError()"
+  [loading]="actions.delete.loading()"
+  [error]="actions.delete.error()"
   [destructive]="true"
-  (confirmed)="actions.ConfirmDelete()"
-  (cancelled)="actions.deleteDialogOpen.set(false)"
+  (confirmed)="actions.delete.Confirm()"
+  (cancelled)="actions.delete.Close()"
 ></app-confirm-dialog>
 
-<app-metadata-edit-modal
-  [isOpen]="actions.metadataDialogOpen()"
-  [loading]="actions.metadataSaving()"
-  [error]="actions.actionError()"
-  title="Edit metadata"
-  [metadata]="actions.metadataDraft()"
-  (formChange)="actions.OnMetadataChange($event)"
-  (confirmed)="actions.ConfirmEditMetadata()"
-  (cancelled)="actions.metadataDialogOpen.set(false)"
-></app-metadata-edit-modal>
+<app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>

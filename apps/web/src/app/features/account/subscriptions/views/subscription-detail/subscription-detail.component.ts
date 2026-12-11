@@ -286,6 +286,6 @@ export class SubscriptionDetailComponent implements OnInit, OnDestroy {
 
   OnEditMetadata(): void {
     const subscription = this.subscription();
-    if (subscription) this.actions.OpenEditMetadata(subscription);
+    if (subscription) this.actions.metadata.Open(subscription);
   }
 }

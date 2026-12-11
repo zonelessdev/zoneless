@@ -2,9 +2,11 @@ import { inject, Injectable, signal, WritableSignal } from '@angular/core';
 import type { PaymentLink } from '@zoneless/shared-types';
 import { Subject } from 'rxjs';
 import { PaymentLinkService, PriceService } from '../../../../data';
-import { CreatePaymentLinkInput } from '@zoneless/shared-schemas';
-import { MetadataUpdate } from '../../util/metadata';
-import { RunAction } from '../../../../utils';
+import {
+  CreatePaymentLinkInput,
+  UpdatePaymentLinkInput,
+} from '@zoneless/shared-schemas';
+import { DialogAction, MetadataEdit } from '../../util/actions';
 
 export type PaymentLinkActionEvent =
   | { type: 'created'; paymentLink: PaymentLink }
@@ -28,26 +30,10 @@ export class PaymentLinkActionsService {
   private readonly paymentLinkService = inject(PaymentLinkService);
   private readonly priceService = inject(PriceService);
 
-  /** What the API said of the last panel or dialog action that failed. */
-  actionError: WritableSignal<string> = signal('');
-
   flowOpen: WritableSignal<boolean> = signal(false);
   loading: WritableSignal<boolean> = signal(false);
   showErrors: WritableSignal<boolean> = signal(false);
   error: WritableSignal<string | null> = signal(null);
-
-  deactivateDialogOpen = signal(false);
-  deactivating = signal(false);
-  paymentLinkToDeactivate = signal<PaymentLink | null>(null);
-
-  activateDialogOpen = signal(false);
-  activating = signal(false);
-  paymentLinkToActivate = signal<PaymentLink | null>(null);
-
-  metadataDialogOpen: WritableSignal<boolean> = signal(false);
-  metadataSaving: WritableSignal<boolean> = signal(false);
-  metadataTarget: WritableSignal<PaymentLink | null> = signal(null);
-  metadataDraft: WritableSignal<Record<string, string>> = signal({});
 
   readonly events$ = new Subject<PaymentLinkActionEvent>();
 
@@ -107,67 +93,27 @@ export class PaymentLinkActionsService {
     }
   }
 
-  OpenDeactivate(paymentLink: PaymentLink): void {
-    this.actionError.set('');
-    this.paymentLinkToDeactivate.set(paymentLink);
-    this.deactivateDialogOpen.set(true);
-  }
+  readonly deactivate = new DialogAction<PaymentLink>((paymentLink) =>
+    this.Update(paymentLink, { active: false }, 'deactivated')
+  );
 
-  async ConfirmDeactivate(): Promise<void> {
-    const paymentLink = this.paymentLinkToDeactivate();
-    if (!paymentLink) return;
-    await RunAction(this.deactivating, this.actionError, async () => {
-      const updated = await this.paymentLinkService.UpdatePaymentLink(
-        paymentLink.id,
-        { active: false }
-      );
-      this.events$.next({ type: 'deactivated', paymentLink: updated });
-      this.deactivateDialogOpen.set(false);
-      this.paymentLinkToDeactivate.set(null);
-    });
-  }
+  readonly activate = new DialogAction<PaymentLink>((paymentLink) =>
+    this.Update(paymentLink, { active: true }, 'activated')
+  );
 
-  OpenActivate(paymentLink: PaymentLink): void {
-    this.actionError.set('');
-    this.paymentLinkToActivate.set(paymentLink);
-    this.activateDialogOpen.set(true);
-  }
+  readonly metadata = new MetadataEdit<PaymentLink>((paymentLink, metadata) =>
+    this.Update(paymentLink, { metadata }, 'updated')
+  );
 
-  async ConfirmActivate(): Promise<void> {
-    const paymentLink = this.paymentLinkToActivate();
-    if (!paymentLink) return;
-    await RunAction(this.activating, this.actionError, async () => {
-      const updated = await this.paymentLinkService.UpdatePaymentLink(
-        paymentLink.id,
-        { active: true }
-      );
-      this.events$.next({ type: 'activated', paymentLink: updated });
-      this.activateDialogOpen.set(false);
-      this.paymentLinkToActivate.set(null);
-    });
-  }
-
-  OpenEditMetadata(paymentLink: PaymentLink): void {
-    this.actionError.set('');
-    this.metadataTarget.set(paymentLink);
-    this.metadataDraft.set({ ...(paymentLink.metadata ?? {}) });
-    this.metadataDialogOpen.set(true);
-  }
-
-  OnMetadataChange(metadata: Record<string, string>): void {
-    this.metadataDraft.set(metadata);
-  }
-
-  async ConfirmEditMetadata(): Promise<void> {
-    const paymentLink = this.metadataTarget();
-    if (!paymentLink) return;
-    await RunAction(this.metadataSaving, this.actionError, async () => {
-      const updated = await this.paymentLinkService.UpdatePaymentLink(
-        paymentLink.id,
-        { metadata: MetadataUpdate(paymentLink.metadata, this.metadataDraft()) }
-      );
-      this.events$.next({ type: 'updated', paymentLink: updated });
-      this.metadataDialogOpen.set(false);
-    });
+  private async Update(
+    target: PaymentLink,
+    data: UpdatePaymentLinkInput,
+    type: 'updated' | 'deactivated' | 'activated'
+  ): Promise<void> {
+    const paymentLink = await this.paymentLinkService.UpdatePaymentLink(
+      target.id,
+      data
+    );
+    this.events$.next({ type, paymentLink });
   }
 }

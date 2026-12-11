@@ -31,23 +31,23 @@ export class PriceActionsHostComponent {
   @ViewChild('priceForm') priceForm!: PriceFormComponent;
 
   GetPanelTitle(): string {
-    return this.actions.panelMode() === 'create'
+    return this.actions.panel.mode() === 'create'
       ? 'Add a price'
       : 'Update a price';
   }
 
   async OnSubmit(): Promise<void> {
     if (!this.priceForm) return;
-    this.actions.panelShowErrors.set(true);
+    this.actions.panel.showErrors.set(true);
     if (!this.priceForm.ValidateAll()) return;
     const data =
-      this.actions.panelMode() === 'create'
+      this.actions.panel.mode() === 'create'
         ? this.priceForm.CreatePriceFormData()
         : this.priceForm.UpdatePriceFormData();
-    await this.actions.Save(data);
+    await this.actions.panel.Save(data);
   }
 
   OnValidationChange(isValid: boolean): void {
-    this.actions.panelShowErrors.set(isValid);
+    this.actions.panel.showErrors.set(isValid);
   }
 }

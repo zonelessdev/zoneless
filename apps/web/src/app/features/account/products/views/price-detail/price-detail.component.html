@@ -11,9 +11,9 @@
   <button
     type="button"
     class="action-button action-button-dainty outline"
-    (click)="priceActions.OpenUnarchive(price)"
-    (keydown.enter)="priceActions.OpenUnarchive(price)"
-    (keydown.space)="priceActions.OpenUnarchive(price)"
+    (click)="priceActions.unarchive.Open(price)"
+    (keydown.enter)="priceActions.unarchive.Open(price)"
+    (keydown.space)="priceActions.unarchive.Open(price)"
     tabindex="0"
   >
     <img src="assets/icons/undo.svg" class="icon" alt="Undo icon" />
@@ -53,9 +53,9 @@
     <button
       type="button"
       class="action-button action-button-dainty outline"
-      (click)="priceActions.OpenEdit(price)"
-      (keydown.enter)="priceActions.OpenEdit(price)"
-      (keydown.space)="priceActions.OpenEdit(price)"
+      (click)="priceActions.panel.OpenEdit(price)"
+      (keydown.enter)="priceActions.panel.OpenEdit(price)"
+      (keydown.space)="priceActions.panel.OpenEdit(price)"
       tabindex="0"
     >
       <img src="assets/icons/edit_square.svg" class="icon" alt="Edit icon" />
