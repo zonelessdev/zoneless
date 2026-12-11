@@ -263,6 +263,61 @@ describe('ProductModule', () => {
         module.UpdateProduct('nonexistent', { metadata: {} })
       ).rejects.toThrow('Product not found');
     });
+
+    describe('given a default price', () => {
+      const product = {
+        id: 'prod_z_1',
+        object: 'product',
+        platform_account: 'acct_z_1',
+      } as Product;
+
+      function WithPrice(price: object): jest.Mock {
+        const GetOwnedPrice = jest.fn().mockResolvedValue(price);
+        module = new ProductModule(mockDb, undefined, {
+          GetOwnedPrice,
+        } as unknown as PriceModule);
+        mockDb.Get = jest.fn().mockResolvedValue(product);
+        return GetOwnedPrice;
+      }
+
+      it('should take an active price of the product', async () => {
+        const GetOwnedPrice = WithPrice({ product: 'prod_z_1', active: true });
+
+        await module.UpdateProduct('prod_z_1', { default_price: 'price_z_1' });
+
+        expect(GetOwnedPrice).toHaveBeenCalledWith('price_z_1', 'acct_z_1');
+        expect(mockDb.Update).toHaveBeenCalledWith(
+          'Products',
+          'prod_z_1',
+          expect.objectContaining({ default_price: 'price_z_1' })
+        );
+      });
+
+      it('should refuse a price that is archived', async () => {
+        WithPrice({ product: 'prod_z_1', active: false });
+
+        await expect(
+          module.UpdateProduct('prod_z_1', { default_price: 'price_z_1' })
+        ).rejects.toMatchObject({
+          statusCode: 400,
+          message: 'The default price of a product has to be an active price.',
+        });
+        expect(mockDb.Update).not.toHaveBeenCalled();
+      });
+
+      it('should refuse the price of another product', async () => {
+        WithPrice({ product: 'prod_z_2', active: true });
+
+        await expect(
+          module.UpdateProduct('prod_z_1', { default_price: 'price_z_1' })
+        ).rejects.toMatchObject({
+          statusCode: 400,
+          message:
+            'The default price of a product has to be one of its own prices.',
+        });
+        expect(mockDb.Update).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('GetProduct', () => {

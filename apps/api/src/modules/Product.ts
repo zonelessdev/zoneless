@@ -14,7 +14,7 @@ import {
   ProductDeleted,
   QueryOperators,
 } from '@zoneless/shared-types';
-import { MergeMetadata, ValidateUpdate } from './Util';
+import { IdOf, MergeMetadata, ValidateUpdate } from './Util';
 import {
   CreateProductSchema,
   CreateProductInput,
@@ -199,6 +199,13 @@ export class ProductModule {
     // The previous state, for the event and to merge metadata into
     const previousProduct = await this.GetProduct(id);
 
+    if (validatedUpdate.default_price && previousProduct) {
+      await this.RequireOwnActivePrice(
+        previousProduct,
+        validatedUpdate.default_price
+      );
+    }
+
     // A field given as null is unset. Unset, a list is empty.
     const { images, marketing_features, metadata, ...rest } = validatedUpdate;
     const updatePayload = {
@@ -238,6 +245,38 @@ export class ProductModule {
     }
 
     return product;
+  }
+
+  /**
+   * The price a product is given as its default has to be one of its own, and
+   * active.
+   */
+  private async RequireOwnActivePrice(
+    product: ProductType,
+    priceId: string
+  ): Promise<void> {
+    if (!this.priceModule) {
+      throw AppError.From(
+        ERRORS.INTERNAL_ERROR,
+        'Price module is not configured'
+      );
+    }
+    const price = await this.priceModule.GetOwnedPrice(
+      priceId,
+      product.platform_account
+    );
+    if (IdOf(price.product) !== product.id) {
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'The default price of a product has to be one of its own prices.'
+      );
+    }
+    if (!price.active) {
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'The default price of a product has to be an active price.'
+      );
+    }
   }
 
   /**
