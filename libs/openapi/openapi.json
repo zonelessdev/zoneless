@@ -409,10 +409,6 @@
         "error": "InvalidRequest"
       },
       {
-        "type": "validation_error",
-        "error": "InvalidRequest"
-      },
-      {
         "type": "idempotency_error",
         "error": "Idempotency"
       },
@@ -35340,7 +35336,17 @@
                 "type": "string"
               },
               "type": {
-                "description": "The type of error returned, such as `invalid_request_error`.",
+                "description": "The kind of error. What went wrong is named in `code`.",
+                "type": "string",
+                "enum": [
+                  "api_error",
+                  "card_error",
+                  "idempotency_error",
+                  "invalid_request_error"
+                ]
+              },
+              "code": {
+                "description": "A short name for what went wrong, such as `resource_missing`. Not every error has one.",
                 "type": "string"
               },
               "request_id": {

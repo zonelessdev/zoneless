@@ -403,10 +403,9 @@ export class IdentityVerificationSessionModule {
     }
 
     if (!diditProvider.VerifyWebhook(webhookSecret, body, headers)) {
-      throw new AppError(
-        'Invalid Didit webhook signature',
-        401,
-        'authentication_error'
+      throw AppError.From(
+        ERRORS.UNAUTHORIZED,
+        'Invalid Didit webhook signature'
       );
     }
 

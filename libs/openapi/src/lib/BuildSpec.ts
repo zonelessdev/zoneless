@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z, type ZodObject } from 'zod';
-import { ALTERNATIVE_PATHS } from '@zoneless/shared-types';
+import { ALTERNATIVE_PATHS, API_ERROR_TYPES } from '@zoneless/shared-types';
 import {
   HTTP_METHODS,
   type ApiOperation,
@@ -37,8 +37,13 @@ const ERROR_SCHEMA: JsonSchema = {
           type: 'string',
         },
         type: {
+          description: 'The kind of error. What went wrong is named in `code`.',
+          type: 'string',
+          enum: [...API_ERROR_TYPES],
+        },
+        code: {
           description:
-            'The type of error returned, such as `invalid_request_error`.',
+            'A short name for what went wrong, such as `resource_missing`. Not every error has one.',
           type: 'string',
         },
         request_id: {

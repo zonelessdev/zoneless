@@ -37,15 +37,15 @@ describe('The errors of the Node SDK', () => {
 
   it.each<[number, string, ErrorClass]>([
     [400, 'invalid_request_error', errors.ZonelessInvalidRequestError],
-    [400, 'validation_error', errors.ZonelessInvalidRequestError],
-    [404, 'resource_missing', errors.ZonelessInvalidRequestError],
-    [401, 'authentication_error', errors.ZonelessAuthenticationError],
-    [403, 'permission_denied', errors.ZonelessPermissionError],
-    [429, 'rate_limit_error', errors.ZonelessRateLimitError],
-    [409, 'idempotency_error', errors.ZonelessIdempotencyError],
-    [409, 'conflict', errors.ZonelessAPIError],
-    [410, 'link_expired', errors.ZonelessAPIError],
-    [500, 'internal_server_error', errors.ZonelessAPIError],
+    [404, 'invalid_request_error', errors.ZonelessInvalidRequestError],
+    [401, 'invalid_request_error', errors.ZonelessAuthenticationError],
+    [403, 'invalid_request_error', errors.ZonelessPermissionError],
+    [429, 'invalid_request_error', errors.ZonelessRateLimitError],
+    [400, 'idempotency_error', errors.ZonelessIdempotencyError],
+    [409, 'invalid_request_error', errors.ZonelessInvalidRequestError],
+    [410, 'invalid_request_error', errors.ZonelessInvalidRequestError],
+    [402, 'card_error', errors.ZonelessAPIError],
+    [500, 'api_error', errors.ZonelessAPIError],
   ])('throws for a %i %s its own class', async (status, type, Expected) => {
     Respond(status, { error: { type, message: 'Not this time' } });
 
@@ -124,7 +124,13 @@ describe('The errors of the Node SDK', () => {
   });
 
   it('still matches an error against the names it had before', async () => {
-    Respond(404, { error: { type: 'resource_missing', message: 'Gone' } });
+    Respond(404, {
+      error: {
+        type: 'invalid_request_error',
+        code: 'resource_missing',
+        message: 'Gone',
+      },
+    });
 
     const error = await Rejection(zoneless.customers.retrieve('cus_z_1'));
 

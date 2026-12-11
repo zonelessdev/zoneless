@@ -64,11 +64,7 @@ async function GetAuthenticatedUser(
       : await accountModule.GetAccount(account.platform_account);
 
     if (platformAccount?.managed?.disabled === true) {
-      throw new AppError(
-        'This account has been disabled by the instance operator',
-        ERRORS.PERMISSION_DENIED.status,
-        'account_disabled'
-      );
+      throw AppError.From(ERRORS.ACCOUNT_DISABLED);
     }
   }
 

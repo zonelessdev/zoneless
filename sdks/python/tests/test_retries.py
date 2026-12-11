@@ -18,7 +18,7 @@ from .conftest import FakeHTTPClient, customer
 SERVER_ERROR = ({"error": {"message": "Something went wrong"}}, 500)
 CONFLICT = ({"error": {"message": "Request is currently processing"}}, 409)
 RATE_LIMITED = ({"error": {"message": "Too many requests"}}, 429)
-INVALID = ({"error": {"message": "Email is invalid", "type": "validation_error"}}, 400)
+INVALID = ({"error": {"message": "Email is invalid", "type": "invalid_request_error"}}, 400)
 OK = (customer(), 200)
 DISCONNECTED = "disconnected"
 

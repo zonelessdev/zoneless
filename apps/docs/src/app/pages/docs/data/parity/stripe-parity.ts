@@ -767,6 +767,30 @@ export const STRIPE_PARITY: Parity = {
               state: 'gap',
               checked: '2026-12-11',
             },
+            {
+              subject: 'A request for a customer',
+              name: 'is refused as an invalid request, with the code `resource_missing`, when no customer has the ID',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A request for a customer',
+              name: 'is told which parameter named the customer that is missing',
+              state: 'gap',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A request for a customer',
+              name: 'is refused a parameter no customer has, with the code `parameter_unknown`',
+              state: 'gap',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A request for a customer',
+              name: 'is refused as an idempotency error when its key was used with other parameters',
+              state: 'gap',
+              checked: '2026-12-11',
+            },
           ],
           endpoints: [
             {
@@ -2754,6 +2778,12 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A transfer drawn on a charge',
               name: 'cannot be for more than is left of the charge',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A transfer of more than the platform has',
+              name: 'is refused as an invalid request, with the code `balance_insufficient`',
               state: 'verified',
               checked: '2026-12-11',
             },

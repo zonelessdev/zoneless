@@ -15,15 +15,15 @@ final class ErrorTest extends TestCase
     {
         return [
             'a parameter that is not valid' => [400, 'invalid_request_error', Exception\InvalidRequestException::class],
-            'a field that fails validation' => [400, 'validation_error', Exception\InvalidRequestException::class],
-            'an object that is missing' => [404, 'resource_missing', Exception\InvalidRequestException::class],
-            'a key that is wrong' => [401, 'authentication_error', Exception\AuthenticationException::class],
-            'a key that may not' => [403, 'permission_denied', Exception\PermissionException::class],
-            'too many requests' => [429, 'rate_limit_error', Exception\RateLimitException::class],
-            'an idempotency key used twice' => [409, 'idempotency_error', Exception\IdempotencyException::class],
-            'a conflict' => [409, 'conflict', Exception\UnknownApiErrorException::class],
-            'a link that was used' => [410, 'link_expired', Exception\UnknownApiErrorException::class],
-            'an error of the API' => [500, 'internal_server_error', Exception\UnknownApiErrorException::class],
+            'an object that is missing' => [404, 'invalid_request_error', Exception\InvalidRequestException::class],
+            'a key that is wrong' => [401, 'invalid_request_error', Exception\AuthenticationException::class],
+            'a key that may not' => [403, 'invalid_request_error', Exception\PermissionException::class],
+            'too many requests' => [429, 'invalid_request_error', Exception\RateLimitException::class],
+            'an idempotency key used with other parameters' => [400, 'idempotency_error', Exception\IdempotencyException::class],
+            'an idempotency key still in use' => [409, 'invalid_request_error', Exception\InvalidRequestException::class],
+            'a link that was used' => [410, 'invalid_request_error', Exception\InvalidRequestException::class],
+            'a payment that failed' => [402, 'card_error', Exception\UnknownApiErrorException::class],
+            'an error of the API' => [500, 'api_error', Exception\UnknownApiErrorException::class],
         ];
     }
 

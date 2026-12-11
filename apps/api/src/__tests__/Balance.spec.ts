@@ -197,7 +197,12 @@ describe('BalanceModule', () => {
 
       await expect(
         module.Post({ ...posting, insufficientFunds: 'Not enough.' }, session)
-      ).rejects.toMatchObject({ statusCode: 402, message: 'Not enough.' });
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        type: 'invalid_request_error',
+        code: 'balance_insufficient',
+        message: 'Not enough.',
+      });
       expect(mockDb.Set).not.toHaveBeenCalled();
       expect(mockDb.Update).not.toHaveBeenCalled();
     });

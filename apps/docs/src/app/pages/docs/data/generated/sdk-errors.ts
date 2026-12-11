@@ -27,7 +27,7 @@ export const SDK_ERRORS: Attribute[] = [
     name: 'ZonelessInvalidRequestError',
     type: 'class',
     description:
-      'The request had a parameter that is missing or not valid, or named something that does not exist. Raised for an error of type <code>invalid_request_error</code> or <code>validation_error</code>, and for any other 400 or 404 response. In Python it is <code>zoneless.InvalidRequestError</code>, and in PHP <code>\\Zoneless\\Exception\\InvalidRequestException</code>.',
+      'The request had a parameter that is missing or not valid, or named something that does not exist. Raised for an error of type <code>invalid_request_error</code>, and for any other 400 or 404 response. In Python it is <code>zoneless.InvalidRequestError</code>, and in PHP <code>\\Zoneless\\Exception\\InvalidRequestException</code>.',
   },
   {
     name: 'ZonelessIdempotencyError',

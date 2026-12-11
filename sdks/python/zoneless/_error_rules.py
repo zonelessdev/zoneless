@@ -8,7 +8,6 @@ ERROR_RULES = (
     (403, None, "PermissionError"),
     (429, None, "RateLimitError"),
     (None, "invalid_request_error", "InvalidRequestError"),
-    (None, "validation_error", "InvalidRequestError"),
     (None, "idempotency_error", "IdempotencyError"),
     (400, None, "InvalidRequestError"),
     (404, None, "InvalidRequestError"),

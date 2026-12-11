@@ -258,7 +258,7 @@ export class CheckoutPaymentModule {
     customerDetails?: Omit<PrepareCheckoutPaymentInput, 'payer_wallet'>
   ): Promise<PreparedCheckoutPayment> {
     if (!payerWallet || typeof payerWallet !== 'string') {
-      throw AppError.From(ERRORS.VALIDATION_ERROR, 'payer_wallet is required');
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'payer_wallet is required');
     }
 
     const session = await this.GetSessionOrThrow(urlSlug);
@@ -454,7 +454,7 @@ export class CheckoutPaymentModule {
     }
 
     if (!resolvedSignature || typeof resolvedSignature !== 'string') {
-      throw AppError.From(ERRORS.VALIDATION_ERROR, 'signature is required');
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'signature is required');
     }
 
     if (
@@ -1152,10 +1152,9 @@ export class CheckoutPaymentModule {
     );
 
     if (!merchantWallet) {
-      throw new AppError(
-        'The merchant has no wallet configured to receive payments',
-        ERRORS.VALIDATION_ERROR.status,
-        'no_wallet_configured'
+      throw AppError.From(
+        ERRORS.NO_WALLET_CONFIGURED,
+        'The merchant has no wallet configured to receive payments'
       );
     }
 
@@ -1202,7 +1201,7 @@ export class CheckoutPaymentModule {
   ): void {
     const Require = (condition: boolean, message: string): void => {
       if (condition) {
-        throw AppError.From(ERRORS.VALIDATION_ERROR, message);
+        throw AppError.From(ERRORS.INVALID_REQUEST, message);
       }
     };
 

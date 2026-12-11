@@ -184,7 +184,7 @@ export class TopUpModule {
   ): Promise<TopUpType> {
     if (!Number.isInteger(amountCents) || amountCents <= 0) {
       throw AppError.From(
-        ERRORS.VALIDATION_ERROR,
+        ERRORS.INVALID_REQUEST,
         'Amount must be a positive integer number of cents'
       );
     }

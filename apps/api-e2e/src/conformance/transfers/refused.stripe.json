@@ -1,0 +1,11 @@
+{
+  "checked": "2026-12-11",
+  "hash": "22150e68e424d156",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/transfers",
+      "parameters": ["amount", "currency", "destination"]
+    }
+  ]
+}

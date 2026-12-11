@@ -47,7 +47,6 @@ export const SDK_ERROR_RULES: SdkErrorRules = {
     { status: 403, error: 'Permission' },
     { status: 429, error: 'RateLimit' },
     { type: 'invalid_request_error', error: 'InvalidRequest' },
-    { type: 'validation_error', error: 'InvalidRequest' },
     { type: 'idempotency_error', error: 'Idempotency' },
     { status: 400, error: 'InvalidRequest' },
     { status: 404, error: 'InvalidRequest' },

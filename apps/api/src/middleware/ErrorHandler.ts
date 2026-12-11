@@ -46,7 +46,7 @@ export const ErrorHandler = (
     res.status(400).json({
       error: {
         message: isProduction ? 'Validation error' : error.message,
-        type: 'validation_error',
+        type: ERRORS.INVALID_REQUEST.type,
       },
     });
     return;
@@ -54,12 +54,8 @@ export const ErrorHandler = (
 
   // Handle Mongoose duplicate key errors
   if (error.code === 11000) {
-    res.status(409).json({
-      error: {
-        message: 'Resource already exists',
-        type: 'conflict',
-      },
-    });
+    const { status, message, type, code } = ERRORS.RESOURCE_ALREADY_EXISTS;
+    res.status(status).json({ error: { message, type, code } });
     return;
   }
 
@@ -68,7 +64,7 @@ export const ErrorHandler = (
     res.status(400).json({
       error: {
         message: 'Invalid JSON in request body',
-        type: 'invalid_request_error',
+        type: ERRORS.INVALID_REQUEST.type,
       },
     });
     return;

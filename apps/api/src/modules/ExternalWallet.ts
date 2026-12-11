@@ -77,11 +77,7 @@ export class ExternalWalletModule {
     );
 
     if (screeningResult.isSanctioned) {
-      throw new AppError(
-        'This wallet address cannot be added due to compliance restrictions',
-        403,
-        'compliance_error'
-      );
+      throw AppError.From(ERRORS.COMPLIANCE_RESTRICTED);
     }
 
     // Get the account to determine the platform

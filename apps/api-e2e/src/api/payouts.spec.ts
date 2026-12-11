@@ -51,7 +51,15 @@ describe('Transfer and payout to a connected account', () => {
         destination: accountId,
       })
     ).rejects.toMatchObject({
-      response: { data: { error: { type: 'insufficient_funds' } } },
+      response: {
+        status: 400,
+        data: {
+          error: {
+            type: 'invalid_request_error',
+            code: 'balance_insufficient',
+          },
+        },
+      },
     });
     expect(await GetAvailable(api)).toBe(FUNDING - TRANSFER);
     expect(await GetAvailable(api, accountId)).toBe(TRANSFER);
@@ -98,7 +106,15 @@ describe('Transfer and payout to a connected account', () => {
         AsAccount(accountId)
       )
     ).rejects.toMatchObject({
-      response: { data: { error: { type: 'insufficient_funds' } } },
+      response: {
+        status: 400,
+        data: {
+          error: {
+            type: 'invalid_request_error',
+            code: 'balance_insufficient',
+          },
+        },
+      },
     });
   });
 

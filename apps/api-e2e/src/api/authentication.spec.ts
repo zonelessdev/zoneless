@@ -59,7 +59,7 @@ describe('Authenticating a request', () => {
       response: {
         status: 401,
         data: {
-          error: { type: 'authentication_error', message: 'Invalid API key' },
+          error: { type: 'invalid_request_error', message: 'Invalid API key' },
         },
       },
     });

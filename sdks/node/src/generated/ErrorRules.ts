@@ -23,7 +23,6 @@ export const ERROR_RULES: {
   { status: 403, error: 'ZonelessPermissionError' },
   { status: 429, error: 'ZonelessRateLimitError' },
   { type: 'invalid_request_error', error: 'ZonelessInvalidRequestError' },
-  { type: 'validation_error', error: 'ZonelessInvalidRequestError' },
   { type: 'idempotency_error', error: 'ZonelessIdempotencyError' },
   { status: 400, error: 'ZonelessInvalidRequestError' },
   { status: 404, error: 'ZonelessInvalidRequestError' },

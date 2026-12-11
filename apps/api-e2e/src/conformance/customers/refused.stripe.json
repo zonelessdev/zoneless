@@ -1,0 +1,12 @@
+{
+  "checked": "2026-12-11",
+  "hash": "1ca28c0cfb755994",
+  "requests": [
+    { "method": "GET", "path": "/v1/customers/{}", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": ["name", "nickname"]
+    }
+  ]
+}

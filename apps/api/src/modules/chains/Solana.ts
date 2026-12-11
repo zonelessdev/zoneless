@@ -364,12 +364,11 @@ export class Solana {
       ? unpackAccount(senderTokenAccount, senderTokenInfo).amount
       : BigInt(0);
     if (senderUsdc < BigInt(totalAmount) * BigInt(10000)) {
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.BALANCE_INSUFFICIENT,
         `Platform wallet ${senderPublicKey} holds ${FormatUsdc(
           senderUsdc
-        )} USDC, but this payout needs ${(totalAmount / 100).toFixed(2)} USDC.`,
-        402,
-        'insufficient_funds'
+        )} USDC, but this payout needs ${(totalAmount / 100).toFixed(2)} USDC.`
       );
     }
 

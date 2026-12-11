@@ -4,7 +4,8 @@ import { DocPage } from './types';
 const ERROR_RESPONSE_JSON = `{
   "error": {
     "message": "Account not found",
-    "type": "resource_missing",
+    "type": "invalid_request_error",
+    "code": "resource_missing",
     "request_id": "req_z_abc123"
   }
 }`;
@@ -19,7 +20,7 @@ export const ERRORS_PAGE: DocPage = {
       left: [
         {
           type: 'paragraph',
-          text: 'All errors return a JSON object with an <code>error</code> key containing <code>message</code> and <code>type</code> fields. Some errors also have a <code>code</code>, a short name for what went wrong that code can check, such as <code>charge_already_captured</code>. In production, a <code>request_id</code> is also included for tracing.',
+          text: 'All errors return a JSON object with an <code>error</code> key containing <code>message</code> and <code>type</code> fields. The <code>type</code> is one of a few kinds of error. Where the API can name what went wrong, the error also has a <code>code</code> that your integration can check, such as <code>resource_missing</code>. In production, a <code>request_id</code> is also included for tracing.',
           html: true,
         },
         { type: 'heading', level: 2, text: 'Attributes' },
@@ -35,7 +36,7 @@ export const ERRORS_PAGE: DocPage = {
             {
               name: 'type',
               type: 'enum',
-              description: 'The type of error returned.',
+              description: 'The kind of error returned.',
               enumValues: [
                 {
                   value: 'api_error',
@@ -43,43 +44,27 @@ export const ERRORS_PAGE: DocPage = {
                     'Covers any other type of problem (e.g., a temporary problem with the server) and is uncommon.',
                 },
                 {
-                  value: 'authentication_error',
-                  description:
-                    'Failure to properly authenticate in the request.',
+                  value: 'card_error',
+                  description: 'A payment could not be taken.',
                 },
                 {
                   value: 'idempotency_error',
                   description:
-                    'The idempotency key was reused on a request that is still processing, or was used with different parameters.',
+                    'The idempotency key was used again with different parameters.',
                 },
                 {
                   value: 'invalid_request_error',
                   description:
                     'The request has invalid parameters or cannot be otherwise served.',
                 },
-                {
-                  value: 'rate_limit_error',
-                  description: 'Too many requests hit the API too quickly.',
-                },
-                {
-                  value: 'permission_denied',
-                  description:
-                    'The API key does not have permission to perform the requested action (e.g., a connected account accessing a platform-only endpoint).',
-                },
-                {
-                  value: 'resource_missing',
-                  description: 'The requested resource does not exist.',
-                },
-                {
-                  value: 'validation_error',
-                  description: 'A request body field failed schema validation.',
-                },
-                {
-                  value: 'conflict',
-                  description:
-                    'The request conflicts with another request or the current state of a resource (e.g., creating a duplicate resource).',
-                },
               ],
+            },
+            {
+              name: 'code',
+              type: 'string',
+              nullable: true,
+              description:
+                'A short name for what went wrong, for an error the API can name. The common ones are listed below.',
             },
             {
               name: 'request_id',
@@ -172,52 +157,76 @@ export const ERRORS_PAGE: DocPage = {
                 'Covers any other type of problem (e.g., a temporary problem with the server) and is uncommon.',
             },
             {
-              name: 'authentication_error',
+              name: 'card_error',
               type: 'type',
               description:
-                'Failure to properly authenticate in the request. Check that you are providing a valid API key via the <code>x-api-key</code> header or <code>Authorization: Bearer</code> header.',
+                'A payment could not be taken, such as the first payment of a subscription created with <code>payment_behavior: error_if_incomplete</code>.',
             },
             {
               name: 'idempotency_error',
               type: 'type',
               description:
-                'Occurs when an <code>Idempotency-Key</code> is reused on a request that is still processing, or was previously used with different parameters.',
+                'Occurs when an <code>Idempotency-Key</code> is used again with different parameters.',
             },
             {
               name: 'invalid_request_error',
               type: 'type',
               description:
-                'The request has invalid parameters, invalid JSON, or cannot be otherwise served.',
+                'The request has invalid parameters, invalid JSON, or cannot be otherwise served. This is the type of most errors: a missing object, a key that is not valid, a key that lacks permission, and too many requests are all of this type, told apart by the HTTP status and the <code>code</code>.',
             },
-            {
-              name: 'permission_denied',
-              type: 'type',
-              description:
-                'The API key does not have permission to perform the requested action (e.g., a connected account accessing a platform-only endpoint).',
-            },
-            {
-              name: 'rate_limit_error',
-              type: 'type',
-              description:
-                'Too many requests hit the API too quickly. The response includes <code>Retry-After</code>, <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> headers.',
-            },
+          ],
+        },
+        { type: 'heading', level: 2, text: 'Error Codes' },
+        {
+          type: 'attributes',
+          attributes: [
             {
               name: 'resource_missing',
-              type: 'type',
+              type: 'code',
               description:
                 'The requested resource does not exist. Check that the ID you provided is correct and that the resource belongs to your platform.',
             },
             {
-              name: 'validation_error',
-              type: 'type',
+              name: 'balance_insufficient',
+              type: 'code',
               description:
-                'A request body field failed schema validation. The <code>message</code> will include the field path and reason (e.g., <code>email: Invalid email</code>).',
+                'A transfer or payout is for more than the balance it is taken from, or the platform wallet holds less USDC than a batch of payouts needs.',
             },
             {
-              name: 'conflict',
-              type: 'type',
+              name: 'idempotency_key_in_use',
+              type: 'code',
               description:
-                'The request conflicts with another request or the current state of a resource (e.g., creating a duplicate resource).',
+                'Another request with the same <code>Idempotency-Key</code> is still being processed. Try again once it has finished.',
+            },
+            {
+              name: 'resource_already_exists',
+              type: 'code',
+              description:
+                'An object with the same unique value already exists.',
+            },
+            {
+              name: 'rate_limit',
+              type: 'code',
+              description:
+                'Too many requests hit the API too quickly. The response includes <code>Retry-After</code>, <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> headers.',
+            },
+            {
+              name: 'link_expired',
+              type: 'code',
+              description:
+                'An account link or login link has already been used.',
+            },
+            {
+              name: 'no_wallet_configured',
+              type: 'code',
+              description:
+                'The platform has no wallet to receive payments. Complete setup first.',
+            },
+            {
+              name: 'account_disabled',
+              type: 'code',
+              description:
+                'The operator of the instance has disabled the platform.',
             },
           ],
         },
@@ -233,7 +242,7 @@ export const ERRORS_PAGE: DocPage = {
         { type: 'attributes', attributes: SDK_ERRORS },
         {
           type: 'paragraph',
-          text: 'A request that never reached the API raises <code>ZonelessConnectionError</code>, which is <code>zoneless.APIConnectionError</code> in Python and <code>\\Zoneless\\Exception\\ApiConnectionException</code> in PHP. In Node.js, all of them extend <code>ZonelessError</code>, and an error has the <code>statusCode</code> and <code>requestId</code> of the response, and the type the API returned as <code>rawType</code>.',
+          text: 'A request that never reached the API raises <code>ZonelessConnectionError</code>, which is <code>zoneless.APIConnectionError</code> in Python and <code>\\Zoneless\\Exception\\ApiConnectionException</code> in PHP. In Node.js, all of them extend <code>ZonelessError</code>, and an error has the <code>statusCode</code> and <code>requestId</code> of the response, the type the API returned as <code>rawType</code>, and its <code>code</code>.',
           html: true,
         },
       ],
@@ -253,7 +262,8 @@ curl https://api.zoneless.com/v1/accounts/acct_z_invalid \\
 # {
 #   "error": {
 #     "message": "Account not found",
-#     "type": "resource_missing"
+#     "type": "invalid_request_error",
+#     "code": "resource_missing"
 #   }
 # }`,
             },
@@ -268,7 +278,8 @@ try {
 } catch (error) {
   if (error instanceof Zoneless.errors.ZonelessInvalidRequestError) {
     console.log(error.statusCode); // 404
-    console.log(error.rawType);    // "resource_missing"
+    console.log(error.rawType);    // "invalid_request_error"
+    console.log(error.code);       // "resource_missing"
     console.log(error.message);    // "Account not found"
   } else {
     throw error;
@@ -287,7 +298,8 @@ try:
   account = client.v1.accounts.retrieve("acct_z_invalid")
 except zoneless.InvalidRequestError as error:
   print(error.http_status)    # 404
-  print(error.error["type"])  # "resource_missing"
+  print(error.error["type"])  # "invalid_request_error"
+  print(error.code)           # "resource_missing"
   print(error.user_message)   # "Account not found"`,
             },
             {
@@ -302,7 +314,8 @@ try {
   $account = $zoneless->accounts->retrieve('acct_z_invalid');
 } catch (\\Zoneless\\Exception\\InvalidRequestException $error) {
   echo $error->getHttpStatus();   // 404
-  echo $error->getError()->type;  // "resource_missing"
+  echo $error->getError()->type;  // "invalid_request_error"
+  echo $error->getZonelessCode(); // "resource_missing"
   echo $error->getMessage();      // "Account not found"
 }`,
             },

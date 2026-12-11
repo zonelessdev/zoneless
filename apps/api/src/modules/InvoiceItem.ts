@@ -661,7 +661,7 @@ function ParseDecimalAmount(value: string): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
     throw AppError.From(
-      ERRORS.VALIDATION_ERROR,
+      ERRORS.INVALID_REQUEST,
       `Invalid decimal amount: '${value}'`
     );
   }

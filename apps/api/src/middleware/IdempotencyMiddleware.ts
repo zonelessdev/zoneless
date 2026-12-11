@@ -95,11 +95,7 @@ export const IdempotencyMiddleware = AsyncHandler(
 
       // Case 2: Request is currently processing (concurrent retry)
       if (existingKey.status === 'processing') {
-        throw new AppError(
-          'Request is currently processing. Please try again later.',
-          409,
-          'conflict'
-        );
+        throw AppError.From(ERRORS.IDEMPOTENCY_KEY_IN_USE);
       }
     }
 
