@@ -1,26 +1,6 @@
 import { BalanceTransactionModule } from '../modules/BalanceTransaction';
 import { Database } from '../modules/Database';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 
 describe('BalanceTransactionModule', () => {
   let module: BalanceTransactionModule;

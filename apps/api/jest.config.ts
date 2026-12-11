@@ -2,6 +2,7 @@ export default {
   displayName: 'api',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
+  setupFilesAfterEnv: ['<rootDir>/src/__tests__/JestSetup.ts'],
   coverageDirectory: '../../coverage/apps/api',
   transform: {
     '^.+\\.[tj]s$': [

@@ -2,28 +2,7 @@ import { CustomerModule } from '../modules/Customer';
 import { Database } from '../modules/Database';
 import { Customer } from '@zoneless/shared-types';
 import { ListHelper } from '../utils/ListHelper';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-  GenerateInvoicePrefix: jest.fn(() => 'TESTPREF'),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
+import { CreateMockDatabase, ResetIdCounter } from './Setup';
 
 describe('CustomerModule', () => {
   let module: CustomerModule;

@@ -1,8 +1,6 @@
 import { Database } from '../modules/Database';
 import { ListHelper, ParseQueryArray } from '../utils/ListHelper';
 
-jest.mock('../modules/Database');
-
 interface Item {
   id: string;
   created: number;

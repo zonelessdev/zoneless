@@ -4,27 +4,7 @@ import { EventService } from '../modules/EventService';
 import { Price, QueryOperators } from '@zoneless/shared-types';
 import { ProductModule } from '../modules/Product';
 import { ListHelper } from '../utils/ListHelper';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
+import { CreateMockDatabase, ResetIdCounter } from './Setup';
 
 describe('PriceModule', () => {
   let module: PriceModule;

@@ -5,27 +5,7 @@ import { AccountModule } from '../modules/Account';
 import { EventService } from '../modules/EventService';
 import { AppError } from '../utils/AppError';
 import { ListHelper } from '../utils/ListHelper';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 
 describe('ChargeModule', () => {
   let module: ChargeModule;

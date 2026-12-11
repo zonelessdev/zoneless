@@ -1,27 +1,7 @@
 import { LoginLinkModule, ToLoginLinkResponse } from '../modules/LoginLink';
 import { Database } from '../modules/Database';
 import { LoginLinkRecord } from '@zoneless/shared-types';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 
 describe('LoginLinkModule', () => {
   let module: LoginLinkModule;
