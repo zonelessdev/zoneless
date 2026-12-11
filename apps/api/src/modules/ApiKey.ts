@@ -159,16 +159,6 @@ export class ApiKeyModule {
   }
 
   /**
-   * Get all API keys for an account.
-   *
-   * @param accountId - The account ID to list keys for
-   * @returns Array of API keys (token hashes are included but not useful without plaintext)
-   */
-  async GetApiKeysByAccount(accountId: string): Promise<ApiKey[]> {
-    return this.db.Find<ApiKey>('ApiKeys', 'account', accountId);
-  }
-
-  /**
    * List API keys for an account with cursor-based pagination.
    *
    * @param options - List options including account, limit, pagination cursors

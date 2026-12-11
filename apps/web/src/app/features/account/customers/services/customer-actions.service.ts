@@ -119,10 +119,6 @@ export class CustomerActionsService {
     });
   }
 
-  CopyCustomerId(customer: Customer): void {
-    navigator.clipboard.writeText(customer.id);
-  }
-
   OpenEditMetadata(customer: Customer): void {
     this.actionError.set('');
     this.metadataTarget.set(customer);

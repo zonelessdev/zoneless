@@ -83,10 +83,6 @@ export class AuthService {
     this.storage.StoreItemString('is_platform', String(isPlatform));
   }
 
-  GetToken(): string | null {
-    return this.storage.GetItemString('auth_token');
-  }
-
   async Exchange(token: string): Promise<ExchangeResponse> {
     const response = await this.api.Call<ExchangeResponse>(
       'POST',

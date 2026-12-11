@@ -330,15 +330,6 @@ export class ConnectedAccountActionsService {
     this.activeAccount.set(account);
   }
 
-  async RefreshBalances(accountId: string): Promise<void> {
-    const [platformBalance, connectedBalance] = await Promise.all([
-      this.balanceService.GetBalance(),
-      this.balanceService.GetBalance(accountId),
-    ]);
-    this.platformBalance.set(platformBalance);
-    this.connectedBalance.set(connectedBalance);
-  }
-
   async LoadExternalWallets(accountId: string): Promise<void> {
     try {
       const wallets = await this.externalWalletService.GetExternalWallets(
@@ -353,11 +344,6 @@ export class ConnectedAccountActionsService {
   GetAvailableAmount(balance: Balance | null): number {
     if (!balance) return 0;
     return balance.available.find((b) => b.currency === 'usdc')?.amount ?? 0;
-  }
-
-  GetPendingAmount(balance: Balance | null): number {
-    if (!balance) return 0;
-    return balance.pending.find((b) => b.currency === 'usdc')?.amount ?? 0;
   }
 
   GetDisplayName(account: Account | null = this.activeAccount()): string {

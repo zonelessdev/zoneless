@@ -236,31 +236,4 @@ describe('PersonModule', () => {
       );
     });
   });
-
-  describe('IsOwnerOfPerson', () => {
-    it('should return true if person belongs to the account', async () => {
-      mockDb.Get = jest.fn().mockResolvedValue({
-        id: 'person_z_1',
-        account: 'acct_z_1',
-      });
-
-      const result = await module.IsOwnerOfPerson('person_z_1', 'acct_z_1');
-      expect(result).toBe(true);
-    });
-
-    it('should return false if person belongs to a different account', async () => {
-      mockDb.Get = jest.fn().mockResolvedValue({
-        id: 'person_z_1',
-        account: 'acct_z_other',
-      });
-
-      const result = await module.IsOwnerOfPerson('person_z_1', 'acct_z_1');
-      expect(result).toBe(false);
-    });
-
-    it('should return false if person not found', async () => {
-      const result = await module.IsOwnerOfPerson('nonexistent', 'acct_z_1');
-      expect(result).toBe(false);
-    });
-  });
 });

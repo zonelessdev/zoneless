@@ -55,25 +55,6 @@ export function RequireAccountOwnership(paramName = 'id') {
 }
 
 /**
- * Middleware to verify the user has a specific role
- *
- * @param roles - Array of allowed roles
- */
-export function RequireRole(...roles: string[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user) {
-      throw AppError.From(ERRORS.UNAUTHORIZED);
-    }
-
-    if (!roles.includes(req.user.role || '')) {
-      throw AppError.From(ERRORS.PERMISSION_DENIED);
-    }
-
-    next();
-  };
-}
-
-/**
  * Middleware to verify the request is from a platform account.
  * A platform is an account with no parent platform_account.
  */

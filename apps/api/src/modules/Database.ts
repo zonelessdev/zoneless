@@ -129,16 +129,6 @@ export class Database {
   }
 
   /**
-   * Creates a new document with a custom ID field
-   */
-  async AddID<T>(collection: string, data: T): Promise<T> {
-    const model = this.GetModel(collection);
-    const doc = new model(data);
-    await doc.save();
-    return this.StripMongoFields(doc.toObject() as T);
-  }
-
-  /**
    * Set (upsert) a document - creates if doesn't exist, updates if exists
    */
   async Set<T>(
@@ -289,38 +279,6 @@ export class Database {
     const model = this.GetModel(collection);
     const result = await model.deleteOne({ id: documentId }).exec();
     return { deletedCount: result.deletedCount };
-  }
-
-  /**
-   * Get all documents from a collection
-   */
-  async GetAll<T>(collection: string): Promise<T[]> {
-    const model = this.GetModel(collection);
-    const results = await model.find().lean().exec();
-    return results.map((doc) => this.StripMongoFields(doc as T));
-  }
-
-  /**
-   * Get documents with a limit
-   */
-  async GetLimit<T>(collection: string, limit: number): Promise<T[]> {
-    const model = this.GetModel(collection);
-    const results = await model.find().limit(limit).lean().exec();
-    return results.map((doc) => this.StripMongoFields(doc as T));
-  }
-
-  /**
-   * Count documents matching a condition
-   */
-  async CountWhere(
-    collection: string,
-    field: string,
-    operator: string,
-    value: unknown
-  ): Promise<number> {
-    const model = this.GetModel(collection);
-    const filter = this.BuildFilter(field, operator, value);
-    return model.countDocuments(filter).exec();
   }
 
   /**

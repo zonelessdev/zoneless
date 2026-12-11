@@ -130,33 +130,4 @@ export class AccountLinkModule {
     }
     return null;
   }
-
-  /**
-   * Validates whether an account link is valid for use.
-   *
-   * @param token - The token from the account link URL
-   * @returns Object with validity status and the record if valid
-   */
-  async ValidateAccountLink(token: string): Promise<{
-    valid: boolean;
-    reason?: 'not_found' | 'expired' | 'consumed';
-    record?: AccountLinkRecord;
-  }> {
-    const record = await this.GetAccountLinkByToken(token);
-
-    if (!record) {
-      return { valid: false, reason: 'not_found' };
-    }
-
-    if (record.consumed) {
-      return { valid: false, reason: 'consumed', record };
-    }
-
-    const now = Now();
-    if (record.expires_at < now) {
-      return { valid: false, reason: 'expired', record };
-    }
-
-    return { valid: true, record };
-  }
 }

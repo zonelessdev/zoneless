@@ -65,18 +65,6 @@ export class CheckoutSessionService {
     }
   }
 
-  async DeleteCheckoutSession(checkoutSessionId: string): Promise<void> {
-    this.loading.set(true);
-    try {
-      await this.api.Call<void>(
-        'DELETE',
-        `checkout/sessions/${checkoutSessionId}`
-      );
-    } finally {
-      this.loading.set(false);
-    }
-  }
-
   async GetCheckoutSession(
     checkoutSessionId: string
   ): Promise<CheckoutSession> {

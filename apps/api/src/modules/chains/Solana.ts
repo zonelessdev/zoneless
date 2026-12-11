@@ -661,18 +661,6 @@ export class Solana {
   }
 
   /**
-   * Generate a new Solana keypair.
-   * Returns the public and secret keys as base58 strings.
-   */
-  GenerateKeypair(): { publicKey: string; secretKey: string } {
-    const keypair = Keypair.generate();
-    return {
-      publicKey: keypair.publicKey.toBase58(),
-      secretKey: bs58.encode(keypair.secretKey),
-    };
-  }
-
-  /**
    * Get the USDC token account address for a given wallet.
    * This is the Associated Token Account (ATA) that receives USDC.
    *

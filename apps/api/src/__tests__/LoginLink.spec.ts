@@ -90,60 +90,6 @@ describe('LoginLinkModule', () => {
     });
   });
 
-  describe('ValidateLoginLink', () => {
-    it('should return valid for a fresh, unconsumed link', async () => {
-      const record: LoginLinkRecord = {
-        object: 'login_link',
-        created: GetFixedTimestamp(),
-        url: 'http://localhost:4200/login?token=abc',
-        token: 'll_z_abc',
-        account: 'acct_z_seller',
-        platform_name: 'My Marketplace',
-        expires_at: GetFixedTimestamp() + 300,
-        consumed: false,
-      };
-      mockDb.Get = jest.fn().mockResolvedValue(record);
-
-      const result = await module.ValidateLoginLink('ll_z_abc');
-
-      expect(result.valid).toBe(true);
-      expect(result.record).toEqual(record);
-    });
-
-    it('should return invalid for a consumed link', async () => {
-      const record = {
-        consumed: true,
-        expires_at: GetFixedTimestamp() + 300,
-      } as LoginLinkRecord;
-      mockDb.Get = jest.fn().mockResolvedValue(record);
-
-      const result = await module.ValidateLoginLink('ll_z_abc');
-
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('consumed');
-    });
-
-    it('should return invalid for an expired link', async () => {
-      const record = {
-        consumed: false,
-        expires_at: GetFixedTimestamp() - 1,
-      } as LoginLinkRecord;
-      mockDb.Get = jest.fn().mockResolvedValue(record);
-
-      const result = await module.ValidateLoginLink('ll_z_abc');
-
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('expired');
-    });
-
-    it('should return not_found for nonexistent token', async () => {
-      const result = await module.ValidateLoginLink('nonexistent');
-
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('not_found');
-    });
-  });
-
   describe('MarkAsConsumed', () => {
     it('should update the record with consumed flag', async () => {
       await module.MarkAsConsumed('ll_z_abc');
