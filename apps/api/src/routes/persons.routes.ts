@@ -3,8 +3,6 @@
  *
  * Implements Stripe-compatible person endpoints for managing individuals
  * associated with accounts.
- *
- * @see https://docs.stripe.com/api/persons
  */
 
 import * as express from 'express';
@@ -25,10 +23,10 @@ import { accountModule, identityLiteModule, personModule } from '../Modules';
 
 const router = express.Router();
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/persons - Create a person
-// @see https://docs.stripe.com/api/persons/create
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/persons
+ * Create a person
+ */
 router.post(
   '/:id/persons',
   RequireAccountOwnership('id'),
@@ -58,10 +56,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/accounts/:id/persons - List all persons
-// @see https://docs.stripe.com/api/persons/list
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/accounts/:id/persons
+ * List all persons
+ */
 router.get(
   '/:id/persons',
   RequireAccountOwnership('id'),
@@ -103,10 +101,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/accounts/:id/persons/:personId - Retrieve a person
-// @see https://docs.stripe.com/api/persons/retrieve
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/accounts/:id/persons/:personId
+ * Retrieve a person
+ */
 router.get(
   '/:id/persons/:personId',
   RequireAccountOwnership('id'),
@@ -128,10 +126,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/persons/:personId - Update a person
-// @see https://docs.stripe.com/api/persons/update
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/persons/:personId
+ * Update a person
+ */
 router.post(
   '/:id/persons/:personId',
   RequireAccountOwnership('id'),
@@ -182,10 +180,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// DELETE /v1/accounts/:id/persons/:personId - Delete a person
-// @see https://docs.stripe.com/api/persons/delete
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * DELETE /v1/accounts/:id/persons/:personId
+ * Delete a person
+ */
 router.delete(
   '/:id/persons/:personId',
   RequireAccountOwnership('id'),

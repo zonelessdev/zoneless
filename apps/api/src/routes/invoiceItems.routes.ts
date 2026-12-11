@@ -2,8 +2,6 @@
  * @fileOverview Invoice Item routes
  *
  * Handles creating, retrieving, updating, listing, and deleting invoice items.
- *
- * @see https://docs.stripe.com/api/invoiceitems
  */
 
 import * as express from 'express';
@@ -42,7 +40,7 @@ RegisterExpansions('invoiceitem', {
 
 /**
  * POST /v1/invoiceitems
- * Create a new invoice item.
+ * Create an invoice item
  */
 router.post(
   '/',
@@ -83,7 +81,7 @@ router.post(
 
 /**
  * POST /v1/invoiceitems/:id
- * Update an invoice item.
+ * Update an invoice item
  */
 router.post(
   '/:id',
@@ -112,7 +110,7 @@ router.post(
 
 /**
  * GET /v1/invoiceitems/:id
- * Retrieve an invoice item.
+ * Retrieve an invoice item
  */
 router.get(
   '/:id',
@@ -132,7 +130,7 @@ router.get(
 
 /**
  * DELETE /v1/invoiceitems/:id
- * Delete an invoice item.
+ * Delete an invoice item
  */
 router.delete(
   '/:id',
@@ -155,7 +153,7 @@ router.delete(
 
 /**
  * GET /v1/invoiceitems
- * Returns a list of invoice items.
+ * List all invoice items
  */
 router.get(
   '/',

@@ -3,8 +3,6 @@
  *
  * Login Links are single-use URLs that take an Express account to the login page
  * for their Zoneless dashboard.
- *
- * @see https://docs.stripe.com/api/accounts/login_link
  */
 
 import * as express from 'express';
@@ -17,10 +15,10 @@ import { accountModule, loginLinkModule } from '../Modules';
 
 const router = express.Router();
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/login_links - Create a login link
-// @see https://docs.stripe.com/api/accounts/login_link/create
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/login_links
+ * Create a login link
+ */
 router.post(
   '/:id/login_links',
   RequirePlatform(),

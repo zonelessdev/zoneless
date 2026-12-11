@@ -18,7 +18,7 @@ const router = express.Router();
 
 /**
  * POST /v1/customers
- * Create a new customer.
+ * Create a customer
  */
 router.post(
   '/',
@@ -47,7 +47,7 @@ router.post(
 
 /**
  * POST /v1/customers/:id
- * Update a customer.
+ * Update a customer
  */
 router.post(
   '/:id',
@@ -77,7 +77,7 @@ router.post(
 
 /**
  * GET /v1/customers/:id
- * Retrieve a customer.
+ * Retrieve a customer
  */
 router.get(
   '/:id',
@@ -111,7 +111,7 @@ router.get(
 
 /**
  * DELETE /v1/customers/:id
- * Delete a customer.
+ * Delete a customer
  */
 router.delete(
   '/:id',
@@ -136,7 +136,7 @@ router.delete(
 
 /**
  * GET /v1/customers
- * Returns a list of customers
+ * List all customers
  */
 router.get(
   '/',

@@ -63,7 +63,7 @@ RegisterExpansions('checkout.session', {
 
 /**
  * POST /v1/checkout/sessions
- * Create a new checkout session.
+ * Create a Checkout Session
  */
 router.post(
   '/',
@@ -92,7 +92,7 @@ router.post(
 
 /**
  * POST /v1/checkout/sessions/:id
- * Update a checkout session.
+ * Update a Checkout Session
  */
 router.post(
   '/:id',
@@ -124,7 +124,7 @@ router.post(
 
 /**
  * GET /v1/checkout/sessions/:id
- * Retrieve a checkout session.
+ * Retrieve a Checkout Session
  */
 router.get(
   '/:id',
@@ -144,7 +144,7 @@ router.get(
 
 /**
  * POST /v1/checkout/sessions/:id/expire
- * Expire a checkout session.
+ * Expire a Checkout Session
  */
 router.post(
   '/:id/expire',
@@ -172,7 +172,7 @@ router.post(
 
 /**
  * GET /v1/checkout/sessions/:id/line_items
- * Returns a list of the checkout session's line items.
+ * Retrieve a Checkout Session's line items
  */
 router.get(
   '/:id/line_items',
@@ -204,7 +204,7 @@ router.get(
 
 /**
  * GET /v1/checkout/sessions
- * Returns a list of checkout sessions
+ * List all Checkout Sessions
  */
 router.get(
   '/',

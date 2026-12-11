@@ -18,16 +18,9 @@ const router = express.Router();
 
 /**
  * GET /v1/setup/status
- * Check the setup status.
+ * Check whether a platform has still to be set up
  *
- * Behavior depends on tenant mode and authentication:
- * - Single-tenant with existing platform: needs_setup: false
- * - Single-tenant without platform: needs_setup: true
- * - Multi-tenant without auth: needs_setup: true
- * - Multi-tenant with platform auth: needs_setup: false
- * - Multi-tenant with connected account auth: is_connected_account: true
- *
- * This endpoint is public to allow the setup page to load.
+ * Public, so that the setup page can load.
  */
 router.get(
   '/status',
@@ -139,18 +132,10 @@ router.get(
 
 /**
  * POST /v1/setup
- * Create a new platform account.
- * This creates a complete platform with:
- * - Account with standard type (full dashboard access)
- * - Person record
- * - Balance
- * - ExternalWallet for Solana operations (public key only)
- * - API key
+ * Create a platform account
  *
- * No authentication required - this is the entry point for new platforms.
- * Wallet generation happens in the browser - only the public key is sent.
- *
- * In single-tenant mode (SINGLE_TENANT=true), only one platform can be created.
+ * Public, since a new platform starts here. The browser makes the wallet and
+ * sends its public key alone.
  */
 router.post(
   '/',

@@ -16,19 +16,7 @@ const router = express.Router();
 
 /**
  * POST /v1/webhook_endpoints
- * Create a new webhook endpoint.
- *
- * Required parameters:
- * - url: The URL of the webhook endpoint
- * - enabled_events: Array of event types to subscribe to (use ['*'] for all)
- *
- * Optional parameters:
- * - description: Description of the webhook endpoint
- * - api_version: API version for event formatting
- * - metadata: Key-value pairs to store with the endpoint
- *
- * Only platform accounts can create webhook endpoints.
- * The secret is returned only on creation.
+ * Create a webhook endpoint
  */
 router.post(
   '/',
@@ -57,16 +45,7 @@ router.post(
 
 /**
  * GET /v1/webhook_endpoints
- * List all webhook endpoints.
- *
- * Query parameters:
- * - limit: Maximum number of items to return (1-100, default 10)
- * - starting_after: Cursor for pagination - returns items after this ID
- * - ending_before: Cursor for pagination - returns items before this ID
- * - created: Filter by created timestamp (supports created[gt], created[gte], etc.)
- *
- * Only platform accounts can list webhook endpoints.
- * Secrets are not included in the response.
+ * List all webhook endpoints
  */
 router.get(
   '/',
@@ -105,11 +84,7 @@ router.get(
 
 /**
  * GET /v1/webhook_endpoints/:id
- * Retrieve a webhook endpoint.
- *
- * Retrieves the webhook endpoint with the given ID.
- * Only platform accounts can retrieve webhook endpoints.
- * The secret is not included in the response.
+ * Retrieve a webhook endpoint
  */
 router.get(
   '/:id',
@@ -131,16 +106,7 @@ router.get(
 
 /**
  * POST /v1/webhook_endpoints/:id
- * Update a webhook endpoint.
- *
- * Optional parameters:
- * - url: New URL for the webhook endpoint
- * - enabled_events: New list of event types to subscribe to
- * - description: New description
- * - disabled: Set to true to disable the endpoint
- * - metadata: Key-value pairs to store with the endpoint
- *
- * Only platform accounts can update webhook endpoints.
+ * Update a webhook endpoint
  */
 router.post(
   '/:id',
@@ -173,9 +139,7 @@ router.post(
 
 /**
  * DELETE /v1/webhook_endpoints/:id
- * Delete a webhook endpoint.
- *
- * Only platform accounts can delete webhook endpoints.
+ * Delete a webhook endpoint
  */
 router.delete(
   '/:id',

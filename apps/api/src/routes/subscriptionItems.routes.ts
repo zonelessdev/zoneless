@@ -2,8 +2,6 @@
  * @fileOverview Subscription Item routes
  *
  * Handles creating, retrieving, updating, listing, and deleting subscription items.
- *
- * @see https://docs.stripe.com/api/subscription_items
  */
 
 import * as express from 'express';
@@ -46,7 +44,7 @@ async function GetOwnedSubscriptionItem(
 
 /**
  * POST /v1/subscription_items
- * Create a new subscription item.
+ * Create a subscription item
  */
 router.post(
   '/',
@@ -75,7 +73,7 @@ router.post(
 
 /**
  * POST /v1/subscription_items/:id
- * Update a subscription item.
+ * Update a subscription item
  */
 router.post(
   '/:id',
@@ -106,7 +104,7 @@ router.post(
 
 /**
  * GET /v1/subscription_items/:id
- * Retrieve a subscription item.
+ * Retrieve a subscription item
  */
 router.get(
   '/:id',
@@ -126,7 +124,7 @@ router.get(
 
 /**
  * DELETE /v1/subscription_items/:id
- * Delete a subscription item.
+ * Delete a subscription item
  */
 router.delete(
   '/:id',
@@ -154,7 +152,7 @@ router.delete(
 
 /**
  * GET /v1/subscription_items
- * Returns a list of subscription items.
+ * List all subscription items
  */
 router.get(
   '/',

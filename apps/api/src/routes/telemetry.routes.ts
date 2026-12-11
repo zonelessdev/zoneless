@@ -17,7 +17,7 @@ const telemetry = GetTelemetryModule(db);
 
 /**
  * GET /v1/telemetry
- * Current consent + effective enabled state.
+ * Retrieve the telemetry consent
  */
 router.get(
   '/',
@@ -30,7 +30,7 @@ router.get(
 
 /**
  * POST /v1/telemetry
- * Body: { enabled: boolean }
+ * Set the telemetry consent
  */
 router.post(
   '/',

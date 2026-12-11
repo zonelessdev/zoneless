@@ -13,9 +13,7 @@ const router = express.Router();
 
 /**
  * POST /v1/payment_pages/from_payment_link/:urlSlug
- * Public endpoint: create a Checkout Session from a Payment Link template.
- * `urlSlug` is the opaque slug from `/b/{url_slug}`.
- * Returns the new session; the hosted opener navigates to `/c/{session.url_slug}`.
+ * Create a Checkout Session from a payment link
  */
 router.post(
   '/from_payment_link/:urlSlug',
@@ -27,12 +25,9 @@ router.post(
 
 /**
  * GET /v1/payment_pages/:urlSlug
- * Public bootstrap endpoint for the hosted checkout page, mirroring Stripe's
- * payment_pages endpoint. No authentication is required: the unguessable
- * url_slug in the URL acts as the bearer credential.
+ * Retrieve the Checkout Session a hosted checkout page shows
  *
- * The response is enriched with the merchant's receiving wallet so the
- * checkout page can display it and build the payment transaction.
+ * Public: the slug in the path cannot be guessed, and is the credential.
  */
 router.get(
   '/:urlSlug',
@@ -46,9 +41,7 @@ router.get(
 
 /**
  * POST /v1/payment_pages/:urlSlug/prepare
- * Build an unsigned Solana transaction for the checkout session. Payment
- * mode returns a USDC transfer; subscription mode returns either
- * initSubscriptionAuthority (first-time wallet) or subscribe.
+ * Build the unsigned transaction that pays a Checkout Session
  */
 router.post(
   '/:urlSlug/prepare',
@@ -88,9 +81,7 @@ router.post(
 
 /**
  * POST /v1/payment_pages/:urlSlug/confirm
- * Verify a broadcast transaction on-chain and complete the checkout
- * session. Subscription mode creates the off-chain Subscription and
- * collects the first period (unless trialing). Idempotent on signature.
+ * Complete a Checkout Session from the transaction that paid it
  */
 router.post(
   '/:urlSlug/confirm',

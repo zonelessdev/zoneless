@@ -179,19 +179,34 @@ const RESOURCES: {
  * pages, an operator and the test helpers call. A resource of the public API
  * goes in `RESOURCES`.
  */
-const UNDECLARED_ROUTE_FILES = [
-  'apiKeys.routes.ts',
-  'config.routes.ts',
-  'exchange.routes.ts',
-  'identityWebhooks.routes.ts',
-  'operator.routes.ts',
-  'paymentPages.routes.ts',
-  'reporting.routes.ts',
-  'setup.routes.ts',
-  'telemetry.routes.ts',
-  'testHelpers.routes.ts',
-  'webhookDeliveries.routes.ts',
+const UNDECLARED_ROUTE_FILES: { routeFile: string; mountPath: string }[] = [
+  { routeFile: 'apiKeys.routes.ts', mountPath: '/v1/api_keys' },
+  { routeFile: 'config.routes.ts', mountPath: '/v1/config' },
+  { routeFile: 'exchange.routes.ts', mountPath: '/v1/auth' },
+  {
+    routeFile: 'identityWebhooks.routes.ts',
+    mountPath: '/v1/identity/webhooks',
+  },
+  { routeFile: 'operator.routes.ts', mountPath: '/v1/operator' },
+  { routeFile: 'paymentPages.routes.ts', mountPath: '/v1/payment_pages' },
+  { routeFile: 'reporting.routes.ts', mountPath: '/v1/reporting' },
+  { routeFile: 'setup.routes.ts', mountPath: '/v1/setup' },
+  { routeFile: 'telemetry.routes.ts', mountPath: '/v1/telemetry' },
+  { routeFile: 'testHelpers.routes.ts', mountPath: '/v1/test_helpers' },
+  {
+    routeFile: 'webhookDeliveries.routes.ts',
+    mountPath: '/v1/webhook_deliveries',
+  },
 ];
+
+const ROUTE_FILES = [...RESOURCES, ...UNDECLARED_ROUTE_FILES];
+
+const SUMMARIES = new Map(
+  OPERATIONS.map(({ method, path, summary }) => [
+    Endpoint(method, path),
+    summary,
+  ])
+);
 
 function Endpoint(method: string, path: string): string {
   const normalized = path.replace(/:\w+|\{\w+\}/g, '{}').replace(/\/$/, '');
@@ -208,12 +223,31 @@ function RouteEndpoints(routeFile: string, mountPath: string): string[] {
     .sort();
 }
 
+/** Each route of a file, with the lines of the comment above it. */
+function RouteComments(
+  routeFile: string,
+  mountPath: string
+): { title: string; summary: string | undefined; lines: string[] }[] {
+  const source = readFileSync(join(ROUTES_DIR, routeFile), 'utf8');
+  const routes = source.matchAll(
+    /(?:^\/\*\*\n((?: \*.*\n)*?) \*\/\n)?^router\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]/gm
+  );
+  return [...routes].map(([, comment = '', method, path]) => {
+    const route = `${mountPath}${path}`.replace(/\/$/, '');
+    return {
+      title: `${method.toUpperCase()} ${route}`,
+      summary: SUMMARIES.get(Endpoint(method, route)),
+      lines: comment
+        .split('\n')
+        .slice(0, -1)
+        .map((line) => line.replace(/^ \* ?/, '')),
+    };
+  });
+}
+
 describe('operations', () => {
   it('list every route file, as a resource or as one the spec leaves out', () => {
-    const listed = [
-      ...RESOURCES.map(({ routeFile }) => routeFile),
-      ...UNDECLARED_ROUTE_FILES,
-    ];
+    const listed = ROUTE_FILES.map(({ routeFile }) => routeFile);
 
     expect(listed.sort()).toEqual(
       readdirSync(ROUTES_DIR)
@@ -249,6 +283,39 @@ describe('operations', () => {
       const source = readFileSync(join(ROUTES_DIR, routeFile), 'utf8');
 
       expect(source).not.toMatch(/status\(2(?!00)\d\d\)/);
+    }
+  );
+});
+
+describe('the comment above a route', () => {
+  // A route in the spec takes its second line from its operation's `summary`.
+  // One the spec leaves out says what it does in a line of its own.
+  it.each(ROUTE_FILES)(
+    'is its method and path, then the summary of its operation, in $routeFile',
+    ({ routeFile, mountPath }) => {
+      const routes = RouteComments(routeFile, mountPath);
+
+      expect(routes.map(({ lines }) => lines.slice(0, 2))).toEqual(
+        routes.map(({ title, summary, lines }) => [
+          title,
+          summary ?? (lines[1] || 'What the route does'),
+        ])
+      );
+    }
+  );
+
+  // What a request takes and returns is in the schema and the spec, and the
+  // docs are built from those. More lines are for a why the code cannot say.
+  it.each(ROUTE_FILES)(
+    'has no link and no list of parameters in $routeFile',
+    ({ routeFile, mountPath }) => {
+      const more = RouteComments(routeFile, mountPath).flatMap(({ lines }) =>
+        lines.slice(2)
+      );
+
+      expect(
+        more.filter((line) => /https?:\/\/|^\s*(-|\d+\.) /.test(line))
+      ).toEqual([]);
     }
   );
 });

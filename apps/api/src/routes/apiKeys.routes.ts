@@ -18,16 +18,7 @@ const router = express.Router();
 
 /**
  * POST /v1/api_keys
- * Create a new API key.
- *
- * Required parameters:
- * - name: A friendly name to identify the key
- *
- * Optional parameters:
- * - metadata: Key-value pairs to store with the key
- *
- * Only platform accounts can create API keys.
- * The plaintext token is returned only on creation.
+ * Create an API key
  */
 router.post(
   '/',
@@ -59,16 +50,7 @@ router.post(
 
 /**
  * GET /v1/api_keys
- * List all API keys.
- *
- * Query parameters:
- * - limit: Maximum number of items to return (1-100, default 10)
- * - starting_after: Cursor for pagination - returns items after this ID
- * - ending_before: Cursor for pagination - returns items before this ID
- * - created: Filter by created timestamp (supports created[gt], created[gte], etc.)
- *
- * Only platform accounts can list API keys.
- * Plaintext tokens are not included in the response.
+ * List all API keys
  */
 router.get(
   '/',
@@ -107,10 +89,7 @@ router.get(
 
 /**
  * GET /v1/api_keys/:id
- * Retrieve an API key.
- *
- * Only platform accounts can retrieve API keys.
- * The plaintext token is not included in the response.
+ * Retrieve an API key
  */
 router.get(
   '/:id',
@@ -127,14 +106,7 @@ router.get(
 
 /**
  * POST /v1/api_keys/:id
- * Update an API key.
- *
- * Optional parameters:
- * - name: New name for the API key
- * - status: 'active' or 'inactive'
- * - metadata: Key-value pairs to store with the key
- *
- * Only platform accounts can update API keys.
+ * Update an API key
  */
 router.post(
   '/:id',
@@ -164,10 +136,7 @@ router.post(
 
 /**
  * DELETE /v1/api_keys/:id
- * Delete an API key.
- *
- * Only platform accounts can delete API keys.
- * Note: The platform master key cannot be deleted if it's the only active key.
+ * Delete an API key
  */
 router.delete(
   '/:id',
@@ -207,13 +176,7 @@ router.delete(
 
 /**
  * POST /v1/api_keys/:id/roll
- * Roll an API key (create a new token for an existing key).
- *
- * This creates a new token while keeping the same key ID, name, metadata, and livemode.
- * The old token is immediately invalidated.
- * The new plaintext token is returned only once.
- *
- * Only platform accounts can roll API keys.
+ * Roll an API key
  */
 router.post(
   '/:id/roll',

@@ -10,15 +10,7 @@ const router = express.Router();
 
 /**
  * GET /v1/events/:id
- *
- * Retrieves the details of an event if it was created in the last 30 days.
- * Supply the unique identifier of the event, which you might have received in a webhook.
- *
- * This matches Stripe's GET /v1/events/:id endpoint.
- * @see https://docs.stripe.com/api/events/retrieve
- *
- * Returns an event object if a valid identifier was provided.
- * Platforms can access events for their connected accounts.
+ * Retrieve an event
  */
 router.get(
   '/:id',
@@ -38,24 +30,7 @@ router.get(
 
 /**
  * GET /v1/events
- *
- * List events, going back up to 30 days. Each event data is rendered according to
- * the API version at its creation time, specified in the event object's `api_version` attribute.
- *
- * This matches Stripe's GET /v1/events endpoint.
- * @see https://docs.stripe.com/api/events/list
- *
- * Query parameters:
- * - created: Filter by creation timestamp (object with gt, gte, lt, lte, or single timestamp)
- * - ending_before: Cursor for backward pagination
- * - limit: Number of results (1-100, default: 10)
- * - related_object: Only return events for this object (matches `data.object.id`)
- * - starting_after: Cursor for forward pagination
- * - type: Specific event name or group using * as wildcard
- * - types: Array of up to 20 specific event names (mutually exclusive with type)
- *
- * Returns a dictionary with a `data` property that contains an array of events.
- * Platforms receive events for themselves and all their connected accounts.
+ * List all events
  */
 router.get(
   '/',

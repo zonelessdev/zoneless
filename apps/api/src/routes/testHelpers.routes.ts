@@ -32,8 +32,7 @@ function AssertSimulatedSettlement(): void {
 
 /**
  * POST /v1/test_helpers/checkout/sessions/:id/complete
- * Completes a checkout session as if the simulated wallet approved. The body
- * carries the customer details hosted Checkout would collect.
+ * Complete a Checkout Session as its simulated wallet would
  */
 router.post(
   '/checkout/sessions/:id/complete',
@@ -65,7 +64,7 @@ router.post(
 
 /**
  * POST /v1/test_helpers/treasury/topups
- * Credits the platform ledger with fake USDC.
+ * Add test USDC to the platform's balance
  */
 router.post(
   '/treasury/topups',

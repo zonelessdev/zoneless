@@ -25,14 +25,7 @@ const router = express.Router();
 
 /**
  * GET /v1/reporting/metrics
- *
- * Query params:
- * - start, end: unix seconds (required unless preset=today)
- * - preset: "today" — sets start/end to the current UTC day
- * - interval: hour | day | week | month (default day)
- * - compare: previous_period | none (default previous_period)
- * - metrics: comma-separated MetricIds (default all)
- * - timezone: IANA timezone for bucket boundaries (default UTC)
+ * Retrieve the metrics the dashboard charts
  */
 router.get(
   '/metrics',

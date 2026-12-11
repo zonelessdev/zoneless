@@ -39,7 +39,7 @@ RegisterExpansions('payment_intent', {
 
 /**
  * POST /v1/payment_intents
- * Create a new PaymentIntent.
+ * Create a PaymentIntent
  */
 router.post(
   '/',
@@ -68,7 +68,7 @@ router.post(
 
 /**
  * POST /v1/payment_intents/:id
- * Update a PaymentIntent.
+ * Update a PaymentIntent
  */
 router.post(
   '/:id',
@@ -100,7 +100,7 @@ router.post(
 
 /**
  * POST /v1/payment_intents/:id/cancel
- * Cancel a PaymentIntent.
+ * Cancel a PaymentIntent
  */
 router.post(
   '/:id/cancel',
@@ -133,7 +133,7 @@ router.post(
 
 /**
  * GET /v1/payment_intents/:id/amount_details_line_items
- * Returns a list of the PaymentIntent's amount_details line items.
+ * List amount details line items
  */
 router.get(
   '/:id/amount_details_line_items',
@@ -168,8 +168,7 @@ router.get(
 
 /**
  * GET /v1/payment_intents/:id
- * Retrieve a PaymentIntent.
- * Optional `client_secret` query param is verified when provided.
+ * Retrieve a PaymentIntent
  */
 router.get(
   '/:id',
@@ -193,7 +192,7 @@ router.get(
 
 /**
  * GET /v1/payment_intents
- * Returns a list of PaymentIntents.
+ * List all PaymentIntents
  */
 router.get(
   '/',

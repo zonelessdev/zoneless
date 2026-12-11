@@ -18,11 +18,7 @@ const router = express.Router();
 
 /**
  * POST /v1/identity/verification_sessions
- * Create a VerificationSession. The returned `url` is the provider hosted link.
- *
- * Platforms may create sessions for their connected accounts.
- * Connected accounts may create a session for themselves only.
- * @see https://docs.stripe.com/api/identity/verification_sessions/create
+ * Create a VerificationSession
  */
 router.post(
   '/',
@@ -67,7 +63,7 @@ router.post(
 
 /**
  * GET /v1/identity/verification_sessions
- * List VerificationSessions for the platform.
+ * List VerificationSessions
  */
 router.get(
   '/',
@@ -109,6 +105,7 @@ router.get(
 
 /**
  * GET /v1/identity/verification_sessions/:id
+ * Retrieve a VerificationSession
  */
 router.get(
   '/:id',
@@ -124,7 +121,7 @@ router.get(
 
 /**
  * POST /v1/identity/verification_sessions/:id
- * Update a VerificationSession (requires_input only).
+ * Update a VerificationSession
  */
 router.post(
   '/:id',
@@ -142,6 +139,7 @@ router.post(
 
 /**
  * POST /v1/identity/verification_sessions/:id/cancel
+ * Cancel a VerificationSession
  */
 router.post(
   '/:id/cancel',
@@ -154,6 +152,7 @@ router.post(
 
 /**
  * POST /v1/identity/verification_sessions/:id/redact
+ * Redact a VerificationSession
  */
 router.post(
   '/:id/redact',

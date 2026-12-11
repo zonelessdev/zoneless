@@ -27,7 +27,7 @@ RegisterExpansions('price', {
 
 /**
  * POST /v1/prices
- * Create a new price.
+ * Create a price
  */
 router.post(
   '/',
@@ -54,7 +54,7 @@ export default router;
 
 /**
  * POST /v1/prices/:id
- * Update a price.
+ * Update a price
  */
 router.post(
   '/:id',
@@ -84,7 +84,7 @@ router.post(
 
 /**
  * GET /v1/prices/:id
- * Retrieve a price.
+ * Retrieve a price
  */
 router.get(
   '/:id',
@@ -101,7 +101,7 @@ router.get(
 
 /**
  * GET /v1/prices
- * Returns a list of prices
+ * List all prices
  */
 router.get(
   '/',

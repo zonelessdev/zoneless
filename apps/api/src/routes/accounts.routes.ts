@@ -107,10 +107,10 @@ async function RequirePlatformOwnedAccount(
   return account;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts - Create an account
-// @see https://docs.stripe.com/api/accounts/create
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts
+ * Create an account
+ */
 router.post(
   '/',
   RequirePlatform(),
@@ -155,10 +155,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/accounts - List all connected accounts
-// @see https://docs.stripe.com/api/accounts/list
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/accounts
+ * List all connected accounts
+ */
 router.get(
   '/',
   RequirePlatform(),
@@ -200,10 +200,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/accounts/me - Retrieve the authenticated account
-// This is a Zoneless extension, not in Stripe API
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/accounts/me
+ * Retrieve your own account
+ */
 router.get(
   '/me',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -220,10 +220,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/accounts/search - Search connected accounts
-// Zoneless extension for the platform dashboard search bar
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/accounts/search
+ * Search connected accounts
+ */
 router.get(
   '/search',
   RequirePlatform(),
@@ -254,10 +254,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/accounts/:id - Retrieve a specific account
-// @see https://docs.stripe.com/api/accounts/retrieve
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/accounts/:id
+ * Retrieve an account
+ */
 router.get(
   '/:id',
   RequireAccountOwnership('id'),
@@ -280,10 +280,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id - Update an account
-// @see https://docs.stripe.com/api/accounts/update
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id
+ * Update an account
+ */
 router.post(
   '/:id',
   RequireAccountOwnership('id'),
@@ -315,10 +315,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// DELETE /v1/accounts/:id - Delete an account
-// @see https://docs.stripe.com/api/accounts/delete
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * DELETE /v1/accounts/:id
+ * Delete an account
+ */
 router.delete(
   '/:id',
   RequirePlatform(),
@@ -347,10 +347,10 @@ router.delete(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/reject - Reject an account
-// @see https://docs.stripe.com/api/account/reject
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/reject
+ * Reject an account
+ */
 router.post(
   '/:id/reject',
   RequirePlatform(),
@@ -370,10 +370,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/unreject - Unreject an account
-// Zoneless platform operator control
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/unreject
+ * Unreject an account
+ */
 router.post(
   '/:id/unreject',
   RequirePlatform(),
@@ -395,10 +395,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/charges_enabled - Pause or resume payments
-// Platform operator control (Zoneless extension)
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/charges_enabled
+ * Pause or resume an account's payments
+ */
 router.post(
   '/:id/charges_enabled',
   RequirePlatform(),
@@ -421,10 +421,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/payouts_enabled - Pause or resume payouts
-// Platform operator control (Zoneless extension)
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/payouts_enabled
+ * Pause or resume an account's payouts
+ */
 router.post(
   '/:id/payouts_enabled',
   RequirePlatform(),
@@ -450,10 +450,12 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/approve_identity - Dismiss lite identity review flags
-// Zoneless extension: operator accepts risk; does not block payouts by itself
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/approve_identity
+ * Dismiss the identity review flags of an account
+ *
+ * The platform accepts the risk. This does not block payouts by itself.
+ */
 router.post(
   '/:id/approve_identity',
   RequirePlatform(),
@@ -472,10 +474,12 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/refresh_identity - Rebuild currently_due from live rules
-// Zoneless extension: does not persist an IDV exemption
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/refresh_identity
+ * Rebuild an account's `currently_due` from the live rules
+ *
+ * Does not persist an IDV exemption.
+ */
 router.post(
   '/:id/refresh_identity',
   RequirePlatform(),
@@ -496,10 +500,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/accounts/:id/agree_terms - Agree to terms of service
-// This is a Zoneless extension that handles TOS acceptance from the frontend
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/accounts/:id/agree_terms
+ * Agree to the terms of service
+ */
 router.post(
   '/:id/agree_terms',
   RequireAccountOwnership('id'),

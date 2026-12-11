@@ -21,7 +21,10 @@ import {
 
 const router = express.Router();
 
-// POST /v1/accounts/:id/external_accounts
+/**
+ * POST /v1/accounts/:id/external_accounts
+ * Create an external wallet
+ */
 router.post(
   '/:id/external_accounts',
   RequireAccountOwnership('id'),
@@ -72,7 +75,10 @@ router.post(
   })
 );
 
-// GET /v1/accounts/:id/external_accounts
+/**
+ * GET /v1/accounts/:id/external_accounts
+ * List all external wallets
+ */
 router.get(
   '/:id/external_accounts',
   RequireAccountOwnership('id'),
@@ -98,7 +104,10 @@ router.get(
   })
 );
 
-// GET /v1/accounts/:id/external_accounts/:externalAccountId
+/**
+ * GET /v1/accounts/:id/external_accounts/:externalAccountId
+ * Retrieve an external wallet
+ */
 router.get(
   '/:id/external_accounts/:externalAccountId',
   RequireAccountOwnership('id'),
@@ -114,7 +123,10 @@ router.get(
   })
 );
 
-// POST /v1/accounts/:id/external_accounts/:externalAccountId - Update an external wallet
+/**
+ * POST /v1/accounts/:id/external_accounts/:externalAccountId
+ * Update an external wallet
+ */
 router.post(
   '/:id/external_accounts/:externalAccountId',
   RequireAccountOwnership('id'),
@@ -141,7 +153,10 @@ router.post(
   })
 );
 
-// DELETE /v1/accounts/:id/external_accounts/:externalAccountId
+/**
+ * DELETE /v1/accounts/:id/external_accounts/:externalAccountId
+ * Delete an external wallet
+ */
 router.delete(
   '/:id/external_accounts/:externalAccountId',
   RequireAccountOwnership('id'),
