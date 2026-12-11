@@ -104,6 +104,11 @@ export interface Payout {
   destination: string | ExternalWallet;
 
   /**
+   * ID of the balance transaction that returns the amount of this payout to the balance, if the payout failed or was canceled.
+   */
+  failure_balance_transaction: string | BalanceTransaction | null;
+
+  /**
    * Error code that provides a reason for a payout failure, if available.
    * @value insufficient_funds The connected account has insufficient funds in their balance.
    * @value wallet_not_found The destination wallet could not be found or is invalid.

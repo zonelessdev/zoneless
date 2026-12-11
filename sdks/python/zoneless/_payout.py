@@ -86,6 +86,10 @@ class Payout(ZonelessObject):
     
     **Difference from Stripe:** Stripe's destination is a bank account or card ID. Zoneless uses an external wallet ID (`wa_z_` prefix) representing a Solana wallet address.
     """
+    failure_balance_transaction: Optional[Union[str, "BalanceTransaction"]]
+    """
+    ID of the balance transaction that returns the amount of this payout to the balance, if the payout failed or was canceled.
+    """
     failure_code: Optional[Literal["account_closed", "account_frozen", "could_not_process", "declined", "insufficient_funds", "invalid_account_number", "invalid_currency", "wallet_not_found", "sanctioned_address", "blockchain_error"]]
     """
     Error code that provides a reason for a payout failure, if available.
