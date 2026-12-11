@@ -8,6 +8,7 @@ export * from './Customer';
 export * from './LoginLink';
 export * from './Operator';
 export * from './ApiKey';
+export * from './ApiError';
 export * from './ApiResponse';
 export * from './AuthenticatedUser';
 export * from './Balance';

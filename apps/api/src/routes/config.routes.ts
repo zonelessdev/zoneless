@@ -146,10 +146,9 @@ router.get(
     );
 
     if (!platformWallet) {
-      throw new AppError(
-        'No wallet configured for this platform. Please complete setup first.',
-        ERRORS.VALIDATION_ERROR.status,
-        'no_wallet_configured'
+      throw AppError.From(
+        ERRORS.NO_WALLET_CONFIGURED,
+        'No wallet configured for this platform. Please complete setup first.'
       );
     }
 

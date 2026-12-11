@@ -51,7 +51,10 @@ describe('A seller signed in from an account link', () => {
         metadata: { seller_ref: 'seller_1', note: 'added' },
       })
     ).rejects.toMatchObject({
-      response: { status: 403, data: { error: { type: 'permission_denied' } } },
+      response: {
+        status: 403,
+        data: { error: { type: 'invalid_request_error' } },
+      },
     });
 
     const { data } = await platform.api.get(`/accounts/${account}`);

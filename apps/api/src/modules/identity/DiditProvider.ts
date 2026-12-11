@@ -16,6 +16,7 @@ import {
   IdentityVerificationSessionType,
 } from '@zoneless/shared-types';
 import { AppError } from '../../utils/AppError';
+import { ERRORS } from '../../utils/Errors';
 import { Logger } from '../../utils/Logger';
 import {
   IdentityVerificationProvider,
@@ -71,12 +72,11 @@ export class DiditProvider implements IdentityVerificationProvider {
         status: response.status,
         body: text.slice(0, 500),
       });
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.UPSTREAM_ERROR,
         `Failed to create identity verification session with Didit (${
           response.status
-        }): ${text.slice(0, 300) || response.statusText}`,
-        502,
-        'api_error'
+        }): ${text.slice(0, 300) || response.statusText}`
       );
     }
 
@@ -88,10 +88,9 @@ export class DiditProvider implements IdentityVerificationProvider {
     };
 
     if (!data.session_id || !data.url) {
-      throw new AppError(
-        'Didit returned an incomplete verification session',
-        502,
-        'api_error'
+      throw AppError.From(
+        ERRORS.UPSTREAM_ERROR,
+        'Didit returned an incomplete verification session'
       );
     }
 
@@ -123,12 +122,11 @@ export class DiditProvider implements IdentityVerificationProvider {
         status: response.status,
         body: text.slice(0, 500),
       });
-      throw new AppError(
+      throw AppError.From(
+        ERRORS.UPSTREAM_ERROR,
         `Failed to retrieve identity verification decision from Didit (${
           response.status
-        }): ${text.slice(0, 300) || response.statusText}`,
-        502,
-        'api_error'
+        }): ${text.slice(0, 300) || response.statusText}`
       );
     }
 

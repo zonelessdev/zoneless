@@ -112,10 +112,10 @@ def test_request_options_set_headers(client, http):
     "status, error_type, expected",
     [
         (400, "invalid_request_error", zoneless.InvalidRequestError),
-        (401, "authentication_error", zoneless.AuthenticationError),
-        (403, "permission_error", zoneless.PermissionError),
+        (401, "invalid_request_error", zoneless.AuthenticationError),
+        (403, "invalid_request_error", zoneless.PermissionError),
         (404, "invalid_request_error", zoneless.InvalidRequestError),
-        (429, "rate_limit_error", zoneless.RateLimitError),
+        (429, "invalid_request_error", zoneless.RateLimitError),
         (500, "api_error", zoneless.APIError),
     ],
 )

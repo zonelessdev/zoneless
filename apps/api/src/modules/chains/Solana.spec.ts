@@ -228,8 +228,9 @@ describe('Solana batch payout wallet checks', () => {
     const { solana } = StubSolana(LAMPORTS, 1000);
 
     await expect(Build(solana)).rejects.toMatchObject({
-      statusCode: 402,
-      type: 'insufficient_funds',
+      statusCode: 400,
+      type: 'invalid_request_error',
+      code: 'balance_insufficient',
       message: expect.stringContaining(
         'holds 10.00 USDC, but this payout needs 58.00 USDC'
       ),
@@ -239,7 +240,9 @@ describe('Solana batch payout wallet checks', () => {
   it('rejects when the platform wallet has no USDC account', async () => {
     const { solana } = StubSolana(LAMPORTS, null);
 
-    await expect(Build(solana)).rejects.toMatchObject({ statusCode: 402 });
+    await expect(Build(solana)).rejects.toMatchObject({
+      code: 'balance_insufficient',
+    });
   });
 
   it('rejects when the platform wallet has no SOL for fees', async () => {

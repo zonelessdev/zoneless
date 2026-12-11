@@ -210,10 +210,9 @@ export class SubscriptionModule {
             status = 'active';
           } else if (paymentBehavior === 'error_if_incomplete') {
             await this.RollbackCreatedSubscription(id, items, invoice.id);
-            throw new AppError(
-              'Payment for the subscription invoice failed',
-              402,
-              'card_error'
+            throw AppError.From(
+              ERRORS.PAYMENT_FAILED,
+              'Payment for the subscription invoice failed'
             );
           } else {
             status = 'incomplete';
@@ -1448,7 +1447,7 @@ export class SubscriptionModule {
       if (itemInput.deleted) {
         if (!itemInput.id) {
           throw AppError.From(
-            ERRORS.VALIDATION_ERROR,
+            ERRORS.INVALID_REQUEST,
             '`id` is required when `deleted` is true'
           );
         }
@@ -1536,7 +1535,7 @@ export class SubscriptionModule {
 
     if (!itemInput.price_data) {
       throw AppError.From(
-        ERRORS.VALIDATION_ERROR,
+        ERRORS.INVALID_REQUEST,
         'Either `price` or `price_data` is required'
       );
     }

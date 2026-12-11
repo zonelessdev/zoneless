@@ -188,10 +188,9 @@ router.post(
     const platform = await GetPlatformOrThrow(req.params.id);
 
     if (platform.managed?.disabled === true) {
-      throw new AppError(
-        'This platform has been disabled by the operator',
-        ERRORS.PERMISSION_DENIED.status,
-        'account_disabled'
+      throw AppError.From(
+        ERRORS.ACCOUNT_DISABLED,
+        'This platform has been disabled by the operator'
       );
     }
 

@@ -9,6 +9,7 @@ import * as express from 'express';
 import { SetupRequest, SetupResponse } from '@zoneless/shared-types';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
+import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { ValidateSetupRequest } from '../modules/Setup';
 import { IsSingleTenantMode, IsOperatorMode } from '../modules/AppConfig';
@@ -143,22 +144,14 @@ router.post(
     // In operator mode, public setup is disabled - platforms are provisioned
     // by the instance operator via POST /v1/operator/platforms.
     if (IsOperatorMode()) {
-      throw new AppError(
-        'This instance is operator-managed. Platform accounts are provisioned by the operator.',
-        403,
-        'operator_managed'
-      );
+      throw AppError.From(ERRORS.OPERATOR_MANAGED);
     }
 
     // In single-tenant mode, check if a platform already exists
     if (IsSingleTenantMode()) {
       const platformAccounts = await accountModule.GetPlatformAccounts();
       if (platformAccounts.length > 0) {
-        throw new AppError(
-          'This instance is configured for single-tenant mode and a platform already exists.',
-          403,
-          'single_tenant_limit'
-        );
+        throw AppError.From(ERRORS.SINGLE_TENANT_LIMIT);
       }
     }
 

@@ -48,7 +48,7 @@ function ResolveUnitAmount(
       : WholeUnitAmount(unitAmountDecimal));
   if (amount === null) {
     throw AppError.From(
-      ERRORS.VALIDATION_ERROR,
+      ERRORS.INVALID_REQUEST,
       'unit_amount: Either `unit_amount` or a positive whole `unit_amount_decimal` is required'
     );
   }

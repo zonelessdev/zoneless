@@ -15,25 +15,25 @@ function ErrorFor(status: number, type?: string) {
 describe('The error an SDK raises for a response', () => {
   it('is told by the status before the type of the error', () => {
     expect(ErrorFor(401, 'invalid_request_error')).toBe('Authentication');
-    expect(ErrorFor(403, 'permission_denied')).toBe('Permission');
-    expect(ErrorFor(429, 'rate_limit_error')).toBe('RateLimit');
+    expect(ErrorFor(403, 'invalid_request_error')).toBe('Permission');
+    expect(ErrorFor(429, 'invalid_request_error')).toBe('RateLimit');
   });
 
   it('is told by the type of the error where the status does not say', () => {
     expect(ErrorFor(402, 'invalid_request_error')).toBe('InvalidRequest');
-    expect(ErrorFor(422, 'validation_error')).toBe('InvalidRequest');
+    expect(ErrorFor(409, 'invalid_request_error')).toBe('InvalidRequest');
     expect(ErrorFor(409, 'idempotency_error')).toBe('Idempotency');
     expect(ErrorFor(400, 'idempotency_error')).toBe('Idempotency');
   });
 
   it('is an invalid request for any other 400 or 404', () => {
     expect(ErrorFor(400)).toBe('InvalidRequest');
-    expect(ErrorFor(404, 'resource_missing')).toBe('InvalidRequest');
+    expect(ErrorFor(404)).toBe('InvalidRequest');
   });
 
   it('is an error of the API for a response no rule matches', () => {
     expect(ErrorFor(500, 'api_error')).toBe('API');
-    expect(ErrorFor(409, 'conflict')).toBe('API');
+    expect(ErrorFor(409)).toBe('API');
     expect(ErrorFor(503)).toBe('API');
   });
 

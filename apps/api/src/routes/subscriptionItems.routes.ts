@@ -172,7 +172,7 @@ router.get(
 
     if (!subscription) {
       throw AppError.From(
-        ERRORS.VALIDATION_ERROR,
+        ERRORS.INVALID_REQUEST,
         'Missing required parameter: subscription'
       );
     }

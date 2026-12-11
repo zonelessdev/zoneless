@@ -18,7 +18,6 @@ class ErrorRules
         [403, null, Exception\PermissionException::class],
         [429, null, Exception\RateLimitException::class],
         [null, 'invalid_request_error', Exception\InvalidRequestException::class],
-        [null, 'validation_error', Exception\InvalidRequestException::class],
         [null, 'idempotency_error', Exception\IdempotencyException::class],
         [400, null, Exception\InvalidRequestException::class],
         [404, null, Exception\InvalidRequestException::class],

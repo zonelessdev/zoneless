@@ -75,7 +75,7 @@ export class BalanceModule {
       balance.available?.find((each) => each.currency === currency)?.amount ??
       0;
     if (insufficientFunds && available + amount < 0) {
-      throw new AppError(insufficientFunds, 402, 'insufficient_funds');
+      throw AppError.From(ERRORS.BALANCE_INSUFFICIENT, insufficientFunds);
     }
 
     await this.db.Set(
