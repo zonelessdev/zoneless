@@ -26,8 +26,10 @@ import {
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import { MetaService } from '../../../../../core';
 import { Subscription } from 'rxjs';
 import {
@@ -50,6 +52,7 @@ import {
     PopupMenuComponent,
     DatePipe,
     EventsListComponent,
+    MetadataSectionComponent,
     CopyTextComponent,
     PaginatedListComponent,
   ],
@@ -63,7 +66,6 @@ export class CustomerDetailComponent implements OnInit, OnDestroy {
   private readonly customerService = inject(CustomerService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(CustomerActionsService);
-  readonly MetadataToArray = MetadataToArray;
 
   customer: WritableSignal<Customer | null> = signal(null);
   loading: WritableSignal<boolean> = signal(false);

@@ -14,11 +14,12 @@ import { AccountService } from '../../../../data/services/account.service';
 import { PersonService } from '../../../../data/services/person.service';
 import { FormatBusinessType, GetCountryName } from '../../../../utils';
 import { GetAccountStatus } from '../../connected-accounts/util/connected-account-display';
+import { PanelMetadataComponent } from '../panel-metadata/panel-metadata.component';
 
 @Component({
   selector: 'app-connected-account-detail',
   standalone: true,
-  imports: [DatePipe, StatusChipComponent],
+  imports: [DatePipe, StatusChipComponent, PanelMetadataComponent],
   templateUrl: './connected-account-detail.component.html',
   styleUrls: ['./connected-account-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -133,19 +134,6 @@ export class ConnectedAccountDetailComponent {
 
   GetExternalWalletsCount(): number {
     return this.account.external_accounts?.total_count ?? 0;
-  }
-
-  GetMetadataEntries(): { key: string; value: string }[] {
-    if (
-      !this.account.metadata ||
-      Object.keys(this.account.metadata).length === 0
-    ) {
-      return [];
-    }
-    return Object.entries(this.account.metadata).map(([key, value]) => ({
-      key,
-      value: String(value),
-    }));
   }
 
   CopyToClipboard(text: string): void {

@@ -4,11 +4,12 @@ import { DatePipe } from '@angular/common';
 import { Payout, ExternalWallet } from '@zoneless/shared-types';
 import { StatusChipComponent, MoneyPipe } from '../../../../../../shared';
 import { IdOf } from '../../../../../../utils';
+import { PanelMetadataComponent } from '../../../panel-metadata/panel-metadata.component';
 
 @Component({
   selector: 'app-payout-detail',
   standalone: true,
-  imports: [DatePipe, MoneyPipe, StatusChipComponent],
+  imports: [DatePipe, MoneyPipe, StatusChipComponent, PanelMetadataComponent],
   templateUrl: './payout-detail.component.html',
   styleUrls: ['./payout-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,24 +93,13 @@ export class PayoutDetailComponent {
     return this.payout.failure_code;
   }
 
-  GetMetadataEntries(): { key: string; value: string }[] {
-    if (!this.payout.metadata) return [];
-
-    const internalKeys = [
-      'blockchain_tx',
-      'network',
-      'viewer_url',
-      'gas_fee',
-      'gas_fee_currency',
-    ];
-
-    return Object.entries(this.payout.metadata)
-      .filter(
-        ([key, value]) =>
-          !internalKeys.includes(key) && typeof value === 'string'
-      )
-      .map(([key, value]) => ({ key, value: String(value) }));
-  }
+  readonly internalMetadataKeys = [
+    'blockchain_tx',
+    'network',
+    'viewer_url',
+    'gas_fee',
+    'gas_fee_currency',
+  ];
 
   OnViewOnBlockchain(): void {
     const url = this.GetViewerUrl();

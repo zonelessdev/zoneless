@@ -233,30 +233,10 @@
       </div>
     </div>
 
-    <div class="view-section">
-      <div class="section-edit-top">
-        <h2 class="section-title">Metadata</h2>
-        <button
-          type="button"
-          class="action-button action-button-small outline"
-          (click)="OnEditMetadata()"
-        >
-          <img src="assets/icons/edit.svg" class="icon" alt="Edit icon" />
-        </button>
-      </div>
-      <p class="section-description metadata-help">
-        Use metadata to store custom additional information.
-      </p>
-      @if (hasMetadata()) { @for (entry of MetadataToArray(pl.metadata); track
-      entry.key) {
-      <div class="detail-row">
-        <div class="detail-label">{{ entry.key }}</div>
-        <div class="detail-value">{{ entry.value }}</div>
-      </div>
-      } } @else {
-      <div class="dimmed">No metadata</div>
-      }
-    </div>
+    <app-metadata-section
+      [metadata]="pl.metadata"
+      (edit)="OnEditMetadata()"
+    ></app-metadata-section>
 
     <div class="view-section">
       <h2 class="section-title">Events</h2>

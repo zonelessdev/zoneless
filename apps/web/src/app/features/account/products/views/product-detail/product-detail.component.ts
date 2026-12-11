@@ -23,10 +23,12 @@ import {
   CopyTextComponent,
   MoneyPipe,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import { PriceActionsService } from '../../services/price-actions.service';
 import { PriceActionsHostComponent } from '../../components/price-actions-host/price-actions-host.component';
-import { MetadataToArray } from '../../../util/metadata';
 import { MetaService } from '../../../../../core';
 import { Subscription } from 'rxjs';
 import {
@@ -43,6 +45,7 @@ import {
     DatePipe,
     PaginatedListComponent,
     EventsListComponent,
+    MetadataSectionComponent,
     PriceActionsHostComponent,
     CopyTextComponent,
   ],
@@ -57,7 +60,6 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   private readonly metaService = inject(MetaService);
   readonly actions = inject(ProductActionsService);
   readonly priceActions = inject(PriceActionsService);
-  readonly MetadataToArray = MetadataToArray;
   readonly FormatIntervalPerLabel = FormatIntervalPerLabel;
 
   @ViewChild('pricesList') pricesList?: AnyPaginatedList;

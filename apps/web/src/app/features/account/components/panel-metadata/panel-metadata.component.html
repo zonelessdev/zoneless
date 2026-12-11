@@ -1,0 +1,12 @@
+@if (entries().length > 0) {
+<div class="panel-section">
+  <h3 class="panel-section-title">Metadata</h3>
+
+  @for (entry of entries(); track entry.key) {
+  <div class="panel-row">
+    <span class="panel-label panel-metadata-key">{{ entry.key }}</span>
+    <span class="panel-value">{{ entry.value }}</span>
+  </div>
+  }
+</div>
+}

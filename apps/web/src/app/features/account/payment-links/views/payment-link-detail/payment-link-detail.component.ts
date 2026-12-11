@@ -22,8 +22,10 @@ import {
   PopupMenuAction,
   PopupMenuComponent,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import { PaymentLinkActionsService } from '../../services/payment-link-actions.service';
 import { PaymentLinkActionsHostComponent } from '../../components/payment-link-actions-host/payment-link-actions-host.component';
 import { PaymentLinkPreviewComponent } from '../../components/payment-link-preview/payment-link-preview.component';
@@ -54,6 +56,7 @@ type DetailTab = 'overview' | 'payments';
     CopyTextComponent,
     PopupMenuComponent,
     EventsListComponent,
+    MetadataSectionComponent,
     PaymentLinkActionsHostComponent,
     PaymentLinkPreviewComponent,
   ],
@@ -66,7 +69,6 @@ export class PaymentLinkDetailComponent implements OnInit, OnDestroy {
   private readonly paymentLinkService = inject(PaymentLinkService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(PaymentLinkActionsService);
-  readonly MetadataToArray = MetadataToArray;
   readonly FormatYesNo = FormatYesNo;
   readonly FormatCollectAddresses = FormatCollectAddresses;
   readonly FormatConfirmationPage = FormatConfirmationPage;
@@ -99,11 +101,6 @@ export class PaymentLinkDetailComponent implements OnInit, OnDestroy {
     const link = this.paymentLink();
     if (!link) return null;
     return BuildPaymentLinkPreviewState(link, this.previewDevice());
-  });
-
-  readonly hasMetadata = computed(() => {
-    const metadata = this.paymentLink()?.metadata;
-    return !!metadata && Object.keys(metadata).length > 0;
   });
 
   readonly isActive = computed(() => {

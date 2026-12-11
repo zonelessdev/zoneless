@@ -145,10 +145,10 @@
   >
 </div>
 <div class="line"></div>
-@if (MetadataToArray(price.metadata).length > 0) {
+@if (MetadataEntries(price.metadata).length > 0) {
 <table>
   <tbody>
-    @for (entry of MetadataToArray(price.metadata); track entry.key) {
+    @for (entry of MetadataEntries(price.metadata); track entry.key) {
     <tr>
       <td class="dimmed-extra">{{ entry.key }}</td>
       <td>{{ entry.value }}</td>

@@ -24,8 +24,10 @@ import {
   StatusChipComponent,
   MoneyPipe,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import { MetaService } from '../../../../../core';
 import { Subscription } from 'rxjs';
 import { IdOf, FormatMoney } from '../../../../../utils';
@@ -44,6 +46,7 @@ interface TimelineEvent {
     DatePipe,
     TitleCasePipe,
     EventsListComponent,
+    MetadataSectionComponent,
     CopyTextComponent,
     StatusChipComponent,
     RouterLink,
@@ -58,7 +61,6 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   private readonly chargeService = inject(ChargeService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(PaymentIntentActionsService);
-  readonly MetadataToArray = MetadataToArray;
   readonly IdOf = IdOf;
 
   paymentIntent: WritableSignal<PaymentIntent | null> = signal(null);
@@ -103,11 +105,6 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
     const pi = this.paymentIntent();
     if (!pi) return [];
     return this.BuildTimeline(pi, this.charge());
-  });
-
-  readonly hasMetadata = computed(() => {
-    const metadata = this.paymentIntent()?.metadata;
-    return !!metadata && Object.keys(metadata).length > 0;
   });
 
   private sub?: Subscription;

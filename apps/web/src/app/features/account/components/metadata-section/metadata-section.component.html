@@ -1,0 +1,22 @@
+<div class="view-section">
+  <div class="metadata-top">
+    <h2 class="section-title">Metadata</h2>
+    <button
+      type="button"
+      class="action-button action-button-small outline"
+      (click)="edit.emit()"
+    >
+      <img src="assets/icons/edit.svg" class="icon" alt="Edit metadata" />
+    </button>
+  </div>
+  @for (entry of entries(); track entry.key) {
+  <div class="mb">
+    <div class="bolded mb-small">{{ entry.key }}</div>
+    <div class="dimmed">{{ entry.value }}</div>
+  </div>
+  } @empty {
+  <div class="dashed-placeholder">
+    <span>No metadata</span>
+  </div>
+  }
+</div>

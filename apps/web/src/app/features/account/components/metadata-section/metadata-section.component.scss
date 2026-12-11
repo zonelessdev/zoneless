@@ -1,0 +1,19 @@
+@use '../../../../styles/base.scss' as *;
+@use '../../../../styles/buttons.scss' as *;
+@use '../../../../styles/account.scss' as *;
+@use '../../../../styles/spacing.scss' as *;
+
+:host {
+  display: block;
+}
+
+.metadata-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing;
+}
+
+.metadata-top h2 {
+  margin: 0;
+}
