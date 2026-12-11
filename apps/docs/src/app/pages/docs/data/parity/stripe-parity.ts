@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 8.5,
+    percent: 8.6,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 121, of: 2389 },
+    checked: { have: 123, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   gapReasons: {
@@ -902,6 +902,32 @@ export const STRIPE_PARITY: Parity = {
         {
           name: 'Products',
           status: 'partial',
+          behaviours: [
+            {
+              subject: 'A product given a default price',
+              name: 'has the price as its default',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A product given a default price',
+              name: 'is refused a price that is archived',
+              state: 'gap',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A product that is deleted',
+              name: 'is gone when it has no price',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A product that is deleted',
+              name: 'is refused when it has a price',
+              state: 'gap',
+              checked: '2026-12-11',
+            },
+          ],
           endpoints: [
             {
               method: 'GET',
@@ -923,6 +949,7 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/products/{id}',
               supported: true,
               parameters: 0,
+              checked: true,
             },
             {
               method: 'GET',
@@ -939,6 +966,8 @@ export const STRIPE_PARITY: Parity = {
                 'tax_details',
               ],
               parameters: 22,
+              checked: true,
+              checkedParameters: ['default_price'],
             },
             { method: 'GET', path: '/v1/products/search', supported: false },
           ],
@@ -1046,6 +1075,7 @@ export const STRIPE_PARITY: Parity = {
               parameters: 45,
               checked: true,
               checkedParameters: [
+                'active',
                 'billing_scheme',
                 'currency',
                 'lookup_key',

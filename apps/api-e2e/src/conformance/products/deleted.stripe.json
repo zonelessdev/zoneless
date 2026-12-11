@@ -1,0 +1,13 @@
+{
+  "checked": "2026-12-11",
+  "hash": "36d53b087fffbd50",
+  "requests": [
+    { "method": "DELETE", "path": "/v1/products/{}", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": ["currency", "product", "unit_amount"]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] }
+  ]
+}
