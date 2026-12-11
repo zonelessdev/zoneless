@@ -3,11 +3,12 @@ import { DatePipe } from '@angular/common';
 
 import { TopUp } from '@zoneless/shared-types';
 import { StatusChipComponent, MoneyPipe } from '../../../../../../shared';
+import { PanelMetadataComponent } from '../../../panel-metadata/panel-metadata.component';
 
 @Component({
   selector: 'app-topup-detail',
   standalone: true,
-  imports: [DatePipe, MoneyPipe, StatusChipComponent],
+  imports: [DatePipe, MoneyPipe, StatusChipComponent, PanelMetadataComponent],
   templateUrl: './topup-detail.component.html',
   styleUrls: ['./topup-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,23 +79,12 @@ export class TopupDetailComponent {
     return this.topup.failure_code;
   }
 
-  GetMetadataEntries(): { key: string; value: string }[] {
-    if (!this.topup.metadata) return [];
-
-    const internalKeys = [
-      'blockchain_tx',
-      'network',
-      'sender_address',
-      'explorer_url',
-    ];
-
-    return Object.entries(this.topup.metadata)
-      .filter(
-        ([key, value]) =>
-          !internalKeys.includes(key) && typeof value === 'string'
-      )
-      .map(([key, value]) => ({ key, value: String(value) }));
-  }
+  readonly internalMetadataKeys = [
+    'blockchain_tx',
+    'network',
+    'sender_address',
+    'explorer_url',
+  ];
 
   OnViewOnBlockchain(): void {
     const url = this.GetExplorerUrl();

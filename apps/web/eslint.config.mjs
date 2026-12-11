@@ -4,6 +4,23 @@ import baseConfig from '../../eslint.config.mjs';
 const ONE_FORMAT =
   'utils/money.ts is the one place an amount is formatted, so that every screen shows it the same way.';
 
+const MONEY_IN_TEMPLATES = [
+  {
+    selector: 'BoundText[value.source=/\\$\\s*\\{\\{/]',
+    message: `Write an amount with the money pipe, as in {{ cents | money }}. ${ONE_FORMAT}`,
+  },
+  {
+    selector: "BoundText[value.source=/\\|\\s*number\\s*:\\s*'[^']*\\.2/]",
+    message: `Write an amount with the money pipe, as in {{ cents | money }}. ${ONE_FORMAT}`,
+  },
+];
+
+const METADATA_HEADING = {
+  selector: 'Element[name=/^h[1-6]$/] > Text[value=/^\\s*Metadata\\s*$/]',
+  message:
+    'Show the metadata of an object with <app-metadata-section> on a page and <app-panel-metadata> in a side panel, so that every object shows it the same way.',
+};
+
 export default [
   ...baseConfig,
   ...nx.configs['flat/angular'],
@@ -34,16 +51,21 @@ export default [
     rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: 'BoundText[value.source=/\\$\\s*\\{\\{/]',
-          message: `Write an amount with the money pipe, as in {{ cents | money }}. ${ONE_FORMAT}`,
-        },
-        {
-          selector:
-            "BoundText[value.source=/\\|\\s*number\\s*:\\s*'[^']*\\.2/]",
-          message: `Write an amount with the money pipe, as in {{ cents | money }}. ${ONE_FORMAT}`,
-        },
+        ...MONEY_IN_TEMPLATES,
+        METADATA_HEADING,
       ],
+    },
+  },
+  {
+    // The two components that show metadata, and the page of a price, whose
+    // sections have a layout of their own.
+    files: [
+      '**/metadata-section.component.html',
+      '**/panel-metadata.component.html',
+      '**/price-detail.component.html',
+    ],
+    rules: {
+      'no-restricted-syntax': ['error', ...MONEY_IN_TEMPLATES],
     },
   },
   {

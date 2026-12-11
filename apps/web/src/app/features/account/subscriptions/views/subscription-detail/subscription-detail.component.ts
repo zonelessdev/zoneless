@@ -24,8 +24,10 @@ import {
   StatusChipComponent,
   MoneyPipe,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import {
   FormatInvoiceCustomerEmail,
   FormatInvoiceFrequency,
@@ -66,6 +68,7 @@ import {
     RouterLink,
     PaginatedListComponent,
     EventsListComponent,
+    MetadataSectionComponent,
     CopyTextComponent,
     StatusChipComponent,
     MoreInfoHoverComponent,
@@ -80,7 +83,6 @@ export class SubscriptionDetailComponent implements OnInit, OnDestroy {
   private readonly metaService = inject(MetaService);
   readonly actions = inject(SubscriptionActionsService);
 
-  readonly MetadataToArray = MetadataToArray;
   readonly FormatSubscriptionItemProduct = FormatSubscriptionItemProduct;
   readonly FormatSubscriptionItemPrice = FormatSubscriptionItemPrice;
   readonly FormatSubscriptionItemTotal = FormatSubscriptionItemTotal;
@@ -159,11 +161,6 @@ export class SubscriptionDetailComponent implements OnInit, OnDestroy {
 
   readonly nextInvoiceDate = computed(() => {
     return this.upcomingInvoice()?.periodStart ?? null;
-  });
-
-  readonly hasMetadata = computed(() => {
-    const metadata = this.subscription()?.metadata;
-    return !!metadata && Object.keys(metadata).length > 0;
   });
 
   readonly subscriptionItems = computed(() => {

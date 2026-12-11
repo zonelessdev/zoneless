@@ -170,28 +170,4 @@ export class PriceFormComponent implements OnInit, OnChanges {
     }
     this.validationChange.emit(this.IsValid());
   }
-
-  MetadataToArray(
-    metadata: Record<string, string> | null | undefined
-  ): { key: string; value: string }[] {
-    if (!metadata || Object.keys(metadata).length === 0) {
-      return [{ key: '', value: '' }];
-    }
-    return Object.entries(metadata).map(([key, value]) => ({
-      key,
-      value: String(value),
-    }));
-  }
-
-  FormatMetadata(
-    metadataArray: { key: string; value: string }[]
-  ): Record<string, string> {
-    const metadata: Record<string, string> = {};
-    for (const entry of metadataArray) {
-      if (entry.key !== '') {
-        metadata[entry.key] = entry.value;
-      }
-    }
-    return metadata;
-  }
 }

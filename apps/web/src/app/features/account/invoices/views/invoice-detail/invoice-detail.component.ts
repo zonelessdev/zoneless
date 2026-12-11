@@ -21,8 +21,10 @@ import {
   StatusChipComponent,
   MoneyPipe,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import { InvoiceActionsService } from '../../services/invoice-actions.service';
 import { InvoiceActionsHostComponent } from '../../components/invoice-actions-host/invoice-actions-host.component';
 import {
@@ -56,6 +58,7 @@ import {
     MoneyPipe,
     RouterLink,
     EventsListComponent,
+    MetadataSectionComponent,
     CopyTextComponent,
     StatusChipComponent,
   ],
@@ -70,7 +73,6 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
   private readonly metaService = inject(MetaService);
   readonly actions = inject(InvoiceActionsService);
 
-  readonly MetadataToArray = MetadataToArray;
   readonly FormatInvoiceNumber = FormatInvoiceNumber;
   readonly FormatInvoiceCustomerTitle = FormatInvoiceCustomerTitle;
   readonly FormatInvoiceCustomerEmail = FormatInvoiceCustomerEmail;
@@ -124,11 +126,6 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
   readonly timelineEvents = computed(() => {
     const invoice = this.invoice();
     return invoice ? BuildInvoiceTimeline(invoice) : [];
-  });
-
-  readonly hasMetadata = computed(() => {
-    const metadata = this.invoice()?.metadata;
-    return !!metadata && Object.keys(metadata).length > 0;
   });
 
   readonly subscriptionId = computed(() => {

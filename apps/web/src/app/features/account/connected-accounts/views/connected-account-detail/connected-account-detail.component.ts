@@ -37,8 +37,10 @@ import {
   StatusChipComponent,
   MoneyPipe,
 } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import {
+  EventsListComponent,
+  MetadataSectionComponent,
+} from '../../../components';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
 import { ConnectedAccountActionsHostComponent } from '../../components/connected-account-actions-host/connected-account-actions-host.component';
 import {
@@ -77,6 +79,7 @@ type DetailPanel = 'main' | 'identity_document';
     StatusChipComponent,
     PaginatedListComponent,
     EventsListComponent,
+    MetadataSectionComponent,
     ConnectedAccountActionsHostComponent,
   ],
   templateUrl: './connected-account-detail.component.html',
@@ -92,7 +95,6 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
   private readonly personService = inject(PersonService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(ConnectedAccountActionsService);
-  readonly MetadataToArray = MetadataToArray;
   readonly FormatPayoutSchedule = FormatPayoutSchedule;
   readonly FormatCapabilityList = FormatCapabilityList;
   readonly FormatAccountCountry = FormatAccountCountry;

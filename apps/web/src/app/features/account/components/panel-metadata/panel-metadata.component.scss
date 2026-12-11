@@ -1,0 +1,7 @@
+@use '../../../../styles/base.scss' as *;
+@use '../../../../styles/panels.scss' as *;
+
+// The section takes its place among the panel's own, and none when it is empty.
+:host {
+  display: contents;
+}

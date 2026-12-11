@@ -20,7 +20,7 @@ import {
   MoneyPipe,
 } from '../../../../../shared';
 import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
+import { MetadataEntries } from '../../../util/metadata';
 import { MetaService } from '../../../../../core';
 import { FormatIntervalLabel } from '../../util/price-display';
 
@@ -46,7 +46,7 @@ export class PriceDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly priceService = inject(PriceService);
   readonly priceActions = inject(PriceActionsService);
-  readonly MetadataToArray = MetadataToArray;
+  readonly MetadataEntries = MetadataEntries;
   readonly FormatIntervalLabel = FormatIntervalLabel;
   private readonly metaService = inject(MetaService);
 

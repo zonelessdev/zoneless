@@ -18,17 +18,6 @@
   font-size: $font-size;
 }
 
-.section-edit-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: $spacing;
-}
-
-.section-edit-top h2 {
-  margin: 0;
-}
-
 .summary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

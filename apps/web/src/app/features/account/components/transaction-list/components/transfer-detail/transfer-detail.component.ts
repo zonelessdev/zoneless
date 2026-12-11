@@ -10,11 +10,12 @@ import { DatePipe } from '@angular/common';
 import { Transfer } from '@zoneless/shared-types';
 import { StatusChipComponent, MoneyPipe } from '../../../../../../shared';
 import { IdOf } from '../../../../../../utils';
+import { PanelMetadataComponent } from '../../../panel-metadata/panel-metadata.component';
 
 @Component({
   selector: 'app-transfer-detail',
   standalone: true,
-  imports: [DatePipe, MoneyPipe, StatusChipComponent],
+  imports: [DatePipe, MoneyPipe, StatusChipComponent, PanelMetadataComponent],
   templateUrl: './transfer-detail.component.html',
   styleUrls: ['./transfer-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,19 +57,6 @@ export class TransferDetailComponent {
 
   GetSourceAccount(): string {
     return this.transfer.account;
-  }
-
-  GetMetadataEntries(): { key: string; value: string }[] {
-    if (
-      !this.transfer.metadata ||
-      Object.keys(this.transfer.metadata).length === 0
-    ) {
-      return [];
-    }
-    return Object.entries(this.transfer.metadata).map(([key, value]) => ({
-      key,
-      value: String(value),
-    }));
   }
 
   CopyToClipboard(text: string): void {
