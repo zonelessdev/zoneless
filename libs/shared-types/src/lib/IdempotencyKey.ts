@@ -26,6 +26,8 @@ export interface IdempotencyKey {
   path: string;
   /** HTTP method of the request the key was used with. */
   method: string;
+  /** A hash of the parameters of the request the key was used with. */
+  parameters?: string;
   /** The account that made the request. */
   account?: string;
   /** The error message, when the request failed. */

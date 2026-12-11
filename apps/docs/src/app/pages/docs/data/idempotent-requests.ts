@@ -23,6 +23,11 @@ export const IDEMPOTENT_REQUESTS_PAGE: DocPage = {
           type: 'paragraph',
           text: 'A client generates an idempotency key, which is a unique key that the server uses to recognize subsequent retries of the same request. How you create unique keys is up to you, but we suggest using V4 UUIDs, or another random string with enough entropy to avoid collisions.',
         },
+        {
+          type: 'paragraph',
+          text: 'A key belongs to the request it was first sent with. The API compares each later request with that one, and refuses a request to another endpoint, or with other parameters, with a <code>400</code> error of the type <code>idempotency_error</code>. Use a new key for a new request.',
+          html: true,
+        },
         { type: 'heading', level: 2, text: 'Concurrent requests' },
         {
           type: 'paragraph',

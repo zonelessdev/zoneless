@@ -262,6 +262,12 @@ export const ERRORS = {
     type: 'invalid_request_error',
     code: 'idempotency_key_in_use',
   },
+  IDEMPOTENCY_KEY_REUSED: {
+    message:
+      'This idempotency key was first used with other parameters. Use another key for a different request.',
+    status: 400,
+    type: 'idempotency_error',
+  },
   RESOURCE_ALREADY_EXISTS: {
     message: 'Resource already exists',
     status: 409,

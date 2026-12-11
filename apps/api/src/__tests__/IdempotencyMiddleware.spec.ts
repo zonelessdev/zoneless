@@ -34,12 +34,19 @@ jest.mock('../modules/Database', () => ({
 
 import { IdempotencyMiddleware } from '../middleware/IdempotencyMiddleware';
 
-async function Send(account: string, key: string, body: object) {
+async function Send(
+  account: string,
+  key: string,
+  body: object,
+  request: { method?: string; path?: string; parameters?: object } = {}
+) {
   const req = {
     headers: { 'idempotency-key': key },
     user: { account },
-    path: '/v1/customers',
-    method: 'POST',
+    baseUrl: '/v1',
+    path: request.path ?? '/customers',
+    method: request.method ?? 'POST',
+    body: request.parameters ?? { name: 'Ines Okafor' },
   } as unknown as Request;
   let sent: unknown;
   let ranHandler = false;
@@ -57,13 +64,18 @@ async function Send(account: string, key: string, body: object) {
       return this;
     },
   } as unknown as Response;
+  let refused: unknown;
   IdempotencyMiddleware(req, res, (err?: unknown) => {
-    if (err) throw err;
+    if (err) {
+      refused = err;
+      return;
+    }
     ranHandler = true;
     res.json(body);
   });
   // Let the lock, the handler and the saved response settle.
   await new Promise((resolve) => setImmediate(resolve));
+  if (refused) throw refused;
   return { ranHandler, body: sent };
 }
 
@@ -84,5 +96,83 @@ describe('IdempotencyMiddleware', () => {
     const other = await Send('acct_z_b', 'key_1', { id: 'cus_z_b' });
 
     expect(other).toEqual({ ranHandler: true, body: { id: 'cus_z_b' } });
+  });
+
+  it('returns the saved response whatever order the parameters are in', async () => {
+    await Send(
+      'acct_z_a',
+      'key_1',
+      { id: 'cus_z_a' },
+      {
+        parameters: { name: 'Ines', address: { city: 'Lagos', country: 'NG' } },
+      }
+    );
+
+    const retry = await Send(
+      'acct_z_a',
+      'key_1',
+      { id: 'cus_z_other' },
+      {
+        parameters: { address: { country: 'NG', city: 'Lagos' }, name: 'Ines' },
+      }
+    );
+
+    expect(retry).toEqual({ ranHandler: false, body: { id: 'cus_z_a' } });
+  });
+
+  it('refuses a key that is sent again with other parameters', async () => {
+    await Send('acct_z_a', 'key_1', { id: 'cus_z_a' });
+
+    await expect(
+      Send(
+        'acct_z_a',
+        'key_1',
+        { id: 'cus_z_other' },
+        {
+          parameters: { name: 'Ines Achebe' },
+        }
+      )
+    ).rejects.toMatchObject({ statusCode: 400, type: 'idempotency_error' });
+  });
+
+  it('refuses a key that is sent again to another endpoint, and names the two', async () => {
+    await Send('acct_z_a', 'key_1', { id: 'cus_z_a' });
+
+    await expect(
+      Send('acct_z_a', 'key_1', { id: 'prod_z_a' }, { path: '/products' })
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      type: 'idempotency_error',
+      message: expect.stringContaining(
+        'POST /v1/customers, and cannot be used for POST /v1/products'
+      ),
+    });
+  });
+
+  it('returns the saved response for a key saved before the parameters were kept', async () => {
+    await Send('acct_z_a', 'key_1', { id: 'cus_z_a' });
+    delete stored.get('acct_z_a:key_1')?.parameters;
+
+    const retry = await Send(
+      'acct_z_a',
+      'key_1',
+      { id: 'cus_z_other' },
+      {
+        parameters: { name: 'Ines Achebe' },
+      }
+    );
+
+    expect(retry).toEqual({ ranHandler: false, body: { id: 'cus_z_a' } });
+  });
+
+  it('takes no notice of a key on a request that is not a POST', async () => {
+    const read = { method: 'GET', path: '/customers/cus_z_a' };
+    await Send('acct_z_a', 'key_1', { id: 'cus_z_a' }, read);
+
+    const again = await Send('acct_z_a', 'key_1', { id: 'cus_z_a' }, read);
+    const create = await Send('acct_z_a', 'key_1', { id: 'cus_z_b' });
+
+    expect(again.ranHandler).toBe(true);
+    expect(create).toEqual({ ranHandler: true, body: { id: 'cus_z_b' } });
   });
 });
