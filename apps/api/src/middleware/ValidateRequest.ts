@@ -77,5 +77,8 @@ export const ValidateRequest =
       return;
     }
 
+    // What the schema made of the body: its defaults, and nothing it does
+    // not name.
+    req.body = result.data;
     next();
   };
