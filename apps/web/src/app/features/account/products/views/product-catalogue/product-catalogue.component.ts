@@ -87,22 +87,22 @@ export class ProductCatalogueComponent implements OnInit, OnDestroy {
       actions: [
         {
           title: 'Edit product',
-          action: (item: Product) => this.actions.OpenEdit(item),
+          action: (item: Product) => this.actions.panel.OpenEdit(item),
           disabled: (item: Product) => !item.active,
         },
         {
           title: 'Archive product',
-          action: (item: Product) => this.actions.OpenArchive(item),
+          action: (item: Product) => this.actions.archive.Open(item),
           hidden: (item: Product) => !item.active,
         },
         {
           title: 'Unarchive product',
-          action: (item: Product) => this.actions.OpenUnarchive(item),
+          action: (item: Product) => this.actions.unarchive.Open(item),
           hidden: (item: Product) => item.active,
         },
         {
           title: 'Delete product',
-          action: (item: Product) => this.actions.OpenDelete(item),
+          action: (item: Product) => this.actions.delete.Open(item),
         },
       ],
     },

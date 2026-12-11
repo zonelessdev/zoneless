@@ -158,7 +158,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
 
   OnEditMetadata(): void {
     const pi = this.paymentIntent();
-    if (pi) this.actions.OpenEditMetadata(pi);
+    if (pi) this.actions.metadata.Open(pi);
   }
 
   FormatCurrency(currency: string | null | undefined): string {

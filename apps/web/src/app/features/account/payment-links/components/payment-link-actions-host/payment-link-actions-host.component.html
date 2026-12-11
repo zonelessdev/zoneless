@@ -108,37 +108,28 @@
 }
 
 <app-confirm-dialog
-  [isOpen]="actions.deactivateDialogOpen()"
+  [isOpen]="actions.deactivate.open()"
   title="Deactivate payment link"
   description="Customers will no longer be able to pay with this link. You can reactivate it later."
   confirmLabel="Deactivate"
-  [loading]="actions.deactivating()"
-  [error]="actions.actionError()"
+  [loading]="actions.deactivate.loading()"
+  [error]="actions.deactivate.error()"
   [destructive]="true"
-  (confirmed)="actions.ConfirmDeactivate()"
-  (cancelled)="actions.deactivateDialogOpen.set(false)"
+  (confirmed)="actions.deactivate.Confirm()"
+  (cancelled)="actions.deactivate.Close()"
 ></app-confirm-dialog>
 
 <app-confirm-dialog
-  [isOpen]="actions.activateDialogOpen()"
+  [isOpen]="actions.activate.open()"
   title="Activate payment link"
   description="Customers will be able to pay with this link again."
   confirmLabel="Activate"
-  [loading]="actions.activating()"
-  [error]="actions.actionError()"
-  (confirmed)="actions.ConfirmActivate()"
-  (cancelled)="actions.activateDialogOpen.set(false)"
+  [loading]="actions.activate.loading()"
+  [error]="actions.activate.error()"
+  (confirmed)="actions.activate.Confirm()"
+  (cancelled)="actions.activate.Close()"
 ></app-confirm-dialog>
 
-<app-metadata-edit-modal
-  [isOpen]="actions.metadataDialogOpen()"
-  [loading]="actions.metadataSaving()"
-  [error]="actions.actionError()"
-  title="Edit metadata"
-  [metadata]="actions.metadataDraft()"
-  (formChange)="actions.OnMetadataChange($event)"
-  (confirmed)="actions.ConfirmEditMetadata()"
-  (cancelled)="actions.metadataDialogOpen.set(false)"
-></app-metadata-edit-modal>
+<app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>
 
 <app-product-actions-host></app-product-actions-host>

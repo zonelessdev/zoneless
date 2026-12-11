@@ -1,43 +1,34 @@
 <!-- Create Price Slide Panel -->
 <app-slide-panel
-  [isOpen]="actions.panelOpen()"
+  [isOpen]="actions.panel.open()"
   [title]="GetPanelTitle()"
-  [loading]="actions.panelLoading()"
-  [error]="actions.actionError()"
-  [submitLabel]="actions.panelMode() === 'create' ? 'Create' : 'Save'"
+  [loading]="actions.panel.loading()"
+  [error]="actions.panel.error()"
+  [submitLabel]="actions.panel.mode() === 'create' ? 'Create' : 'Save'"
   [submitDisabled]="false"
-  (closed)="actions.ClosePanel()"
+  (closed)="actions.panel.Close()"
   (submitted)="OnSubmit()"
 >
   <app-customer-form
     #customerForm
-    [mode]="actions.panelMode()"
-    [customer]="actions.customerToEdit()"
-    [isOpen]="actions.panelOpen()"
-    [showErrors]="actions.panelShowErrors()"
+    [mode]="actions.panel.mode()"
+    [customer]="actions.panel.editing()"
+    [isOpen]="actions.panel.open()"
+    [showErrors]="actions.panel.showErrors()"
     (validationChange)="OnValidationChange($event)"
   ></app-customer-form>
 </app-slide-panel>
 
 <app-confirm-dialog
-  [isOpen]="actions.deleteDialogOpen()"
+  [isOpen]="actions.delete.open()"
   title="Delete customer"
   description="This will permanently remove the customer's billing information and immediately cancel any current subscriptions. Past payments or invoices associated with the customer will still remain."
   confirmLabel="Delete customer"
-  [loading]="actions.deleting()"
-  [error]="actions.actionError()"
+  [loading]="actions.delete.loading()"
+  [error]="actions.delete.error()"
   [destructive]="true"
-  (confirmed)="actions.ConfirmDelete()"
-  (cancelled)="actions.deleteDialogOpen.set(false)"
+  (confirmed)="actions.delete.Confirm()"
+  (cancelled)="actions.delete.Close()"
 ></app-confirm-dialog>
 
-<app-metadata-edit-modal
-  [isOpen]="actions.metadataDialogOpen()"
-  [loading]="actions.metadataSaving()"
-  [error]="actions.actionError()"
-  title="Edit metadata"
-  [metadata]="actions.metadataDraft()"
-  (formChange)="actions.OnMetadataChange($event)"
-  (confirmed)="actions.ConfirmEditMetadata()"
-  (cancelled)="actions.metadataDialogOpen.set(false)"
-></app-metadata-edit-modal>
+<app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>

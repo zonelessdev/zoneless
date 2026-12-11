@@ -301,7 +301,7 @@ export class PaymentLinkFormComponent implements OnInit, OnChanges, OnDestroy {
 
   OpenAddProduct(): void {
     this.productMenuOpen.set(false);
-    this.productActions.OpenCreate();
+    this.productActions.panel.OpenCreate();
   }
 
   async OnProductCreated(product: Product): Promise<void> {

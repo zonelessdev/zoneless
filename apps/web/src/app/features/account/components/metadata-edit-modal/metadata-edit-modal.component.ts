@@ -1,14 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { ModalComponent } from '../../../../shared';
+import { MetadataEdit } from '../../util/actions';
 import { MetadataEditorComponent } from '../metadata-editor/metadata-editor.component';
 
+/** The dialog that edits the metadata of an object: `[edit]="actions.metadata"`. */
 @Component({
   selector: 'app-metadata-edit-modal',
   imports: [ModalComponent, MetadataEditorComponent],
@@ -17,19 +13,7 @@ import { MetadataEditorComponent } from '../metadata-editor/metadata-editor.comp
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MetadataEditModalComponent {
-  @Input() title = 'Edit';
-
-  @Input() loading = false;
-
-  @Input() isOpen = false;
-
-  @Input() error = '';
-
-  @Output() confirmed = new EventEmitter<void>();
-
-  @Output() cancelled = new EventEmitter<void>();
-
-  @Input() metadata: Record<string, string> = {};
-
-  @Output() formChange = new EventEmitter<Record<string, string>>();
+  // The dialog is the same whatever the object is.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  readonly edit = input.required<MetadataEdit<any>>();
 }

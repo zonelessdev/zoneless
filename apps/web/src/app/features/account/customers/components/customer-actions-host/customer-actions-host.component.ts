@@ -31,23 +31,23 @@ export class CustomerActionsHostComponent {
   @ViewChild('customerForm') customerForm!: CustomerFormComponent;
 
   GetPanelTitle(): string {
-    return this.actions.panelMode() === 'create'
+    return this.actions.panel.mode() === 'create'
       ? 'Add a customer'
       : 'Update a customer';
   }
 
   async OnSubmit(): Promise<void> {
     if (!this.customerForm) return;
-    this.actions.panelShowErrors.set(true);
+    this.actions.panel.showErrors.set(true);
     if (!this.customerForm.ValidateAll()) return;
     const data =
-      this.actions.panelMode() === 'create'
+      this.actions.panel.mode() === 'create'
         ? this.customerForm.CreateCustomerFormData()
         : this.customerForm.UpdateCustomerFormData();
-    await this.actions.Save(data);
+    await this.actions.panel.Save(data);
   }
 
   OnValidationChange(isValid: boolean): void {
-    this.actions.panelShowErrors.set(isValid);
+    this.actions.panel.showErrors.set(isValid);
   }
 }

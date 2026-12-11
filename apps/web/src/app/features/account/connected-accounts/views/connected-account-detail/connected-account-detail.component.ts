@@ -550,7 +550,7 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
 
   OnEditMetadata(): void {
     const account = this.account();
-    if (account) this.actions.OpenEditMetadata(account);
+    if (account) this.actions.metadata.Open(account);
   }
 
   GetDoingBusinessAs(): string {

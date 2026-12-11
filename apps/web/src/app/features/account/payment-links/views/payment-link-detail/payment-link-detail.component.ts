@@ -116,16 +116,16 @@ export class PaymentLinkDetailComponent implements OnInit, OnDestroy {
     },
     {
       title: 'Edit metadata',
-      action: (item: PaymentLink) => this.actions.OpenEditMetadata(item),
+      action: (item: PaymentLink) => this.actions.metadata.Open(item),
     },
     {
       title: 'Deactivate payment link',
-      action: (item: PaymentLink) => this.actions.OpenDeactivate(item),
+      action: (item: PaymentLink) => this.actions.deactivate.Open(item),
       hidden: (item: PaymentLink) => !IsPaymentLinkActive(item),
     },
     {
       title: 'Activate payment link',
-      action: (item: PaymentLink) => this.actions.OpenActivate(item),
+      action: (item: PaymentLink) => this.actions.activate.Open(item),
       hidden: (item: PaymentLink) => IsPaymentLinkActive(item),
     },
   ];
@@ -179,7 +179,7 @@ export class PaymentLinkDetailComponent implements OnInit, OnDestroy {
 
   OnEditMetadata(): void {
     const link = this.paymentLink();
-    if (link) this.actions.OpenEditMetadata(link);
+    if (link) this.actions.metadata.Open(link);
   }
 
   LineItemAmount(item: CheckoutSessionLineItem): string {

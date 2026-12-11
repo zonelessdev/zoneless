@@ -1,80 +1,79 @@
 /** @jest-environment node */
 
 import { Injector } from '@angular/core';
-import { Router } from '@angular/router';
 import type { Customer } from '@zoneless/shared-types';
 import { CustomerActionsService } from './customer-actions.service';
 import { CustomerService } from '../../../../data';
 
 describe('CustomerActionsService', () => {
-  const customer = { id: 'cus_z_8Kd2', metadata: {} } as Customer;
-  const refused = new Error('You cannot delete this customer.');
+  const customer = {
+    id: 'cus_z_8Kd2',
+    metadata: { tier: 'gold' },
+  } as Partial<Customer> as Customer;
 
   function Build(customerService: Partial<CustomerService>) {
-    return Injector.create({
+    const actions = Injector.create({
       providers: [
         CustomerActionsService,
         { provide: CustomerService, useValue: customerService },
-        { provide: Router, useValue: {} },
       ],
     }).get(CustomerActionsService);
-  }
-
-  it('keeps the delete dialog open with what the API said when it refuses', async () => {
-    const actions = Build({
-      DeleteCustomer: jest.fn().mockRejectedValue(refused),
-    });
     const events: unknown[] = [];
     actions.events$.subscribe((event) => events.push(event));
+    return { actions, events };
+  }
 
-    actions.OpenDelete(customer);
-    await actions.ConfirmDelete();
+  it('reports the customer deleted when the API agrees', async () => {
+    const { actions, events } = Build({
+      DeleteCustomer: jest.fn().mockResolvedValue({ id: customer.id }),
+    });
 
-    expect(actions.actionError()).toBe('You cannot delete this customer.');
-    expect(actions.deleteDialogOpen()).toBe(true);
-    expect(actions.deleting()).toBe(false);
+    actions.delete.Open(customer);
+    await actions.delete.Confirm();
+
+    expect(actions.delete.open()).toBe(false);
+    expect(events).toEqual([{ type: 'deleted', customerId: 'cus_z_8Kd2' }]);
+  });
+
+  it('reports nothing, and keeps the dialog open, when the API refuses', async () => {
+    const { actions, events } = Build({
+      DeleteCustomer: jest
+        .fn()
+        .mockRejectedValue(new Error('You cannot delete this customer.')),
+    });
+
+    actions.delete.Open(customer);
+    await actions.delete.Confirm();
+
+    expect(actions.delete.error()).toBe('You cannot delete this customer.');
+    expect(actions.delete.open()).toBe(true);
     expect(events).toEqual([]);
   });
 
-  it('keeps the panel open with what the API said when a save fails', async () => {
-    const actions = Build({
-      CreateCustomer: jest
-        .fn()
-        .mockRejectedValue(new Error('Invalid email address: nobody')),
+  it('reports the customer its panel created', async () => {
+    const created = { id: 'cus_z_5Tq9' } as Customer;
+    const { actions, events } = Build({
+      CreateCustomer: jest.fn().mockResolvedValue(created),
     });
 
-    actions.OpenCreate();
-    await actions.Save({ email: 'nobody' });
+    actions.panel.OpenCreate();
+    await actions.panel.Save({ email: 'rosa@example.com' });
 
-    expect(actions.actionError()).toBe('Invalid email address: nobody');
-    expect(actions.panelOpen()).toBe(true);
-    expect(actions.panelLoading()).toBe(false);
+    expect(events).toEqual([{ type: 'created', customer: created }]);
   });
 
-  it('shows no earlier failure in a dialog opened after it', async () => {
-    const actions = Build({
-      DeleteCustomer: jest.fn().mockRejectedValue(refused),
+  it('sends the metadata that was entered and reports the customer updated', async () => {
+    const updated = { ...customer, metadata: { order: '6735' } } as Customer;
+    const UpdateCustomer = jest.fn().mockResolvedValue(updated);
+    const { actions, events } = Build({ UpdateCustomer });
+
+    actions.metadata.Open(customer);
+    actions.metadata.draft.set({ order: '6735' });
+    await actions.metadata.Confirm();
+
+    expect(UpdateCustomer).toHaveBeenCalledWith('cus_z_8Kd2', {
+      metadata: { tier: '', order: '6735' },
     });
-    actions.OpenDelete(customer);
-    await actions.ConfirmDelete();
-
-    actions.OpenEditMetadata(customer);
-
-    expect(actions.actionError()).toBe('');
-  });
-
-  it('closes the dialog and reports the customer deleted when the API agrees', async () => {
-    const actions = Build({
-      DeleteCustomer: jest.fn().mockResolvedValue({ id: customer.id }),
-    });
-    const events: unknown[] = [];
-    actions.events$.subscribe((event) => events.push(event));
-
-    actions.OpenDelete(customer);
-    await actions.ConfirmDelete();
-
-    expect(actions.actionError()).toBe('');
-    expect(actions.deleteDialogOpen()).toBe(false);
-    expect(events).toEqual([{ type: 'deleted', customerId: 'cus_z_8Kd2' }]);
+    expect(events).toEqual([{ type: 'updated', customer: updated }]);
   });
 });

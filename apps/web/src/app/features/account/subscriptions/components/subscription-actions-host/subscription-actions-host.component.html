@@ -1,19 +1,10 @@
-<app-metadata-edit-modal
-  [isOpen]="actions.metadataDialogOpen()"
-  [loading]="actions.metadataSaving()"
-  [error]="actions.actionError()"
-  title="Edit metadata"
-  [metadata]="actions.metadataDraft()"
-  (formChange)="actions.OnMetadataChange($event)"
-  (confirmed)="actions.ConfirmEditMetadata()"
-  (cancelled)="actions.metadataDialogOpen.set(false)"
-></app-metadata-edit-modal>
+<app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>
 
 <app-subscription-cancel-modal
-  [isOpen]="actions.cancelDialogOpen()"
-  [loading]="actions.cancelSaving()"
-  [error]="actions.actionError()"
-  [subscription]="actions.cancelTarget()"
-  (confirmed)="actions.ConfirmCancel($event)"
-  (cancelled)="actions.CloseCancel()"
+  [isOpen]="actions.cancel.open()"
+  [loading]="actions.cancel.loading()"
+  [error]="actions.cancel.error()"
+  [subscription]="actions.cancel.target()"
+  (confirmed)="actions.cancel.Confirm($event)"
+  (cancelled)="actions.cancel.Close()"
 ></app-subscription-cancel-modal>

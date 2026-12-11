@@ -4,6 +4,9 @@ import baseConfig from '../../eslint.config.mjs';
 const ONE_FORMAT =
   'utils/money.ts is the one place an amount is formatted, so that every screen shows it the same way.';
 
+const ACTION_HELPERS =
+  'Hold a dialog in a DialogAction, the metadata dialog in a MetadataEdit, and a panel that creates and edits in a FormPanel, from util/actions.ts. Each keeps whether it is open, loading, and what the API said when it failed.';
+
 const MONEY_IN_TEMPLATES = [
   {
     selector: 'BoundText[value.source=/\\$\\s*\\{\\{/]',
@@ -20,6 +23,29 @@ const METADATA_HEADING = {
   message:
     'Show the metadata of an object with <app-metadata-section> on a page and <app-panel-metadata> in a side panel, so that every object shows it the same way.',
 };
+
+const MONEY_IN_CODE = [
+  {
+    selector: "BinaryExpression[operator='/'][right.value=100]",
+    message: `Keep an amount in cents, and write it with FormatMoney or the money pipe. For a field of a form, use CentsToDollars. ${ONE_FORMAT}`,
+  },
+  {
+    selector: 'TemplateElement[tail=false][value.raw=/\\$$/]',
+    message: `Write an amount with FormatMoney. ${ONE_FORMAT}`,
+  },
+];
+
+const ACTION_STATE = [
+  {
+    selector:
+      'PropertyDefinition[key.name=/(DialogOpen|^panelOpen|^metadataDraft)$/]',
+    message: ACTION_HELPERS,
+  },
+  {
+    selector: "CallExpression[callee.name='RunAction']",
+    message: ACTION_HELPERS,
+  },
+];
 
 export default [
   ...baseConfig,
@@ -72,17 +98,13 @@ export default [
     files: ['**/*.ts'],
     ignores: ['**/utils/money.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "BinaryExpression[operator='/'][right.value=100]",
-          message: `Keep an amount in cents, and write it with FormatMoney or the money pipe. For a field of a form, use CentsToDollars. ${ONE_FORMAT}`,
-        },
-        {
-          selector: 'TemplateElement[tail=false][value.raw=/\\$$/]',
-          message: `Write an amount with FormatMoney. ${ONE_FORMAT}`,
-        },
-      ],
+      'no-restricted-syntax': ['error', ...MONEY_IN_CODE],
+    },
+  },
+  {
+    files: ['**/*-actions.service.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...MONEY_IN_CODE, ...ACTION_STATE],
     },
   },
 ];

@@ -183,7 +183,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
 
   OnEditMetadata(): void {
     const invoice = this.invoice();
-    if (invoice) this.actions.OpenEditMetadata(invoice);
+    if (invoice) this.actions.metadata.Open(invoice);
   }
 
   OnPaymentClick(payment: InvoicePayment): void {

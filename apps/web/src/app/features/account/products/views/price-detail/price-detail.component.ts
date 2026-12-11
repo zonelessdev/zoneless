@@ -63,12 +63,12 @@ export class PriceDetailComponent implements OnInit {
   popupMenuActions: PopupMenuAction[] = [
     {
       title: 'Archive Price',
-      action: () => this.priceActions.OpenArchive(this.price() as Price),
+      action: () => this.priceActions.archive.Open(this.price() as Price),
       hidden: (item: Price) => !item.active,
     },
     {
       title: 'Unarchive Price',
-      action: () => this.priceActions.OpenUnarchive(this.price() as Price),
+      action: () => this.priceActions.unarchive.Open(this.price() as Price),
       hidden: (item: Price) => item.active,
     },
   ];
@@ -132,6 +132,6 @@ export class PriceDetailComponent implements OnInit {
 
   OnEditMetadata(): void {
     const p = this.price();
-    if (p) this.priceActions.OpenEditMetadata(p);
+    if (p) this.priceActions.metadata.Open(p);
   }
 }
