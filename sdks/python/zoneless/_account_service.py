@@ -68,6 +68,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.
+        
+        See https://docs.zoneless.com/accounts/create
         """
         return cast(
             "Account",
@@ -87,6 +89,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.
+        
+        See https://docs.zoneless.com/accounts/create
         """
         return cast(
             "Account",
@@ -106,6 +110,8 @@ class AccountService(ZonelessService):
     ) -> "ListObject[Account]":
         """
         Returns a list of accounts connected to your platform. This endpoint requires a platform API key.
+        
+        See https://docs.zoneless.com/accounts/list
         """
         return cast(
             "ListObject[Account]",
@@ -125,6 +131,8 @@ class AccountService(ZonelessService):
     ) -> "ListObject[Account]":
         """
         Returns a list of accounts connected to your platform. This endpoint requires a platform API key.
+        
+        See https://docs.zoneless.com/accounts/list
         """
         return cast(
             "ListObject[Account]",
@@ -144,6 +152,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Retrieves the account that the API key belongs to.
+        
+        See https://docs.zoneless.com/accounts/retrieve-current
         """
         return cast(
             "Account",
@@ -163,6 +173,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Retrieves the account that the API key belongs to.
+        
+        See https://docs.zoneless.com/accounts/retrieve-current
         """
         return cast(
             "Account",
@@ -184,6 +196,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Retrieves the details of an account.
+        
+        See https://docs.zoneless.com/accounts/retrieve
         """
         return cast(
             "Account",
@@ -207,6 +221,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Retrieves the details of an account.
+        
+        See https://docs.zoneless.com/accounts/retrieve
         """
         return cast(
             "Account",
@@ -230,6 +246,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/accounts/update
         """
         return cast(
             "Account",
@@ -253,6 +271,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/accounts/update
         """
         return cast(
             "Account",
@@ -276,6 +296,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Deletes a connected account that you manage.
+        
+        See https://docs.zoneless.com/accounts/delete
         """
         return cast(
             "Account",
@@ -299,6 +321,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Deletes a connected account that you manage.
+        
+        See https://docs.zoneless.com/accounts/delete
         """
         return cast(
             "Account",
@@ -322,6 +346,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero.
+        
+        See https://docs.zoneless.com/accounts/reject
         """
         return cast(
             "Account",
@@ -345,6 +371,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero.
+        
+        See https://docs.zoneless.com/accounts/reject
         """
         return cast(
             "Account",
@@ -368,6 +396,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.
+        
+        See https://docs.zoneless.com/accounts/unreject
         """
         return cast(
             "Account",
@@ -391,6 +421,8 @@ class AccountService(ZonelessService):
     ) -> "Account":
         """
         Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.
+        
+        See https://docs.zoneless.com/accounts/unreject
         """
         return cast(
             "Account",

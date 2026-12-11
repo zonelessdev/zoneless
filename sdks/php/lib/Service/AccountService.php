@@ -15,6 +15,8 @@ class AccountService extends AbstractService
      * Returns a list of accounts connected to your platform. This endpoint
      * requires a platform API key.
      *
+     * @see https://docs.zoneless.com/accounts/list
+     *
      * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -31,6 +33,8 @@ class AccountService extends AbstractService
      * Returns a list of external wallets for a given connected account. The
      * wallets are returned in sorted order, with the most recently created
      * wallets appearing first.
+     *
+     * @see https://docs.zoneless.com/external-wallets/list
      *
      * @param string $parentId
      * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, starting_after?: string} $params
@@ -50,6 +54,8 @@ class AccountService extends AbstractService
      * people are returned sorted by creation date, with the most recent people
      * appearing first.
      *
+     * @see https://docs.zoneless.com/persons/list
+     *
      * @param string $parentId
      * @param null|array{ending_before?: string, expand?: string[], limit?: int, relationship?: array{authorizer?: bool, director?: bool, executive?: bool, legal_guardian?: bool, owner?: bool, representative?: bool}, starting_after?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -68,6 +74,8 @@ class AccountService extends AbstractService
      * only need to provide `country` and `email`; the onboarding flow collects
      * the rest.
      *
+     * @see https://docs.zoneless.com/accounts/create
+     *
      * @param null|array{business_profile?: array{mcc?: null|string, name?: null|string, product_description?: null|string, support_email?: null|string, support_phone?: null|string, support_url?: null|string, url?: null|string}, business_type?: string, capabilities?: array{transfers?: array{requested?: bool}, usdc_payouts?: array{requested?: bool}}, controller?: array{fees?: array{payer?: string}, losses?: array{payments?: string}, requirement_collection?: string, zoneless_dashboard?: array{type: string}}, country?: string, default_currency?: string, email?: null|string, expand?: string[], metadata?: null|array<string, null|string>, settings?: array{branding?: array{icon?: null|string, logo?: null|string, primary_color?: null|string, secondary_color?: null|string}, dashboard?: array{display_name?: null|string, timezone?: null|string}, identity?: null|array{didit?: null|array{api_key?: null|string, kyb_workflow_id?: null|string, webhook_secret?: null|string, workflow_id?: null|string}, provider?: null|string, rules?: null|array{country_thresholds?: null|array{countries: string[], payout_volume_threshold_cents: int}[], payout_volume_threshold_cents?: null|int}}, payouts?: array{debit_negative_balances?: bool, schedule?: array{delay_days?: int|string, interval?: string, monthly_anchor?: int, weekly_anchor?: string}, statement_descriptor?: null|string}, privacy_url?: null|string, terms_url?: null|string}, tos_acceptance?: array{date?: int, ip?: string, service_agreement?: string, user_agent?: string}, type?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -84,6 +92,8 @@ class AccountService extends AbstractService
      * Creates a new external wallet for a connected account. The wallet address
      * is screened against sanctions lists before being added. The wallet
      * becomes the default for USDC payouts if it's the first one added.
+     *
+     * @see https://docs.zoneless.com/external-wallets/create
      *
      * @param string $parentId
      * @param null|array{account_holder_name?: null|string, account_holder_type?: null|string, currency?: string, default_for_currency?: null|bool, expand?: string[], metadata?: null|array<string, null|string>, network?: string, wallet_address: string} $params
@@ -105,6 +115,8 @@ class AccountService extends AbstractService
      * You can only create login links for accounts that use the Express
      * Dashboard and are connected to your platform.
      *
+     * @see https://docs.zoneless.com/login-links/create
+     *
      * @param string $parentId
      * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -124,6 +136,8 @@ class AccountService extends AbstractService
      * parameters are optional, so you can create a minimal person and update it
      * later.
      *
+     * @see https://docs.zoneless.com/persons/create
+     *
      * @param string $parentId
      * @param null|array{address?: array{city?: null|string, country?: null|string, line1?: null|string, line2?: null|string, postal_code?: null|string, state?: null|string}, dob?: null|array{day: null|int, month: null|int, year: null|int}, email?: null|string, expand?: string[], first_name?: null|string, id_number?: string, last_name?: null|string, metadata?: null|array<string, null|string>, phone?: null|string, relationship?: array{authorizer?: null|bool, director?: null|bool, executive?: null|bool, legal_guardian?: null|bool, owner?: null|bool, percent_ownership?: null|float, representative?: null|bool, title?: null|string}, ssn_last_4?: string, verification?: array{additional_document?: array{back?: string, front?: string}, document?: array{back?: string, front?: string}}} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -139,6 +153,8 @@ class AccountService extends AbstractService
 
     /**
      * Deletes a connected account that you manage.
+     *
+     * @see https://docs.zoneless.com/accounts/delete
      *
      * @param string $id
      * @param null|array $params
@@ -159,6 +175,8 @@ class AccountService extends AbstractService
      * the default for its currency while it is the only wallet for that
      * currency.
      *
+     * @see https://docs.zoneless.com/external-wallets/delete
+     *
      * @param string $parentId
      * @param string $id
      * @param null|array $params
@@ -175,6 +193,8 @@ class AccountService extends AbstractService
 
     /**
      * Deletes an existing person's relationship to the account's legal entity.
+     *
+     * @see https://docs.zoneless.com/persons/delete
      *
      * @param string $parentId
      * @param string $id
@@ -196,6 +216,8 @@ class AccountService extends AbstractService
      * includes Custom and Express accounts, can be rejected, and only after all
      * balances are zero.
      *
+     * @see https://docs.zoneless.com/accounts/reject
+     *
      * @param string $id
      * @param null|array{expand?: string[], pause_payouts?: bool, reason: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -213,6 +235,8 @@ class AccountService extends AbstractService
      * Retrieves the details of an account.
      *
      * Without an ID, it does what `retrieveCurrent` does.
+     *
+     * @see https://docs.zoneless.com/accounts/retrieve
      *
      * @param null|string $id
      * @param null|array{expand?: string[]} $params
@@ -234,6 +258,8 @@ class AccountService extends AbstractService
     /**
      * Retrieves the account that the API key belongs to.
      *
+     * @see https://docs.zoneless.com/accounts/retrieve-current
+     *
      * @param null|array $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -248,6 +274,8 @@ class AccountService extends AbstractService
 
     /**
      * Retrieves the details of an existing external wallet.
+     *
+     * @see https://docs.zoneless.com/external-wallets/retrieve
      *
      * @param string $parentId
      * @param string $id
@@ -265,6 +293,8 @@ class AccountService extends AbstractService
 
     /**
      * Retrieves an existing person.
+     *
+     * @see https://docs.zoneless.com/persons/retrieve
      *
      * @param string $parentId
      * @param string $id
@@ -285,6 +315,8 @@ class AccountService extends AbstractService
      * payouts are enabled again only if nothing else restricts them: one that
      * you paused apart from the rejection stays paused.
      *
+     * @see https://docs.zoneless.com/accounts/unreject
+     *
      * @param string $id
      * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -301,6 +333,8 @@ class AccountService extends AbstractService
     /**
      * Updates a connected account by setting the values of the parameters
      * passed. Any parameters not provided are left unchanged.
+     *
+     * @see https://docs.zoneless.com/accounts/update
      *
      * @param string $id
      * @param null|array{business_profile?: array{mcc?: null|string, name?: null|string, product_description?: null|string, support_email?: null|string, support_phone?: null|string, support_url?: null|string, url?: null|string}, business_type?: string, capabilities?: array{transfers?: array{requested?: bool}, usdc_payouts?: array{requested?: bool}}, default_currency?: string, email?: null|string, expand?: string[], metadata?: null|array<string, null|string>, settings?: array{branding?: array{icon?: null|string, logo?: null|string, primary_color?: null|string, secondary_color?: null|string}, dashboard?: array{display_name?: null|string, timezone?: null|string}, identity?: null|array{didit?: null|array{api_key?: null|string, kyb_workflow_id?: null|string, webhook_secret?: null|string, workflow_id?: null|string}, provider?: null|string, rules?: null|array{country_thresholds?: null|array{countries: string[], payout_volume_threshold_cents: int}[], payout_volume_threshold_cents?: null|int}}, payouts?: array{debit_negative_balances?: bool, schedule?: array{delay_days?: int|string, interval?: string, monthly_anchor?: int, weekly_anchor?: string}, statement_descriptor?: null|string}, privacy_url?: null|string, terms_url?: null|string}, tos_acceptance?: array{date?: int, ip?: string, service_agreement?: string, user_agent?: string}} $params
@@ -320,6 +354,8 @@ class AccountService extends AbstractService
      * default status of an external wallet. The wallet address cannot be
      * changed; delete the wallet and create a new one instead.
      *
+     * @see https://docs.zoneless.com/external-wallets/update
+     *
      * @param string $parentId
      * @param string $id
      * @param null|array{account_holder_name?: null|string, account_holder_type?: null|string, default_for_currency?: null|bool, expand?: string[], metadata?: null|array<string, null|string>} $params
@@ -337,6 +373,8 @@ class AccountService extends AbstractService
     /**
      * Updates an existing person. Any parameters not provided are left
      * unchanged.
+     *
+     * @see https://docs.zoneless.com/persons/update
      *
      * @param string $parentId
      * @param string $id

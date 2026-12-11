@@ -17,7 +17,11 @@ import type {
 } from './Inputs';
 
 export class CheckoutSessions extends BaseResource {
-  /** Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout. */
+  /**
+   * Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout.
+   *
+   * @see https://docs.zoneless.com/checkout-sessions/create
+   */
   create(options?: RequestExtraOptions): Promise<CheckoutSession>;
   create(
     params?: CreateCheckoutSessionInput,
@@ -35,7 +39,11 @@ export class CheckoutSessions extends BaseResource {
     );
   }
 
-  /** Returns a list of Checkout Sessions. */
+  /**
+   * Returns a list of Checkout Sessions.
+   *
+   * @see https://docs.zoneless.com/checkout-sessions/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<CheckoutSession>;
   list(
     params?: ListCheckoutSessionsInput,
@@ -52,7 +60,11 @@ export class CheckoutSessions extends BaseResource {
     );
   }
 
-  /** Updates a Checkout Session object. You can only update Sessions that are in an `open` state. */
+  /**
+   * Updates a Checkout Session object. You can only update Sessions that are in an `open` state.
+   *
+   * @see https://docs.zoneless.com/checkout-sessions/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
   update(
     id: string,
@@ -72,7 +84,11 @@ export class CheckoutSessions extends BaseResource {
     );
   }
 
-  /** Retrieves a Checkout Session object. */
+  /**
+   * Retrieves a Checkout Session object.
+   *
+   * @see https://docs.zoneless.com/checkout-sessions/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
   retrieve(
     id: string,
@@ -92,7 +108,11 @@ export class CheckoutSessions extends BaseResource {
     );
   }
 
-  /** Expires a Checkout Session that is in `open` status. Once a Session is expired, it can no longer be used to complete a payment and customers can no longer access its Checkout page. */
+  /**
+   * Expires a Checkout Session that is in `open` status. Once a Session is expired, it can no longer be used to complete a payment and customers can no longer access its Checkout page.
+   *
+   * @see https://docs.zoneless.com/checkout-sessions/expire
+   */
   expire(id: string, options?: RequestExtraOptions): Promise<CheckoutSession>;
   expire(
     id: string,
@@ -112,7 +132,11 @@ export class CheckoutSessions extends BaseResource {
     );
   }
 
-  /** Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session. */
+  /**
+   * Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session.
+   *
+   * @see https://docs.zoneless.com/checkout-sessions/list-line-items
+   */
   listLineItems(
     id: string,
     options?: RequestExtraOptions

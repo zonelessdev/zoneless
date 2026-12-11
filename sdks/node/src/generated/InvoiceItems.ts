@@ -13,7 +13,11 @@ import type {
 } from './Inputs';
 
 export class InvoiceItems extends BaseResource {
-  /** Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified. */
+  /**
+   * Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.
+   *
+   * @see https://docs.zoneless.com/invoiceitems/create
+   */
   create(options?: RequestExtraOptions): Promise<InvoiceItem>;
   create(
     params?: CreateInvoiceItemInput,
@@ -23,7 +27,11 @@ export class InvoiceItems extends BaseResource {
     return this.Send<InvoiceItem>('POST', `/invoiceitems`, params, options);
   }
 
-  /** Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first. */
+  /**
+   * Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.
+   *
+   * @see https://docs.zoneless.com/invoiceitems/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<InvoiceItem>;
   list(
     params?: ListInvoiceItemsInput,
@@ -36,7 +44,11 @@ export class InvoiceItems extends BaseResource {
     return this.SendList<InvoiceItem>(`/invoiceitems`, params, options);
   }
 
-  /** Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed. */
+  /**
+   * Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed.
+   *
+   * @see https://docs.zoneless.com/invoiceitems/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<InvoiceItem>;
   update(
     id: string,
@@ -56,7 +68,11 @@ export class InvoiceItems extends BaseResource {
     );
   }
 
-  /** Retrieves the invoice item with the given ID. */
+  /**
+   * Retrieves the invoice item with the given ID.
+   *
+   * @see https://docs.zoneless.com/invoiceitems/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<InvoiceItem>;
   retrieve(
     id: string,
@@ -76,7 +92,11 @@ export class InvoiceItems extends BaseResource {
     );
   }
 
-  /** Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice. */
+  /**
+   * Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice.
+   *
+   * @see https://docs.zoneless.com/invoiceitems/delete
+   */
   del(id: string, options?: RequestExtraOptions): Promise<InvoiceItemDeleted>;
   del(
     id: string,

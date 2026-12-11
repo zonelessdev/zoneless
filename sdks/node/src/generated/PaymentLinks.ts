@@ -17,7 +17,11 @@ import type {
 } from './Inputs';
 
 export class PaymentLinks extends BaseResource {
-  /** Creates a payment link. */
+  /**
+   * Creates a payment link.
+   *
+   * @see https://docs.zoneless.com/payment-links/create
+   */
   create(
     params: CreatePaymentLinkInput,
     options?: RequestExtraOptions
@@ -25,7 +29,11 @@ export class PaymentLinks extends BaseResource {
     return this.Send<PaymentLink>('POST', `/payment_links`, params, options);
   }
 
-  /** Returns a list of your payment links. */
+  /**
+   * Returns a list of your payment links.
+   *
+   * @see https://docs.zoneless.com/payment-links/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<PaymentLink>;
   list(
     params?: ListPaymentLinksInput,
@@ -38,7 +46,11 @@ export class PaymentLinks extends BaseResource {
     return this.SendList<PaymentLink>(`/payment_links`, params, options);
   }
 
-  /** Updates a payment link. */
+  /**
+   * Updates a payment link.
+   *
+   * @see https://docs.zoneless.com/payment-links/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<PaymentLink>;
   update(
     id: string,
@@ -58,7 +70,11 @@ export class PaymentLinks extends BaseResource {
     );
   }
 
-  /** Retrieves a payment link. */
+  /**
+   * Retrieves a payment link.
+   *
+   * @see https://docs.zoneless.com/payment-links/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<PaymentLink>;
   retrieve(
     id: string,
@@ -78,7 +94,11 @@ export class PaymentLinks extends BaseResource {
     );
   }
 
-  /** Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few. */
+  /**
+   * Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few.
+   *
+   * @see https://docs.zoneless.com/payment-links/list-line-items
+   */
   listLineItems(
     id: string,
     options?: RequestExtraOptions

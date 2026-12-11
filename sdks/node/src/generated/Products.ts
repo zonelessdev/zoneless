@@ -13,7 +13,11 @@ import type {
 } from './Inputs';
 
 export class Products extends BaseResource {
-  /** Creates a new product object. */
+  /**
+   * Creates a new product object.
+   *
+   * @see https://docs.zoneless.com/products/create
+   */
   create(
     params: CreateProductInput,
     options?: RequestExtraOptions
@@ -21,7 +25,11 @@ export class Products extends BaseResource {
     return this.Send<Product>('POST', `/products`, params, options);
   }
 
-  /** Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first. */
+  /**
+   * Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first.
+   *
+   * @see https://docs.zoneless.com/products/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<Product>;
   list(
     params?: ListProductsInput,
@@ -34,7 +42,11 @@ export class Products extends BaseResource {
     return this.SendList<Product>(`/products`, params, options);
   }
 
-  /** Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  /**
+   * Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+   *
+   * @see https://docs.zoneless.com/products/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<Product>;
   update(
     id: string,
@@ -49,7 +61,11 @@ export class Products extends BaseResource {
     return this.Send<Product>('POST', `/products/${id}`, params, options);
   }
 
-  /** Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list. */
+  /**
+   * Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list.
+   *
+   * @see https://docs.zoneless.com/products/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<Product>;
   retrieve(
     id: string,
@@ -64,7 +80,11 @@ export class Products extends BaseResource {
     return this.Send<Product>('GET', `/products/${id}`, params, options);
   }
 
-  /** Deletes an existing product. */
+  /**
+   * Deletes an existing product.
+   *
+   * @see https://docs.zoneless.com/products/delete
+   */
   del(id: string, options?: RequestExtraOptions): Promise<ProductDeleted>;
   del(
     id: string,

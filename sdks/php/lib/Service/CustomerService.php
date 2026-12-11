@@ -15,6 +15,8 @@ class CustomerService extends AbstractService
      * Returns a list of your customers. The customers are returned sorted by
      * creation date, with the most recent customers appearing first.
      *
+     * @see https://docs.zoneless.com/customers/list
+     *
      * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, email?: string, ending_before?: string, expand?: string[], limit?: int, starting_after?: string, test_clock?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -29,6 +31,8 @@ class CustomerService extends AbstractService
 
     /**
      * Creates a new customer object.
+     *
+     * @see https://docs.zoneless.com/customers/create
      *
      * @param null|array{address?: null|array{city?: null|string, country?: null|string, line1?: null|string, line2?: null|string, postal_code?: null|string, state?: null|string}, balance?: int, business_name?: null|string, cash_balance?: array{settings?: array{reconciliation_mode?: string}}, description?: null|string, email?: null|string, expand?: string[], individual_name?: null|string, invoice_prefix?: string, invoice_settings?: array{custom_fields?: null|array{name: string, value: string}[], default_payment_method?: null|string, footer?: null|string, rendering_options?: null|array{amount_tax_display?: null|string, template?: null|string}}, metadata?: null|array<string, null|string>, name?: null|string, next_invoice_sequence?: int, payment_method?: string, phone?: null|string, preferred_locales?: string[], shipping?: null|array{address: array{city?: null|string, country?: null|string, line1?: null|string, line2?: null|string, postal_code?: null|string, state?: null|string}, name: string, phone?: null|string}, source?: string, tax?: array{ip_address?: null|string, validate_location?: string}, tax_exempt?: null|string, tax_id_data?: array{type: string, value: string}[], test_clock?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -46,6 +50,8 @@ class CustomerService extends AbstractService
      * Permanently deletes a customer. It cannot be undone. Also immediately
      * cancels any active subscriptions on the customer.
      *
+     * @see https://docs.zoneless.com/customers/delete
+     *
      * @param string $id
      * @param null|array $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -61,6 +67,8 @@ class CustomerService extends AbstractService
 
     /**
      * Retrieves a Customer object.
+     *
+     * @see https://docs.zoneless.com/customers/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -78,6 +86,8 @@ class CustomerService extends AbstractService
     /**
      * Updates the specified customer by setting the values of the parameters
      * passed. Any parameters not provided are left unchanged.
+     *
+     * @see https://docs.zoneless.com/customers/update
      *
      * @param string $id
      * @param null|array{address?: null|array{city?: null|string, country?: null|string, line1?: null|string, line2?: null|string, postal_code?: null|string, state?: null|string}, balance?: int, business_name?: null|string, cash_balance?: array{settings?: array{reconciliation_mode?: string}}, default_source?: string, description?: null|string, email?: null|string, expand?: string[], individual_name?: null|string, invoice_prefix?: string, invoice_settings?: array{custom_fields?: null|array{name: string, value: string}[], default_payment_method?: null|string, footer?: null|string, rendering_options?: null|array{amount_tax_display?: null|string, template?: null|string}}, metadata?: null|array<string, null|string>, name?: null|string, next_invoice_sequence?: int, phone?: null|string, preferred_locales?: string[], shipping?: null|array{address: array{city?: null|string, country?: null|string, line1?: null|string, line2?: null|string, postal_code?: null|string, state?: null|string}, name: string, phone?: null|string}, source?: string, tax?: array{ip_address?: null|string, validate_location?: string}, tax_exempt?: null|string} $params

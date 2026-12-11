@@ -33,6 +33,8 @@ class TransferService(ZonelessService):
     ) -> "Transfer":
         """
         Sends funds from your platform account to a connected account. Your platform balance must have sufficient funds to cover the transfer amount, or you receive an "Insufficient Funds" error.
+        
+        See https://docs.zoneless.com/transfers/create
         """
         return cast(
             "Transfer",
@@ -52,6 +54,8 @@ class TransferService(ZonelessService):
     ) -> "Transfer":
         """
         Sends funds from your platform account to a connected account. Your platform balance must have sufficient funds to cover the transfer amount, or you receive an "Insufficient Funds" error.
+        
+        See https://docs.zoneless.com/transfers/create
         """
         return cast(
             "Transfer",
@@ -71,6 +75,8 @@ class TransferService(ZonelessService):
     ) -> "ListObject[Transfer]":
         """
         Returns a list of existing transfers sent to connected accounts. The transfers are returned in sorted order, with the most recently created transfers appearing first.
+        
+        See https://docs.zoneless.com/transfers/list
         """
         return cast(
             "ListObject[Transfer]",
@@ -90,6 +96,8 @@ class TransferService(ZonelessService):
     ) -> "ListObject[Transfer]":
         """
         Returns a list of existing transfers sent to connected accounts. The transfers are returned in sorted order, with the most recently created transfers appearing first.
+        
+        See https://docs.zoneless.com/transfers/list
         """
         return cast(
             "ListObject[Transfer]",
@@ -111,6 +119,8 @@ class TransferService(ZonelessService):
     ) -> "Transfer":
         """
         Updates the specified transfer by setting the values of the parameters passed. Only `description` and `metadata` can be updated after a transfer is created.
+        
+        See https://docs.zoneless.com/transfers/update
         """
         return cast(
             "Transfer",
@@ -134,6 +144,8 @@ class TransferService(ZonelessService):
     ) -> "Transfer":
         """
         Updates the specified transfer by setting the values of the parameters passed. Only `description` and `metadata` can be updated after a transfer is created.
+        
+        See https://docs.zoneless.com/transfers/update
         """
         return cast(
             "Transfer",
@@ -157,6 +169,8 @@ class TransferService(ZonelessService):
     ) -> "Transfer":
         """
         Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list.
+        
+        See https://docs.zoneless.com/transfers/retrieve
         """
         return cast(
             "Transfer",
@@ -180,6 +194,8 @@ class TransferService(ZonelessService):
     ) -> "Transfer":
         """
         Retrieves the details of an existing transfer. Supply the unique transfer ID from either a transfer creation request or the transfer list.
+        
+        See https://docs.zoneless.com/transfers/retrieve
         """
         return cast(
             "Transfer",

@@ -45,6 +45,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an "Insufficient Funds" error.
+        
+        See https://docs.zoneless.com/payouts/create
         """
         return cast(
             "Payout",
@@ -64,6 +66,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an "Insufficient Funds" error.
+        
+        See https://docs.zoneless.com/payouts/create
         """
         return cast(
             "Payout",
@@ -83,6 +87,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "ListObject[Payout]":
         """
         Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first.
+        
+        See https://docs.zoneless.com/payouts/list
         """
         return cast(
             "ListObject[Payout]",
@@ -102,6 +108,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "ListObject[Payout]":
         """
         Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first.
+        
+        See https://docs.zoneless.com/payouts/list
         """
         return cast(
             "ListObject[Payout]",
@@ -121,6 +129,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "PayoutBatchBuildResponse":
         """
         Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint.
+        
+        See https://docs.zoneless.com/payouts/build
         """
         return cast(
             "PayoutBatchBuildResponse",
@@ -140,6 +150,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "PayoutBatchBuildResponse":
         """
         Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint.
+        
+        See https://docs.zoneless.com/payouts/build
         """
         return cast(
             "PayoutBatchBuildResponse",
@@ -159,6 +171,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "PayoutBatchBroadcastResponse":
         """
         Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+        
+        See https://docs.zoneless.com/payouts/broadcast
         """
         return cast(
             "PayoutBatchBroadcastResponse",
@@ -178,6 +192,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "PayoutBatchBroadcastResponse":
         """
         Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+        
+        See https://docs.zoneless.com/payouts/broadcast
         """
         return cast(
             "PayoutBatchBroadcastResponse",
@@ -199,6 +215,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Updates the specified payout. This request only accepts `metadata`.
+        
+        See https://docs.zoneless.com/payouts/update
         """
         return cast(
             "Payout",
@@ -222,6 +240,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Updates the specified payout. This request only accepts `metadata`.
+        
+        See https://docs.zoneless.com/payouts/update
         """
         return cast(
             "Payout",
@@ -245,6 +265,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list.
+        
+        See https://docs.zoneless.com/payouts/retrieve
         """
         return cast(
             "Payout",
@@ -268,6 +290,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list.
+        
+        See https://docs.zoneless.com/payouts/retrieve
         """
         return cast(
             "Payout",
@@ -291,6 +315,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled.
+        
+        See https://docs.zoneless.com/payouts/cancel
         """
         return cast(
             "Payout",
@@ -314,6 +340,8 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
     ) -> "Payout":
         """
         Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled.
+        
+        See https://docs.zoneless.com/payouts/cancel
         """
         return cast(
             "Payout",

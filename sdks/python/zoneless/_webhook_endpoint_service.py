@@ -36,6 +36,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures.
+        
+        See https://docs.zoneless.com/webhook-endpoints/create
         """
         return cast(
             "WebhookEndpoint",
@@ -55,6 +57,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures.
+        
+        See https://docs.zoneless.com/webhook-endpoints/create
         """
         return cast(
             "WebhookEndpoint",
@@ -74,6 +78,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "ListObject[WebhookEndpoint]":
         """
         Returns a list of your webhook endpoints.
+        
+        See https://docs.zoneless.com/webhook-endpoints/list
         """
         return cast(
             "ListObject[WebhookEndpoint]",
@@ -93,6 +99,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "ListObject[WebhookEndpoint]":
         """
         Returns a list of your webhook endpoints.
+        
+        See https://docs.zoneless.com/webhook-endpoints/list
         """
         return cast(
             "ListObject[WebhookEndpoint]",
@@ -114,6 +122,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Retrieves the webhook endpoint with the given ID.
+        
+        See https://docs.zoneless.com/webhook-endpoints/retrieve
         """
         return cast(
             "WebhookEndpoint",
@@ -137,6 +147,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Retrieves the webhook endpoint with the given ID.
+        
+        See https://docs.zoneless.com/webhook-endpoints/retrieve
         """
         return cast(
             "WebhookEndpoint",
@@ -160,6 +172,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided.
+        
+        See https://docs.zoneless.com/webhook-endpoints/update
         """
         return cast(
             "WebhookEndpoint",
@@ -183,6 +197,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided.
+        
+        See https://docs.zoneless.com/webhook-endpoints/update
         """
         return cast(
             "WebhookEndpoint",
@@ -206,6 +222,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events.
+        
+        See https://docs.zoneless.com/webhook-endpoints/delete
         """
         return cast(
             "WebhookEndpoint",
@@ -229,6 +247,8 @@ class WebhookEndpointService(ZonelessService):
     ) -> "WebhookEndpoint":
         """
         Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events.
+        
+        See https://docs.zoneless.com/webhook-endpoints/delete
         """
         return cast(
             "WebhookEndpoint",

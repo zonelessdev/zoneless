@@ -15,6 +15,8 @@ class EventService extends AbstractService
      * Lists events, going back up to 30 days. Platforms receive events for
      * themselves and all their connected accounts.
      *
+     * @see https://docs.zoneless.com/events/list
+     *
      * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, related_object?: string, starting_after?: string, type?: string, types?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -31,6 +33,8 @@ class EventService extends AbstractService
      * Retrieves the details of an event if it was created in the last 30 days.
      * Supply the unique identifier of the event, which you might have received
      * in a webhook.
+     *
+     * @see https://docs.zoneless.com/events/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params

@@ -42,6 +42,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions. With `collection_method=charge_automatically`, the first invoice is finalized as part of the request, and `payment_behavior` controls what happens if that initial payment fails.
+        
+        See https://docs.zoneless.com/subscriptions/create
         """
         return cast(
             "Subscription",
@@ -61,6 +63,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions. With `collection_method=charge_automatically`, the first invoice is finalized as part of the request, and `payment_behavior` controls what happens if that initial payment fails.
+        
+        See https://docs.zoneless.com/subscriptions/create
         """
         return cast(
             "Subscription",
@@ -80,6 +84,8 @@ class SubscriptionService(ZonelessService):
     ) -> "ListObject[Subscription]":
         """
         By default, returns a list of subscriptions that have not been canceled. To list canceled subscriptions, specify `status=canceled`.
+        
+        See https://docs.zoneless.com/subscriptions/list
         """
         return cast(
             "ListObject[Subscription]",
@@ -99,6 +105,8 @@ class SubscriptionService(ZonelessService):
     ) -> "ListObject[Subscription]":
         """
         By default, returns a list of subscriptions that have not been canceled. To list canceled subscriptions, specify `status=canceled`.
+        
+        See https://docs.zoneless.com/subscriptions/list
         """
         return cast(
             "ListObject[Subscription]",
@@ -120,6 +128,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Upgrades a subscription's billing mode from classic to flexible.
+        
+        See https://docs.zoneless.com/subscriptions/migrate
         """
         return cast(
             "Subscription",
@@ -143,6 +153,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Upgrades a subscription's billing mode from classic to flexible.
+        
+        See https://docs.zoneless.com/subscriptions/migrate
         """
         return cast(
             "Subscription",
@@ -166,6 +178,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Resumes a paused subscription. Only subscriptions with `collection_method=charge_automatically` can be resumed, and the subscription must be in the `paused` status.
+        
+        See https://docs.zoneless.com/subscriptions/resume
         """
         return cast(
             "Subscription",
@@ -189,6 +203,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Resumes a paused subscription. Only subscriptions with `collection_method=charge_automatically` can be resumed, and the subscription must be in the `paused` status.
+        
+        See https://docs.zoneless.com/subscriptions/resume
         """
         return cast(
             "Subscription",
@@ -212,6 +228,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Retrieves the subscription with the given ID.
+        
+        See https://docs.zoneless.com/subscriptions/retrieve
         """
         return cast(
             "Subscription",
@@ -235,6 +253,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Retrieves the subscription with the given ID.
+        
+        See https://docs.zoneless.com/subscriptions/retrieve
         """
         return cast(
             "Subscription",
@@ -258,6 +278,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Updates an existing subscription to match the specified parameters. When changing prices or quantities, prorations are created by default; use `proration_behavior` to control or disable this.
+        
+        See https://docs.zoneless.com/subscriptions/update
         """
         return cast(
             "Subscription",
@@ -281,6 +303,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Updates an existing subscription to match the specified parameters. When changing prices or quantities, prorations are created by default; use `proration_behavior` to control or disable this.
+        
+        See https://docs.zoneless.com/subscriptions/update
         """
         return cast(
             "Subscription",
@@ -304,6 +328,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Cancels a customer's subscription immediately. The customer will not be charged again for the subscription. After cancellation, any outstanding invoices remain open and must be paid separately.
+        
+        See https://docs.zoneless.com/subscriptions/cancel
         """
         return cast(
             "Subscription",
@@ -327,6 +353,8 @@ class SubscriptionService(ZonelessService):
     ) -> "Subscription":
         """
         Cancels a customer's subscription immediately. The customer will not be charged again for the subscription. After cancellation, any outstanding invoices remain open and must be paid separately.
+        
+        See https://docs.zoneless.com/subscriptions/cancel
         """
         return cast(
             "Subscription",

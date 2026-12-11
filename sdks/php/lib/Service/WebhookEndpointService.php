@@ -14,6 +14,8 @@ class WebhookEndpointService extends AbstractService
     /**
      * Returns a list of your webhook endpoints.
      *
+     * @see https://docs.zoneless.com/webhook-endpoints/list
+     *
      * @param null|array{ending_before?: string, expand?: string[], limit?: int, starting_after?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -32,6 +34,8 @@ class WebhookEndpointService extends AbstractService
      * returned in this response; store it securely to verify webhook
      * signatures.
      *
+     * @see https://docs.zoneless.com/webhook-endpoints/create
+     *
      * @param null|array{api_version?: string, connect?: bool, description?: string, enabled_events: string[], expand?: string[], metadata?: null|array<string, null|string>, url: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -48,6 +52,8 @@ class WebhookEndpointService extends AbstractService
      * Deletes a webhook endpoint. Once deleted, the endpoint no longer receives
      * any events.
      *
+     * @see https://docs.zoneless.com/webhook-endpoints/delete
+     *
      * @param string $id
      * @param null|array $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -63,6 +69,8 @@ class WebhookEndpointService extends AbstractService
 
     /**
      * Retrieves the webhook endpoint with the given ID.
+     *
+     * @see https://docs.zoneless.com/webhook-endpoints/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -81,6 +89,8 @@ class WebhookEndpointService extends AbstractService
      * Updates the webhook endpoint. You may edit the `url`, the list of
      * `enabled_events`, and the status of your endpoint. At least one parameter
      * must be provided.
+     *
+     * @see https://docs.zoneless.com/webhook-endpoints/update
      *
      * @param string $id
      * @param null|array{description?: null|string, disabled?: bool, enabled_events?: string[], expand?: string[], metadata?: null|array<string, null|string>, url?: string} $params

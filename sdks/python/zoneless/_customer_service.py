@@ -36,6 +36,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Creates a new customer object.
+        
+        See https://docs.zoneless.com/customers/create
         """
         return cast(
             "Customer",
@@ -55,6 +57,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Creates a new customer object.
+        
+        See https://docs.zoneless.com/customers/create
         """
         return cast(
             "Customer",
@@ -74,6 +78,8 @@ class CustomerService(ZonelessService):
     ) -> "ListObject[Customer]":
         """
         Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.
+        
+        See https://docs.zoneless.com/customers/list
         """
         return cast(
             "ListObject[Customer]",
@@ -93,6 +99,8 @@ class CustomerService(ZonelessService):
     ) -> "ListObject[Customer]":
         """
         Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.
+        
+        See https://docs.zoneless.com/customers/list
         """
         return cast(
             "ListObject[Customer]",
@@ -114,6 +122,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/customers/update
         """
         return cast(
             "Customer",
@@ -137,6 +147,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/customers/update
         """
         return cast(
             "Customer",
@@ -160,6 +172,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Retrieves a Customer object.
+        
+        See https://docs.zoneless.com/customers/retrieve
         """
         return cast(
             "Customer",
@@ -183,6 +197,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Retrieves a Customer object.
+        
+        See https://docs.zoneless.com/customers/retrieve
         """
         return cast(
             "Customer",
@@ -206,6 +222,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.
+        
+        See https://docs.zoneless.com/customers/delete
         """
         return cast(
             "Customer",
@@ -229,6 +247,8 @@ class CustomerService(ZonelessService):
     ) -> "Customer":
         """
         Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.
+        
+        See https://docs.zoneless.com/customers/delete
         """
         return cast(
             "Customer",

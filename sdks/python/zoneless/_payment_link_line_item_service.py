@@ -26,6 +26,8 @@ class PaymentLinkLineItemService(ZonelessService):
     ) -> "ListObject[LineItem]":
         """
         Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few.
+        
+        See https://docs.zoneless.com/payment-links/list-line-items
         """
         return cast(
             "ListObject[LineItem]",
@@ -49,6 +51,8 @@ class PaymentLinkLineItemService(ZonelessService):
     ) -> "ListObject[LineItem]":
         """
         Returns the full, paginated list of a payment link's line items. The payment link itself includes only the first few.
+        
+        See https://docs.zoneless.com/payment-links/list-line-items
         """
         return cast(
             "ListObject[LineItem]",

@@ -16,7 +16,11 @@ import type {
 } from './Inputs';
 
 export class Subscriptions extends BaseResource {
-  /** Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions. With `collection_method=charge_automatically`, the first invoice is finalized as part of the request, and `payment_behavior` controls what happens if that initial payment fails. */
+  /**
+   * Creates a new subscription on an existing customer. Each customer can have up to 500 active or scheduled subscriptions. With `collection_method=charge_automatically`, the first invoice is finalized as part of the request, and `payment_behavior` controls what happens if that initial payment fails.
+   *
+   * @see https://docs.zoneless.com/subscriptions/create
+   */
   create(
     params: CreateSubscriptionInput,
     options?: RequestExtraOptions
@@ -24,7 +28,11 @@ export class Subscriptions extends BaseResource {
     return this.Send<Subscription>('POST', `/subscriptions`, params, options);
   }
 
-  /** By default, returns a list of subscriptions that have not been canceled. To list canceled subscriptions, specify `status=canceled`. */
+  /**
+   * By default, returns a list of subscriptions that have not been canceled. To list canceled subscriptions, specify `status=canceled`.
+   *
+   * @see https://docs.zoneless.com/subscriptions/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<Subscription>;
   list(
     params?: ListSubscriptionsInput,
@@ -37,7 +45,11 @@ export class Subscriptions extends BaseResource {
     return this.SendList<Subscription>(`/subscriptions`, params, options);
   }
 
-  /** Upgrades a subscription's billing mode from classic to flexible. */
+  /**
+   * Upgrades a subscription's billing mode from classic to flexible.
+   *
+   * @see https://docs.zoneless.com/subscriptions/migrate
+   */
   migrate(
     id: string,
     params: MigrateSubscriptionInput,
@@ -51,7 +63,11 @@ export class Subscriptions extends BaseResource {
     );
   }
 
-  /** Resumes a paused subscription. Only subscriptions with `collection_method=charge_automatically` can be resumed, and the subscription must be in the `paused` status. */
+  /**
+   * Resumes a paused subscription. Only subscriptions with `collection_method=charge_automatically` can be resumed, and the subscription must be in the `paused` status.
+   *
+   * @see https://docs.zoneless.com/subscriptions/resume
+   */
   resume(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   resume(
     id: string,
@@ -71,7 +87,11 @@ export class Subscriptions extends BaseResource {
     );
   }
 
-  /** Retrieves the subscription with the given ID. */
+  /**
+   * Retrieves the subscription with the given ID.
+   *
+   * @see https://docs.zoneless.com/subscriptions/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   retrieve(
     id: string,
@@ -91,7 +111,11 @@ export class Subscriptions extends BaseResource {
     );
   }
 
-  /** Updates an existing subscription to match the specified parameters. When changing prices or quantities, prorations are created by default; use `proration_behavior` to control or disable this. */
+  /**
+   * Updates an existing subscription to match the specified parameters. When changing prices or quantities, prorations are created by default; use `proration_behavior` to control or disable this.
+   *
+   * @see https://docs.zoneless.com/subscriptions/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   update(
     id: string,
@@ -111,7 +135,11 @@ export class Subscriptions extends BaseResource {
     );
   }
 
-  /** Cancels a customer's subscription immediately. The customer will not be charged again for the subscription. After cancellation, any outstanding invoices remain open and must be paid separately. */
+  /**
+   * Cancels a customer's subscription immediately. The customer will not be charged again for the subscription. After cancellation, any outstanding invoices remain open and must be paid separately.
+   *
+   * @see https://docs.zoneless.com/subscriptions/cancel
+   */
   cancel(id: string, options?: RequestExtraOptions): Promise<Subscription>;
   cancel(
     id: string,

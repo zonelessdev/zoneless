@@ -36,6 +36,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Creates a charge directly. This is retained for API compatibility; for new integrations, create and confirm a PaymentIntent, which creates the Charge for you.
+        
+        See https://docs.zoneless.com/charges/create
         """
         return cast(
             "Charge",
@@ -55,6 +57,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Creates a charge directly. This is retained for API compatibility; for new integrations, create and confirm a PaymentIntent, which creates the Charge for you.
+        
+        See https://docs.zoneless.com/charges/create
         """
         return cast(
             "Charge",
@@ -74,6 +78,8 @@ class ChargeService(ZonelessService):
     ) -> "ListObject[Charge]":
         """
         Returns a list of charges you've previously created. The charges are returned in sorted order, with the most recent charges appearing first.
+        
+        See https://docs.zoneless.com/charges/list
         """
         return cast(
             "ListObject[Charge]",
@@ -93,6 +99,8 @@ class ChargeService(ZonelessService):
     ) -> "ListObject[Charge]":
         """
         Returns a list of charges you've previously created. The charges are returned in sorted order, with the most recent charges appearing first.
+        
+        See https://docs.zoneless.com/charges/list
         """
         return cast(
             "ListObject[Charge]",
@@ -114,6 +122,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Captures the payment of an existing, uncaptured charge that was created with `capture` set to `false`. Uncaptured payments expire a set number of days after they are created (7 by default), after which capture attempts fail.
+        
+        See https://docs.zoneless.com/charges/capture
         """
         return cast(
             "Charge",
@@ -137,6 +147,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Captures the payment of an existing, uncaptured charge that was created with `capture` set to `false`. Uncaptured payments expire a set number of days after they are created (7 by default), after which capture attempts fail.
+        
+        See https://docs.zoneless.com/charges/capture
         """
         return cast(
             "Charge",
@@ -160,6 +172,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Updates the specified charge by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/charges/update
         """
         return cast(
             "Charge",
@@ -183,6 +197,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Updates the specified charge by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/charges/update
         """
         return cast(
             "Charge",
@@ -206,6 +222,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Retrieves the details of a charge that has previously been created.
+        
+        See https://docs.zoneless.com/charges/retrieve
         """
         return cast(
             "Charge",
@@ -229,6 +247,8 @@ class ChargeService(ZonelessService):
     ) -> "Charge":
         """
         Retrieves the details of a charge that has previously been created.
+        
+        See https://docs.zoneless.com/charges/retrieve
         """
         return cast(
             "Charge",

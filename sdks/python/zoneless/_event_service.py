@@ -29,6 +29,8 @@ class EventService(ZonelessService):
     ) -> "Event":
         """
         Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.
+        
+        See https://docs.zoneless.com/events/retrieve
         """
         return cast(
             "Event",
@@ -52,6 +54,8 @@ class EventService(ZonelessService):
     ) -> "Event":
         """
         Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.
+        
+        See https://docs.zoneless.com/events/retrieve
         """
         return cast(
             "Event",
@@ -73,6 +77,8 @@ class EventService(ZonelessService):
     ) -> "ListObject[Event]":
         """
         Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts.
+        
+        See https://docs.zoneless.com/events/list
         """
         return cast(
             "ListObject[Event]",
@@ -93,6 +99,8 @@ class EventService(ZonelessService):
     ) -> "ListObject[Event]":
         """
         Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts.
+        
+        See https://docs.zoneless.com/events/list
         """
         return cast(
             "ListObject[Event]",

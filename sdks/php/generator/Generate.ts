@@ -55,6 +55,8 @@ interface Parameter {
 
 interface Operation {
   description: string;
+  /** The operation's page in the docs. */
+  'x-zoneless-docs-url': string;
   tags: string[];
   'x-zoneless-extension'?: boolean;
   parameters?: Parameter[];
@@ -478,6 +480,8 @@ function MethodSource(
           )}\` does.`,
         ]
       : []),
+    '     *',
+    `     * @see ${method.operation['x-zoneless-docs-url']}`,
     '     *',
     ...ids.map((id) => `     * @param ${current ? 'null|' : ''}string ${id}`),
     `     * @param null|${ParamsType(method.operation)} $params`,

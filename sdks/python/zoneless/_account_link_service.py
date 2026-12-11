@@ -24,6 +24,8 @@ class AccountLinkService(ZonelessService):
     ) -> "AccountLink":
         """
         Creates an AccountLink object that includes a single-use URL that the platform can redirect their user to in order to take them through the onboarding flow. Account links expire after 1 hour.
+        
+        See https://docs.zoneless.com/account-links/create
         """
         return cast(
             "AccountLink",
@@ -43,6 +45,8 @@ class AccountLinkService(ZonelessService):
     ) -> "AccountLink":
         """
         Creates an AccountLink object that includes a single-use URL that the platform can redirect their user to in order to take them through the onboarding flow. Account links expire after 1 hour.
+        
+        See https://docs.zoneless.com/account-links/create
         """
         return cast(
             "AccountLink",

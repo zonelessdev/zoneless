@@ -13,7 +13,11 @@ import type {
 } from './Inputs';
 
 export class Customers extends BaseResource {
-  /** Creates a new customer object. */
+  /**
+   * Creates a new customer object.
+   *
+   * @see https://docs.zoneless.com/customers/create
+   */
   create(options?: RequestExtraOptions): Promise<Customer>;
   create(
     params?: CreateCustomerInput,
@@ -23,7 +27,11 @@ export class Customers extends BaseResource {
     return this.Send<Customer>('POST', `/customers`, params, options);
   }
 
-  /** Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first. */
+  /**
+   * Returns a list of your customers. The customers are returned sorted by creation date, with the most recent customers appearing first.
+   *
+   * @see https://docs.zoneless.com/customers/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<Customer>;
   list(
     params?: ListCustomersInput,
@@ -36,7 +44,11 @@ export class Customers extends BaseResource {
     return this.SendList<Customer>(`/customers`, params, options);
   }
 
-  /** Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  /**
+   * Updates the specified customer by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+   *
+   * @see https://docs.zoneless.com/customers/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<Customer>;
   update(
     id: string,
@@ -51,7 +63,11 @@ export class Customers extends BaseResource {
     return this.Send<Customer>('POST', `/customers/${id}`, params, options);
   }
 
-  /** Retrieves a Customer object. */
+  /**
+   * Retrieves a Customer object.
+   *
+   * @see https://docs.zoneless.com/customers/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<Customer>;
   retrieve(
     id: string,
@@ -66,7 +82,11 @@ export class Customers extends BaseResource {
     return this.Send<Customer>('GET', `/customers/${id}`, params, options);
   }
 
-  /** Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer. */
+  /**
+   * Permanently deletes a customer. It cannot be undone. Also immediately cancels any active subscriptions on the customer.
+   *
+   * @see https://docs.zoneless.com/customers/delete
+   */
   del(id: string, options?: RequestExtraOptions): Promise<CustomerDeleted>;
   del(
     id: string,

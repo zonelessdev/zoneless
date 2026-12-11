@@ -26,6 +26,8 @@ class PaymentIntentAmountDetailsLineItemService(ZonelessService):
     ) -> "ListObject[PaymentIntentAmountDetailsLineItem]":
         """
         Lists all line items under `amount_details` for a given PaymentIntent.
+        
+        See https://docs.zoneless.com/payment-intents/amount-details-line-items
         """
         return cast(
             "ListObject[PaymentIntentAmountDetailsLineItem]",
@@ -49,6 +51,8 @@ class PaymentIntentAmountDetailsLineItemService(ZonelessService):
     ) -> "ListObject[PaymentIntentAmountDetailsLineItem]":
         """
         Lists all line items under `amount_details` for a given PaymentIntent.
+        
+        See https://docs.zoneless.com/payment-intents/amount-details-line-items
         """
         return cast(
             "ListObject[PaymentIntentAmountDetailsLineItem]",

@@ -27,6 +27,8 @@ class BalanceTransactionService(ZonelessService):
     ) -> "ListObject[BalanceTransaction]":
         """
         Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.
+        
+        See https://docs.zoneless.com/balance-transactions/list
         """
         return cast(
             "ListObject[BalanceTransaction]",
@@ -46,6 +48,8 @@ class BalanceTransactionService(ZonelessService):
     ) -> "ListObject[BalanceTransaction]":
         """
         Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.
+        
+        See https://docs.zoneless.com/balance-transactions/list
         """
         return cast(
             "ListObject[BalanceTransaction]",
@@ -67,6 +71,8 @@ class BalanceTransactionService(ZonelessService):
     ) -> "BalanceTransaction":
         """
         Retrieves the balance transaction with the given ID.
+        
+        See https://docs.zoneless.com/balance-transactions/retrieve
         """
         return cast(
             "BalanceTransaction",
@@ -90,6 +96,8 @@ class BalanceTransactionService(ZonelessService):
     ) -> "BalanceTransaction":
         """
         Retrieves the balance transaction with the given ID.
+        
+        See https://docs.zoneless.com/balance-transactions/retrieve
         """
         return cast(
             "BalanceTransaction",

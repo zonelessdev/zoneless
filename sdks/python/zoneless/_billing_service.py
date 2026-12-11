@@ -30,6 +30,8 @@ class BillingService(ZonelessService):
         Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron.
         
         Each subscription is claimed with a short `billing_lock_until` window so overlapping runners do not create duplicate cycle invoices. Failed automatic payments move the subscription toward `past_due` and `unpaid` after repeated attempts.
+        
+        See https://docs.zoneless.com/billing/run_for_platform
         """
         return cast(
             "BillingRun",
@@ -51,6 +53,8 @@ class BillingService(ZonelessService):
         Runs one billing pass for the authenticated platform: retries open subscription invoices that are due for another attempt, then creates and collects cycle invoices for subscriptions whose current period has ended. Schedule this endpoint from your host, for example with cron.
         
         Each subscription is claimed with a short `billing_lock_until` window so overlapping runners do not create duplicate cycle invoices. Failed automatic payments move the subscription toward `past_due` and `unpaid` after repeated attempts.
+        
+        See https://docs.zoneless.com/billing/run_for_platform
         """
         return cast(
             "BillingRun",
@@ -72,6 +76,8 @@ class BillingService(ZonelessService):
         Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.
         
         When enabled, the API starts a loop that periodically runs the same billing pass as `run_for_platform`, across all platforms on that instance. Enable it with `BILLING_MONITOR_ENABLED=true` (the value must be exactly `true`), and set the poll interval in milliseconds with `BILLING_POLL_INTERVAL_MS` (default `60000`).
+        
+        See https://docs.zoneless.com/billing/monitor-status
         """
         return cast(
             "BillingMonitorStatus",
@@ -93,6 +99,8 @@ class BillingService(ZonelessService):
         Returns whether the optional in-process billing monitor is enabled and running on this API instance, along with its poll interval.
         
         When enabled, the API starts a loop that periodically runs the same billing pass as `run_for_platform`, across all platforms on that instance. Enable it with `BILLING_MONITOR_ENABLED=true` (the value must be exactly `true`), and set the poll interval in milliseconds with `BILLING_POLL_INTERVAL_MS` (default `60000`).
+        
+        See https://docs.zoneless.com/billing/monitor-status
         """
         return cast(
             "BillingMonitorStatus",

@@ -16,7 +16,11 @@ import type {
 } from './Inputs';
 
 export class WebhookEndpoints extends BaseResource {
-  /** Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures. */
+  /**
+   * Creates a webhook endpoint. When events matching `enabled_events` occur, a POST request is sent to the endpoint's `url`. The `secret` is only returned in this response; store it securely to verify webhook signatures.
+   *
+   * @see https://docs.zoneless.com/webhook-endpoints/create
+   */
   create(
     params: CreateWebhookEndpointInput,
     options?: RequestExtraOptions
@@ -29,7 +33,11 @@ export class WebhookEndpoints extends BaseResource {
     );
   }
 
-  /** Returns a list of your webhook endpoints. */
+  /**
+   * Returns a list of your webhook endpoints.
+   *
+   * @see https://docs.zoneless.com/webhook-endpoints/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<WebhookEndpoint>;
   list(
     params?: ListWebhookEndpointsInput,
@@ -46,7 +54,11 @@ export class WebhookEndpoints extends BaseResource {
     );
   }
 
-  /** Retrieves the webhook endpoint with the given ID. */
+  /**
+   * Retrieves the webhook endpoint with the given ID.
+   *
+   * @see https://docs.zoneless.com/webhook-endpoints/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<WebhookEndpoint>;
   retrieve(
     id: string,
@@ -66,7 +78,11 @@ export class WebhookEndpoints extends BaseResource {
     );
   }
 
-  /** Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided. */
+  /**
+   * Updates the webhook endpoint. You may edit the `url`, the list of `enabled_events`, and the status of your endpoint. At least one parameter must be provided.
+   *
+   * @see https://docs.zoneless.com/webhook-endpoints/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<WebhookEndpoint>;
   update(
     id: string,
@@ -86,7 +102,11 @@ export class WebhookEndpoints extends BaseResource {
     );
   }
 
-  /** Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events. */
+  /**
+   * Deletes a webhook endpoint. Once deleted, the endpoint no longer receives any events.
+   *
+   * @see https://docs.zoneless.com/webhook-endpoints/delete
+   */
   del(
     id: string,
     options?: RequestExtraOptions

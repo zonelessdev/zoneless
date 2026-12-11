@@ -36,6 +36,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Creates a new product object.
+        
+        See https://docs.zoneless.com/products/create
         """
         return cast(
             "Product",
@@ -55,6 +57,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Creates a new product object.
+        
+        See https://docs.zoneless.com/products/create
         """
         return cast(
             "Product",
@@ -74,6 +78,8 @@ class ProductService(ZonelessService):
     ) -> "ListObject[Product]":
         """
         Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first.
+        
+        See https://docs.zoneless.com/products/list
         """
         return cast(
             "ListObject[Product]",
@@ -93,6 +99,8 @@ class ProductService(ZonelessService):
     ) -> "ListObject[Product]":
         """
         Returns a list of your products. The products are returned sorted by creation date, with the most recently created products appearing first.
+        
+        See https://docs.zoneless.com/products/list
         """
         return cast(
             "ListObject[Product]",
@@ -114,6 +122,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/products/update
         """
         return cast(
             "Product",
@@ -137,6 +147,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Updates the specific product by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/products/update
         """
         return cast(
             "Product",
@@ -160,6 +172,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list.
+        
+        See https://docs.zoneless.com/products/retrieve
         """
         return cast(
             "Product",
@@ -183,6 +197,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Retrieves the details of an existing product. Supply the unique product ID from either a product creation request or the product list.
+        
+        See https://docs.zoneless.com/products/retrieve
         """
         return cast(
             "Product",
@@ -206,6 +222,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Deletes an existing product.
+        
+        See https://docs.zoneless.com/products/delete
         """
         return cast(
             "Product",
@@ -229,6 +247,8 @@ class ProductService(ZonelessService):
     ) -> "Product":
         """
         Deletes an existing product.
+        
+        See https://docs.zoneless.com/products/delete
         """
         return cast(
             "Product",
