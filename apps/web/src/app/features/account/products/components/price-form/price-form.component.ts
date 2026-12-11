@@ -66,15 +66,15 @@ export class PriceFormComponent implements OnInit, OnChanges {
   }
 
   InitializeForm(): void {
-    if (this.price) {
-      this.selectedPricing.set(this.price.recurring ? 'recurring' : 'one-time');
-      if (this.price.unit_amount) {
-        this.unitAmount.set(Math.round(CentsToDollars(this.price.unit_amount)));
-      }
-      this.interval.set(this.price.recurring?.interval || 'month');
-      this.nickname.set(this.price.nickname || '');
-      this.lookupKey.set(this.price.lookup_key || '');
-    }
+    const price = this.price;
+    this.selectedPricing.set(
+      !price || price.recurring ? 'recurring' : 'one-time'
+    );
+    this.unitAmount.set(CentsToDollars(price?.unit_amount ?? 0));
+    this.unitAmountError.set('');
+    this.interval.set(price?.recurring?.interval || 'month');
+    this.nickname.set(price?.nickname || '');
+    this.lookupKey.set(price?.lookup_key || '');
     this.EmitFormChange();
   }
 

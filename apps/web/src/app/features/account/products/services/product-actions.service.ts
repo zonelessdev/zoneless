@@ -51,13 +51,13 @@ export class ProductActionsService {
     this.Update(product, { metadata }, 'updated')
   );
 
-  async SetDefaultPrice(price: Price): Promise<void> {
+  readonly setDefaultPrice = new DialogAction<Price>(async (price) => {
     const product = await this.productService.UpdateProduct(
       price.product as string,
       { default_price: price.id }
     );
     this.events$.next({ type: 'updated', product });
-  }
+  });
 
   private async Update(
     target: Product,

@@ -66,6 +66,34 @@ describe('DialogAction', () => {
 
     expect(action).not.toHaveBeenCalled();
   });
+
+  it('runs an action a menu starts without opening', async () => {
+    const action = jest.fn().mockResolvedValue(undefined);
+    const dialog = new DialogAction<Product>(action);
+
+    await dialog.Run(product);
+
+    expect(action).toHaveBeenCalledWith(product, undefined);
+    expect(dialog.open()).toBe(false);
+  });
+
+  it('opens with what the API said when an action a menu started fails', async () => {
+    const action = jest.fn().mockRejectedValueOnce(refused);
+    const dialog = new DialogAction<Product>(action);
+
+    await dialog.Run(product);
+
+    expect(dialog.open()).toBe(true);
+    expect(dialog.error()).toBe(
+      'This product has prices and cannot be deleted.'
+    );
+
+    action.mockResolvedValueOnce(undefined);
+    await dialog.Confirm();
+
+    expect(action).toHaveBeenCalledTimes(2);
+    expect(dialog.open()).toBe(false);
+  });
 });
 
 describe('MetadataEdit', () => {

@@ -38,6 +38,16 @@ export class DialogAction<T, Choice = void> {
       this.Close();
     });
   }
+
+  /**
+   * Runs the action at once, for a menu item that asks nothing first. The
+   * dialog opens only when the action fails, to say why and to offer it again.
+   */
+  async Run(target: T, choice: Choice): Promise<void> {
+    this.target.set(target);
+    await this.Confirm(choice);
+    this.open.set(!!this.error());
+  }
 }
 
 /**

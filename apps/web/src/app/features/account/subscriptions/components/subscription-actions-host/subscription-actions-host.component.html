@@ -8,3 +8,14 @@
   (confirmed)="actions.cancel.Confirm($event)"
   (cancelled)="actions.cancel.Close()"
 ></app-subscription-cancel-modal>
+
+<app-confirm-dialog
+  [isOpen]="actions.unscheduleCancel.open()"
+  title="Don't cancel"
+  description="The cancellation of the subscription could not be undone."
+  confirmLabel="Try again"
+  [loading]="actions.unscheduleCancel.loading()"
+  [error]="actions.unscheduleCancel.error()"
+  (confirmed)="actions.unscheduleCancel.Confirm()"
+  (cancelled)="actions.unscheduleCancel.Close()"
+></app-confirm-dialog>

@@ -71,7 +71,7 @@
       </div>
     </div>
     <div class="view-section">
-      <h2 class="section-title">Finanacial Connections</h2>
+      <h2 class="section-title">Financial Connections</h2>
       <div class="dashed-placeholder">
         <span>No accounts</span>
       </div>
@@ -147,7 +147,7 @@
       </div>
       <div class="mb">
         <div class="bolded mb-small">Customer since</div>
-        <div class="dimmed">{{ c.created | date : 'medium' }}</div>
+        <div class="dimmed">{{ c.created * 1000 | date : 'medium' }}</div>
       </div>
       <div class="mb">
         <div class="bolded mb-small">Billing emails</div>

@@ -24,6 +24,13 @@ const METADATA_HEADING = {
     'Show the metadata of an object with <app-metadata-section> on a page and <app-panel-metadata> in a side panel, so that every object shows it the same way.',
 };
 
+const SECONDS_AS_DATE = {
+  selector:
+    'BoundText[value.source=/\\b(created|updated|\\w+_at)\\s*\\|\\s*date\\b/]',
+  message:
+    'The API gives a time in seconds and the date pipe reads milliseconds: write {{ object.created * 1000 | date }}.',
+};
+
 const MONEY_IN_CODE = [
   {
     selector: "BinaryExpression[operator='/'][right.value=100]",
@@ -79,6 +86,7 @@ export default [
         'error',
         ...MONEY_IN_TEMPLATES,
         METADATA_HEADING,
+        SECONDS_AS_DATE,
       ],
     },
   },
@@ -91,7 +99,7 @@ export default [
       '**/price-detail.component.html',
     ],
     rules: {
-      'no-restricted-syntax': ['error', ...MONEY_IN_TEMPLATES],
+      'no-restricted-syntax': ['error', ...MONEY_IN_TEMPLATES, SECONDS_AS_DATE],
     },
   },
   {
