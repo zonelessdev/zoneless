@@ -13,14 +13,29 @@ const Schema = z.object({
   items: z.array(z.object({ price: z.string().min(1) })).optional(),
 });
 
+const SchemaThatChangesValues = z.object({
+  name: z.string().optional(),
+  currency: z
+    .string()
+    .transform((value) => value.toLowerCase())
+    .default('usdc'),
+});
+
 interface Sent {
+  schema?: z.ZodType;
   method: string;
   body?: unknown;
   query?: Record<string, unknown>;
   contentType?: string;
 }
 
-function Validate({ method, body = {}, query = {}, contentType }: Sent): {
+function Validate({
+  schema = Schema,
+  method,
+  body = {},
+  query = {},
+  contentType,
+}: Sent): {
   req: Request;
   error: AppError | undefined;
 } {
@@ -32,7 +47,7 @@ function Validate({ method, body = {}, query = {}, contentType }: Sent): {
   } as unknown as Request;
   const next = jest.fn();
 
-  ValidateRequest(Schema)(req, {} as Response, next);
+  ValidateRequest(schema)(req, {} as Response, next);
 
   return { req, error: next.mock.calls[0][0] };
 }
@@ -141,5 +156,25 @@ describe('ValidateRequest', () => {
 
     expect(error).toBeUndefined();
     expect(req.body).toEqual({ invoice_now: true });
+  });
+
+  it('gives the route what the schema made of the body', () => {
+    const { req } = Validate({
+      schema: SchemaThatChangesValues,
+      method: 'POST',
+      body: { name: 'Ada', unlisted: 'value' },
+    });
+
+    expect(req.body).toEqual({ name: 'Ada', currency: 'usdc' });
+  });
+
+  it('gives the route a value as the schema changed it', () => {
+    const { req } = Validate({
+      schema: SchemaThatChangesValues,
+      method: 'POST',
+      body: { currency: 'USDC' },
+    });
+
+    expect(req.body).toEqual({ currency: 'usdc' });
   });
 });
