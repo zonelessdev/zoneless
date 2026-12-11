@@ -12,22 +12,8 @@ import { PriceModule } from '../modules/Price';
 import { ProductModule } from '../modules/Product';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
 import { ListHelper } from '../utils/ListHelper';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  DeterministicUrlSlug,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-  GenerateUrlSlug: jest.fn(() => DeterministicUrlSlug()),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
 jest.mock('../modules/AppConfig', () => ({
   GetAppConfig: jest.fn(() => ({
     dashboardUrl: 'http://localhost:4200',

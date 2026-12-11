@@ -6,8 +6,6 @@ import { CreateMockDatabase } from './Setup';
 import { ChargeModule } from '../modules/Charge';
 import { CustomerModule } from '../modules/Customer';
 
-jest.mock('../modules/Database');
-
 const PLATFORM = 'acct_z_platform';
 const SELLER = 'acct_z_seller';
 const OTHER_PLATFORM = 'acct_z_other';

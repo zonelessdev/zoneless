@@ -17,34 +17,9 @@ import {
   Price,
   QueryOperators,
 } from '@zoneless/shared-types';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  DeterministicUrlSlug,
-  GetFixedTimestamp,
-  ResetIdCounter,
-} from './Setup';
+import { CreateMockDatabase, ResetIdCounter } from './Setup';
 import { PriceModule } from '../modules/Price';
 import { PaymentLinkModule } from '../modules/PaymentLink';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-  GenerateUrlSlug: jest.fn(() => DeterministicUrlSlug()),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    checkoutUrl: 'http://localhost:4200',
-    paymentLinkUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-  IsCheckoutFeeSponsored: jest.fn(() => false),
-}));
 
 function BuildPrice(overrides: Partial<Price> = {}): Price {
   return {

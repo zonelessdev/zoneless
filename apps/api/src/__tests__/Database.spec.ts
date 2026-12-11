@@ -2,6 +2,9 @@ import mongoose, { ClientSession } from 'mongoose';
 import { Database } from '../modules/Database';
 import { Logger } from '../utils/Logger';
 
+// The database itself is what is tested here.
+jest.unmock('../modules/Database');
+
 /** A session whose transaction runs its function as many times as `runs`. */
 function Session(runs = 1): ClientSession {
   return {

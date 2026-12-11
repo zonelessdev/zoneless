@@ -2,12 +2,7 @@ import { IdentityLiteModule } from '../modules/identity/IdentityLite';
 import { HeaderIpGeoProvider } from '../modules/identity/IpGeo';
 import { Database } from '../modules/Database';
 import { Account, Person } from '@zoneless/shared-types';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 import {
   CheckPersonName,
   CheckPhoneNumber,
@@ -19,21 +14,6 @@ import {
   IDENTITY_UNDER_REVIEW,
   IDENTITY_REQUIREMENT_FIELDS,
 } from '@zoneless/shared-schemas';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
 
 function BuildPerson(overrides: Partial<Person> = {}): Person {
   return {

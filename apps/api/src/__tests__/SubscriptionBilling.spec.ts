@@ -4,18 +4,6 @@ import { InvoiceModule } from '../modules/Invoice';
 import { Database } from '../modules/Database';
 import { CreateMockDatabase, GetFixedTimestamp, ResetIdCounter } from './Setup';
 
-jest.mock('../modules/Database');
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
-
 const PLATFORM = 'acct_z_platform';
 const SUB_ID = 'sub_z_1';
 const INVOICE_ID = 'in_z_1';

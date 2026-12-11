@@ -1,27 +1,8 @@
 import { ExternalWalletModule } from '../modules/ExternalWallet';
 import { Database } from '../modules/Database';
 import { ExternalWallet } from '@zoneless/shared-types';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
+import { CreateMockDatabase, ResetIdCounter } from './Setup';
 
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
 jest.mock('../modules/SanctionsScreening', () => ({
   SanctionsScreeningModule: jest.fn().mockImplementation(() => ({
     CheckWalletAddress: jest

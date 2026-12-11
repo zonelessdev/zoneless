@@ -22,24 +22,13 @@ import {
   WebhookResponse,
 } from '../modules/WebhookDispatcher';
 import { WebhookEndpointModule } from '../modules/WebhookEndpoint';
-import { DeterministicId, GetFixedTimestamp, ResetIdCounter } from './Setup';
+import { GetFixedTimestamp, ResetIdCounter } from './Setup';
 
 jest.mock('../modules/WebhookDispatcher');
 jest.mock('../modules/WebhookEndpoint');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
 
 let now = GetFixedTimestamp();
 jest.mock('../utils/Timestamp', () => ({ Now: jest.fn(() => now) }));
-
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
 
 const PLATFORM = 'acct_z_platform';
 const EVENT_ID = 'evt_z_test001';

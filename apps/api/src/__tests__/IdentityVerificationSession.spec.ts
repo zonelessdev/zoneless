@@ -21,20 +21,7 @@ import {
   SelectIdentityWorkflow,
 } from '../modules/identity/ResolveIdentityProvider';
 import { IDENTITY_REQUIREMENT_FIELDS } from '@zoneless/shared-schemas';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 
 const TEST_ENCRYPTION_KEY = 'a'.repeat(64);
 

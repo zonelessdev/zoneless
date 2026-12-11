@@ -3,27 +3,7 @@ import { Database } from '../modules/Database';
 import { EventService } from '../modules/EventService';
 import { Balance } from '@zoneless/shared-types';
 import { ClientSession } from 'mongoose';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
+import { CreateMockDatabase, ResetIdCounter } from './Setup';
 
 describe('BalanceModule', () => {
   let module: BalanceModule;

@@ -5,28 +5,8 @@ import { CustomerModule } from '../modules/Customer';
 import { PriceModule } from '../modules/Price';
 import { InvoiceModule } from '../modules/Invoice';
 import { ListHelper } from '../utils/ListHelper';
-import {
-  CreateMockDatabase,
-  DeterministicId,
-  ResetIdCounter,
-  GetFixedTimestamp,
-} from './Setup';
+import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
 import { AppError } from '../utils/AppError';
-
-jest.mock('../modules/Database');
-jest.mock('../utils/IdGenerator', () => ({
-  GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
-}));
-jest.mock('../utils/Timestamp', () => ({
-  Now: jest.fn(() => GetFixedTimestamp()),
-}));
-jest.mock('../modules/AppConfig', () => ({
-  GetAppConfig: jest.fn(() => ({
-    dashboardUrl: 'http://localhost:4200',
-    livemode: false,
-    appSecret: 'test-secret',
-  })),
-}));
 
 const PLATFORM = 'acct_z_platform';
 const CUSTOMER_ID = 'cus_z_1';

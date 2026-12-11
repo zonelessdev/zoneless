@@ -17,6 +17,26 @@ const LEDGER_WRITES = [
   },
 ];
 
+// What apps/api/src/__tests__/JestSetup.ts gives every unit test of the API.
+const SHARED_TEST_SETUP =
+  'JestSetup.ts already gives every spec a mocked database, IDs and a clock that do not change, and a test configuration. Mock one of these in a spec only to give it other values.';
+const JEST_MOCK =
+  "CallExpression[callee.object.name='jest'][callee.property.name='mock']";
+const TEST_PREAMBLE = [
+  {
+    selector: `${JEST_MOCK}[arguments.length=1][arguments.0.value='../modules/Database']`,
+    message: SHARED_TEST_SETUP,
+  },
+  {
+    selector: `${JEST_MOCK}[arguments.0.value='../utils/IdGenerator']`,
+    message: SHARED_TEST_SETUP,
+  },
+  {
+    selector: `${JEST_MOCK}[arguments.0.value='../utils/Timestamp']:has(Identifier[name='GetFixedTimestamp'])`,
+    message: SHARED_TEST_SETUP,
+  },
+];
+
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -76,6 +96,12 @@ export default [
     ],
     rules: {
       'no-restricted-syntax': ['error', ...LEDGER_WRITES],
+    },
+  },
+  {
+    files: ['apps/api/src/__tests__/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...LEDGER_WRITES, ...TEST_PREAMBLE],
     },
   },
   {
