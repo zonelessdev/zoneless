@@ -406,7 +406,7 @@ class PaymentLink(ZonelessObject):
         """
         Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.
         
-        Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.
+        **Difference from Stripe:** Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.
         """
 
     class ShippingOption(ZonelessObject):
@@ -503,8 +503,6 @@ class PaymentLink(ZonelessObject):
     created: int
     """
     Time at which the object was created. Measured in seconds since the Unix epoch.
-    
-    Not documented on Stripe's Payment Link object; stored for list pagination.
     """
     after_completion: AfterCompletion
     """
@@ -591,8 +589,6 @@ class PaymentLink(ZonelessObject):
     optional_items: Optional[List[Dict[str, object]]]
     """
     The optional items presented to the customer at checkout.
-    
-    Stripe does not publicly document the nested shape of this field.
     """
     payment_intent_data: Optional[PaymentIntentData]
     """

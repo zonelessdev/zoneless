@@ -783,11 +783,7 @@ const CheckoutSessionSetupIntentDataSchema = z.object({
 });
 
 export const CheckoutSessionShippingAddressCollectionSchema = z.object({
-  /**
-   * @remarks Stripe defines ~240 supported country codes here; kept as a plain string array
-   * for maintainability, matching the simplification already used for CheckoutSession's
-   * `shipping_address_collection.allowed_countries`.
-   */
+  // Stripe lists about 240 country codes here. Any two letters are taken.
   allowed_countries: z
     .array(z.string().length(2))
     .min(1)

@@ -62,13 +62,13 @@ class Account(ZonelessObject):
         class Fees(ZonelessObject):
             payer: Literal["account", "application", "application_custom", "application_express"]
             """
-            A value indicating the responsible payer of fees. - account: The account is responsible for paying Zoneless fees - application: The Connect application is responsible for Zoneless fees - application_custom: The application is responsible for fees matching Custom account behavior - application_express: The application is responsible for fees matching Express account behavior
+            A value indicating the responsible payer of fees.
             """
 
         class Losses(ZonelessObject):
             payments: Literal["application", "zoneless"]
             """
-            A value indicating who is liable for losses
+            A value indicating who is liable for losses.
             """
 
         class ZonelessDashboard(ZonelessObject):
@@ -295,7 +295,7 @@ class Account(ZonelessObject):
                 """
                 workflow_id: Optional[str]
                 """
-                Didit KYC workflow ID used for individual verification sessions
+                Didit KYC workflow ID used for individual verification sessions.
                 """
                 kyb_workflow_id: Optional[str]
                 """
@@ -318,11 +318,11 @@ class Account(ZonelessObject):
                 class CountryThreshold(ZonelessObject):
                     countries: List[str]
                     """
-                    ISO 3166-1 alpha-2 country codes this override applies to
+                    ISO 3166-1 alpha-2 country codes this override applies to.
                     """
                     payout_volume_threshold_cents: int
                     """
-                    Lifetime paid payout volume (cents) that promotes document IDV
+                    Lifetime paid payout volume (cents) that promotes document IDV.
                     """
 
                 payout_volume_threshold_cents: Optional[int]
@@ -337,15 +337,15 @@ class Account(ZonelessObject):
 
             provider: Optional[Literal["didit"]]
             """
-            Active identity verification provider
+            Active identity verification provider.
             """
             didit: Optional[Didit]
             """
-            Didit BYO credentials (api_key / webhook_secret are write-only)
+            Didit BYO credentials (api_key / webhook_secret are write-only).
             """
             rules: Optional[Rules]
             """
-            Rules that promote IDV requirements onto connected accounts
+            Rules that promote IDV requirements onto connected accounts.
             """
             _inner_class_types = {"didit": Didit, "rules": Rules}
 
@@ -396,7 +396,7 @@ class Account(ZonelessObject):
     class Managed(ZonelessObject):
         disabled: bool
         """
-        True if the instance operator has disabled this platform
+        True if the instance operator has disabled this platform.
         """
 
     id: str

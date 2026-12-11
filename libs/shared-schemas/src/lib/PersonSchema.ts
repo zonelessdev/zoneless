@@ -259,7 +259,7 @@ export type UpdatePersonInput = z.infer<typeof UpdatePersonSchema>;
 
 /**
  * Schema for listing persons with filters.
- * Follows Stripe API: GET /v1/accounts/:id/persons
+ * Follows Stripe API: GET /v1/accounts/:id/persons.
  */
 export const ListPersonsQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10).optional(),

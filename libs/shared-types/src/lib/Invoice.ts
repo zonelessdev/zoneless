@@ -148,7 +148,6 @@ export interface Invoice {
   customer_tax_exempt: 'exempt' | 'none' | 'reverse' | null;
   /**
    * The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.
-   * @remarks Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.
    */
   customer_tax_ids: InvoiceCustomerTaxId[] | null;
   /**
@@ -415,13 +414,11 @@ export interface InvoiceConfirmationSecret {
 
 /**
  * A customer's tax ID as snapshotted on an invoice.
- * @remarks Stripe supports 100+ country-specific tax ID types; kept as a plain string here
- * for maintainability, matching CustomerTaxId.type and CheckoutSession.customer_details.tax_ids.
  */
 export interface InvoiceCustomerTaxId {
   /**
    * The type of the tax ID (e.g. `us_ein`, `eu_vat`).
-   * @remarks **Difference from Stripe:** Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.
+   * @remarks **Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.
    */
   type: string;
   /** The value of the tax ID. */

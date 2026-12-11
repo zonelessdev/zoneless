@@ -20,7 +20,6 @@ export interface PaymentLink {
   active: boolean;
   /**
    * Time at which the object was created. Measured in seconds since the Unix epoch.
-   * @remarks Not documented on Stripe's Payment Link object; stored for list pagination.
    * @timestamp
    * @zoneless_extension
    */
@@ -185,10 +184,8 @@ export interface PaymentLink {
   } | null;
   /** The account on behalf of which to charge. */
   on_behalf_of: string | Account | null;
-  /**
-   * The optional items presented to the customer at checkout.
-   * @remarks Stripe does not publicly document the nested shape of this field.
-   */
+  // Stripe does not document the shape of an item, so it has no type here.
+  /** The optional items presented to the customer at checkout. */
   optional_items: object[] | null;
   /** Parameters passed to PaymentIntent creation during checkout. */
   payment_intent_data: PaymentLinkPaymentIntentData | null;
@@ -249,7 +246,7 @@ export interface PaymentLink {
   shipping_address_collection: {
     /**
      * Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.
-     * @remarks Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.
+     * @remarks **Difference from Stripe:** Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.
      */
     allowed_countries: string[];
   } | null;

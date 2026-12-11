@@ -4,7 +4,7 @@ export interface ApiKey {
   /** String representing the object's type. */
   object: 'api_key';
   /**
-   * Unix timestamp in seconds when the API key was created
+   * Unix timestamp in seconds when the API key was created.
    * @timestamp
    */
   created: number;
@@ -32,7 +32,7 @@ export interface ApiKey {
    */
   account: string;
   /**
-   * Unix timestamp in seconds when the API key was last used, or null if never used
+   * Unix timestamp in seconds when the API key was last used, or null if never used.
    * @timestamp
    */
   last_used: number | null;
@@ -64,8 +64,8 @@ export interface ApiKey {
  * Contains both the stored ApiKey object and the plaintext token (shown only once).
  */
 export interface ApiKeyCreateResult {
-  /** The API key object (with hashed token) stored in the database */
+  /** The API key object (with hashed token) stored in the database. */
   api_key: ApiKey;
-  /** The plaintext token - only available at creation time, not stored */
+  /** The plaintext token - only available at creation time, not stored. */
   plaintext_token: string;
 }

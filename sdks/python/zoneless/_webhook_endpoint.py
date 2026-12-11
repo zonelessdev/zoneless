@@ -12,7 +12,7 @@ class WebhookEndpoint(ZonelessObject):
     """
     Webhook endpoint configuration. Platforms can create multiple webhook endpoints to receive events.
     
-    Related guide: [Setting up webhooks](https://docs.stripe.com/webhooks/configure)
+    Related guide: [Webhooks](https://docs.zoneless.com/webhooks).
     """
     OBJECT_NAME: ClassVar[Literal["webhook_endpoint"]] = "webhook_endpoint"
     id: str

@@ -806,7 +806,7 @@ export const SUBSCRIPTIONS_PAGES: DocPage[] = [
                       'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                     nullable: true,
                     enumNote:
-                      '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                      '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                   },
                 ],
               },

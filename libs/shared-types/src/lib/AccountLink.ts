@@ -42,29 +42,29 @@ export type AccountLinkType = 'account_onboarding' | 'account_update';
  * @internal
  */
 export interface AccountLinkRecord extends AccountLink {
-  /** Internal unique identifier for storage */
+  /** Internal unique identifier for storage. */
   id: string;
 
-  /** Token used to authenticate the link (embedded in URL) */
+  /** Token used to authenticate the link (embedded in URL). */
   token: string;
 
-  /** The account this link was created for */
+  /** The account this link was created for. */
   account: string;
 
-  /** The type of account link */
+  /** The type of account link. */
   type: AccountLinkType;
 
-  /** URL to redirect to if link is expired or invalid, if one was given */
+  /** URL to redirect to if link is expired or invalid, if one was given. */
   refresh_url: string | null;
 
-  /** URL to redirect to when user completes or leaves the flow, if one was given */
+  /** URL to redirect to when user completes or leaves the flow, if one was given. */
   return_url: string | null;
 
-  /** Whether this link has been used */
+  /** Whether this link has been used. */
   consumed: boolean;
 
   /**
-   * Unix timestamp in seconds when the link was consumed
+   * Unix timestamp in seconds when the link was consumed.
    * @timestamp
    */
   consumed_at?: number;

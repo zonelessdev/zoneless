@@ -8,9 +8,9 @@
 export type SettlementRail = 'simulated' | 'onchain';
 
 export interface AppConfig {
-  /** MongoDB connection string */
+  /** MongoDB connection string. */
   mongodbUri: string;
-  /** Dashboard URL (e.g., http://localhost:4200 or https://dashboard.zoneless.com) */
+  /** Dashboard URL (e.g., http://localhost:4200 or https://dashboard.zoneless.com). */
   dashboardUrl: string;
   /**
    * Hosted checkout URL origin (e.g., https://checkout.zoneless.com).
@@ -30,7 +30,7 @@ export interface AppConfig {
    * Use GetJwtSecret() and GetEncryptionKey() to access derived keys.
    */
   appSecret: string;
-  /** True if running in live mode, false for test mode (from LIVEMODE env var) */
+  /** True if running in live mode, false for test mode (from LIVEMODE env var). */
   livemode: boolean;
   /**
    * How test mode settles money. Live mode is always `onchain`.
@@ -45,12 +45,12 @@ export interface AppConfig {
  * Purpose-specific keys (JWT, encryption) are derived from this via HKDF.
  */
 export interface AppSecrets {
-  /** Singleton identifier */
+  /** Singleton identifier. */
   id: 'app_secrets';
   object: 'app_secrets';
-  /** Master application secret (auto-generated if not in env) */
+  /** Master application secret (auto-generated if not in env). */
   app_secret: string;
-  /** Unix timestamp when secret was created */
+  /** Unix timestamp when secret was created. */
   created: number;
 }
 
@@ -61,17 +61,17 @@ export interface AppSecrets {
  */
 export interface PublicConfig {
   object: 'config';
-  /** Platform display name */
+  /** Platform display name. */
   platform_name: string;
-  /** URL to the platform logo image (empty string if not set) */
+  /** URL to the platform logo image (empty string if not set). */
   platform_logo_url: string;
-  /** URL to the platform's Terms of Service page (empty string if not set) */
+  /** URL to the platform's Terms of Service page (empty string if not set). */
   terms_url: string;
-  /** URL to the platform's Privacy Policy page (empty string if not set) */
+  /** URL to the platform's Privacy Policy page (empty string if not set). */
   privacy_url: string;
-  /** True if running in live mode, false for test mode */
+  /** True if running in live mode, false for test mode. */
   livemode: boolean;
-  /** How this instance settles money: fake funds vs a real chain */
+  /** How this instance settles money: fake funds vs a real chain. */
   settlement: SettlementRail;
 }
 
@@ -81,13 +81,13 @@ export interface PublicConfig {
  */
 export interface SetupStatus {
   object: 'setup_status';
-  /** Whether setup is available (true = can create new platform) */
+  /** Whether setup is available (true = can create new platform). */
   needs_setup: boolean;
-  /** Whether a Solana wallet has been configured (for platforms) */
+  /** Whether a Solana wallet has been configured (for platforms). */
   has_wallet: boolean;
-  /** Whether the authenticated user is a connected account (should redirect away from setup) */
+  /** Whether the authenticated user is a connected account (should redirect away from setup). */
   is_connected_account?: boolean;
-  /** True when the instance is operator-managed (public setup is disabled) */
+  /** True when the instance is operator-managed (public setup is disabled). */
   operator_mode?: boolean;
 }
 
@@ -97,19 +97,19 @@ export interface SetupStatus {
  * Wallet is generated in the browser - only the public key is sent to the API.
  */
 export interface SetupRequest {
-  /** Platform display name */
+  /** Platform display name. */
   platform_name: string;
-  /** URL to the platform logo image (optional) */
+  /** URL to the platform logo image (optional). */
   platform_logo_url?: string;
-  /** URL to the platform's Terms of Service page (optional) */
+  /** URL to the platform's Terms of Service page (optional). */
   terms_url?: string;
-  /** URL to the platform's Privacy Policy page (optional) */
+  /** URL to the platform's Privacy Policy page (optional). */
   privacy_url?: string;
-  /** Platform website URL (optional) */
+  /** Platform website URL (optional). */
   platform_url?: string;
-  /** Country code for the platform (optional, defaults to 'US') */
+  /** Country code for the platform (optional, defaults to 'US'). */
   country?: string;
-  /** Solana wallet public key (required - generated in browser or existing wallet) */
+  /** Solana wallet public key (required - generated in browser or existing wallet). */
   solana_public_key: string;
   /**
    * Opt into anonymous usage telemetry (default false).
@@ -119,19 +119,19 @@ export interface SetupRequest {
 }
 
 /**
- * Response from POST /v1/setup (shown once!)
+ * Response from POST /v1/setup (shown once!).
  */
 export interface SetupResponse {
   object: 'setup_response';
-  /** Whether setup was successful */
+  /** Whether setup was successful. */
   success: boolean;
-  /** The generated API key (only shown once!) */
+  /** The generated API key (only shown once!). */
   api_key: string;
-  /** The platform account ID */
+  /** The platform account ID. */
   platform_account_id: string;
-  /** The Solana wallet public key */
+  /** The Solana wallet public key. */
   solana_public_key: string;
-  /** JWT token for immediate dashboard access */
+  /** JWT token for immediate dashboard access. */
   login_token: string;
 }
 
@@ -141,12 +141,12 @@ export interface SetupResponse {
  */
 export interface DepositInfo {
   object: 'deposit_info';
-  /** The Solana wallet address to send USDC to */
+  /** The Solana wallet address to send USDC to. */
   wallet_address: string;
-  /** The network to use */
+  /** The network to use. */
   network: 'solana';
-  /** The currency to send */
+  /** The currency to send. */
   currency: 'usdc';
-  /** URL to view the wallet on a blockchain explorer */
+  /** URL to view the wallet on a blockchain explorer. */
   explorer_url: string;
 }

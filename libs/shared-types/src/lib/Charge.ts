@@ -126,9 +126,9 @@ export interface ChargePaymentMethodDetailsCrypto {
 }
 
 /**
- * Details about the payment method at the time of the transaction.
- * Crypto is typed for Zoneless; traditional Stripe payment method hashes are opaque stubs
- * so Stripe API consumers can keep field access without lint errors.
+ * Details about the payment method at the time of the transaction. Only
+ * `crypto` is ever set. The object has a field for each of Stripe's other
+ * payment methods, so that code written for Stripe reads them without errors.
  */
 export interface ChargePaymentMethodDetails {
   /**

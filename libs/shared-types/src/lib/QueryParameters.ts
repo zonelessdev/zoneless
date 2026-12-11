@@ -7,7 +7,7 @@ export enum QueryOperators {
   '!=' = '!=',
   'in' = 'in',
   'not-in' = 'not-in',
-  /** Field existence check — value should be boolean */
+  /** Field existence check — value should be boolean. */
   exists = 'exists',
 }
 

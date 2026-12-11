@@ -31,25 +31,25 @@ class Person(ZonelessObject):
         class Alternative(ZonelessObject):
             alternative_fields_due: List[str]
             """
-            Fields that can be provided to resolve all fields in original_fields_due
+            Fields that can be provided to resolve all fields in original_fields_due.
             """
             original_fields_due: List[str]
             """
-            Fields that are due and can be resolved by providing all fields in alternative_fields_due
+            Fields that are due and can be resolved by providing all fields in alternative_fields_due.
             """
 
         class Error(ZonelessObject):
             code: str
             """
-            The code for the type of error
+            The code for the type of error.
             """
             reason: str
             """
-            An informative message that indicates the error type and provides additional details
+            An informative message that indicates the error type and provides additional details.
             """
             requirement: str
             """
-            The specific user onboarding requirement field that needs to be resolved
+            The specific user onboarding requirement field that needs to be resolved.
             """
 
         alternatives: Optional[List[Alternative]]
@@ -116,25 +116,25 @@ class Person(ZonelessObject):
         class Alternative(ZonelessObject):
             alternative_fields_due: List[str]
             """
-            Fields that can be provided to resolve all fields in original_fields_due
+            Fields that can be provided to resolve all fields in original_fields_due.
             """
             original_fields_due: List[str]
             """
-            Fields that are due and can be resolved by providing all fields in alternative_fields_due
+            Fields that are due and can be resolved by providing all fields in alternative_fields_due.
             """
 
         class Error(ZonelessObject):
             code: str
             """
-            The code for the type of error
+            The code for the type of error.
             """
             reason: str
             """
-            An informative message that indicates the error type and provides additional details
+            An informative message that indicates the error type and provides additional details.
             """
             requirement: str
             """
-            The specific user onboarding requirement field that needs to be resolved
+            The specific user onboarding requirement field that needs to be resolved.
             """
 
         alternatives: Optional[List[Alternative]]

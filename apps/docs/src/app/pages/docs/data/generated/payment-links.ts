@@ -485,7 +485,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                                   'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                                 nullable: true,
                                 enumNote:
-                                  '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                                  '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                               },
                             ],
                           },
@@ -583,8 +583,6 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 type: 'timestamp',
                 description:
                   '<strong>Zoneless extension:</strong> Time at which the object was created. Measured in seconds since the Unix epoch.',
-                enumNote:
-                  "Not documented on Stripe's Payment Link object; stored for list pagination.",
               },
               {
                 name: 'application',
@@ -1135,8 +1133,6 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 description:
                   'The optional items presented to the customer at checkout.',
                 nullable: true,
-                enumNote:
-                  'Stripe does not publicly document the nested shape of this field.',
               },
               {
                 name: 'payment_intent_data',
@@ -1309,7 +1305,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                     description:
                       'Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.',
                     enumNote:
-                      'Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.',
+                      '<strong>Difference from Stripe:</strong> Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.',
                   },
                 ],
               },
@@ -4098,7 +4094,7 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                           'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                         nullable: true,
                         enumNote:
-                          '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                          '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                       },
                     ],
                   },

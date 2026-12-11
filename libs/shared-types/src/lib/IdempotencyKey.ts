@@ -13,12 +13,12 @@ export interface IdempotencyKey {
   /** Body of the saved response. */
   responseBody?: unknown;
   /**
-   * Unix timestamp in seconds when the idempotency key was created
+   * Unix timestamp in seconds when the idempotency key was created.
    * @timestamp
    */
   createdAt: number;
   /**
-   * Unix timestamp in seconds when processing completed
+   * Unix timestamp in seconds when processing completed.
    * @timestamp
    */
   completedAt?: number;

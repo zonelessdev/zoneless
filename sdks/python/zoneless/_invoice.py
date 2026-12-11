@@ -143,7 +143,7 @@ class Invoice(ZonelessObject):
         """
         The type of the tax ID (e.g. `us_ein`, `eu_vat`).
         
-        **Difference from Stripe:** Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.
+        **Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.
         """
         value: Optional[str]
         """
@@ -607,8 +607,6 @@ class Invoice(ZonelessObject):
     customer_tax_ids: Optional[List[CustomerTaxId]]
     """
     The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.
-    
-    Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.
     """
     default_payment_method: Optional[str]
     """

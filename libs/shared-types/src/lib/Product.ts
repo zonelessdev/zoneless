@@ -80,10 +80,10 @@ export interface MarketingFeature {
  * Deleted product response object.
  */
 export interface ProductDeleted {
-  /** Unique identifier for the object */
+  /** Unique identifier for the object. */
   id: string;
-  /** String representing the object's type */
+  /** String representing the object's type. */
   object: 'product';
-  /** Always true for a deleted object */
+  /** Always true for a deleted object. */
   deleted: true;
 }

@@ -255,12 +255,28 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         name: 'payer',
                         type: 'enum',
                         description:
-                          'A value indicating the responsible payer of fees. - account: The account is responsible for paying Zoneless fees - application: The Connect application is responsible for Zoneless fees - application_custom: The application is responsible for fees matching Custom account behavior - application_express: The application is responsible for fees matching Express account behavior',
+                          'A value indicating the responsible payer of fees.',
                         enumValues: [
-                          'account',
-                          'application',
-                          'application_custom',
-                          'application_express',
+                          {
+                            value: 'account',
+                            description:
+                              'The account is responsible for paying Zoneless fees.',
+                          },
+                          {
+                            value: 'application',
+                            description:
+                              'The Connect application is responsible for Zoneless fees.',
+                          },
+                          {
+                            value: 'application_custom',
+                            description:
+                              'The application is responsible for fees matching Custom account behavior.',
+                          },
+                          {
+                            value: 'application_express',
+                            description:
+                              'The application is responsible for fees matching Express account behavior.',
+                          },
                         ],
                       },
                     ],
@@ -275,7 +291,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         name: 'payments',
                         type: 'enum',
                         description:
-                          'A value indicating who is liable for losses',
+                          'A value indicating who is liable for losses.',
                         enumValues: [
                           'application',
                           {
@@ -809,14 +825,14 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                       {
                         name: 'provider',
                         type: 'enum',
-                        description: 'Active identity verification provider',
+                        description: 'Active identity verification provider.',
                         nullable: true,
                       },
                       {
                         name: 'didit',
                         type: 'object',
                         description:
-                          'Didit BYO credentials (api_key / webhook_secret are write-only)',
+                          'Didit BYO credentials (api_key / webhook_secret are write-only).',
                         nullable: true,
                         children: [
                           {
@@ -830,7 +846,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                             name: 'workflow_id',
                             type: 'string',
                             description:
-                              'Didit KYC workflow ID used for individual verification sessions',
+                              'Didit KYC workflow ID used for individual verification sessions.',
                             nullable: true,
                           },
                           {
@@ -865,7 +881,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                         name: 'rules',
                         type: 'object',
                         description:
-                          'Rules that promote IDV requirements onto connected accounts',
+                          'Rules that promote IDV requirements onto connected accounts.',
                         nullable: true,
                         children: [
                           {
@@ -886,13 +902,13 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                                 name: 'countries',
                                 type: 'array of strings',
                                 description:
-                                  'ISO 3166-1 alpha-2 country codes this override applies to',
+                                  'ISO 3166-1 alpha-2 country codes this override applies to.',
                               },
                               {
                                 name: 'payout_volume_threshold_cents',
                                 type: 'integer',
                                 description:
-                                  'Lifetime paid payout volume (cents) that promotes document IDV',
+                                  'Lifetime paid payout volume (cents) that promotes document IDV.',
                               },
                             ],
                           },
@@ -994,7 +1010,7 @@ export const ACCOUNTS_PAGES: DocPage[] = [
                     name: 'disabled',
                     type: 'boolean',
                     description:
-                      'True if the instance operator has disabled this platform',
+                      'True if the instance operator has disabled this platform.',
                   },
                 ],
               },

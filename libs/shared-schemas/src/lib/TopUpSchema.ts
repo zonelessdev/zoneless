@@ -75,17 +75,17 @@ export type UpdateTopUpInput = z.infer<typeof UpdateTopUpSchema>;
  * Matches Stripe's GET /v1/topups endpoint.
  */
 export const ListTopUpsQuerySchema = z.object({
-  /** Number of results to return (1-100, default: 10) */
+  /** Number of results to return (1-100, default: 10). */
   limit: z
     .string()
     .transform((val) => parseInt(val, 10))
     .pipe(z.number().int().min(1).max(100))
     .optional(),
-  /** Cursor for forward pagination */
+  /** Cursor for forward pagination. */
   starting_after: z.string().optional(),
-  /** Cursor for backward pagination */
+  /** Cursor for backward pagination. */
   ending_before: z.string().optional(),
-  /** Filter by status */
+  /** Filter by status. */
   status: z
     .enum(['canceled', 'failed', 'pending', 'reversed', 'succeeded'])
     .optional(),

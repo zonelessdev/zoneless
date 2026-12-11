@@ -170,7 +170,7 @@ export const PRICES_PAGES: DocPage[] = [
                     name: 'meter',
                     type: 'string',
                     description:
-                      'The meter tracking the usage of a metered price',
+                      'The meter tracking the usage of a metered price.',
                     nullable: true,
                   },
                 ],
@@ -179,7 +179,7 @@ export const PRICES_PAGES: DocPage[] = [
                 name: 'tax_behavior',
                 type: 'enum',
                 description:
-                  'Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of <code>inclusive</code>, <code>exclusive</code>, or <code>unspecified</code>. Once specified as either <code>inclusive</code> or <code>exclusive</code>, it cannot be changed.',
+                  'Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of <code>inclusive</code>, <code>exclusive</code>, or <code>unspecified</code>. Once specified as either <code>inclusive</code> or <code>exclusive</code>, it cannot be changed.',
                 nullable: true,
                 enumValues: [
                   {
@@ -296,7 +296,7 @@ export const PRICES_PAGES: DocPage[] = [
                     name: 'tax_behavior',
                     type: 'enum',
                     description:
-                      'Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.',
+                      'Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.',
                     nullable: true,
                     enumValues: ['exclusive', 'inclusive', 'unspecified'],
                   },
@@ -484,7 +484,7 @@ export const PRICES_PAGES: DocPage[] = [
                     name: 'round',
                     type: 'enum',
                     description:
-                      'After division, either round the result <code>up</code> or <code>down</code>',
+                      'After division, either round the result <code>up</code> or <code>down</code>.',
                     enumValues: [
                       { value: 'up', description: 'Round up after division.' },
                       {

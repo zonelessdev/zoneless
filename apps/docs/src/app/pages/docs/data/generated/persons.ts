@@ -216,13 +216,13 @@ export const PERSONS_PAGES: DocPage[] = [
                         name: 'alternative_fields_due',
                         type: 'array of strings',
                         description:
-                          'Fields that can be provided to resolve all fields in original_fields_due',
+                          'Fields that can be provided to resolve all fields in original_fields_due.',
                       },
                       {
                         name: 'original_fields_due',
                         type: 'array of strings',
                         description:
-                          'Fields that are due and can be resolved by providing all fields in alternative_fields_due',
+                          'Fields that are due and can be resolved by providing all fields in alternative_fields_due.',
                       },
                     ],
                   },
@@ -241,19 +241,19 @@ export const PERSONS_PAGES: DocPage[] = [
                       {
                         name: 'code',
                         type: 'string',
-                        description: 'The code for the type of error',
+                        description: 'The code for the type of error.',
                       },
                       {
                         name: 'reason',
                         type: 'string',
                         description:
-                          'An informative message that indicates the error type and provides additional details',
+                          'An informative message that indicates the error type and provides additional details.',
                       },
                       {
                         name: 'requirement',
                         type: 'string',
                         description:
-                          'The specific user onboarding requirement field that needs to be resolved',
+                          'The specific user onboarding requirement field that needs to be resolved.',
                       },
                     ],
                   },
@@ -383,13 +383,13 @@ export const PERSONS_PAGES: DocPage[] = [
                         name: 'alternative_fields_due',
                         type: 'array of strings',
                         description:
-                          'Fields that can be provided to resolve all fields in original_fields_due',
+                          'Fields that can be provided to resolve all fields in original_fields_due.',
                       },
                       {
                         name: 'original_fields_due',
                         type: 'array of strings',
                         description:
-                          'Fields that are due and can be resolved by providing all fields in alternative_fields_due',
+                          'Fields that are due and can be resolved by providing all fields in alternative_fields_due.',
                       },
                     ],
                   },
@@ -408,19 +408,19 @@ export const PERSONS_PAGES: DocPage[] = [
                       {
                         name: 'code',
                         type: 'string',
-                        description: 'The code for the type of error',
+                        description: 'The code for the type of error.',
                       },
                       {
                         name: 'reason',
                         type: 'string',
                         description:
-                          'An informative message that indicates the error type and provides additional details',
+                          'An informative message that indicates the error type and provides additional details.',
                       },
                       {
                         name: 'requirement',
                         type: 'string',
                         description:
-                          'The specific user onboarding requirement field that needs to be resolved',
+                          'The specific user onboarding requirement field that needs to be resolved.',
                       },
                     ],
                   },

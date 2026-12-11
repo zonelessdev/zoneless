@@ -189,61 +189,61 @@ export const TRANSFERS_PAGES: DocPage[] = [
                       {
                         name: 'id',
                         type: 'string',
-                        description: 'Unique identifier for the object',
+                        description: 'Unique identifier for the object.',
                       },
                       {
                         name: 'object',
                         type: 'string',
-                        description: "String representing the object's type",
+                        description: "String representing the object's type.",
                       },
                       {
                         name: 'amount',
                         type: 'integer',
-                        description: 'Amount reversed, in cents',
+                        description: 'Amount reversed, in cents.',
                       },
                       {
                         name: 'balance_transaction',
                         type: 'string',
                         description:
-                          'Balance transaction that describes the impact on your account balance',
+                          'Balance transaction that describes the impact on your account balance.',
                         nullable: true,
                       },
                       {
                         name: 'created',
                         type: 'timestamp',
                         description:
-                          'Time at which the object was created. Measured in seconds since the Unix epoch',
+                          'Time at which the object was created. Measured in seconds since the Unix epoch.',
                       },
                       {
                         name: 'currency',
                         type: 'string',
                         description:
-                          'Three-letter ISO currency code, in lowercase',
+                          'Three-letter ISO currency code, in lowercase.',
                       },
                       {
                         name: 'destination_payment_refund',
                         type: 'string',
                         description:
-                          'Linked payment refund for the transfer reversal',
+                          'Linked payment refund for the transfer reversal.',
                         nullable: true,
                       },
                       {
                         name: 'metadata',
                         type: 'object',
                         description:
-                          'Set of key-value pairs for storing additional information',
+                          'Set of key-value pairs for storing additional information.',
                       },
                       {
                         name: 'source_refund',
                         type: 'string',
                         description:
-                          'ID of the refund responsible for the transfer reversal',
+                          'ID of the refund responsible for the transfer reversal.',
                         nullable: true,
                       },
                       {
                         name: 'transfer',
                         type: 'string',
-                        description: 'ID of the transfer that was reversed',
+                        description: 'ID of the transfer that was reversed.',
                       },
                     ],
                   },

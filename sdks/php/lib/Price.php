@@ -24,7 +24,7 @@ namespace Zoneless;
  * @property \Zoneless\Product|string $product The ID of the product this price is associated with.
  * @property null|\Zoneless\ZonelessObject $recurring The recurring components of a price such as interval and usage_type.
  * @property null|string $subscription_plan_pda Solana subscriptions program plan PDA for this recurring price. Set by the API when the on-chain plan is created; not customer-editable. Null for one-time prices or before plan creation succeeds.
- * @property null|string $tax_behavior Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+ * @property null|string $tax_behavior Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
  * @property null|\Zoneless\ZonelessObject[] $tiers Each element represents a pricing tier. This parameter requires billing_scheme to be set to tiered. See also the documentation for billing_scheme.
  * @property null|string $tiers_mode Defines if the tiering price should be `graduated` or `volume` based. In volume-based tiering, the maximum quantity within a period determines the per unit price. In graduated tiering, pricing can change as the quantity grows.
  * @property null|\Zoneless\ZonelessObject $transform_quantity Apply a transformation to the reported usage or set quantity before computing the amount billed. Cannot be combined with tiers.

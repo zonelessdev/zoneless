@@ -22,29 +22,29 @@ class PayoutBatchBuildResponse(ZonelessObject):
     """
     unsigned_transaction: str
     """
-    Base64-encoded unsigned Solana transaction
+    Base64-encoded unsigned Solana transaction.
     """
     estimated_fee_lamports: int
     """
-    Estimated transaction fee in lamports
+    Estimated transaction fee in lamports.
     """
     blockhash: str
     """
-    Blockhash used for the transaction
+    Blockhash used for the transaction.
     """
     last_valid_block_height: int
     """
-    Block height after which the transaction expires
+    Block height after which the transaction expires.
     """
     payouts: List["Payout"]
     """
-    Array of payout objects included in the transaction
+    Array of payout objects included in the transaction.
     """
     total_amount: int
     """
-    Total amount in cents being paid out
+    Total amount in cents being paid out.
     """
     recipients_count: int
     """
-    Number of recipients in the transaction
+    Number of recipients in the transaction.
     """

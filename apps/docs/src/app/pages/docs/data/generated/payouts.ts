@@ -984,40 +984,41 @@ export const PAYOUTS_PAGES: DocPage[] = [
               {
                 name: 'unsigned_transaction',
                 type: 'string',
-                description: 'Base64-encoded unsigned Solana transaction',
+                description: 'Base64-encoded unsigned Solana transaction.',
               },
               {
                 name: 'estimated_fee_lamports',
                 type: 'integer',
-                description: 'Estimated transaction fee in lamports',
+                description: 'Estimated transaction fee in lamports.',
               },
               {
                 name: 'blockhash',
                 type: 'string',
-                description: 'Blockhash used for the transaction',
+                description: 'Blockhash used for the transaction.',
               },
               {
                 name: 'last_valid_block_height',
                 type: 'integer',
-                description: 'Block height after which the transaction expires',
+                description:
+                  'Block height after which the transaction expires.',
               },
               {
                 name: 'payouts',
                 type: 'array of objects',
                 description:
-                  'Array of payout objects included in the transaction',
+                  'Array of payout objects included in the transaction.',
                 enumNote:
                   'See the <a href="/payouts/object">Payout object</a>.',
               },
               {
                 name: 'total_amount',
                 type: 'integer',
-                description: 'Total amount in cents being paid out',
+                description: 'Total amount in cents being paid out.',
               },
               {
                 name: 'recipients_count',
                 type: 'integer',
-                description: 'Number of recipients in the transaction',
+                description: 'Number of recipients in the transaction.',
               },
             ],
           },
@@ -1137,30 +1138,30 @@ export const PAYOUTS_PAGES: DocPage[] = [
               {
                 name: 'signature',
                 type: 'string',
-                description: 'Transaction signature on Solana',
+                description: 'Transaction signature on Solana.',
               },
               {
                 name: 'status',
                 type: 'enum',
-                description: "Status of the broadcast: 'paid' or 'failed'",
+                description: "Status of the broadcast: 'paid' or 'failed'.",
                 enumValues: ['paid', 'failed'],
               },
               {
                 name: 'viewer_url',
                 type: 'string',
-                description: 'URL to view the transaction on Solana Explorer',
+                description: 'URL to view the transaction on Solana Explorer.',
               },
               {
                 name: 'payouts',
                 type: 'array of objects',
-                description: 'Array of updated payout objects',
+                description: 'Array of updated payout objects.',
                 enumNote:
                   'See the <a href="/payouts/object">Payout object</a>.',
               },
               {
                 name: 'failure_message',
                 type: 'string',
-                description: 'Error message if the transaction failed',
+                description: 'Error message if the transaction failed.',
               },
             ],
           },

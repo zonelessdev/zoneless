@@ -1178,8 +1178,6 @@ export const INVOICES_PAGES: DocPage[] = [
                 description:
                   "The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as <code>customer.tax_ids</code>. Once finalized, it is no longer updated.",
                 nullable: true,
-                enumNote:
-                  'Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.',
                 children: [
                   {
                     name: 'type',
@@ -1187,7 +1185,7 @@ export const INVOICES_PAGES: DocPage[] = [
                     description:
                       'The type of the tax ID (e.g. <code>us_ein</code>, <code>eu_vat</code>).',
                     enumNote:
-                      '<strong>Difference from Stripe:</strong> Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.',
+                      '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.',
                   },
                   {
                     name: 'value',
@@ -1304,7 +1302,7 @@ export const INVOICES_PAGES: DocPage[] = [
                       'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                     nullable: true,
                     enumNote:
-                      '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                      '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                   },
                 ],
               },
@@ -1990,7 +1988,7 @@ export const INVOICES_PAGES: DocPage[] = [
                               'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                             nullable: true,
                             enumNote:
-                              '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                              '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                           },
                         ],
                       },

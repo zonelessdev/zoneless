@@ -138,7 +138,7 @@ export interface Account {
  * @zoneless_extension
  */
 export interface AccountManaged {
-  /** True if the instance operator has disabled this platform */
+  /** True if the instance operator has disabled this platform. */
   disabled: boolean;
 }
 
@@ -208,10 +208,10 @@ export interface AccountController {
   fees?: {
     /**
      * A value indicating the responsible payer of fees.
-     * - account: The account is responsible for paying Zoneless fees
-     * - application: The Connect application is responsible for Zoneless fees
-     * - application_custom: The application is responsible for fees matching Custom account behavior
-     * - application_express: The application is responsible for fees matching Express account behavior
+     * @value account The account is responsible for paying Zoneless fees.
+     * @value application The Connect application is responsible for Zoneless fees.
+     * @value application_custom The application is responsible for fees matching Custom account behavior.
+     * @value application_express The application is responsible for fees matching Express account behavior.
      */
     payer:
       | 'account'
@@ -225,7 +225,7 @@ export interface AccountController {
    */
   losses?: {
     /**
-     * A value indicating who is liable for losses
+     * A value indicating who is liable for losses.
      * @zoneless_extension_value zoneless
      */
     payments: 'application' | 'zoneless';
@@ -390,13 +390,13 @@ export interface AccountSettings {
  * @zoneless_extension
  */
 export interface AccountIdentitySettings {
-  /** Active identity verification provider */
+  /** Active identity verification provider. */
   provider?: 'didit' | null;
 
-  /** Didit BYO credentials (api_key / webhook_secret are write-only) */
+  /** Didit BYO credentials (api_key / webhook_secret are write-only). */
   didit?: AccountIdentityDiditSettings | null;
 
-  /** Rules that promote IDV requirements onto connected accounts */
+  /** Rules that promote IDV requirements onto connected accounts. */
   rules?: AccountIdentityRulesSettings | null;
 }
 
@@ -407,7 +407,7 @@ export interface AccountIdentityDiditSettings {
    */
   api_key?: string | null;
 
-  /** Didit KYC workflow ID used for individual verification sessions */
+  /** Didit KYC workflow ID used for individual verification sessions. */
   workflow_id?: string | null;
 
   /**
@@ -452,11 +452,11 @@ export interface AccountIdentityRulesSettings {
 }
 
 export interface AccountIdentityCountryThreshold {
-  /** ISO 3166-1 alpha-2 country codes this override applies to */
+  /** ISO 3166-1 alpha-2 country codes this override applies to. */
   countries: string[];
 
   /**
-   * Lifetime paid payout volume (cents) that promotes document IDV
+   * Lifetime paid payout volume (cents) that promotes document IDV.
    * @integer
    */
   payout_volume_threshold_cents: number;
