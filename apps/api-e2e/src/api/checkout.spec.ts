@@ -219,6 +219,25 @@ describe('Completing a session with the test helper', () => {
 
     expect(completed.payment_status).toBe('paid');
   });
+
+  it('puts the customer the session creates on its payment intent and its charge', async () => {
+    const session = await CreateSession({
+      customer_email: 'noor.haddad@example.com',
+      customer_creation: 'always',
+    });
+
+    const completed = await Complete(session);
+
+    const { data: paymentIntent } = await platform.api.get(
+      `/payment_intents/${completed.payment_intent}`
+    );
+    const { data: charge } = await platform.api.get(
+      `/charges/${paymentIntent.latest_charge}`
+    );
+    expect(completed.customer).toMatch(/^cus_z_/);
+    expect(paymentIntent.customer).toBe(completed.customer);
+    expect(charge.customer).toBe(completed.customer);
+  });
 });
 
 describe('Paying an invoice', () => {

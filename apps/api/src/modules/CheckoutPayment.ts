@@ -603,27 +603,27 @@ export class CheckoutPaymentModule {
 
     await this.ClaimTransaction(signature, session.id);
 
+    // The customer comes first, so that the charge and the payment intent
+    // carry it. A payment that was verified has the address of its payer.
+    const customer =
+      this.ShouldCreateCheckoutCustomer(session) && verification.payer_address
+        ? await this.EnsureCheckoutCustomer(session, verification.payer_address)
+        : ExpandableId(session.customer);
+    const paidSession = { ...session, customer };
+
     // Stripe order: charge.succeeded → payment_intent.succeeded →
     // checkout.session.completed.
-    const charge = await this.CreateCheckoutCharge(session, {
+    const charge = await this.CreateCheckoutCharge(paidSession, {
       amount: verification.amount_cents,
       signature,
       payerAddress: verification.payer_address,
       outcome: 'succeeded',
     });
 
-    await this.MarkPaymentIntentSucceeded(session, {
+    await this.MarkPaymentIntentSucceeded(paidSession, {
       amountReceived: verification.amount_cents,
       latestCharge: charge?.id ?? null,
     });
-
-    // A payment that was verified has the address of its payer.
-    if (
-      this.ShouldCreateCheckoutCustomer(session) &&
-      verification.payer_address
-    ) {
-      await this.EnsureCheckoutCustomer(session, verification.payer_address);
-    }
 
     const completedSession =
       await this.checkoutSessionModule.CompleteCheckoutSession(session.id, {
@@ -1335,6 +1335,7 @@ export class CheckoutPaymentModule {
     await this.paymentIntentModule.MarkSucceeded(paymentIntentId, {
       amountReceived: details.amountReceived,
       latestCharge: details.latestCharge,
+      customer: ExpandableId(session.customer),
     });
   }
 
