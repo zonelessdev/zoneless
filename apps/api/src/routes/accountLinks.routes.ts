@@ -12,12 +12,7 @@ const router = express.Router();
 
 /**
  * POST /v1/account_links
- *
- * Creates an AccountLink object that includes a single-use Zoneless URL
- * that the platform can redirect their user to in order to take them
- * through the Connect Onboarding flow.
- *
- * @see https://docs.stripe.com/api/account_links/create
+ * Create an account link
  */
 router.post(
   '/',

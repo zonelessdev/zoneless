@@ -2,8 +2,6 @@
  * @fileOverview Charge routes
  *
  * Handles creating, retrieving, updating, listing, and capturing charges.
- *
- * @see https://docs.stripe.com/api/charges
  */
 
 import * as express from 'express';
@@ -53,7 +51,7 @@ RegisterExpansions('charge', {
 
 /**
  * POST /v1/charges
- * Create a new Charge.
+ * Create a charge
  */
 router.post(
   '/',
@@ -81,8 +79,7 @@ router.post(
 
 /**
  * POST /v1/charges/:id/capture
- * Capture an uncaptured Charge.
- * Registered before `/:id` so the path is not swallowed by the update route.
+ * Capture a charge
  */
 router.post(
   '/:id/capture',
@@ -112,7 +109,7 @@ router.post(
 
 /**
  * POST /v1/charges/:id
- * Update a Charge.
+ * Update a charge
  */
 router.post(
   '/:id',
@@ -141,7 +138,7 @@ router.post(
 
 /**
  * GET /v1/charges/:id
- * Retrieve a Charge.
+ * Retrieve a charge
  */
 router.get(
   '/:id',
@@ -160,7 +157,7 @@ router.get(
 
 /**
  * GET /v1/charges
- * Returns a list of Charges.
+ * List all charges
  */
 router.get(
   '/',

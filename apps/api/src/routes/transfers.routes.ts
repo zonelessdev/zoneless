@@ -3,8 +3,6 @@
  *
  * Handles creating, retrieving, updating, and listing transfers.
  * Transfers move funds between connected accounts as part of Connect.
- *
- * @see https://docs.stripe.com/api/transfers
  */
 
 import * as express from 'express';
@@ -110,10 +108,10 @@ const requireTransferReadAccess = AsyncHandler(
   }
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/transfers - Create a transfer
-// @see https://docs.stripe.com/api/transfers/create
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/transfers
+ * Create a transfer
+ */
 router.post(
   '/',
   RequirePlatform(),
@@ -181,10 +179,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/transfers/:id - Update a transfer
-// @see https://docs.stripe.com/api/transfers/update
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/transfers/:id
+ * Update a transfer
+ */
 router.post(
   '/:id',
   requireTransferOwnership,
@@ -202,10 +200,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/transfers/:id - Retrieve a transfer
-// @see https://docs.stripe.com/api/transfers/retrieve
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/transfers/:id
+ * Retrieve a transfer
+ */
 router.get(
   '/:id',
   requireTransferReadAccess,
@@ -215,10 +213,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/transfers - List all transfers
-// @see https://docs.stripe.com/api/transfers/list
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/transfers
+ * List all transfers
+ */
 router.get(
   '/',
   RequirePlatform(),

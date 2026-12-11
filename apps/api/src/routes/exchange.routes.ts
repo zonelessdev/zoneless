@@ -48,7 +48,10 @@ async function GetPlatformName(accountId: string): Promise<string> {
   );
 }
 
-// POST /v1/auth/exchange
+/**
+ * POST /v1/auth/exchange
+ * Exchange the token of an account link or a login link for a session
+ */
 router.post(
   '/exchange',
   RateLimiters.auth, // Stricter rate limit for auth endpoints
@@ -126,8 +129,10 @@ router.post(
   })
 );
 
-// POST /v1/auth/api-key
-// Allows platform to log in using their API key
+/**
+ * POST /v1/auth/api-key
+ * Log in to the dashboard with an API key
+ */
 router.post(
   '/api-key',
   RateLimiters.auth,

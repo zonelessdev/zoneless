@@ -31,7 +31,7 @@ RegisterExpansions('payment_link', {
 
 /**
  * POST /v1/payment_links
- * Create a payment link.
+ * Create a payment link
  */
 router.post(
   '/',
@@ -60,7 +60,7 @@ router.post(
 
 /**
  * GET /v1/payment_links/:id/line_items
- * List a payment link's line items.
+ * Retrieve a payment link's line items
  */
 router.get(
   '/:id/line_items',
@@ -90,7 +90,7 @@ router.get(
 
 /**
  * POST /v1/payment_links/:id
- * Update a payment link.
+ * Update a payment link
  */
 router.post(
   '/:id',
@@ -119,7 +119,7 @@ router.post(
 
 /**
  * GET /v1/payment_links/:id
- * Retrieve a payment link.
+ * Retrieve a payment link
  */
 router.get(
   '/:id',
@@ -136,7 +136,7 @@ router.get(
 
 /**
  * GET /v1/payment_links
- * List payment links.
+ * List all payment links
  */
 router.get(
   '/',

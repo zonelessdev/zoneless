@@ -30,7 +30,8 @@ function ParseBatchSize(body: unknown): number | undefined {
 }
 
 /**
- * POST /v1/billing/run — operator key (all platforms / optional filter).
+ * POST /v1/billing/run
+ * Run billing for every platform
  */
 router.post(
   '/run',
@@ -49,7 +50,8 @@ router.post(
 );
 
 /**
- * POST /v1/billing/run_for_platform — platform API key.
+ * POST /v1/billing/run_for_platform
+ * Run billing for your platform
  */
 router.post(
   '/run_for_platform',
@@ -71,6 +73,7 @@ router.post(
 
 /**
  * GET /v1/billing/monitor/status
+ * Retrieve monitor status
  */
 router.get(
   '/monitor/status',

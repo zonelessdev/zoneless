@@ -3,8 +3,6 @@
  *
  * Handles creating, retrieving, updating, listing, canceling, migrating, and
  * resuming subscriptions.
- *
- * @see https://docs.stripe.com/api/subscriptions
  */
 
 import * as express from 'express';
@@ -70,7 +68,7 @@ RegisterExpansions('subscription_item', {
 
 /**
  * POST /v1/subscriptions
- * Create a new subscription.
+ * Create a subscription
  */
 router.post(
   '/',
@@ -99,7 +97,7 @@ router.post(
 
 /**
  * POST /v1/subscriptions/:id/migrate
- * Upgrade billing_mode to flexible.
+ * Migrate a subscription
  */
 router.post(
   '/:id/migrate',
@@ -126,7 +124,7 @@ router.post(
 
 /**
  * POST /v1/subscriptions/:id/resume
- * Resume a paused subscription.
+ * Resume a subscription
  */
 router.post(
   '/:id/resume',
@@ -153,7 +151,7 @@ router.post(
 
 /**
  * GET /v1/subscriptions/:id
- * Retrieve a subscription.
+ * Retrieve a subscription
  */
 router.get(
   '/:id',
@@ -175,7 +173,7 @@ router.get(
 
 /**
  * POST /v1/subscriptions/:id
- * Update a subscription.
+ * Update a subscription
  */
 router.post(
   '/:id',
@@ -205,7 +203,7 @@ router.post(
 
 /**
  * DELETE /v1/subscriptions/:id
- * Cancel a subscription immediately.
+ * Cancel a subscription
  */
 router.delete(
   '/:id',
@@ -232,7 +230,7 @@ router.delete(
 
 /**
  * GET /v1/subscriptions
- * Returns a list of subscriptions.
+ * List all subscriptions
  */
 router.get(
   '/',

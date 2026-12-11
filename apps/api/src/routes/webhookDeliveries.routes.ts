@@ -34,6 +34,10 @@ async function RunRetryBatch(
   res.json({ object: 'webhook_delivery.batch', ...result });
 }
 
+/**
+ * POST /v1/webhook_deliveries/process
+ * Retry the webhook deliveries that are due, for every platform
+ */
 router.post(
   '/process',
   ValidateOperatorKey,
@@ -42,6 +46,10 @@ router.post(
   )
 );
 
+/**
+ * POST /v1/webhook_deliveries/process_for_platform
+ * Retry the webhook deliveries that are due, for your platform
+ */
 router.post(
   '/process_for_platform',
   ValidateApiKey,

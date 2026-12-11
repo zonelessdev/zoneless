@@ -3,8 +3,6 @@
  *
  * Top-ups represent incoming deposits to a platform's balance.
  * These endpoints match Stripe's TopUp API structure.
- *
- * @see https://docs.stripe.com/api/topups
  */
 
 import * as express from 'express';
@@ -34,12 +32,7 @@ RegisterExpansions('topup', {
 
 /**
  * POST /v1/topups/check-deposits
- * Check the blockchain for new incoming USDC deposits.
- * Platform-only endpoint. This is the recommended way to detect deposits
- * after a user sends funds, as it works reliably in multi-instance deployments.
- *
- * The endpoint checks the Solana blockchain for new USDC transfers to the
- * platform wallet and creates TopUp records for any new deposits found.
+ * Check for deposits
  */
 router.post(
   '/check-deposits',
@@ -68,9 +61,10 @@ router.post(
 
 /**
  * POST /v1/topups/poll
- * Manually trigger the TopUp monitor to poll for new deposits across all wallets.
- * Platform-only endpoint. Useful for testing or forcing an immediate check.
- * @deprecated Use POST /v1/topups/check-deposits instead for single-account checking.
+ * Poll every wallet for new deposits
+ *
+ * @deprecated Use POST /v1/topups/check-deposits, which checks the wallet of
+ * one platform.
  */
 router.post(
   '/poll',
@@ -95,8 +89,7 @@ router.post(
 
 /**
  * GET /v1/topups/monitor/status
- * Get the current status of the TopUp monitor.
- * Platform-only endpoint.
+ * Retrieve the status of the top-up monitor
  */
 router.get(
   '/monitor/status',
@@ -113,10 +106,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/topups - Create a top-up
-// @see https://docs.stripe.com/api/topups/create
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/topups
+ * Create a top-up
+ */
 router.post(
   '/',
   RequirePlatform(),
@@ -138,10 +131,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/topups - List all top-ups
-// @see https://docs.stripe.com/api/topups/list
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/topups
+ * List all top-ups
+ */
 router.get(
   '/',
   RequirePlatform(),
@@ -174,10 +167,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/topups/:id - Retrieve a top-up
-// @see https://docs.stripe.com/api/topups/retrieve
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/topups/:id
+ * Retrieve a top-up
+ */
 router.get(
   '/:id',
   RequirePlatform(),
@@ -191,10 +184,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/topups/:id - Update a top-up
-// @see https://docs.stripe.com/api/topups/update
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/topups/:id
+ * Update a top-up
+ */
 router.post(
   '/:id',
   RequirePlatform(),
@@ -220,10 +213,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/topups/:id/cancel - Cancel a top-up
-// @see https://docs.stripe.com/api/topups/cancel
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/topups/:id/cancel
+ * Cancel a top-up
+ */
 router.post(
   '/:id/cancel',
   RequirePlatform(),

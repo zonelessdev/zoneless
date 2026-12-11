@@ -23,20 +23,7 @@ RegisterExpansions('balance_transaction', {
 
 /**
  * GET /v1/balance_transactions
- *
- * Returns a list of transactions that have contributed to the account balance
- * (e.g., transfers, payouts, topups). The transactions are returned in sorted
- * order, with the most recent transactions appearing first.
- *
- * Query parameters:
- * - limit: Maximum number of items to return (1-100, default 10)
- * - starting_after: Cursor for pagination - returns items after this ID
- * - ending_before: Cursor for pagination - returns items before this ID
- * - created: Filter by created timestamp (supports created[gt], created[gte], etc.)
- * - type: Only returns transactions of the given type
- * - source: Only returns transactions associated with the given object
- * - currency: Only returns transactions in a certain currency
- * - payout: For automatic payouts only, only returns transactions that were paid out on the specified payout ID
+ * List all balance transactions
  */
 router.get(
   '/',
@@ -85,9 +72,7 @@ router.get(
 
 /**
  * GET /v1/balance_transactions/:id
- *
- * Retrieves the balance transaction with the given ID.
- * Platforms can access their connected accounts' transactions.
+ * Retrieve a balance transaction
  */
 router.get(
   '/:id',

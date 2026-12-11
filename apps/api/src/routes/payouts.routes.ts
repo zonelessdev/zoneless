@@ -48,23 +48,7 @@ declare global {
 
 /**
  * POST /v1/payouts
- * Create a payout to transfer funds from a connected account to an external wallet.
- *
- * Required parameters:
- * - amount: Amount in cents to payout
- *
- * Optional parameters:
- * - currency: Currency code (default: 'usdc')
- * - destination: External wallet ID (must belong to the connected account)
- * - description: Description for the payout
- * - method: 'standard' or 'instant' (default: 'instant')
- * - metadata: Key-value pairs to store with the payout
- * - statement_descriptor: String to display on recipient's statement (max 22 chars)
- *
- * Platform authentication is required. Use Zoneless-Account header
- * to specify the connected account to debit.
- *
- * @see https://docs.stripe.com/api/payouts/create
+ * Create a payout
  */
 router.post(
   '/',
@@ -121,22 +105,7 @@ router.post(
 
 /**
  * POST /v1/payouts/build
- * Build an unsigned batch payout transaction for multiple pending payouts.
- * This enables self-custodial payouts where the platform signs transactions locally.
- *
- * Required parameters:
- * - payouts: Array of payout IDs to include in the batch (max 10)
- *
- * Returns:
- * - unsigned_transaction: Base64-encoded unsigned transaction ready for signing
- * - estimated_fee_lamports: Estimated transaction fee in lamports
- * - blockhash: The blockhash used for the transaction
- * - last_valid_block_height: Block height after which the transaction expires
- * - payouts: Array of payout objects included in the transaction
- * - total_amount: Total amount in cents being paid out
- * - recipients_count: Number of recipients in the transaction
- *
- * Platform authentication is required.
+ * Build a payout batch
  */
 router.post(
   '/build',
@@ -168,22 +137,7 @@ router.post(
 
 /**
  * POST /v1/payouts/broadcast
- * Broadcast a signed batch payout transaction to the Solana network.
- * Updates all included payouts to 'paid' or 'failed' status based on the result.
- *
- * Required parameters:
- * - signed_transaction: Base64-encoded signed transaction
- * - payouts: Array of payout IDs included in the transaction
- *
- * Returns:
- * - signature: The transaction signature
- * - status: 'paid' or 'failed'
- * - viewer_url: URL to view the transaction on Solana Explorer
- * - payouts: Array of updated payout objects
- * - failure_message: Error message if the transaction failed
- *
- * Platform authentication is required.
- * Webhooks (payout.paid or payout.failed) are sent for each payout.
+ * Broadcast a payout batch
  */
 router.post(
   '/broadcast',
@@ -219,9 +173,7 @@ router.post(
 
 /**
  * POST /v1/payouts/:id
- * Update a payout's metadata.
- *
- * @see https://docs.stripe.com/api/payouts/update
+ * Update a payout
  */
 router.post(
   '/:id',
@@ -239,9 +191,7 @@ router.post(
 
 /**
  * POST /v1/payouts/:id/cancel
- * Cancel a pending payout and refund the account balance.
- *
- * @see https://docs.stripe.com/api/payouts/cancel
+ * Cancel a payout
  */
 router.post(
   '/:id/cancel',
@@ -264,9 +214,7 @@ router.post(
 
 /**
  * GET /v1/payouts/:id
- * Retrieve a single payout by ID.
- *
- * @see https://docs.stripe.com/api/payouts/retrieve
+ * Retrieve a payout
  */
 router.get(
   '/:id',
@@ -279,21 +227,7 @@ router.get(
 
 /**
  * GET /v1/payouts
- * List all payouts with optional filtering and pagination.
- *
- * For platforms: Lists payouts for all their connected accounts.
- * For connected accounts: Lists only their own payouts.
- *
- * Query parameters:
- * - limit: Number of results (1-100, default: 10)
- * - starting_after: Cursor for forward pagination
- * - ending_before: Cursor for backward pagination
- * - status: Filter by payout status (pending, in_transit, paid, failed, canceled)
- * - destination: Filter by destination external wallet ID
- * - created: Filter by creation timestamp
- * - arrival_date: Filter by expected arrival date
- *
- * @see https://docs.stripe.com/api/payouts/list
+ * List all payouts
  */
 router.get(
   '/',

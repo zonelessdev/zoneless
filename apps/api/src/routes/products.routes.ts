@@ -29,7 +29,7 @@ RegisterExpansions('product', {
 
 /**
  * POST /v1/products
- * Create a new product.
+ * Create a product
  */
 router.post(
   '/',
@@ -58,7 +58,7 @@ router.post(
 
 /**
  * POST /v1/products/:id
- * Update a product.
+ * Update a product
  */
 router.post(
   '/:id',
@@ -88,7 +88,7 @@ router.post(
 
 /**
  * GET /v1/products/:id
- * Retrieve a product.
+ * Retrieve a product
  */
 router.get(
   '/:id',
@@ -105,7 +105,7 @@ router.get(
 
 /**
  * DELETE /v1/products/:id
- * Delete a product.
+ * Delete a product
  */
 router.delete(
   '/:id',
@@ -129,7 +129,7 @@ router.delete(
 
 /**
  * GET /v1/products
- * Returns a list of products
+ * List all products
  */
 router.get(
   '/',

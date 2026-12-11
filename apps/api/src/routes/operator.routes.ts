@@ -82,9 +82,10 @@ async function GetPlatformOrThrow(accountId: string): Promise<AccountType> {
   return account;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/operator/platforms - Provision a new platform account
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/operator/platforms
+ * Provision a platform account
+ */
 router.post(
   '/platforms',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -107,9 +108,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/operator/platforms - List all platform accounts
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/operator/platforms
+ * List all platform accounts
+ */
 router.get(
   '/platforms',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -122,9 +124,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/operator/platforms/:id - Get a single platform account
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/operator/platforms/:id
+ * Retrieve a platform account
+ */
 router.get(
   '/platforms/:id',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -133,9 +136,10 @@ router.get(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/operator/platforms/:id/enable - Re-enable a disabled platform
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/operator/platforms/:id/enable
+ * Enable a disabled platform
+ */
 router.post(
   '/platforms/:id/enable',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -153,9 +157,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/operator/platforms/:id/disable - Disable a platform
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/operator/platforms/:id/disable
+ * Disable a platform
+ */
 router.post(
   '/platforms/:id/disable',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -173,9 +178,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/operator/platforms/:id/login_link - Mint a dashboard login link
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/operator/platforms/:id/login_link
+ * Create a dashboard login link for a platform
+ */
 router.post(
   '/platforms/:id/login_link',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -205,9 +211,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /v1/operator/platforms/:id/agent_key - Rotate an agent key
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * POST /v1/operator/platforms/:id/agent_key
+ * Rotate the agent key of a platform
+ */
 router.post(
   '/platforms/:id/agent_key',
   AsyncHandler(async (req: express.Request, res: express.Response) => {
@@ -253,9 +260,10 @@ router.post(
   })
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /v1/operator/platforms/:id/usage - Daily API usage counters
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * GET /v1/operator/platforms/:id/usage
+ * Retrieve the daily API usage of a platform
+ */
 router.get(
   '/platforms/:id/usage',
   AsyncHandler(async (req: express.Request, res: express.Response) => {

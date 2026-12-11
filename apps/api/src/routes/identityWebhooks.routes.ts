@@ -8,8 +8,10 @@ const router = express.Router();
 
 /**
  * POST /v1/identity/webhooks/didit
- * Public inbound webhook from Didit. Signature verified with the platform's
- * BYO webhook_secret stored on settings.identity.didit.
+ * Receive a webhook from Didit
+ *
+ * Public: the signature is checked against the webhook secret the platform
+ * gave for Didit.
  */
 router.post(
   '/didit',

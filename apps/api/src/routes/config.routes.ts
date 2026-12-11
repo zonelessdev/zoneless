@@ -78,14 +78,9 @@ async function GetPlatformAccount(accountId: string): Promise<Account | null> {
 
 /**
  * GET /v1/config
- * Returns platform configuration for branding the onboarding/dashboard.
+ * Retrieve what brands the dashboard and the onboarding pages
  *
- * Determines the platform from context:
- * 1. ?token= query param (AccountLink token for onboarding)
- * 2. Authorization header (JWT or API key)
- * 3. Default config if neither present
- *
- * This endpoint is public to support onboarding flows.
+ * Public, since the onboarding pages load it before anyone has signed in.
  */
 router.get(
   '/',
@@ -139,8 +134,7 @@ router.get(
 
 /**
  * GET /v1/config/deposit-info
- * Returns deposit information for the authenticated platform's wallet.
- * Platform-only endpoint - used by the dashboard "Add Funds" feature.
+ * Retrieve where to send a deposit to the platform's wallet
  */
 router.get(
   '/deposit-info',

@@ -3,8 +3,6 @@
  *
  * Handles retrieving balance information for accounts.
  * Supports both direct balance retrieval and on behalf of connected accounts.
- *
- * @see https://docs.stripe.com/api/balance
  */
 
 import * as express from 'express';
@@ -23,21 +21,7 @@ const router = express.Router();
 
 /**
  * GET /v1/balance
- *
- * Retrieves the current account balance, based on the authentication
- * that was used to make the request.
- *
- * For platforms: Optionally pass the Zoneless-Account header to retrieve
- * the balance of a connected account on their behalf.
- *
- * This matches Stripe's GET /v1/balance endpoint.
- * @see https://docs.stripe.com/api/balance/balance_retrieve
- *
- * Headers:
- * - Zoneless-Account (optional): Connected account ID to retrieve balance for.
- *   Only platforms can use this header to access connected account balances.
- *
- * Returns the balance object for the authenticated account or specified connected account.
+ * Retrieve balance
  */
 router.get(
   '/',
@@ -71,13 +55,7 @@ router.get(
 
 /**
  * GET /v1/balance/details
- *
- * Returns an extended balance view for a platform account, combining
- * on-chain wallet balances (USDC + SOL) with internal ledger data
- * and the total owed to connected accounts.
- *
- * Platform-only endpoint.
- * @zoneless_extension - Not in Stripe API.
+ * Retrieve the platform's balance beside what its wallet holds
  */
 router.get(
   '/details',
@@ -104,13 +82,7 @@ router.get(
 
 /**
  * POST /v1/balance/sync
- *
- * Synchronises the platform's internal balance with the on-chain
- * USDC wallet. Adjusts the available balance so that:
- *   platform_available = wallet_usdc_cents - connected_accounts_owed
- *
- * Platform-only endpoint.
- * @zoneless_extension - Not in Stripe API.
+ * Set the platform's balance from what its wallet holds
  */
 router.post(
   '/sync',

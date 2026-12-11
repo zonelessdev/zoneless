@@ -3,8 +3,6 @@
  *
  * Handles creating, retrieving, updating, listing, deleting, finalizing,
  * marking uncollectible, paying, and voiding invoices.
- *
- * @see https://docs.stripe.com/api/invoices
  */
 
 import * as express from 'express';
@@ -55,7 +53,7 @@ RegisterExpansions('invoice', {
 
 /**
  * POST /v1/invoices
- * Create a new draft invoice.
+ * Create an invoice
  */
 router.post(
   '/',
@@ -82,7 +80,7 @@ router.post(
 
 /**
  * POST /v1/invoices/:id/finalize
- * Finalize a draft invoice.
+ * Finalize an invoice
  */
 router.post(
   '/:id/finalize',
@@ -106,7 +104,7 @@ router.post(
 
 /**
  * POST /v1/invoices/:id/mark_uncollectible
- * Mark an invoice as uncollectible.
+ * Mark an invoice as uncollectible
  */
 router.post(
   '/:id/mark_uncollectible',
@@ -130,7 +128,7 @@ router.post(
 
 /**
  * POST /v1/invoices/:id/pay
- * Attempt to pay an invoice (v1: paid_out_of_band only).
+ * Pay an invoice
  */
 router.post(
   '/:id/pay',
@@ -154,7 +152,7 @@ router.post(
 
 /**
  * POST /v1/invoices/:id/void
- * Void a finalized invoice.
+ * Void an invoice
  */
 router.post(
   '/:id/void',
@@ -178,7 +176,7 @@ router.post(
 
 /**
  * POST /v1/invoices/:id
- * Update an invoice.
+ * Update an invoice
  */
 router.post(
   '/:id',
@@ -205,7 +203,7 @@ router.post(
 
 /**
  * GET /v1/invoices/:id
- * Retrieve an invoice.
+ * Retrieve an invoice
  */
 router.get(
   '/:id',
@@ -222,7 +220,7 @@ router.get(
 
 /**
  * DELETE /v1/invoices/:id
- * Delete a draft invoice.
+ * Delete a draft invoice
  */
 router.delete(
   '/:id',
@@ -245,7 +243,7 @@ router.delete(
 
 /**
  * GET /v1/invoices
- * Returns a list of invoices.
+ * List all invoices
  */
 router.get(
   '/',
