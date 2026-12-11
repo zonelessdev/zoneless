@@ -118,33 +118,4 @@ export class LoginLinkModule {
     );
     return loginLinks || [];
   }
-
-  /**
-   * Validates whether a login link is valid for use.
-   *
-   * @param token - The token from the login link URL
-   * @returns Object with validity status and the record if valid
-   */
-  async ValidateLoginLink(token: string): Promise<{
-    valid: boolean;
-    reason?: 'not_found' | 'expired' | 'consumed';
-    record?: LoginLinkRecord;
-  }> {
-    const record = await this.GetLoginLinkByToken(token);
-
-    if (!record) {
-      return { valid: false, reason: 'not_found' };
-    }
-
-    if (record.consumed) {
-      return { valid: false, reason: 'consumed', record };
-    }
-
-    const now = Now();
-    if (record.expires_at < now) {
-      return { valid: false, reason: 'expired', record };
-    }
-
-    return { valid: true, record };
-  }
 }

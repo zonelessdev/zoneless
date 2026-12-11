@@ -57,7 +57,6 @@ export function CreateMockDatabase(): jest.Mocked<Database> {
   mockDb.Find = jest.fn().mockResolvedValue([]);
   mockDb.Find2Custom = jest.fn().mockResolvedValue([]);
   mockDb.FindCustom = jest.fn().mockResolvedValue([]);
-  mockDb.GetAll = jest.fn().mockResolvedValue([]);
   mockDb.Query = jest.fn().mockResolvedValue([]);
   mockDb.Aggregate = jest.fn().mockResolvedValue([]);
   const afterCommit: Array<() => Promise<void>> = [];

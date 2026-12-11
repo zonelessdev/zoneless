@@ -369,21 +369,6 @@ export class TopUpModule {
   }
 
   /**
-   * Get a TopUp by blockchain transaction signature.
-   *
-   * @param signature - The blockchain transaction signature
-   * @returns The TopUp object or null if not found
-   */
-  async GetTopUpBySignature(signature: string): Promise<TopUpType | null> {
-    const topUps = await this.db.Find<TopUpType>(
-      'TopUps',
-      'metadata.blockchain_tx',
-      signature
-    );
-    return topUps.length > 0 ? topUps[0] : null;
-  }
-
-  /**
    * List TopUps with cursor-based pagination.
    * Matches Stripe's GET /v1/topups endpoint.
    *

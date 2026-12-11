@@ -74,11 +74,6 @@ export const ERRORS = {
     status: 404,
     type: 'resource_missing',
   },
-  ACCOUNT_LINK_NOT_FOUND: {
-    message: 'Account link not found',
-    status: 404,
-    type: 'resource_missing',
-  },
   BALANCE_NOT_FOUND: {
     message: 'Balance not found',
     status: 404,
@@ -193,16 +188,6 @@ export const ERRORS = {
   },
 
   // Conflict errors
-  DUPLICATE_RESOURCE: {
-    message: 'Resource already exists',
-    status: 409,
-    type: 'conflict',
-  },
-  IDEMPOTENCY_CONFLICT: {
-    message: 'Idempotency key already used with different parameters',
-    status: 409,
-    type: 'idempotency_error',
-  },
 
   // Rate limiting
   RATE_LIMITED: {
@@ -217,11 +202,4 @@ export const ERRORS = {
     status: 500,
     type: 'internal_server_error',
   },
-  DATABASE_ERROR: {
-    message: 'Database operation failed',
-    status: 500,
-    type: 'internal_server_error',
-  },
 } as const;
-
-export type ErrorCode = keyof typeof ERRORS;

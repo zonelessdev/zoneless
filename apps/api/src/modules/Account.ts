@@ -391,17 +391,6 @@ export class AccountModule {
     );
   }
 
-  async IsOwnerOfAccount(accountId: string, uid: string): Promise<boolean> {
-    const account = await this.db.Get<AccountType & { owner_id?: string }>(
-      'Accounts',
-      accountId
-    );
-    if (!account) {
-      return false;
-    }
-    return account.owner_id === uid;
-  }
-
   /**
    * List connected accounts for a platform with cursor-based pagination.
    *

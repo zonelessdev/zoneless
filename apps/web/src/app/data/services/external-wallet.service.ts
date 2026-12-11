@@ -101,10 +101,6 @@ export class ExternalWalletService {
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
   }
 
-  GetFullWalletAddress(): string {
-    return this.wallet()?.wallet_address || '';
-  }
-
   private GetNetworkDisplay(): string {
     const wallet = this.wallet();
     if (!wallet?.network) return 'Solana';

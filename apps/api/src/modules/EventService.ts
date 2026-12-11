@@ -232,31 +232,4 @@ export class EventService {
       total: results.length,
     });
   }
-
-  /**
-   * Creates an event object without saving to database or dispatching webhooks.
-   * Useful for testing or previewing events.
-   *
-   * @param type - Event type
-   * @param account - The account ID
-   * @param platformAccountId - The platform account ID
-   * @param dataObject - The data object
-   * @param options - Additional event options
-   * @returns The event object (not persisted)
-   */
-  CreateEventObject(
-    type: EventType,
-    account: string,
-    platformAccountId: string,
-    dataObject: EventDataObject,
-    options: EventOptions = {}
-  ): Event {
-    return this.eventModule.EventObject(
-      type,
-      account,
-      platformAccountId,
-      dataObject,
-      options
-    );
-  }
 }

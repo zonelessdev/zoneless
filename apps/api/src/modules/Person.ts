@@ -500,21 +500,6 @@ export class PersonModule {
   }
 
   /**
-   * Checks if a person belongs to a specific account.
-   *
-   * @param personId - The ID of the person
-   * @param accountId - The account ID to check ownership against
-   * @returns True if the person belongs to the account
-   */
-  async IsOwnerOfPerson(personId: string, accountId: string): Promise<boolean> {
-    const person = await this.db.Get<PersonType>('Persons', personId);
-    if (!person) {
-      return false;
-    }
-    return person.account === accountId;
-  }
-
-  /**
    * Gets all persons for an account.
    * Used internally for account cleanup and similar operations.
    *

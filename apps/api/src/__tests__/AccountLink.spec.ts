@@ -120,65 +120,6 @@ describe('AccountLinkModule', () => {
     });
   });
 
-  describe('ValidateAccountLink', () => {
-    it('should return valid for an unconsumed, non-expired link', async () => {
-      const record: AccountLinkRecord = {
-        object: 'account_link',
-        created: GetFixedTimestamp(),
-        expires_at: GetFixedTimestamp() + 3600,
-        url: 'http://localhost:4200/onboard?token=abc',
-        id: 'acct_link_z_1',
-        token: 'al_z_abc',
-        account: 'acct_z_1',
-        type: 'account_onboarding',
-        refresh_url: 'https://example.com/refresh',
-        return_url: 'https://example.com/return',
-        consumed: false,
-      };
-      mockDb.Find = jest.fn().mockResolvedValue([record]);
-
-      const result = await module.ValidateAccountLink('al_z_abc');
-
-      expect(result.valid).toBe(true);
-      expect(result.record).toEqual(record);
-    });
-
-    it('should return invalid for a consumed link', async () => {
-      const record = {
-        consumed: true,
-        expires_at: GetFixedTimestamp() + 3600,
-      } as AccountLinkRecord;
-      mockDb.Find = jest.fn().mockResolvedValue([record]);
-
-      const result = await module.ValidateAccountLink('al_z_abc');
-
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('consumed');
-    });
-
-    it('should return invalid for an expired link', async () => {
-      const record = {
-        consumed: false,
-        expires_at: GetFixedTimestamp() - 1, // expired 1 second ago
-      } as AccountLinkRecord;
-      mockDb.Find = jest.fn().mockResolvedValue([record]);
-
-      const result = await module.ValidateAccountLink('al_z_abc');
-
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('expired');
-    });
-
-    it('should return not_found when token does not exist', async () => {
-      mockDb.Find = jest.fn().mockResolvedValue([]);
-
-      const result = await module.ValidateAccountLink('nonexistent');
-
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('not_found');
-    });
-  });
-
   describe('MarkAsConsumed', () => {
     it('should update the record with consumed flag', async () => {
       await module.MarkAsConsumed('acct_link_z_1');
