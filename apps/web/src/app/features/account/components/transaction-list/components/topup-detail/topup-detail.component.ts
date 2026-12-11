@@ -1,23 +1,19 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 
 import { TopUp } from '@zoneless/shared-types';
-import { StatusChipComponent } from '../../../../../../shared';
+import { StatusChipComponent, MoneyPipe } from '../../../../../../shared';
 
 @Component({
   selector: 'app-topup-detail',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, StatusChipComponent],
+  imports: [DatePipe, MoneyPipe, StatusChipComponent],
   templateUrl: './topup-detail.component.html',
   styleUrls: ['./topup-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopupDetailComponent {
   @Input({ required: true }) topup!: TopUp;
-
-  GetAmount(): number {
-    return this.topup.amount / 100;
-  }
 
   GetCurrency(): string {
     return this.topup.currency.toUpperCase();

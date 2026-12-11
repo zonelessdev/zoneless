@@ -12,18 +12,23 @@ import {
   OnDestroy,
   ElementRef,
 } from '@angular/core';
-import { DecimalPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 
 import { TopupService, ConfigService } from '../../../../../data';
-import { LoaderComponent, StatusChipComponent } from '../../../../../shared';
+import {
+  LoaderComponent,
+  StatusChipComponent,
+  MoneyPipe,
+} from '../../../../../shared';
 import { DepositInfo, TopUp } from '@zoneless/shared-types';
+import { DollarsToCents } from '../../../../../utils';
 
 type PanelState = 'loading' | 'info' | 'waiting' | 'success';
 
 @Component({
   selector: 'app-add-funds-panel',
   standalone: true,
-  imports: [DecimalPipe, DatePipe, LoaderComponent, StatusChipComponent],
+  imports: [MoneyPipe, DatePipe, LoaderComponent, StatusChipComponent],
   templateUrl: './add-funds-panel.component.html',
   styleUrls: ['./add-funds-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -174,7 +179,7 @@ export class AddFundsPanelComponent implements OnChanges, OnDestroy {
   GetDepositAmount(): number {
     const deposit = this.newDeposit();
     if (!deposit) return 0;
-    return deposit.amount / 100;
+    return deposit.amount;
   }
 
   GetDepositCurrency(): string {
@@ -210,7 +215,7 @@ export class AddFundsPanelComponent implements OnChanges, OnDestroy {
   }
 
   async OnAddTestFunds(): Promise<void> {
-    const cents = Math.round(parseFloat(this.testAmount()) * 100);
+    const cents = DollarsToCents(parseFloat(this.testAmount()));
     if (!Number.isFinite(cents) || cents <= 0) {
       this.testFundsError.set('Enter an amount greater than 0');
       return;

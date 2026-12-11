@@ -8,7 +8,7 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { Invoice, InvoicePayment } from '@zoneless/shared-types';
 import { Subscription as RxSubscription } from 'rxjs';
@@ -19,6 +19,7 @@ import {
   PopupMenuAction,
   PopupMenuComponent,
   StatusChipComponent,
+  MoneyPipe,
 } from '../../../../../shared';
 import { EventsListComponent } from '../../../components';
 import { MetadataToArray } from '../../../util/metadata';
@@ -26,7 +27,6 @@ import { InvoiceActionsService } from '../../services/invoice-actions.service';
 import { InvoiceActionsHostComponent } from '../../components/invoice-actions-host/invoice-actions-host.component';
 import {
   BuildInvoiceTimeline,
-  FormatInvoiceAmount,
   FormatInvoiceBillingDetails,
   FormatInvoiceBillingMethod,
   FormatInvoiceCurrency,
@@ -53,7 +53,7 @@ import {
     InvoiceActionsHostComponent,
     PopupMenuComponent,
     DatePipe,
-    DecimalPipe,
+    MoneyPipe,
     RouterLink,
     EventsListComponent,
     CopyTextComponent,
@@ -77,7 +77,6 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
   readonly FormatInvoiceBillingMethod = FormatInvoiceBillingMethod;
   readonly FormatInvoiceBillingDetails = FormatInvoiceBillingDetails;
   readonly FormatInvoiceCurrency = FormatInvoiceCurrency;
-  readonly FormatInvoiceAmount = FormatInvoiceAmount;
   readonly FormatInvoiceLineDescription = FormatInvoiceLineDescription;
   readonly FormatInvoiceLinePeriod = FormatInvoiceLinePeriod;
   readonly FormatInvoiceDiscountLabel = FormatInvoiceDiscountLabel;
@@ -200,9 +199,5 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
 
   HasPaymentIntent(payment: InvoicePayment): boolean {
     return !!payment.payment?.payment_intent;
-  }
-
-  FormatAmount(cents: number): number {
-    return cents / 100;
   }
 }

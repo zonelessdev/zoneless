@@ -11,11 +11,12 @@ import {
   WritableSignal,
   inject,
 } from '@angular/core';
-import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../../core';
 import { ListResponse } from '@zoneless/shared-types';
+import { MoneyPipe } from '../money/money.pipe';
 import { StatusChipComponent } from '../status-chip/status-chip.component';
 import {
   PopupMenuComponent,
@@ -34,7 +35,6 @@ export interface PaginatedListColumn {
     | 'currency-with-code'
     | 'date'
     | 'status'
-    | 'number'
     | 'actions';
   /** Whether to bold the cell */
   bolded?: boolean;
@@ -74,7 +74,7 @@ interface ListItem {
   standalone: true,
   imports: [
     DatePipe,
-    DecimalPipe,
+    MoneyPipe,
     TitleCasePipe,
     RouterLink,
     StatusChipComponent,
@@ -299,9 +299,9 @@ export class PaginatedListComponent<T extends ListItem>
     return item[field];
   }
 
-  GetItemNumber(item: T, field: string): number {
+  GetItemCents(item: T, field: string): number {
     const value = this.GetItemValue(item, field);
-    return typeof value === 'number' ? value / 100 : 0;
+    return typeof value === 'number' ? value : 0;
   }
 
   GetItemDate(item: T, field: string): number {
@@ -348,24 +348,6 @@ export class PaginatedListComponent<T extends ListItem>
   GetItemCurrency(item: T, field: string): string {
     const value = this.GetItemValue(item, field);
     return String(value ?? 'usdc').toUpperCase();
-  }
-
-  /**
-   * Format currency with code display
-   * Returns { value: formatted number, currency: currency code, isNegative: boolean }
-   */
-  GetFormattedCurrency(
-    item: T,
-    amountField: string,
-    currencyField: string
-  ): { value: number; currency: string; isNegative: boolean } {
-    const amount = this.GetItemNumber(item, amountField);
-    const currency = this.GetItemCurrency(item, currencyField);
-    return {
-      value: Math.abs(amount),
-      currency,
-      isNegative: amount < 0,
-    };
   }
 
   GetDisplayRange(): string {

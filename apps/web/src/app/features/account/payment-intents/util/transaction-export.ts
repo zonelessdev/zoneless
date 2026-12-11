@@ -4,7 +4,7 @@ import type {
   PaymentIntent,
 } from '@zoneless/shared-types';
 import type { ApiService } from '../../../../core';
-import { IdOf } from '../../../../utils';
+import { IdOf, CentsToDecimal } from '../../../../utils';
 
 export const EXPORT_PAGE_SIZE = 100;
 
@@ -170,9 +170,9 @@ function BalanceTransactionRow(item: unknown): CsvValue[] {
     FormatUtc(transaction.created),
     FormatUtc(transaction.available_on),
     transaction.currency,
-    MajorUnits(transaction.amount),
-    MajorUnits(transaction.fee),
-    MajorUnits(transaction.net),
+    CentsToDecimal(transaction.amount),
+    CentsToDecimal(transaction.fee),
+    CentsToDecimal(transaction.net),
     transaction.type,
     transaction.reporting_category,
     transaction.status,
@@ -187,7 +187,7 @@ function PaymentIntentRow(item: unknown): CsvValue[] {
     paymentIntent.id,
     FormatUtc(paymentIntent.created),
     paymentIntent.currency,
-    MajorUnits(paymentIntent.amount),
+    CentsToDecimal(paymentIntent.amount),
     paymentIntent.status,
     (paymentIntent.payment_method_types ?? []).join(','),
     paymentIntent.description,
@@ -205,10 +205,6 @@ function FormatUtc(timestamp: number): string {
     .toISOString()
     .slice(0, 19)
     .replace('T', ' ');
-}
-
-function MajorUnits(cents: number): string {
-  return (cents / 100).toFixed(2);
 }
 
 function NeedsFormulaGuard(value: string): boolean {

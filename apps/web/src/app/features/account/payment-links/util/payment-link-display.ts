@@ -8,14 +8,12 @@ import {
   CustomFieldLabel,
   GetCheckoutCollectionOptions,
 } from '../../../checkout/util/checkout-collection';
-import { FormatUsdcAmount } from '../../../checkout/util/checkout-format';
+import { FormatPriceWithInterval } from '../../products/util/price-display';
 import {
   PaymentLinkFormPreviewState,
   PreviewDevice,
   SelectedLineItem,
 } from '../components/payment-link-form/payment-link-form.component';
-
-export { FormatUsdcAmount };
 
 export function GetPaymentLinkName(paymentLink: PaymentLink): string {
   const firstItem = paymentLink.line_items?.data?.[0];
@@ -36,14 +34,10 @@ export function FormatPaymentLinkPrice(paymentLink: PaymentLink): string {
   const firstItem = paymentLink.line_items?.data?.[0];
   if (!firstItem) return '—';
 
-  const price = GetLineItemPrice(firstItem);
-  const formatted = FormatUsdcAmount(GetPaymentLinkUnitAmount(paymentLink));
-
-  if (price?.recurring) {
-    return `${formatted} / ${price.recurring.interval}`;
-  }
-
-  return formatted;
+  return FormatPriceWithInterval(
+    GetPaymentLinkUnitAmount(paymentLink),
+    GetLineItemPrice(firstItem)?.recurring?.interval
+  );
 }
 
 export function GetLineItemPrice(item: CheckoutSessionLineItem): Price | null {

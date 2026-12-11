@@ -88,7 +88,7 @@
   <div>
     <div class="dimmed-extra mb-extra-small">Unit Price</div>
     <div class="flex align-vert gap-extra-small">
-      <span>${{ (price.unit_amount ?? 0) / 100 | number : '1.2-2' }}</span>
+      <span>{{ price.unit_amount | money }}</span>
       @if (price.recurring) {
       <span>/</span>
       <span>{{ price.recurring.interval }}</span>
@@ -193,7 +193,7 @@
     </tr>
     <tr>
       <td class="dimmed-extra">Price per unit</td>
-      <td>USDC${{ (price.unit_amount ?? 0) / 100 | number : '1.2-2' }}</td>
+      <td>{{ price.unit_amount | money }}</td>
     </tr>
     <tr>
       <td class="dimmed-extra">Default price</td>

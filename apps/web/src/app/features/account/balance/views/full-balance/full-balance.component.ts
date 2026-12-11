@@ -7,7 +7,6 @@ import {
   WritableSignal,
   OnInit,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 
 import type { PaginatedListColumn } from '../../../../../shared';
 import { BalanceService } from '../../../../../data';
@@ -15,12 +14,13 @@ import { TransactionListComponent } from '../../../components';
 import { MetaService } from '../../../../../core';
 import { BalanceActionsService } from '../../services/balance-actions.service';
 import { BalanceActionsHostComponent } from '../../components/balance-actions-host/balance-actions-host.component';
+import { MoneyPipe } from '../../../../../shared';
 
 type BalanceActivityTab = 'all' | 'payouts' | 'topups';
 
 @Component({
   selector: 'app-full-balance',
-  imports: [TransactionListComponent, DecimalPipe, BalanceActionsHostComponent],
+  imports: [TransactionListComponent, MoneyPipe, BalanceActionsHostComponent],
   templateUrl: './full-balance.component.html',
   styleUrl: './full-balance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,11 +32,11 @@ export class FullBalanceComponent implements OnInit {
 
   activityTab: WritableSignal<BalanceActivityTab> = signal('payouts');
 
-  readonly availableBalance = computed(
-    () => this.balanceService.GetAvailableBalance('usdc') / 100
+  readonly availableBalance = computed(() =>
+    this.balanceService.GetAvailableBalance('usdc')
   );
-  readonly pendingBalance = computed(
-    () => this.balanceService.GetPendingBalance('usdc') / 100
+  readonly pendingBalance = computed(() =>
+    this.balanceService.GetPendingBalance('usdc')
   );
   readonly totalBalance = computed(
     () => this.availableBalance() + this.pendingBalance()

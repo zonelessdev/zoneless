@@ -48,7 +48,7 @@
   <div class="field-title">Amount (required)</div>
   <div class="field-value">
     <div class="dollar-input">
-      <span [class.dimmed-disabled]="mode === 'edit'">USDC$</span>
+      <span [class.dimmed-disabled]="mode === 'edit'">$</span>
       <input
         [ngModel]="unitAmount()"
         (ngModelChange)="OnUnitAmountChange($event)"

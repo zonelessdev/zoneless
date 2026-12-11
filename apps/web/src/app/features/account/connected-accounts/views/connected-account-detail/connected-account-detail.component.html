@@ -200,21 +200,21 @@
         <div class="balance-card">
           <div class="balance-card-label">Total balance</div>
           <div class="balance-card-value">
-            US${{ totalBalance() | number : '1.2-2' }}
+            {{ totalBalance() | money }}
             <span class="balance-card-currency">USDC</span>
           </div>
         </div>
         <div class="balance-card">
           <div class="balance-card-label">Available soon</div>
           <div class="balance-card-value">
-            US${{ pendingDollars() | number : '1.2-2' }}
+            {{ pendingBalance() | money }}
             <span class="balance-card-currency">USDC</span>
           </div>
         </div>
         <div class="balance-card">
           <div class="balance-card-label">Available to pay out</div>
           <div class="balance-card-value">
-            US${{ availableDollars() | number : '1.2-2' }}
+            {{ availableBalance() | money }}
             <span class="balance-card-currency">USDC</span>
           </div>
         </div>

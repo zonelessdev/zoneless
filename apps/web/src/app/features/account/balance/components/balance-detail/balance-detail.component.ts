@@ -10,16 +10,15 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
-
 import { BalanceDetails } from '@zoneless/shared-types';
 import { BalanceService, ConfigService } from '../../../../../data';
-import { LoaderComponent } from '../../../../../shared';
+import { LoaderComponent, MoneyPipe } from '../../../../../shared';
+import { DollarsToCents } from '../../../../../utils';
 
 @Component({
   selector: 'app-balance-detail',
   standalone: true,
-  imports: [DecimalPipe, LoaderComponent],
+  imports: [LoaderComponent, MoneyPipe],
   templateUrl: './balance-detail.component.html',
   styleUrls: ['./balance-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,10 +43,8 @@ export class BalanceDetailComponent implements OnChanges {
     return this.balanceService.balanceDetails();
   }
 
-  GetWalletUsdc(): string {
-    const details = this.GetDetails();
-    if (!details) return '0.00';
-    return details.wallet_usdc.toFixed(2);
+  GetWalletUsdc(): number {
+    return DollarsToCents(this.GetDetails()?.wallet_usdc ?? 0);
   }
 
   GetWalletSol(): string {
@@ -57,21 +54,15 @@ export class BalanceDetailComponent implements OnChanges {
   }
 
   GetConnectedAccountsOwed(): number {
-    const details = this.GetDetails();
-    if (!details) return 0;
-    return details.connected_accounts_owed / 100;
+    return this.GetDetails()?.connected_accounts_owed ?? 0;
   }
 
   GetPlatformAvailable(): number {
-    const details = this.GetDetails();
-    if (!details) return 0;
-    return details.platform_available / 100;
+    return this.GetDetails()?.platform_available ?? 0;
   }
 
   GetPlatformPending(): number {
-    const details = this.GetDetails();
-    if (!details) return 0;
-    return details.platform_pending / 100;
+    return this.GetDetails()?.platform_pending ?? 0;
   }
 
   GetWalletAddress(): string {
@@ -100,8 +91,7 @@ export class BalanceDetailComponent implements OnChanges {
   IsInSync(): boolean {
     const details = this.GetDetails();
     if (!details) return true;
-    const walletUsdcCents = Math.round(details.wallet_usdc * 100);
-    const expected = walletUsdcCents - details.connected_accounts_owed;
+    const expected = this.GetWalletUsdc() - details.connected_accounts_owed;
     return details.platform_available === expected;
   }
 

@@ -5,12 +5,12 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ModalComponent } from '../../../../../shared';
+import { ModalComponent, MoneyPipe } from '../../../../../shared';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
 
 @Component({
   selector: 'app-pull-funds-modal',
-  imports: [ModalComponent, FormsModule],
+  imports: [ModalComponent, FormsModule, MoneyPipe],
   templateUrl: './pull-funds-modal.component.html',
   styleUrl: './pull-funds-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,12 +18,9 @@ import { ConnectedAccountActionsService } from '../../services/connected-account
 export class PullFundsModalComponent {
   readonly actions = inject(ConnectedAccountActionsService);
 
-  readonly availableLabel = computed(() => {
-    const cents = this.actions.GetAvailableAmount(
-      this.actions.connectedBalance()
-    );
-    return (cents / 100).toFixed(2);
-  });
+  readonly availableCents = computed(() =>
+    this.actions.GetAvailableAmount(this.actions.connectedBalance())
+  );
 
   OnAmountInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;

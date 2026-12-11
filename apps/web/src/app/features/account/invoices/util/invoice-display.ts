@@ -13,6 +13,7 @@ import {
   FormatMediumDate,
   FormatSubscriptionProduct,
 } from '../../subscriptions/util/subscription-display';
+import { FormatMoney } from '../../../../utils';
 
 export interface InvoiceTimelineEvent {
   title: string;
@@ -94,10 +95,6 @@ export function FormatInvoiceBillingMethod(invoice: Invoice): string {
 
 export function FormatInvoiceCurrency(invoice: Invoice): string {
   return (invoice.currency ?? 'usdc').toUpperCase();
-}
-
-export function FormatInvoiceAmount(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
 }
 
 export function FormatInvoiceBillingDetails(invoice: Invoice): string {
@@ -251,9 +248,7 @@ export function BuildInvoiceTimeline(invoice: Invoice): InvoiceTimelineEvent[] {
 
   if (transitions.paid_at) {
     events.push({
-      title: `${FormatInvoiceAmount(
-        invoice.amount_paid
-      )} payment successfully applied`,
+      title: `${FormatMoney(invoice.amount_paid)} payment successfully applied`,
       timestamp: transitions.paid_at * 1000,
       active: true,
     });

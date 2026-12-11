@@ -11,13 +11,15 @@
   <div class="fund-modal">
     <div class="fund-source">
       From your platform balance
-      <span class="fund-available">US${{ availableLabel() }} available</span>
+      <span class="fund-available"
+        >{{ availableCents() | money }} available</span
+      >
     </div>
 
     <div class="field">
       <div class="field-title">Amount</div>
       <div class="amount-input-row">
-        <span class="amount-prefix">US$</span>
+        <span class="amount-prefix">$</span>
         <input
           type="text"
           inputmode="decimal"

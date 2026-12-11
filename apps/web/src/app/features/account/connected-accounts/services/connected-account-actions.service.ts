@@ -28,7 +28,11 @@ import {
   TransferService,
 } from '../../../../data';
 import { SolanaWalletService } from '../../../../core';
-import { FormatBusinessType, GetCountryName } from '../../../../utils';
+import {
+  FormatBusinessType,
+  GetCountryName,
+  DollarsToCents,
+} from '../../../../utils';
 import { MetadataUpdate } from '../../util/metadata';
 
 export type CreateConnectedAccountStep = 'summary' | 'edit-details' | 'success';
@@ -394,7 +398,7 @@ export class ConnectedAccountActionsService {
     if (!cleaned) return 0;
     const value = Number.parseFloat(cleaned);
     if (Number.isNaN(value) || value <= 0) return 0;
-    return Math.round(value * 100);
+    return DollarsToCents(value);
   }
 
   async ConfirmAddFunds(): Promise<void> {

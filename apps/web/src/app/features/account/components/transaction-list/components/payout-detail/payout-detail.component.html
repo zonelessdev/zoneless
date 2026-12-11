@@ -4,7 +4,7 @@
     <div class="panel-amount-row">
       <span class="panel-amount-value">
         <span class="panel-amount-negative">-</span>
-        <span>${{ GetAmount() | number : '1.2-2' }}</span>
+        <span>{{ payout.amount | money }}</span>
       </span>
       <span class="panel-amount-currency">{{ GetCurrency() }}</span>
       <app-status-chip [status]="GetStatus()"></app-status-chip>
@@ -46,7 +46,7 @@
     <div class="panel-row">
       <span class="panel-label">Amount</span>
       <span class="panel-value"
-        >${{ GetAmount() | number : '1.2-2' }} {{ GetCurrency() }}</span
+        >{{ payout.amount | money }} {{ GetCurrency() }}</span
       >
     </div>
 

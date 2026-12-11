@@ -6,19 +6,21 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { DecimalPipe, UpperCasePipe } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 import type { Price, Product } from '@zoneless/shared-types';
 import { PriceService } from '../../../../../data';
 import { PriceActionsService } from '../../services/price-actions.service';
 import { PriceActionsHostComponent } from '../../components/price-actions-host/price-actions-host.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { PopupMenuAction, PopupMenuComponent } from '../../../../../shared';
-import { EventsListComponent } from '../../../components';
-import { MetadataToArray } from '../../../util/metadata';
 import {
+  PopupMenuAction,
+  PopupMenuComponent,
   MoreInfoHoverComponent,
   CopyTextComponent,
+  MoneyPipe,
 } from '../../../../../shared';
+import { EventsListComponent } from '../../../components';
+import { MetadataToArray } from '../../../util/metadata';
 import { MetaService } from '../../../../../core';
 import { FormatIntervalLabel } from '../../util/price-display';
 
@@ -29,7 +31,7 @@ import { Subscription } from 'rxjs';
   imports: [
     PriceActionsHostComponent,
     PopupMenuComponent,
-    DecimalPipe,
+    MoneyPipe,
     UpperCasePipe,
     EventsListComponent,
     MoreInfoHoverComponent,

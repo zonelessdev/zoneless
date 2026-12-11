@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { Account } from '@zoneless/shared-types';
 import { UpdateAccountInput } from '@zoneless/shared-schemas';
 import { CopyTextComponent } from '../../ui';
-import { ISO_CODES } from '../../../utils';
+import { ISO_CODES, CentsToDollars, DollarsToCents } from '../../../utils';
 import { GetDiditWebhookUrl } from './didit-webhook-url';
 
 export interface IdentitySettingsFormData {
@@ -103,7 +103,7 @@ export class IdentitySettingsFormComponent implements OnInit, OnChanges {
 
     const cents = rules?.payout_volume_threshold_cents;
     this.payoutVolumeThreshold.set(
-      cents != null && cents >= 0 ? String(cents / 100) : ''
+      cents != null && cents >= 0 ? String(CentsToDollars(cents)) : ''
     );
 
     // One UI row per country (API may group countries that share a threshold)
@@ -111,7 +111,7 @@ export class IdentitySettingsFormComponent implements OnInit, OnChanges {
     for (const row of rules?.country_thresholds ?? []) {
       const threshold =
         row.payout_volume_threshold_cents != null
-          ? String(row.payout_volume_threshold_cents / 100)
+          ? String(CentsToDollars(row.payout_volume_threshold_cents))
           : '';
       for (const code of row.countries ?? []) {
         rows.push({ country: code, threshold });
@@ -270,16 +270,14 @@ export class IdentitySettingsFormComponent implements OnInit, OnChanges {
     const thresholdDollars = this.payoutVolumeThreshold().trim();
     let payoutVolumeThresholdCents: number | null = null;
     if (thresholdDollars) {
-      payoutVolumeThresholdCents = Math.round(
-        parseFloat(thresholdDollars) * 100
-      );
+      payoutVolumeThresholdCents = DollarsToCents(parseFloat(thresholdDollars));
     }
 
     // Group countries that share the same threshold cents
     const byThreshold = new Map<number, string[]>();
     for (const row of this.countryThresholds()) {
       if (!row.country.trim() || !row.threshold.trim()) continue;
-      const cents = Math.round(parseFloat(row.threshold) * 100);
+      const cents = DollarsToCents(parseFloat(row.threshold));
       if (!Number.isFinite(cents)) continue;
       const list = byThreshold.get(cents) ?? [];
       list.push(row.country.trim().toUpperCase());

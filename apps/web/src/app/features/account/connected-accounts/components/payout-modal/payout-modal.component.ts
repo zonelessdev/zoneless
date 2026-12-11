@@ -4,13 +4,14 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { ModalComponent } from '../../../../../shared';
+import { ModalComponent, MoneyPipe } from '../../../../../shared';
 import { ConfigService } from '../../../../../data';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
+import { FormatMoney } from '../../../../../utils';
 
 @Component({
   selector: 'app-payout-modal',
-  imports: [ModalComponent],
+  imports: [ModalComponent, MoneyPipe],
   templateUrl: './payout-modal.component.html',
   styleUrl: './payout-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,10 +26,6 @@ export class PayoutModalComponent {
 
   readonly availableCents = computed(() =>
     this.actions.GetAvailableAmount(this.actions.connectedBalance())
-  );
-
-  readonly availableLabel = computed(() =>
-    (this.availableCents() / 100).toFixed(2)
   );
 
   readonly hasBalance = computed(() => this.availableCents() > 0);
@@ -48,10 +45,11 @@ export class PayoutModalComponent {
 
   readonly confirmLabel = computed(() => {
     const amount = this.actions.ParseAmountCents(this.actions.payoutAmount());
-    const dollars = (amount / 100).toFixed(2);
     const name = this.actions.GetDisplayName();
     const wallet = this.walletLabel();
-    return `Pay out US$${dollars} from ${name}'s balance to ${wallet}.`;
+    return `Pay out ${FormatMoney(
+      amount
+    )} from ${name}'s balance to ${wallet}.`;
   });
 
   OnAmountInput(event: Event): void {

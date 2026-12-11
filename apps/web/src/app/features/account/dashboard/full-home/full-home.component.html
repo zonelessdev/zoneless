@@ -44,11 +44,11 @@
           <a class="text-link" routerLink="/account/balance">View</a>
         </div>
         <div class="summary-value">
-          ${{ availableBalance() | number : '1.2-2' }}
+          {{ availableBalance() | money }}
         </div>
         @if (pendingBalance() > 0) {
         <div class="summary-card-sub">
-          Pending ${{ pendingBalance() | number : '1.2-2' }}
+          Pending {{ pendingBalance() | money }}
         </div>
         }
       </div>
@@ -58,7 +58,7 @@
           <a class="text-link" routerLink="/account/balance">View</a>
         </div>
         <div class="summary-value">
-          ${{ availableBalance() | number : '1.2-2' }}
+          {{ availableBalance() | money }}
         </div>
       </div>
     </div>

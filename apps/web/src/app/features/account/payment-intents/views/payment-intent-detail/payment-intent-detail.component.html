@@ -4,7 +4,7 @@
     <a class="link-highlight" routerLink="/account/payments">Transactions</a>
     <div class="flex align-vert gap-small">
       <h1 class="amount-title">
-        ${{ FormatAmount(pi.amount) | number : '1.2-2' }}
+        {{ pi.amount | money }}
         <span class="currency-label">{{ FormatCurrency(pi.currency) }}</span>
       </h1>
       <app-status-chip [status]="pi.status"></app-status-chip>
@@ -50,25 +50,20 @@
       <div class="breakdown-rows">
         <div class="breakdown-row">
           <span class="dimmed">Payment amount</span>
-          <span
-            >${{ FormatAmount(pi.amount) | number : '1.2-2' }}
-            {{ FormatCurrency(pi.currency) }}</span
-          >
+          <span>{{ pi.amount | money }} {{ FormatCurrency(pi.currency) }}</span>
         </div>
         @if (feeAmount() !== null) {
         <div class="breakdown-row">
           <span class="dimmed">Application fee</span>
           <span
-            >− ${{ FormatAmount(feeAmount()!) | number : '1.2-2' }}
-            {{ FormatCurrency(pi.currency) }}</span
+            >{{ -feeAmount()! | money }} {{ FormatCurrency(pi.currency) }}</span
           >
         </div>
         }
         <div class="breakdown-row breakdown-row-net">
           <span class="bolded">Net amount</span>
           <span class="bolded"
-            >${{ FormatAmount(netAmount()) | number : '1.2-2' }}
-            {{ FormatCurrency(pi.currency) }}</span
+            >{{ netAmount() | money }} {{ FormatCurrency(pi.currency) }}</span
           >
         </div>
       </div>

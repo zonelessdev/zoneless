@@ -12,6 +12,7 @@ import type {
 } from '@zoneless/shared-types';
 import { MoreInfoHoverComponent } from '../more-info-hover/more-info-hover.component';
 import { LineChartComponent } from '../line-chart/line-chart.component';
+import { FormatCompactMoney, FormatMoney } from '../../../utils';
 
 /** Axis tick label for a bucket start, based on the active interval. */
 export function FormatMetricAxisLabel(
@@ -107,10 +108,7 @@ export class MetricChartCardComponent {
     const series = this.series();
     if (!series) return '—';
     if (series.unit === 'currency') {
-      return `$${(series.total / 100).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })}`;
+      return FormatMoney(series.total);
     }
     return series.total.toLocaleString();
   });
@@ -119,10 +117,7 @@ export class MetricChartCardComponent {
     const series = this.series();
     if (!series || series.previous_total === null) return null;
     if (series.unit === 'currency') {
-      return `$${(series.previous_total / 100).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })} previous period`;
+      return `${FormatMoney(series.previous_total)} previous period`;
     }
     return `${series.previous_total.toLocaleString()} previous period`;
   });
@@ -141,14 +136,7 @@ export class MetricChartCardComponent {
         }
         return String(Math.round(value));
       }
-      const dollars = value / 100;
-      if (dollars >= 1000) {
-        return `$${(dollars / 1000).toFixed(dollars >= 10000 ? 0 : 1)}K`;
-      }
-      if (dollars >= 10) {
-        return `$${Math.round(dollars)}`;
-      }
-      return `$${dollars.toFixed(2)}`;
+      return FormatCompactMoney(value);
     };
   });
 
@@ -159,10 +147,7 @@ export class MetricChartCardComponent {
       if (unit === 'count') {
         return value.toLocaleString();
       }
-      return `$${(value / 100).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      })}`;
+      return FormatMoney(value);
     };
   });
 

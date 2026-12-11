@@ -9,6 +9,7 @@ import {
   FormatPriceWithInterval,
   FormatIntervalLabel,
 } from '../../products/util/price-display';
+import { FormatMoney } from '../../../../utils';
 
 /**
  * Display status for the subscriptions list.
@@ -191,7 +192,7 @@ export function FormatSubscriptionNextInvoice(
   const nextDate = GetSubscriptionNextInvoiceDate(subscription);
   if (!nextDate) return '—';
   const amount = GetSubscriptionItemsTotalCents(subscription);
-  return `${FormatShortDate(nextDate)} for ${FormatSubscriptionAmount(amount)}`;
+  return `${FormatShortDate(nextDate)} for ${FormatMoney(amount)}`;
 }
 
 export function FormatSubscriptionItemProduct(item: SubscriptionItem): string {
@@ -279,10 +280,6 @@ export function GetSubscriptionItemsTotalCents(
     if (!price) return sum;
     return sum + (price.unit_amount ?? 0) * (item.quantity ?? 1);
   }, 0);
-}
-
-export function FormatSubscriptionAmount(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
 }
 
 /**

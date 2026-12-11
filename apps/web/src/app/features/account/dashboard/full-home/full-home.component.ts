@@ -7,7 +7,6 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   LineChartComponent,
@@ -20,12 +19,14 @@ import {
   ClampInterval,
   type DateRangePresetId,
   type DateRangeValue,
+  MoneyPipe,
 } from '../../../../shared';
 import { TransactionListComponent } from '../../components';
 import type { PaginatedListColumn } from '../../../../shared';
 import { BalanceService, ReportingService } from '../../../../data';
 import { MetaService, StorageService } from '../../../../core';
 import type { MetricCompare, MetricInterval } from '@zoneless/shared-types';
+import { FormatCompactMoney, FormatMoney } from '../../../../utils';
 
 interface OverviewSettings {
   preset: DateRangePresetId;
@@ -42,7 +43,7 @@ const DEFAULT_PRESET: DateRangePresetId = 'last_7_days';
 @Component({
   selector: 'app-full-home',
   imports: [
-    DecimalPipe,
+    MoneyPipe,
     RouterLink,
     TransactionListComponent,
     LineChartComponent,
@@ -59,11 +60,11 @@ export class FullHomeComponent implements OnInit {
   private readonly metaService = inject(MetaService);
   private readonly storage = inject(StorageService);
 
-  readonly availableBalance = computed(
-    () => this.balanceService.GetAvailableBalance('usdc') / 100
+  readonly availableBalance = computed(() =>
+    this.balanceService.GetAvailableBalance('usdc')
   );
-  readonly pendingBalance = computed(
-    () => this.balanceService.GetPendingBalance('usdc') / 100
+  readonly pendingBalance = computed(() =>
+    this.balanceService.GetPendingBalance('usdc')
   );
 
   readonly dateRange: WritableSignal<DateRangeValue>;
@@ -96,19 +97,13 @@ export class FullHomeComponent implements OnInit {
   readonly todayVolumeLabel = computed(() => {
     const series = this.todayGross();
     if (!series) return '—';
-    return `$${(series.total / 100).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+    return FormatMoney(series.total);
   });
 
   readonly yesterdayVolumeLabel = computed(() => {
     const series = this.todayGross();
     if (!series || series.previous_total === null) return '—';
-    return `$${(series.previous_total / 100).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+    return FormatMoney(series.previous_total);
   });
 
   readonly todayAsOfLabel = new Date().toLocaleTimeString(undefined, {
@@ -145,22 +140,9 @@ export class FullHomeComponent implements OnInit {
     };
   });
 
-  readonly formatTodayValue = (value: number): string => {
-    const dollars = value / 100;
-    if (dollars >= 1000) {
-      return `$${(dollars / 1000).toFixed(1)}K`;
-    }
-    if (dollars >= 10) {
-      return `$${Math.round(dollars)}`;
-    }
-    return `$${dollars.toFixed(2)}`;
-  };
+  readonly formatTodayValue = FormatCompactMoney;
 
-  readonly formatTodayTooltipValue = (value: number): string =>
-    `$${(value / 100).toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+  readonly formatTodayTooltipValue = FormatMoney;
 
   readonly formatTodayX = (unix: number): string =>
     new Date(unix * 1000).toLocaleTimeString(undefined, {

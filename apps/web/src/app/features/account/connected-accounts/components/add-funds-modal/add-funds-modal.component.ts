@@ -5,12 +5,13 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ModalComponent } from '../../../../../shared';
+import { ModalComponent, MoneyPipe } from '../../../../../shared';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
+import { FormatMoney } from '../../../../../utils';
 
 @Component({
   selector: 'app-add-funds-modal',
-  imports: [ModalComponent, FormsModule],
+  imports: [ModalComponent, FormsModule, MoneyPipe],
   templateUrl: './add-funds-modal.component.html',
   styleUrl: './add-funds-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,18 +19,16 @@ import { ConnectedAccountActionsService } from '../../services/connected-account
 export class AddFundsModalComponent {
   readonly actions = inject(ConnectedAccountActionsService);
 
-  readonly availableLabel = computed(() => {
-    const cents = this.actions.GetAvailableAmount(
-      this.actions.platformBalance()
-    );
-    return (cents / 100).toFixed(2);
-  });
+  readonly availableCents = computed(() =>
+    this.actions.GetAvailableAmount(this.actions.platformBalance())
+  );
 
   readonly confirmLabel = computed(() => {
     const amount = this.actions.ParseAmountCents(this.actions.addFundsAmount());
-    const dollars = (amount / 100).toFixed(2);
     const name = this.actions.GetDisplayName();
-    return `Send US$${dollars} from your platform balance to ${name}'s balance.`;
+    return `Send ${FormatMoney(
+      amount
+    )} from your platform balance to ${name}'s balance.`;
   });
 
   OnAmountInput(event: Event): void {

@@ -16,7 +16,7 @@
       } @else {
       <span>{{ customerTitle() }}</span>
       }
-      <span> · {{ FormatInvoiceAmount(inv.total) }}</span>
+      <span> · {{ inv.total | money }}</span>
     </div>
   </div>
   <div class="flex align-vert gap-small">
@@ -131,17 +131,12 @@
               <span class="dimmed">{{ line.quantity ?? 1 }}</span>
             </td>
             <td>
-              <span class="dimmed"
-                >${{
-                  FormatAmount(GetInvoiceLineUnitAmount(line))
-                    | number : '1.2-2'
-                }}</span
-              >
+              <span class="dimmed">{{
+                GetInvoiceLineUnitAmount(line) | money
+              }}</span>
             </td>
             <td>
-              <span class="dimmed"
-                >${{ FormatAmount(line.amount) | number : '1.2-2' }}</span
-              >
+              <span class="dimmed">{{ line.amount | money }}</span>
             </td>
           </tr>
           }
@@ -150,26 +145,19 @@
       <div class="invoice-totals">
         <div class="breakdown-row">
           <span class="dimmed">Subtotal</span>
-          <span class="bolded"
-            >${{ FormatAmount(inv.subtotal) | number : '1.2-2' }}</span
-          >
+          <span class="bolded">{{ inv.subtotal | money }}</span>
         </div>
         @for (discount of discountAmounts(); track $index) {
         <div class="breakdown-row">
           <span class="dimmed">{{ FormatInvoiceDiscountLabel(discount) }}</span>
-          <span class="dimmed"
-            >−${{ FormatAmount(discount.amount) | number : '1.2-2' }}</span
-          >
+          <span class="dimmed">{{ -discount.amount | money }}</span>
         </div>
         }
         <div class="breakdown-row">
           <span class="dimmed">Total excluding tax</span>
-          <span class="bolded"
-            >${{
-              FormatAmount(inv.total_excluding_tax ?? inv.total)
-                | number : '1.2-2'
-            }}</span
-          >
+          <span class="bolded">{{
+            inv.total_excluding_tax ?? inv.total | money
+          }}</span>
         </div>
         <div class="breakdown-row">
           <span class="dimmed">Tax</span>
@@ -177,25 +165,15 @@
         </div>
         <div class="breakdown-row breakdown-row-net">
           <span class="bolded">Total</span>
-          <span class="bolded"
-            >${{ FormatAmount(inv.total) | number : '1.2-2' }}</span
-          >
+          <span class="bolded">{{ inv.total | money }}</span>
         </div>
         <div class="breakdown-row">
           <span class="dimmed">Amount paid</span>
-          <span class="bolded">
-            @if (inv.amount_paid > 0) { −${{
-              FormatAmount(inv.amount_paid) | number : '1.2-2'
-            }}
-            } @else { ${{ FormatAmount(inv.amount_paid) | number : '1.2-2' }}
-            }
-          </span>
+          <span class="bolded">{{ -inv.amount_paid | money }}</span>
         </div>
         <div class="breakdown-row">
           <span class="bolded">Amount remaining</span>
-          <span class="bolded"
-            >${{ FormatAmount(inv.amount_remaining) | number : '1.2-2' }}</span
-          >
+          <span class="bolded">{{ inv.amount_remaining | money }}</span>
         </div>
       </div>
       } @else {
@@ -228,13 +206,9 @@
             <td>
               <div class="flex align-vert gap-small">
                 <span class="currency-value">
-                  <span class="bolded"
-                    >${{
-                      FormatAmount(
-                        payment.amount_paid ?? payment.amount_requested
-                      ) | number : '1.2-2'
-                    }}</span
-                  >
+                  <span class="bolded">{{
+                    payment.amount_paid ?? payment.amount_requested | money
+                  }}</span>
                   <span class="currency-code dimmed">{{
                     FormatInvoiceCurrency(inv)
                   }}</span>
