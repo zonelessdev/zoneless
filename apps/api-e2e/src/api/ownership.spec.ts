@@ -1,4 +1,9 @@
-import { CreatePlatform, Platform } from '../support/Api';
+import {
+  AsAccount,
+  CreatePayableAccount,
+  CreatePlatform,
+  Platform,
+} from '../support/Api';
 
 interface Catalogue {
   customer: string;
@@ -104,5 +109,110 @@ describe('An object of another platform, named in a request', () => {
       mine.subscription
     );
     expect(price.product).toBe(mine.product);
+  });
+});
+
+describe('A payout, a transfer or a balance transaction of another platform', () => {
+  type Send = (platform: Platform, id: string) => Promise<unknown>;
+
+  let platform: Platform;
+  let other: Platform;
+  let theirs: Record<'payout' | 'transfer' | 'balanceTransaction', string>;
+
+  /** What a request is refused with, or null if it is not refused. */
+  const Refusal = (request: Promise<unknown>) =>
+    request.then(
+      () => null,
+      ({ response }) => ({
+        status: response.status,
+        type: response.data.error.type,
+        message: response.data.error.message,
+      })
+    );
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Ownership of Money E2E');
+    other = await CreatePlatform('Ownership of Money E2E, the other platform');
+
+    const { api } = other;
+    await api.post('/test_helpers/treasury/topups', { amount: 5000 });
+    const account = await CreatePayableAccount(api);
+    const { data: transfer } = await api.post('/transfers', {
+      amount: 2000,
+      currency: 'usdc',
+      destination: account,
+    });
+    const { data: payout } = await api.post(
+      '/payouts',
+      { amount: 1000, currency: 'usdc' },
+      AsAccount(account)
+    );
+    theirs = {
+      payout: payout.id,
+      transfer: transfer.id,
+      balanceTransaction: payout.balance_transaction,
+    };
+  });
+
+  it.each<[string, keyof typeof theirs, string, Send]>([
+    [
+      'a payout that is retrieved',
+      'payout',
+      'po_z_nothing',
+      ({ api }, id) => api.get(`/payouts/${id}`),
+    ],
+    [
+      'a payout that is updated',
+      'payout',
+      'po_z_nothing',
+      ({ api }, id) => api.post(`/payouts/${id}`, { metadata: { seen: '1' } }),
+    ],
+    [
+      'a payout that is cancelled',
+      'payout',
+      'po_z_nothing',
+      ({ api }, id) => api.post(`/payouts/${id}/cancel`),
+    ],
+    [
+      'a transfer that is retrieved',
+      'transfer',
+      'tr_z_nothing',
+      ({ api }, id) => api.get(`/transfers/${id}`),
+    ],
+    [
+      'a transfer that is updated',
+      'transfer',
+      'tr_z_nothing',
+      ({ api }, id) =>
+        api.post(`/transfers/${id}`, { metadata: { seen: '1' } }),
+    ],
+    [
+      'a balance transaction that is retrieved',
+      'balanceTransaction',
+      'txn_z_nothing',
+      ({ api }, id) => api.get(`/balance_transactions/${id}`),
+    ],
+  ])(
+    'is answered as one that does not exist is, for %s',
+    async (_title, object, nothing, send) => {
+      const refusal = await Refusal(send(platform, theirs[object]));
+
+      expect(refusal).toMatchObject({ status: 404 });
+      expect(refusal).toEqual(await Refusal(send(platform, nothing)));
+    }
+  );
+
+  it('is left as it was', async () => {
+    const { data: payout } = await other.api.get(`/payouts/${theirs.payout}`);
+    const { data: transfer } = await other.api.get(
+      `/transfers/${theirs.transfer}`
+    );
+    const { data: balanceTransaction } = await other.api.get(
+      `/balance_transactions/${theirs.balanceTransaction}`
+    );
+
+    expect(payout).toMatchObject({ status: 'pending', metadata: {} });
+    expect(transfer.metadata).toEqual({});
+    expect(balanceTransaction.source).toBe(theirs.payout);
   });
 });

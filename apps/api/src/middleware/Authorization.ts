@@ -105,6 +105,7 @@ export interface ResourceOwnershipConfig<T> {
  * Factory middleware to verify the user owns a resource.
  * Fetches the resource, checks ownership via its `account` field, and attaches it to the request.
  * Platform accounts can access resources owned by their connected accounts.
+ * A resource of another owner is refused as one that is not found.
  *
  * @param config - Configuration object for the resource ownership check
  */
@@ -146,7 +147,9 @@ export function RequireResourceOwnership<T extends { account: string }>(
         return next();
       }
 
-      throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
+      // One of another owner is answered as one that is not there is, so
+      // that the answer does not say which IDs exist.
+      throw AppError.From(notFoundError);
     } catch (error) {
       next(error);
     }

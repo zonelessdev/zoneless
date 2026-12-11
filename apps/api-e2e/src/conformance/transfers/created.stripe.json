@@ -1,6 +1,6 @@
 {
-  "checked": "2026-12-09",
-  "hash": "43afa74d225714e6",
+  "checked": "2026-12-11",
+  "hash": "6fc71d61e7f34648",
   "requests": [
     { "method": "GET", "path": "/v1/balance", "parameters": [] },
     {
@@ -10,6 +10,7 @@
     },
     { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
     { "method": "GET", "path": "/v1/transfers", "parameters": ["destination"] },
+    { "method": "GET", "path": "/v1/transfers/{}", "parameters": [] },
     {
       "method": "POST",
       "path": "/v1/transfers",
