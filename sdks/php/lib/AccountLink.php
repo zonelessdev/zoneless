@@ -5,8 +5,6 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible AccountLink API response object for Zoneless Connect.
- *
  * Account Links are the means by which a Connect platform grants a connected
  * account permission to access Zoneless-hosted applications, such as Connect
  * Onboarding.

@@ -6,7 +6,6 @@ import { ExpandableSchema } from './ExpandableSchema';
 /**
  * Schema for creating a payout.
  * Amount is required, destination is optional (uses default wallet if not specified).
- * Matches Stripe's POST /v1/payouts parameters.
  */
 export const CreatePayoutSchema = z.object({
   amount: z

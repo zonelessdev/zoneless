@@ -13,7 +13,6 @@ import type {
 } from './SubscriptionItem';
 
 /**
- * Stripe-compatible Subscription object for Zoneless.
  * Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.
  */
 export interface Subscription {

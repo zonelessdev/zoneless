@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class InvoiceItem(ZonelessObject):
     """
-    Stripe-compatible Invoice Item object for Zoneless. Represents an item to be added to an invoice, covering one-off charges and prorations.
+    Represents an item to be added to an invoice, covering one-off charges and prorations.
     """
     OBJECT_NAME: ClassVar[Literal["invoiceitem"]] = "invoiceitem"
     class Parent(ZonelessObject):

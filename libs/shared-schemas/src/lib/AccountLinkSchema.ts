@@ -4,7 +4,6 @@ import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schema for creating an AccountLink.
- * Matches Stripe's POST /v1/account_links parameters.
  */
 export const CreateAccountLinkSchema = z.object({
   account: z

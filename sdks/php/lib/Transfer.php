@@ -5,6 +5,9 @@
 namespace Zoneless;
 
 /**
+ * A Transfer is created when you move funds between accounts as part of
+ * Connect.
+ *
  * @property string $account The account ID that created/owns this transfer.
  * @property int $amount Amount in cents to be transferred.
  * @property int $amount_reversed Amount in cents reversed (can be less than the amount attribute on the transfer if a partial reversal was issued).

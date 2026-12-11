@@ -6,7 +6,6 @@ import {
 } from './CheckoutSession';
 
 /**
- * Stripe-compatible Payment Link object for Zoneless.
  * A shareable URL that customers can use to pay, creating a Checkout Session when visited.
  */
 export interface PaymentLink {

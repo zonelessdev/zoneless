@@ -386,7 +386,6 @@ export interface ChargeRefundsList {
 }
 
 /**
- * Stripe-compatible Charge object for Zoneless.
  * Represents a charge against a payment method / wallet.
  */
 export interface Charge {

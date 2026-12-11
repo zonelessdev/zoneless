@@ -5,8 +5,8 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Payment Link object for Zoneless. A shareable URL that
- * customers can use to pay, creating a Checkout Session when visited.
+ * A shareable URL that customers can use to pay, creating a Checkout Session
+ * when visited.
  *
  * @property bool $active Whether the payment link's `url` is active. If `false`, customers visiting the URL see a page saying that the link has been deactivated.
  * @property \Zoneless\ZonelessObject $after_completion Behavior after a purchase is complete (hosted confirmation page vs redirect).

@@ -12,7 +12,6 @@ import {
 import { PaymentIntent } from './PaymentIntent';
 
 /**
- * Stripe-compatible Checkout Session object for Zoneless.
  * Represents a checkout session for a customer to purchase a product, paid for in USDC.
  */
 export interface CheckoutSession {

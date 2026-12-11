@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 class Session(ZonelessObject):
     """
-    Stripe-compatible Checkout Session object for Zoneless. Represents a checkout session for a customer to purchase a product, paid for in USDC.
+    Represents a checkout session for a customer to purchase a product, paid for in USDC.
     """
     OBJECT_NAME: ClassVar[Literal["checkout.session"]] = "checkout.session"
     class AdaptivePricing(ZonelessObject):

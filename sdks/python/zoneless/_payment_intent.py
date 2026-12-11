@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 class PaymentIntent(ZonelessObject):
     """
-    Stripe-compatible Payment Intent object for Zoneless. Represents a payment intent.
+    Represents a payment intent.
     """
     OBJECT_NAME: ClassVar[Literal["payment_intent"]] = "payment_intent"
     class AutomaticPaymentMethods(ZonelessObject):

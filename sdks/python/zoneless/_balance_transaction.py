@@ -15,6 +15,9 @@ if TYPE_CHECKING:
 
 
 class BalanceTransaction(ZonelessObject):
+    """
+    Represents funds moving through an account balance.
+    """
     OBJECT_NAME: ClassVar[Literal["balance_transaction"]] = "balance_transaction"
     class FeeDetail(ZonelessObject):
         amount: int

@@ -1,7 +1,6 @@
 import type { SubscriptionList } from './Subscription';
 
 /**
- * Stripe-compatible Customer object for Zoneless.
  * Represents a customer of the business.
  */
 export interface Customer {

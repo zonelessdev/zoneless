@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class Product(ZonelessObject):
     """
-    Stripe-compatible Product object for Zoneless. Represents a product that can be sold.
+    Represents a product that can be sold.
     """
     OBJECT_NAME: ClassVar[Literal["product"]] = "product"
     class MarketingFeature(ZonelessObject):

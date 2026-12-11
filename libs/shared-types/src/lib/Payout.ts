@@ -17,7 +17,7 @@ export type PayoutFailureCode =
   | 'blockchain_error';
 
 /**
- * Payout status values matching Stripe's API.
+ * The statuses of a payout.
  */
 export type PayoutStatus =
   | 'pending'

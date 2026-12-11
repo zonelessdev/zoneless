@@ -10,8 +10,6 @@ from zoneless._zoneless_object import ZonelessObject
 
 class LoginLink(ZonelessObject):
     """
-    Stripe-compatible LoginLink API response object for Zoneless Connect.
-    
     Login Links are single-use URLs that take an Express account to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard for the specified account.
     
     This represents the response returned from POST /v1/accounts/:id/login_links. The response is minimal - only the essential fields needed to redirect the user.

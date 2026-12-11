@@ -5,6 +5,8 @@
 namespace Zoneless;
 
 /**
+ * Represents funds moving through an account balance.
+ *
  * @property string $account The account ID this balance transaction belongs to.
  * @property int $amount Gross amount of this transaction (in cents). A positive value represents funds received, and a negative value represents funds sent to another party.
  * @property int $available_on The date that the transaction's net funds become available in the Zoneless balance.

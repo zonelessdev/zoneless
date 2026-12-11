@@ -29601,7 +29601,7 @@
   "components": {
     "schemas": {
       "Account": {
-        "description": "Stripe-compatible Account object for Zoneless Connect.",
+        "description": "Represents an account: your platform's own, or one connected to it.",
         "title": "Account",
         "type": "object",
         "properties": {
@@ -30322,7 +30322,7 @@
         }
       },
       "AccountLink": {
-        "description": "Stripe-compatible AccountLink API response object for Zoneless Connect.\n\nAccount Links are the means by which a Connect platform grants a connected account permission to access Zoneless-hosted applications, such as Connect Onboarding.\n\nThis represents the response returned from POST /v1/account_links. The response is minimal - only the essential fields needed to redirect the user.",
+        "description": "Account Links are the means by which a Connect platform grants a connected account permission to access Zoneless-hosted applications, such as Connect Onboarding.\n\nThis represents the response returned from POST /v1/account_links. The response is minimal - only the essential fields needed to redirect the user.",
         "title": "AccountLink",
         "type": "object",
         "properties": {
@@ -30819,6 +30819,7 @@
         }
       },
       "BalanceTransaction": {
+        "description": "Represents funds moving through an account balance.",
         "title": "BalanceTransaction",
         "type": "object",
         "properties": {
@@ -31165,7 +31166,7 @@
         "required": ["subscription", "error"]
       },
       "Charge": {
-        "description": "Stripe-compatible Charge object for Zoneless. Represents a charge against a payment method / wallet.",
+        "description": "Represents a charge against a payment method / wallet.",
         "title": "Charge",
         "type": "object",
         "properties": {
@@ -32589,7 +32590,7 @@
         ]
       },
       "CheckoutSession": {
-        "description": "Stripe-compatible Checkout Session object for Zoneless. Represents a checkout session for a customer to purchase a product, paid for in USDC.",
+        "description": "Represents a checkout session for a customer to purchase a product, paid for in USDC.",
         "title": "CheckoutSession",
         "type": "object",
         "properties": {
@@ -34315,7 +34316,7 @@
         "required": ["amount", "rate", "taxability_reason", "taxable_amount"]
       },
       "Customer": {
-        "description": "Stripe-compatible Customer object for Zoneless. Represents a customer of the business.",
+        "description": "Represents a customer of the business.",
         "title": "Customer",
         "type": "object",
         "properties": {
@@ -36176,7 +36177,7 @@
         "required": ["status"]
       },
       "Invoice": {
-        "description": "Stripe-compatible Invoice object for Zoneless. Represents a statement of amounts owed by a customer, covering one-off charges and subscription billing cycles. Settled in USDC on Solana.",
+        "description": "Represents a statement of amounts owed by a customer, covering one-off charges and subscription billing cycles. Settled in USDC on Solana.",
         "title": "Invoice",
         "type": "object",
         "properties": {
@@ -37043,7 +37044,7 @@
         "required": ["account", "type"]
       },
       "InvoiceItem": {
-        "description": "Stripe-compatible Invoice Item object for Zoneless. Represents an item to be added to an invoice, covering one-off charges and prorations.",
+        "description": "Represents an item to be added to an invoice, covering one-off charges and prorations.",
         "title": "InvoiceItem",
         "type": "object",
         "properties": {
@@ -37470,7 +37471,7 @@
         ]
       },
       "InvoiceLineItem": {
-        "description": "Stripe-compatible Invoice Line Item object for Zoneless. Represents a line item on an invoice, covering subscription items, invoice items, and prorations.",
+        "description": "Represents a line item on an invoice, covering subscription items, invoice items, and prorations.",
         "title": "InvoiceLineItem",
         "type": "object",
         "properties": {
@@ -37848,7 +37849,7 @@
         "required": ["quote_details", "subscription_details", "type"]
       },
       "InvoicePayment": {
-        "description": "Stripe-compatible Invoice Payment object for Zoneless. Represents a payment applied toward an invoice. Settled in USDC on Solana.",
+        "description": "Represents a payment applied toward an invoice. Settled in USDC on Solana.",
         "title": "InvoicePayment",
         "type": "object",
         "properties": {
@@ -38530,7 +38531,7 @@
         "required": ["amount", "destination"]
       },
       "LoginLink": {
-        "description": "Stripe-compatible LoginLink API response object for Zoneless Connect.\n\nLogin Links are single-use URLs that take an Express account to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard for the specified account.\n\nThis represents the response returned from POST /v1/accounts/:id/login_links. The response is minimal - only the essential fields needed to redirect the user.",
+        "description": "Login Links are single-use URLs that take an Express account to the login page for their Zoneless dashboard. A Login Link differs from an Account Link in that it takes the user directly to their Express dashboard for the specified account.\n\nThis represents the response returned from POST /v1/accounts/:id/login_links. The response is minimal - only the essential fields needed to redirect the user.",
         "title": "LoginLink",
         "type": "object",
         "properties": {
@@ -38593,7 +38594,7 @@
         "required": ["height", "length", "weight", "width"]
       },
       "PaymentIntent": {
-        "description": "Stripe-compatible Payment Intent object for Zoneless. Represents a payment intent.",
+        "description": "Represents a payment intent.",
         "title": "PaymentIntent",
         "type": "object",
         "properties": {
@@ -39449,7 +39450,7 @@
         ]
       },
       "PaymentLink": {
-        "description": "Stripe-compatible Payment Link object for Zoneless. A shareable URL that customers can use to pay, creating a Checkout Session when visited.",
+        "description": "A shareable URL that customers can use to pay, creating a Checkout Session when visited.",
         "title": "PaymentLink",
         "type": "object",
         "properties": {
@@ -41169,7 +41170,7 @@
         "required": ["back", "details", "details_code", "front"]
       },
       "Price": {
-        "description": "Stripe-compatible Price object for Zoneless. Represents the price of a product.",
+        "description": "Represents the price of a product.",
         "title": "Price",
         "type": "object",
         "properties": {
@@ -41513,7 +41514,7 @@
         "required": ["flat_amount", "up_to"]
       },
       "Product": {
-        "description": "Stripe-compatible Product object for Zoneless. Represents a product that can be sold.",
+        "description": "Represents a product that can be sold.",
         "title": "Product",
         "type": "object",
         "properties": {
@@ -41692,7 +41693,7 @@
         "required": ["id", "object", "deleted"]
       },
       "Subscription": {
-        "description": "Stripe-compatible Subscription object for Zoneless. Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.",
+        "description": "Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.",
         "title": "Subscription",
         "type": "object",
         "properties": {
@@ -42590,7 +42591,7 @@
         "required": ["account", "type"]
       },
       "SubscriptionItem": {
-        "description": "Stripe-compatible Subscription Item object for Zoneless. Represents a price and quantity attached to a subscription.",
+        "description": "Represents a price and quantity attached to a subscription.",
         "title": "SubscriptionItem",
         "type": "object",
         "properties": {
@@ -43082,7 +43083,7 @@
         "required": ["end_behavior"]
       },
       "TopUp": {
-        "description": "Top-up object representing an incoming deposit to the platform balance. Follows Stripe's TopUp API structure.",
+        "description": "Top-up object representing an incoming deposit to the platform balance.",
         "title": "TopUp",
         "type": "object",
         "properties": {
@@ -43282,6 +43283,7 @@
         "required": ["id", "object", "type"]
       },
       "Transfer": {
+        "description": "A Transfer is created when you move funds between accounts as part of Connect.",
         "title": "Transfer",
         "type": "object",
         "properties": {

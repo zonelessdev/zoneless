@@ -5,8 +5,7 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Product object for Zoneless. Represents a product that can
- * be sold.
+ * Represents a product that can be sold.
  *
  * @property bool $active Whether the product is currently available for purchase.
  * @property int $created Time at which the object was created. Measured in seconds since the Unix epoch.

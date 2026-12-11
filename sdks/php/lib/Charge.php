@@ -5,8 +5,7 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Charge object for Zoneless. Represents a charge against a
- * payment method / wallet.
+ * Represents a charge against a payment method / wallet.
  *
  * @property int $amount Amount intended to be collected by this payment. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). The amount value supports up to eight digits.
  * @property int $amount_captured Amount in the smallest currency unit captured (can be less than `amount` if a partial capture was made).

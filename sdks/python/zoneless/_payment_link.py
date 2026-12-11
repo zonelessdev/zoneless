@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 class PaymentLink(ZonelessObject):
     """
-    Stripe-compatible Payment Link object for Zoneless. A shareable URL that customers can use to pay, creating a Checkout Session when visited.
+    A shareable URL that customers can use to pay, creating a Checkout Session when visited.
     """
     OBJECT_NAME: ClassVar[Literal["payment_link"]] = "payment_link"
     class AfterCompletion(ZonelessObject):

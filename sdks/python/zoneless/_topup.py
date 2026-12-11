@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class Topup(ZonelessObject):
     """
-    Top-up object representing an incoming deposit to the platform balance. Follows Stripe's TopUp API structure.
+    Top-up object representing an incoming deposit to the platform balance.
     """
     OBJECT_NAME: ClassVar[Literal["topup"]] = "topup"
     id: str

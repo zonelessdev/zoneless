@@ -21,7 +21,7 @@ import { Transfer, TransferReversal } from './Transfer';
 
 /**
  * All valid event types that can be emitted by Zoneless.
- * These follow the Stripe event naming convention: `resource.action`
+ * Each is named `resource.action`.
  *
  * Use '*' when subscribing to webhooks to receive all events.
  */

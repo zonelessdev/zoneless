@@ -1,7 +1,6 @@
 import { Price } from './Price';
 
 /**
- * Stripe-compatible Product object for Zoneless.
  * Represents a product that can be sold.
  */
 export interface Product {

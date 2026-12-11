@@ -5,8 +5,6 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible LoginLink API response object for Zoneless Connect.
- *
  * Login Links are single-use URLs that take an Express account to the login
  * page for their Zoneless dashboard. A Login Link differs from an Account Link
  * in that it takes the user directly to their Express dashboard for the

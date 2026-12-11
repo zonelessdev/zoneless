@@ -1,7 +1,6 @@
 import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Top-up object representing an incoming deposit to the platform balance.
- * Follows Stripe's TopUp API structure.
  */
 export interface TopUp {
   /** Unique identifier for the object. Zoneless top-up IDs are prefixed with `tu_z_`. */
@@ -69,7 +68,6 @@ export interface TopUp {
   /** A string that identifies this top-up as part of a group. */
   transfer_group: string | null;
 
-  // Zoneless extensions (not in Stripe)
   /**
    * The platform account this top-up belongs to.
    * @zoneless_extension
@@ -90,7 +88,7 @@ export interface TopUp {
 }
 
 /**
- * Top-up status values matching Stripe's API.
+ * The statuses of a top-up.
  */
 export type TopUpStatus =
   | 'canceled'

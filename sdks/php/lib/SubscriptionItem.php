@@ -5,8 +5,7 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Subscription Item object for Zoneless. Represents a price
- * and quantity attached to a subscription.
+ * Represents a price and quantity attached to a subscription.
  *
  * @property null|int $billed_until The time period the subscription item has been billed for. Zoneless bills through the parent subscription, so this stays `null`.
  * @property null|\Zoneless\ZonelessObject $billing_thresholds Define thresholds at which an invoice will be sent for this subscription item.
@@ -18,7 +17,7 @@ namespace Zoneless;
  * @property \Zoneless\ZonelessObject $metadata Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
  * @property string $platform_account The platform account that owns this resource.
- * @property \Zoneless\Price $price Stripe-compatible Price object for Zoneless. Represents the price of a product.
+ * @property \Zoneless\Price $price Represents the price of a product.
  * @property null|int $quantity The quantity of the plan to which the customer should be subscribed. Defaults to `1` when the item is created.
  * @property string $subscription The subscription this subscription_item belongs to.
  * @property null|string[] $tax_rates The tax rates which apply to this subscription item. When set, the `default_tax_rates` on the subscription do not apply to this item.

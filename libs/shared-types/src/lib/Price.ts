@@ -7,7 +7,6 @@ import { Product } from './Product';
 export type RecurringInterval = 'hour' | 'day' | 'week' | 'month' | 'year';
 
 /**
- * Stripe-compatible Price object for Zoneless.
  * Represents the price of a product.
  */
 export interface Price {
