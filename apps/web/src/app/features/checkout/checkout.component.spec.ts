@@ -246,6 +246,20 @@ describe('CheckoutComponent mobile wallet handoff', () => {
     );
   });
 
+  it('keeps the merchant it showed once the payment completes', async () => {
+    walletService.GetAddress.mockReturnValue('payer-wallet');
+    component.checkoutSession.set({
+      ...checkoutSession,
+      merchant: { display_name: 'Harbour Goods' },
+    } as CheckoutSession);
+
+    await component.Pay();
+
+    expect(component.paymentPhase()).toBe('complete');
+    expect(component.checkoutSession()?.status).toBe('complete');
+    expect(component.MerchantName()).toBe('Harbour Goods');
+  });
+
   it('relays both sponsored subscription steps in one mobile session', async () => {
     const subscriptionSession = {
       ...checkoutSession,

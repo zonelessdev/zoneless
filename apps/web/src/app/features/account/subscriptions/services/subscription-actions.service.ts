@@ -42,6 +42,14 @@ export class SubscriptionActionsService {
     }
   );
 
+  readonly unscheduleCancel = new DialogAction<Subscription>(async (target) => {
+    const subscription = await this.subscriptionService.UpdateSubscription(
+      target.id,
+      { cancel_at_period_end: false }
+    );
+    this.events$.next({ type: 'updated', subscription });
+  });
+
   GetMenuActions(): PopupMenuAction[] {
     return [
       {
@@ -58,9 +66,7 @@ export class SubscriptionActionsService {
       },
       {
         title: "Don't cancel",
-        action: (item: Subscription) => {
-          void this.UnscheduleCancel(item);
-        },
+        action: (item: Subscription) => this.unscheduleCancel.Run(item),
         hidden: (item: Subscription) =>
           !IsSubscriptionCancelingAtPeriodEnd(item),
       },
@@ -72,14 +78,6 @@ export class SubscriptionActionsService {
           !IsSubscriptionCancelingAtPeriodEnd(item),
       },
     ];
-  }
-
-  async UnscheduleCancel(subscription: Subscription): Promise<void> {
-    const updated = await this.subscriptionService.UpdateSubscription(
-      subscription.id,
-      { cancel_at_period_end: false }
-    );
-    this.events$.next({ type: 'updated', subscription: updated });
   }
 
   CopySubscriptionId(subscription: Subscription): void {

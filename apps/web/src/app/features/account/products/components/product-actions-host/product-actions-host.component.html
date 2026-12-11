@@ -53,4 +53,15 @@
   (cancelled)="actions.delete.Close()"
 ></app-confirm-dialog>
 
+<app-confirm-dialog
+  [isOpen]="actions.setDefaultPrice.open()"
+  title="Set as default price"
+  description="The default price of the product could not be changed."
+  confirmLabel="Try again"
+  [loading]="actions.setDefaultPrice.loading()"
+  [error]="actions.setDefaultPrice.error()"
+  (confirmed)="actions.setDefaultPrice.Confirm()"
+  (cancelled)="actions.setDefaultPrice.Close()"
+></app-confirm-dialog>
+
 <app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>

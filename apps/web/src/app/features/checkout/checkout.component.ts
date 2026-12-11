@@ -780,8 +780,17 @@ export class CheckoutComponent implements OnInit {
     );
   }
 
+  /**
+   * What paying returns is the session without what the page was given to
+   * show it with: the merchant, its wallet, and the products of the line items.
+   */
   private CompletePayment(completedSession: CheckoutSession): void {
-    this.checkoutSession.set(completedSession);
+    this.checkoutSession.update((shown) => ({
+      ...completedSession,
+      merchant: shown?.merchant,
+      merchant_wallet: shown?.merchant_wallet,
+      line_items: shown?.line_items ?? completedSession.line_items,
+    }));
     this.paymentPhase.set('complete');
     this.HandleAfterCompletion(completedSession);
   }

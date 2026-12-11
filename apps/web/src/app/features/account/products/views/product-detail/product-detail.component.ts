@@ -231,7 +231,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
           },
           {
             title: 'Set as default price',
-            action: (item: Price) => this.actions.SetDefaultPrice(item),
+            action: (item: Price) => this.actions.setDefaultPrice.Run(item),
             disabled: (item: Price) =>
               item.id === (this.product()?.default_price as Price)?.id,
           },
