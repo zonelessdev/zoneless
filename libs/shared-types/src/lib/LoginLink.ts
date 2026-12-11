@@ -32,21 +32,21 @@ export interface LoginLink {
  * @internal
  */
 export interface LoginLinkRecord extends LoginLink {
-  /** Token used to authenticate the link (embedded in URL) */
+  /** Token used to authenticate the link (embedded in URL). */
   token: string;
 
-  /** The account this link was created for */
+  /** The account this link was created for. */
   account: string;
 
-  /** The platform name for display purposes */
+  /** The platform name for display purposes. */
   platform_name: string;
 
-  /** Unix timestamp in seconds when the link expires */
+  /** Unix timestamp in seconds when the link expires. */
   expires_at: number;
 
-  /** Whether this link has been used */
+  /** Whether this link has been used. */
   consumed: boolean;
 
-  /** Unix timestamp in seconds when the link was consumed */
+  /** Unix timestamp in seconds when the link was consumed. */
   consumed_at?: number;
 }

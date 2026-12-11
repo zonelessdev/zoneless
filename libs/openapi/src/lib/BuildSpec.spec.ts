@@ -244,6 +244,27 @@ describe('BuildSpec', () => {
     expect([...inline, ...components]).toEqual([]);
   });
 
+  it('ends every paragraph of a description with a full stop', () => {
+    // A sample object has descriptions of its own, which are its data.
+    const SAMPLES = ['example', 'examples', 'x-zoneless-examples'];
+    const Unfinished = (node: unknown): string[] => {
+      if (typeof node !== 'object' || node === null) {
+        return [];
+      }
+      const { description } = node as { description?: unknown };
+      const paragraphs =
+        typeof description === 'string' ? description.split(/\n\s*\n/) : [];
+      return [
+        ...paragraphs.filter((paragraph) => !paragraph.trim().endsWith('.')),
+        ...Object.entries(node)
+          .filter(([key]) => !SAMPLES.includes(key))
+          .flatMap(([, value]) => Unfinished(value)),
+      ];
+    };
+
+    expect(Unfinished(spec)).toEqual([]);
+  });
+
   it('describes the webhook sent for every event type', () => {
     const eventTypes = EVENT_TYPES.filter((eventType) => eventType !== '*');
     const invoicePaid = spec.webhooks?.['invoice.paid'].post;

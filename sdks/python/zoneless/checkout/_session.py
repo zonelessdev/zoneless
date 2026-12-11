@@ -418,6 +418,8 @@ class Session(ZonelessObject):
             type: str
             """
             The type of the tax ID.
+            
+            **Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.
             """
             value: str
             """
@@ -455,8 +457,6 @@ class Session(ZonelessObject):
         tax_ids: Optional[List[TaxId]]
         """
         The customer's tax IDs after a completed Checkout Session.
-        
-        Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching the simplification already used for CustomerTaxId.type.
         """
         _inner_class_types = {"address": Address, "tax_ids": TaxId}
 
@@ -630,7 +630,7 @@ class Session(ZonelessObject):
         """
         Two-letter country codes representing which countries Checkout should offer as shipping locations.
         
-        Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.
+        **Difference from Stripe:** Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.
         """
 
     class ShippingCost(ZonelessObject):
@@ -972,7 +972,7 @@ class Session(ZonelessObject):
     """
     The IETF language tag of the locale Checkout is displayed in.
     
-    Stripe supports ~40 locales; kept as a plain string here for maintainability.
+    **Difference from Stripe:** Stripe lists about 40 locales. Zoneless types this as a plain string.
     """
     managed_payments: Optional[ManagedPayments]
     """
@@ -993,8 +993,6 @@ class Session(ZonelessObject):
     optional_items: Optional[List[Dict[str, object]]]
     """
     The optional items presented to the customer at checkout.
-    
-    Stripe does not publicly document the nested shape of this field.
     """
     origin_context: Optional[Literal["mobile_app", "web"]]
     """

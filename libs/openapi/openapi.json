@@ -6573,7 +6573,7 @@
                         "type": {
                           "type": "string",
                           "minLength": 1,
-                          "description": "Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a free-form string for maintainability."
+                          "description": "Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless takes any string."
                         },
                         "value": {
                           "type": "string",
@@ -30035,14 +30035,20 @@
             "type": "object",
             "properties": {
               "payer": {
-                "description": "A value indicating the responsible payer of fees. - account: The account is responsible for paying Zoneless fees - application: The Connect application is responsible for Zoneless fees - application_custom: The application is responsible for fees matching Custom account behavior - application_express: The application is responsible for fees matching Express account behavior",
+                "description": "A value indicating the responsible payer of fees.",
                 "type": "string",
                 "enum": [
                   "account",
                   "application",
                   "application_custom",
                   "application_express"
-                ]
+                ],
+                "x-enumDescriptions": {
+                  "account": "The account is responsible for paying Zoneless fees.",
+                  "application": "The Connect application is responsible for Zoneless fees.",
+                  "application_custom": "The application is responsible for fees matching Custom account behavior.",
+                  "application_express": "The application is responsible for fees matching Express account behavior."
+                }
               }
             },
             "required": ["payer"]
@@ -30052,7 +30058,7 @@
             "type": "object",
             "properties": {
               "payments": {
-                "description": "A value indicating who is liable for losses",
+                "description": "A value indicating who is liable for losses.",
                 "type": "string",
                 "enum": ["application", "zoneless"],
                 "x-zoneless-extension-values": ["zoneless"]
@@ -30219,14 +30225,14 @@
         "type": "object",
         "properties": {
           "countries": {
-            "description": "ISO 3166-1 alpha-2 country codes this override applies to",
+            "description": "ISO 3166-1 alpha-2 country codes this override applies to.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "payout_volume_threshold_cents": {
-            "description": "Lifetime paid payout volume (cents) that promotes document IDV",
+            "description": "Lifetime paid payout volume (cents) that promotes document IDV.",
             "type": "integer"
           }
         },
@@ -30241,7 +30247,7 @@
             "type": ["string", "null"]
           },
           "workflow_id": {
-            "description": "Didit KYC workflow ID used for individual verification sessions",
+            "description": "Didit KYC workflow ID used for individual verification sessions.",
             "type": ["string", "null"]
           },
           "kyb_workflow_id": {
@@ -30287,12 +30293,12 @@
         "type": "object",
         "properties": {
           "provider": {
-            "description": "Active identity verification provider",
+            "description": "Active identity verification provider.",
             "type": ["string", "null"],
             "enum": ["didit", null]
           },
           "didit": {
-            "description": "Didit BYO credentials (api_key / webhook_secret are write-only)",
+            "description": "Didit BYO credentials (api_key / webhook_secret are write-only).",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountIdentityDiditSettings"
@@ -30303,7 +30309,7 @@
             ]
           },
           "rules": {
-            "description": "Rules that promote IDV requirements onto connected accounts",
+            "description": "Rules that promote IDV requirements onto connected accounts.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AccountIdentityRulesSettings"
@@ -30387,7 +30393,7 @@
         "type": "object",
         "properties": {
           "disabled": {
-            "description": "True if the instance operator has disabled this platform",
+            "description": "True if the instance operator has disabled this platform.",
             "type": "boolean"
           }
         },
@@ -30637,7 +30643,7 @@
             "enum": ["api_key"]
           },
           "created": {
-            "description": "Unix timestamp in seconds when the API key was created",
+            "description": "Unix timestamp in seconds when the API key was created.",
             "type": "integer",
             "format": "unix-time"
           },
@@ -30662,7 +30668,7 @@
             "type": "string"
           },
           "last_used": {
-            "description": "Unix timestamp in seconds when the API key was last used, or null if never used",
+            "description": "Unix timestamp in seconds when the API key was last used, or null if never used.",
             "type": ["integer", "null"],
             "format": "unix-time"
           },
@@ -31849,7 +31855,7 @@
         ]
       },
       "ChargePaymentMethodDetails": {
-        "description": "Details about the payment method at the time of the transaction. Crypto is typed for Zoneless; traditional Stripe payment method hashes are opaque stubs so Stripe API consumers can keep field access without lint errors.",
+        "description": "Details about the payment method at the time of the transaction. Only `crypto` is ever set. The object has a field for each of Stripe's other payment methods, so that code written for Stripe reads them without errors.",
         "title": "ChargePaymentMethodDetails",
         "type": "object",
         "properties": {
@@ -33041,13 +33047,13 @@
                 "enum": ["exempt", "none", "reverse", null]
               },
               "tax_ids": {
-                "description": "The customer's tax IDs after a completed Checkout Session.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching the simplification already used for CustomerTaxId.type.",
+                "description": "The customer's tax IDs after a completed Checkout Session.",
                 "type": ["array", "null"],
                 "items": {
                   "type": "object",
                   "properties": {
                     "type": {
-                      "description": "The type of the tax ID.",
+                      "description": "The type of the tax ID.\n\n**Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.",
                       "type": "string"
                     },
                     "value": {
@@ -33245,7 +33251,7 @@
             "type": "boolean"
           },
           "locale": {
-            "description": "The IETF language tag of the locale Checkout is displayed in.\n\nStripe supports ~40 locales; kept as a plain string here for maintainability.",
+            "description": "The IETF language tag of the locale Checkout is displayed in.\n\n**Difference from Stripe:** Stripe lists about 40 locales. Zoneless types this as a plain string.",
             "type": ["string", "null"]
           },
           "managed_payments": {
@@ -33314,7 +33320,7 @@
             "required": ["business", "individual"]
           },
           "optional_items": {
-            "description": "The optional items presented to the customer at checkout.\n\nStripe does not publicly document the nested shape of this field.",
+            "description": "The optional items presented to the customer at checkout.",
             "type": ["array", "null"],
             "items": {
               "type": "object"
@@ -33483,7 +33489,7 @@
             "type": ["object", "null"],
             "properties": {
               "allowed_countries": {
-                "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
+                "description": "Two-letter country codes representing which countries Checkout should offer as shipping locations.\n\n**Difference from Stripe:** Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -34710,16 +34716,16 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["customer"]
           },
           "deleted": {
-            "description": "Always true for a deleted object",
+            "description": "Always true for a deleted object.",
             "type": "boolean",
             "enum": [true]
           }
@@ -35166,7 +35172,7 @@
             ]
           },
           "type": {
-            "description": "Type of the tax ID, e.g. `us_ein`, `eu_vat`, `gb_vat`, `jp_trn`.\n\n**Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a plain string for maintainability.",
+            "description": "Type of the tax ID, e.g. `us_ein`, `eu_vat`, `gb_vat`, `jp_trn`.\n\n**Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless types this as a plain string.",
             "type": "string"
           },
           "value": {
@@ -35237,7 +35243,7 @@
         "required": ["object", "data", "has_more", "url"]
       },
       "CustomerTaxRate": {
-        "description": "A tax rate that can be applied to a subscription, subscription item, or invoice line item.\n\nSimplified from Stripe's TaxRate object, which supports 40+ jurisdiction-specific tax_type values; kept as a plain string here for maintainability.",
+        "description": "A tax rate that can be applied to a subscription, subscription item, or invoice line item.",
         "title": "CustomerTaxRate",
         "type": "object",
         "properties": {
@@ -35299,7 +35305,7 @@
             "type": ["string", "null"]
           },
           "tax_type": {
-            "description": "The high-level tax type, such as `vat` or `sales_tax`.\n\n**Difference from Stripe:** Stripe supports many jurisdiction-specific `tax_type` values. Zoneless keeps this as a plain string for maintainability.",
+            "description": "The high-level tax type, such as `vat` or `sales_tax`.\n\n**Difference from Stripe:** Stripe lists many jurisdiction-specific `tax_type` values. Zoneless types this as a plain string.",
             "type": ["string", "null"]
           }
         },
@@ -36362,7 +36368,7 @@
             "enum": ["exempt", "none", "reverse", null]
           },
           "customer_tax_ids": {
-            "description": "The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type.",
+            "description": "The customer's tax IDs. Until the invoice is finalized, this field contains the same tax IDs as `customer.tax_ids`. Once finalized, it is no longer updated.",
             "type": ["array", "null"],
             "items": {
               "$ref": "#/components/schemas/InvoiceCustomerTaxId"
@@ -36926,12 +36932,12 @@
         "required": ["client_secret", "type"]
       },
       "InvoiceCustomerTaxId": {
-        "description": "A customer's tax ID as snapshotted on an invoice.\n\nStripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching CustomerTaxId.type and CheckoutSession.customer_details.tax_ids.",
+        "description": "A customer's tax ID as snapshotted on an invoice.",
         "title": "InvoiceCustomerTaxId",
         "type": "object",
         "properties": {
           "type": {
-            "description": "The type of the tax ID (e.g. `us_ein`, `eu_vat`).\n\n**Difference from Stripe:** Stripe supports 100+ country-specific tax ID types. Zoneless keeps this as a plain string for maintainability.",
+            "description": "The type of the tax ID (e.g. `us_ein`, `eu_vat`).\n\n**Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.",
             "type": "string"
           },
           "value": {
@@ -39461,7 +39467,7 @@
             "type": "boolean"
           },
           "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.\n\nNot documented on Stripe's Payment Link object; stored for list pagination.",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time",
             "x-zoneless-extension": true
@@ -39837,7 +39843,7 @@
             ]
           },
           "optional_items": {
-            "description": "The optional items presented to the customer at checkout.\n\nStripe does not publicly document the nested shape of this field.",
+            "description": "The optional items presented to the customer at checkout.",
             "type": ["array", "null"],
             "items": {
               "type": "object"
@@ -39942,7 +39948,7 @@
             "type": ["object", "null"],
             "properties": {
               "allowed_countries": {
-                "description": "Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.\n\nStripe defines ~240 supported country codes here; kept as a plain string array for maintainability.",
+                "description": "Two-letter ISO country codes representing which countries Checkout should offer as shipping locations.\n\n**Difference from Stripe:** Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -40602,27 +40608,27 @@
             "enum": ["payout_batch_broadcast"]
           },
           "signature": {
-            "description": "Transaction signature on Solana",
+            "description": "Transaction signature on Solana.",
             "type": "string"
           },
           "status": {
-            "description": "Status of the broadcast: 'paid' or 'failed'",
+            "description": "Status of the broadcast: 'paid' or 'failed'.",
             "type": "string",
             "enum": ["paid", "failed"]
           },
           "viewer_url": {
-            "description": "URL to view the transaction on Solana Explorer",
+            "description": "URL to view the transaction on Solana Explorer.",
             "type": "string"
           },
           "payouts": {
-            "description": "Array of updated payout objects",
+            "description": "Array of updated payout objects.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Payout"
             }
           },
           "failure_message": {
-            "description": "Error message if the transaction failed",
+            "description": "Error message if the transaction failed.",
             "type": "string"
           }
         },
@@ -40639,34 +40645,34 @@
             "enum": ["payout_batch_build"]
           },
           "unsigned_transaction": {
-            "description": "Base64-encoded unsigned Solana transaction",
+            "description": "Base64-encoded unsigned Solana transaction.",
             "type": "string"
           },
           "estimated_fee_lamports": {
-            "description": "Estimated transaction fee in lamports",
+            "description": "Estimated transaction fee in lamports.",
             "type": "integer"
           },
           "blockhash": {
-            "description": "Blockhash used for the transaction",
+            "description": "Blockhash used for the transaction.",
             "type": "string"
           },
           "last_valid_block_height": {
-            "description": "Block height after which the transaction expires",
+            "description": "Block height after which the transaction expires.",
             "type": "integer"
           },
           "payouts": {
-            "description": "Array of payout objects included in the transaction",
+            "description": "Array of payout objects included in the transaction.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Payout"
             }
           },
           "total_amount": {
-            "description": "Total amount in cents being paid out",
+            "description": "Total amount in cents being paid out.",
             "type": "integer"
           },
           "recipients_count": {
-            "description": "Number of recipients in the transaction",
+            "description": "Number of recipients in the transaction.",
             "type": "integer"
           }
         },
@@ -40917,16 +40923,16 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["person"]
           },
           "deleted": {
-            "description": "Always true for a deleted object",
+            "description": "Always true for a deleted object.",
             "type": "boolean",
             "enum": [true]
           }
@@ -40998,14 +41004,14 @@
         "type": "object",
         "properties": {
           "alternative_fields_due": {
-            "description": "Fields that can be provided to resolve all fields in original_fields_due",
+            "description": "Fields that can be provided to resolve all fields in original_fields_due.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "original_fields_due": {
-            "description": "Fields that are due and can be resolved by providing all fields in alternative_fields_due",
+            "description": "Fields that are due and can be resolved by providing all fields in alternative_fields_due.",
             "type": "array",
             "items": {
               "type": "string"
@@ -41020,15 +41026,15 @@
         "type": "object",
         "properties": {
           "code": {
-            "description": "The code for the type of error",
+            "description": "The code for the type of error.",
             "type": "string"
           },
           "reason": {
-            "description": "An informative message that indicates the error type and provides additional details",
+            "description": "An informative message that indicates the error type and provides additional details.",
             "type": "string"
           },
           "requirement": {
-            "description": "The specific user onboarding requirement field that needs to be resolved",
+            "description": "The specific user onboarding requirement field that needs to be resolved.",
             "type": "string"
           }
         },
@@ -41237,7 +41243,7 @@
                 }
               },
               "meter": {
-                "description": "The meter tracking the usage of a metered price",
+                "description": "The meter tracking the usage of a metered price.",
                 "type": ["string", "null"]
               }
             },
@@ -41250,7 +41256,7 @@
             ]
           },
           "tax_behavior": {
-            "description": "Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+            "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
             "type": ["string", "null"],
             "enum": ["exclusive", "inclusive", "unspecified", null],
             "x-enumDescriptions": {
@@ -41309,7 +41315,7 @@
                   ]
                 },
                 "tax_behavior": {
-                  "description": "Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.",
+                  "description": "Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.",
                   "type": ["string", "null"],
                   "enum": ["exclusive", "inclusive", "unspecified", null]
                 },
@@ -41375,7 +41381,7 @@
                 "type": "integer"
               },
               "round": {
-                "description": "After division, either round the result `up` or `down`",
+                "description": "After division, either round the result `up` or `down`.",
                 "type": "string",
                 "enum": ["up", "down"],
                 "x-enumDescriptions": {
@@ -41669,16 +41675,16 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["product"]
           },
           "deleted": {
-            "description": "Always true for a deleted object",
+            "description": "Always true for a deleted object.",
             "type": "boolean",
             "enum": [true]
           }
@@ -43450,48 +43456,48 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object",
+            "description": "Unique identifier for the object.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["transfer_reversal"]
           },
           "amount": {
-            "description": "Amount reversed, in cents",
+            "description": "Amount reversed, in cents.",
             "type": "integer"
           },
           "balance_transaction": {
-            "description": "Balance transaction that describes the impact on your account balance",
+            "description": "Balance transaction that describes the impact on your account balance.",
             "type": ["string", "null"]
           },
           "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch",
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
             "type": "integer",
             "format": "unix-time"
           },
           "currency": {
-            "description": "Three-letter ISO currency code, in lowercase",
+            "description": "Three-letter ISO currency code, in lowercase.",
             "type": "string"
           },
           "destination_payment_refund": {
-            "description": "Linked payment refund for the transfer reversal",
+            "description": "Linked payment refund for the transfer reversal.",
             "type": ["string", "null"]
           },
           "metadata": {
-            "description": "Set of key-value pairs for storing additional information",
+            "description": "Set of key-value pairs for storing additional information.",
             "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "source_refund": {
-            "description": "ID of the refund responsible for the transfer reversal",
+            "description": "ID of the refund responsible for the transfer reversal.",
             "type": ["string", "null"]
           },
           "transfer": {
-            "description": "ID of the transfer that was reversed",
+            "description": "ID of the transfer that was reversed.",
             "type": "string"
           }
         },
@@ -43509,7 +43515,7 @@
         ]
       },
       "TransferReversalsList": {
-        "description": "List of transfer reversals embedded in Transfer object",
+        "description": "List of transfer reversals embedded in Transfer object.",
         "title": "TransferReversalsList",
         "type": "object",
         "properties": {
@@ -43537,7 +43543,7 @@
         "required": ["object", "data", "has_more", "url"]
       },
       "WebhookEndpoint": {
-        "description": "Webhook endpoint configuration. Platforms can create multiple webhook endpoints to receive events.\n\nRelated guide: [Setting up webhooks](https://docs.stripe.com/webhooks/configure)",
+        "description": "Webhook endpoint configuration. Platforms can create multiple webhook endpoints to receive events.\n\nRelated guide: [Webhooks](https://docs.zoneless.com/webhooks).",
         "title": "WebhookEndpoint",
         "type": "object",
         "properties": {
@@ -43646,16 +43652,16 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "The ID of the deleted webhook endpoint",
+            "description": "The ID of the deleted webhook endpoint.",
             "type": "string"
           },
           "object": {
-            "description": "String representing the object's type",
+            "description": "String representing the object's type.",
             "type": "string",
             "enum": ["webhook_endpoint"]
           },
           "deleted": {
-            "description": "Whether the webhook endpoint was deleted",
+            "description": "Whether the webhook endpoint was deleted.",
             "type": "boolean",
             "enum": [true]
           }

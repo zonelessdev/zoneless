@@ -3,7 +3,7 @@
  * Opt-in heartbeats from self-hosted instances — see TELEMETRY.md.
  */
 
-/** Coarse payment-count buckets for the last 7 days */
+/** Coarse payment-count buckets for the last 7 days. */
 export type TelemetryPaymentCountBucket =
   | '0'
   | '1-10'
@@ -25,7 +25,7 @@ export type TelemetryVolumeBucket =
   | 'lt_1m'
   | 'gte_1m';
 
-/** Coarse connected-account count buckets */
+/** Coarse connected-account count buckets. */
 export type TelemetryConnectedAccountsBucket =
   | '0'
   | '1'
@@ -46,9 +46,9 @@ export interface TelemetryReport {
   os: string;
   node_major: number;
   payment_count_7d: TelemetryPaymentCountBucket;
-  /** Settled payment/charge volume (last 7 days), coarse bucket */
+  /** Settled payment/charge volume (last 7 days), coarse bucket. */
   usdc_volume_7d: TelemetryVolumeBucket;
-  /** Absolute payout volume (last 7 days), coarse bucket */
+  /** Absolute payout volume (last 7 days), coarse bucket. */
   usdc_payout_volume_7d: TelemetryVolumeBucket;
   connected_accounts: TelemetryConnectedAccountsBucket;
 }
@@ -60,32 +60,32 @@ export interface TelemetryReport {
 export interface TelemetryConfig {
   id: 'telemetry';
   object: 'telemetry_config';
-  /** Whether this instance has opted in */
+  /** Whether this instance has opted in. */
   enabled: boolean;
-  /** Random UUID assigned on first enable; null when never enabled */
+  /** Random UUID assigned on first enable; null when never enabled. */
   instance_id: string | null;
-  /** Unix timestamp of last successful send, or null */
+  /** Unix timestamp of last successful send, or null. */
   last_sent_at: number | null;
   created: number;
   updated: number;
 }
 
-/** Response from GET /v1/telemetry */
+/** Response from GET /v1/telemetry. */
 export interface TelemetryStatus {
   object: 'telemetry_status';
-  /** False on operator-managed instances (telemetry UI hidden) */
+  /** False on operator-managed instances (telemetry UI hidden). */
   available: boolean;
-  /** Effective enabled state (available && consented && !forced_off && livemode) */
+  /** Effective enabled state (available && consented && !forced_off && livemode). */
   enabled: boolean;
-  /** Whether this instance has consented in the DB */
+  /** Whether this instance has consented in the DB. */
   consented: boolean;
-  /** True when env kill switch or operator mode blocks sending */
+  /** True when env kill switch or operator mode blocks sending. */
   forced_off: boolean;
   instance_id: string | null;
   last_sent_at: number | null;
 }
 
-/** Request body for POST /v1/telemetry */
+/** Request body for POST /v1/telemetry. */
 export interface UpdateTelemetryRequest {
   enabled: boolean;
 }

@@ -425,7 +425,7 @@ const PriceFilterFields = {
 };
 
 /**
- * Schema for listing prices
+ * Schema for listing prices.
  */
 export const ListPricesSchema = z
   .object({

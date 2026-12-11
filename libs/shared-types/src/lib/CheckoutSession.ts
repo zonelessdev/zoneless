@@ -235,12 +235,13 @@ export interface CheckoutSession {
     tax_exempt: 'exempt' | 'none' | 'reverse' | null;
     /**
      * The customer's tax IDs after a completed Checkout Session.
-     * @remarks Stripe supports 100+ country-specific tax ID types; kept as a plain string here
-     * for maintainability, matching the simplification already used for CustomerTaxId.type.
      */
     tax_ids:
       | {
-          /** The type of the tax ID. */
+          /**
+           * The type of the tax ID.
+           * @remarks **Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.
+           */
           type: string;
           /** The value of the tax ID. */
           value: string;
@@ -320,7 +321,7 @@ export interface CheckoutSession {
   livemode: boolean;
   /**
    * The IETF language tag of the locale Checkout is displayed in.
-   * @remarks Stripe supports ~40 locales; kept as a plain string here for maintainability.
+   * @remarks **Difference from Stripe:** Stripe lists about 40 locales. Zoneless types this as a plain string.
    */
   locale: string | null;
   /**
@@ -358,10 +359,8 @@ export interface CheckoutSession {
       optional: boolean;
     } | null;
   } | null;
-  /**
-   * The optional items presented to the customer at checkout.
-   * @remarks Stripe does not publicly document the nested shape of this field.
-   */
+  // Stripe does not document the shape of an item, so it has no type here.
+  /** The optional items presented to the customer at checkout. */
   optional_items: object[] | null;
   /** Where the user is coming from. This informs the optimizations that are applied to the session. */
   origin_context: 'mobile_app' | 'web' | null;
@@ -452,7 +451,7 @@ export interface CheckoutSession {
   shipping_address_collection: {
     /**
      * Two-letter country codes representing which countries Checkout should offer as shipping locations.
-     * @remarks Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.
+     * @remarks **Difference from Stripe:** Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.
      */
     allowed_countries: string[];
   } | null;

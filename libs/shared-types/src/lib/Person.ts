@@ -106,11 +106,11 @@ export interface PersonVerification {
  * Requirement error details.
  */
 export interface PersonRequirementError {
-  /** The code for the type of error */
+  /** The code for the type of error. */
   code: string;
-  /** An informative message that indicates the error type and provides additional details */
+  /** An informative message that indicates the error type and provides additional details. */
   reason: string;
-  /** The specific user onboarding requirement field that needs to be resolved */
+  /** The specific user onboarding requirement field that needs to be resolved. */
   requirement: string;
 }
 
@@ -118,9 +118,9 @@ export interface PersonRequirementError {
  * Alternative fields for requirements.
  */
 export interface PersonRequirementAlternative {
-  /** Fields that can be provided to resolve all fields in original_fields_due */
+  /** Fields that can be provided to resolve all fields in original_fields_due. */
   alternative_fields_due: string[];
-  /** Fields that are due and can be resolved by providing all fields in alternative_fields_due */
+  /** Fields that are due and can be resolved by providing all fields in alternative_fields_due. */
   original_fields_due: string[];
 }
 
@@ -211,10 +211,10 @@ export interface Person {
  * Deleted person response object.
  */
 export interface PersonDeleted {
-  /** Unique identifier for the object */
+  /** Unique identifier for the object. */
   id: string;
-  /** String representing the object's type */
+  /** String representing the object's type. */
   object: 'person';
-  /** Always true for a deleted object */
+  /** Always true for a deleted object. */
   deleted: true;
 }

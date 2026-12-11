@@ -13,18 +13,18 @@
  */
 export interface OperatorPlatform {
   object: 'operator_platform';
-  /** The platform account ID */
+  /** The platform account ID. */
   id: string;
-  /** Platform display name */
+  /** Platform display name. */
   name: string;
-  /** Unix timestamp when the platform was created */
+  /** Unix timestamp when the platform was created. */
   created: number;
-  /** True if the operator has disabled this platform */
+  /** True if the operator has disabled this platform. */
   disabled: boolean;
 }
 
 /**
- * Response from GET /v1/operator/platforms
+ * Response from GET /v1/operator/platforms.
  */
 export interface OperatorPlatformList {
   object: 'list';
@@ -32,13 +32,13 @@ export interface OperatorPlatformList {
 }
 
 /**
- * Response from POST /v1/operator/platforms/:id/login_link
+ * Response from POST /v1/operator/platforms/:id/login_link.
  */
 export interface OperatorLoginLink {
   object: 'operator_login_link';
-  /** Dashboard URL with an embedded login token */
+  /** Dashboard URL with an embedded login token. */
   url: string;
-  /** Unix timestamp when the login token expires */
+  /** Unix timestamp when the login token expires. */
   expires_at: number;
 }
 
@@ -47,23 +47,23 @@ export interface OperatorLoginLink {
  */
 export interface UsageCounter {
   object: 'usage_counter';
-  /** The platform account ID */
+  /** The platform account ID. */
   platform_account: string;
-  /** Day in YYYY-MM-DD format (UTC) */
+  /** Day in YYYY-MM-DD format (UTC). */
   date: string;
-  /** Number of authenticated API requests made on that day */
+  /** Number of authenticated API requests made on that day. */
   count: number;
 }
 
 /**
- * Response from GET /v1/operator/platforms/:id/usage
+ * Response from GET /v1/operator/platforms/:id/usage.
  */
 export interface OperatorUsage {
   object: 'operator_usage';
-  /** The platform account ID */
+  /** The platform account ID. */
   platform_account: string;
-  /** Daily usage counters, most recent first */
+  /** Daily usage counters, most recent first. */
   data: UsageCounter[];
-  /** Total requests across the returned window */
+  /** Total requests across the returned window. */
   total: number;
 }

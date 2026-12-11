@@ -51,11 +51,11 @@ export interface Price {
      * @value licensed Bills the configured quantity automatically.
      */
     usage_type: 'metered' | 'licensed';
-    /** The meter tracking the usage of a metered price */
+    /** The meter tracking the usage of a metered price. */
     meter: string | null;
   } | null;
   /**
-   * Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+   * Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
    * @value inclusive Tax is included in the price.
    * @value exclusive Tax is added on top of the price.
    * @value unspecified No explicit tax behavior is set.
@@ -90,7 +90,7 @@ export interface Price {
     [key: string]: {
       /** When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links. */
       custom_unit_amount?: PriceCustomUnitAmount | null;
-      /** Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed. */
+      /** Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed. */
       tax_behavior?: PriceTaxBehaviour;
       /** Each element represents a pricing tier. This parameter requires billing_scheme to be set to tiered. See also the documentation for billing_scheme. */
       tiers?: PriceTier[] | null;
@@ -125,7 +125,7 @@ export interface Price {
      */
     divide_by: number;
     /**
-     * After division, either round the result `up` or `down`
+     * After division, either round the result `up` or `down`.
      * @value up Round up after division.
      * @value down Round down after division.
      */

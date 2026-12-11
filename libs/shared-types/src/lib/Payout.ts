@@ -2,7 +2,7 @@ import type { ExternalWallet } from './ExternalWallet';
 import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Payout failure codes
- * These map to crypto/blockchain-specific failure reasons
+ * These map to crypto/blockchain-specific failure reasons.
  */
 export type PayoutFailureCode =
   | 'account_closed'
@@ -17,7 +17,7 @@ export type PayoutFailureCode =
   | 'blockchain_error';
 
 /**
- * Payout status values matching Stripe's API
+ * Payout status values matching Stripe's API.
  */
 export type PayoutStatus =
   | 'pending'
@@ -29,20 +29,20 @@ export type PayoutStatus =
 
 /**
  * Payout method - how the payout is sent
- * For crypto, 'instant' is the primary method
+ * For crypto, 'instant' is the primary method.
  */
 export type PayoutMethod = 'standard' | 'instant';
 
 /**
  * Payout destination type
- * Stripe uses 'bank_account' or 'card', we use 'wallet' for crypto
+ * Stripe uses 'bank_account' or 'card', we use 'wallet' for crypto.
  */
 export type PayoutDestinationType = 'wallet';
 
 /**
  * Source type - the balance source the payout draws from
  * Stripe uses 'card', 'bank_account', or 'fpx'
- * We use 'wallet' for crypto balances
+ * We use 'wallet' for crypto balances.
  */
 export type PayoutSourceType = 'wallet';
 
@@ -224,29 +224,29 @@ export interface PayoutResponse {
 export interface PayoutBatchBuildResponse {
   /** String representing the object's type. */
   object: 'payout_batch_build';
-  /** Base64-encoded unsigned Solana transaction */
+  /** Base64-encoded unsigned Solana transaction. */
   unsigned_transaction: string;
   /**
-   * Estimated transaction fee in lamports
+   * Estimated transaction fee in lamports.
    * @integer
    */
   estimated_fee_lamports: number;
-  /** Blockhash used for the transaction */
+  /** Blockhash used for the transaction. */
   blockhash: string;
   /**
-   * Block height after which the transaction expires
+   * Block height after which the transaction expires.
    * @integer
    */
   last_valid_block_height: number;
-  /** Array of payout objects included in the transaction */
+  /** Array of payout objects included in the transaction. */
   payouts: Payout[];
   /**
-   * Total amount in cents being paid out
+   * Total amount in cents being paid out.
    * @integer
    */
   total_amount: number;
   /**
-   * Number of recipients in the transaction
+   * Number of recipients in the transaction.
    * @integer
    */
   recipients_count: number;
@@ -259,15 +259,15 @@ export interface PayoutBatchBuildResponse {
 export interface PayoutBatchBroadcastResponse {
   /** String representing the object's type. */
   object: 'payout_batch_broadcast';
-  /** Transaction signature on Solana */
+  /** Transaction signature on Solana. */
   signature: string;
-  /** Status of the broadcast: 'paid' or 'failed' */
+  /** Status of the broadcast: 'paid' or 'failed'. */
   status: 'paid' | 'failed';
-  /** URL to view the transaction on Solana Explorer */
+  /** URL to view the transaction on Solana Explorer. */
   viewer_url: string;
-  /** Array of updated payout objects */
+  /** Array of updated payout objects. */
   payouts: Payout[];
-  /** Error message if the transaction failed */
+  /** Error message if the transaction failed. */
   failure_message?: string;
 }
 
@@ -275,18 +275,18 @@ export interface PayoutBatchBroadcastResponse {
  * Result of the processPending operation.
  */
 export interface ProcessPendingResult {
-  /** Transaction signature on Solana */
+  /** Transaction signature on Solana. */
   signature: string;
-  /** Status of the operation: 'paid' or 'failed' */
+  /** Status of the operation: 'paid' or 'failed'. */
   status: 'paid' | 'failed';
-  /** URL to view the transaction on Solana Explorer */
+  /** URL to view the transaction on Solana Explorer. */
   viewer_url: string;
-  /** Array of processed payout objects */
+  /** Array of processed payout objects. */
   payouts: Payout[];
-  /** Total amount in cents that was paid out */
+  /** Total amount in cents that was paid out. */
   total_amount: number;
-  /** Whether there are more pending payouts to process (call again if true) */
+  /** Whether there are more pending payouts to process (call again if true). */
   has_more: boolean;
-  /** Error message if the operation failed */
+  /** Error message if the operation failed. */
   failure_message?: string;
 }

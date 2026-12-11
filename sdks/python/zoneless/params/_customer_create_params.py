@@ -238,7 +238,7 @@ class CustomerCreateParamsTaxIdDatum(TypedDict):
     """
     Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.
     
-    **Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a free-form string for maintainability.
+    **Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless takes any string.
     """
     value: str
     """

@@ -551,12 +551,12 @@ export const SetPayoutsEnabledSchema = z.object({
 
 export type SetPayoutsEnabledInput = z.infer<typeof SetPayoutsEnabledSchema>;
 
-/** disabled_reason values written by RejectAccount */
+/** disabled_reason values written by RejectAccount. */
 export const REJECTED_DISABLED_REASONS = REJECTION_REASONS.map(
   (reason) => `rejected.${reason}` as const
 );
 
-/** Status values accepted by GET /v1/accounts?status= (excluding "all") */
+/** Status values accepted by GET /v1/accounts?status= (excluding "all"). */
 export const CONNECTED_ACCOUNT_STATUS_FILTERS = [
   'restricted',
   'in_review',

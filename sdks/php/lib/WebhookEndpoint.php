@@ -8,8 +8,7 @@ namespace Zoneless;
  * Webhook endpoint configuration. Platforms can create multiple webhook
  * endpoints to receive events.
  *
- * Related guide: [Setting up
- * webhooks](https://docs.stripe.com/webhooks/configure)
+ * Related guide: [Webhooks](https://docs.zoneless.com/webhooks).
  *
  * @property null|string $api_version The API version events are rendered as for this webhook endpoint.
  * @property null|string $application The ID of the associated Connect application. Currently always `null` as OAuth applications are not yet supported.

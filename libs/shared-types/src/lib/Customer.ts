@@ -129,11 +129,11 @@ export interface Customer {
  * Deleted customer response object.
  */
 export interface CustomerDeleted {
-  /** Unique identifier for the object */
+  /** Unique identifier for the object. */
   id: string;
-  /** String representing the object's type */
+  /** String representing the object's type. */
   object: 'customer';
-  /** Always true for a deleted object */
+  /** Always true for a deleted object. */
   deleted: true;
 }
 
@@ -367,8 +367,6 @@ export interface CustomerTax {
 
 /**
  * A tax rate that can be applied to a subscription, subscription item, or invoice line item.
- * @remarks Simplified from Stripe's TaxRate object, which supports 40+ jurisdiction-specific
- * tax_type values; kept as a plain string here for maintainability.
  */
 export interface CustomerTaxRate {
   /** Unique identifier for the object. */
@@ -408,7 +406,7 @@ export interface CustomerTaxRate {
   state: string | null;
   /**
    * The high-level tax type, such as `vat` or `sales_tax`.
-   * @remarks **Difference from Stripe:** Stripe supports many jurisdiction-specific `tax_type` values. Zoneless keeps this as a plain string for maintainability.
+   * @remarks **Difference from Stripe:** Stripe lists many jurisdiction-specific `tax_type` values. Zoneless types this as a plain string.
    */
   tax_type: string | null;
 }
@@ -464,7 +462,7 @@ export interface CustomerTaxId {
   } | null;
   /**
    * Type of the tax ID, e.g. `us_ein`, `eu_vat`, `gb_vat`, `jp_trn`.
-   * @remarks **Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a plain string for maintainability.
+   * @remarks **Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless types this as a plain string.
    */
   type: string;
   /** Value of the tax ID. */

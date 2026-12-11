@@ -233,7 +233,7 @@ const ProductFilterFields = {
 };
 
 /**
- * Schema for listing products
+ * Schema for listing products.
  */
 export const ListProductsSchema = z
   .object({

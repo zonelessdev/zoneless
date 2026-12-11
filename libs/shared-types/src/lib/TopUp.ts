@@ -90,7 +90,7 @@ export interface TopUp {
 }
 
 /**
- * Top-up status values matching Stripe's API
+ * Top-up status values matching Stripe's API.
  */
 export type TopUpStatus =
   | 'canceled'

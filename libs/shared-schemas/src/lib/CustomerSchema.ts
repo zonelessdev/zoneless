@@ -174,7 +174,7 @@ const CustomerTaxIdDataSchema = z.object({
     .string()
     .min(1)
     .describe(
-      'Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe supports 100+ country-specific values. Zoneless keeps this as a free-form string for maintainability.'
+      'Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless takes any string.'
     ),
   value: z.string().min(1).describe('Value of the tax ID.'),
 });

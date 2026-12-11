@@ -493,7 +493,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                                   'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                                 nullable: true,
                                 enumNote:
-                                  '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                                  '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                               },
                             ],
                           },
@@ -926,7 +926,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                                   'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                                 nullable: true,
                                 enumNote:
-                                  '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                                  '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                               },
                             ],
                           },
@@ -1773,13 +1773,13 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     description:
                       "The customer's tax IDs after a completed Checkout Session.",
                     nullable: true,
-                    enumNote:
-                      'Stripe supports 100+ country-specific tax ID types; kept as a plain string here for maintainability, matching the simplification already used for CustomerTaxId.type.',
                     children: [
                       {
                         name: 'type',
                         type: 'string',
                         description: 'The type of the tax ID.',
+                        enumNote:
+                          '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.',
                       },
                       {
                         name: 'value',
@@ -1962,7 +1962,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                   'The IETF language tag of the locale Checkout is displayed in.',
                 nullable: true,
                 enumNote:
-                  'Stripe supports ~40 locales; kept as a plain string here for maintainability.',
+                  '<strong>Difference from Stripe:</strong> Stripe lists about 40 locales. Zoneless types this as a plain string.',
               },
               {
                 name: 'managed_payments',
@@ -2036,8 +2036,6 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 description:
                   'The optional items presented to the customer at checkout.',
                 nullable: true,
-                enumNote:
-                  'Stripe does not publicly document the nested shape of this field.',
               },
               {
                 name: 'origin_context',
@@ -2216,7 +2214,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     description:
                       'Two-letter country codes representing which countries Checkout should offer as shipping locations.',
                     enumNote:
-                      'Stripe defines ~240 supported country codes here; kept as a plain string array for maintainability.',
+                      '<strong>Difference from Stripe:</strong> Stripe lists about 240 country codes. Zoneless types this as an array of plain strings.',
                   },
                 ],
               },
@@ -2355,7 +2353,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                               'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                             nullable: true,
                             enumNote:
-                              '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                              '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                           },
                         ],
                       },
@@ -5507,7 +5505,7 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                           'The high-level tax type, such as <code>vat</code> or <code>sales_tax</code>.',
                         nullable: true,
                         enumNote:
-                          '<strong>Difference from Stripe:</strong> Stripe supports many jurisdiction-specific <code>tax_type</code> values. Zoneless keeps this as a plain string for maintainability.',
+                          '<strong>Difference from Stripe:</strong> Stripe lists many jurisdiction-specific <code>tax_type</code> values. Zoneless types this as a plain string.',
                       },
                     ],
                   },

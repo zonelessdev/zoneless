@@ -22,21 +22,21 @@ class PayoutBatchBroadcastResponse(ZonelessObject):
     """
     signature: str
     """
-    Transaction signature on Solana
+    Transaction signature on Solana.
     """
     status: Literal["paid", "failed"]
     """
-    Status of the broadcast: 'paid' or 'failed'
+    Status of the broadcast: 'paid' or 'failed'.
     """
     viewer_url: str
     """
-    URL to view the transaction on Solana Explorer
+    URL to view the transaction on Solana Explorer.
     """
     payouts: List["Payout"]
     """
-    Array of updated payout objects
+    Array of updated payout objects.
     """
     failure_message: str
     """
-    Error message if the transaction failed
+    Error message if the transaction failed.
     """

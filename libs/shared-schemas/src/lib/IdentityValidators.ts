@@ -9,7 +9,7 @@ import {
 } from 'libphonenumber-js';
 import { IsRejectedAccountReason } from './AccountSchema';
 
-/** Stripe-shaped requirement field paths for an individual */
+/** Stripe-shaped requirement field paths for an individual. */
 export const IDENTITY_REQUIREMENT_FIELDS = {
   firstName: 'individual.first_name',
   lastName: 'individual.last_name',
@@ -22,19 +22,19 @@ export const IDENTITY_REQUIREMENT_FIELDS = {
   addressCountry: 'individual.address.country',
   tosAcceptanceIp: 'tos_acceptance.ip',
   externalAccount: 'external_account',
-  /** Document IDV — promoted by platform identity threshold rules */
+  /** Document IDV — promoted by platform identity threshold rules. */
   verificationDocument: 'individual.verification.document',
 } as const;
 
-/** Machine-readable requirement error codes (Stripe-compatible where possible) */
+/** Machine-readable requirement error codes (Stripe-compatible where possible). */
 export const IDENTITY_ERROR_CODES = {
   invalidValue: 'invalid_value',
   invalidAddress: 'invalid_address',
   invalidDobAge: 'invalid_dob_age_under_minimum',
   invalidPhone: 'invalid_value',
-  /** Document IDV failed or was declined by the provider */
+  /** Document IDV failed or was declined by the provider. */
   verificationFailed: 'verification_failed',
-  /** Non-blocking review signals — distinct from hard-fail codes */
+  /** Non-blocking review signals — distinct from hard-fail codes. */
   disposableEmail: 'identity_lite.disposable_email',
   roleEmail: 'identity_lite.role_email',
   voipPhone: 'identity_lite.voip_phone',
@@ -77,7 +77,7 @@ const FAKE_NAME_VALUES = new Set([
   'lname',
 ]);
 
-/** Common disposable / throwaway email domains */
+/** Common disposable / throwaway email domains. */
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
   'mailinator.com',
   'guerrillamail.com',
@@ -95,7 +95,7 @@ const DISPOSABLE_EMAIL_DOMAINS = new Set([
   'mailnesia.com',
 ]);
 
-/** Role-style local parts that are often not a real person */
+/** Role-style local parts that are often not a real person. */
 const ROLE_EMAIL_LOCAL_PARTS = new Set([
   'admin',
   'administrator',
@@ -152,7 +152,7 @@ export interface ValidityResult {
 
 export interface PhoneCheckResult extends ValidityResult {
   e164: string | null;
-  /** ISO country inferred from the number (e.g. US), when known */
+  /** ISO country inferred from the number (e.g. US), when known. */
   country: string | null;
   isVoip: boolean;
 }
@@ -385,11 +385,11 @@ export function IsRoleEmail(email: string | null | undefined): boolean {
  */
 export const IDENTITY_UNDER_REVIEW = 'under_review';
 
-/** Account.metadata key: operator dismissed lite identity review signals */
+/** Account.metadata key: operator dismissed lite identity review signals. */
 export const IDENTITY_LITE_REVIEW_METADATA_KEY = 'identity_lite_review';
 export const IDENTITY_LITE_REVIEW_DISMISSED = 'dismissed';
 
-/** Error codes for non-blocking lite review signals */
+/** Error codes for non-blocking lite review signals. */
 export const IDENTITY_REVIEW_ERROR_CODES: ReadonlySet<string> = new Set([
   IDENTITY_ERROR_CODES.disposableEmail,
   IDENTITY_ERROR_CODES.roleEmail,

@@ -35,7 +35,7 @@ class Price(ZonelessObject):
         """
         meter: Optional[str]
         """
-        The meter tracking the usage of a metered price
+        The meter tracking the usage of a metered price.
         """
 
     class CurrencyOptions(ZonelessObject):
@@ -85,7 +85,7 @@ class Price(ZonelessObject):
         """
         tax_behavior: Optional[Literal["exclusive", "inclusive", "unspecified"]]
         """
-        Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.
+        Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of inclusive, exclusive, or unspecified. Once specified as either inclusive or exclusive, it cannot be changed.
         """
         tiers: Optional[List[Tier]]
         """
@@ -148,7 +148,7 @@ class Price(ZonelessObject):
         """
         round: Literal["up", "down"]
         """
-        After division, either round the result `up` or `down`
+        After division, either round the result `up` or `down`.
         """
 
     id: str
@@ -181,7 +181,7 @@ class Price(ZonelessObject):
     """
     tax_behavior: Optional[Literal["exclusive", "inclusive", "unspecified"]]
     """
-    Only required if a default tax behavior was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+    Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
     """
     type: Literal["one_time", "recurring"]
     """

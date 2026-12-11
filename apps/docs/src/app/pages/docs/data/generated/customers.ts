@@ -809,7 +809,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                         description:
                           'Type of the tax ID, e.g. <code>us_ein</code>, <code>eu_vat</code>, <code>gb_vat</code>, <code>jp_trn</code>.',
                         enumNote:
-                          '<strong>Difference from Stripe:</strong> Stripe supports 100+ country-specific values. Zoneless keeps this as a plain string for maintainability.',
+                          '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific values. Zoneless types this as a plain string.',
                       },
                       {
                         name: 'value',
@@ -1453,7 +1453,7 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                       'Type of the tax ID, for example <code>us_ein</code>, <code>eu_vat</code>, <code>gb_vat</code>, or <code>jp_trn</code>.',
                     required: true,
                     enumNote:
-                      '<strong>Difference from Stripe:</strong> Stripe supports 100+ country-specific values. Zoneless keeps this as a free-form string for maintainability.',
+                      '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific values. Zoneless takes any string.',
                   },
                   {
                     name: 'value',

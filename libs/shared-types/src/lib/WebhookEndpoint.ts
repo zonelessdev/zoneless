@@ -2,7 +2,7 @@
  * Webhook endpoint configuration.
  * Platforms can create multiple webhook endpoints to receive events.
  *
- * Related guide: [Setting up webhooks](https://docs.stripe.com/webhooks/configure)
+ * Related guide: [Webhooks](https://docs.zoneless.com/webhooks).
  */
 export interface WebhookEndpoint {
   /** Unique identifier for the object. Zoneless webhook endpoint IDs are prefixed with `we_z_`. */
@@ -57,7 +57,7 @@ export interface WebhookEndpoint {
  * @internal
  */
 export interface WebhookEndpointRecord extends WebhookEndpoint {
-  /** The account this webhook endpoint belongs to (internal field, not returned in API) */
+  /** The account this webhook endpoint belongs to (internal field, not returned in API). */
   account: string;
   /** The endpoint's signing secret, kept for signing deliveries. */
   secret: string;
@@ -67,10 +67,10 @@ export interface WebhookEndpointRecord extends WebhookEndpoint {
  * Response returned when a webhook endpoint is deleted.
  */
 export interface WebhookEndpointDeletedResponse {
-  /** The ID of the deleted webhook endpoint */
+  /** The ID of the deleted webhook endpoint. */
   id: string;
-  /** String representing the object's type */
+  /** String representing the object's type. */
   object: 'webhook_endpoint';
-  /** Whether the webhook endpoint was deleted */
+  /** Whether the webhook endpoint was deleted. */
   deleted: true;
 }
