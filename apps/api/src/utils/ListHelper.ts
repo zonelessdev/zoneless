@@ -97,10 +97,12 @@ export class ListHelper<T extends { id: string; created: number }> {
       );
     }
 
-    // Cap limit at 100. What is not a whole number above zero, as a limit
-    // read from `?limit=abc` is not, would leave the query with no limit.
-    const effectiveLimit =
-      Number.isInteger(limit) && limit > 0 ? Math.min(limit, 100) : 10;
+    // A limit below 1 is read as 1 and one above 100 as 100, as on Stripe.
+    // What is not a whole number, as a limit read from `?limit=abc` is not,
+    // would leave the query with no limit.
+    const effectiveLimit = Number.isInteger(limit)
+      ? Math.min(Math.max(limit, 1), 100)
+      : 10;
 
     // Paging backwards reads the list in reverse from the cursor. The page
     // is put back into the list's order before it is returned.

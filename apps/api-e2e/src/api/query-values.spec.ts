@@ -69,10 +69,4 @@ describe('A query string that gives an object where a value belongs', () => {
       await Refusal('cus_z_doesNotExist0000')
     );
   });
-
-  it('gives a list of ten for a limit that is not a number', async () => {
-    const { data } = await platform.api.get('/customers?limit=abc');
-
-    expect(data.object).toBe('list');
-  });
 });

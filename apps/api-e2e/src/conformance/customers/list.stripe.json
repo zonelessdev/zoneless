@@ -1,0 +1,12 @@
+{
+  "checked": "2026-12-11",
+  "hash": "e6f5d6e964216185",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/customers",
+      "parameters": ["created", "created.gt", "email", "limit", "nonsense"]
+    },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] }
+  ]
+}

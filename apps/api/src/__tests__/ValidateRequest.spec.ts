@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import { ValidateRequest } from '../middleware/ValidateRequest';
+import { ValidateQuery, ValidateRequest } from '../middleware/ValidateRequest';
 import { AppError } from '../utils/AppError';
 import { FORM_CONTENT_TYPE } from '../utils/FormBody';
 
@@ -176,5 +176,41 @@ describe('ValidateRequest', () => {
     });
 
     expect(req.body).toEqual({ currency: 'usdc' });
+  });
+});
+
+describe('ValidateQuery', () => {
+  const ListSchema = z.object({
+    limit: z.number().int().optional(),
+    active: z.boolean().optional(),
+    status: z.enum(['open', 'paid']).optional(),
+    created: z
+      .union([z.number().int(), z.object({ gt: z.number().int().optional() })])
+      .optional(),
+  });
+
+  const Read = (query: Record<string, unknown>) =>
+    ValidateQuery(ListSchema, { query } as unknown as Request);
+
+  it('reads the text of a query as what the schema says it is', () => {
+    expect(
+      Read({ limit: '3', active: 'true', status: 'open', created: { gt: '5' } })
+    ).toEqual({ limit: 3, active: true, status: 'open', created: { gt: 5 } });
+  });
+
+  it('leaves out what the schema does not name', () => {
+    expect(Read({ limit: '3', unlisted: 'value' })).toEqual({ limit: 3 });
+  });
+
+  it.each([
+    ['a limit that is not a number', { limit: 'ten' }],
+    ['a limit that is not whole', { limit: '2.5' }],
+    ['a value its list of values does not hold', { status: 'bogus' }],
+    ['a time that is not a number', { created: { gt: 'yesterday' } }],
+    ['an object where one value belongs', { limit: { $gt: '1' } }],
+  ])('refuses %s', (_title, query) => {
+    expect(() => Read(query)).toThrow(
+      expect.objectContaining({ statusCode: 400 })
+    );
   });
 });

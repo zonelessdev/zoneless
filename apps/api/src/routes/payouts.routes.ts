@@ -3,8 +3,7 @@ import { Present } from '../utils/Present';
 import { AsyncHandler } from '../utils/AsyncHandler';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { ParseCreatedFilter, ParseTimestampFilter } from '../utils/ListHelper';
-import { ValidateRequest } from '../middleware/ValidateRequest';
+import { ValidateQuery, ValidateRequest } from '../middleware/ValidateRequest';
 import {
   RequirePlatform,
   RequireResourceOwnership,
@@ -16,6 +15,7 @@ import {
   UpdatePayoutSchema,
   BuildPayoutsBatchSchema,
   BroadcastPayoutsBatchSchema,
+  ListPayoutsSchema,
 } from '@zoneless/shared-schemas';
 import { RegisterExpansions } from '../utils/Expand';
 import { payoutModule, references } from '../Modules';
@@ -299,39 +299,22 @@ router.get(
   '/',
   OptionalConnectedAccount(),
   AsyncHandler(async (req: express.Request, res: express.Response) => {
-    const limit = req.query.limit
-      ? parseInt(req.query.limit as string, 10)
-      : 10;
-    const startingAfter = req.query.starting_after as string | undefined;
-    const endingBefore = req.query.ending_before as string | undefined;
-    const status = req.query.status as string | undefined;
-    const destination = req.query.destination as string | undefined;
-    const created = ParseCreatedFilter(req.query as Record<string, unknown>);
-    const arrivalDate = ParseTimestampFilter(
-      req.query as Record<string, unknown>,
-      'arrival_date'
-    );
-
-    const statusFilter = status as
-      | 'pending'
-      | 'processing'
-      | 'in_transit'
-      | 'paid'
-      | 'failed'
-      | 'canceled'
-      | undefined;
+    const query = ValidateQuery(ListPayoutsSchema, req);
+    const options = {
+      limit: query.limit ?? 10,
+      startingAfter: query.starting_after,
+      endingBefore: query.ending_before,
+      status: query.status,
+      destination: query.destination,
+      created: query.created,
+      arrivalDate: query.arrival_date,
+    };
 
     // Platform acting on behalf of a connected account
     if (req.connectedAccount) {
       const result = await payoutModule.ListPayouts({
         account: req.connectedAccount.id,
-        limit,
-        startingAfter,
-        endingBefore,
-        status: statusFilter,
-        destination,
-        created,
-        arrivalDate,
+        ...options,
       });
 
       res.json(result);
@@ -339,13 +322,7 @@ router.get(
       // For platforms, get payouts for all connected accounts using platform_account
       const result = await payoutModule.ListPayoutsByPlatform({
         platformAccount: req.user.account,
-        limit,
-        startingAfter,
-        endingBefore,
-        status: statusFilter,
-        destination,
-        created,
-        arrivalDate,
+        ...options,
       });
 
       res.json(result);
@@ -353,13 +330,7 @@ router.get(
       // Connected account - only their own payouts
       const result = await payoutModule.ListPayouts({
         account: req.user.account,
-        limit,
-        startingAfter,
-        endingBefore,
-        status: statusFilter,
-        destination,
-        created,
-        arrivalDate,
+        ...options,
       });
 
       res.json(result);
