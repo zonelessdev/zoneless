@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { ConformanceClient, CURRENCY, Gap } from '../../support/Conformance';
+import { ConformanceClient, CURRENCY } from '../../support/Conformance';
 
 describe('A product given a default price', () => {
   let stripe: Stripe;
@@ -24,16 +24,29 @@ describe('A product given a default price', () => {
     expect(updated.default_price).toBe(price.id);
   });
 
-  Gap('is refused a price that is archived', async () => {
+  it('is refused a price that is archived', async () => {
     const archived = await stripe.prices.create({
       product: product.id,
       currency: CURRENCY,
       unit_amount: 700,
-      active: false,
     });
+    await stripe.prices.update(archived.id, { active: false });
 
     await expect(
       stripe.products.update(product.id, { default_price: archived.id })
+    ).rejects.toMatchObject({ type: 'StripeInvalidRequestError' });
+  });
+
+  it('is refused the price of another product', async () => {
+    const other = await stripe.products.create({ name: 'Folio' });
+    const foreign = await stripe.prices.create({
+      product: other.id,
+      currency: CURRENCY,
+      unit_amount: 500,
+    });
+
+    await expect(
+      stripe.products.update(product.id, { default_price: foreign.id })
     ).rejects.toMatchObject({ type: 'StripeInvalidRequestError' });
   });
 });

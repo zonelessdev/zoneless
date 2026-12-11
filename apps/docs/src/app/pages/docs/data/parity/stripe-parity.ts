@@ -912,7 +912,13 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'A product given a default price',
               name: 'is refused a price that is archived',
-              state: 'gap',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A product given a default price',
+              name: 'is refused the price of another product',
+              state: 'verified',
               checked: '2026-12-11',
             },
             {
@@ -996,6 +1002,12 @@ export const STRIPE_PARITY: Parity = {
               name: 'is active again once it is told to be',
               state: 'verified',
               checked: '2026-12-10',
+            },
+            {
+              subject: 'A price created with active set to false',
+              name: 'is archived',
+              state: 'gap',
+              checked: '2026-12-11',
             },
             {
               subject:
