@@ -661,6 +661,8 @@ describe('CheckoutPaymentModule', () => {
         expect.objectContaining({
           object: 'charge',
           payment_intent: 'pi_z_1',
+          // The customer the session created for the payer.
+          customer: 'cus_z_1',
           status: 'succeeded',
           payment_method_details: expect.objectContaining({
             type: 'crypto',
@@ -679,6 +681,7 @@ describe('CheckoutPaymentModule', () => {
         expect.objectContaining({
           status: 'succeeded',
           latest_charge: expect.stringMatching(/^ch_z_/),
+          customer: 'cus_z_1',
         })
       );
       expect(

@@ -620,7 +620,11 @@ export class PaymentIntentModule {
    */
   async MarkSucceeded(
     id: string,
-    options: { amountReceived?: number; latestCharge?: string | null } = {}
+    options: {
+      amountReceived?: number;
+      latestCharge?: string | null;
+      customer?: string | null;
+    } = {}
   ): Promise<PaymentIntentType> {
     const previous = await this.RequirePaymentIntent(id);
     if (previous.status === 'succeeded') {
@@ -634,6 +638,7 @@ export class PaymentIntentModule {
         status: 'succeeded',
         amount_received: options.amountReceived ?? previous.amount,
         latest_charge: options.latestCharge ?? previous.latest_charge,
+        customer: options.customer ?? previous.customer,
         next_action: null,
         last_payment_error: null,
       },
