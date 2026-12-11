@@ -11,7 +11,7 @@ export const STRIPE_PARITY: Parity = {
     percent: 8.5,
     endpoints: { have: 118, of: 706 },
     parameters: { have: 2389, of: 2600 },
-    checked: { have: 118, of: 2389 },
+    checked: { have: 121, of: 2389 },
   },
   totals: { supported: 3, partial: 17, missing: 31, not_applicable: 11 },
   gapReasons: {
@@ -737,6 +737,36 @@ export const STRIPE_PARITY: Parity = {
               state: 'verified',
               checked: '2026-12-09',
             },
+            {
+              subject: 'A list of customers',
+              name: 'holds as many customers as its limit',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A list of customers',
+              name: 'is not refused a limit above a hundred',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A list of customers',
+              name: 'is refused a time of creation that is not a number',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A list of customers',
+              name: 'is empty for an email that is not an address',
+              state: 'verified',
+              checked: '2026-12-11',
+            },
+            {
+              subject: 'A list of customers',
+              name: 'is refused a parameter that it does not have',
+              state: 'gap',
+              checked: '2026-12-11',
+            },
           ],
           endpoints: [
             {
@@ -745,7 +775,7 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               parameters: 12,
               checked: true,
-              checkedParameters: ['email'],
+              checkedParameters: ['created', 'created.gt', 'email', 'limit'],
             },
             {
               method: 'POST',

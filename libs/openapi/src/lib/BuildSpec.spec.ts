@@ -319,7 +319,7 @@ describe('BuildSpec', () => {
       in: 'query',
       required: false,
       description: expect.any(String),
-      schema: { type: 'integer', minimum: 1, maximum: 100 },
+      schema: { type: 'integer' },
       example: 3,
     });
   });

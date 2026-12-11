@@ -1268,9 +1268,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -2401,9 +2399,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -3012,9 +3008,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -5157,9 +5151,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -5954,9 +5946,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             }
           },
           {
@@ -6654,8 +6644,7 @@
             "description": "A case-sensitive filter on the list based on the customer's `email` field. The maximum length is 512 characters.",
             "schema": {
               "type": "string",
-              "maxLength": 512,
-              "format": "email"
+              "maxLength": 512
             }
           },
           {
@@ -6687,9 +6676,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -7519,9 +7506,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -7856,9 +7841,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -8454,9 +8437,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -9238,9 +9219,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -10440,9 +10419,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -12412,9 +12389,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -13264,9 +13239,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             }
           },
           {
@@ -14502,9 +14475,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -14614,9 +14585,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             }
           },
           {
@@ -15923,9 +15892,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -16990,9 +16957,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -18146,9 +18111,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -19068,9 +19031,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -19751,9 +19712,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -21301,9 +21260,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -22992,9 +22949,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -23511,9 +23466,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -23891,9 +23844,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -24706,9 +24657,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },
@@ -25458,9 +25407,7 @@
             "required": false,
             "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
+              "type": "integer"
             },
             "example": 3
           },

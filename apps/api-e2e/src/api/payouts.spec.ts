@@ -176,6 +176,25 @@ describe('Filtering payouts by arrival date', () => {
 
     expect(later.ids.sort()).toEqual([second.id, third.id].sort());
   });
+
+  it('finds payouts by their status', async () => {
+    const { data } = await platform.api.get('/payouts', {
+      params: { status: 'pending' },
+      ...AsAccount(accountId),
+    });
+
+    expect(data.data).toHaveLength(payouts.length);
+  });
+
+  it.each([
+    ['a status that payouts do not have', { status: 'bogus' }],
+    ['a limit that is not a number', { limit: 'ten' }],
+    ['an arrival date that is not a number', { arrival_date: 'soon' }],
+  ])('is refused %s', async (_title, params) => {
+    await expect(
+      platform.api.get('/payouts', { params, ...AsAccount(accountId) })
+    ).rejects.toMatchObject({ response: { status: 400 } });
+  });
 });
 
 describe('A payout that several requests act on at once', () => {

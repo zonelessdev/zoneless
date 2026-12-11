@@ -3,13 +3,13 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
-import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { ValidateRequest } from '../middleware/ValidateRequest';
+import { ValidateQuery, ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
 import {
   CreateCustomerSchema,
+  ListCustomersSchema,
   UpdateCustomerSchema,
 } from '@zoneless/shared-schemas';
 import { customerModule, subscriptionModule } from '../Modules';
@@ -146,25 +146,16 @@ router.get(
 
     Logger.info('Listing customers', { platformAccountId });
 
-    //Parse query parameters
-    const limit = req.query.limit
-      ? parseInt(req.query.limit as string, 10)
-      : 10;
-    const startingAfter = req.query.starting_after as string | undefined;
-    const endingBefore = req.query.ending_before as string | undefined;
-    const created = ParseCreatedFilter(req.query as Record<string, unknown>);
-
-    const email = req.query.email as string | undefined;
-    const testClock = req.query.test_clock as string | undefined;
+    const query = ValidateQuery(ListCustomersSchema, req);
 
     const result = await customerModule.ListCustomers({
       account: platformAccountId,
-      limit,
-      startingAfter,
-      endingBefore,
-      created,
-      email,
-      test_clock: testClock,
+      limit: query.limit ?? 10,
+      startingAfter: query.starting_after,
+      endingBefore: query.ending_before,
+      created: query.created,
+      email: query.email,
+      test_clock: query.test_clock,
     });
 
     Logger.info('Customers listed successfully', {

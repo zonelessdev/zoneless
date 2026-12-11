@@ -359,7 +359,6 @@ export const ListCustomersSchema = z
     ),
     email: z
       .string()
-      .email()
       .max(512)
       .optional()
       .describe(
@@ -377,7 +376,7 @@ export const ListCustomersSchema = z
 export type ListCustomersInput = z.infer<typeof ListCustomersSchema>;
 
 export const ListCustomersFiltersSchema = z.object({
-  email: z.string().email().max(512).optional(),
+  email: z.string().max(512).optional(),
   test_clock: z.string().optional(),
 });
 export type ListCustomersFiltersInput = z.infer<

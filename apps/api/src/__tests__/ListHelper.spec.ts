@@ -67,13 +67,21 @@ describe('ListHelper', () => {
     );
   });
 
-  it('falls back to ten items for a limit that is not a whole number above zero', async () => {
-    for (const limit of [NaN, 0, -5, 2.5]) {
+  it('falls back to ten items for a limit that is not a whole number', async () => {
+    for (const limit of [NaN, 2.5]) {
+      await helper.List({ account: 'acct_1', limit });
+    }
+
+    expect(db.Query.mock.calls.map(([query]) => query.limit)).toEqual([11, 11]);
+  });
+
+  it('reads a limit below 1 as 1, and one above 100 as 100', async () => {
+    for (const limit of [0, -5, 101, 1000]) {
       await helper.List({ account: 'acct_1', limit });
     }
 
     expect(db.Query.mock.calls.map(([query]) => query.limit)).toEqual([
-      11, 11, 11, 11,
+      2, 2, 101, 101,
     ]);
   });
 
