@@ -263,7 +263,6 @@ export interface ChargePaymentMethodDetails {
 
 /**
  * A Refund applied to a Charge.
- * @see https://docs.stripe.com/api/refunds/object
  */
 export interface ChargeRefund {
   /** Unique identifier for the refund. */
@@ -389,8 +388,6 @@ export interface ChargeRefundsList {
 /**
  * Stripe-compatible Charge object for Zoneless.
  * Represents a charge against a payment method / wallet.
- *
- * @see https://docs.stripe.com/api/charges/object
  */
 export interface Charge {
   /** Unique identifier for the object. Zoneless charge IDs are prefixed with `ch_z_`. */

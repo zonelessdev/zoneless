@@ -1,7 +1,8 @@
-import baseConfig from '../../eslint.config.mjs';
+import baseConfig, { SHARED_SOURCE_COMMENTS } from '../../eslint.config.mjs';
 
 export default [
   ...baseConfig,
+  SHARED_SOURCE_COMMENTS,
   {
     files: ['**/*.json'],
     rules: {

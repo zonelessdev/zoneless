@@ -8,8 +8,6 @@ import {
 /**
  * Stripe-compatible Payment Link object for Zoneless.
  * A shareable URL that customers can use to pay, creating a Checkout Session when visited.
- *
- * @see https://docs.stripe.com/api/payment_links/object
  */
 export interface PaymentLink {
   /** Unique identifier for the object. Zoneless Payment Link IDs are prefixed with `plink_z_`. */
@@ -311,10 +309,6 @@ export interface PaymentLink {
   url_slug: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Payment Intent Data
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Parameters passed to PaymentIntent creation during checkout. */
 export interface PaymentLinkPaymentIntentData {
   /** Indicates when funds will be captured from the customer's account. */
@@ -332,10 +326,6 @@ export interface PaymentLinkPaymentIntentData {
   /** A string that identifies the resulting payment as part of a group. */
   transfer_group: string | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Subscription Data
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Configuration data used when creating a subscription from this payment link. */
 export interface PaymentLinkSubscriptionData {

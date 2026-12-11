@@ -6,8 +6,6 @@
  *
  * This represents the response returned from POST /v1/account_links.
  * The response is minimal - only the essential fields needed to redirect the user.
- *
- * @see https://docs.stripe.com/api/account_links/object
  */
 export interface AccountLink {
   /** String representing the object's type. Objects of the same type share the same value. Always `account_link`. */
@@ -28,10 +26,6 @@ export interface AccountLink {
   /** The URL for the account link. Redirect the connected account holder to this URL to take them through the onboarding flow. */
   url: string;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Supporting Types
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The type of account link being created.

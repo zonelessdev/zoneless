@@ -6,8 +6,6 @@ import { ExpandableSchema } from './ExpandableSchema';
  * Schema for creating a balance transaction.
  * Balance transactions are typically created internally by other modules
  * (TopUp, Transfer, Payout) rather than via API endpoints.
- *
- * @see https://docs.stripe.com/api/balance_transactions/object
  */
 
 const BalanceTransactionBalanceTypeEnum = z.enum([
@@ -97,10 +95,6 @@ export const CreateBalanceTransactionSchema = z
 export type CreateBalanceTransactionInput = z.infer<
   typeof CreateBalanceTransactionSchema
 >;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// List Balance Transactions Schema (SDK-specific)
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const ListBalanceTransactionsSchema = z
   .object({

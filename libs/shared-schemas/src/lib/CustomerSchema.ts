@@ -3,10 +3,6 @@ import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 const CustomerAddressSchema = z.object({
   city: z
     .string()

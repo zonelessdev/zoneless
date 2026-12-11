@@ -14,10 +14,6 @@ const PRORATION_DATE_DESCRIPTION =
 const PRICE_DATA_DESCRIPTION =
   'Data used to generate a new Price object inline. Unlike invoice item `price_data`, `recurring` is required.';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Controls how Zoneless handles payment when a subscription update requires payment
  * and `collection_method=charge_automatically`.
@@ -58,7 +54,6 @@ export const SubscriptionItemBillingThresholdsSchema = z.union([
 /**
  * Data used to generate a new Price object inline when creating a subscription item.
  * Unlike checkout/invoice item `price_data`, recurring is required.
- * @see https://docs.stripe.com/api/subscription_items/create#create_subscription_item-price_data
  */
 export const SubscriptionItemPriceDataSchema = z
   .object({
@@ -127,15 +122,10 @@ export const SubscriptionItemPriceDataSchema = z
     }
   );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Subscription Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating a Subscription Item.
  * Adds a new item to an existing subscription. No existing items will be changed
  * or replaced.
- * @see https://docs.stripe.com/api/subscription_items/create
  */
 export const CreateSubscriptionItemSchema = z
   .object({
@@ -199,14 +189,9 @@ export type CreateSubscriptionItemInput = z.infer<
   typeof CreateSubscriptionItemSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Subscription Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating a Subscription Item.
  * Updates the plan or quantity of an item on a current subscription.
- * @see https://docs.stripe.com/api/subscription_items/update
  */
 export const UpdateSubscriptionItemSchema = z
   .object({
@@ -271,27 +256,17 @@ export type UpdateSubscriptionItemInput = z.infer<
   typeof UpdateSubscriptionItemSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Subscription Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for retrieving a Subscription Item.
- * @see https://docs.stripe.com/api/subscription_items/retrieve
  */
 export const RetrieveSubscriptionItemSchema = ExpandableSchema;
 export type RetrieveSubscriptionItemInput = z.infer<
   typeof RetrieveSubscriptionItemSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Subscription Items Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for listing Subscription Items.
  * Returns a list of subscription items for a given subscription.
- * @see https://docs.stripe.com/api/subscription_items/list
  */
 const SubscriptionItemFilterFields = {
   subscription: z
@@ -315,14 +290,9 @@ export type ListSubscriptionItemsFiltersInput = z.infer<
   typeof ListSubscriptionItemsFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Delete Subscription Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for deleting a Subscription Item.
  * Removes an item from the subscription. Does not cancel the subscription.
- * @see https://docs.stripe.com/api/subscription_items/delete
  */
 export const DeleteSubscriptionItemSchema = z.object({
   clear_usage: z

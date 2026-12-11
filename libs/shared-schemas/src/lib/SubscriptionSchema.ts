@@ -20,14 +20,9 @@ const PRICE_REQUIRED = 'Required unless price_data is provided';
 const PRICE_DATA_REQUIRED = 'Required unless price is provided';
 const ITEM_QUANTITY_DESCRIPTION = 'Quantity for this item.';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Payment behavior for subscription creation.
  * `pending_if_incomplete` is exclusive to subscription updates and cannot be used here.
- * @see https://docs.stripe.com/api/subscriptions/create#create_subscription-payment_behavior
  */
 export const SubscriptionCreatePaymentBehaviorSchema = z.enum([
   'allow_incomplete',
@@ -38,7 +33,6 @@ export const SubscriptionCreatePaymentBehaviorSchema = z.enum([
 /**
  * Proration behavior for subscription creation.
  * `always_invoice` is unsupported for subscription creation.
- * @see https://docs.stripe.com/api/subscriptions/create#create_subscription-proration_behavior
  */
 export const SubscriptionCreateProrationBehaviorSchema = z.enum([
   'create_prorations',
@@ -865,15 +859,10 @@ const SubscriptionWritableFields = {
   ),
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Subscription Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating a Subscription.
  * Creates a new subscription on an existing customer. Each customer can have up to 500 active
  * or scheduled subscriptions.
- * @see https://docs.stripe.com/api/subscriptions/create
  */
 export const CreateSubscriptionSchema = z
   .object({
@@ -983,15 +972,10 @@ export const CreateSubscriptionSchema = z
 
 export type CreateSubscriptionInput = z.infer<typeof CreateSubscriptionSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Subscription Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating a Subscription.
  * Updates an existing subscription to match the specified parameters. When changing prices
  * or quantities, prorations are created by default.
- * @see https://docs.stripe.com/api/subscriptions/update
  */
 export const UpdateSubscriptionSchema = z
   .object({
@@ -1068,27 +1052,17 @@ export const UpdateSubscriptionSchema = z
 
 export type UpdateSubscriptionInput = z.infer<typeof UpdateSubscriptionSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Subscription Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for retrieving a Subscription.
- * @see https://docs.stripe.com/api/subscriptions/retrieve
  */
 export const RetrieveSubscriptionSchema = ExpandableSchema;
 export type RetrieveSubscriptionInput = z.infer<
   typeof RetrieveSubscriptionSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Subscriptions Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Status filter for listing subscriptions. Includes subscription statuses plus
  * special values `all` and `ended`.
- * @see https://docs.stripe.com/api/subscriptions/list#list_subscriptions-status
  */
 export const ListSubscriptionsStatusSchema = z.enum([
   'active',
@@ -1147,7 +1121,6 @@ const SubscriptionFilterFields = {
  * Schema for listing Subscriptions.
  * By default, returns subscriptions that have not been canceled. Pass
  * `status=canceled` (or `all` / `ended`) to include canceled subscriptions.
- * @see https://docs.stripe.com/api/subscriptions/list
  */
 export const ListSubscriptionsSchema = z
   .object({
@@ -1174,16 +1147,11 @@ export type ListSubscriptionsFiltersInput = z.infer<
   typeof ListSubscriptionsFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Cancel Subscription Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for canceling a Subscription.
  * Cancels a customer's subscription immediately. The customer won't be charged again.
  * After it's canceled, the subscription is largely immutable — you can still update
  * its metadata and `cancellation_details`.
- * @see https://docs.stripe.com/api/subscriptions/cancel
  */
 export const CancelSubscriptionSchema = z
   .object({
@@ -1208,14 +1176,9 @@ export const CancelSubscriptionSchema = z
 
 export type CancelSubscriptionInput = z.infer<typeof CancelSubscriptionSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Migrate Subscription Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Billing mode for migrating a subscription. Only `flexible` is supported — this upgrades
  * an existing subscription's billing_mode from classic.
- * @see https://docs.stripe.com/api/subscriptions/migrate#migrate_subscription-billing_mode
  */
 export const MigrateSubscriptionBillingModeSchema = z.object({
   type: z.literal('flexible').describe('Must be `flexible` when migrating.'),
@@ -1225,7 +1188,6 @@ export const MigrateSubscriptionBillingModeSchema = z.object({
 /**
  * Schema for migrating a Subscription.
  * Upgrades the `billing_mode` of an existing subscription to `flexible`.
- * @see https://docs.stripe.com/api/subscriptions/migrate
  */
 export const MigrateSubscriptionSchema = z
   .object({
@@ -1239,16 +1201,11 @@ export type MigrateSubscriptionInput = z.infer<
   typeof MigrateSubscriptionSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Resume Subscription Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for resuming a Subscription.
  * Initiates resumption of a paused subscription, optionally resetting the billing cycle
  * anchor and creating prorations. Only available for subscriptions with
  * `collection_method=charge_automatically`.
- * @see https://docs.stripe.com/api/subscriptions/resume
  */
 export const ResumeSubscriptionSchema = z
   .object({

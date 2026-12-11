@@ -6,7 +6,6 @@ import { ExpandableSchema } from './ExpandableSchema';
 
 /**
  * Schemas for Identity VerificationSessions.
- * @see https://docs.stripe.com/api/identity/verification_sessions
  */
 
 const VerificationSessionTypeEnum = z.enum([
@@ -65,7 +64,6 @@ const OptionsSchema = z
 
 /**
  * Create a VerificationSession.
- * @see https://docs.stripe.com/api/identity/verification_sessions/create
  */
 export const CreateIdentityVerificationSessionSchema = z.object({
   type: VerificationSessionTypeEnum.default('document').describe(
@@ -112,7 +110,6 @@ export type CreateIdentityVerificationSessionInput = z.infer<
 
 /**
  * Update a VerificationSession (metadata / provided_details only while requires_input).
- * @see https://docs.stripe.com/api/identity/verification_sessions/update
  */
 export const UpdateIdentityVerificationSessionSchema = z
   .object({

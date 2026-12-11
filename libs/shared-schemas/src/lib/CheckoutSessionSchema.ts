@@ -11,10 +11,6 @@ const ISSUER_ACCOUNT_DESCRIPTION =
   'The connected account being referenced when `type` is `account`.';
 import { RecurringIntervalSchema } from './PriceSchema';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 const HexColorSchema = z
   .string()
   .regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a hex color starting with #');
@@ -1049,18 +1045,10 @@ const CheckoutSessionWalletOptionsSchema = z.object({
     .describe('Configuration for Link, retained for API parity.'),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Checkout Session Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 export const RetrieveCheckoutSessionSchema = ExpandableSchema;
 export type RetrieveCheckoutSessionInput = z.infer<
   typeof RetrieveCheckoutSessionSchema
 >;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Checkout Session Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 const SHIPPING_OPTIONS_DESCRIPTION =
   'The shipping rate options to apply to this Session. Maximum of 5.';
@@ -1069,7 +1057,6 @@ const SHIPPING_OPTIONS_DESCRIPTION =
  * Schema for creating a checkout session (shared shape + common refinements).
  * Public API adds a `success_url` requirement for hosted mode; Payment Link
  * opens use this base so hosted_confirmation links can omit it.
- * @see https://docs.stripe.com/api/checkout/sessions/create
  */
 const CreateCheckoutSessionBaseSchema = z
   .object({
@@ -1363,7 +1350,6 @@ const CreateCheckoutSessionBaseSchema = z
 /**
  * Schema for creating a checkout session via the public API.
  * Hosted mode requires `success_url`.
- * @see https://docs.stripe.com/api/checkout/sessions/create
  */
 export const CreateCheckoutSessionSchema =
   CreateCheckoutSessionBaseSchema.refine(
@@ -1388,10 +1374,6 @@ export const CreateCheckoutSessionFromPaymentLinkSchema =
 export type CreateCheckoutSessionInput = z.infer<
   typeof CreateCheckoutSessionSchema
 >;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Checkout Session Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 const CheckoutSessionCollectedInformationSchema = z.object({
   shipping_details: z
@@ -1504,10 +1486,6 @@ export type UpdateCheckoutSessionInput = z.infer<
   typeof UpdateCheckoutSessionSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Checkout Sessions Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 const CheckoutSessionFilterFields = {
   customer: z
     .string()
@@ -1576,10 +1554,6 @@ export type ListCheckoutSessionsFiltersInput = z.infer<
   typeof ListCheckoutSessionsFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Expire Checkout Session Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Takes no parameters. Only sessions in the `open` status can be expired.
  */
@@ -1588,10 +1562,6 @@ export type ExpireCheckoutSessionInput = z.infer<
   typeof ExpireCheckoutSessionSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Checkout Session Line Items Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 export const ListCheckoutSessionLineItemsSchema = z
   .object(PaginationFields)
   .merge(ExpandableSchema);
@@ -1599,10 +1569,6 @@ export const ListCheckoutSessionLineItemsSchema = z
 export type ListCheckoutSessionLineItemsInput = z.infer<
   typeof ListCheckoutSessionLineItemsSchema
 >;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Prepare Checkout Payment Schema (public payment_pages)
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Body for POST /v1/payment_pages/:urlSlug/prepare.

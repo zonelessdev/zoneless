@@ -5,8 +5,6 @@ import { Price } from './Price';
 /**
  * Stripe-compatible Invoice Item object for Zoneless.
  * Represents an item to be added to an invoice, covering one-off charges and prorations.
- *
- * @see https://docs.stripe.com/api/invoiceitems/object
  */
 export interface InvoiceItem {
   /** Unique identifier for the object. Zoneless invoice item IDs are prefixed with `ii_z_`. */
@@ -112,10 +110,6 @@ export interface InvoiceItemDeleted {
   /** Always true for a deleted object. */
   deleted: true;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Shared invoice shapes (reused by Invoice and InvoiceLineItem)
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The period associated with an invoice item or line item. */
 export interface InvoicePeriod {
@@ -235,10 +229,6 @@ export type InvoiceTaxabilityReason =
   | 'taxable_basis_reduced'
   | 'zero_rated';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Parent
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** The parent that generated this invoice item. */
 export interface InvoiceItemParent {
   /** Details about the subscription that generated this invoice item. */
@@ -257,10 +247,6 @@ export interface InvoiceItemSubscriptionDetails {
   /** The subscription item that generated this invoice item. */
   subscription_item: string | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Proration details
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Contains information about proration items. Only populated for prorations created from

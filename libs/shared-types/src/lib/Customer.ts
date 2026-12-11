@@ -3,8 +3,6 @@ import type { SubscriptionList } from './Subscription';
 /**
  * Stripe-compatible Customer object for Zoneless.
  * Represents a customer of the business.
- *
- * @see https://docs.stripe.com/api/customers/object
  */
 export interface Customer {
   /** Unique identifier for the object. Zoneless customer IDs are prefixed with `cus_z_`. */
@@ -139,10 +137,6 @@ export interface CustomerDeleted {
   deleted: true;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Address & Shipping
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Address details for a customer. */
 export interface CustomerAddress {
   /** City, district, suburb, town, or village. */
@@ -169,10 +163,6 @@ export interface CustomerShipping {
   phone: string | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Cash Balance
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** The current funds being held on behalf of the customer, denominated in USDC. */
 export interface CustomerCashBalance {
   /** String representing the object's type. Objects of the same type share the same value. */
@@ -198,10 +188,6 @@ export interface CustomerCashBalance {
     using_merchant_default: boolean;
   };
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Discount
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Describes a discount currently active on a customer, subscription, or subscription item. */
 export interface CustomerDiscount {
@@ -244,10 +230,6 @@ export interface CustomerDiscount {
   subscription_item: string | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Invoice Settings
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** A customer's or subscription's default invoice settings. */
 export interface CustomerInvoiceSettings {
   /** Default custom fields to be displayed on invoices for this customer. */
@@ -271,10 +253,6 @@ export interface CustomerInvoiceCustomField {
   /** The value of the custom field. */
   value: string;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Sources (legacy payment sources)
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The customer's payment sources, if any. */
 export interface CustomerSourceList {
@@ -353,10 +331,6 @@ export interface CustomerSource {
     | 'tokenized_account_number_deactivated'
     | 'errored';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tax
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Tax details for the customer. */
 export interface CustomerTax {

@@ -15,8 +15,6 @@ import type {
 /**
  * Stripe-compatible Subscription object for Zoneless.
  * Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.
- *
- * @see https://docs.stripe.com/api/subscriptions/object
  */
 export interface Subscription {
   /** Unique identifier for the object. Zoneless subscription IDs are prefixed with `sub_z_`. */
@@ -245,10 +243,6 @@ export type SubscriptionStatus =
   | 'unpaid'
   | 'paused';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Automatic tax
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Automatic tax settings for a subscription. */
 export interface SubscriptionAutomaticTax {
   /** If Zoneless disabled automatic tax, this enum describes why. */
@@ -268,10 +262,6 @@ export interface SubscriptionTaxLiability {
   /** Type of the account referenced. */
   type: 'account' | 'self';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Billing cycle anchor
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The fixed values used to calculate the billing_cycle_anchor. */
 export interface SubscriptionBillingCycleAnchorConfig {
@@ -302,10 +292,6 @@ export interface SubscriptionBillingCycleAnchorConfig {
   second: number | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Billing mode
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Controls how prorations and invoices for subscriptions are calculated and orchestrated. */
 export interface SubscriptionBillingMode {
   /** Configure behavior for flexible billing mode. */
@@ -332,10 +318,6 @@ export interface SubscriptionBillingModeFlexible {
    */
   proration_discounts: 'included' | 'itemized';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Billing schedules
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** A billing schedule for a subscription. */
 export interface SubscriptionBillingSchedule {
@@ -392,10 +374,6 @@ export interface SubscriptionBillingScheduleDuration {
   interval_count: number | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Billing thresholds
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Define thresholds at which an invoice will be sent, and the subscription advanced to a new
  * billing period.
@@ -409,10 +387,6 @@ export interface SubscriptionBillingThresholds {
   /** Indicates if the `billing_cycle_anchor` should be reset when a threshold is reached. */
   reset_billing_cycle_anchor: boolean | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Cancellation
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Details about why a subscription was cancelled. */
 export interface SubscriptionCancellationDetails {
@@ -457,10 +431,6 @@ export interface SubscriptionCancellationDetails {
     | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Invoice settings
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** All invoices for a subscription will be billed using the specified settings. */
 export interface SubscriptionInvoiceSettings {
   /**
@@ -488,19 +458,11 @@ export interface SubscriptionIssuer {
   type: 'account' | 'self';
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Managed payments
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Settings for Managed Payments for a Subscription and resulting Invoices and PaymentIntents. */
 export interface SubscriptionManagedPayments {
   /** Whether Managed Payments is enabled for this subscription. */
   enabled: boolean;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Pause collection
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** If specified, payment collection for this subscription will be paused. */
 export interface SubscriptionPauseCollection {
@@ -517,10 +479,6 @@ export interface SubscriptionPauseCollection {
    */
   resumes_at: number | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Payment settings
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Payment settings passed on to invoices created by the subscription.
@@ -545,10 +503,6 @@ export interface SubscriptionPaymentSettings {
   save_default_payment_method: 'off' | 'on_subscription' | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Pending invoice item interval
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Specifies an interval for how often to bill for any pending invoice items. It is analogous to
  * calling Create an invoice for the given subscription at the specified interval.
@@ -570,10 +524,6 @@ export interface SubscriptionPendingInvoiceItemInterval {
    */
   interval_count: number;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Pending update
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Pending updates that will be applied to the subscription once the latest_invoice has been paid.
@@ -611,19 +561,11 @@ export interface SubscriptionPendingUpdate {
   trial_from_plan: boolean | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Presentment details
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** A hash containing information about the currency presented to the customer. */
 export interface SubscriptionPresentmentDetails {
   /** Currency used for customer payments. */
   presentment_currency: string;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Transfer data
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The account (if any) the subscription's payments will be attributed to for tax reporting, and
@@ -637,10 +579,6 @@ export interface SubscriptionTransferData {
   /** The account where funds from the payment are transferred to upon payment success. */
   destination: string | Account;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Trial settings
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Settings related to subscription trials. */
 export interface SubscriptionTrialSettings {

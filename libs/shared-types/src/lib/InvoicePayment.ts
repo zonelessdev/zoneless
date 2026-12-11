@@ -5,8 +5,6 @@ import { PaymentIntent } from './PaymentIntent';
 /**
  * Stripe-compatible Invoice Payment object for Zoneless.
  * Represents a payment applied toward an invoice. Settled in USDC on Solana.
- *
- * @see https://docs.stripe.com/api/invoice-payment/object
  */
 export interface InvoicePayment {
   /** Unique identifier for the object. */
@@ -78,10 +76,6 @@ export interface InvoicePaymentsList {
   url: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Payment details
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** The details on the payment attached to an invoice payment. */
 export interface InvoicePaymentDetails {
   /**
@@ -99,10 +93,6 @@ export interface InvoicePaymentDetails {
   /** Type of payment object associated with this invoice payment. */
   type: 'charge' | 'payment_intent' | 'payment_record';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Status transitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The timestamps when the payment's status was updated. */
 export interface InvoicePaymentStatusTransitions {

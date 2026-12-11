@@ -3,8 +3,6 @@ import { Price } from './Price';
 /**
  * Stripe-compatible Subscription Item object for Zoneless.
  * Represents a price and quantity attached to a subscription.
- *
- * @see https://docs.stripe.com/api/subscription_items/object
  */
 export interface SubscriptionItem {
   /** Unique identifier for the object. Zoneless subscription item IDs are prefixed with `si_z_`. */

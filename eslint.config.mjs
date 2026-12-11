@@ -37,6 +37,19 @@ const TEST_PREAMBLE = [
   },
 ];
 
+// The spec, the docs and the SDKs are written from the shared types and
+// schemas. A link to a page goes on the operation, which the spec gives its
+// page in the docs, and a banner repeats the name of what is below it.
+export const SHARED_SOURCE_COMMENTS = {
+  files: ['src/**/*.ts'],
+  rules: {
+    'no-warning-comments': [
+      'error',
+      { terms: ['@see', '─────'], location: 'anywhere' },
+    ],
+  },
+};
+
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],

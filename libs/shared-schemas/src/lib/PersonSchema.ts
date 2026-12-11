@@ -276,10 +276,6 @@ export const ListPersonsQuerySchema = z.object({
 
 export type ListPersonsQuery = z.infer<typeof ListPersonsQuerySchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Persons Schema (SDK-specific, not from API)
-// ─────────────────────────────────────────────────────────────────────────────
-
 export const ListPersonsSchema = z
   .object({
     ...PaginationFields,

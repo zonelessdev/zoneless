@@ -1,15 +1,4 @@
 /**
- * Stripe-compatible Balance object for Zoneless Connect.
- * Represents the balance of funds in an account.
- *
- * @see https://docs.stripe.com/api/balance/balance_object
- */
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Balance Details (extended view with on-chain data)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
  * Extended balance view combining on-chain wallet data with
  * internal balance records. Used by the platform dashboard
  * to show a full breakdown of funds.
@@ -31,10 +20,6 @@ export interface BalanceDetails {
   wallet_address: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Source Types (breakdown by source)
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Breakdown of balance by source types.
  * For Zoneless, we use `wallet` instead of Stripe's `card`.
@@ -48,10 +33,6 @@ export interface BalanceSourceTypes {
    */
   wallet?: number;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Balance Amount (for available/pending arrays)
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Balance amount for a specific currency.
@@ -74,10 +55,6 @@ export interface BalanceAmount {
    */
   source_types?: BalanceSourceTypes;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Balance Object
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The Balance object represents the current balance of an account.
