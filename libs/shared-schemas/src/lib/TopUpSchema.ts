@@ -8,7 +8,6 @@ const DESCRIPTION_DESCRIPTION =
 
 /**
  * Schema for creating a TopUp via the API.
- * Matches Stripe's POST /v1/topups endpoint.
  */
 export const CreateTopUpSchema = z.object({
   amount: z
@@ -72,7 +71,6 @@ export type UpdateTopUpInput = z.infer<typeof UpdateTopUpSchema>;
 
 /**
  * Schema for list query parameters.
- * Matches Stripe's GET /v1/topups endpoint.
  */
 export const ListTopUpsQuerySchema = z.object({
   /** Number of results to return (1-100, default: 10). */

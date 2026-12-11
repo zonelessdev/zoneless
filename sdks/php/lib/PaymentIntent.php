@@ -5,8 +5,7 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Payment Intent object for Zoneless. Represents a payment
- * intent.
+ * Represents a payment intent.
  *
  * @property int $amount Amount intended to be collected by this PaymentIntent. A positive integer in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC). Supports up to eight digits.
  * @property int $amount_capturable Amount that can be captured from this PaymentIntent.

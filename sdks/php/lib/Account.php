@@ -5,7 +5,7 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Account object for Zoneless Connect.
+ * Represents an account: your platform's own, or one connected to it.
  *
  * @property null|\Zoneless\ZonelessObject $business_profile Business information about the account.
  * @property null|string $business_type The business type. Most connected accounts are `individual`.

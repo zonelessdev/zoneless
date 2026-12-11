@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class SubscriptionItem(ZonelessObject):
     """
-    Stripe-compatible Subscription Item object for Zoneless. Represents a price and quantity attached to a subscription.
+    Represents a price and quantity attached to a subscription.
     """
     OBJECT_NAME: ClassVar[Literal["subscription_item"]] = "subscription_item"
     class BillingThresholds(ZonelessObject):

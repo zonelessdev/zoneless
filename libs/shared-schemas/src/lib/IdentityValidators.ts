@@ -26,7 +26,7 @@ export const IDENTITY_REQUIREMENT_FIELDS = {
   verificationDocument: 'individual.verification.document',
 } as const;
 
-/** Machine-readable requirement error codes (Stripe-compatible where possible). */
+/** Machine-readable requirement error codes: Stripe's, where it has one. */
 export const IDENTITY_ERROR_CODES = {
   invalidValue: 'invalid_value',
   invalidAddress: 'invalid_address',

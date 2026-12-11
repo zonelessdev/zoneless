@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class Price(ZonelessObject):
     """
-    Stripe-compatible Price object for Zoneless. Represents the price of a product.
+    Represents the price of a product.
     """
     OBJECT_NAME: ClassVar[Literal["price"]] = "price"
     class Recurring(ZonelessObject):

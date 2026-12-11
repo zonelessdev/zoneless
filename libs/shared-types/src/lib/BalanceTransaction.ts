@@ -3,11 +3,6 @@ import type { Payout } from './Payout';
 import type { TopUp } from './TopUp';
 import type { Transfer } from './Transfer';
 /**
- * Stripe-compatible Balance Transaction object for Zoneless Connect.
- * Represents funds moving through an account balance.
- */
-
-/**
  * Fee detail breakdown for a balance transaction.
  */
 export interface BalanceTransactionFeeDetail {
@@ -79,6 +74,9 @@ export type BalanceTransactionType =
   | 'transfer_failure'
   | 'transfer_refund';
 
+/**
+ * Represents funds moving through an account balance.
+ */
 export interface BalanceTransaction {
   /**
    * Unique identifier for the object. Zoneless balance transaction IDs are prefixed with `txn_z_`.

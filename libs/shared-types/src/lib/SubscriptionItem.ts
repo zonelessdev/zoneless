@@ -1,7 +1,6 @@
 import { Price } from './Price';
 
 /**
- * Stripe-compatible Subscription Item object for Zoneless.
  * Represents a price and quantity attached to a subscription.
  */
 export interface SubscriptionItem {

@@ -228,7 +228,6 @@ const PersonWritableFields = {
 
 /**
  * Schema for creating a person.
- * Follows Stripe API: POST /v1/accounts/:id/persons
  *
  * All fields are optional - Stripe allows creating a minimal person
  * and updating it later.
@@ -242,7 +241,6 @@ export type CreatePersonInput = z.infer<typeof CreatePersonSchema>;
 
 /**
  * Schema for updating a person.
- * Follows Stripe API: POST /v1/accounts/:id/persons/:personId
  *
  * All fields are optional - only provided fields will be updated.
  * Protected fields (id, object, account, created) are not included.
@@ -259,7 +257,6 @@ export type UpdatePersonInput = z.infer<typeof UpdatePersonSchema>;
 
 /**
  * Schema for listing persons with filters.
- * Follows Stripe API: GET /v1/accounts/:id/persons.
  */
 export const ListPersonsQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10).optional(),

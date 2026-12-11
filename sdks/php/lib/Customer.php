@@ -5,8 +5,7 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Customer object for Zoneless. Represents a customer of the
- * business.
+ * Represents a customer of the business.
  *
  * @property null|\Zoneless\ZonelessObject $address The customer's address.
  * @property int $balance The current balance, if any, that's stored on the customer in their default currency. If negative, the customer has credit to apply to their next invoice. If positive, the customer has an amount owed that's added to their next invoice. The balance only considers amounts that Zoneless hasn't successfully applied to any invoice. It doesn't reflect unpaid invoices. This balance is only taken into account after invoices finalize. For multi-currency balances, see `invoice_credit_balance`.

@@ -5,8 +5,8 @@
 namespace Zoneless\Checkout;
 
 /**
- * Stripe-compatible Checkout Session object for Zoneless. Represents a checkout
- * session for a customer to purchase a product, paid for in USDC.
+ * Represents a checkout session for a customer to purchase a product, paid for
+ * in USDC.
  *
  * @property null|\Zoneless\ZonelessObject $adaptive_pricing Settings for price localization with Adaptive Pricing.
  * @property null|\Zoneless\ZonelessObject $after_completion Behavior after payment completes (hosted confirmation vs redirect).

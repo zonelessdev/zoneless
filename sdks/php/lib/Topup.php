@@ -6,7 +6,6 @@ namespace Zoneless;
 
 /**
  * Top-up object representing an incoming deposit to the platform balance.
- * Follows Stripe's TopUp API structure.
  *
  * @property string $account The platform account this top-up belongs to.
  * @property int $amount Amount transferred in the smallest currency unit. For USDC, this is cents (e.g., 100 = $1 USDC).

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class Invoice(ZonelessObject):
     """
-    Stripe-compatible Invoice object for Zoneless. Represents a statement of amounts owed by a customer, covering one-off charges and subscription billing cycles. Settled in USDC on Solana.
+    Represents a statement of amounts owed by a customer, covering one-off charges and subscription billing cycles. Settled in USDC on Solana.
     """
     OBJECT_NAME: ClassVar[Literal["invoice"]] = "invoice"
     class AutomaticTax(ZonelessObject):

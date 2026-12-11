@@ -1603,9 +1603,7 @@ export const PrepareCheckoutPaymentSchema = z.object({
   name: z.string().max(150).optional(),
   business_name: z.string().max(150).optional(),
   phone: z.string().max(20).optional(),
-  /** Structured billing address matching Stripe Checkout. */
   address: PrepareCheckoutPaymentAddressSchema.optional(),
-  /** Structured shipping address matching Stripe Checkout. */
   shipping_address: PrepareCheckoutPaymentShippingAddressSchema.optional(),
   tax_id: z.string().max(50).optional(),
   custom_fields: z

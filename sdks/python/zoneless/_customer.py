@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class Customer(ZonelessObject):
     """
-    Stripe-compatible Customer object for Zoneless. Represents a customer of the business.
+    Represents a customer of the business.
     """
     OBJECT_NAME: ClassVar[Literal["customer"]] = "customer"
     class Address(ZonelessObject):

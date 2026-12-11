@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 class Charge(ZonelessObject):
     """
-    Stripe-compatible Charge object for Zoneless. Represents a charge against a payment method / wallet.
+    Represents a charge against a payment method / wallet.
     """
     OBJECT_NAME: ClassVar[Literal["charge"]] = "charge"
     class BillingDetails(ZonelessObject):

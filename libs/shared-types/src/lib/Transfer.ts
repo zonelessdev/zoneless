@@ -2,11 +2,6 @@ import type { Charge } from './Charge';
 import type { Account } from './Account';
 import type { BalanceTransaction } from './BalanceTransaction';
 /**
- * Stripe-compatible Transfer object for Zoneless Connect.
- * A Transfer is created when you move funds between accounts as part of Connect.
- */
-
-/**
  * The source balance this transfer came from.
  * In Stripe, this is typically 'card', 'fpx', or 'bank_account'.
  * For Zoneless (crypto), we use 'wallet'.
@@ -71,6 +66,9 @@ export interface TransferReversalsList {
   url: string;
 }
 
+/**
+ * A Transfer is created when you move funds between accounts as part of Connect.
+ */
 export interface Transfer {
   /** Unique identifier for the object. Zoneless transfer IDs are prefixed with `tr_z_`. */
   id: string;

@@ -8,7 +8,6 @@ import {
 } from './InvoiceItem';
 
 /**
- * Stripe-compatible Invoice Line Item object for Zoneless.
  * Represents a line item on an invoice, covering subscription items, invoice items, and prorations.
  */
 export interface InvoiceLineItem {

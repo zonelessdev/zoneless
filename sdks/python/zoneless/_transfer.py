@@ -14,6 +14,9 @@ if TYPE_CHECKING:
 
 
 class Transfer(ZonelessObject):
+    """
+    A Transfer is created when you move funds between accounts as part of Connect.
+    """
     OBJECT_NAME: ClassVar[Literal["transfer"]] = "transfer"
     id: str
     """

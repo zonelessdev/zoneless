@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 class Subscription(ZonelessObject):
     """
-    Stripe-compatible Subscription object for Zoneless. Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.
+    Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.
     """
     OBJECT_NAME: ClassVar[Literal["subscription"]] = "subscription"
     class AutomaticTax(ZonelessObject):

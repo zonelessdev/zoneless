@@ -5,8 +5,8 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Subscription object for Zoneless. Represents a customer's
- * subscription to one or more recurring prices. Settled in USDC on Solana.
+ * Represents a customer's subscription to one or more recurring prices. Settled
+ * in USDC on Solana.
  *
  * @property null|string $application ID of the Connect Application that created the subscription.
  * @property null|float $application_fee_percent A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total transferred to the application owner's account.

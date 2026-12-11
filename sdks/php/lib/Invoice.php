@@ -5,9 +5,8 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Invoice object for Zoneless. Represents a statement of
- * amounts owed by a customer, covering one-off charges and subscription billing
- * cycles. Settled in USDC on Solana.
+ * Represents a statement of amounts owed by a customer, covering one-off
+ * charges and subscription billing cycles. Settled in USDC on Solana.
  *
  * @property null|string $account_country The country of the business associated with this invoice, most often the business creating the invoice.
  * @property null|string $account_name The public name of the business associated with this invoice, most often the business creating the invoice.

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 class Account(ZonelessObject):
     """
-    Stripe-compatible Account object for Zoneless Connect.
+    Represents an account: your platform's own, or one connected to it.
     """
     OBJECT_NAME: ClassVar[Literal["account"]] = "account"
     class BusinessProfile(ZonelessObject):

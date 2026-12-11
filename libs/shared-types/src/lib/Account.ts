@@ -3,7 +3,7 @@ import { ExternalWallet } from './ExternalWallet';
 import { LoginLink } from './LoginLink';
 
 /**
- * Stripe-compatible Account object for Zoneless Connect.
+ * Represents an account: your platform's own, or one connected to it.
  */
 export interface Account {
   /** Unique identifier for the object. Zoneless account IDs are prefixed with `acct_z_`. */

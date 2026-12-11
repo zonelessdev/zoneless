@@ -3,7 +3,6 @@ import type { Invoice } from './Invoice';
 import { PaymentIntent } from './PaymentIntent';
 
 /**
- * Stripe-compatible Invoice Payment object for Zoneless.
  * Represents a payment applied toward an invoice. Settled in USDC on Solana.
  */
 export interface InvoicePayment {

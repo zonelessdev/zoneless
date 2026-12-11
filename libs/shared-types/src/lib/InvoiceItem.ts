@@ -3,7 +3,6 @@ import { Customer, CustomerDiscount, CustomerTaxRate } from './Customer';
 import { Price } from './Price';
 
 /**
- * Stripe-compatible Invoice Item object for Zoneless.
  * Represents an item to be added to an invoice, covering one-off charges and prorations.
  */
 export interface InvoiceItem {

@@ -5,8 +5,8 @@
 namespace Zoneless;
 
 /**
- * Stripe-compatible Invoice Item object for Zoneless. Represents an item to be
- * added to an invoice, covering one-off charges and prorations.
+ * Represents an item to be added to an invoice, covering one-off charges and
+ * prorations.
  *
  * @property int $amount Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`. For USDC, this is cents (e.g., 100 = $1 USDC).
  * @property int $created Creation timestamp used for list ordering and `created` filters. Mirrors `date`.

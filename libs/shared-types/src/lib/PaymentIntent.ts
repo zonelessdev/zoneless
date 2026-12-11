@@ -85,7 +85,7 @@ export interface PaymentIntentAmountDetails {
 }
 
 /**
- * Stripe-compatible PaymentIntent status values.
+ * The statuses of a PaymentIntent.
  */
 export type PaymentIntentStatus =
   | 'canceled'
@@ -122,7 +122,6 @@ export function GetPaymentIntentListStatus(
 }
 
 /**
- * Stripe-compatible Payment Intent object for Zoneless.
  * Represents a payment intent.
  */
 export interface PaymentIntent {

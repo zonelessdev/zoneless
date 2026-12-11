@@ -10,8 +10,6 @@ from zoneless._zoneless_object import ZonelessObject
 
 class AccountLink(ZonelessObject):
     """
-    Stripe-compatible AccountLink API response object for Zoneless Connect.
-    
     Account Links are the means by which a Connect platform grants a connected account permission to access Zoneless-hosted applications, such as Connect Onboarding.
     
     This represents the response returned from POST /v1/account_links. The response is minimal - only the essential fields needed to redirect the user.
