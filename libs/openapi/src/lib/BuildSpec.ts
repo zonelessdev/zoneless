@@ -2,18 +2,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z, type ZodObject } from 'zod';
 import { ALTERNATIVE_PATHS } from '@zoneless/shared-types';
-import type {
-  ApiOperation,
-  ApiResource,
-  JsonSchema,
-  OpenApiDocument,
-  OpenApiOperation,
-  OpenApiParameter,
-  OpenApiTag,
+import {
+  HTTP_METHODS,
+  type ApiOperation,
+  type ApiResource,
+  type JsonSchema,
+  type OpenApiDocument,
+  type OpenApiOperation,
+  type OpenApiParameter,
+  type OpenApiTag,
 } from './OpenApi';
+import { DocsUrl } from './DocsPages';
 import { OPERATIONS } from './operations';
 import { RESOURCES } from './resources';
 import { SDK_ERROR_RULES } from './SdkErrors';
+import { BuildSdkServices } from './SdkServices';
 import { TypeSchemas } from './TypeSchemas';
 import { WEBHOOK_EVENTS, type WebhookEvent } from './Webhooks';
 
@@ -353,6 +356,30 @@ function BuildTag(resource: ApiResource): OpenApiTag {
   };
 }
 
+/**
+ * Gives each operation the address of its page in the docs. An SDK prints it
+ * beside the method, so it is worked out here once and not by each generator.
+ */
+function AddDocsUrls(document: OpenApiDocument): void {
+  for (const service of BuildSdkServices(document).all) {
+    for (const method of service.methods) {
+      const [tag = ''] = method.operation.tags ?? [];
+      method.operation['x-zoneless-docs-url'] = DocsUrl(tag, service, method);
+    }
+  }
+  // A path Stripe also serves an endpoint at has the page of the endpoint.
+  for (const operations of Object.values(document.paths)) {
+    for (const method of HTTP_METHODS) {
+      const operation = operations[method];
+      const servedBy = operation?.['x-zoneless-alternative-to'];
+      if (operation && servedBy) {
+        operation['x-zoneless-docs-url'] =
+          document.paths[servedBy][method]?.['x-zoneless-docs-url'];
+      }
+    }
+  }
+}
+
 export function BuildSpec(
   operations: ApiOperation[] = OPERATIONS,
   resources: ApiResource[] = RESOURCES
@@ -409,7 +436,7 @@ export function BuildSpec(
   }
 
   const { version } = JSON.parse(readFileSync(ROOT_PACKAGE, 'utf8'));
-  return {
+  const document: OpenApiDocument = {
     openapi: '3.1.0',
     info: {
       title: 'Zoneless API',
@@ -446,4 +473,6 @@ export function BuildSpec(
     // Either one authenticates a request.
     security: [{ apiKey: [] }, { bearer: [] }],
   };
+  AddDocsUrls(document);
+  return document;
 }

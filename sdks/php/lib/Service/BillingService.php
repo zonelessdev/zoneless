@@ -21,6 +21,8 @@ class BillingService extends AbstractService
      * be exactly `true`), and set the poll interval in milliseconds with
      * `BILLING_POLL_INTERVAL_MS` (default `60000`).
      *
+     * @see https://docs.zoneless.com/billing/monitor-status
+     *
      * @param null|array $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -43,6 +45,8 @@ class BillingService extends AbstractService
      * overlapping runners do not create duplicate cycle invoices. Failed
      * automatic payments move the subscription toward `past_due` and `unpaid`
      * after repeated attempts.
+     *
+     * @see https://docs.zoneless.com/billing/run_for_platform
      *
      * @param null|array{batch_size?: int} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts

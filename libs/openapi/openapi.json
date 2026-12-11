@@ -517,7 +517,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/account-links/create"
       }
     },
     "/v1/accounts": {
@@ -1191,7 +1192,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/create"
       },
       "get": {
         "operationId": "GetAccounts",
@@ -1337,7 +1339,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/list"
       }
     },
     "/v1/accounts/me": {
@@ -1375,7 +1378,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/retrieve-current"
       }
     },
     "/v1/accounts/{account}": {
@@ -1434,7 +1438,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/retrieve"
       },
       "post": {
         "operationId": "PostAccountsAccount",
@@ -2029,7 +2034,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/update"
       },
       "delete": {
         "operationId": "DeleteAccountsAccount",
@@ -2072,7 +2078,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/delete"
       }
     },
     "/v1/accounts/{account}/reject": {
@@ -2163,7 +2170,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/reject"
       }
     },
     "/v1/accounts/{account}/unreject": {
@@ -2230,7 +2238,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/accounts/unreject"
       }
     },
     "/v1/balance": {
@@ -2295,7 +2304,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/balance/retrieve"
       }
     },
     "/v1/balance_transactions": {
@@ -2527,7 +2537,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/balance-transactions/list"
       }
     },
     "/v1/balance_transactions/{id}": {
@@ -2582,7 +2593,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/balance-transactions/retrieve"
       }
     },
     "/v1/billing/run_for_platform": {
@@ -2640,7 +2652,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/billing/run_for_platform"
       }
     },
     "/v1/billing/monitor/status": {
@@ -2685,7 +2698,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/billing/monitor-status"
       }
     },
     "/v1/charges": {
@@ -2922,7 +2936,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/charges/create"
       },
       "get": {
         "operationId": "GetCharges",
@@ -3084,7 +3099,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/charges/list"
       }
     },
     "/v1/charges/{charge}/capture": {
@@ -3192,7 +3208,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/charges/capture"
       }
     },
     "/v1/charges/{charge}": {
@@ -3391,7 +3408,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/charges/update"
       },
       "get": {
         "operationId": "GetChargesCharge",
@@ -3448,7 +3466,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/charges/retrieve"
       }
     },
     "/v1/checkout/sessions": {
@@ -5036,7 +5055,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/create"
       },
       "get": {
         "operationId": "GetCheckoutSessions",
@@ -5246,7 +5266,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/list"
       }
     },
     "/v1/checkout/sessions/{session}": {
@@ -5763,7 +5784,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/update"
       },
       "get": {
         "operationId": "GetCheckoutSessionsSession",
@@ -5820,7 +5842,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/retrieve"
       }
     },
     "/v1/checkout/sessions/{session}/expire": {
@@ -5894,7 +5917,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/expire"
       }
     },
     "/v1/checkout/sessions/{session}/line_items": {
@@ -6047,7 +6071,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/list-line-items"
       }
     },
     "/v1/customers": {
@@ -6593,7 +6618,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/customers/create"
       },
       "get": {
         "operationId": "GetCustomers",
@@ -6743,7 +6769,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/customers/list"
       }
     },
     "/v1/customers/{customer}": {
@@ -7276,7 +7303,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/customers/update"
       },
       "get": {
         "operationId": "GetCustomersCustomer",
@@ -7329,7 +7357,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/customers/retrieve"
       },
       "delete": {
         "operationId": "DeleteCustomersCustomer",
@@ -7368,7 +7397,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/customers/delete"
       }
     },
     "/v1/events/{id}": {
@@ -7427,7 +7457,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/events/retrieve"
       }
     },
     "/v1/events": {
@@ -7598,7 +7629,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/events/list"
       }
     },
     "/v1/accounts/{account}/external_accounts": {
@@ -7754,7 +7786,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/external-wallets/create"
       },
       "get": {
         "operationId": "GetAccountsAccountExternalAccounts",
@@ -7899,7 +7932,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/external-wallets/list"
       }
     },
     "/v1/accounts/{account}/external_accounts/{id}": {
@@ -7967,7 +8001,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/external-wallets/retrieve"
       },
       "post": {
         "operationId": "PostAccountsAccountExternalAccountsId",
@@ -8102,7 +8137,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/external-wallets/update"
       },
       "delete": {
         "operationId": "DeleteAccountsAccountExternalAccountsId",
@@ -8161,7 +8197,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/external-wallets/delete"
       }
     },
     "/v1/identity/verification_sessions": {
@@ -8344,7 +8381,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/identity-verification-sessions/create"
       },
       "get": {
         "operationId": "GetIdentityVerificationSessions",
@@ -8522,7 +8560,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/identity-verification-sessions/list"
       }
     },
     "/v1/identity/verification_sessions/{session}": {
@@ -8581,7 +8620,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/identity-verification-sessions/retrieve"
       },
       "post": {
         "operationId": "PostIdentityVerificationSessionsSession",
@@ -8730,7 +8770,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/identity-verification-sessions/update"
       }
     },
     "/v1/identity/verification_sessions/{session}/cancel": {
@@ -8797,7 +8838,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/identity-verification-sessions/cancel"
       }
     },
     "/v1/identity/verification_sessions/{session}/redact": {
@@ -8871,7 +8913,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/identity-verification-sessions/redact"
       }
     },
     "/v1/invoiceitems": {
@@ -9115,7 +9158,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoiceitems/create"
       },
       "get": {
         "operationId": "GetInvoiceitems",
@@ -9286,7 +9330,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoiceitems/list"
       }
     },
     "/v1/invoiceitems/{invoiceitem}": {
@@ -9529,7 +9574,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoiceitems/update"
       },
       "get": {
         "operationId": "GetInvoiceitemsInvoiceitem",
@@ -9586,7 +9632,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoiceitems/retrieve"
       },
       "delete": {
         "operationId": "DeleteInvoiceitemsInvoiceitem",
@@ -9629,7 +9676,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoiceitems/delete"
       }
     },
     "/v1/invoices": {
@@ -10278,7 +10326,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/create"
       },
       "get": {
         "operationId": "GetInvoices",
@@ -10496,7 +10545,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/list"
       }
     },
     "/v1/invoices/{invoice}/finalize": {
@@ -10567,7 +10617,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/finalize"
       }
     },
     "/v1/invoices/{invoice}/mark_uncollectible": {
@@ -10634,7 +10685,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/mark_uncollectible"
       }
     },
     "/v1/invoices/{invoice}/pay": {
@@ -10725,7 +10777,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/pay"
       }
     },
     "/v1/invoices/{invoice}/void": {
@@ -10792,7 +10845,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/void"
       }
     },
     "/v1/invoices/{invoice}": {
@@ -11433,7 +11487,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/update"
       },
       "get": {
         "operationId": "GetInvoicesInvoice",
@@ -11490,7 +11545,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/retrieve"
       },
       "delete": {
         "operationId": "DeleteInvoicesInvoice",
@@ -11533,7 +11589,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/invoices/delete"
       }
     },
     "/v1/accounts/{account}/login_links": {
@@ -11603,7 +11660,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/login-links/create"
       }
     },
     "/v1/payment_intents": {
@@ -12294,7 +12352,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-intents/create"
       },
       "get": {
         "operationId": "GetPaymentIntents",
@@ -12467,7 +12526,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-intents/list"
       }
     },
     "/v1/payment_intents/{intent}": {
@@ -13040,7 +13100,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-intents/update"
       },
       "get": {
         "operationId": "GetPaymentIntentsIntent",
@@ -13107,7 +13168,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-intents/retrieve"
       }
     },
     "/v1/payment_intents/{intent}/cancel": {
@@ -13187,7 +13249,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-intents/cancel"
       }
     },
     "/v1/payment_intents/{intent}/amount_details_line_items": {
@@ -13317,7 +13380,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-intents/amount-details-line-items"
       }
     },
     "/v1/payment_links": {
@@ -14425,7 +14489,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-links/create"
       },
       "get": {
         "operationId": "GetPaymentLinks",
@@ -14533,7 +14598,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-links/list"
       }
     },
     "/v1/payment_links/{payment_link}/line_items": {
@@ -14686,7 +14752,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-links/list-line-items"
       }
     },
     "/v1/payment_links/{payment_link}": {
@@ -15568,7 +15635,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-links/update"
       },
       "get": {
         "operationId": "GetPaymentLinksPaymentLink",
@@ -15625,7 +15693,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payment-links/retrieve"
       }
     },
     "/v1/payouts": {
@@ -15770,7 +15839,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/create"
       },
       "get": {
         "operationId": "GetPayouts",
@@ -15972,7 +16042,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/list"
       }
     },
     "/v1/payouts/build": {
@@ -16105,7 +16176,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/build"
       }
     },
     "/v1/payouts/broadcast": {
@@ -16264,7 +16336,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/broadcast"
       }
     },
     "/v1/payouts/{payout}": {
@@ -16357,7 +16430,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/update"
       },
       "get": {
         "operationId": "GetPayoutsPayout",
@@ -16414,7 +16488,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/retrieve"
       }
     },
     "/v1/payouts/{payout}/cancel": {
@@ -16488,7 +16563,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/payouts/cancel"
       }
     },
     "/v1/accounts/{account}/persons": {
@@ -16907,7 +16983,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/create"
       },
       "get": {
         "operationId": "GetAccountsAccountPersons",
@@ -17052,7 +17129,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/list"
       }
     },
     "/v1/accounts/{account}/persons/{person}": {
@@ -17120,7 +17198,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/retrieve"
       },
       "post": {
         "operationId": "PostAccountsAccountPersonsPerson",
@@ -17547,7 +17626,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/update"
       },
       "delete": {
         "operationId": "DeleteAccountsAccountPersonsPerson",
@@ -17599,7 +17679,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/delete"
       }
     },
     "/v1/prices": {
@@ -18018,7 +18099,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/prices/create"
       },
       "get": {
         "operationId": "GetPrices",
@@ -18232,7 +18314,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/prices/list"
       }
     },
     "/v1/prices/{price}": {
@@ -18444,7 +18527,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/prices/update"
       },
       "get": {
         "operationId": "GetPricesPrice",
@@ -18501,7 +18585,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/prices/retrieve"
       }
     },
     "/v1/products": {
@@ -18935,7 +19020,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/products/create"
       },
       "get": {
         "operationId": "GetProducts",
@@ -19108,7 +19194,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/products/list"
       }
     },
     "/v1/products/{id}": {
@@ -19358,7 +19445,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/products/update"
       },
       "get": {
         "operationId": "GetProductsId",
@@ -19415,7 +19503,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/products/retrieve"
       },
       "delete": {
         "operationId": "DeleteProductsId",
@@ -19454,7 +19543,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/products/delete"
       }
     },
     "/v1/subscription_items": {
@@ -19671,7 +19761,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptionitems/create"
       },
       "get": {
         "operationId": "GetSubscriptionItems",
@@ -19781,7 +19872,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptionitems/list"
       }
     },
     "/v1/subscription_items/{item}": {
@@ -20018,7 +20110,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptionitems/update"
       },
       "get": {
         "operationId": "GetSubscriptionItemsItem",
@@ -20075,7 +20168,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptionitems/retrieve"
       },
       "delete": {
         "operationId": "DeleteSubscriptionItemsItem",
@@ -20153,7 +20247,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptionitems/delete"
       }
     },
     "/v1/subscriptions": {
@@ -21065,7 +21160,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/create"
       },
       "get": {
         "operationId": "GetSubscriptions",
@@ -21357,7 +21453,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/list"
       }
     },
     "/v1/subscriptions/{subscription}/migrate": {
@@ -21453,7 +21550,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/migrate"
       }
     },
     "/v1/subscriptions/{subscription}/resume": {
@@ -21537,7 +21635,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/resume"
       }
     },
     "/v1/subscriptions/{subscription_exposed_id}": {
@@ -21596,7 +21695,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/retrieve"
       },
       "post": {
         "operationId": "PostSubscriptionsSubscriptionExposedId",
@@ -22539,7 +22639,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/update"
       },
       "delete": {
         "operationId": "DeleteSubscriptionsSubscriptionExposedId",
@@ -22633,7 +22734,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/subscriptions/cancel"
       }
     },
     "/v1/topups/check-deposits": {
@@ -22714,7 +22816,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/topups/check-deposits"
       }
     },
     "/v1/topups": {
@@ -22840,7 +22943,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/topups/create"
       },
       "get": {
         "operationId": "GetTopups",
@@ -23018,7 +23122,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/topups/list"
       }
     },
     "/v1/topups/{topup}": {
@@ -23073,7 +23178,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/topups/retrieve"
       },
       "post": {
         "operationId": "PostTopupsTopup",
@@ -23173,7 +23279,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/topups/update"
       }
     },
     "/v1/topups/{topup}/cancel": {
@@ -23243,7 +23350,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/topups/cancel"
       }
     },
     "/v1/transfers": {
@@ -23384,7 +23492,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfers/create"
       },
       "get": {
         "operationId": "GetTransfers",
@@ -23533,7 +23642,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfers/list"
       }
     },
     "/v1/transfers/{transfer}": {
@@ -23633,7 +23743,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfers/update"
       },
       "get": {
         "operationId": "GetTransfersTransfer",
@@ -23686,7 +23797,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfers/retrieve"
       }
     },
     "/v1/webhook_endpoints": {
@@ -23803,7 +23915,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/webhook-endpoints/create"
       },
       "get": {
         "operationId": "GetWebhookEndpoints",
@@ -23923,7 +24036,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/webhook-endpoints/list"
       }
     },
     "/v1/webhook_endpoints/{webhook_endpoint}": {
@@ -24003,7 +24117,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/webhook-endpoints/retrieve"
       },
       "post": {
         "operationId": "PostWebhookEndpointsWebhookEndpoint",
@@ -24144,7 +24259,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/webhook-endpoints/update"
       },
       "delete": {
         "operationId": "DeleteWebhookEndpointsWebhookEndpoint",
@@ -24187,7 +24303,8 @@
               }
             }
           }
-        }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/webhook-endpoints/delete"
       }
     },
     "/v1/accounts/{account}/people": {
@@ -24607,7 +24724,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons"
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/create"
       },
       "get": {
         "operationId": "GetAccountsAccountPeople",
@@ -24753,7 +24871,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons"
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/list"
       }
     },
     "/v1/accounts/{account}/people/{person}": {
@@ -24822,7 +24941,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}"
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/retrieve"
       },
       "post": {
         "operationId": "PostAccountsAccountPeoplePerson",
@@ -25250,7 +25370,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}"
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/update"
       },
       "delete": {
         "operationId": "DeleteAccountsAccountPeoplePerson",
@@ -25303,7 +25424,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}"
+        "x-zoneless-alternative-to": "/v1/accounts/{account}/persons/{person}",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/persons/delete"
       }
     },
     "/v1/balance/history": {
@@ -25536,7 +25658,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/balance_transactions"
+        "x-zoneless-alternative-to": "/v1/balance_transactions",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/balance-transactions/list"
       }
     },
     "/v1/balance/history/{id}": {
@@ -25592,7 +25715,8 @@
             }
           }
         },
-        "x-zoneless-alternative-to": "/v1/balance_transactions/{id}"
+        "x-zoneless-alternative-to": "/v1/balance_transactions/{id}",
+        "x-zoneless-docs-url": "https://docs.zoneless.com/balance-transactions/retrieve"
       }
     }
   },

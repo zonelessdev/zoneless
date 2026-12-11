@@ -28,7 +28,11 @@ import type {
 } from './Inputs';
 
 export class Accounts extends BaseResource {
-  /** Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest. */
+  /**
+   * Creates a connected account for one of your users. For most use cases you only need to provide `country` and `email`; the onboarding flow collects the rest.
+   *
+   * @see https://docs.zoneless.com/accounts/create
+   */
   create(options?: RequestExtraOptions): Promise<Account>;
   create(
     params?: CreateAccountInput,
@@ -38,7 +42,11 @@ export class Accounts extends BaseResource {
     return this.Send<Account>('POST', `/accounts`, params, options);
   }
 
-  /** Returns a list of accounts connected to your platform. This endpoint requires a platform API key. */
+  /**
+   * Returns a list of accounts connected to your platform. This endpoint requires a platform API key.
+   *
+   * @see https://docs.zoneless.com/accounts/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<Account>;
   list(
     params?: ListAccountsInput,
@@ -51,7 +59,11 @@ export class Accounts extends BaseResource {
     return this.SendList<Account>(`/accounts`, params, options);
   }
 
-  /** Retrieves the account that the API key belongs to. */
+  /**
+   * Retrieves the account that the API key belongs to.
+   *
+   * @see https://docs.zoneless.com/accounts/retrieve-current
+   */
   retrieveCurrent(options?: RequestExtraOptions): Promise<Account>;
   retrieveCurrent(
     params?: NoParameters,
@@ -64,7 +76,11 @@ export class Accounts extends BaseResource {
     return this.Send<Account>('GET', `/accounts/me`, params, options);
   }
 
-  /** Retrieves the details of an account. */
+  /**
+   * Retrieves the details of an account.
+   *
+   * @see https://docs.zoneless.com/accounts/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<Account>;
   retrieve(
     id: string,
@@ -79,7 +95,11 @@ export class Accounts extends BaseResource {
     return this.Send<Account>('GET', `/accounts/${id}`, params, options);
   }
 
-  /** Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged. */
+  /**
+   * Updates a connected account by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+   *
+   * @see https://docs.zoneless.com/accounts/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<Account>;
   update(
     id: string,
@@ -94,7 +114,11 @@ export class Accounts extends BaseResource {
     return this.Send<Account>('POST', `/accounts/${id}`, params, options);
   }
 
-  /** Deletes a connected account that you manage. */
+  /**
+   * Deletes a connected account that you manage.
+   *
+   * @see https://docs.zoneless.com/accounts/delete
+   */
   del(
     id: string,
     options?: RequestExtraOptions
@@ -117,7 +141,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero. */
+  /**
+   * Rejects an account that you have flagged as suspicious. Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected, and only after all balances are zero.
+   *
+   * @see https://docs.zoneless.com/accounts/reject
+   */
   reject(
     id: string,
     params: RejectAccountInput,
@@ -131,7 +159,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused. */
+  /**
+   * Unrejects an account that your platform rejected before. Payments and payouts are enabled again only if nothing else restricts them: one that you paused apart from the rejection stays paused.
+   *
+   * @see https://docs.zoneless.com/accounts/unreject
+   */
   unreject(id: string, options?: RequestExtraOptions): Promise<Account>;
   unreject(
     id: string,
@@ -151,7 +183,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added. */
+  /**
+   * Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added.
+   *
+   * @see https://docs.zoneless.com/external-wallets/create
+   */
   createExternalAccount(
     id: string,
     params: CreateExternalWalletInput,
@@ -165,7 +201,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first. */
+  /**
+   * Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first.
+   *
+   * @see https://docs.zoneless.com/external-wallets/list
+   */
   listExternalAccounts(
     id: string,
     options?: RequestExtraOptions
@@ -187,7 +227,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Retrieves the details of an existing external wallet. */
+  /**
+   * Retrieves the details of an existing external wallet.
+   *
+   * @see https://docs.zoneless.com/external-wallets/retrieve
+   */
   retrieveExternalAccount(
     account: string,
     id: string,
@@ -213,7 +257,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Updates the metadata, account holder name, account holder type, and default status of an external wallet. The wallet address cannot be changed; delete the wallet and create a new one instead. */
+  /**
+   * Updates the metadata, account holder name, account holder type, and default status of an external wallet. The wallet address cannot be changed; delete the wallet and create a new one instead.
+   *
+   * @see https://docs.zoneless.com/external-wallets/update
+   */
   updateExternalAccount(
     account: string,
     id: string,
@@ -239,7 +287,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Deletes an external wallet from a connected account. Once deleted, the wallet can no longer receive payouts. You cannot delete a wallet that is the default for its currency while it is the only wallet for that currency. */
+  /**
+   * Deletes an external wallet from a connected account. Once deleted, the wallet can no longer receive payouts. You cannot delete a wallet that is the default for its currency while it is the only wallet for that currency.
+   *
+   * @see https://docs.zoneless.com/external-wallets/delete
+   */
   deleteExternalAccount(
     account: string,
     id: string,
@@ -265,7 +317,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes. */
+  /**
+   * Creates a login link for a connected account to access the Express Dashboard. Login links are single-use and expire after 5 minutes.
+   *
+   * @see https://docs.zoneless.com/login-links/create
+   */
   createLoginLink(
     id: string,
     options?: RequestExtraOptions
@@ -288,7 +344,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later. */
+  /**
+   * Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.
+   *
+   * @see https://docs.zoneless.com/persons/create
+   */
   createPerson(id: string, options?: RequestExtraOptions): Promise<Person>;
   createPerson(
     id: string,
@@ -308,7 +368,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first. */
+  /**
+   * Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first.
+   *
+   * @see https://docs.zoneless.com/persons/list
+   */
   listPersons(
     id: string,
     options?: RequestExtraOptions
@@ -326,7 +390,11 @@ export class Accounts extends BaseResource {
     return this.SendList<Person>(`/accounts/${id}/persons`, params, options);
   }
 
-  /** Retrieves an existing person. */
+  /**
+   * Retrieves an existing person.
+   *
+   * @see https://docs.zoneless.com/persons/retrieve
+   */
   retrievePerson(
     account: string,
     id: string,
@@ -352,7 +420,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Updates an existing person. Any parameters not provided are left unchanged. */
+  /**
+   * Updates an existing person. Any parameters not provided are left unchanged.
+   *
+   * @see https://docs.zoneless.com/persons/update
+   */
   updatePerson(
     account: string,
     id: string,
@@ -378,7 +450,11 @@ export class Accounts extends BaseResource {
     );
   }
 
-  /** Deletes an existing person's relationship to the account's legal entity. */
+  /**
+   * Deletes an existing person's relationship to the account's legal entity.
+   *
+   * @see https://docs.zoneless.com/persons/delete
+   */
   deletePerson(
     account: string,
     id: string,

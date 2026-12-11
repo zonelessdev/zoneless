@@ -36,6 +36,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.
+        
+        See https://docs.zoneless.com/invoiceitems/create
         """
         return cast(
             "InvoiceItem",
@@ -55,6 +57,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified.
+        
+        See https://docs.zoneless.com/invoiceitems/create
         """
         return cast(
             "InvoiceItem",
@@ -74,6 +78,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "ListObject[InvoiceItem]":
         """
         Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.
+        
+        See https://docs.zoneless.com/invoiceitems/list
         """
         return cast(
             "ListObject[InvoiceItem]",
@@ -93,6 +99,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "ListObject[InvoiceItem]":
         """
         Returns a list of your invoice items. Invoice items are returned sorted by creation date, with the most recently created invoice items appearing first.
+        
+        See https://docs.zoneless.com/invoiceitems/list
         """
         return cast(
             "ListObject[InvoiceItem]",
@@ -114,6 +122,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed.
+        
+        See https://docs.zoneless.com/invoiceitems/update
         """
         return cast(
             "InvoiceItem",
@@ -137,6 +147,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Updates the amount or description of an invoice item on an upcoming invoice. Updating an invoice item is only possible before the invoice it's attached to is closed.
+        
+        See https://docs.zoneless.com/invoiceitems/update
         """
         return cast(
             "InvoiceItem",
@@ -160,6 +172,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Retrieves the invoice item with the given ID.
+        
+        See https://docs.zoneless.com/invoiceitems/retrieve
         """
         return cast(
             "InvoiceItem",
@@ -183,6 +197,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Retrieves the invoice item with the given ID.
+        
+        See https://docs.zoneless.com/invoiceitems/retrieve
         """
         return cast(
             "InvoiceItem",
@@ -206,6 +222,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice.
+        
+        See https://docs.zoneless.com/invoiceitems/delete
         """
         return cast(
             "InvoiceItem",
@@ -229,6 +247,8 @@ class InvoiceItemService(ZonelessService):
     ) -> "InvoiceItem":
         """
         Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they're not attached to invoices, or if they're attached to a draft invoice.
+        
+        See https://docs.zoneless.com/invoiceitems/delete
         """
         return cast(
             "InvoiceItem",

@@ -17,7 +17,11 @@ import type {
 } from './Inputs';
 
 export class SubscriptionItems extends BaseResource {
-  /** Adds a new item to an existing subscription. No existing items will be changed or replaced. */
+  /**
+   * Adds a new item to an existing subscription. No existing items will be changed or replaced.
+   *
+   * @see https://docs.zoneless.com/subscriptionitems/create
+   */
   create(
     params: CreateSubscriptionItemInput,
     options?: RequestExtraOptions
@@ -30,7 +34,11 @@ export class SubscriptionItems extends BaseResource {
     );
   }
 
-  /** Returns the items on a subscription. Items are returned sorted by creation date, with the earliest created items appearing first. */
+  /**
+   * Returns the items on a subscription. Items are returned sorted by creation date, with the earliest created items appearing first.
+   *
+   * @see https://docs.zoneless.com/subscriptionitems/list
+   */
   list(
     params: ListSubscriptionItemsInput,
     options?: RequestExtraOptions
@@ -42,7 +50,11 @@ export class SubscriptionItems extends BaseResource {
     );
   }
 
-  /** Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced. */
+  /**
+   * Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced.
+   *
+   * @see https://docs.zoneless.com/subscriptionitems/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<SubscriptionItem>;
   update(
     id: string,
@@ -62,7 +74,11 @@ export class SubscriptionItems extends BaseResource {
     );
   }
 
-  /** Retrieves the subscription item with the given ID. */
+  /**
+   * Retrieves the subscription item with the given ID.
+   *
+   * @see https://docs.zoneless.com/subscriptionitems/retrieve
+   */
   retrieve(
     id: string,
     options?: RequestExtraOptions
@@ -85,7 +101,11 @@ export class SubscriptionItems extends BaseResource {
     );
   }
 
-  /** Removes an item from the subscription. Removing an item does not cancel the subscription. */
+  /**
+   * Removes an item from the subscription. Removing an item does not cancel the subscription.
+   *
+   * @see https://docs.zoneless.com/subscriptionitems/delete
+   */
   del(
     id: string,
     options?: RequestExtraOptions

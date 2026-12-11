@@ -15,6 +15,8 @@ class ChargeService extends AbstractService
      * Returns a list of charges you've previously created. The charges are
      * returned in sorted order, with the most recent charges appearing first.
      *
+     * @see https://docs.zoneless.com/charges/list
+     *
      * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, customer?: string, ending_before?: string, expand?: string[], limit?: int, payment_intent?: string, starting_after?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -32,6 +34,8 @@ class ChargeService extends AbstractService
      * with `capture` set to `false`. Uncaptured payments expire a set number of
      * days after they are created (7 by default), after which capture attempts
      * fail.
+     *
+     * @see https://docs.zoneless.com/charges/capture
      *
      * @param string $id
      * @param null|array{amount?: int, application_fee_amount?: int, expand?: string[], receipt_email?: string, statement_descriptor?: string, statement_descriptor_suffix?: string, transfer_data?: array{amount?: int}, transfer_group?: string} $params
@@ -51,6 +55,8 @@ class ChargeService extends AbstractService
      * new integrations, create and confirm a PaymentIntent, which creates the
      * Charge for you.
      *
+     * @see https://docs.zoneless.com/charges/create
+     *
      * @param null|array{amount: int, application_fee_amount?: int, capture?: bool, currency?: string, customer?: string, description?: string, expand?: string[], metadata?: null|array<string, null|string>, on_behalf_of?: string, radar_options?: array{session?: string}, receipt_email?: string, shipping?: array{address: array{city?: string, country?: string, line1?: string, line2?: string, postal_code?: string, state?: string}, carrier?: string, name: string, phone?: string, tracking_number?: string}, source?: string, statement_descriptor?: string, statement_descriptor_suffix?: string, transfer_data?: array{amount?: int, description?: string, destination: string}, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -65,6 +71,8 @@ class ChargeService extends AbstractService
 
     /**
      * Retrieves the details of a charge that has previously been created.
+     *
+     * @see https://docs.zoneless.com/charges/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -82,6 +90,8 @@ class ChargeService extends AbstractService
     /**
      * Updates the specified charge by setting the values of the parameters
      * passed. Any parameters not provided are left unchanged.
+     *
+     * @see https://docs.zoneless.com/charges/update
      *
      * @param string $id
      * @param null|array{customer?: string, description?: null|string, expand?: string[], fraud_details?: array{user_report: string}, metadata?: null|array<string, null|string>, receipt_email?: null|string, shipping?: null|array{address: array{city?: string, country?: string, line1?: string, line2?: string, postal_code?: string, state?: string}, carrier?: string, name: string, phone?: string, tracking_number?: string}, transfer_group?: string} $params

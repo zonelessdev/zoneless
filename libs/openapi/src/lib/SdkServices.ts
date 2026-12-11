@@ -18,6 +18,8 @@ interface OperationLike {
   description?: string;
   tags?: string[];
   'x-zoneless-extension'?: boolean;
+  /** The operation's page in the docs. */
+  'x-zoneless-docs-url'?: string;
   /** The path of the same endpoint that the SDKs call. */
   'x-zoneless-alternative-to'?: string;
   responses: Record<

@@ -374,6 +374,27 @@ describe('BuildSpec', () => {
     expect(persons.post?.['x-zoneless-alternative-to']).toBeUndefined();
   });
 
+  it('gives every operation the address of its page in the docs', () => {
+    const Page = (method: 'get' | 'post', path: string) =>
+      spec.paths[path][method]?.['x-zoneless-docs-url'];
+    const without = Object.entries(spec.paths).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, operation]) => !operation['x-zoneless-docs-url'])
+        .map(([method]) => `${method} ${path}`)
+    );
+
+    expect(without).toEqual([]);
+    expect(Page('post', '/v1/customers')).toBe(
+      'https://docs.zoneless.com/customers/create'
+    );
+    expect(Page('get', '/v1/checkout/sessions/{session}/line_items')).toBe(
+      'https://docs.zoneless.com/checkout-sessions/list-line-items'
+    );
+    expect(Page('get', '/v1/balance/history')).toBe(
+      'https://docs.zoneless.com/balance-transactions/list'
+    );
+  });
+
   it('flags an event Stripe does not send', () => {
     const Flag = (event: string) =>
       spec.webhooks?.[event].post['x-zoneless-extension'];

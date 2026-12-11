@@ -26,6 +26,8 @@ class SessionLineItemService(ZonelessService):
     ) -> "ListObject[LineItem]":
         """
         Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session.
+        
+        See https://docs.zoneless.com/checkout-sessions/list-line-items
         """
         return cast(
             "ListObject[LineItem]",
@@ -49,6 +51,8 @@ class SessionLineItemService(ZonelessService):
     ) -> "ListObject[LineItem]":
         """
         Returns a Checkout Session's line items directly, without expanding `line_items` on the whole Session.
+        
+        See https://docs.zoneless.com/checkout-sessions/list-line-items
         """
         return cast(
             "ListObject[LineItem]",

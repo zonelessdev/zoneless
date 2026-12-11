@@ -765,19 +765,6 @@ export const SHOWN_FIELDS: Record<string, string[]> = {
 };
 
 /**
- * Pages whose address is not the name of their method. A page keeps the
- * address it has always had.
- */
-export const PAGE_IDS: Record<string, Record<string, string>> = {
-  accounts: { retrieve_current: 'retrieve-current' },
-  billing: { monitor_status: 'monitor-status' },
-  'checkout-sessions': { 'line-items': 'list-line-items' },
-  invoices: { finalize_invoice: 'finalize', void_invoice: 'void' },
-  'payment-links': { 'line-items': 'list-line-items' },
-  topups: { check_deposits: 'check-deposits' },
-};
-
-/**
  * Sections added to the end of a generated page. They describe helpers of an
  * SDK that wrap several endpoints, which the spec has no place for.
  */

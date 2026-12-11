@@ -8,7 +8,11 @@ import { BaseResource } from '../resources/Base';
 import type { ExpandableInput, ListBalanceTransactionsInput } from './Inputs';
 
 export class BalanceTransactions extends BaseResource {
-  /** Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first. */
+  /**
+   * Returns a list of transactions that have contributed to the account balance, such as transfers, payouts and top-ups. The transactions are returned in sorted order, with the most recent transactions appearing first.
+   *
+   * @see https://docs.zoneless.com/balance-transactions/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<BalanceTransaction>;
   list(
     params?: ListBalanceTransactionsInput,
@@ -25,7 +29,11 @@ export class BalanceTransactions extends BaseResource {
     );
   }
 
-  /** Retrieves the balance transaction with the given ID. */
+  /**
+   * Retrieves the balance transaction with the given ID.
+   *
+   * @see https://docs.zoneless.com/balance-transactions/retrieve
+   */
   retrieve(
     id: string,
     options?: RequestExtraOptions

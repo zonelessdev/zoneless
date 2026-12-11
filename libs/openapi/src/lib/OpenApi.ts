@@ -136,6 +136,8 @@ export interface OpenApiOperation {
   'x-zoneless-alternative-to'?: string;
   'x-zoneless-notes'?: ApiNote[];
   'x-zoneless-examples'?: ApiTitledExample[];
+  /** The operation's page in the docs. */
+  'x-zoneless-docs-url'?: string;
   externalDocs?: { description: string; url: string };
   parameters?: (OpenApiParameter | { $ref: string })[];
   requestBody?: { required?: boolean; content: OpenApiContent };

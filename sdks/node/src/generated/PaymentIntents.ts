@@ -18,7 +18,11 @@ import type {
 } from './Inputs';
 
 export class PaymentIntents extends BaseResource {
-  /** Creates a PaymentIntent object. After creation, attach a payment method and confirm the PaymentIntent to continue the payment. Create exactly one PaymentIntent per order or checkout session. */
+  /**
+   * Creates a PaymentIntent object. After creation, attach a payment method and confirm the PaymentIntent to continue the payment. Create exactly one PaymentIntent per order or checkout session.
+   *
+   * @see https://docs.zoneless.com/payment-intents/create
+   */
   create(
     params: CreatePaymentIntentInput,
     options?: RequestExtraOptions
@@ -31,7 +35,11 @@ export class PaymentIntents extends BaseResource {
     );
   }
 
-  /** Returns a list of PaymentIntents. */
+  /**
+   * Returns a list of PaymentIntents.
+   *
+   * @see https://docs.zoneless.com/payment-intents/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<PaymentIntent>;
   list(
     params?: ListPaymentIntentsInput,
@@ -44,7 +52,11 @@ export class PaymentIntents extends BaseResource {
     return this.SendList<PaymentIntent>(`/payment_intents`, params, options);
   }
 
-  /** Updates properties on a PaymentIntent object without confirming. A PaymentIntent can only be updated while its status is `requires_payment_method`, `requires_confirmation`, or `requires_action`. */
+  /**
+   * Updates properties on a PaymentIntent object without confirming. A PaymentIntent can only be updated while its status is `requires_payment_method`, `requires_confirmation`, or `requires_action`.
+   *
+   * @see https://docs.zoneless.com/payment-intents/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<PaymentIntent>;
   update(
     id: string,
@@ -64,7 +76,11 @@ export class PaymentIntents extends BaseResource {
     );
   }
 
-  /** Retrieves the details of a PaymentIntent that has previously been created. */
+  /**
+   * Retrieves the details of a PaymentIntent that has previously been created.
+   *
+   * @see https://docs.zoneless.com/payment-intents/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<PaymentIntent>;
   retrieve(
     id: string,
@@ -84,7 +100,11 @@ export class PaymentIntents extends BaseResource {
     );
   }
 
-  /** Cancels a PaymentIntent whose status is `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action`, or (in rare cases) `processing`. After cancellation, no additional charges are made and operations on the PaymentIntent fail with an error. */
+  /**
+   * Cancels a PaymentIntent whose status is `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action`, or (in rare cases) `processing`. After cancellation, no additional charges are made and operations on the PaymentIntent fail with an error.
+   *
+   * @see https://docs.zoneless.com/payment-intents/cancel
+   */
   cancel(id: string, options?: RequestExtraOptions): Promise<PaymentIntent>;
   cancel(
     id: string,
@@ -104,7 +124,11 @@ export class PaymentIntents extends BaseResource {
     );
   }
 
-  /** Lists all line items under `amount_details` for a given PaymentIntent. */
+  /**
+   * Lists all line items under `amount_details` for a given PaymentIntent.
+   *
+   * @see https://docs.zoneless.com/payment-intents/amount-details-line-items
+   */
   listAmountDetailsLineItems(
     id: string,
     options?: RequestExtraOptions

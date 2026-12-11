@@ -4,6 +4,9 @@ import * as prettier from 'prettier';
 import {
   BuildSdkServices,
   Camel,
+  DOCS_URL,
+  DocsGroupId,
+  DocsPageId,
   LowerCamel,
   NodeCall,
   NodeError,
@@ -32,7 +35,6 @@ import type {
 import { GUIDE_EXAMPLES } from './guide-examples';
 import {
   EXTRA_SECTIONS,
-  PAGE_IDS,
   PRIMARY_ATTRIBUTES,
   SHOWN_FIELDS,
 } from './reference-layout';
@@ -162,7 +164,6 @@ const JSON_CONTENT = 'application/json';
 const ACCOUNT_HEADER = 'Zoneless-Account';
 /** The schema of an event. Its resource has a page that lists the types of event. */
 const EVENT_COMPONENT = 'Event';
-const DOCS_URL = 'https://docs.zoneless.com';
 const API_KEY = 'sk_live_z_YOUR_API_KEY';
 const CURL_URL = 'https://api.yourdomain.com';
 const SDK_URL = 'https://api.zoneless.com';
@@ -179,19 +180,6 @@ const EXPAND_TOOLTIP = {
 
 function Snake(pascal: string): string {
   return pascal.replace(/(?<!^)([A-Z])/g, '_$1').toLowerCase();
-}
-
-/** The tags whose pages are not at the address their name would give. */
-const GROUP_IDS: Record<string, string> = {
-  'External Accounts': 'external-wallets',
-  'Invoice Items': 'invoiceitems',
-  'Subscription Items': 'subscriptionitems',
-  'Top-ups': 'topups',
-};
-
-/** `Account Links` is the `account-links` group of pages. */
-function GroupId(tag: string): string {
-  return GROUP_IDS[tag] ?? tag.toLowerCase().replace(/\s/g, '-');
 }
 
 function RefName(schema: Schema): string | undefined {
@@ -894,7 +882,7 @@ class Reference {
     const described = this.spec.tags.find(({ name }) => name === tag);
     return {
       name: described?.['x-zoneless-object-name'] ?? Singular(tag),
-      href: `/${GroupId(tag)}/object`,
+      href: `/${DocsGroupId(tag)}/object`,
     };
   }
 
@@ -905,7 +893,7 @@ class Reference {
   Files(): Map<string, string> {
     return new Map([
       ...this.spec.tags.map((tag): [string, string] => [
-        `${GroupId(tag.name)}.ts`,
+        `${DocsGroupId(tag.name)}.ts`,
         this.File(tag),
       ]),
       [GUIDE_EXAMPLES_FILE, this.GuideExamplesFile()],
@@ -1022,12 +1010,12 @@ class Reference {
       methods[0].service.component ?? methods[0].method.component;
     const objectTitle = `The ${tag['x-zoneless-object-name']} object`;
     const subsection: DocSubSection = {
-      id: GroupId(tag.name),
+      id: DocsGroupId(tag.name),
       title: tag.name,
       children: [
         { id: 'object', title: objectTitle },
         ...methods.map(({ service, method }) => ({
-          id: PageId(tag, service, method),
+          id: DocsPageId(tag.name, service, method),
           title: method.operation.summary,
         })),
       ],
@@ -1054,7 +1042,7 @@ class Reference {
         )}, which is not a page`
       );
     }
-    const constant = GroupId(tag.name).replace(/-/g, '_').toUpperCase();
+    const constant = DocsGroupId(tag.name).replace(/-/g, '_').toUpperCase();
     return Format(
       [
         HEADER,
@@ -1085,7 +1073,7 @@ class Reference {
       endpoints: methods.map(({ service, method }) => ({
         method: Verb(method),
         path: DocsPath(method.path),
-        pageId: PageId(tag, service, method),
+        pageId: DocsPageId(tag.name, service, method),
         title: method.operation.summary,
       })),
       ...(events.length > 0 && { events }),
@@ -1097,7 +1085,7 @@ class Reference {
             { type: 'heading', level: 2, text: 'Attributes' },
             AttributesBlockOf(
               this.attributes.Of({ $ref: component }, false, [component]),
-              GroupId(tag.name),
+              DocsGroupId(tag.name),
               'object'
             ),
           ],
@@ -1117,7 +1105,7 @@ class Reference {
     const { operation } = method;
     const [description, ...paragraphs] = Paragraphs(operation.description);
     const parameters = this.Parameters(operation);
-    const pageId = PageId(tag, service, method);
+    const pageId = DocsPageId(tag.name, service, method);
     // An endpoint Stripe does not have can return an object of its own.
     const returnsOwnObject =
       !this.spec.components.schemas[method.component].examples;
@@ -1160,7 +1148,11 @@ class Reference {
             { type: 'heading', level: 2, text: 'Parameters' },
             parameters.length > 0
               ? {
-                  ...AttributesBlockOf(parameters, GroupId(tag.name), pageId),
+                  ...AttributesBlockOf(
+                    parameters,
+                    DocsGroupId(tag.name),
+                    pageId
+                  ),
                   parameters: true,
                 }
               : { type: 'paragraph', text: 'No parameters.' },
@@ -1179,7 +1171,7 @@ class Reference {
                     this.attributes.Of({ $ref: method.component }, false, [
                       method.component,
                     ]),
-                    GroupId(tag.name),
+                    DocsGroupId(tag.name),
                     `${pageId}:response`
                   ),
                 ]
@@ -1195,7 +1187,7 @@ class Reference {
           ],
         },
         ...more,
-        ...(EXTRA_SECTIONS[GroupId(tag.name)]?.[pageId] ?? []),
+        ...(EXTRA_SECTIONS[DocsGroupId(tag.name)]?.[pageId] ?? []),
       ],
     };
   }
@@ -1356,18 +1348,6 @@ function PageOrder(method: Method): number {
     return usual;
   }
   return PAGE_ORDER.length + (method.operation['x-zoneless-extension'] ? 1 : 0);
-}
-
-/**
- * The page of a method: its name, unless the page has long had another
- * address. A list below an item is named after what it lists.
- */
-function PageId(tag: Tag, service: Service, method: Method): string {
-  const name =
-    service.kind === 'list'
-      ? service.attribute.replace(/_/g, '-')
-      : method.name;
-  return PAGE_IDS[GroupId(tag.name)]?.[name] ?? name;
 }
 
 /** `/v1/accounts/:account/login_links`, the way the docs write a path. */

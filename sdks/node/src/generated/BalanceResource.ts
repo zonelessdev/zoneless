@@ -7,7 +7,11 @@ import { BaseResource } from '../resources/Base';
 import type { ExpandableInput } from './Inputs';
 
 export class BalanceResource extends BaseResource {
-  /** Retrieves the current account balance, based on the authentication that was used to make the request. */
+  /**
+   * Retrieves the current account balance, based on the authentication that was used to make the request.
+   *
+   * @see https://docs.zoneless.com/balance/retrieve
+   */
   retrieve(options?: RequestExtraOptions): Promise<Balance>;
   retrieve(
     params?: ExpandableInput,

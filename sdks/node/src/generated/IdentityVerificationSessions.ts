@@ -13,7 +13,11 @@ import type {
 } from './Inputs';
 
 export class IdentityVerificationSessions extends BaseResource {
-  /** Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected. */
+  /**
+   * Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.
+   *
+   * @see https://docs.zoneless.com/identity-verification-sessions/create
+   */
   create(
     params: CreateIdentityVerificationSessionInput,
     options?: RequestExtraOptions
@@ -26,7 +30,11 @@ export class IdentityVerificationSessions extends BaseResource {
     );
   }
 
-  /** Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first. */
+  /**
+   * Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first.
+   *
+   * @see https://docs.zoneless.com/identity-verification-sessions/list
+   */
   list(
     options?: RequestExtraOptions
   ): ApiListPromise<IdentityVerificationSession>;
@@ -45,7 +53,11 @@ export class IdentityVerificationSessions extends BaseResource {
     );
   }
 
-  /** Retrieves a VerificationSession object. */
+  /**
+   * Retrieves a VerificationSession object.
+   *
+   * @see https://docs.zoneless.com/identity-verification-sessions/retrieve
+   */
   retrieve(
     id: string,
     options?: RequestExtraOptions
@@ -68,7 +80,11 @@ export class IdentityVerificationSessions extends BaseResource {
     );
   }
 
-  /** Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session. */
+  /**
+   * Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.
+   *
+   * @see https://docs.zoneless.com/identity-verification-sessions/update
+   */
   update(
     id: string,
     options?: RequestExtraOptions
@@ -91,7 +107,11 @@ export class IdentityVerificationSessions extends BaseResource {
     );
   }
 
-  /** Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled. */
+  /**
+   * Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled.
+   *
+   * @see https://docs.zoneless.com/identity-verification-sessions/cancel
+   */
   cancel(
     id: string,
     options?: RequestExtraOptions
@@ -114,7 +134,11 @@ export class IdentityVerificationSessions extends BaseResource {
     );
   }
 
-  /** Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible. */
+  /**
+   * Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.
+   *
+   * @see https://docs.zoneless.com/identity-verification-sessions/redact
+   */
   redact(
     id: string,
     options?: RequestExtraOptions

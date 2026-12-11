@@ -33,6 +33,8 @@ class PriceService(ZonelessService):
     ) -> "Price":
         """
         Creates a new price for an existing product.
+        
+        See https://docs.zoneless.com/prices/create
         """
         return cast(
             "Price",
@@ -52,6 +54,8 @@ class PriceService(ZonelessService):
     ) -> "Price":
         """
         Creates a new price for an existing product.
+        
+        See https://docs.zoneless.com/prices/create
         """
         return cast(
             "Price",
@@ -71,6 +75,8 @@ class PriceService(ZonelessService):
     ) -> "ListObject[Price]":
         """
         Returns a list of your prices. The prices are returned sorted by creation date, with the most recently created prices appearing first.
+        
+        See https://docs.zoneless.com/prices/list
         """
         return cast(
             "ListObject[Price]",
@@ -90,6 +96,8 @@ class PriceService(ZonelessService):
     ) -> "ListObject[Price]":
         """
         Returns a list of your prices. The prices are returned sorted by creation date, with the most recently created prices appearing first.
+        
+        See https://docs.zoneless.com/prices/list
         """
         return cast(
             "ListObject[Price]",
@@ -111,6 +119,8 @@ class PriceService(ZonelessService):
     ) -> "Price":
         """
         Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/prices/update
         """
         return cast(
             "Price",
@@ -134,6 +144,8 @@ class PriceService(ZonelessService):
     ) -> "Price":
         """
         Updates the specified price by setting the values of the parameters passed. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/prices/update
         """
         return cast(
             "Price",
@@ -157,6 +169,8 @@ class PriceService(ZonelessService):
     ) -> "Price":
         """
         Retrieves the price with the given ID.
+        
+        See https://docs.zoneless.com/prices/retrieve
         """
         return cast(
             "Price",
@@ -180,6 +194,8 @@ class PriceService(ZonelessService):
     ) -> "Price":
         """
         Retrieves the price with the given ID.
+        
+        See https://docs.zoneless.com/prices/retrieve
         """
         return cast(
             "Price",

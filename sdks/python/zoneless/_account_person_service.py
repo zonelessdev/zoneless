@@ -38,6 +38,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.
+        
+        See https://docs.zoneless.com/persons/create
         """
         return cast(
             "Person",
@@ -61,6 +63,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Creates a new person associated with an account. Persons represent the owners, directors, executives, or representatives of a business. All parameters are optional, so you can create a minimal person and update it later.
+        
+        See https://docs.zoneless.com/persons/create
         """
         return cast(
             "Person",
@@ -84,6 +88,8 @@ class AccountPersonService(ZonelessService):
     ) -> "ListObject[Person]":
         """
         Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first.
+        
+        See https://docs.zoneless.com/persons/list
         """
         return cast(
             "ListObject[Person]",
@@ -107,6 +113,8 @@ class AccountPersonService(ZonelessService):
     ) -> "ListObject[Person]":
         """
         Returns a list of people associated with the account's legal entity. The people are returned sorted by creation date, with the most recent people appearing first.
+        
+        See https://docs.zoneless.com/persons/list
         """
         return cast(
             "ListObject[Person]",
@@ -131,6 +139,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Retrieves an existing person.
+        
+        See https://docs.zoneless.com/persons/retrieve
         """
         return cast(
             "Person",
@@ -156,6 +166,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Retrieves an existing person.
+        
+        See https://docs.zoneless.com/persons/retrieve
         """
         return cast(
             "Person",
@@ -181,6 +193,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Updates an existing person. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/persons/update
         """
         return cast(
             "Person",
@@ -206,6 +220,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Updates an existing person. Any parameters not provided are left unchanged.
+        
+        See https://docs.zoneless.com/persons/update
         """
         return cast(
             "Person",
@@ -231,6 +247,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Deletes an existing person's relationship to the account's legal entity.
+        
+        See https://docs.zoneless.com/persons/delete
         """
         return cast(
             "Person",
@@ -256,6 +274,8 @@ class AccountPersonService(ZonelessService):
     ) -> "Person":
         """
         Deletes an existing person's relationship to the account's legal entity.
+        
+        See https://docs.zoneless.com/persons/delete
         """
         return cast(
             "Person",

@@ -15,6 +15,8 @@ class TopupService extends AbstractService
      * Returns a list of top-ups. The top-ups are returned in sorted order, with
      * the most recently created top-ups appearing first.
      *
+     * @see https://docs.zoneless.com/topups/list
+     *
      * @param null|array{amount?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -29,6 +31,8 @@ class TopupService extends AbstractService
 
     /**
      * Cancels a top-up. Only pending top-ups can be canceled.
+     *
+     * @see https://docs.zoneless.com/topups/cancel
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -52,6 +56,8 @@ class TopupService extends AbstractService
      * mode does not watch the blockchain; use **Add test USDC** on the
      * dashboard, or `POST /v1/test_helpers/treasury/topups`, instead.
      *
+     * @see https://docs.zoneless.com/topups/check-deposits
+     *
      * @param null|array $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -69,6 +75,8 @@ class TopupService extends AbstractService
      * automatically when the check-deposits endpoint detects incoming USDC
      * transfers to your platform wallet.
      *
+     * @see https://docs.zoneless.com/topups/create
+     *
      * @param null|array{amount: int, currency: string, description?: null|string, expand?: string[], metadata?: null|array<string, null|string>, source?: string, statement_descriptor?: string, transfer_group?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -83,6 +91,8 @@ class TopupService extends AbstractService
 
     /**
      * Retrieves the details of a top-up that has previously been created.
+     *
+     * @see https://docs.zoneless.com/topups/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -100,6 +110,8 @@ class TopupService extends AbstractService
     /**
      * Updates the description and metadata of a top-up. Other top-up details
      * are not editable by design.
+     *
+     * @see https://docs.zoneless.com/topups/update
      *
      * @param string $id
      * @param null|array{description?: null|string, expand?: string[], metadata?: null|array<string, null|string>} $params

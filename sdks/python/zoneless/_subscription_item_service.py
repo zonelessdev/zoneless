@@ -36,6 +36,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Adds a new item to an existing subscription. No existing items will be changed or replaced.
+        
+        See https://docs.zoneless.com/subscriptionitems/create
         """
         return cast(
             "SubscriptionItem",
@@ -55,6 +57,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Adds a new item to an existing subscription. No existing items will be changed or replaced.
+        
+        See https://docs.zoneless.com/subscriptionitems/create
         """
         return cast(
             "SubscriptionItem",
@@ -74,6 +78,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "ListObject[SubscriptionItem]":
         """
         Returns the items on a subscription. Items are returned sorted by creation date, with the earliest created items appearing first.
+        
+        See https://docs.zoneless.com/subscriptionitems/list
         """
         return cast(
             "ListObject[SubscriptionItem]",
@@ -93,6 +99,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "ListObject[SubscriptionItem]":
         """
         Returns the items on a subscription. Items are returned sorted by creation date, with the earliest created items appearing first.
+        
+        See https://docs.zoneless.com/subscriptionitems/list
         """
         return cast(
             "ListObject[SubscriptionItem]",
@@ -114,6 +122,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced.
+        
+        See https://docs.zoneless.com/subscriptionitems/update
         """
         return cast(
             "SubscriptionItem",
@@ -137,6 +147,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Updates the price or quantity of an item on a current subscription. Metadata is merged into the values already on the item; every other field is replaced.
+        
+        See https://docs.zoneless.com/subscriptionitems/update
         """
         return cast(
             "SubscriptionItem",
@@ -160,6 +172,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Retrieves the subscription item with the given ID.
+        
+        See https://docs.zoneless.com/subscriptionitems/retrieve
         """
         return cast(
             "SubscriptionItem",
@@ -183,6 +197,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Retrieves the subscription item with the given ID.
+        
+        See https://docs.zoneless.com/subscriptionitems/retrieve
         """
         return cast(
             "SubscriptionItem",
@@ -206,6 +222,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Removes an item from the subscription. Removing an item does not cancel the subscription.
+        
+        See https://docs.zoneless.com/subscriptionitems/delete
         """
         return cast(
             "SubscriptionItem",
@@ -229,6 +247,8 @@ class SubscriptionItemService(ZonelessService):
     ) -> "SubscriptionItem":
         """
         Removes an item from the subscription. Removing an item does not cancel the subscription.
+        
+        See https://docs.zoneless.com/subscriptionitems/delete
         """
         return cast(
             "SubscriptionItem",

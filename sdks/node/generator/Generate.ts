@@ -47,6 +47,8 @@ interface Parameter {
 
 interface Operation {
   description: string;
+  /** The operation's page in the docs. */
+  'x-zoneless-docs-url': string;
   tags?: string[];
   parameters?: (Parameter | { $ref: string })[];
   requestBody?: { content: Record<string, { schema: Schema }> };
@@ -186,9 +188,16 @@ function IndexedArrays(operation: Operation): string[] {
     .map(({ name }) => name);
 }
 
-function Comment(text: string): string {
-  const [first] = text.split(/\n\s*\n/);
-  return `  /** ${first.replace(/\*\//g, '*\\/')} */`;
+/** What a method does, then its page in the docs, which an editor links to. */
+function Comment(operation: Operation): string {
+  const [first] = operation.description.split(/\n\s*\n/);
+  return [
+    '  /**',
+    `   * ${first.replace(/\*\//g, '*\\/')}`,
+    '   *',
+    `   * @see ${operation['x-zoneless-docs-url']}`,
+    '   */',
+  ].join('\n');
 }
 
 /** The method's name in the SDK: `createPerson` of `accounts.createPerson`. */
@@ -252,7 +261,7 @@ function GenerateMethod(service: Service, method: Method): Generated {
 
   return {
     code: [
-      Comment(operation.description),
+      Comment(operation),
       ...signatures,
       `  ${name}(${[...idArgs, params, options].join(', ')}): ${result} {`,
       `    return this.${isList ? 'SendList' : 'Send'}<${type}>(${sent.join(

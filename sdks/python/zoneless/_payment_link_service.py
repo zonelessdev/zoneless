@@ -50,6 +50,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "PaymentLink":
         """
         Creates a payment link.
+        
+        See https://docs.zoneless.com/payment-links/create
         """
         return cast(
             "PaymentLink",
@@ -69,6 +71,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "PaymentLink":
         """
         Creates a payment link.
+        
+        See https://docs.zoneless.com/payment-links/create
         """
         return cast(
             "PaymentLink",
@@ -88,6 +92,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "ListObject[PaymentLink]":
         """
         Returns a list of your payment links.
+        
+        See https://docs.zoneless.com/payment-links/list
         """
         return cast(
             "ListObject[PaymentLink]",
@@ -107,6 +113,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "ListObject[PaymentLink]":
         """
         Returns a list of your payment links.
+        
+        See https://docs.zoneless.com/payment-links/list
         """
         return cast(
             "ListObject[PaymentLink]",
@@ -128,6 +136,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "PaymentLink":
         """
         Updates a payment link.
+        
+        See https://docs.zoneless.com/payment-links/update
         """
         return cast(
             "PaymentLink",
@@ -151,6 +161,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "PaymentLink":
         """
         Updates a payment link.
+        
+        See https://docs.zoneless.com/payment-links/update
         """
         return cast(
             "PaymentLink",
@@ -174,6 +186,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "PaymentLink":
         """
         Retrieves a payment link.
+        
+        See https://docs.zoneless.com/payment-links/retrieve
         """
         return cast(
             "PaymentLink",
@@ -197,6 +211,8 @@ class PaymentLinkService(ZonelessService):
     ) -> "PaymentLink":
         """
         Retrieves a payment link.
+        
+        See https://docs.zoneless.com/payment-links/retrieve
         """
         return cast(
             "PaymentLink",

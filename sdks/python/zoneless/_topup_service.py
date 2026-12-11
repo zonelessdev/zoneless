@@ -42,6 +42,8 @@ class TopupService(ZonelessService):
         Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
         
         This is the recommended way to detect live deposits after a user sends funds. The top-ups it creates have status `succeeded`. Simulated test mode does not watch the blockchain; use **Add test USDC** on the dashboard, or `POST /v1/test_helpers/treasury/topups`, instead.
+        
+        See https://docs.zoneless.com/topups/check-deposits
         """
         return cast(
             "CheckDepositsResponse",
@@ -63,6 +65,8 @@ class TopupService(ZonelessService):
         Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
         
         This is the recommended way to detect live deposits after a user sends funds. The top-ups it creates have status `succeeded`. Simulated test mode does not watch the blockchain; use **Add test USDC** on the dashboard, or `POST /v1/test_helpers/treasury/topups`, instead.
+        
+        See https://docs.zoneless.com/topups/check-deposits
         """
         return cast(
             "CheckDepositsResponse",
@@ -82,6 +86,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.
+        
+        See https://docs.zoneless.com/topups/create
         """
         return cast(
             "Topup",
@@ -101,6 +107,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.
+        
+        See https://docs.zoneless.com/topups/create
         """
         return cast(
             "Topup",
@@ -120,6 +128,8 @@ class TopupService(ZonelessService):
     ) -> "ListObject[Topup]":
         """
         Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first.
+        
+        See https://docs.zoneless.com/topups/list
         """
         return cast(
             "ListObject[Topup]",
@@ -139,6 +149,8 @@ class TopupService(ZonelessService):
     ) -> "ListObject[Topup]":
         """
         Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first.
+        
+        See https://docs.zoneless.com/topups/list
         """
         return cast(
             "ListObject[Topup]",
@@ -160,6 +172,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Retrieves the details of a top-up that has previously been created.
+        
+        See https://docs.zoneless.com/topups/retrieve
         """
         return cast(
             "Topup",
@@ -183,6 +197,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Retrieves the details of a top-up that has previously been created.
+        
+        See https://docs.zoneless.com/topups/retrieve
         """
         return cast(
             "Topup",
@@ -206,6 +222,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Updates the description and metadata of a top-up. Other top-up details are not editable by design.
+        
+        See https://docs.zoneless.com/topups/update
         """
         return cast(
             "Topup",
@@ -229,6 +247,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Updates the description and metadata of a top-up. Other top-up details are not editable by design.
+        
+        See https://docs.zoneless.com/topups/update
         """
         return cast(
             "Topup",
@@ -252,6 +272,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Cancels a top-up. Only pending top-ups can be canceled.
+        
+        See https://docs.zoneless.com/topups/cancel
         """
         return cast(
             "Topup",
@@ -275,6 +297,8 @@ class TopupService(ZonelessService):
     ) -> "Topup":
         """
         Cancels a top-up. Only pending top-ups can be canceled.
+        
+        See https://docs.zoneless.com/topups/cancel
         """
         return cast(
             "Topup",

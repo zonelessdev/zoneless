@@ -16,6 +16,8 @@ class AccountLinkService extends AbstractService
      * platform can redirect their user to in order to take them through the
      * onboarding flow. Account links expire after 1 hour.
      *
+     * @see https://docs.zoneless.com/account-links/create
+     *
      * @param null|array{account: string, expand?: string[], refresh_url?: string, return_url?: string, type: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *

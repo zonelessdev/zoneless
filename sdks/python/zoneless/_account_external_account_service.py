@@ -38,6 +38,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added.
+        
+        See https://docs.zoneless.com/external-wallets/create
         """
         return cast(
             "ExternalWallet",
@@ -61,6 +63,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Creates a new external wallet for a connected account. The wallet address is screened against sanctions lists before being added. The wallet becomes the default for USDC payouts if it's the first one added.
+        
+        See https://docs.zoneless.com/external-wallets/create
         """
         return cast(
             "ExternalWallet",
@@ -84,6 +88,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ListObject[ExternalWallet]":
         """
         Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first.
+        
+        See https://docs.zoneless.com/external-wallets/list
         """
         return cast(
             "ListObject[ExternalWallet]",
@@ -107,6 +113,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ListObject[ExternalWallet]":
         """
         Returns a list of external wallets for a given connected account. The wallets are returned in sorted order, with the most recently created wallets appearing first.
+        
+        See https://docs.zoneless.com/external-wallets/list
         """
         return cast(
             "ListObject[ExternalWallet]",
@@ -131,6 +139,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Retrieves the details of an existing external wallet.
+        
+        See https://docs.zoneless.com/external-wallets/retrieve
         """
         return cast(
             "ExternalWallet",
@@ -156,6 +166,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Retrieves the details of an existing external wallet.
+        
+        See https://docs.zoneless.com/external-wallets/retrieve
         """
         return cast(
             "ExternalWallet",
@@ -181,6 +193,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Updates the metadata, account holder name, account holder type, and default status of an external wallet. The wallet address cannot be changed; delete the wallet and create a new one instead.
+        
+        See https://docs.zoneless.com/external-wallets/update
         """
         return cast(
             "ExternalWallet",
@@ -206,6 +220,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Updates the metadata, account holder name, account holder type, and default status of an external wallet. The wallet address cannot be changed; delete the wallet and create a new one instead.
+        
+        See https://docs.zoneless.com/external-wallets/update
         """
         return cast(
             "ExternalWallet",
@@ -231,6 +247,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Deletes an external wallet from a connected account. Once deleted, the wallet can no longer receive payouts. You cannot delete a wallet that is the default for its currency while it is the only wallet for that currency.
+        
+        See https://docs.zoneless.com/external-wallets/delete
         """
         return cast(
             "ExternalWallet",
@@ -256,6 +274,8 @@ class AccountExternalAccountService(ZonelessService):
     ) -> "ExternalWallet":
         """
         Deletes an external wallet from a connected account. Once deleted, the wallet can no longer receive payouts. You cannot delete a wallet that is the default for its currency while it is the only wallet for that currency.
+        
+        See https://docs.zoneless.com/external-wallets/delete
         """
         return cast(
             "ExternalWallet",

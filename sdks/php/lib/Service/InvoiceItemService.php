@@ -16,6 +16,8 @@ class InvoiceItemService extends AbstractService
      * by creation date, with the most recently created invoice items appearing
      * first.
      *
+     * @see https://docs.zoneless.com/invoiceitems/list
+     *
      * @param null|array{created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, customer?: string, customer_account?: string, ending_before?: string, expand?: string[], invoice?: string, limit?: int, pending?: bool, starting_after?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -32,6 +34,8 @@ class InvoiceItemService extends AbstractService
      * Creates an item to be added to a draft invoice (up to 250 items per
      * invoice). If no invoice is specified, the item will be on the next
      * invoice created for the customer specified.
+     *
+     * @see https://docs.zoneless.com/invoiceitems/create
      *
      * @param null|array{amount?: int, currency?: string, customer?: string, customer_account?: string, description?: null|string, discountable?: bool, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[], expand?: string[], invoice?: string, metadata?: null|array<string, null|string>, period?: array{end: int, start: int}, price_data?: array{currency: string, product: string, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, pricing?: array{price?: string}, quantity?: int, quantity_decimal?: string, subscription?: string, tax_behavior?: string, tax_code?: null|string, tax_rates?: string[], unit_amount_decimal?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -50,6 +54,8 @@ class InvoiceItemService extends AbstractService
      * items is only possible when they're not attached to invoices, or if
      * they're attached to a draft invoice.
      *
+     * @see https://docs.zoneless.com/invoiceitems/delete
+     *
      * @param string $id
      * @param null|array $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -65,6 +71,8 @@ class InvoiceItemService extends AbstractService
 
     /**
      * Retrieves the invoice item with the given ID.
+     *
+     * @see https://docs.zoneless.com/invoiceitems/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -83,6 +91,8 @@ class InvoiceItemService extends AbstractService
      * Updates the amount or description of an invoice item on an upcoming
      * invoice. Updating an invoice item is only possible before the invoice
      * it's attached to is closed.
+     *
+     * @see https://docs.zoneless.com/invoiceitems/update
      *
      * @param string $id
      * @param null|array{amount?: int, description?: null|string, discountable?: bool, discounts?: array{coupon?: string, discount?: string, promotion_code?: string}[]|string, expand?: string[], metadata?: null|array<string, null|string>, period?: array{end: int, start: int}, price_data?: array{currency: string, product: string, tax_behavior?: string, unit_amount?: int, unit_amount_decimal?: string}, pricing?: array{price?: string}, quantity?: int, quantity_decimal?: string, tax_behavior?: string, tax_code?: null|string, tax_rates?: string|string[], unit_amount_decimal?: string} $params

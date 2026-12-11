@@ -16,6 +16,8 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * sessions are returned sorted by creation date, with the most recent
      * appearing first.
      *
+     * @see https://docs.zoneless.com/identity-verification-sessions/list
+     *
      * @param null|array{client_reference_id?: string, created?: array{gt?: int, gte?: int, lt?: int, lte?: int}|int, ending_before?: string, expand?: string[], limit?: int, related_account?: string, starting_after?: string, status?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -32,6 +34,8 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * Cancels a VerificationSession. The seller can no longer use the session
      * URL to complete the check. Sessions that are already `canceled` or
      * `verified` cannot be canceled.
+     *
+     * @see https://docs.zoneless.com/identity-verification-sessions/cancel
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -56,6 +60,8 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * account can create a session for itself only, and must pass its own ID as
      * `related_account`.
      *
+     * @see https://docs.zoneless.com/identity-verification-sessions/create
+     *
      * @param null|array{client_reference_id?: string, expand?: string[], metadata?: null|array<string, null|string>, options?: array{document?: array{allowed_types?: string[], require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: null|string, phone?: null|string}, related_account: string, related_person?: string, return_url?: string, type?: string} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
      *
@@ -76,6 +82,8 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      * The session is marked `redacted` as soon as the request succeeds, rather
      * than reporting a redaction in progress.
      *
+     * @see https://docs.zoneless.com/identity-verification-sessions/redact
+     *
      * @param string $id
      * @param null|array{expand?: string[]} $params
      * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
@@ -91,6 +99,8 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
 
     /**
      * Retrieves a VerificationSession object.
+     *
+     * @see https://docs.zoneless.com/identity-verification-sessions/retrieve
      *
      * @param string $id
      * @param null|array{expand?: string[]} $params
@@ -112,6 +122,8 @@ class VerificationSessionService extends \Zoneless\Service\AbstractService
      *
      * The session `type` cannot be changed once it is created, and a request
      * with no parameters is rejected.
+     *
+     * @see https://docs.zoneless.com/identity-verification-sessions/update
      *
      * @param string $id
      * @param null|array{expand?: string[], metadata?: null|array<string, null|string>, options?: array{document?: array{allowed_types?: string[], require_live_capture?: bool, require_matching_selfie?: bool}}, provided_details?: array{email?: null|string, phone?: null|string}} $params

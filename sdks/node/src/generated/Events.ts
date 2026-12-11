@@ -8,7 +8,11 @@ import { BaseResource } from '../resources/Base';
 import type { ExpandableInput, ListEventsInput } from './Inputs';
 
 export class Events extends BaseResource {
-  /** Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook. */
+  /**
+   * Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook.
+   *
+   * @see https://docs.zoneless.com/events/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<Event>;
   retrieve(
     id: string,
@@ -23,7 +27,11 @@ export class Events extends BaseResource {
     return this.Send<Event>('GET', `/events/${id}`, params, options);
   }
 
-  /** Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts. */
+  /**
+   * Lists events, going back up to 30 days. Platforms receive events for themselves and all their connected accounts.
+   *
+   * @see https://docs.zoneless.com/events/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<Event>;
   list(
     params?: ListEventsInput,

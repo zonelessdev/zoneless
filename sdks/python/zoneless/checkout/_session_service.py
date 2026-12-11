@@ -53,6 +53,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout.
+        
+        See https://docs.zoneless.com/checkout-sessions/create
         """
         return cast(
             "Session",
@@ -72,6 +74,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Creates a Checkout Session object. After creating the Session, redirect your customer to its `url` to begin Checkout.
+        
+        See https://docs.zoneless.com/checkout-sessions/create
         """
         return cast(
             "Session",
@@ -91,6 +95,8 @@ class SessionService(ZonelessService):
     ) -> "ListObject[Session]":
         """
         Returns a list of Checkout Sessions.
+        
+        See https://docs.zoneless.com/checkout-sessions/list
         """
         return cast(
             "ListObject[Session]",
@@ -110,6 +116,8 @@ class SessionService(ZonelessService):
     ) -> "ListObject[Session]":
         """
         Returns a list of Checkout Sessions.
+        
+        See https://docs.zoneless.com/checkout-sessions/list
         """
         return cast(
             "ListObject[Session]",
@@ -131,6 +139,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Updates a Checkout Session object. You can only update Sessions that are in an `open` state.
+        
+        See https://docs.zoneless.com/checkout-sessions/update
         """
         return cast(
             "Session",
@@ -154,6 +164,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Updates a Checkout Session object. You can only update Sessions that are in an `open` state.
+        
+        See https://docs.zoneless.com/checkout-sessions/update
         """
         return cast(
             "Session",
@@ -177,6 +189,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Retrieves a Checkout Session object.
+        
+        See https://docs.zoneless.com/checkout-sessions/retrieve
         """
         return cast(
             "Session",
@@ -200,6 +214,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Retrieves a Checkout Session object.
+        
+        See https://docs.zoneless.com/checkout-sessions/retrieve
         """
         return cast(
             "Session",
@@ -223,6 +239,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Expires a Checkout Session that is in `open` status. Once a Session is expired, it can no longer be used to complete a payment and customers can no longer access its Checkout page.
+        
+        See https://docs.zoneless.com/checkout-sessions/expire
         """
         return cast(
             "Session",
@@ -246,6 +264,8 @@ class SessionService(ZonelessService):
     ) -> "Session":
         """
         Expires a Checkout Session that is in `open` status. Once a Session is expired, it can no longer be used to complete a payment and customers can no longer access its Checkout page.
+        
+        See https://docs.zoneless.com/checkout-sessions/expire
         """
         return cast(
             "Session",

@@ -41,6 +41,8 @@ interface Parameter {
 
 interface Operation {
   description: string;
+  /** The operation's page in the docs. */
+  'x-zoneless-docs-url': string;
   tags: string[];
   'x-zoneless-extension'?: boolean;
   parameters?: Parameter[];
@@ -665,7 +667,10 @@ function MethodSource(method: Method, isAsync: boolean): string {
     },\n        options: Optional["RequestOptions"] = None,\n    ) -> "${
       method.returns
     }":\n`,
-    Docstring(method.operation.description, '        '),
+    Docstring(
+      `${method.operation.description}\n\nSee ${method.operation['x-zoneless-docs-url']}`,
+      '        '
+    ),
     `        return cast(\n            "${method.returns}",\n            ${
       isAsync ? 'await self._request_async' : 'self._request'
     }(\n                "${

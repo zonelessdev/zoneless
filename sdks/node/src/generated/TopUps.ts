@@ -13,7 +13,11 @@ import type {
 } from './Inputs';
 
 export class TopUps extends BaseResource {
-  /** Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found. */
+  /**
+   * Checks the Solana blockchain for new incoming USDC deposits to your platform wallet, and creates a top-up for each new deposit found.
+   *
+   * @see https://docs.zoneless.com/topups/check-deposits
+   */
   checkDeposits(options?: RequestExtraOptions): Promise<CheckDepositsResponse>;
   checkDeposits(
     params?: NoParameters,
@@ -31,7 +35,11 @@ export class TopUps extends BaseResource {
     );
   }
 
-  /** Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet. */
+  /**
+   * Creates a new top-up in `pending` status. Most top-ups are created automatically when the check-deposits endpoint detects incoming USDC transfers to your platform wallet.
+   *
+   * @see https://docs.zoneless.com/topups/create
+   */
   create(
     params: CreateTopUpInput,
     options?: RequestExtraOptions
@@ -39,7 +47,11 @@ export class TopUps extends BaseResource {
     return this.Send<TopUp>('POST', `/topups`, params, options);
   }
 
-  /** Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first. */
+  /**
+   * Returns a list of top-ups. The top-ups are returned in sorted order, with the most recently created top-ups appearing first.
+   *
+   * @see https://docs.zoneless.com/topups/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<TopUp>;
   list(
     params?: ListTopUpsInput,
@@ -49,7 +61,11 @@ export class TopUps extends BaseResource {
     return this.SendList<TopUp>(`/topups`, params, options);
   }
 
-  /** Retrieves the details of a top-up that has previously been created. */
+  /**
+   * Retrieves the details of a top-up that has previously been created.
+   *
+   * @see https://docs.zoneless.com/topups/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<TopUp>;
   retrieve(
     id: string,
@@ -64,7 +80,11 @@ export class TopUps extends BaseResource {
     return this.Send<TopUp>('GET', `/topups/${id}`, params, options);
   }
 
-  /** Updates the description and metadata of a top-up. Other top-up details are not editable by design. */
+  /**
+   * Updates the description and metadata of a top-up. Other top-up details are not editable by design.
+   *
+   * @see https://docs.zoneless.com/topups/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<TopUp>;
   update(
     id: string,
@@ -79,7 +99,11 @@ export class TopUps extends BaseResource {
     return this.Send<TopUp>('POST', `/topups/${id}`, params, options);
   }
 
-  /** Cancels a top-up. Only pending top-ups can be canceled. */
+  /**
+   * Cancels a top-up. Only pending top-ups can be canceled.
+   *
+   * @see https://docs.zoneless.com/topups/cancel
+   */
   cancel(id: string, options?: RequestExtraOptions): Promise<TopUp>;
   cancel(
     id: string,

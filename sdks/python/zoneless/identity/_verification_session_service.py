@@ -41,6 +41,8 @@ class VerificationSessionService(ZonelessService):
         Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.
         
         Platforms create sessions for their connected accounts. A connected account can create a session for itself only, and must pass its own ID as `related_account`.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/create
         """
         return cast(
             "VerificationSession",
@@ -62,6 +64,8 @@ class VerificationSessionService(ZonelessService):
         Creates a VerificationSession object. Send the seller to the returned `url` to start the check. The check is started with the provider credentials saved in your platform identity settings; without them the request is rejected.
         
         Platforms create sessions for their connected accounts. A connected account can create a session for itself only, and must pass its own ID as `related_account`.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/create
         """
         return cast(
             "VerificationSession",
@@ -81,6 +85,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "ListObject[VerificationSession]":
         """
         Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/list
         """
         return cast(
             "ListObject[VerificationSession]",
@@ -100,6 +106,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "ListObject[VerificationSession]":
         """
         Returns a list of VerificationSessions your platform created. The sessions are returned sorted by creation date, with the most recent appearing first.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/list
         """
         return cast(
             "ListObject[VerificationSession]",
@@ -121,6 +129,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Retrieves a VerificationSession object.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/retrieve
         """
         return cast(
             "VerificationSession",
@@ -144,6 +154,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Retrieves a VerificationSession object.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/retrieve
         """
         return cast(
             "VerificationSession",
@@ -169,6 +181,8 @@ class VerificationSessionService(ZonelessService):
         Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.
         
         The session `type` cannot be changed once it is created, and a request with no parameters is rejected.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/update
         """
         return cast(
             "VerificationSession",
@@ -194,6 +208,8 @@ class VerificationSessionService(ZonelessService):
         Updates a VerificationSession object. Only sessions with the `requires_input` status can be updated. Metadata is merged into the values already on the session.
         
         The session `type` cannot be changed once it is created, and a request with no parameters is rejected.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/update
         """
         return cast(
             "VerificationSession",
@@ -217,6 +233,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/cancel
         """
         return cast(
             "VerificationSession",
@@ -240,6 +258,8 @@ class VerificationSessionService(ZonelessService):
     ) -> "VerificationSession":
         """
         Cancels a VerificationSession. The seller can no longer use the session URL to complete the check. Sessions that are already `canceled` or `verified` cannot be canceled.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/cancel
         """
         return cast(
             "VerificationSession",
@@ -265,6 +285,8 @@ class VerificationSessionService(ZonelessService):
         Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.
         
         The session is marked `redacted` as soon as the request succeeds, rather than reporting a redaction in progress.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/redact
         """
         return cast(
             "VerificationSession",
@@ -290,6 +312,8 @@ class VerificationSessionService(ZonelessService):
         Redacts a VerificationSession. The session is kept for reporting, but its link, client secret, details and metadata are removed. Redaction is irreversible.
         
         The session is marked `redacted` as soon as the request succeeds, rather than reporting a redaction in progress.
+        
+        See https://docs.zoneless.com/identity-verification-sessions/redact
         """
         return cast(
             "VerificationSession",

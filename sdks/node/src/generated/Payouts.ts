@@ -19,7 +19,11 @@ import type {
 } from './Inputs';
 
 export class Payouts extends BaseResource {
-  /** Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an "Insufficient Funds" error. */
+  /**
+   * Sends funds from a connected account's balance to their Solana wallet. The connected account's balance must cover the payout amount, or you receive an "Insufficient Funds" error.
+   *
+   * @see https://docs.zoneless.com/payouts/create
+   */
   create(
     params: CreatePayoutInput,
     options?: RequestExtraOptions
@@ -27,7 +31,11 @@ export class Payouts extends BaseResource {
     return this.Send<Payout>('POST', `/payouts`, params, options);
   }
 
-  /** Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first. */
+  /**
+   * Returns a list of existing payouts sent to connected account wallets. The payouts are returned in sorted order, with the most recently created payouts appearing first.
+   *
+   * @see https://docs.zoneless.com/payouts/list
+   */
   list(options?: RequestExtraOptions): ApiListPromise<Payout>;
   list(
     params?: ListPayoutsInput,
@@ -37,7 +45,11 @@ export class Payouts extends BaseResource {
     return this.SendList<Payout>(`/payouts`, params, options);
   }
 
-  /** Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint. */
+  /**
+   * Builds an unsigned batch payout transaction for multiple pending payouts. This enables self-custodial payouts: sign the returned Solana transaction locally with your platform's wallet, then submit it with the broadcast endpoint.
+   *
+   * @see https://docs.zoneless.com/payouts/build
+   */
   build(
     params: BuildPayoutsBatchInput,
     options?: RequestExtraOptions
@@ -50,7 +62,11 @@ export class Payouts extends BaseResource {
     );
   }
 
-  /** Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint. */
+  /**
+   * Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+   *
+   * @see https://docs.zoneless.com/payouts/broadcast
+   */
   broadcast(
     params: BroadcastPayoutsBatchInput,
     options?: RequestExtraOptions
@@ -63,7 +79,11 @@ export class Payouts extends BaseResource {
     );
   }
 
-  /** Updates the specified payout. This request only accepts `metadata`. */
+  /**
+   * Updates the specified payout. This request only accepts `metadata`.
+   *
+   * @see https://docs.zoneless.com/payouts/update
+   */
   update(id: string, options?: RequestExtraOptions): Promise<Payout>;
   update(
     id: string,
@@ -78,7 +98,11 @@ export class Payouts extends BaseResource {
     return this.Send<Payout>('POST', `/payouts/${id}`, params, options);
   }
 
-  /** Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list. */
+  /**
+   * Retrieves the details of an existing payout. Supply the unique payout ID from either a payout creation request or the payout list.
+   *
+   * @see https://docs.zoneless.com/payouts/retrieve
+   */
   retrieve(id: string, options?: RequestExtraOptions): Promise<Payout>;
   retrieve(
     id: string,
@@ -93,7 +117,11 @@ export class Payouts extends BaseResource {
     return this.Send<Payout>('GET', `/payouts/${id}`, params, options);
   }
 
-  /** Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled. */
+  /**
+   * Cancels a previously created payout if its status is `pending`, and returns the funds to the connected account's available balance. Payouts that have already been sent to the blockchain cannot be canceled.
+   *
+   * @see https://docs.zoneless.com/payouts/cancel
+   */
   cancel(id: string, options?: RequestExtraOptions): Promise<Payout>;
   cancel(
     id: string,
