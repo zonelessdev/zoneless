@@ -133,7 +133,7 @@ router.get(
       return res.json(transaction);
     }
 
-    throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
+    throw AppError.From(ERRORS.BALANCE_TRANSACTION_NOT_FOUND);
   })
 );
 

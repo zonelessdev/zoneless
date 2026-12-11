@@ -90,7 +90,7 @@ const requireTransferReadAccess = AsyncHandler(
         receiverAccount && CanAccessAccount(req.user.account, receiverAccount);
 
       if (!canAccessSender && !canAccessReceiver) {
-        throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
+        throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
       }
 
       req.transfer = transfer;
@@ -102,7 +102,7 @@ const requireTransferReadAccess = AsyncHandler(
     const isReceiver = transfer.destination === req.user.account;
 
     if (!isOwner && !isReceiver) {
-      throw AppError.From(ERRORS.NOT_RESOURCE_OWNER);
+      throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
     }
 
     req.transfer = transfer;

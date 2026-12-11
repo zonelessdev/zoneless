@@ -65,6 +65,21 @@ describe('A transfer to a connected account', () => {
     expect(payment).toMatchObject({ amount: AMOUNT, paid: true });
   });
 
+  Gap(
+    'is not found by a request made as another connected account',
+    async () => {
+      const another = await ConnectedAccount(stripe);
+
+      await expect(
+        stripe.transfers.retrieve(
+          transfer.id,
+          {},
+          { stripeAccount: another.id }
+        )
+      ).rejects.toMatchObject({ statusCode: 404 });
+    }
+  );
+
   it('adds its amount to the balance of the connected account', async () => {
     const balance = await stripe.balance.retrieve(
       {},

@@ -42,11 +42,6 @@ export const ERRORS = {
     status: 403,
     type: 'permission_denied',
   },
-  NOT_RESOURCE_OWNER: {
-    message: 'You are not the owner of this resource',
-    status: 403,
-    type: 'permission_denied',
-  },
 
   // Resource errors
   ACCOUNT_NOT_FOUND: {
