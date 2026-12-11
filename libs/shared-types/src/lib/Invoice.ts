@@ -20,8 +20,6 @@ import type { Subscription } from './Subscription';
  * Stripe-compatible Invoice object for Zoneless.
  * Represents a statement of amounts owed by a customer, covering one-off charges and
  * subscription billing cycles. Settled in USDC on Solana.
- *
- * @see https://docs.stripe.com/api/invoices/object
  */
 export interface Invoice {
   /** Unique identifier for the object. Zoneless invoice IDs are prefixed with `in_z_`. */
@@ -379,10 +377,6 @@ export type InvoiceBillingReason =
   | 'subscription_update'
   | 'upcoming';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Automatic tax
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Settings and latest results for automatic tax lookup for an invoice. */
 export interface InvoiceAutomaticTax {
   /** If Zoneless disabled automatic tax, this enum describes why. */
@@ -408,10 +402,6 @@ export interface InvoiceTaxLiability {
   type: 'account' | 'self';
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Confirmation secret
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * The confirmation secret associated with an invoice. Contains the client_secret of the
  * PaymentIntent created during invoice finalization.
@@ -422,10 +412,6 @@ export interface InvoiceConfirmationSecret {
   /** The type of client secret. Currently always `payment_intent`. */
   type: 'payment_intent';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Customer tax IDs (snapshot on invoice)
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * A customer's tax ID as snapshotted on an invoice.
@@ -442,10 +428,6 @@ export interface InvoiceCustomerTaxId {
   value: string | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// From invoice / issuer
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Details of the invoice that was cloned. */
 export interface InvoiceFromInvoice {
   /** The relation between this invoice and the cloned invoice. */
@@ -461,10 +443,6 @@ export interface InvoiceIssuer {
   /** Type of the account referenced. */
   type: 'account' | 'self';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Last finalization error
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The error encountered during the previous attempt to finalize the invoice. */
 export interface InvoiceLastFinalizationError {
@@ -501,10 +479,6 @@ export interface InvoiceLastFinalizationError {
     | 'invalid_request_error';
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Lines list
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** The individual line items that make up an invoice. */
 export interface InvoiceLinesList {
   /** String representing the object's type. Always has the value `list`. */
@@ -522,10 +496,6 @@ export interface InvoiceLinesList {
   /** The URL where this list can be accessed. */
   url: string;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Parent
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The parent that generated this invoice. */
 export interface InvoiceParent {
@@ -563,10 +533,6 @@ export interface InvoiceSubscriptionDetails {
   subscription_proration_date: number | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Payment settings
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Configuration settings for the PaymentIntent that is generated when the invoice is finalized.
  * @remarks Simplified from Stripe's payment_settings, which also exposes
@@ -587,10 +553,6 @@ export interface InvoicePaymentSettings {
    */
   payment_method_types: string[] | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Rendering
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The rendering-related settings that control how the invoice is displayed on customer-facing
@@ -616,10 +578,6 @@ export interface InvoiceRendering {
    */
   template_version: number | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Shipping cost
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** The details of the cost of shipping, including the ShippingRate applied on the invoice. */
 export interface InvoiceShippingCost {
@@ -665,10 +623,6 @@ export interface InvoiceShippingCostTax {
   taxable_amount: number | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Status transitions
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** The timestamps at which the invoice status was updated. */
 export interface InvoiceStatusTransitions {
   /**
@@ -692,10 +646,6 @@ export interface InvoiceStatusTransitions {
    */
   voided_at: number | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Threshold reason
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * If billing_reason is set to subscription_threshold, more information on which threshold rules
@@ -721,10 +671,6 @@ export interface InvoiceThresholdItemReason {
    */
   usage_gte: number;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Transfer data
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The account (if any) the payment will be attributed to for tax reporting, and where funds from

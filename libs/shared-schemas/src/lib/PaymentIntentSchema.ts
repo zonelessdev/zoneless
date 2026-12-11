@@ -11,10 +11,6 @@ const AMOUNT_DESCRIPTION =
 const TRANSFER_AMOUNT_DESCRIPTION =
   'The amount transferred automatically when the payment succeeds. Capped at the total transaction amount. If omitted, the full amount is transferred.';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * @remarks Stripe's line-item `payment_method_options` also define card, card_present,
  * klarna, and paypal commodity/category bags. Those are fiat-rail specific and omitted.
@@ -444,12 +440,8 @@ const PaymentIntentWritableFields = {
     ),
 };
 
-// Create Payment Intent Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating a PaymentIntent.
- * @see https://docs.stripe.com/api/payment_intents/create
  */
 export const CreatePaymentIntentSchema = z
   .object({
@@ -536,13 +528,8 @@ export type CreatePaymentIntentInput = z.infer<
   typeof CreatePaymentIntentSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Payment Intent Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating a PaymentIntent.
- * @see https://docs.stripe.com/api/payment_intents/update
  */
 export const UpdatePaymentIntentSchema = z
   .object({
@@ -571,14 +558,9 @@ export type UpdatePaymentIntentInput = z.infer<
   typeof UpdatePaymentIntentSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Payment Intent Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for retrieving a PaymentIntent.
  * `client_secret` is required when using a publishable key.
- * @see https://docs.stripe.com/api/payment_intents/retrieve
  */
 export const RetrievePaymentIntentSchema = z
   .object({
@@ -593,13 +575,8 @@ export type RetrievePaymentIntentInput = z.infer<
   typeof RetrievePaymentIntentSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Payment Intents Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for listing PaymentIntents.
- * @see https://docs.stripe.com/api/payment_intents/list
  */
 /**
  * PaymentIntent statuses accepted by the list API.
@@ -656,13 +633,8 @@ export type ListPaymentIntentsFiltersInput = z.infer<
   typeof ListPaymentIntentsFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Payment Intent Line Items Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for listing PaymentIntent amount details line items.
- * @see https://docs.stripe.com/api/payment_intents/amount_details_line_items
  */
 export const ListPaymentIntentLineItemsSchema = z
   .object(PaginationFields)
@@ -672,13 +644,8 @@ export type ListPaymentIntentLineItemsInput = z.infer<
   typeof ListPaymentIntentLineItemsSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Cancel Payment Intent Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for canceling a PaymentIntent.
- * @see https://docs.stripe.com/api/payment_intents/cancel
  */
 export const CancelPaymentIntentSchema = z
   .object({

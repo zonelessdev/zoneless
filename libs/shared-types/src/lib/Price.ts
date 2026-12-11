@@ -9,8 +9,6 @@ export type RecurringInterval = 'hour' | 'day' | 'week' | 'month' | 'year';
 /**
  * Stripe-compatible Price object for Zoneless.
  * Represents the price of a product.
- *
- * @see https://docs.stripe.com/api/prices/object
  */
 export interface Price {
   /** Unique identifier for the object. */

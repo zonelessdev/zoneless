@@ -4,8 +4,6 @@ import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Stripe-compatible Transfer object for Zoneless Connect.
  * A Transfer is created when you move funds between accounts as part of Connect.
- *
- * @see https://docs.stripe.com/api/transfers/object
  */
 
 /**
@@ -17,7 +15,6 @@ export type TransferSourceType = 'card' | 'fpx' | 'bank_account' | 'wallet';
 
 /**
  * Transfer Reversal object - represents a reversal of a transfer.
- * @see https://docs.stripe.com/api/transfer_reversals/object
  */
 export interface TransferReversal {
   /** Unique identifier for the object */

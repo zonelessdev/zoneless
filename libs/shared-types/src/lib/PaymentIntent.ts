@@ -4,7 +4,6 @@ import type { Customer } from './Customer';
 
 /**
  * A line item stored under PaymentIntent.amount_details.
- * @see https://docs.stripe.com/api/payment_intents/amount_details_line_items
  */
 export interface PaymentIntentAmountDetailsLineItem {
   /** Unique identifier for the line item. */
@@ -87,7 +86,6 @@ export interface PaymentIntentAmountDetails {
 
 /**
  * Stripe-compatible PaymentIntent status values.
- * @see https://docs.stripe.com/api/payment_intents/object#payment_intent_object-status
  */
 export type PaymentIntentStatus =
   | 'canceled'
@@ -126,8 +124,6 @@ export function GetPaymentIntentListStatus(
 /**
  * Stripe-compatible Payment Intent object for Zoneless.
  * Represents a payment intent.
- *
- * @see https://docs.stripe.com/api/payment_intents
  */
 export interface PaymentIntent {
   /** Unique identifier for the object. Zoneless PaymentIntent IDs are prefixed with `pi_z_`. */

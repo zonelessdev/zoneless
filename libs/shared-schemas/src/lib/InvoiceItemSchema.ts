@@ -12,10 +12,6 @@ const DISCOUNTS_DESCRIPTION =
 const TAX_RATES_DESCRIPTION =
   'The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Coupon / promotion code / existing discount reference used when attaching
  * discounts on invoice items and invoices.
@@ -181,16 +177,11 @@ const InvoiceItemWritableFields = {
     ),
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Invoice Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating an Invoice Item.
  * Creates an item to be added to a draft invoice (up to 250 items per invoice).
  * If no invoice is specified, the item will be on the next invoice created for
  * the customer specified.
- * @see https://docs.stripe.com/api/invoiceitems/create
  */
 export const CreateInvoiceItemSchema = z
   .object({
@@ -246,15 +237,10 @@ export const CreateInvoiceItemSchema = z
 
 export type CreateInvoiceItemInput = z.infer<typeof CreateInvoiceItemSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Invoice Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating an Invoice Item.
  * Updating an invoice item is only possible before the invoice it's attached to
  * is closed.
- * @see https://docs.stripe.com/api/invoiceitems/update
  */
 export const UpdateInvoiceItemSchema = z
   .object({
@@ -283,22 +269,13 @@ export const UpdateInvoiceItemSchema = z
 
 export type UpdateInvoiceItemInput = z.infer<typeof UpdateInvoiceItemSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Invoice Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for retrieving an Invoice Item.
- * @see https://docs.stripe.com/api/invoiceitems/retrieve
  */
 export const RetrieveInvoiceItemSchema = ExpandableSchema;
 export type RetrieveInvoiceItemInput = z.infer<
   typeof RetrieveInvoiceItemSchema
 >;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// List Invoice Items Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 const InvoiceItemFilterFields = {
   customer: z
@@ -331,7 +308,6 @@ const InvoiceItemFilterFields = {
  * Schema for listing Invoice Items.
  * Invoice items are returned sorted by creation date, with the most recently
  * created invoice items appearing first.
- * @see https://docs.stripe.com/api/invoiceitems/list
  */
 export const ListInvoiceItemsSchema = z
   .object({
@@ -350,15 +326,10 @@ export type ListInvoiceItemsFiltersInput = z.infer<
   typeof ListInvoiceItemsFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Delete Invoice Item Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for deleting an Invoice Item.
  * Deleting invoice items is only possible when they're not attached to invoices,
  * or if they're attached to a draft invoice.
- * @see https://docs.stripe.com/api/invoiceitems/delete
  */
 export const DeleteInvoiceItemSchema = z.object({});
 export type DeleteInvoiceItemInput = z.infer<typeof DeleteInvoiceItemSchema>;

@@ -2,7 +2,6 @@ import type { BalanceTransaction } from './BalanceTransaction';
 /**
  * Top-up object representing an incoming deposit to the platform balance.
  * Follows Stripe's TopUp API structure.
- * @see https://docs.stripe.com/api/topups/object
  */
 export interface TopUp {
   /** Unique identifier for the object. Zoneless top-up IDs are prefixed with `tu_z_`. */

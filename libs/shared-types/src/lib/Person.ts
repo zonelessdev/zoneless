@@ -1,14 +1,4 @@
 /**
- * Person types following the Stripe API specification.
- *
- * This is an object representing a person associated with a Zoneless account.
- * Persons are used to collect information about individuals associated with
- * the account's legal entity.
- *
- * @see https://docs.stripe.com/api/persons
- */
-
-/**
  * Address object for a person.
  */
 export interface PersonAddress {

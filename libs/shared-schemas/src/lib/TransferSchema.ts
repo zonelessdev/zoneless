@@ -8,7 +8,6 @@ const DESCRIPTION_DESCRIPTION =
 
 /**
  * Schema for creating a transfer.
- * @see https://docs.stripe.com/api/transfers/create
  */
 export const CreateTransferSchema = z.object({
   amount: z
@@ -61,7 +60,6 @@ export type CreateTransferInput = z.infer<typeof CreateTransferSchema>;
 /**
  * Schema for updating a transfer.
  * Only description and metadata can be updated.
- * @see https://docs.stripe.com/api/transfers/update
  */
 export const UpdateTransferSchema = z.object({
   description: z
@@ -77,7 +75,6 @@ export type UpdateTransferInput = z.infer<typeof UpdateTransferSchema>;
 
 /**
  * Schema for listing transfers.
- * @see https://docs.stripe.com/api/transfers/list
  */
 export const ListTransfersSchema = z.object({
   ...PaginationFields,

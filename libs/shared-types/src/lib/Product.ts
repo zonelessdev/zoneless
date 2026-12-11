@@ -3,8 +3,6 @@ import { Price } from './Price';
 /**
  * Stripe-compatible Product object for Zoneless.
  * Represents a product that can be sold.
- *
- * @see https://docs.stripe.com/api/products/object
  */
 export interface Product {
   /** Unique identifier for the object. Zoneless product IDs are prefixed with `prod_z_`. */

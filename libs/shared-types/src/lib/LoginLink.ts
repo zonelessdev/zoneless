@@ -7,8 +7,6 @@
  *
  * This represents the response returned from POST /v1/accounts/:id/login_links.
  * The response is minimal - only the essential fields needed to redirect the user.
- *
- * @see https://docs.stripe.com/api/accounts/login_link
  */
 export interface LoginLink {
   /** String representing the object's type. Objects of the same type share the same value. Always `login_link`. */
@@ -23,10 +21,6 @@ export interface LoginLink {
   /** The URL for the login link. Redirect the connected account holder to this URL to take them directly to the Express Dashboard. */
   url: string;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Supporting Types
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Internal storage record for LoginLink.

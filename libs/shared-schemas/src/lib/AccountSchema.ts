@@ -7,10 +7,6 @@ import { ExpandableSchema } from './ExpandableSchema';
 const REQUESTED_DESCRIPTION =
   'Passing `true` requests the capability for the account, if it is not already requested. A requested capability may not immediately become active. Any requirements to activate the capability are returned in the `requirements` arrays.';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable enums matching the Account types
-// ─────────────────────────────────────────────────────────────────────────────
-
 const AccountTypeEnum = z.enum(['standard', 'express', 'custom', 'none']);
 const BusinessTypeEnum = z.enum([
   'individual',
@@ -18,10 +14,6 @@ const BusinessTypeEnum = z.enum([
   'non_profit',
   'government_entity',
 ]);
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Nested object schemas for create/update
-// ─────────────────────────────────────────────────────────────────────────────
 
 const BusinessProfileSchema = z
   .object({
@@ -427,7 +419,6 @@ const ControllerSchema = z
   })
   .partial();
 
-// ─────────────────────────────────────────────────────────────────────────────
 /** Parameters accepted when both creating and updating an account. */
 const AccountWritableFields = {
   email: z
@@ -461,13 +452,9 @@ const AccountWritableFields = {
   metadata: MetadataSchema,
 };
 
-// Create Account Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating an account.
  * All fields are optional - defaults will be applied for missing fields.
- * @see https://docs.stripe.com/api/accounts/create
  */
 export const CreateAccountSchema = z
   .object({
@@ -497,16 +484,11 @@ export const CreateAccountSchema = z
 
 export type CreateAccountInput = z.infer<typeof CreateAccountSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Account Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating an account.
  * All fields are optional - only provided fields will be updated.
  * Protected fields (id, object, created, charges_enabled, payouts_enabled, details_submitted)
  * are not included as they should not be directly updatable via API.
- * @see https://docs.stripe.com/api/accounts/update
  */
 export const UpdateAccountSchema = z
   .object({
@@ -519,10 +501,6 @@ export const UpdateAccountSchema = z
   });
 
 export type UpdateAccountInput = z.infer<typeof UpdateAccountSchema>;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Reject Account Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 /** Why a platform rejects a connected account. */
 const REJECTION_REASONS = [
@@ -538,7 +516,6 @@ const REJECTION_REASONS = [
 
 /**
  * Schema for rejecting an account.
- * @see https://docs.stripe.com/api/account/reject
  */
 export const RejectAccountSchema = z.object({
   reason: z.enum(REJECTION_REASONS).meta({
@@ -606,10 +583,6 @@ export function IsRejectedAccountReason(
 ): boolean {
   return typeof reason === 'string' && reason.startsWith('rejected.');
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// List Accounts Schema (SDK-specific, not from API)
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const ListAccountsSchema = z
   .object({

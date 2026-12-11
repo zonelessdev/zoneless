@@ -4,7 +4,6 @@ import { LoginLink } from './LoginLink';
 
 /**
  * Stripe-compatible Account object for Zoneless Connect.
- * @see https://docs.stripe.com/api/accounts/object
  */
 export interface Account {
   /** Unique identifier for the object. Zoneless account IDs are prefixed with `acct_z_`. */
@@ -119,10 +118,6 @@ export interface Account {
    */
   type?: AccountType;
 
-  // ─────────────────────────────────────────────────────────────────────────────
-  // Zoneless-specific extensions (not in Stripe API)
-  // ─────────────────────────────────────────────────────────────────────────────
-
   /**
    * The platform account that owns this account. For connected accounts, this is the platform's account ID. For platform accounts, this is self-referential (equals the account's own `id`).
    * @zoneless_extension
@@ -147,10 +142,6 @@ export interface AccountManaged {
   disabled: boolean;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Account Type Enums
-// ─────────────────────────────────────────────────────────────────────────────
-
 export type AccountType = 'standard' | 'express' | 'custom' | 'none';
 
 export type AccountBusinessType =
@@ -158,10 +149,6 @@ export type AccountBusinessType =
   | 'company'
   | 'non_profit'
   | 'government_entity';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Business Profile
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountBusinessProfile {
   /**
@@ -190,10 +177,6 @@ export interface AccountBusinessProfile {
   url?: string | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Capabilities
-// ─────────────────────────────────────────────────────────────────────────────
-
 export type CapabilityStatus = 'active' | 'inactive' | 'pending';
 
 export interface AccountCapabilities {
@@ -208,10 +191,6 @@ export interface AccountCapabilities {
    */
   usdc_payouts?: CapabilityStatus;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Controller
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountController {
   /** `true` if your platform controls this account. */
@@ -273,10 +252,6 @@ export interface AccountController {
     type: 'express' | 'full' | 'none';
   };
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Requirements
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Alternative fields that can be provided to resolve requirements.
@@ -375,10 +350,6 @@ export interface AccountFutureRequirements {
    */
   pending_verification?: string[];
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Settings
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountSettings {
   /** Settings used to apply the account's branding to the dashboard and other Zoneless surfaces. */
@@ -568,10 +539,6 @@ export interface AccountPayoutSchedule {
     | 'sunday';
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// External Accounts (Wallets)
-// ─────────────────────────────────────────────────────────────────────────────
-
 export interface AccountExternalAccounts {
   /**
    * String representing the object's type. Objects of the same type share the same value. Always has the value `list`.
@@ -597,10 +564,6 @@ export interface AccountExternalAccounts {
   url: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Login Links
-// ─────────────────────────────────────────────────────────────────────────────
-
 export interface AccountLoginLinks {
   /** String representing the object's type. Always has the value `list`. */
   object: 'list';
@@ -620,10 +583,6 @@ export interface AccountLoginLinks {
   /** The URL where this list can be accessed. */
   url: string;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// TOS Acceptance
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountTosAcceptance {
   /**
@@ -647,10 +606,6 @@ export interface AccountTosAcceptance {
    */
   user_agent?: string | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Delete Response
-// ─────────────────────────────────────────────────────────────────────────────
 
 export interface AccountDeletedResponse {
   /** Unique identifier for the object. */

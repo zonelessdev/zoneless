@@ -14,8 +14,6 @@ import { PaymentIntent } from './PaymentIntent';
 /**
  * Stripe-compatible Checkout Session object for Zoneless.
  * Represents a checkout session for a customer to purchase a product, paid for in USDC.
- *
- * @see https://docs.stripe.com/api/checkout/sessions/object
  */
 export interface CheckoutSession {
   /** Unique identifier for the object. Zoneless Checkout Session IDs are prefixed with `cs_z_`. */
@@ -633,10 +631,6 @@ export interface CheckoutSession {
   } | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// After Completion
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** Behavior after a purchase is complete (hosted confirmation page vs redirect). */
 export interface CheckoutAfterCompletion {
   /** Configuration when type=hosted_confirmation. */
@@ -656,10 +650,6 @@ export interface CheckoutAfterCompletion {
    */
   type: 'hosted_confirmation' | 'redirect';
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Custom Fields
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Custom field configuration shared by Checkout Sessions and Payment Links.
@@ -778,10 +768,6 @@ export interface CheckoutSessionCustomField extends CheckoutCustomField {
   } | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Line Items
-// ─────────────────────────────────────────────────────────────────────────────
-
 /** The line items purchased by the customer. */
 export interface CheckoutSessionLineItemList {
   /** String representing the object's type. Always `list`. */
@@ -838,10 +824,6 @@ export interface CheckoutSessionLineItem {
   /** The taxes applied to the line item. */
   taxes: CheckoutSessionTaxAmount[] | null;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Shared discount / tax amount wrappers
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * A discount amount applied to a line item or reflected in a total details breakdown.

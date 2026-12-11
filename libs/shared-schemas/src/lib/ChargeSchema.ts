@@ -15,10 +15,6 @@ const TRANSFER_AMOUNT_DESCRIPTION =
 const TRANSFER_DATA_DESCRIPTION =
   'An optional dictionary including the account to automatically transfer to as part of a destination charge.';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 const ChargeRadarOptionsSchema = z.object({
   session: z
     .string()
@@ -51,15 +47,10 @@ const ChargeFraudDetailsSchema = z.object({
     .describe('Either `safe` or `fraudulent`.'),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Charge Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating a Charge.
  * @remarks This method is no longer recommended by Stripe—prefer the Payment Intents API.
  * Kept for 1:1 API compatibility.
- * @see https://docs.stripe.com/api/charges/create
  */
 export const CreateChargeSchema = z
   .object({
@@ -153,13 +144,8 @@ export const CreateChargeSchema = z
 
 export type CreateChargeInput = z.infer<typeof CreateChargeSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Charge Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating a Charge.
- * @see https://docs.stripe.com/api/charges/update
  */
 export const UpdateChargeSchema = z
   .object({
@@ -204,20 +190,11 @@ export const UpdateChargeSchema = z
 
 export type UpdateChargeInput = z.infer<typeof UpdateChargeSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Charge Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for retrieving a Charge.
- * @see https://docs.stripe.com/api/charges/retrieve
  */
 export const RetrieveChargeSchema = ExpandableSchema;
 export type RetrieveChargeInput = z.infer<typeof RetrieveChargeSchema>;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// List Charges Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 const ChargeFilterFields = {
   customer: z
@@ -240,7 +217,6 @@ const ChargeFilterFields = {
 
 /**
  * Schema for listing Charges.
- * @see https://docs.stripe.com/api/charges/list
  */
 export const ListChargesSchema = z
   .object({
@@ -257,13 +233,8 @@ export type ListChargesInput = z.infer<typeof ListChargesSchema>;
 export const ListChargesFiltersSchema = z.object(ChargeFilterFields);
 export type ListChargesFiltersInput = z.infer<typeof ListChargesFiltersSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Capture Charge Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for capturing a Charge.
- * @see https://docs.stripe.com/api/charges/capture
  */
 export const CaptureChargeSchema = z
   .object({

@@ -25,10 +25,6 @@ const DEFAULT_TAX_RATES_DESCRIPTION =
 const TRANSFER_DATA_DESCRIPTION =
   "If specified, the funds from the invoice will be transferred to the destination and the ID of the resulting transfer will be found on the invoice's charge.";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 const InvoiceCustomFieldSchema = z.object({
   name: z
     .string()
@@ -395,15 +391,10 @@ const InvoiceWritableFields = {
     ),
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for creating an Invoice.
  * Creates a draft invoice for a given customer. The invoice remains a draft until
  * it is finalized, which allows it to be paid or sent.
- * @see https://docs.stripe.com/api/invoices/create
  */
 export const CreateInvoiceSchema = z
   .object({
@@ -487,15 +478,10 @@ export const CreateInvoiceSchema = z
 
 export type CreateInvoiceInput = z.infer<typeof CreateInvoiceSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for updating an Invoice.
  * Draft invoices are fully editable. Once finalized, monetary values and
  * `collection_method` become uneditable.
- * @see https://docs.stripe.com/api/invoices/update
  */
 export const UpdateInvoiceSchema = z
   .object({
@@ -547,20 +533,11 @@ export const UpdateInvoiceSchema = z
 
 export type UpdateInvoiceInput = z.infer<typeof UpdateInvoiceSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for retrieving an Invoice.
- * @see https://docs.stripe.com/api/invoices/retrieve
  */
 export const RetrieveInvoiceSchema = ExpandableSchema;
 export type RetrieveInvoiceInput = z.infer<typeof RetrieveInvoiceSchema>;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// List Invoices Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 const InvoiceFilterFields = {
   collection_method: z
@@ -599,7 +576,6 @@ const InvoiceFilterFields = {
  * Schema for listing Invoices.
  * Invoices are returned sorted by creation date, with the most recently
  * created invoices appearing first.
- * @see https://docs.stripe.com/api/invoices/list
  */
 export const ListInvoicesSchema = z
   .object({
@@ -621,30 +597,20 @@ export type ListInvoicesFiltersInput = z.infer<
   typeof ListInvoicesFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Delete Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for deleting a draft Invoice.
  * Permanently deletes a one-off invoice draft. This cannot be undone. Attempts
  * to delete invoices that are no longer in a draft state will fail; once an
  * invoice has been finalized or if an invoice is for a subscription, it must
  * be voided instead.
- * @see https://docs.stripe.com/api/invoices/delete
  */
 export const DeleteInvoiceSchema = z.object({});
 export type DeleteInvoiceInput = z.infer<typeof DeleteInvoiceSchema>;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Finalize Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Schema for finalizing a draft Invoice.
  * Stripe automatically finalizes drafts before sending and attempting payment.
  * Use this method to finalize a draft invoice manually.
- * @see https://docs.stripe.com/api/invoices/finalize
  */
 export const FinalizeInvoiceSchema = z
   .object({
@@ -654,29 +620,19 @@ export const FinalizeInvoiceSchema = z
 
 export type FinalizeInvoiceInput = z.infer<typeof FinalizeInvoiceSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Mark Invoice Uncollectible Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for marking an Invoice as uncollectible.
  * Useful for keeping track of bad debts that can be written off for accounting
  * purposes.
- * @see https://docs.stripe.com/api/invoices/mark_uncollectible
  */
 export const MarkInvoiceUncollectibleSchema = ExpandableSchema;
 export type MarkInvoiceUncollectibleInput = z.infer<
   typeof MarkInvoiceUncollectibleSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Pay Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for paying an Invoice.
  * Attempts payment on an invoice outside of the normal collection schedule.
- * @see https://docs.stripe.com/api/invoices/pay
  */
 export const PayInvoiceSchema = z
   .object({
@@ -721,15 +677,10 @@ export const PayInvoiceSchema = z
 
 export type PayInvoiceInput = z.infer<typeof PayInvoiceSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Void Invoice Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for voiding a finalized Invoice.
  * Mark a finalized invoice as void. This cannot be undone. Voiding is similar
  * to deletion, but only applies to finalized invoices and maintains a papertrail.
- * @see https://docs.stripe.com/api/invoices/void
  */
 export const VoidInvoiceSchema = ExpandableSchema;
 export type VoidInvoiceInput = z.infer<typeof VoidInvoiceSchema>;

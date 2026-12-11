@@ -9,7 +9,6 @@ const DESCRIPTION_DESCRIPTION =
 /**
  * Schema for creating a TopUp via the API.
  * Matches Stripe's POST /v1/topups endpoint.
- * @see https://docs.stripe.com/api/topups/create
  */
 export const CreateTopUpSchema = z.object({
   amount: z
@@ -57,7 +56,6 @@ export type CreateTopUpInput = z.infer<typeof CreateTopUpSchema>;
 /**
  * Schema for updating a TopUp.
  * Only description and metadata are editable by design (matches Stripe).
- * @see https://docs.stripe.com/api/topups/update
  */
 export const UpdateTopUpSchema = z.object({
   description: z
@@ -75,7 +73,6 @@ export type UpdateTopUpInput = z.infer<typeof UpdateTopUpSchema>;
 /**
  * Schema for list query parameters.
  * Matches Stripe's GET /v1/topups endpoint.
- * @see https://docs.stripe.com/api/topups/list
  */
 export const ListTopUpsQuerySchema = z.object({
   /** Number of results to return (1-100, default: 10) */
@@ -98,7 +95,6 @@ export type ListTopUpsQuery = z.infer<typeof ListTopUpsQuerySchema>;
 
 /**
  * Schema for listing top-ups.
- * @see https://docs.zoneless.com/topups/list
  */
 export const ListTopUpsSchema = z.object({
   ...PaginationFields,

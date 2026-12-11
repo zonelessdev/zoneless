@@ -1,8 +1,3 @@
-/**
- * Stripe-compatible Identity VerificationSession object.
- * @see https://docs.stripe.com/api/identity/verification_sessions/object
- */
-
 export type IdentityVerificationSessionType =
   | 'document'
   | 'id_number'

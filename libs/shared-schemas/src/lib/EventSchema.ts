@@ -2,15 +2,9 @@ import { z } from 'zod';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { ExpandableSchema } from './ExpandableSchema';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Events Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for listing events.
  * Events support filtering by creation timestamp, event type(s), and pagination.
- *
- * @see https://docs.zoneless.com/events/list
  */
 export const ListEventsSchema = z
   .object({

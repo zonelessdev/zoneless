@@ -22,10 +22,6 @@ import { MetadataSchema } from './MetadataSchema';
 const ADJUSTABLE_QUANTITY_DESCRIPTION =
   "When set, provides configuration for this item's quantity to be adjusted by the customer during checkout.";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Reusable nested object schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
 const PaymentLinkLineItemSchema = z
   .object({
     quantity: z
@@ -338,18 +334,10 @@ const PaymentLinkWritableFields = {
   ),
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Retrieve Payment Link Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 export const RetrievePaymentLinkSchema = ExpandableSchema;
 export type RetrievePaymentLinkInput = z.infer<
   typeof RetrievePaymentLinkSchema
 >;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Create Payment Link Schema
-// ─────────────────────────────────────────────────────────────────────────────
 
 const PAYMENT_INTENT_DATA_DESCRIPTION =
   'A subset of parameters passed to PaymentIntent creation for Checkout Sessions in `payment` mode.';
@@ -358,7 +346,6 @@ const SUBSCRIPTION_DATA_DESCRIPTION =
 
 /**
  * Schema for creating a payment link.
- * @see https://docs.stripe.com/api/payment_links/payment_links/create
  */
 export const CreatePaymentLinkSchema = z
   .object({
@@ -444,10 +431,6 @@ export const CreatePaymentLinkSchema = z
 
 export type CreatePaymentLinkInput = z.infer<typeof CreatePaymentLinkSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Update Payment Link Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * To update an existing line item, specify its `id` along with the fields to change.
  * New line items cannot be added via update — use create with `price` / `price_data`.
@@ -487,7 +470,6 @@ const UpdatePaymentLinkSubscriptionDataSchema = z.object(
 
 /**
  * Schema for updating a payment link.
- * @see https://docs.stripe.com/api/payment_links/payment_links/update
  */
 export const UpdatePaymentLinkSchema = z
   .object({
@@ -518,10 +500,6 @@ export const UpdatePaymentLinkSchema = z
 
 export type UpdatePaymentLinkInput = z.infer<typeof UpdatePaymentLinkSchema>;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Payment Links Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 const PaymentLinkFilterFields = {
   active: z
     .boolean()
@@ -533,7 +511,6 @@ const PaymentLinkFilterFields = {
 
 /**
  * Schema for listing payment links.
- * @see https://docs.stripe.com/api/payment_links/payment_links/list
  */
 export const ListPaymentLinksSchema = z
   .object({ ...PaymentLinkFilterFields, ...PaginationFields })
@@ -546,13 +523,8 @@ export type ListPaymentLinksFiltersInput = z.infer<
   typeof ListPaymentLinksFiltersSchema
 >;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// List Payment Link Line Items Schema
-// ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Schema for listing a payment link's line items.
- * @see https://docs.stripe.com/api/payment_links/payment_links/line_items
  */
 export const ListPaymentLinkLineItemsSchema = z
   .object(PaginationFields)

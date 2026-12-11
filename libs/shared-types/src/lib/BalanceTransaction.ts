@@ -5,8 +5,6 @@ import type { Transfer } from './Transfer';
 /**
  * Stripe-compatible Balance Transaction object for Zoneless Connect.
  * Represents funds moving through an account balance.
- *
- * @see https://docs.stripe.com/api/balance_transactions/object
  */
 
 /**
