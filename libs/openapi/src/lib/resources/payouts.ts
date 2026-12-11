@@ -27,6 +27,7 @@ export const PAYOUT_EXAMPLE: Payout = {
   currency: 'usdc',
   description: 'Weekly seller payout',
   destination: 'wa_z_1Nv0FGQ9RKHgCVdK',
+  failure_balance_transaction: null,
   failure_code: null,
   failure_message: null,
   livemode: true,

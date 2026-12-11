@@ -486,6 +486,7 @@ export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
       'currency',
       'description',
       'destination',
+      'failure_balance_transaction',
       'failure_code',
       'failure_message',
       'livemode',

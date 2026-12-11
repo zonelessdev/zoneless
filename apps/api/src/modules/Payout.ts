@@ -813,8 +813,9 @@ export class PayoutModule {
 
   /**
    * Puts the amount of a payout that was cancelled, or that failed, back on
-   * the balance of its account, with a ledger entry of its own. The entry of
-   * the payout stays, so the two add up to nothing.
+   * the balance of its account, with a ledger entry of its own, which the
+   * payout then names. The entry of the payout stays, so the two add up to
+   * nothing.
    */
   private async ReturnToBalance(
     payout: PayoutType,
@@ -830,7 +831,7 @@ export class PayoutModule {
       );
     }
 
-    await this.balanceModule.Post(
+    const returned = await this.balanceModule.Post(
       {
         amount: payout.amount,
         currency: payout.currency,
@@ -844,6 +845,12 @@ export class PayoutModule {
             : `Payout ${payout.id} failed`,
         status: 'available',
       },
+      session
+    );
+    await this.db.Update(
+      'Payouts',
+      payout.id,
+      { failure_balance_transaction: returned.id },
       session
     );
   }
@@ -890,6 +897,7 @@ export class PayoutModule {
       currency: currency,
       description: description || null,
       destination: destination,
+      failure_balance_transaction: null,
       livemode: GetAppConfig().livemode,
       metadata: metadata,
       method: method,

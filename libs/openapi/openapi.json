@@ -16085,6 +16085,7 @@
                       "currency": "usdc",
                       "description": "Weekly seller payout",
                       "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+                      "failure_balance_transaction": null,
                       "failure_code": null,
                       "failure_message": null,
                       "livemode": true,
@@ -16108,6 +16109,7 @@
                       "currency": "usdc",
                       "description": null,
                       "destination": "wa_z_2Xw1GHR0SKIiDWeL",
+                      "failure_balance_transaction": null,
                       "failure_code": null,
                       "failure_message": null,
                       "livemode": true,
@@ -16232,6 +16234,7 @@
                       "currency": "usdc",
                       "description": "Weekly seller payout",
                       "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+                      "failure_balance_transaction": null,
                       "failure_code": null,
                       "failure_message": null,
                       "livemode": true,
@@ -16261,6 +16264,7 @@
                       "currency": "usdc",
                       "description": null,
                       "destination": "wa_z_2Xw1GHR0SKIiDWeL",
+                      "failure_balance_transaction": null,
                       "failure_code": null,
                       "failure_message": null,
                       "livemode": true,
@@ -35534,6 +35538,7 @@
                 "currency": "usdc",
                 "description": "Weekly seller payout",
                 "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+                "failure_balance_transaction": null,
                 "failure_code": null,
                 "failure_message": null,
                 "livemode": true,
@@ -40322,6 +40327,20 @@
               }
             ]
           },
+          "failure_balance_transaction": {
+            "description": "ID of the balance transaction that returns the amount of this payout to the balance, if the payout failed or was canceled.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "failure_code": {
             "description": "Error code that provides a reason for a payout failure, if available.",
             "type": ["string", "null"],
@@ -40459,6 +40478,7 @@
           "currency",
           "description",
           "destination",
+          "failure_balance_transaction",
           "livemode",
           "metadata",
           "method",
@@ -40480,6 +40500,7 @@
             "currency": "usdc",
             "description": "Weekly seller payout",
             "destination": "wa_z_1Nv0FGQ9RKHgCVdK",
+            "failure_balance_transaction": null,
             "failure_code": null,
             "failure_message": null,
             "livemode": true,

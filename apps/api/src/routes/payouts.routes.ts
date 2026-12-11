@@ -25,6 +25,9 @@ const router = express.Router();
 RegisterExpansions('payout', {
   balance_transaction: references.BalanceTransaction('balance_transaction'),
   destination: references.ExternalWallet('destination'),
+  failure_balance_transaction: references.BalanceTransaction(
+    'failure_balance_transaction'
+  ),
 });
 
 /** Middleware to verify payout ownership and attach payout to request */

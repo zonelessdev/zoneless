@@ -83,7 +83,11 @@ describe('Transfer and payout to a connected account', () => {
     expect(broadcast.status).toBe('paid');
 
     const { data: paid } = await api.get(`/payouts/${payout.id}`);
-    expect(paid).toMatchObject({ status: 'paid', amount: TRANSFER });
+    expect(paid).toMatchObject({
+      status: 'paid',
+      amount: TRANSFER,
+      failure_balance_transaction: null,
+    });
   });
 
   it('rejects a payout larger than the connected balance', async () => {
@@ -309,5 +313,70 @@ describe('A payout whose amount comes back to the balance', () => {
     );
     expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER);
     expect(await GetLedgerTotal(platform.api, accountId)).toBe(TRANSFER);
+  });
+});
+
+describe('A payout that is cancelled or fails', () => {
+  const AMOUNT = 1200;
+  let platform: Platform;
+  let accountId: string;
+
+  const Payout = async (): Promise<string> => {
+    const { data } = await platform.api.post(
+      '/payouts',
+      { amount: AMOUNT, currency: 'usdc' },
+      AsAccount(accountId)
+    );
+    expect(data.failure_balance_transaction).toBeNull();
+    return data.id;
+  };
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Payout Failure Entry E2E');
+    await platform.api.post('/test_helpers/treasury/topups', {
+      amount: FUNDING,
+    });
+    accountId = await CreatePayableAccount(platform.api);
+    await platform.api.post('/transfers', {
+      amount: TRANSFER,
+      currency: 'usdc',
+      destination: accountId,
+    });
+  });
+
+  it('names the balance transaction that returns its amount, when it is cancelled', async () => {
+    const payout = await Payout();
+
+    const { data: canceled } = await platform.api.post(
+      `/payouts/${payout}/cancel`
+    );
+    const { data: returned } = await platform.api.get(
+      `/balance_transactions/${canceled.failure_balance_transaction}`
+    );
+
+    expect(returned).toMatchObject({
+      type: 'payout_cancel',
+      amount: AMOUNT,
+      source: payout,
+    });
+  });
+
+  it('gives that balance transaction in full when asked to expand it, when it fails', async () => {
+    const payout = await Payout();
+    await platform.api.post('/payouts/broadcast', {
+      signed_transaction: 'sim_tx_fail',
+      payouts: [payout],
+    });
+
+    const { data: failed } = await platform.api.get(`/payouts/${payout}`, {
+      params: { expand: ['failure_balance_transaction'] },
+    });
+
+    expect(failed.failure_balance_transaction).toMatchObject({
+      object: 'balance_transaction',
+      type: 'payout_failure',
+      amount: AMOUNT,
+      source: payout,
+    });
   });
 });

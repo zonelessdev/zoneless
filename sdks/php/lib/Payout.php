@@ -14,6 +14,7 @@ namespace Zoneless;
  * @property string $currency Three-letter currency code, in lowercase. For Zoneless, this is typically `usdc`.
  * @property null|string $description An arbitrary string attached to the object. Often useful for displaying to users.
  * @property \Zoneless\ExternalWallet|string $destination ID of the external wallet the payout is sent to.
+ * @property null|\Zoneless\BalanceTransaction|string $failure_balance_transaction ID of the balance transaction that returns the amount of this payout to the balance, if the payout failed or was canceled.
  * @property null|string $failure_code Error code that provides a reason for a payout failure, if available.
  * @property null|string $failure_message Message that provides the reason for a payout failure, if available.
  * @property string $id Unique identifier for the object. Zoneless payout IDs are prefixed with `po_z_`.

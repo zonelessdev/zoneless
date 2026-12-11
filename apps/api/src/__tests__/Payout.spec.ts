@@ -241,6 +241,15 @@ describe('PayoutModule', () => {
         }),
         expect.anything()
       );
+      const [, returned] = (mockDb.Set as jest.Mock).mock.calls.find(
+        ([collection]) => collection === 'BalanceTransactions'
+      );
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Payouts',
+        'po_z_1',
+        { failure_balance_transaction: returned },
+        expect.anything()
+      );
     });
 
     it('should refund nothing when another request took the payout out of pending first', async () => {
