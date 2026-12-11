@@ -5,14 +5,14 @@
 
   <div class="balance-label">Total balance</div>
   <div class="balance-wrapper">
-    <div class="balance">${{ GetTotalBalance() | number : '1.2-2' }}</div>
+    <div class="balance">{{ GetTotalBalance() | money }}</div>
     <div class="currency-label">USDC</div>
   </div>
 
   <div class="balance-label">Available to pay out</div>
   <div class="balance-wrapper">
     <div class="balance-secondary">
-      ${{ GetAvailableBalance() | number : '1.2-2' }}
+      {{ GetAvailableBalance() | money }}
     </div>
     <div class="currency-label">USDC</div>
   </div>

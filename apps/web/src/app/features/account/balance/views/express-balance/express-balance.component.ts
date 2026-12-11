@@ -6,16 +6,16 @@ import {
   WritableSignal,
   OnInit,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 
 import type { PaginatedListColumn } from '../../../../../shared';
 import { BalanceService } from '../../../../../data';
 import { TransactionListComponent } from '../../../components';
 import { MetaService } from '../../../../../core';
+import { MoneyPipe } from '../../../../../shared';
 
 @Component({
   selector: 'app-express-balance',
-  imports: [TransactionListComponent, DecimalPipe],
+  imports: [TransactionListComponent, MoneyPipe],
   templateUrl: './express-balance.component.html',
   styleUrl: './express-balance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,13 +70,14 @@ export class ExpressBalanceComponent implements OnInit {
   }
 
   GetTotalBalance(): number {
-    const available = this.balanceService.GetAvailableBalance('usdc') / 100;
-    const pending = this.balanceService.GetPendingBalance('usdc') / 100;
-    return available + pending;
+    return (
+      this.balanceService.GetAvailableBalance('usdc') +
+      this.balanceService.GetPendingBalance('usdc')
+    );
   }
 
   GetAvailableBalance(): number {
-    return this.balanceService.GetAvailableBalance('usdc') / 100;
+    return this.balanceService.GetAvailableBalance('usdc');
   }
 
   SetBalanceTab(tab: 'all' | 'payouts'): void {

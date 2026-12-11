@@ -4,15 +4,15 @@ import {
   inject,
   OnInit,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { TransactionListComponent } from '../../components';
 import type { PaginatedListColumn } from '../../../../shared';
 import { BalanceService, PersonService } from '../../../../data';
 import { MetaService } from '../../../../core';
+import { MoneyPipe } from '../../../../shared';
 
 @Component({
   selector: 'app-express-home',
-  imports: [DecimalPipe, TransactionListComponent],
+  imports: [MoneyPipe, TransactionListComponent],
   templateUrl: './express-home.component.html',
   styleUrl: './express-home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,12 +46,13 @@ export class ExpressHomeComponent implements OnInit {
   }
 
   GetTotalBalance(): number {
-    const available = this.balanceService.GetAvailableBalance('usdc') / 100;
-    const pending = this.balanceService.GetPendingBalance('usdc') / 100;
-    return available + pending;
+    return (
+      this.balanceService.GetAvailableBalance('usdc') +
+      this.balanceService.GetPendingBalance('usdc')
+    );
   }
 
   GetAvailableBalance(): number {
-    return this.balanceService.GetAvailableBalance('usdc') / 100;
+    return this.balanceService.GetAvailableBalance('usdc');
   }
 }

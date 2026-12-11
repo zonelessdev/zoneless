@@ -7,14 +7,12 @@ import {
 } from '@angular/core';
 import { ConfigService } from '../../../../../data';
 import { DEFAULT_CHECKOUT_CONFIRMATION_MESSAGE } from '../../../../checkout/util/checkout-completion';
-import {
-  FormatUsdcAmount,
-  GetCheckoutSubmitLabel,
-} from '../../../../checkout/util/checkout-format';
+import { GetCheckoutSubmitLabel } from '../../../../checkout/util/checkout-format';
 import {
   PaymentLinkFormPreviewState,
   SelectedLineItem,
 } from '../payment-link-form/payment-link-form.component';
+import { FormatBuyerMoney } from '../../../../../utils';
 
 @Component({
   selector: 'app-payment-link-preview',
@@ -28,7 +26,7 @@ export class PaymentLinkPreviewComponent {
   private readonly configService = inject(ConfigService);
 
   readonly state = input.required<PaymentLinkFormPreviewState>();
-  readonly FormatAmount = FormatUsdcAmount;
+  readonly FormatAmount = FormatBuyerMoney;
 
   platformName = computed(() => this.configService.GetPlatformName());
   platformLogo = computed(() => this.configService.GetPlatformLogoUrl());

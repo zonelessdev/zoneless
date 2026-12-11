@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { Price, RecurringInterval } from '@zoneless/shared-types';
 import { ConfigService } from '../../../../../data';
 import { CreatePriceInput, UpdatePriceInput } from '@zoneless/shared-schemas';
+import { CentsToDollars, DollarsToCents } from '../../../../../utils';
 
 export type PriceFormMode = 'create' | 'edit';
 
@@ -68,7 +69,7 @@ export class PriceFormComponent implements OnInit, OnChanges {
     if (this.price) {
       this.selectedPricing.set(this.price.recurring ? 'recurring' : 'one-time');
       if (this.price.unit_amount) {
-        this.unitAmount.set(Math.round(this.price.unit_amount / 100));
+        this.unitAmount.set(Math.round(CentsToDollars(this.price.unit_amount)));
       }
       this.interval.set(this.price.recurring?.interval || 'month');
       this.nickname.set(this.price.nickname || '');
@@ -137,7 +138,7 @@ export class PriceFormComponent implements OnInit, OnChanges {
   CreatePriceFormData(): CreatePriceInput {
     const data: CreatePriceInput = {
       nickname: this.nickname(),
-      unit_amount: this.FormatUnitAmount(this.unitAmount()),
+      unit_amount: DollarsToCents(this.unitAmount()),
       currency: 'usdc',
     };
     if (this.selectedPricing() === 'recurring') {
@@ -159,10 +160,6 @@ export class PriceFormComponent implements OnInit, OnChanges {
       data.lookup_key = this.lookupKey();
     }
     return data;
-  }
-
-  FormatUnitAmount(amount: number): number {
-    return Math.round(amount * 100);
   }
 
   private EmitFormChange(): void {

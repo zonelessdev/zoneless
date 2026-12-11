@@ -22,7 +22,7 @@
     <div class="field">
       <div class="field-title">Amount</div>
       <div class="amount-input-row">
-        <span class="amount-prefix">US$</span>
+        <span class="amount-prefix">$</span>
         <input
           type="text"
           inputmode="decimal"
@@ -34,7 +34,7 @@
         />
       </div>
       <div class="field-help">
-        Available to pay out: US${{ availableLabel() }}
+        Available to pay out: {{ availableCents() | money }}
       </div>
     </div>
 

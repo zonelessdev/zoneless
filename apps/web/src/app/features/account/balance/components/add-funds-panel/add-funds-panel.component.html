@@ -32,7 +32,7 @@
     <div class="field">
       <div class="field-title">Amount</div>
       <div class="amount-input-row">
-        <span class="amount-prefix">US$</span>
+        <span class="amount-prefix">$</span>
         <input
           type="text"
           inputmode="decimal"
@@ -282,9 +282,7 @@
   <!-- Deposit Summary -->
   <div class="deposit-summary">
     <div class="deposit-amount">
-      <span class="amount-value"
-        >+${{ GetDepositAmount() | number : '1.2-2' }}</span
-      >
+      <span class="amount-value">+{{ GetDepositAmount() | money }}</span>
       <span class="amount-currency">{{ GetDepositCurrency() }}</span>
       <app-status-chip status="succeeded"></app-status-chip>
     </div>

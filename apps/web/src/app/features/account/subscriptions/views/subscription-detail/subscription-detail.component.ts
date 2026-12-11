@@ -8,7 +8,7 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { Invoice, Subscription } from '@zoneless/shared-types';
 import { Subscription as RxSubscription } from 'rxjs';
@@ -22,6 +22,7 @@ import {
   PopupMenuAction,
   PopupMenuComponent,
   StatusChipComponent,
+  MoneyPipe,
 } from '../../../../../shared';
 import { EventsListComponent } from '../../../components';
 import { MetadataToArray } from '../../../util/metadata';
@@ -35,7 +36,6 @@ import { SubscriptionActionsHostComponent } from '../../components/subscription-
 import {
   FormatShortDate,
   FormatShortDateTime,
-  FormatSubscriptionAmount,
   FormatSubscriptionBillingMethod,
   FormatSubscriptionBillingMode,
   FormatSubscriptionCancelChipLabel,
@@ -62,7 +62,7 @@ import {
     SubscriptionActionsHostComponent,
     PopupMenuComponent,
     DatePipe,
-    DecimalPipe,
+    MoneyPipe,
     RouterLink,
     PaginatedListComponent,
     EventsListComponent,
@@ -89,7 +89,6 @@ export class SubscriptionDetailComponent implements OnInit, OnDestroy {
   readonly FormatSubscriptionBillingMode = FormatSubscriptionBillingMode;
   readonly FormatSubscriptionBillingMethod = FormatSubscriptionBillingMethod;
   readonly FormatSubscriptionDiscounts = FormatSubscriptionDiscounts;
-  readonly FormatSubscriptionAmount = FormatSubscriptionAmount;
   readonly FormatShortDate = FormatShortDate;
   readonly FormatShortDateTime = FormatShortDateTime;
   readonly GetSubscriptionItemProductId = GetSubscriptionItemProductId;
@@ -291,9 +290,5 @@ export class SubscriptionDetailComponent implements OnInit, OnDestroy {
   OnEditMetadata(): void {
     const subscription = this.subscription();
     if (subscription) this.actions.OpenEditMetadata(subscription);
-  }
-
-  FormatAmount(cents: number): number {
-    return cents / 100;
   }
 }

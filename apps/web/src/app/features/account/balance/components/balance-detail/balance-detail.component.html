@@ -11,7 +11,8 @@
     <div class="panel-row">
       <span class="panel-label">USDC</span>
       <span class="panel-value balance-value"
-        >${{ GetWalletUsdc() }} <span class="currency-tag">USDC</span></span
+        >{{ GetWalletUsdc() | money }}
+        <span class="currency-tag">USDC</span></span
       >
     </div>
 
@@ -61,31 +62,29 @@
 
     <div class="panel-row">
       <span class="panel-label">USDC in wallet</span>
-      <span class="panel-value">${{ GetWalletUsdc() }}</span>
+      <span class="panel-value">{{ GetWalletUsdc() | money }}</span>
     </div>
 
     <div class="panel-row">
       <span class="panel-label">Owed to connected accounts</span>
-      <span class="panel-value balance-owed"
-        >-${{ GetConnectedAccountsOwed() | number : '1.2-2' }}</span
-      >
+      <span class="panel-value balance-owed">{{
+        -GetConnectedAccountsOwed() | money
+      }}</span>
     </div>
 
     <div class="breakdown-divider"></div>
 
     <div class="panel-row">
       <span class="panel-label breakdown-total-label">Platform available</span>
-      <span class="panel-value breakdown-total-value"
-        >${{ GetPlatformAvailable() | number : '1.2-2' }}</span
-      >
+      <span class="panel-value breakdown-total-value">{{
+        GetPlatformAvailable() | money
+      }}</span>
     </div>
 
     @if (GetPlatformPending() > 0) {
     <div class="panel-row">
       <span class="panel-label">Pending</span>
-      <span class="panel-value"
-        >${{ GetPlatformPending() | number : '1.2-2' }}</span
-      >
+      <span class="panel-value">{{ GetPlatformPending() | money }}</span>
     </div>
     }
   </div>

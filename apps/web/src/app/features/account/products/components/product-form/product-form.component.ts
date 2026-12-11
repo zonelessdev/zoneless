@@ -35,6 +35,7 @@ import { MetadataEditorComponent } from '../../../components';
 import { Subscription } from 'rxjs';
 import { FormatPriceDisplay } from '../../util/price-display';
 import { MetadataUpdate } from '../../../util/metadata';
+import { DollarsToCents } from '../../../../../utils';
 export type ProductFormMode = 'create' | 'edit';
 
 @Component({
@@ -244,12 +245,12 @@ export class ProductFormComponent implements OnInit, OnChanges {
         recurring: {
           interval: this.interval(),
         },
-        unit_amount: this.FormatUnitAmount(this.unitAmount()),
+        unit_amount: DollarsToCents(this.unitAmount()),
       };
     } else {
       data.default_price_data = {
         currency: 'usdc',
-        unit_amount: this.FormatUnitAmount(this.unitAmount()),
+        unit_amount: DollarsToCents(this.unitAmount()),
       };
     }
     return data;
@@ -265,10 +266,6 @@ export class ProductFormComponent implements OnInit, OnChanges {
       metadata: MetadataUpdate(this.product?.metadata, this.metadata()),
       marketing_features: this.marketingFeatures(),
     };
-  }
-
-  FormatUnitAmount(amount: number): number {
-    return Math.round(amount * 100);
   }
 
   private EmitFormChange(): void {

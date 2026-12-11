@@ -38,7 +38,9 @@
           [disabled]="actions.pullFundsLoading()"
         />
       </div>
-      <div class="field-help">Available to pull: US${{ availableLabel() }}</div>
+      <div class="field-help">
+        Available to pull: {{ availableCents() | money }}
+      </div>
     </div>
 
     @if (actions.pullFundsError()) {

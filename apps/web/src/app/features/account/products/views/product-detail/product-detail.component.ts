@@ -8,7 +8,7 @@ import {
   OnDestroy,
   ViewChild,
 } from '@angular/core';
-import { DecimalPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import type { Product, Price } from '@zoneless/shared-types';
 import { ProductService } from '../../../../../data';
 import { ProductActionsService } from '../../services/product-actions.service';
@@ -21,6 +21,7 @@ import {
   PaginatedListComponent,
   PaginatedListColumn,
   CopyTextComponent,
+  MoneyPipe,
 } from '../../../../../shared';
 import { EventsListComponent } from '../../../components';
 import { PriceActionsService } from '../../services/price-actions.service';
@@ -38,7 +39,7 @@ import {
   imports: [
     ProductActionsHostComponent,
     PopupMenuComponent,
-    DecimalPipe,
+    MoneyPipe,
     DatePipe,
     PaginatedListComponent,
     EventsListComponent,

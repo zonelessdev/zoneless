@@ -1,14 +1,14 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 
 import { Payout, ExternalWallet } from '@zoneless/shared-types';
-import { StatusChipComponent } from '../../../../../../shared';
+import { StatusChipComponent, MoneyPipe } from '../../../../../../shared';
 import { IdOf } from '../../../../../../utils';
 
 @Component({
   selector: 'app-payout-detail',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, StatusChipComponent],
+  imports: [DatePipe, MoneyPipe, StatusChipComponent],
   templateUrl: './payout-detail.component.html',
   styleUrls: ['./payout-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,10 +16,6 @@ import { IdOf } from '../../../../../../utils';
 export class PayoutDetailComponent {
   @Input({ required: true }) payout!: Payout;
   @Input() externalWallet: ExternalWallet | null = null;
-
-  GetAmount(): number {
-    return this.payout.amount / 100;
-  }
 
   GetCurrency(): string {
     return this.payout.currency.toUpperCase();

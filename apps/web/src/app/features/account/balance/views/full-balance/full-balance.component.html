@@ -1,7 +1,7 @@
 <div class="view-section balances-header-section">
   <div class="balances-title-row">
     <h1>Balances</h1>
-    <span class="balances-total">${{ totalBalance() | number : '1.2-2' }}</span>
+    <span class="balances-total">{{ totalBalance() | money }}</span>
     <button
       type="button"
       class="balances-info-button"
@@ -27,7 +27,7 @@
     <div class="currency-card currency-card-active" aria-current="true">
       <div class="currency-card-code">USDC</div>
       <div class="currency-card-amount">
-        ${{ availableBalance() | number : '1.2-2' }}
+        {{ availableBalance() | money }}
       </div>
     </div>
   </div>
@@ -59,7 +59,7 @@
             <span>Incoming</span>
           </div>
           <div class="balance-summary-amount">
-            ${{ pendingBalance() | number : '1.2-2' }}
+            {{ pendingBalance() | money }}
           </div>
         </div>
         <div class="balance-summary-row">
@@ -68,7 +68,7 @@
             <span>Available</span>
           </div>
           <div class="balance-summary-amount">
-            ${{ availableBalance() | number : '1.2-2' }}
+            {{ availableBalance() | money }}
           </div>
         </div>
       </div>
@@ -130,7 +130,7 @@
       <div class="balance-side-card">
         <div class="balance-side-card-label">Available to pay out</div>
         <div class="balance-side-card-amount">
-          ${{ availableBalance() | number : '1.2-2' }}
+          {{ availableBalance() | money }}
         </div>
         <button
           type="button"

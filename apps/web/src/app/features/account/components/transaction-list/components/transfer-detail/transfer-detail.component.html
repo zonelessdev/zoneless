@@ -2,9 +2,7 @@
   <!-- Amount Header -->
   <div class="panel-amount-header">
     <div class="panel-amount-row">
-      <span class="panel-amount-value"
-        >${{ GetAmount() | number : '1.2-2' }}</span
-      >
+      <span class="panel-amount-value">{{ transfer.amount | money }}</span>
       <span class="panel-amount-currency">{{ GetCurrency() }}</span>
     </div>
   </div>
@@ -30,14 +28,14 @@
     <div class="panel-row">
       <span class="panel-label">Amount</span>
       <span class="panel-value"
-        >${{ GetAmount() | number : '1.2-2' }} {{ GetCurrency() }}</span
+        >{{ transfer.amount | money }} {{ GetCurrency() }}</span
       >
     </div>
 
     <div class="panel-row">
       <span class="panel-label">Net</span>
       <span class="panel-value"
-        >${{ GetAmount() | number : '1.2-2' }} {{ GetCurrency() }}</span
+        >{{ transfer.amount | money }} {{ GetCurrency() }}</span
       >
     </div>
 

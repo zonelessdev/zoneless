@@ -27,7 +27,7 @@
         </div>
         @if (DefaultPrice(p.default_price); as price) {
         <div class="flex align-vert gap-extra-small">
-          <span>${{ (price.unit_amount ?? 0) / 100 | number : '1.2-2' }}</span>
+          <span>{{ price.unit_amount | money }}</span>
           @if (price.recurring) {
           <span>•</span>
           <img

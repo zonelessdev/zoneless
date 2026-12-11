@@ -49,7 +49,7 @@
     <span class="summary-value">No further invoice</span>
     } @else if (nextInvoiceDate(); as nextDate) {
     <span class="summary-value">
-      {{ FormatSubscriptionAmount(nextInvoiceAmount()) }} on
+      {{ nextInvoiceAmount() | money }} on
       {{ FormatShortDateTime(nextDate) }}
     </span>
     } @else {
@@ -189,14 +189,10 @@
               <span class="dimmed">{{ line.quantity }}</span>
             </td>
             <td>
-              <span class="dimmed"
-                >${{ FormatAmount(line.unitAmount) | number : '1.2-2' }}</span
-              >
+              <span class="dimmed">{{ line.unitAmount | money }}</span>
             </td>
             <td>
-              <span class="dimmed"
-                >${{ FormatAmount(line.amount) | number : '1.2-2' }}</span
-              >
+              <span class="dimmed">{{ line.amount | money }}</span>
             </td>
           </tr>
           }
@@ -205,11 +201,11 @@
       <div class="invoice-totals">
         <div class="breakdown-row">
           <span class="dimmed">Subtotal</span>
-          <span>${{ FormatAmount(upcoming.subtotal) | number : '1.2-2' }}</span>
+          <span>{{ upcoming.subtotal | money }}</span>
         </div>
         <div class="breakdown-row">
           <span class="dimmed">Total excluding tax</span>
-          <span>${{ FormatAmount(upcoming.subtotal) | number : '1.2-2' }}</span>
+          <span>{{ upcoming.subtotal | money }}</span>
         </div>
         <div class="breakdown-row">
           <span class="dimmed">Tax</span>
@@ -217,9 +213,7 @@
         </div>
         <div class="breakdown-row breakdown-row-net">
           <span class="bolded">Total</span>
-          <span class="bolded"
-            >${{ FormatAmount(upcoming.total) | number : '1.2-2' }}</span
-          >
+          <span class="bolded">{{ upcoming.total | money }}</span>
         </div>
         <div class="breakdown-row">
           <span class="dimmed">Amount paid</span>
@@ -227,7 +221,7 @@
         </div>
         <div class="breakdown-row">
           <span class="dimmed">Amount remaining</span>
-          <span>${{ FormatAmount(upcoming.total) | number : '1.2-2' }}</span>
+          <span>{{ upcoming.total | money }}</span>
         </div>
       </div>
       } @else {

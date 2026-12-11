@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type {
   Account,
@@ -35,6 +35,7 @@ import {
   PopupMenuAction,
   PopupMenuComponent,
   StatusChipComponent,
+  MoneyPipe,
 } from '../../../../../shared';
 import { EventsListComponent } from '../../../components';
 import { MetadataToArray } from '../../../util/metadata';
@@ -69,7 +70,7 @@ type DetailPanel = 'main' | 'identity_document';
   selector: 'app-connected-account-detail-view',
   imports: [
     DatePipe,
-    DecimalPipe,
+    MoneyPipe,
     RouterLink,
     CopyTextComponent,
     PopupMenuComponent,
@@ -183,12 +184,8 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
   });
 
   readonly totalBalance = computed(
-    () => (this.availableBalance() + this.pendingBalance()) / 100
+    () => this.availableBalance() + this.pendingBalance()
   );
-
-  readonly availableDollars = computed(() => this.availableBalance() / 100);
-
-  readonly pendingDollars = computed(() => this.pendingBalance() / 100);
 
   /** Connected-account balance transactions of type transfer (add/pull funds). */
   readonly transferQueryParams: Record<string, string> = { type: 'transfer' };

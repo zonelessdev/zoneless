@@ -8,7 +8,7 @@ import {
   OnDestroy,
   computed,
 } from '@angular/core';
-import { DecimalPipe, DatePipe, TitleCasePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import type {
   Charge,
   ChargePaymentMethodDetailsCrypto,
@@ -19,12 +19,16 @@ import { ChargeService, PaymentIntentService } from '../../../../../data';
 import { PaymentIntentActionsService } from '../../services/payment-intent-actions.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PaymentIntentActionsHostComponent } from '../../components/payment-intent-actions-host/payment-intent-actions-host.component';
-import { CopyTextComponent, StatusChipComponent } from '../../../../../shared';
+import {
+  CopyTextComponent,
+  StatusChipComponent,
+  MoneyPipe,
+} from '../../../../../shared';
 import { EventsListComponent } from '../../../components';
 import { MetadataToArray } from '../../../util/metadata';
 import { MetaService } from '../../../../../core';
 import { Subscription } from 'rxjs';
-import { IdOf } from '../../../../../utils';
+import { IdOf, FormatMoney } from '../../../../../utils';
 
 interface TimelineEvent {
   title: string;
@@ -36,7 +40,7 @@ interface TimelineEvent {
   selector: 'app-payment-intent-detail',
   imports: [
     PaymentIntentActionsHostComponent,
-    DecimalPipe,
+    MoneyPipe,
     DatePipe,
     TitleCasePipe,
     EventsListComponent,
@@ -152,16 +156,12 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   private GetMetaTitle(): string {
     const pi = this.paymentIntent();
     if (!pi) return 'Payment';
-    return `$${(pi.amount / 100).toFixed(2)} ${pi.currency.toUpperCase()}`;
+    return `${FormatMoney(pi.amount)} ${pi.currency.toUpperCase()}`;
   }
 
   OnEditMetadata(): void {
     const pi = this.paymentIntent();
     if (pi) this.actions.OpenEditMetadata(pi);
-  }
-
-  FormatAmount(cents: number): number {
-    return cents / 100;
   }
 
   FormatCurrency(currency: string | null | undefined): string {

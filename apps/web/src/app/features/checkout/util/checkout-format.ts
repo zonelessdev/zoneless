@@ -2,10 +2,6 @@ import type { CheckoutSession, PaymentLink } from '@zoneless/shared-types';
 
 export const DEFAULT_CHECKOUT_CONFIRMATION_MESSAGE = 'Thanks for your order';
 
-export function FormatUsdcAmount(cents: number | null | undefined): string {
-  return `US$${((cents ?? 0) / 100).toFixed(2)}`;
-}
-
 type SubmitType =
   | PaymentLink['submit_type']
   | CheckoutSession['submit_type']

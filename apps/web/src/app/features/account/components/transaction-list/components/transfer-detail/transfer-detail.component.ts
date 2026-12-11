@@ -5,16 +5,16 @@ import {
   EventEmitter,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 
 import { Transfer } from '@zoneless/shared-types';
-import { StatusChipComponent } from '../../../../../../shared';
+import { StatusChipComponent, MoneyPipe } from '../../../../../../shared';
 import { IdOf } from '../../../../../../utils';
 
 @Component({
   selector: 'app-transfer-detail',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, StatusChipComponent],
+  imports: [DatePipe, MoneyPipe, StatusChipComponent],
   templateUrl: './transfer-detail.component.html',
   styleUrls: ['./transfer-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,10 +27,6 @@ export class TransferDetailComponent {
 
   OnAccountClick(): void {
     this.accountClicked.emit(IdOf(this.transfer.destination));
-  }
-
-  GetAmount(): number {
-    return this.transfer.amount / 100;
   }
 
   GetCurrency(): string {

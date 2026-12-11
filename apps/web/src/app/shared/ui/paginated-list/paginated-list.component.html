@@ -72,19 +72,13 @@
             }
           </div>
           } @switch (column.type) { @case ('currency') {
-          <span
-            >${{ GetItemNumber(item, column.field) | number : '1.2-2' }}</span
-          >
-          } @case ('currency-with-code') { @let formatted =
-          GetFormattedCurrency(item, column.field, column.currencyField ||
-          'currency');
+          <span>{{ GetItemCents(item, column.field) | money }}</span>
+          } @case ('currency-with-code') {
           <span class="currency-value">
-            @if (formatted.isNegative) {
-            <span>-</span>
-            }
-            <span>$</span>
-            <span>{{ formatted.value | number : '1.2-2' }}</span>
-            <span class="currency-code">{{ formatted.currency }}</span>
+            <span>{{ GetItemCents(item, column.field) | money }}</span>
+            <span class="currency-code">{{
+              GetItemCurrency(item, column.currencyField || 'currency')
+            }}</span>
           </span>
           } @case ('date') {
           <span>{{
@@ -95,10 +89,6 @@
           <app-status-chip
             [status]="GetItemString(item, column)"
           ></app-status-chip>
-          } @case ('number') {
-          <span>{{
-            GetItemNumber(item, column.field) | number : '1.0-2'
-          }}</span>
           } @case ('actions') {
           <app-popup-menu
             [actions]="column.actions || []"

@@ -25,7 +25,7 @@ import {
   PageLoaderComponent,
   WalletGuideComponent,
 } from '../../shared';
-import { ISO_CODES } from '../../utils';
+import { ISO_CODES, FormatBuyerMoney } from '../../utils';
 import {
   CheckoutSession,
   CheckoutSessionCustomField,
@@ -46,10 +46,7 @@ import {
   GetCheckoutRedirectUrl,
   HasCheckoutConfirmationDetails,
 } from './util/checkout-completion';
-import {
-  FormatUsdcAmount,
-  GetCheckoutSubmitLabel,
-} from './util/checkout-format';
+import { GetCheckoutSubmitLabel } from './util/checkout-format';
 import {
   BuildMobileWalletOptions,
   IsMobileBrowser,
@@ -824,7 +821,7 @@ export class CheckoutComponent implements OnInit {
     return null;
   }
 
-  readonly FormatAmount = FormatUsdcAmount;
+  readonly FormatAmount = FormatBuyerMoney;
 
   DiscountAmount(): number {
     return this.checkoutSession()?.total_details?.amount_discount ?? 0;

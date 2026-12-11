@@ -35,7 +35,6 @@ import {
   FormatDeactivatedLinkPage,
   FormatLimitedUse,
   FormatSubmitTypeLabel,
-  FormatUsdcAmount,
   FormatYesNo,
   GetLineItemPrice,
   GetLineItemProductImage,
@@ -43,6 +42,7 @@ import {
   GetPaymentLinkUnitAmount,
   IsPaymentLinkActive,
 } from '../../util/payment-link-display';
+import { FormatMoney } from '../../../../../utils';
 
 type DetailTab = 'overview' | 'payments';
 
@@ -88,7 +88,7 @@ export class PaymentLinkDetailComponent implements OnInit, OnDestroy {
   readonly unitAmountLabel = computed(() => {
     const link = this.paymentLink();
     if (!link) return '';
-    return FormatUsdcAmount(GetPaymentLinkUnitAmount(link));
+    return FormatMoney(GetPaymentLinkUnitAmount(link));
   });
 
   readonly lineItems = computed(
@@ -188,7 +188,7 @@ export class PaymentLinkDetailComponent implements OnInit, OnDestroy {
   LineItemAmount(item: CheckoutSessionLineItem): string {
     const price = GetLineItemPrice(item);
     const unitAmount = price?.unit_amount ?? item.amount_total ?? 0;
-    return FormatUsdcAmount(unitAmount);
+    return FormatMoney(unitAmount);
   }
 
   LineItemProductId(item: CheckoutSessionLineItem): string | null {

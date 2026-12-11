@@ -1,4 +1,5 @@
 import type { Price, RecurringInterval } from '@zoneless/shared-types';
+import { FormatMoney } from '../../../../utils';
 
 /**
  * Formats a unit amount (cents) with an optional recurring interval suffix.
@@ -8,7 +9,7 @@ export function FormatPriceWithInterval(
   unitAmount: number,
   interval?: RecurringInterval | null
 ): string {
-  const formatted = `$${(unitAmount / 100).toFixed(2)}`;
+  const formatted = FormatMoney(unitAmount);
   return interval ? `${formatted} / ${interval}` : formatted;
 }
 

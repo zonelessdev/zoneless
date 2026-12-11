@@ -14,15 +14,18 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { Price, Product } from '@zoneless/shared-types';
+import type { Price, Product, RecurringInterval } from '@zoneless/shared-types';
 import { CreatePaymentLinkInput } from '@zoneless/shared-schemas';
 import { ProductService } from '../../../../../data';
 import { MoreInfoHoverComponent } from '../../../../../shared';
-import { ISO_CODES } from '../../../../../utils';
+import { ISO_CODES, DollarsToCents } from '../../../../../utils';
 import { Subscription } from 'rxjs';
 import { PaymentLinkCreateFormPayload } from '../../services/payment-link-actions.service';
 import { ProductActionsService } from '../../../products/services/product-actions.service';
-import { FormatUsdcAmount } from '../../../../checkout/util/checkout-format';
+import {
+  FormatPriceDisplay,
+  FormatPriceWithInterval,
+} from '../../../products/util/price-display';
 import { DEFAULT_CHECKOUT_CONFIRMATION_MESSAGE } from '../../../../checkout/util/checkout-completion';
 
 const MAX_CUSTOM_FIELDS = 3;
@@ -38,7 +41,7 @@ export type SelectedLineItem = {
   unitAmount: number;
   quantity: number;
   priceId: string;
-  recurringInterval?: string | null;
+  recurringInterval?: RecurringInterval | null;
 };
 
 export type PreviewCustomField = {
@@ -322,15 +325,11 @@ export class PaymentLinkFormComponent implements OnInit, OnChanges, OnDestroy {
 
   readonly defaultConfirmationMessage = DEFAULT_CHECKOUT_CONFIRMATION_MESSAGE;
 
-  FormatPrice(unitAmount: number, interval?: string | null): string {
-    const formatted = FormatUsdcAmount(unitAmount);
-    return interval ? `${formatted} / ${interval}` : formatted;
-  }
+  readonly FormatPrice = FormatPriceWithInterval;
 
   FormatProductPrice(product: Product): string {
     const price = this.GetDefaultPrice(product);
-    if (!price) return 'No price';
-    return this.FormatPrice(price.unit_amount ?? 0, price.recurring?.interval);
+    return price ? FormatPriceDisplay(price) : 'No price';
   }
 
   GetDefaultPrice(product: Product): Price | null {
@@ -455,9 +454,9 @@ export class PaymentLinkFormComponent implements OnInit, OnChanges, OnDestroy {
       this.customTitleError.set('Please enter a title');
     }
 
-    const preset = this.ToCents(this.customPreset());
-    const minimum = this.ToCents(this.customMinimum());
-    const maximum = this.ToCents(this.customMaximum());
+    const preset = DollarsToCents(this.customPreset());
+    const minimum = DollarsToCents(this.customMinimum());
+    const maximum = DollarsToCents(this.customMaximum());
 
     if (preset <= 0 || minimum <= 0 || maximum <= 0) {
       this.customAmountError.set('Amounts must be greater than 0');
@@ -525,9 +524,9 @@ export class PaymentLinkFormComponent implements OnInit, OnChanges, OnDestroy {
         },
         customAmount: {
           name: this.customTitle().trim(),
-          preset: this.ToCents(this.customPreset()),
-          minimum: this.ToCents(this.customMinimum()),
-          maximum: this.ToCents(this.customMaximum()),
+          preset: DollarsToCents(this.customPreset()),
+          minimum: DollarsToCents(this.customMinimum()),
+          maximum: DollarsToCents(this.customMaximum()),
         },
       };
     }
@@ -664,17 +663,13 @@ export class PaymentLinkFormComponent implements OnInit, OnChanges, OnDestroy {
     return { type: 'hosted_confirmation' };
   }
 
-  private ToCents(amount: number): number {
-    return Math.round(amount * 100);
-  }
-
   EmitFormChange(): void {
     this.formChange.emit({
       tab: this.activeTab(),
       linkType: this.linkType(),
       lineItems: this.lineItems(),
       customTitle: this.customTitle(),
-      customPreset: this.ToCents(this.customPreset()),
+      customPreset: DollarsToCents(this.customPreset()),
       collectCustomerNames: this.collectCustomerNames(),
       collectBusinessNames: this.collectBusinessNames(),
       collectBillingAddresses: this.collectBillingAddresses(),
