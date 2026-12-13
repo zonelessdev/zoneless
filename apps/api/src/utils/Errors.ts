@@ -268,6 +268,13 @@ export const ERRORS = {
     type: 'invalid_request_error',
     code: 'resource_already_exists',
   },
+  LOCK_TIMEOUT: {
+    message:
+      'This object cannot be changed right now because another request is changing it. Please try again.',
+    status: 409,
+    type: 'invalid_request_error',
+    code: 'lock_timeout',
+  },
 
   // Rate limiting
   RATE_LIMITED: {

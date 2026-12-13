@@ -205,6 +205,12 @@ export const ERRORS_PAGE: DocPage = {
                 'An object with the same unique value already exists.',
             },
             {
+              name: 'lock_timeout',
+              type: 'code',
+              description:
+                'Another request was changing the same object at the same moment. Try again.',
+            },
+            {
               name: 'rate_limit',
               type: 'code',
               description:

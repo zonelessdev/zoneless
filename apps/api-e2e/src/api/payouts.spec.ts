@@ -253,6 +253,12 @@ describe('A payout that several requests act on at once', () => {
     expect(
       outcomes.filter((outcome) => outcome.status === 'fulfilled')
     ).toHaveLength(1);
+    // The others see the payout is no longer pending, rather than a failure of the server.
+    expect(
+      outcomes.flatMap((outcome) =>
+        outcome.status === 'rejected' ? [outcome.reason.response?.status] : []
+      )
+    ).toEqual([400, 400, 400, 400]);
     expect(await GetAvailable(platform.api, accountId)).toBe(TRANSFER);
     expect(await GetLedgerTotal(platform.api, accountId)).toBe(TRANSFER);
   });

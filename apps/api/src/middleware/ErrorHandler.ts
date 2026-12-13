@@ -52,6 +52,14 @@ export const ErrorHandler = (
     return;
   }
 
+  // A transaction that still hits a write conflict after the driver has retried
+  // it until its time limit.
+  if (IsWriteConflict(err)) {
+    const { status, message, type, code } = ERRORS.LOCK_TIMEOUT;
+    res.status(status).json({ error: { message, type, code } });
+    return;
+  }
+
   // Handle Mongoose duplicate key errors
   if (error.code === 11000) {
     const { status, message, type, code } = ERRORS.RESOURCE_ALREADY_EXISTS;
@@ -82,3 +90,17 @@ export const ErrorHandler = (
     },
   });
 };
+
+function IsWriteConflict(err: unknown): boolean {
+  const { code, hasErrorLabel } = err as {
+    code?: unknown;
+    hasErrorLabel?: (label: string) => boolean;
+  };
+  // 112 is WriteConflict. Other errors can carry the same label, such as a lost
+  // connection, and are not a conflict with another request.
+  return (
+    code === 112 &&
+    typeof hasErrorLabel === 'function' &&
+    hasErrorLabel.call(err, 'TransientTransactionError')
+  );
+}
