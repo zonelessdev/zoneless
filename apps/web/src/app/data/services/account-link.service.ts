@@ -1,5 +1,10 @@
 import { Injectable, inject, WritableSignal, signal } from '@angular/core';
-import { AuthService, ExchangeContext, ApiService } from '../../core';
+import {
+  AuthService,
+  ExchangeContext,
+  ApiService,
+  type ApiError,
+} from '../../core';
 import type { AccountLink } from '@zoneless/shared-types';
 import type { CreateAccountLinkInput } from '@zoneless/shared-schemas';
 
@@ -45,14 +50,11 @@ export class AccountLinkService {
       console.error('Failed to exchange token:', error);
       this.linkContext.set(null);
 
-      // Check if this is a link_expired or authentication error
-      const apiError = error as { type?: string; message?: string };
-      if (
-        apiError?.type === 'link_expired' ||
-        apiError?.type === 'authentication_error'
-      ) {
+      // A link that was already used is answered with the code link_expired
+      const apiError = error as ApiError | undefined;
+      if (apiError?.code === 'link_expired') {
         this.linkError.set({
-          type: apiError.type,
+          type: 'link_expired',
           message: apiError.message || 'This link is no longer valid',
         });
       } else {

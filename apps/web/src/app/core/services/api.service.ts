@@ -127,6 +127,7 @@ export class ApiService {
           errorData?.error?.message || `API Call failed: ${response.statusText}`
         );
         (error as ApiError).status = response.status;
+        (error as ApiError).code = errorData?.error?.code;
         throw error;
       }
 
@@ -174,6 +175,9 @@ export class ApiService {
   }
 }
 
-interface ApiError extends Error {
+/** The error `Call` throws for a response that is not ok. */
+export interface ApiError extends Error {
   status?: number;
+  /** The `code` of the API's error, which names what went wrong. */
+  code?: string;
 }
