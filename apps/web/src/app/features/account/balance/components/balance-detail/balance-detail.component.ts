@@ -94,7 +94,8 @@ export class BalanceDetailComponent implements OnChanges {
     const expected =
       this.GetWalletUsdc() -
       details.connected_accounts_owed -
-      details.refunds_waiting;
+      details.refunds_waiting -
+      details.payouts_waiting;
     return details.platform_available === expected;
   }
 

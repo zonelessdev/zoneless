@@ -76,6 +76,12 @@ describe('Transfer and payout to a connected account', () => {
     expect(payout.status).toBe('pending');
     expect(await GetAvailable(api, accountId)).toBe(0);
 
+    const { data: synced } = await api.post('/balance/sync');
+    expect(synced).toMatchObject({
+      platform_available: FUNDING - TRANSFER,
+      payouts_waiting: TRANSFER,
+    });
+
     const { data: built } = await api.post('/payouts/build', {
       payouts: [payout.id],
     });

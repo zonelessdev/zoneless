@@ -14,6 +14,8 @@ import {
   BalanceAmount,
   BalanceDetails,
   BalanceTransaction as BalanceTransactionType,
+  Payout,
+  Refund,
 } from '@zoneless/shared-types';
 import { CreateBalanceTransactionInput } from '@zoneless/shared-schemas';
 import { AppError } from '../utils/AppError';
@@ -292,6 +294,7 @@ export class BalanceModule {
       platformBalance,
       connectedOwed,
       refundsWaiting,
+      payoutsWaiting,
     ] = await Promise.all([
       IsSimulatedSettlement()
         ? Promise.resolve(0)
@@ -301,7 +304,15 @@ export class BalanceModule {
         : settlement.GetSOLBalance(wallet.wallet_address),
       this.GetBalance(platformAccountId),
       this.GetConnectedAccountsOwed(platformAccountId),
-      this.GetRefundsWaiting(platformAccountId),
+      this.GetWaiting('Refunds', platformAccountId, [
+        'requires_action',
+        'pending',
+      ]),
+      this.GetWaiting('Payouts', platformAccountId, [
+        'pending',
+        'processing',
+        'in_transit',
+      ]),
     ]);
 
     const available =
@@ -313,13 +324,14 @@ export class BalanceModule {
     return {
       object: 'balance_details',
       wallet_usdc: IsSimulatedSettlement()
-        ? (available + refundsWaiting) / 100
+        ? (available + refundsWaiting + payoutsWaiting) / 100
         : walletUsdc,
       wallet_sol: walletSol,
       connected_accounts_owed: connectedOwed,
       platform_available: available,
       platform_pending: pending,
       refunds_waiting: refundsWaiting,
+      payouts_waiting: payoutsWaiting,
       wallet_address: wallet.wallet_address,
     };
   }
@@ -382,16 +394,21 @@ export class BalanceModule {
   }
 
   /**
-   * Sums the refunds of a platform that its balance has paid for, and whose
-   * USDC is still in its wallet or may be: those that wait to be signed, and
-   * those whose transaction has not been confirmed.
+   * Sums the refunds or the payouts of a platform that a balance has paid
+   * for, and whose USDC is still in its wallet or may be: those that wait to
+   * be signed, and those whose transaction has not been confirmed. `statuses`
+   * are the ones that say so.
    */
-  private async GetRefundsWaiting(platformAccountId: string): Promise<number> {
-    const [waiting] = await this.db.Aggregate<{ total: number }>('Refunds', [
+  private async GetWaiting(
+    collection: 'Refunds' | 'Payouts',
+    platformAccountId: string,
+    statuses: (Payout | Refund)['status'][]
+  ): Promise<number> {
+    const [waiting] = await this.db.Aggregate<{ total: number }>(collection, [
       {
         $match: {
           platform_account: platformAccountId,
-          status: { $in: ['requires_action', 'pending'] },
+          status: { $in: statuses },
         },
       },
       { $group: { _id: null, total: { $sum: '$amount' } } },
@@ -404,6 +421,7 @@ export class BalanceModule {
    * Adjusts the available balance so that:
    *   platform_available =
    *     wallet_usdc_cents - connected_accounts_owed - refunds_waiting
+   *     - payouts_waiting
    *
    * Only adjusts if there is a discrepancy. Emits a balance.available event
    * when the balance has grown.
@@ -419,7 +437,8 @@ export class BalanceModule {
     const expectedAvailable =
       walletUsdcCents -
       details.connected_accounts_owed -
-      details.refunds_waiting;
+      details.refunds_waiting -
+      details.payouts_waiting;
 
     if (details.platform_available !== expectedAvailable) {
       const balance = await this.GetBalance(platformAccountId);
