@@ -81,6 +81,10 @@ export const ENVIRONMENT_VARIABLES_PAGE: DocPage = {
               text: '<code>TRANSACTION_FEE_PAYER_KEY</code>: Optional Base58 key used to pay Checkout network fees and rent. When omitted, the customer pays through their wallet.',
               html: true,
             },
+            {
+              text: '<code>SPONSORED_FEES_DAILY_LIMIT_SOL</code>: The most this instance pays the network for one platform in a day, in SOL. It covers Checkout fees and the deposits that subscriptions and recurring prices need. Past it, customers pay their own fees until the next day (UTC). Defaults to <code>0.02</code>.',
+              html: true,
+            },
           ],
         },
         {

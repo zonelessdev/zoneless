@@ -476,6 +476,8 @@ export class Database {
       'PromotionCodes',
       'Refunds',
       'SettledTransactions',
+      'SponsoredAccounts',
+      'SponsoredFees',
       'SubscriptionItems',
       'Subscriptions',
       'TelemetryConfigs',

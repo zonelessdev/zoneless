@@ -18,7 +18,12 @@ import {
 } from '@zoneless/shared-types';
 import { MergeMetadata, ValidateUpdate } from './Util';
 import { ExtractChangedFields } from './Event';
-import { GetSettlement, IsSimulatedSettlement } from './chains/Settlement';
+import { FeeSponsorModule } from './FeeSponsor';
+import {
+  GetSettlement,
+  IsSimulatedSettlement,
+  type Settlement,
+} from './chains/Settlement';
 import { ExternalWalletModule } from './ExternalWallet';
 import type { ProductModule } from './Product';
 import {
@@ -181,6 +186,7 @@ export class PriceModule {
         price.platform_account
       );
       const pullerAddress = settlement.GetPlanOwnerPublicKey();
+      await this.AssertPlanIsPaidFor(platformAccountId, settlement);
       price.subscription_plan_pda = await settlement.CreateSubscriptionPlan(
         price.id,
         periodHours,
@@ -202,6 +208,24 @@ export class PriceModule {
       );
     }
     return price;
+  }
+
+  /** This instance pays the network to create the plan of a recurring price. */
+  private async AssertPlanIsPaidFor(
+    platformAccountId: string,
+    settlement: Settlement
+  ): Promise<void> {
+    const reserved = await new FeeSponsorModule(this.db, settlement).Reserve(
+      platformAccountId,
+      await settlement.SubscriptionPlanCost(),
+      settlement.GetPlanOwnerPublicKey()
+    );
+    if (!reserved) {
+      throw AppError.From(
+        ERRORS.RATE_LIMITED,
+        'No recurring price can be created now. Each has a network cost, and either the limit for the day has been reached or the wallet that pays it is out of SOL.'
+      );
+    }
   }
 
   /**

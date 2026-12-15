@@ -34,6 +34,7 @@ jest.mock('../utils/Timestamp', () => {
 });
 
 jest.mock('../modules/AppConfig', () => ({
+  GetDailyFeeLimitLamports: jest.fn(() => 20_000_000),
   GetAppConfig: jest.fn(() => ({
     dashboardUrl: 'http://localhost:4200',
     checkoutUrl: 'http://localhost:4200',
@@ -41,5 +42,6 @@ jest.mock('../modules/AppConfig', () => ({
     livemode: false,
     appSecret: 'test-secret',
   })),
+  GetCheckoutFeePayerSecretKey: jest.fn(() => null),
   IsCheckoutFeeSponsored: jest.fn(() => false),
 }));

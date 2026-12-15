@@ -51,6 +51,7 @@ describe('SimulatedSettlement', () => {
         planPda: 'sim_plan_price_z_1',
         subscriptionPda: 'sim_sub_1',
         amountCents: 2000,
+        OpenReceivingAccount: async () => true,
       })
     ).resolves.toEqual({
       signature: 'sim_collect:Payer111',
