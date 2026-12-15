@@ -2455,11 +2455,10 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
         {
           id: 'invoicing.customer-tax-ids.validation-result-on-the-customer',
           name: 'Validation result on the customer',
-          status: 'partial',
+          status: 'missing',
           needs: ['tax'],
           description:
             'See the result of the check, with the registered name and address, on the customer',
-          note: 'The customer page shows the status, which is always unavailable, since nothing is looked up in a register',
           docs: 'invoicing/customer/tax-ids',
         },
         {

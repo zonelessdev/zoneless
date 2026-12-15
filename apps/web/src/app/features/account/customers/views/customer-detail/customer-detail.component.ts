@@ -24,7 +24,6 @@ import {
   CopyTextComponent,
   PaginatedListComponent,
   PaginatedListColumn,
-  StatusChipComponent,
 } from '../../../../../shared';
 import {
   EventsListComponent,
@@ -57,7 +56,6 @@ import {
     MetadataSectionComponent,
     CopyTextComponent,
     PaginatedListComponent,
-    StatusChipComponent,
   ],
   templateUrl: './customer-detail.component.html',
   styleUrl: './customer-detail.component.scss',

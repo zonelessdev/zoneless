@@ -3110,11 +3110,10 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.tax-ids.validation-result-in-the-dashboard',
           name: 'Validation result in the Dashboard',
-          status: 'partial',
+          status: 'missing',
           needs: ['tax'],
           description:
             "See a tax ID's status and the registered name and address behind it",
-          note: 'The customer page shows the status, which is always unavailable, since nothing is looked up in a register',
           docs: 'billing/customer/tax-ids',
         },
         {
