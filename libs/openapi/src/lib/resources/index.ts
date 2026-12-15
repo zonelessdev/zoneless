@@ -24,6 +24,7 @@ import { SUBSCRIPTION_ITEM_RESOURCE } from './subscriptionItems';
 import { SUBSCRIPTION_RESOURCE } from './subscriptions';
 import { TAX_ID_RESOURCE } from './taxIds';
 import { TOPUP_RESOURCE } from './topups';
+import { TRANSFER_REVERSAL_RESOURCE } from './transferReversals';
 import { TRANSFER_RESOURCE } from './transfers';
 import { WEBHOOK_ENDPOINT_RESOURCE } from './webhookEndpoints';
 
@@ -54,5 +55,6 @@ export const RESOURCES: ApiResource[] = [
   TAX_ID_RESOURCE,
   TOPUP_RESOURCE,
   TRANSFER_RESOURCE,
+  TRANSFER_REVERSAL_RESOURCE,
   WEBHOOK_ENDPOINT_RESOURCE,
 ];

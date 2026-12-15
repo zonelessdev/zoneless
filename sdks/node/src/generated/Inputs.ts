@@ -2098,6 +2098,12 @@ export type CreateTransferInput = {
   transfer_group?: string | undefined;
 };
 
+export type CreateTransferReversalInput = {
+  expand?: string[] | undefined;
+  amount?: number | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
+};
+
 export type CreateWebhookEndpointInput = {
   enabled_events: string[];
   url: string;
@@ -2642,6 +2648,13 @@ export type ListTopUpsInput = {
         lte?: number | undefined;
       }
     | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
+};
+
+export type ListTransferReversalsInput = {
+  expand?: string[] | undefined;
   ending_before?: string | undefined;
   limit?: number | undefined;
   starting_after?: string | undefined;
@@ -4006,6 +4019,11 @@ export type UpdateTopUpInput = {
 export type UpdateTransferInput = {
   expand?: string[] | undefined;
   description?: string | null | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
+};
+
+export type UpdateTransferReversalInput = {
+  expand?: string[] | undefined;
   metadata?: Record<string, string | null> | null | undefined;
 };
 

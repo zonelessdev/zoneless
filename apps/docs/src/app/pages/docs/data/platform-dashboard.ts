@@ -84,6 +84,10 @@ export const PLATFORM_DASHBOARD_PAGE: DocPage = {
               html: true,
             },
             {
+              text: '<strong><a href="/transfer-reversals">Reverse a transfer</a>:</strong> Open a transfer and choose <strong>Reverse transfer</strong> to take back all of it or a part.',
+              html: true,
+            },
+            {
               text: '<strong><a href="/payouts">Create a payout</a>:</strong> Send USDC from that balance to the seller\'s Solana wallet.',
               html: true,
             },

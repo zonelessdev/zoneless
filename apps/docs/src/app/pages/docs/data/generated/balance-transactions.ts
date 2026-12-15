@@ -171,7 +171,7 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                 name: 'reporting_category',
                 type: 'string',
                 description:
-                  'A category that helps you understand balance transactions from an accounting perspective. Common values include <code>transfer</code>, <code>payout</code>, and <code>topup</code>.',
+                  'A category that helps you understand balance transactions from an accounting perspective. Common values include <code>transfer</code>, <code>transfer_reversal</code>, <code>payout</code>, and <code>topup</code>.',
               },
               {
                 name: 'source',
@@ -275,7 +275,8 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   },
                   {
                     value: 'transfer_refund',
-                    description: 'A transfer was refunded.',
+                    description:
+                      'A transfer was reversed, in whole or in part.',
                   },
                 ],
               },

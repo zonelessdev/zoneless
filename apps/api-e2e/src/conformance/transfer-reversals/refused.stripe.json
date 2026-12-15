@@ -1,0 +1,58 @@
+{
+  "checked": "2026-12-15",
+  "hash": "23b61bcf5fab091d",
+  "requests": [
+    { "method": "GET", "path": "/v1/balance", "parameters": [] },
+    { "method": "GET", "path": "/v1/transfers/{}", "parameters": [] },
+    {
+      "method": "GET",
+      "path": "/v1/transfers/{}/reversals",
+      "parameters": ["starting_after"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/transfers/{}/reversals/{}",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/transfers/{}/reversals/trr_missing",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/transfers/tr_missing/reversals",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/transfers/tr_missing/reversals/trr_missing",
+      "parameters": []
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transfers",
+      "parameters": ["amount", "currency", "destination"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transfers/{}/reversals",
+      "parameters": ["amount", "nonsense"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transfers/{}/reversals/trr_missing",
+      "parameters": ["metadata", "metadata.order"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transfers/tr_missing/reversals",
+      "parameters": []
+    },
+    {
+      "method": "POST",
+      "path": "/v1/transfers/tr_missing/reversals/trr_missing",
+      "parameters": ["metadata", "metadata.order"]
+    }
+  ]
+}

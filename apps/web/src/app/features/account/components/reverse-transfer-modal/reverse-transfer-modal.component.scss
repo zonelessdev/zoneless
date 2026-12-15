@@ -1,0 +1,23 @@
+@use '../../../../styles/base.scss' as *;
+@use '../../../../styles/forms.scss' as *;
+@use '../../../../styles/spacing.scss' as *;
+
+.reverse-modal {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing;
+}
+
+.reverse-intro {
+  margin: 0;
+  font-size: $font-size;
+  line-height: 1.5;
+}
+
+.reverse-short {
+  padding: $spacing;
+  border-radius: $border-radius-small;
+  background-color: $darker-background-color;
+  font-size: $font-size;
+  line-height: 1.5;
+}

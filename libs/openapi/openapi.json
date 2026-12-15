@@ -416,6 +416,37 @@
       ]
     },
     {
+      "name": "Transfer Reversals",
+      "description": "A transfer reversal takes back all or part of a [transfer](https://docs.zoneless.com/transfers) you made to a connected account. You can reverse a transfer in parts, until its whole amount has been reversed.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/transfer_reversals"
+      },
+      "x-zoneless-object-name": "Transfer Reversal",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "Balances only:",
+          "text": "The amount moves from the connected account's balance back to yours. No USDC moves on-chain, so there is no transaction to sign and no network fee."
+        },
+        {
+          "variant": "warning",
+          "title": "What you can take back:",
+          "text": "The connected account's available balance must cover the reversal. What it has been paid out to its wallet cannot be reversed."
+        },
+        {
+          "variant": "info",
+          "title": "Refunds:",
+          "text": "Refunding a customer does not reverse the transfers you made from the payment. Reverse each one yourself."
+        },
+        {
+          "variant": "info",
+          "title": "Platform Dashboard:",
+          "text": "Open a transfer on the Transactions page, or on the page of the connected account, to reverse it and to see what has been reversed."
+        }
+      ]
+    },
+    {
       "name": "Webhook Endpoints",
       "description": "You can configure webhook endpoints via the API to be notified about events that happen in your Zoneless platform. When an event occurs (such as a payout completing or an account being updated), Zoneless sends a signed POST request to your configured URL with the event data.\n\nEach webhook endpoint can subscribe to specific event types, or use `['*']` to receive all events. The webhook payload contains the full [Event object](https://docs.zoneless.com/events/object) including the affected resource.",
       "externalDocs": {
@@ -25699,6 +25730,431 @@
         "x-zoneless-docs-url": "https://docs.zoneless.com/transfers/retrieve"
       }
     },
+    "/v1/transfers/{id}/reversals": {
+      "post": {
+        "operationId": "PostTransfersIdReversals",
+        "summary": "Create a transfer reversal",
+        "description": "Reverses a transfer. Give an `amount` to reverse part of it. You can do so more than once, until the whole transfer has been reversed.\n\nThe amount is added to your available balance and taken off the connected account's.",
+        "tags": ["Transfer Reversals"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/transfer_reversals/create"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
+          },
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "A positive integer in cents representing how much of the transfer to reverse. It cannot be more than what is left to reverse. Defaults to all that is left.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "amount": 1500
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Transfer Reversal` object if the reversal succeeded. Raises [an error](https://docs.zoneless.com/errors) if the transfer has already been reversed in full, if the amount is more than what is left of it, or if the connected account's available balance does not cover it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferReversal"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfer-reversals/create"
+      },
+      "get": {
+        "operationId": "GetTransfersIdReversals",
+        "summary": "List all reversals",
+        "description": "Returns a list of the reversals of a transfer, the newest first. The transfer holds the 10 newest in its `reversals` property. Use this endpoint to page through the rest.",
+        "tags": ["Transfer Reversals"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/transfer_reversals/list"
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 3
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` reversals, starting after reversal `starting_after`. Each entry in the array is a separate `Transfer Reversal` object. If there are no more reversals, the array is empty. Raises [an error](https://docs.zoneless.com/errors) if the transfer does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TransferReversal"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfer-reversals/list"
+      }
+    },
+    "/v1/transfers/{transfer}/reversals/{id}": {
+      "post": {
+        "operationId": "PostTransfersTransferReversalsId",
+        "summary": "Update a transfer reversal",
+        "description": "Updates the `metadata` of a reversal. Nothing else of a reversal can be changed.",
+        "tags": ["Transfer Reversals"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/transfer_reversals/update"
+        },
+        "parameters": [
+          {
+            "name": "transfer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "trr_z_5Wd8KnYb3RfQxT7m"
+          },
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "metadata": {
+                  "order_id": "5512"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Transfer Reversal` object if the update succeeded. Raises [an error](https://docs.zoneless.com/errors) if a parameter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferReversal"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfer-reversals/update"
+      },
+      "get": {
+        "operationId": "GetTransfersTransferReversalsId",
+        "summary": "Retrieve a transfer reversal",
+        "description": "Retrieves a reversal of a transfer. The transfer itself holds its 10 newest.",
+        "tags": ["Transfer Reversals"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/transfer_reversals/retrieve"
+        },
+        "parameters": [
+          {
+            "name": "transfer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "trr_z_5Wd8KnYb3RfQxT7m"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "Zoneless-Account",
+            "in": "header",
+            "required": false,
+            "description": "The ID of a connected account. The request is made on behalf of that account.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/StripeAccount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the `Transfer Reversal` object if you give valid IDs. Raises [an error](https://docs.zoneless.com/errors) otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferReversal"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/transfer-reversals/retrieve"
+      }
+    },
     "/v1/webhook_endpoints": {
       "post": {
         "operationId": "PostWebhookEndpoints",
@@ -31793,7 +32249,7 @@
       "post": {
         "operationId": "WebhookTransferReversed",
         "summary": "transfer.reversed",
-        "description": "Occurs whenever a transfer is reversed.",
+        "description": "Occurs whenever a transfer is reversed, in whole or in part.",
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -33119,7 +33575,7 @@
             "type": "integer"
           },
           "reporting_category": {
-            "description": "A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.",
+            "description": "A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `transfer_reversal`, `payout`, and `topup`.",
             "type": "string"
           },
           "source": {
@@ -33195,7 +33651,7 @@
               "transfer": "Funds transferred to an account.",
               "transfer_cancel": "A transfer was canceled.",
               "transfer_failure": "A transfer failed.",
-              "transfer_refund": "A transfer was refunded.",
+              "transfer_refund": "A transfer was reversed, in whole or in part.",
               "payout": "Funds paid out to an external wallet.",
               "payout_cancel": "A payout was canceled.",
               "payout_failure": "A payout failed.",
@@ -46284,7 +46740,7 @@
             }
           },
           "reversals": {
-            "description": "A list of reversals that have been applied to the transfer.\n\n**Note:** Transfer reversals are not currently implemented in Zoneless. This field is included for API compatibility.",
+            "description": "A list of reversals that have been applied to the transfer. It holds the 10 newest, with the newest first.",
             "$ref": "#/components/schemas/TransferReversalsList"
           },
           "reversed": {
@@ -46384,7 +46840,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "description": "Unique identifier for the object.",
+            "description": "Unique identifier for the object. Zoneless transfer reversal IDs are prefixed with `trr_z_`.",
             "type": "string"
           },
           "object": {
@@ -46398,7 +46854,17 @@
           },
           "balance_transaction": {
             "description": "Balance transaction that describes the impact on your account balance.",
-            "type": ["string", "null"]
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created": {
             "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
@@ -46410,7 +46876,7 @@
             "type": "string"
           },
           "destination_payment_refund": {
-            "description": "Linked payment refund for the transfer reversal.",
+            "description": "Linked payment refund for the transfer reversal.\n\n**Note:** A transfer does not create a payment on the connected account, so there is none to refund and this is always `null`.",
             "type": ["string", "null"]
           },
           "metadata": {
@@ -46421,12 +46887,19 @@
             }
           },
           "source_refund": {
-            "description": "ID of the refund responsible for the transfer reversal.",
+            "description": "ID of the refund responsible for the transfer reversal.\n\n**Note:** A refund does not reverse a transfer, so this is always `null`.",
             "type": ["string", "null"]
           },
           "transfer": {
             "description": "ID of the transfer that was reversed.",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Transfer"
+              }
+            ]
           }
         },
         "required": [
@@ -46440,6 +46913,20 @@
           "metadata",
           "source_refund",
           "transfer"
+        ],
+        "examples": [
+          {
+            "id": "trr_z_5Wd8KnYb3RfQxT7m",
+            "object": "transfer_reversal",
+            "amount": 1500,
+            "balance_transaction": "txn_z_5Wd8KnYb3RfQgH2c",
+            "created": 1779213306,
+            "currency": "usdc",
+            "destination_payment_refund": null,
+            "metadata": {},
+            "source_refund": null,
+            "transfer": "tr_z_1MiN3gLkdIwHu7ixNCZvFdgA"
+          }
         ]
       },
       "TransferReversalsList": {

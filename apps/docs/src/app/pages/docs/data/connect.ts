@@ -10,6 +10,7 @@ import { CHARGES_SUBSECTION } from './generated/charges';
 import { CHECKOUT_SESSIONS_SUBSECTION } from './generated/checkout-sessions';
 import { CUSTOMERS_SUBSECTION } from './generated/customers';
 import { TAX_IDS_SUBSECTION } from './generated/tax-ids';
+import { TRANSFER_REVERSALS_SUBSECTION } from './generated/transfer-reversals';
 import { TRANSFERS_SUBSECTION } from './generated/transfers';
 import { TOPUPS_SUBSECTION } from './generated/topups';
 import { PAYOUTS_SUBSECTION } from './generated/payouts';
@@ -84,6 +85,7 @@ export const CONNECT_SECTION: DocSection = {
     PERSONS_SUBSECTION,
     TOPUPS_SUBSECTION,
     TRANSFERS_SUBSECTION,
+    TRANSFER_REVERSALS_SUBSECTION,
   ],
 };
 

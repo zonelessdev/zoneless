@@ -104,6 +104,13 @@ export const ERRORS = {
     code: 'resource_missing',
     pathParam: 'transfer',
   },
+  TRANSFER_REVERSAL_NOT_FOUND: {
+    message: 'Transfer reversal not found',
+    status: 404,
+    type: 'invalid_request_error',
+    code: 'resource_missing',
+    pathParam: 'id',
+  },
   PAYOUT_NOT_FOUND: {
     message: 'Payout not found',
     status: 404,

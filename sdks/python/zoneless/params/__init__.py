@@ -709,6 +709,18 @@ from zoneless.params._transfer_list_params import (
 from zoneless.params._transfer_retrieve_params import (
     TransferRetrieveParams as TransferRetrieveParams,
 )
+from zoneless.params._transfer_reversal_create_params import (
+    TransferReversalCreateParams as TransferReversalCreateParams,
+)
+from zoneless.params._transfer_reversal_list_params import (
+    TransferReversalListParams as TransferReversalListParams,
+)
+from zoneless.params._transfer_reversal_retrieve_params import (
+    TransferReversalRetrieveParams as TransferReversalRetrieveParams,
+)
+from zoneless.params._transfer_reversal_update_params import (
+    TransferReversalUpdateParams as TransferReversalUpdateParams,
+)
 from zoneless.params._transfer_update_params import (
     TransferUpdateParams as TransferUpdateParams,
 )

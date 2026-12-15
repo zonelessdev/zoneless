@@ -3,6 +3,7 @@ import {
   CreateClient,
   CreatePayableAccount,
   CreatePlatform,
+  GetAvailable,
   Platform,
 } from '../support/Api';
 import { API_URL } from '../support/Config';
@@ -59,5 +60,19 @@ describe('A seller signed in from an account link', () => {
 
     const { data } = await platform.api.get(`/accounts/${account}`);
     expect(data.metadata).toEqual({ seller_ref: 'seller_8841' });
+  });
+
+  it('cannot reverse a transfer its account was paid', async () => {
+    await platform.api.post('/test_helpers/treasury/topups', { amount: 1000 });
+    const { data: transfer } = await platform.api.post('/transfers', {
+      amount: 1000,
+      currency: 'usdc',
+      destination: account,
+    });
+
+    await expect(
+      seller.post(`/transfers/${transfer.id}/reversals`)
+    ).rejects.toMatchObject({ response: { status: 403 } });
+    expect(await GetAvailable(platform.api, account)).toBe(1000);
   });
 });

@@ -49,6 +49,10 @@ const LOADS: [string, Load][] = [
   ],
   ['a top-up', (id, owner) => modules.topUpModule.GetOwnedTopUp(id, owner)],
   [
+    'a transfer',
+    (id, platform) => modules.transferModule.GetOwnedTransfer(id, { platform }),
+  ],
+  [
     'a webhook endpoint',
     (id, owner) =>
       modules.webhookEndpointModule.GetOwnedWebhookEndpoint(id, owner),

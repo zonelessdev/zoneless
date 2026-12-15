@@ -119,14 +119,13 @@ export class BalanceTransactionModule {
     // Determine reporting_category from type
     // For most types, reporting_category matches the type
     // Some types map to specific reporting categories
-    let reportingCategory = type;
+    let reportingCategory: string = type;
     if (
-      type === 'transfer' ||
       type === 'transfer_cancel' ||
       type === 'transfer_failure' ||
       type === 'transfer_refund'
     ) {
-      reportingCategory = 'transfer';
+      reportingCategory = 'transfer_reversal';
     } else if (
       type === 'payout' ||
       type === 'payout_cancel' ||

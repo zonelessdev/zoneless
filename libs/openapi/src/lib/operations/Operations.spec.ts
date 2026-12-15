@@ -26,6 +26,7 @@ import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 import { TAX_ID_OPERATIONS } from './taxIds';
 import { TOPUP_OPERATIONS } from './topups';
+import { TRANSFER_REVERSAL_OPERATIONS } from './transferReversals';
 import { TRANSFER_OPERATIONS } from './transfers';
 import { WEBHOOK_ENDPOINT_OPERATIONS } from './webhookEndpoints';
 
@@ -178,6 +179,11 @@ const RESOURCES: {
     routeFile: 'transfers.routes.ts',
     mountPath: '/v1/transfers',
     operations: TRANSFER_OPERATIONS,
+  },
+  {
+    routeFile: 'transferReversals.routes.ts',
+    mountPath: '/v1/transfers',
+    operations: TRANSFER_REVERSAL_OPERATIONS,
   },
   {
     routeFile: 'webhookEndpoints.routes.ts',

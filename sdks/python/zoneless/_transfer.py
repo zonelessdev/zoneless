@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from zoneless._account import Account
     from zoneless._balance_transaction import BalanceTransaction
     from zoneless._charge import Charge
+    from zoneless._transfer_reversal import TransferReversal
 
 
 class Transfer(ZonelessObject):
@@ -68,11 +69,9 @@ class Transfer(ZonelessObject):
     """
     Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
     """
-    reversals: ListObject[ZonelessObject]
+    reversals: ListObject["TransferReversal"]
     """
-    A list of reversals that have been applied to the transfer.
-    
-    **Note:** Transfer reversals are not currently implemented in Zoneless. This field is included for API compatibility.
+    A list of reversals that have been applied to the transfer. It holds the 10 newest, with the newest first.
     """
     reversed: bool
     """

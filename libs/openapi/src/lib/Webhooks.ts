@@ -399,6 +399,6 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   },
   'transfer.reversed': {
     payload: 'Transfer',
-    description: 'Occurs whenever a transfer is reversed.',
+    description: 'Occurs whenever a transfer is reversed, in whole or in part.',
   },
 };

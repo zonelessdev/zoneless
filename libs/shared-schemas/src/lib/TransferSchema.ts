@@ -95,3 +95,51 @@ export const ListTransfersSchema = z.object({
 });
 
 export type ListTransfersInput = z.infer<typeof ListTransfersSchema>;
+
+/**
+ * Schema for creating a transfer reversal. It is strict, so that a parameter
+ * that says which other money to give back, and that nothing acts on, is
+ * refused and not passed over.
+ */
+export const CreateTransferReversalSchema = z
+  .object({
+    amount: z
+      .number()
+      .int('Amount must be an integer (cents)')
+      .positive('Amount must be positive')
+      .optional()
+      .describe(
+        'A positive integer in cents representing how much of the transfer to reverse. It cannot be more than what is left to reverse. Defaults to all that is left.'
+      ),
+    metadata: MetadataSchema,
+    ...ExpandableSchema.shape,
+  })
+  .strict();
+
+export type CreateTransferReversalInput = z.infer<
+  typeof CreateTransferReversalSchema
+>;
+
+/**
+ * Schema for updating a transfer reversal. Only its metadata can be changed.
+ */
+export const UpdateTransferReversalSchema = z.object({
+  metadata: MetadataSchema,
+  ...ExpandableSchema.shape,
+});
+
+export type UpdateTransferReversalInput = z.infer<
+  typeof UpdateTransferReversalSchema
+>;
+
+/**
+ * Schema for listing the reversals of a transfer.
+ */
+export const ListTransferReversalsSchema = z.object({
+  ...PaginationFields,
+  ...ExpandableSchema.shape,
+});
+
+export type ListTransferReversalsInput = z.infer<
+  typeof ListTransferReversalsSchema
+>;

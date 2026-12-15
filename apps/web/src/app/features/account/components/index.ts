@@ -6,3 +6,4 @@ export * from './metadata-edit-modal/metadata-edit-modal.component';
 export * from './metadata-section/metadata-section.component';
 export * from './panel-metadata/panel-metadata.component';
 export * from './platform-signer/platform-signer.component';
+export * from './reverse-transfer-modal/reverse-transfer-modal.component';

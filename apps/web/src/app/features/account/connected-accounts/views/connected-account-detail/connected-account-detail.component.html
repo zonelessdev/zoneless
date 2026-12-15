@@ -243,16 +243,16 @@
       </div>
 
       @if (moneyMovementTab() === 'transfers') {
-      <app-paginated-list
+      <app-transaction-list
         #overviewTransfers
-        endpoint="balance_transactions"
-        [columns]="transferColumns"
+        [transactionColumns]="transferColumns"
         [limit]="5"
         [queryParams]="transferQueryParams"
         [zonelessAccount]="a.id"
         [paginationEnabled]="false"
         [showResultCount]="true"
-      ></app-paginated-list>
+        (transferReversed)="RefreshBalance(a.id)"
+      ></app-transaction-list>
       <button
         type="button"
         class="text-link view-all-link"
@@ -536,14 +536,14 @@
   </div>
 
   @if (paymentsTab() === 'transfers') {
-  <app-paginated-list
+  <app-transaction-list
     #paymentsTransfers
-    endpoint="balance_transactions"
-    [columns]="transferColumns"
+    [transactionColumns]="transferColumns"
     [limit]="20"
     [queryParams]="transferQueryParams"
     [zonelessAccount]="a.id"
-  ></app-paginated-list>
+    (transferReversed)="RefreshBalance(a.id)"
+  ></app-transaction-list>
   } @else {
   <app-paginated-list
     #paymentsPayouts

@@ -1,0 +1,44 @@
+<app-modal
+  [isOpen]="dialog().open()"
+  title="Reverse transfer"
+  [submitLabel]="dialog().submitLabel()"
+  [loading]="dialog().loading()"
+  [submitDisabled]="!dialog().canSubmit()"
+  [error]="dialog().error()"
+  (submitted)="dialog().Confirm()"
+  (closed)="dialog().Close()"
+>
+  <div class="reverse-modal">
+    <p class="reverse-intro">
+      The amount moves from the connected account's balance back to your
+      platform balance. Nothing is sent on-chain, so there is nothing to sign.
+    </p>
+
+    <div class="field">
+      <div class="field-title">Amount</div>
+      <div class="amount-input-row">
+        <span class="amount-prefix">$</span>
+        <input
+          type="text"
+          inputmode="decimal"
+          class="text-input amount-input"
+          aria-label="Amount to reverse"
+          placeholder="0.00"
+          [value]="dialog().amount()"
+          (input)="OnAmountInput($event)"
+          [disabled]="dialog().loading()"
+        />
+      </div>
+      <div class="field-help">
+        Up to {{ dialog().left() | money }} can be reversed.
+      </div>
+    </div>
+
+    @if (dialog().isShort()) {
+    <div class="reverse-short" role="status">
+      The connected account has {{ dialog().available() | money }} available,
+      and a reversal cannot take more than that.
+    </div>
+    }
+  </div>
+</app-modal>

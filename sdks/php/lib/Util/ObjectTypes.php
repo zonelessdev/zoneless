@@ -42,6 +42,7 @@ class ObjectTypes
         'tax_id' => \Zoneless\TaxId::class,
         'topup' => \Zoneless\Topup::class,
         'transfer' => \Zoneless\Transfer::class,
+        'transfer_reversal' => \Zoneless\TransferReversal::class,
         'wallet' => \Zoneless\ExternalWallet::class,
         'webhook_endpoint' => \Zoneless\WebhookEndpoint::class,
     ];

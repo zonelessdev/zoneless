@@ -41,7 +41,13 @@ import { EventService } from './EventService';
 import { ExternalWalletModule } from './ExternalWallet';
 import { PaymentIntentModule } from './PaymentIntent';
 import { OwnedByPlatform } from './PlatformAccess';
-import { ExpandableId, IdOf, MergeMetadata, ValidateUpdate } from './Util';
+import {
+  ExpandableId,
+  IdOf,
+  MergeMetadata,
+  Usdc,
+  ValidateUpdate,
+} from './Util';
 import { GetSettlement, Settlement } from './chains/Settlement';
 import { SolanaExplorerUrl, TransferRecipient } from './chains/Solana';
 
@@ -50,8 +56,6 @@ const REFUNDS_ON_A_CHARGE = 10;
 
 const InvalidRequest = (message: string): AppError =>
   AppError.From(ERRORS.INVALID_REQUEST, message);
-
-const Usdc = (cents: number): string => `${(cents / 100).toFixed(2)} USDC`;
 
 /** What a refund becomes, or null to leave it as it is. */
 type UpdateOf = (

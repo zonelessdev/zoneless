@@ -12,7 +12,7 @@ export type TransferSourceType = 'card' | 'fpx' | 'bank_account' | 'wallet';
  * Transfer Reversal object - represents a reversal of a transfer.
  */
 export interface TransferReversal {
-  /** Unique identifier for the object. */
+  /** Unique identifier for the object. Zoneless transfer reversal IDs are prefixed with `trr_z_`. */
   id: string;
 
   /** String representing the object's type. */
@@ -25,7 +25,7 @@ export interface TransferReversal {
   amount: number;
 
   /** Balance transaction that describes the impact on your account balance. */
-  balance_transaction: string | null;
+  balance_transaction: string | BalanceTransaction | null;
 
   /**
    * Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -36,17 +36,23 @@ export interface TransferReversal {
   /** Three-letter ISO currency code, in lowercase. */
   currency: string;
 
-  /** Linked payment refund for the transfer reversal. */
+  /**
+   * Linked payment refund for the transfer reversal.
+   * @remarks **Note:** A transfer does not create a payment on the connected account, so there is none to refund and this is always `null`.
+   */
   destination_payment_refund: string | null;
 
   /** Set of key-value pairs for storing additional information. */
   metadata: Record<string, string>;
 
-  /** ID of the refund responsible for the transfer reversal. */
+  /**
+   * ID of the refund responsible for the transfer reversal.
+   * @remarks **Note:** A refund does not reverse a transfer, so this is always `null`.
+   */
   source_refund: string | null;
 
   /** ID of the transfer that was reversed. */
-  transfer: string;
+  transfer: string | Transfer;
 }
 
 /**
@@ -123,8 +129,7 @@ export interface Transfer {
   metadata: Record<string, string>;
 
   /**
-   * A list of reversals that have been applied to the transfer.
-   * @remarks **Note:** Transfer reversals are not currently implemented in Zoneless. This field is included for API compatibility.
+   * A list of reversals that have been applied to the transfer. It holds the 10 newest, with the newest first.
    */
   reversals: TransferReversalsList;
 

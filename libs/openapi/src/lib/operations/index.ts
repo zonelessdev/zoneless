@@ -24,6 +24,7 @@ import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 import { TAX_ID_OPERATIONS } from './taxIds';
 import { TOPUP_OPERATIONS } from './topups';
+import { TRANSFER_REVERSAL_OPERATIONS } from './transferReversals';
 import { TRANSFER_OPERATIONS } from './transfers';
 import { WEBHOOK_ENDPOINT_OPERATIONS } from './webhookEndpoints';
 
@@ -69,5 +70,6 @@ export const OPERATIONS: ApiOperation[] = [
   ...TAX_ID_OPERATIONS,
   ...TOPUP_OPERATIONS,
   ...TRANSFER_OPERATIONS,
+  ...TRANSFER_REVERSAL_OPERATIONS,
   ...WEBHOOK_ENDPOINT_OPERATIONS,
 ].map(WithExpand);

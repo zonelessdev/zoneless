@@ -40,6 +40,10 @@ describe('BuildSdkServices', () => {
     ['a resource named in two words', 'invoice_items.list'],
     ['a namespace', 'checkout.sessions.create'],
     ['a resource below another', 'accounts.persons.update'],
+    [
+      'a resource below another that its paths name in two ways',
+      'transfers.reversals.create',
+    ],
     ['a list below an item', 'payment_links.line_items.list'],
     [
       'a list below an item in a namespace',

@@ -60,6 +60,8 @@ const STATUS_CHIP_MAP: Record<string, ChipType> = {
   // Grey - Neutral states
   refunded: 'grey',
   partial_refund: 'grey',
+  reversed: 'grey',
+  partially_reversed: 'grey',
   cancelled: 'grey',
   canceled: 'grey',
   incomplete: 'grey',
@@ -91,6 +93,7 @@ export class StatusChipComponent {
     const labels: Record<string, string> = {
       in_review: 'In review',
       partial_refund: 'Partial refund',
+      partially_reversed: 'Partially reversed',
       refund_pending: 'Refund pending',
     };
     if (labels[key]) return labels[key];

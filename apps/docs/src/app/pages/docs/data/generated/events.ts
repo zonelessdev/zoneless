@@ -914,7 +914,7 @@ export const EVENTS_PAGES: DocPage[] = [
                 name: 'transfer.reversed',
                 type: 'Transfer',
                 description:
-                  'Occurs whenever a transfer is reversed. <code>data.object</code> is a <a href="/transfers/object">Transfer</a>.',
+                  'Occurs whenever a transfer is reversed, in whole or in part. <code>data.object</code> is a <a href="/transfers/object">Transfer</a>.',
               },
             ],
           },

@@ -64,7 +64,8 @@ export const TRANSFERS_PAGES: DocPage[] = [
       {
         name: 'transfer.reversed',
         type: 'event',
-        description: 'Occurs whenever a transfer is reversed.',
+        description:
+          'Occurs whenever a transfer is reversed, in whole or in part.',
       },
     ],
     sections: [
@@ -171,9 +172,7 @@ export const TRANSFERS_PAGES: DocPage[] = [
                 name: 'reversals',
                 type: 'object',
                 description:
-                  'A list of reversals that have been applied to the transfer.',
-                enumNote:
-                  '<strong>Note:</strong> Transfer reversals are not currently implemented in Zoneless. This field is included for API compatibility.',
+                  'A list of reversals that have been applied to the transfer. It holds the 10 newest, with the newest first.',
                 children: [
                   {
                     name: 'object',
@@ -185,67 +184,8 @@ export const TRANSFERS_PAGES: DocPage[] = [
                     name: 'data',
                     type: 'array of objects',
                     description: 'Details about each reversal.',
-                    children: [
-                      {
-                        name: 'id',
-                        type: 'string',
-                        description: 'Unique identifier for the object.',
-                      },
-                      {
-                        name: 'object',
-                        type: 'string',
-                        description: "String representing the object's type.",
-                      },
-                      {
-                        name: 'amount',
-                        type: 'integer',
-                        description: 'Amount reversed, in cents.',
-                      },
-                      {
-                        name: 'balance_transaction',
-                        type: 'string',
-                        description:
-                          'Balance transaction that describes the impact on your account balance.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'created',
-                        type: 'timestamp',
-                        description:
-                          'Time at which the object was created. Measured in seconds since the Unix epoch.',
-                      },
-                      {
-                        name: 'currency',
-                        type: 'string',
-                        description:
-                          'Three-letter ISO currency code, in lowercase.',
-                      },
-                      {
-                        name: 'destination_payment_refund',
-                        type: 'string',
-                        description:
-                          'Linked payment refund for the transfer reversal.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'metadata',
-                        type: 'object',
-                        description:
-                          'Set of key-value pairs for storing additional information.',
-                      },
-                      {
-                        name: 'source_refund',
-                        type: 'string',
-                        description:
-                          'ID of the refund responsible for the transfer reversal.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'transfer',
-                        type: 'string',
-                        description: 'ID of the transfer that was reversed.',
-                      },
-                    ],
+                    enumNote:
+                      'See the <a href="/transfer-reversals/object">Transfer Reversal object</a>.',
                   },
                   {
                     name: 'has_more',

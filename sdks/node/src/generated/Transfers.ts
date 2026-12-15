@@ -1,15 +1,18 @@
 // File generated from the OpenAPI spec. Do not edit.
 // Run `npx nx run node-sdk:generate` after the spec changes.
 
-import type { Transfer } from '@zoneless/shared-types';
+import type { Transfer, TransferReversal } from '@zoneless/shared-types';
 import type { RequestExtraOptions } from '../HttpClient';
 import type { ApiListPromise } from '../ListPromise';
 import { BaseResource } from '../resources/Base';
 import type {
   CreateTransferInput,
+  CreateTransferReversalInput,
   ExpandableInput,
+  ListTransferReversalsInput,
   ListTransfersInput,
   UpdateTransferInput,
+  UpdateTransferReversalInput,
 } from './Inputs';
 
 export class Transfers extends BaseResource {
@@ -78,5 +81,118 @@ export class Transfers extends BaseResource {
     options?: RequestExtraOptions
   ): Promise<Transfer> {
     return this.Send<Transfer>('GET', `/transfers/${id}`, params, options);
+  }
+
+  /**
+   * Reverses a transfer. Give an `amount` to reverse part of it. You can do so more than once, until the whole transfer has been reversed.
+   *
+   * @see https://docs.zoneless.com/transfer-reversals/create
+   */
+  createReversal(
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal>;
+  createReversal(
+    id: string,
+    params?: CreateTransferReversalInput,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal>;
+  createReversal(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal> {
+    return this.Send<TransferReversal>(
+      'POST',
+      `/transfers/${id}/reversals`,
+      params,
+      options
+    );
+  }
+
+  /**
+   * Returns a list of the reversals of a transfer, the newest first. The transfer holds the 10 newest in its `reversals` property. Use this endpoint to page through the rest.
+   *
+   * @see https://docs.zoneless.com/transfer-reversals/list
+   */
+  listReversals(
+    id: string,
+    options?: RequestExtraOptions
+  ): ApiListPromise<TransferReversal>;
+  listReversals(
+    id: string,
+    params?: ListTransferReversalsInput,
+    options?: RequestExtraOptions
+  ): ApiListPromise<TransferReversal>;
+  listReversals(
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): ApiListPromise<TransferReversal> {
+    return this.SendList<TransferReversal>(
+      `/transfers/${id}/reversals`,
+      params,
+      options
+    );
+  }
+
+  /**
+   * Updates the `metadata` of a reversal. Nothing else of a reversal can be changed.
+   *
+   * @see https://docs.zoneless.com/transfer-reversals/update
+   */
+  updateReversal(
+    transfer: string,
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal>;
+  updateReversal(
+    transfer: string,
+    id: string,
+    params?: UpdateTransferReversalInput,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal>;
+  updateReversal(
+    transfer: string,
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal> {
+    return this.Send<TransferReversal>(
+      'POST',
+      `/transfers/${transfer}/reversals/${id}`,
+      params,
+      options
+    );
+  }
+
+  /**
+   * Retrieves a reversal of a transfer. The transfer itself holds its 10 newest.
+   *
+   * @see https://docs.zoneless.com/transfer-reversals/retrieve
+   */
+  retrieveReversal(
+    transfer: string,
+    id: string,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal>;
+  retrieveReversal(
+    transfer: string,
+    id: string,
+    params?: ExpandableInput,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal>;
+  retrieveReversal(
+    transfer: string,
+    id: string,
+    params?: object,
+    options?: RequestExtraOptions
+  ): Promise<TransferReversal> {
+    return this.Send<TransferReversal>(
+      'GET',
+      `/transfers/${transfer}/reversals/${id}`,
+      params,
+      options
+    );
   }
 }
