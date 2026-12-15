@@ -43,5 +43,6 @@ jest.mock('../modules/AppConfig', () => ({
     appSecret: 'test-secret',
   })),
   GetCheckoutFeePayerSecretKey: jest.fn(() => null),
+  IsOperatorMode: jest.fn(() => false),
   IsCheckoutFeeSponsored: jest.fn(() => false),
 }));

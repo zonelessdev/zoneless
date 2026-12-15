@@ -26,6 +26,7 @@ import type { SubscriptionModule } from './Subscription';
 import type { PaymentIntentModule } from './PaymentIntent';
 import type { ChargeModule } from './Charge';
 import type { PaymentLinkModule } from './PaymentLink';
+import { AssertTakesPayments } from './PlatformAccess';
 import { ExpandableId, IdOf } from './Util';
 import { FeeSponsorModule } from './FeeSponsor';
 import {
@@ -226,6 +227,7 @@ export class CheckoutPaymentModule {
   ): Promise<CheckoutSession> {
     const session = await this.GetSessionOrThrow(urlSlug);
     this.AssertSessionPayable(session);
+    await this.AssertMerchantTakesPayments(session);
     if (session.mode !== 'payment' || !session.allow_promotion_codes) {
       throw AppError.From(
         ERRORS.INVALID_REQUEST,
@@ -365,6 +367,7 @@ export class CheckoutPaymentModule {
   ): Promise<PreparedCheckoutPayment> {
     const session = await this.GetSessionOrThrow(urlSlug);
     this.AssertSessionPayable(session);
+    await this.AssertMerchantTakesPayments(session);
     if (!payerWallet && !IsFree(session)) {
       throw AppError.From(ERRORS.INVALID_REQUEST, 'payer_wallet is required');
     }
@@ -629,6 +632,7 @@ export class CheckoutPaymentModule {
     }
 
     if (IsFree(session) && !signature && !options?.signed_transaction) {
+      await this.AssertMerchantTakesPayments(session);
       return this.CompleteFreeOrder(session);
     }
 
@@ -1430,6 +1434,18 @@ export class CheckoutPaymentModule {
     }
 
     return merchantWallet;
+  }
+
+  /**
+   * Refuses to start a payment to a platform that its operator has disabled.
+   * One that was signed before is still confirmed: the buyer has paid it.
+   */
+  private async AssertMerchantTakesPayments(
+    session: CheckoutSession
+  ): Promise<void> {
+    AssertTakesPayments(
+      await this.accountModule.GetAccount(session.platform_account)
+    );
   }
 
   /**

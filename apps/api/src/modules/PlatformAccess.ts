@@ -12,7 +12,8 @@
 
 import { Account as AccountType } from '@zoneless/shared-types';
 import { AppError } from '../utils/AppError';
-import type { ErrorDefinition } from '../utils/Errors';
+import { ERRORS, type ErrorDefinition } from '../utils/Errors';
+import { IsOperatorMode } from './AppConfig';
 
 /**
  * Determines if an account is a platform (root account).
@@ -23,6 +24,21 @@ import type { ErrorDefinition } from '../utils/Errors';
  */
 export function IsPlatformAccount(account: AccountType): boolean {
   return account.platform_account === account.id;
+}
+
+/** Whether the operator of a managed instance has disabled a platform. */
+export function IsDisabledPlatform(platform: AccountType | null): boolean {
+  return IsOperatorMode() && platform?.managed?.disabled === true;
+}
+
+/** Refuses a payment that a buyer would make to a disabled platform. */
+export function AssertTakesPayments(platform: AccountType | null): void {
+  if (IsDisabledPlatform(platform)) {
+    throw AppError.From(
+      ERRORS.ACCOUNT_DISABLED,
+      'This merchant cannot take payments at the moment. Contact them for help.'
+    );
+  }
 }
 
 /**

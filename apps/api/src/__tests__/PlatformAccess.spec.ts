@@ -1,4 +1,6 @@
+import { IsOperatorMode } from '../modules/AppConfig';
 import {
+  IsDisabledPlatform,
   IsPlatformAccount,
   GetPlatformAccountId,
   CanAccessAccount,
@@ -27,6 +29,26 @@ function MakeAccount(id: string, platformAccount: string): Account {
 }
 
 describe('PlatformAccess', () => {
+  describe('IsDisabledPlatform', () => {
+    const disabled = {
+      ...MakeAccount('acct_z_1', 'acct_z_1'),
+      managed: { disabled: true },
+    } as Account;
+
+    it.each([
+      ['a platform its operator has disabled', true, disabled, true],
+      ['one that is not disabled', true, MakeAccount('a', 'a'), false],
+      ['an account that is missing', true, null, false],
+      ['any platform of an instance with no operator', false, disabled, false],
+    ])(
+      'should say whether it is disabled: %s',
+      (_case, operatorMode, platform, expected) => {
+        jest.mocked(IsOperatorMode).mockReturnValueOnce(operatorMode);
+        expect(IsDisabledPlatform(platform)).toBe(expected);
+      }
+    );
+  });
+
   describe('IsPlatformAccount', () => {
     it('should return true for a self-referential platform account', () => {
       const platform = MakeAccount('acct_z_1', 'acct_z_1');

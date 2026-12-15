@@ -12,7 +12,7 @@ import { EventService } from '../modules/EventService';
 import { ExternalWalletModule } from '../modules/ExternalWallet';
 import { PaymentIntentModule } from '../modules/PaymentIntent';
 import { ProductModule } from '../modules/Product';
-import { IsCheckoutFeeSponsored } from '../modules/AppConfig';
+import { IsCheckoutFeeSponsored, IsOperatorMode } from '../modules/AppConfig';
 import { Solana } from '../modules/chains/Solana';
 import {
   CheckoutSession,
@@ -263,6 +263,8 @@ describe('CheckoutPaymentModule', () => {
         .mockResolvedValue(session);
       mockDb.Get = jest
         .fn()
+        // The account of the platform.
+        .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(paymentIntent)
         .mockResolvedValueOnce(paymentIntent)
         .mockResolvedValueOnce(requiresConfirmation);
@@ -401,6 +403,66 @@ describe('CheckoutPaymentModule', () => {
       expect(mockSolana.BuildSubscribeTransaction).not.toHaveBeenCalled();
       expect(result.unsigned_transaction).toBe('unsigned_init_base64');
       expect(result.subscription_step).toBe('init_authority');
+    });
+  });
+
+  describe('a platform that its operator has disabled', () => {
+    const REFUSAL = 'This merchant cannot take payments at the moment';
+
+    function OpenDisabled(overrides: Partial<CheckoutSession> = {}) {
+      const session = BuildOpenSession(overrides);
+      jest.mocked(IsOperatorMode).mockReturnValue(true);
+      jest
+        .spyOn(checkoutSessionModule, 'GetCheckoutSessionByUrlSlug')
+        .mockResolvedValue(session);
+      mockDb.Get = jest
+        .fn()
+        .mockImplementation(async (collection: string) =>
+          collection === 'Accounts'
+            ? { managed: { disabled: true } }
+            : BuildPaymentIntent('processing')
+        );
+      return session;
+    }
+
+    afterEach(() => {
+      jest.mocked(IsOperatorMode).mockReturnValue(false);
+    });
+
+    it('should be given no payment to sign for', async () => {
+      const session = OpenDisabled();
+
+      await expect(
+        module.PreparePayment(session.url_slug, 'PayerWallet111', {
+          email: 'buyer@example.com',
+        })
+      ).rejects.toThrow(REFUSAL);
+      expect(mockSolana.BuildCheckoutPaymentTransaction).not.toHaveBeenCalled();
+    });
+
+    it('should have no promotion code applied', async () => {
+      const session = OpenDisabled({ allow_promotion_codes: true });
+
+      await expect(
+        module.ApplyPromotionCode(session.url_slug, 'SAVE10')
+      ).rejects.toThrow(REFUSAL);
+    });
+
+    it('should complete no order that is free', async () => {
+      const session = OpenDisabled({ amount_total: 0 });
+
+      await expect(
+        module.ConfirmPayment(session.url_slug, undefined)
+      ).rejects.toThrow(REFUSAL);
+    });
+
+    it('should still have a payment confirmed that the buyer has made', async () => {
+      const session = OpenDisabled();
+      mockSolana.VerifyCheckoutPayment.mockRejectedValue(new Error('reached'));
+
+      await expect(
+        module.ConfirmPayment(session.url_slug, 'sig_abc')
+      ).rejects.toThrow('reached');
     });
   });
 

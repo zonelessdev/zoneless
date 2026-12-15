@@ -10,6 +10,7 @@ import {
 import { EventService } from '../modules/EventService';
 import { PriceModule } from '../modules/Price';
 import { ProductModule } from '../modules/Product';
+import { IsOperatorMode } from '../modules/AppConfig';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
 import { ListHelper } from '../utils/ListHelper';
 import { CreateMockDatabase, ResetIdCounter, GetFixedTimestamp } from './Setup';
@@ -22,6 +23,7 @@ jest.mock('../modules/AppConfig', () => ({
     livemode: false,
     appSecret: 'test-secret',
   })),
+  IsOperatorMode: jest.fn(() => false),
 }));
 
 function BuildPrice(overrides: Partial<Price> = {}): Price {
@@ -458,6 +460,19 @@ describe('PaymentLinkModule', () => {
         { payment_link: existing.id }
       );
       expect(session.payment_link).toBe('plink_z_1');
+    });
+
+    it('should open no checkout for a platform its operator has disabled', async () => {
+      jest.mocked(IsOperatorMode).mockReturnValueOnce(true);
+      mockDb.FindCustom = jest.fn().mockResolvedValue([BuildPaymentLink()]);
+      mockDb.Get = jest.fn().mockResolvedValue({ managed: { disabled: true } });
+
+      await expect(module.OpenPaymentLink('test_slug_plink')).rejects.toThrow(
+        'cannot take payments'
+      );
+      expect(
+        checkoutSessionModule.CreateCheckoutSession
+      ).not.toHaveBeenCalled();
     });
 
     it('should reject inactive payment links', async () => {
