@@ -1,0 +1,12 @@
+{
+  "checked": "2026-12-15",
+  "hash": "8e80a0a4825d54e3",
+  "requests": [
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/subscriptions",
+      "parameters": ["customer", "items", "items[]", "items[].price"]
+    }
+  ]
+}

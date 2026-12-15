@@ -7,12 +7,7 @@ import {
   FORM_CONTENT_TYPE,
   UnsetEmptyValues,
 } from '../utils/FormBody';
-
-/** The name of a parameter as a form writes it: `shipping[address][line1]`. */
-function ParameterName(path: PropertyKey[]): string {
-  const [first, ...rest] = path.map(String);
-  return first + rest.map((part) => `[${part}]`).join('');
-}
+import { ParameterName } from '../utils/ParameterName';
 
 function ValueAt(body: unknown, path: PropertyKey[]): unknown {
   return path.reduce<unknown>(

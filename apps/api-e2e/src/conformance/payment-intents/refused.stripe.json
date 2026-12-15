@@ -1,0 +1,7 @@
+{
+  "checked": "2026-12-15",
+  "hash": "0a95708ba326435f",
+  "requests": [
+    { "method": "GET", "path": "/v1/payment_intents/{}", "parameters": [] }
+  ]
+}

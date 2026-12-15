@@ -292,7 +292,8 @@ export class SubscriptionModule {
     return OwnedByPlatform(
       await this.GetSubscription(id),
       platformAccountId,
-      ERRORS.SUBSCRIPTION_NOT_FOUND
+      ERRORS.SUBSCRIPTION_NOT_FOUND,
+      id
     );
   }
 

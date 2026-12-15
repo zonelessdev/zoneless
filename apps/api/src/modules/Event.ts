@@ -210,7 +210,8 @@ export class EventModule {
     return OwnedByPlatform(
       await this.GetEvent(eventId),
       platformAccountId,
-      ERRORS.EVENT_NOT_FOUND
+      ERRORS.EVENT_NOT_FOUND,
+      eventId
     );
   }
 

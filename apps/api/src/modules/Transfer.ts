@@ -186,8 +186,9 @@ export class TransferModule {
   ): Promise<void> {
     const charge = await this.db.Get<ChargeType>('Charges', chargeId, session);
     if (!charge || charge.platform_account !== platformAccountId) {
-      throw AppError.From(
+      throw AppError.Missing(
         ERRORS.CHARGE_NOT_FOUND,
+        chargeId,
         `No such charge: '${chargeId}'`
       );
     }
@@ -234,8 +235,9 @@ export class TransferModule {
       destination
     );
     if (!destinationAccountData) {
-      throw AppError.From(
+      throw AppError.Missing(
         ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        destination,
         `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${destination}'`
       );
     }

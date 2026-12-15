@@ -154,7 +154,8 @@ export class ApiKeyModule {
     return OwnedByAccount(
       await this.GetApiKey(id),
       accountId,
-      ERRORS.API_KEY_NOT_FOUND
+      ERRORS.API_KEY_NOT_FOUND,
+      id
     );
   }
 

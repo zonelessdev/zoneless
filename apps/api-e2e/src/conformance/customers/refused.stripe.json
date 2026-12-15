@@ -1,7 +1,12 @@
 {
-  "checked": "2026-12-11",
-  "hash": "725a1618bc62e7a4",
+  "checked": "2026-12-15",
+  "hash": "d9142d609c641bdc",
   "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/customers",
+      "parameters": ["starting_after"]
+    },
     { "method": "GET", "path": "/v1/customers/{}", "parameters": [] },
     {
       "method": "POST",

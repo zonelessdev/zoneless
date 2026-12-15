@@ -383,7 +383,8 @@ export class PaymentLinkModule {
     return OwnedByPlatform(
       await this.GetPaymentLink(id),
       platformAccountId,
-      ERRORS.PAYMENT_LINK_NOT_FOUND
+      ERRORS.PAYMENT_LINK_NOT_FOUND,
+      id
     );
   }
 

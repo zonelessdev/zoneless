@@ -10,6 +10,8 @@ export interface ErrorDefinition {
   type: ApiErrorType;
   /** A short name for what went wrong: Stripe's, where Stripe has one. */
   code?: string;
+  /** What the ID in the path of a request is called, for an object that is not found. */
+  pathParam?: string;
 }
 
 export const ERRORS = {
@@ -86,30 +88,35 @@ export const ERRORS = {
     message: 'No such connected account',
     status: 404,
     type: 'invalid_request_error',
+    code: 'resource_missing',
   },
   PERSON_NOT_FOUND: {
     message: 'Person not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'person',
   },
   TRANSFER_NOT_FOUND: {
     message: 'Transfer not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'transfer',
   },
   PAYOUT_NOT_FOUND: {
     message: 'Payout not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'payout',
   },
   EXTERNAL_WALLET_NOT_FOUND: {
     message: 'External wallet not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   BALANCE_NOT_FOUND: {
     message: 'Balance not found',
@@ -122,30 +129,35 @@ export const ERRORS = {
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   TOPUP_NOT_FOUND: {
     message: 'Top-up not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'topup',
   },
   WEBHOOK_ENDPOINT_NOT_FOUND: {
     message: 'Webhook endpoint not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'webhook_endpoint',
   },
   API_KEY_NOT_FOUND: {
     message: 'API key not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   EVENT_NOT_FOUND: {
     message: 'Event not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   ROUTE_NOT_FOUND: {
     message: 'Route not found',
@@ -157,36 +169,42 @@ export const ERRORS = {
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   PRICE_NOT_FOUND: {
     message: 'Price not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'price',
   },
   CUSTOMER_NOT_FOUND: {
     message: 'Customer not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   CHECKOUT_SESSION_NOT_FOUND: {
     message: 'Checkout session not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'session',
   },
   PAYMENT_INTENT_NOT_FOUND: {
     message: 'Payment intent not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'intent',
   },
   PAYMENT_LINK_NOT_FOUND: {
     message: 'Payment link not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'payment_link',
   },
   PAYMENT_LINK_INACTIVE: {
     message: 'This payment link has been deactivated',
@@ -198,24 +216,28 @@ export const ERRORS = {
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   INVOICE_ITEM_NOT_FOUND: {
     message: 'Invoice item not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   INVOICE_NOT_FOUND: {
     message: 'Invoice not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'invoice',
   },
   SUBSCRIPTION_NOT_FOUND: {
     message: 'Subscription not found',
     status: 404,
     type: 'invalid_request_error',
     code: 'resource_missing',
+    pathParam: 'id',
   },
   SUBSCRIPTION_ITEM_NOT_FOUND: {
     message: 'Subscription item not found',

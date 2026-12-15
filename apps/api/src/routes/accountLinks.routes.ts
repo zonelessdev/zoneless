@@ -26,7 +26,8 @@ router.post(
     OwnedByPlatform(
       await accountModule.GetAccount(account),
       platformAccountId,
-      ERRORS.NO_SUCH_CONNECTED_ACCOUNT
+      ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+      account
     );
 
     Logger.info('Creating account link', {

@@ -36,7 +36,7 @@ async function GetOwnedSubscriptionItem(
   );
 
   if (!subscriptionItem) {
-    throw AppError.From(ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND);
+    throw AppError.Missing(ERRORS.SUBSCRIPTION_ITEM_NOT_FOUND, id);
   }
 
   return subscriptionItem;

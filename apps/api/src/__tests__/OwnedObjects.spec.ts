@@ -80,6 +80,7 @@ describe('Loading an object for its owner', () => {
     async (_what, Load) => {
       await expect(Load('obj_1', 'acct_other')).rejects.toMatchObject({
         statusCode: 404,
+        missing: { id: 'obj_1' },
       });
     }
   );
@@ -90,6 +91,7 @@ describe('Loading an object for its owner', () => {
       jest.spyOn(db, 'Get').mockResolvedValue(null);
       await expect(Load('obj_1', 'acct_owner')).rejects.toMatchObject({
         statusCode: 404,
+        missing: { id: 'obj_1' },
       });
     }
   );

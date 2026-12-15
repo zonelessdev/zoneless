@@ -364,7 +364,8 @@ export class TopUpModule {
     return OwnedByAccount(
       await this.GetTopUp(topUpId),
       accountId,
-      ERRORS.TOPUP_NOT_FOUND
+      ERRORS.TOPUP_NOT_FOUND,
+      topUpId
     );
   }
 

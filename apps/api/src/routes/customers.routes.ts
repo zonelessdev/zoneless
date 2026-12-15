@@ -97,12 +97,12 @@ router.get(
         res.json(deleted);
         return;
       }
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
+      throw AppError.Missing(ERRORS.CUSTOMER_NOT_FOUND, id);
     }
 
     // Verify the API key belongs to this platform
     if (customer.platform_account !== platformAccountId) {
-      throw AppError.From(ERRORS.CUSTOMER_NOT_FOUND);
+      throw AppError.Missing(ERRORS.CUSTOMER_NOT_FOUND, id);
     }
 
     res.json(customer);

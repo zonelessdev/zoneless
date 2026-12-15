@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { ErrorHandler } from '../middleware/ErrorHandler';
+import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
 
 function Respond(err: unknown): Response {
@@ -57,5 +58,54 @@ describe('ErrorHandler', () => {
     );
 
     expect(res.status).toHaveBeenCalledWith(500);
+  });
+});
+
+describe('The parameter ErrorHandler says named a missing object', () => {
+  const ParamOf = (
+    error: AppError,
+    request: { path?: string; body?: object; query?: object }
+  ) => {
+    const json = jest.fn();
+    const res = { status: jest.fn().mockReturnThis(), json };
+    const req = { path: '/v1/prices', headers: {}, query: {}, ...request };
+    ErrorHandler(
+      error,
+      req as unknown as Request,
+      res as unknown as Response,
+      jest.fn()
+    );
+    return json.mock.calls[0][0].error.param;
+  };
+  const price = AppError.Missing(ERRORS.PRICE_NOT_FOUND, 'price_1');
+
+  it('is what the ID in the path is called', () => {
+    expect(ParamOf(price, { path: '/v1/prices/price_1' })).toBe('price');
+  });
+
+  it('is written as a form writes it when it is inside another', () => {
+    const body = { line_items: [{ quantity: 1 }, { price: 'price_1' }] };
+
+    expect(ParamOf(price, { body })).toBe('line_items[1][price]');
+  });
+
+  it('is read from the query', () => {
+    expect(ParamOf(price, { query: { price: 'price_1' } })).toBe('price');
+  });
+
+  it('is not a key of the metadata that holds the same ID', () => {
+    const body = { metadata: { ref: 'price_1' }, default_price: 'price_1' };
+
+    expect(ParamOf(price, { body })).toBe('default_price');
+  });
+
+  it('is left out for an object the request did not name', () => {
+    expect(ParamOf(price, { body: { quantity: 1 } })).toBeUndefined();
+  });
+
+  it('is left out for an error that is not about a missing object', () => {
+    const error = AppError.From(ERRORS.INVALID_REQUEST);
+
+    expect(ParamOf(error, { body: { price: 'price_1' } })).toBeUndefined();
   });
 });
