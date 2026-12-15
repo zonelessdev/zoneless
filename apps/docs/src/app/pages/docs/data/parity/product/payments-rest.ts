@@ -22,10 +22,10 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.payments-list-and-detail.plain-payment-statuses',
           name: 'Plain payment statuses',
           status: 'partial',
-          needs: ['dashboard-crud', 'refunds'],
+          needs: ['dashboard-crud'],
           description:
             'Read a simple status on each payment instead of the raw API state',
-          note: 'Rows show Succeeded, Incomplete or Canceled; no Pending, Failed, Uncaptured or refunded labels',
+          note: 'Rows show Succeeded, Incomplete, Canceled, Refunded, Partial refund or Refund pending; no Pending, Failed or Uncaptured labels',
           docs: 'payments/payment-intents/verifying-status',
         },
         {
@@ -207,10 +207,10 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.payments-list-and-detail.run-payments-by-hand-instead-of-webhooks',
           name: 'Run payments by hand instead of webhooks',
           status: 'partial',
-          needs: ['email', 'refunds', 'dashboard-crud'],
+          needs: ['email', 'dashboard-crud'],
           description:
             'At low volume, watch payments, send receipts and handle payouts from the dashboard with no code',
-          note: 'Payments can be watched and connected accounts paid out by hand; no receipts, refunds or retries',
+          note: 'Payments can be watched and connected accounts paid out by hand, and payments refunded; no receipts or retries',
           docs: 'payments/payment-methods',
         },
         {
@@ -230,17 +230,16 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.refunds.refund-a-payment-in-full',
           name: 'Refund a payment in full',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Send the whole amount of a payment back from the payments list or the payment page',
+          note: 'The platform signs each refund with its wallet',
           docs: 'refunds',
         },
         {
           id: 'payments.refunds.refund-part-of-a-payment',
           name: 'Refund part of a payment',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Send back less than the full amount, more than once if needed',
           docs: 'refunds',
@@ -248,17 +247,17 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.refunds.give-a-reason-for-a-refund',
           name: 'Give a reason for a refund',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Pick a reason when refunding, with a written note when the reason is Other',
+          note: 'The note is kept in the metadata of the refund',
           docs: 'refunds',
         },
         {
           id: 'payments.refunds.refund-several-payments-at-once',
           name: 'Refund several payments at once',
           status: 'missing',
-          needs: ['refunds', 'dashboard-crud'],
+          needs: ['dashboard-crud'],
           description:
             'Tick payments across pages of the list and refund them all in full',
           docs: 'refunds',
@@ -266,17 +265,17 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.refunds.see-refunded-payments-in-the-list',
           name: 'See refunded payments in the list',
-          status: 'missing',
-          needs: ['refunds', 'search-filters'],
+          status: 'partial',
+          needs: ['search-filters'],
           description:
             'Filter the payments list to refunded, partly refunded and refund-pending payments',
+          note: 'Each payment in the list says whether it is refunded, partly refunded or waiting on a refund; no filter for them',
           docs: 'refunds',
         },
         {
           id: 'payments.refunds.refund-state-on-the-payment',
           name: 'Refund state on the payment',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'See whether each refund on a payment is pending, succeeded, failed or canceled',
           docs: 'payments/customer-balance/refunding',
@@ -285,7 +284,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.refunds.email-the-customer-about-a-refund',
           name: 'Email the customer about a refund',
           status: 'missing',
-          needs: ['email', 'refunds'],
+          needs: ['email'],
           description:
             'Turn on an email that tells the customer their refund is on its way',
           docs: 'refunds',
@@ -293,8 +292,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.refunds.see-why-a-refund-failed',
           name: 'See why a refund failed',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Read the failure reason when a refund bounces and the money returns to the balance',
           docs: 'refunds',
@@ -303,7 +301,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.refunds.let-connected-accounts-issue-refunds',
           name: 'Let connected accounts issue refunds',
           status: 'missing',
-          needs: ['refunds', 'embedded-ui', 'connect-seller'],
+          needs: ['embedded-ui', 'connect-seller'],
           description:
             "Give connected accounts a refund button inside the platform's own site",
           docs: 'refunds',
@@ -311,11 +309,10 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.refunds.cancel-a-refund',
           name: 'Cancel a refund',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Stop a refund before it reaches the customer, choosing which partial refund to cancel',
-          note: 'The API cancels a refund that waits to be signed; the dashboard does not show one',
+          note: 'Until the platform has signed it',
           docs: 'refunds',
         },
         {
@@ -564,8 +561,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.crypto-and-stablecoin-payments.refund-to-the-original-wallet',
           name: 'Refund to the original wallet',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Refund all or part of a stablecoin payment back to the wallet that paid',
           docs: 'payments/stablecoin-payments',
@@ -604,7 +600,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.crypto-and-stablecoin-payments.refund-of-a-deposit-payment',
           name: 'Refund of a deposit payment',
           status: 'missing',
-          needs: ['refunds', 'stablecoin-extras'],
+          needs: ['stablecoin-extras'],
           description:
             'Refund a deposit payment to the address that sent the funds',
           docs: 'payments/deposit-mode-stablecoin-payments',
@@ -975,7 +971,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.balances.fund-a-reserve-for-future-refunds-and-disputes',
           name: 'Fund a reserve for future refunds and disputes',
           status: 'missing',
-          needs: ['refunds', 'payouts-automation'],
+          needs: ['payouts-automation'],
           description:
             'Add money to a separate balance that automatic payouts never touch',
           docs: 'get-started/account/add-funds',
@@ -1324,7 +1320,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.machine-payments.agent-payments-in-the-dashboard',
           name: 'Agent payments in the dashboard',
           status: 'missing',
-          needs: ['stablecoin-extras', 'refunds'],
+          needs: ['stablecoin-extras'],
           description:
             'See agent payments in the payments list, refund them, and group them under a customer',
           docs: 'payments/machine/mpp/collect-customer-information',
@@ -1595,7 +1591,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.managed-payments.activation-and-settings-page',
           name: 'Activation and settings page',
           status: 'missing',
-          needs: ['tax', 'refunds'],
+          needs: ['tax'],
           description:
             'Activate the service, see its status and usage, and edit tax and refund approval settings',
           docs: 'payments/managed-payments/changelog',
@@ -1648,7 +1644,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           id: 'payments.managed-payments.support-and-refunds-handled-for-the-merchant',
           name: 'Support and refunds handled for the merchant',
           status: 'missing',
-          needs: ['refunds'],
+          needs: ['customer-portal'],
           description:
             'Buyers ask the service for help or a refund, which it may grant on its own',
           docs: 'payments/managed-payments/how-it-works',

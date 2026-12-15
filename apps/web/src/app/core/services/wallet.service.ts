@@ -240,7 +240,7 @@ export class SolanaWalletService {
       );
       if (transaction.feePayer?.toBase58() !== expectedSigner) {
         throw new Error(
-          'Payout transaction does not match the configured platform wallet'
+          'The transaction does not match the configured platform wallet'
         );
       }
 
@@ -248,14 +248,14 @@ export class SolanaWalletService {
         ({ publicKey }) => publicKey.toBase58() === expectedSigner
       );
       if (!requiresSigner) {
-        throw new Error('Platform wallet is not a required payout signer');
+        throw new Error('The platform wallet is not a required signer');
       }
 
       transaction.sign(keypair);
       return new Uint8Array(transaction.serialize());
     } catch (error) {
       if (error instanceof Error) throw error;
-      throw new Error('Failed to sign payout transaction');
+      throw new Error('Failed to sign the transaction');
     } finally {
       decodedSecret.fill(0);
       keypair?.secretKey.fill(0);

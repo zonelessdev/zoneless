@@ -697,7 +697,7 @@ export const ACCOUNT_DASHBOARD_PRODUCT_AREA: ProductArea = {
           id: 'account.roles.refund-analyst-role',
           name: 'Refund Analyst role',
           status: 'missing',
-          needs: ['team-access', 'refunds'],
+          needs: ['team-access'],
           description:
             'Let someone refund payments and issue credit notes, and nothing more',
           docs: 'get-started/account/teams/roles',
@@ -2370,7 +2370,7 @@ export const ACCOUNT_DASHBOARD_PRODUCT_AREA: ProductArea = {
           id: 'account.balance-funding.reserve-for-refunds-and-disputes',
           name: 'Reserve for refunds and disputes',
           status: 'missing',
-          needs: ['connect-money', 'refunds'],
+          needs: ['connect-money'],
           description:
             'Hold funds in a separate balance that is never paid out and covers a shortfall',
           docs: 'get-started/account/add-funds',
@@ -4027,7 +4027,7 @@ export const ACCOUNT_DASHBOARD_PRODUCT_AREA: ProductArea = {
           id: 'account.mobile-app.issue-a-refund',
           name: 'Issue a refund',
           status: 'missing',
-          needs: ['mobile-app', 'refunds'],
+          needs: ['mobile-app'],
           description:
             'Refund a successful payment in full or in part from the phone',
           docs: 'dashboard/mobile',

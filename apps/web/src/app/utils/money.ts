@@ -43,6 +43,12 @@ export function CentsToDollars(cents: number | null | undefined): number {
   return (cents ?? 0) / 100;
 }
 
+/** An amount as a person typed it, such as `$1,234.5`, in cents, or 0. */
+export function ParseMoney(typed: string): number {
+  const dollars = Number.parseFloat(typed.replace(/[^0-9.]/g, ''));
+  return Number.isNaN(dollars) ? 0 : DollarsToCents(dollars);
+}
+
 /** The dollars a person typed, as the cents the API takes. */
 export function DollarsToCents(dollars: number): number {
   return Math.round(dollars * 100);

@@ -14,7 +14,6 @@ import type {
   PaymentIntent,
   Subscription as SubscriptionType,
 } from '@zoneless/shared-types';
-import { GetPaymentIntentListStatus } from '@zoneless/shared-types';
 import { CustomerService } from '../../../../../data';
 import { CustomerActionsService } from '../../services/customer-actions.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -31,6 +30,7 @@ import {
   MetadataSectionComponent,
 } from '../../../components';
 import { MetaService } from '../../../../../core';
+import { PaymentStatus } from '../../../util/payment-status';
 import { Subscription } from 'rxjs';
 import {
   FormatInvoiceFrequency,
@@ -193,8 +193,7 @@ export class CustomerDetailComponent implements OnInit, OnDestroy {
         header: 'Status',
         field: 'status',
         type: 'status',
-        formatter: (item: unknown) =>
-          GetPaymentIntentListStatus((item as PaymentIntent).status),
+        formatter: (item: unknown) => PaymentStatus(item as PaymentIntent),
       },
       {
         header: 'Description',

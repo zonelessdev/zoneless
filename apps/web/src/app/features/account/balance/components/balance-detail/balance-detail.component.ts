@@ -91,7 +91,10 @@ export class BalanceDetailComponent implements OnChanges {
   IsInSync(): boolean {
     const details = this.GetDetails();
     if (!details) return true;
-    const expected = this.GetWalletUsdc() - details.connected_accounts_owed;
+    const expected =
+      this.GetWalletUsdc() -
+      details.connected_accounts_owed -
+      details.refunds_waiting;
     return details.platform_available === expected;
   }
 

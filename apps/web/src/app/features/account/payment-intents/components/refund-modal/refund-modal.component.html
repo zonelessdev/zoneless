@@ -1,0 +1,83 @@
+<app-modal
+  [isOpen]="dialog().open()"
+  title="Refund payment"
+  [closeLabel]="dialog().isPending() ? 'Close' : 'Cancel'"
+  [submitLabel]="dialog().submitLabel()"
+  [loading]="dialog().loading()"
+  [submitDisabled]="!dialog().canSubmit()"
+  [error]="dialog().error()"
+  (submitted)="dialog().Confirm()"
+  (closed)="dialog().Close()"
+>
+  <div class="refund-modal">
+    <p class="refund-intro">
+      The refund is sent in USDC to the wallet that paid@if (dialog().wallet())
+      {<span
+        >, <span class="refund-wallet">{{ dialog().wallet() }}</span></span
+      >}. It cannot be taken back once it is sent.
+    </p>
+
+    <div class="field">
+      <div class="field-title">Refund</div>
+      <div class="amount-input-row">
+        <span class="amount-prefix">$</span>
+        <input
+          type="text"
+          inputmode="decimal"
+          class="text-input amount-input"
+          aria-label="Amount to refund"
+          placeholder="0.00"
+          [value]="dialog().amount()"
+          (input)="OnAmountInput($event)"
+          [disabled]="dialog().loading() || !!dialog().refund()"
+        />
+      </div>
+      @if (!dialog().refund()) {
+      <div class="field-help">
+        Up to {{ dialog().left() | money }} can be refunded.
+      </div>
+      }
+    </div>
+
+    @if (!dialog().refund()) {
+    <div class="field">
+      <div class="field-title">Reason</div>
+      <select
+        class="text-input"
+        aria-label="Reason"
+        [value]="dialog().reason()"
+        (change)="OnReasonChange($event)"
+        [disabled]="dialog().loading()"
+      >
+        <option value="" disabled>Select a reason</option>
+        <option value="duplicate">Duplicate</option>
+        <option value="fraudulent">Fraudulent</option>
+        <option value="requested_by_customer">Requested by customer</option>
+        <option value="other">Other</option>
+      </select>
+      @if (dialog().reason() === 'other') {
+      <textarea
+        class="text-input refund-note"
+        aria-label="Note"
+        placeholder="Say why you are refunding this payment"
+        maxlength="500"
+        [value]="dialog().note()"
+        (input)="OnNoteInput($event)"
+        [disabled]="dialog().loading()"
+      ></textarea>
+      }
+    </div>
+    } @if (dialog().isPending()) {
+    <div class="refund-pending" role="status">
+      The refund was sent, and the network has not confirmed it yet. Keep this
+      open and check again in a moment. Do not make another refund for it.
+    </div>
+    } @else {
+    <app-platform-signer
+      [signer]="dialog().signer"
+      noun="refund"
+      [disabled]="dialog().loading()"
+    ></app-platform-signer>
+    }
+  </div>
+</app-modal>

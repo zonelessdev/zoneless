@@ -532,9 +532,9 @@ export const CONNECT_PRODUCT_AREA: ProductArea = {
           id: 'connect.express-dashboard.issue-refunds',
           name: 'Issue refunds',
           status: 'missing',
-          needs: ['refunds', 'connect-seller'],
+          needs: ['connect-seller'],
           description: 'Let the seller refund a payment themselves',
-          note: 'Only the platform can refund a payment, through the API',
+          note: 'Only the platform can refund a payment',
           docs: 'connect/express-dashboard/payments',
         },
         {
@@ -2290,7 +2290,7 @@ export const CONNECT_PRODUCT_AREA: ProductArea = {
           id: 'connect.embedded-components.payments',
           name: 'Payments',
           status: 'missing',
-          needs: ['embedded-ui', 'connect-seller', 'refunds'],
+          needs: ['embedded-ui', 'connect-seller'],
           description:
             "Show a filterable list of the seller's payments, with details, refunds and export",
           docs: 'connect/supported-embedded-components/payments',
@@ -2874,7 +2874,7 @@ export const CONNECT_PRODUCT_AREA: ProductArea = {
           id: 'connect.platform-dashboard-growth-tools.integration-recommendations',
           name: 'Integration recommendations',
           status: 'missing',
-          needs: ['connect-money', 'reports-analytics', 'refunds'],
+          needs: ['connect-money', 'reports-analytics'],
           description:
             'See fees the platform failed to keep on refunds and transfers it did not reverse',
           docs: 'connect/dashboard/grow-your-connect-business',

@@ -184,6 +184,11 @@ export const PLATFORM_DASHBOARD_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
+          text: 'To refund a payment, open it from <strong>Transactions</strong> and choose <strong>Refund</strong>. You can refund all of it or a part, and you sign the refund with your platform wallet. See <a href="/refunds">Refunds</a>.',
+          html: true,
+        },
+        {
+          type: 'paragraph',
           text: 'You can keep collecting customer payments with Stripe and use Zoneless only for seller onboarding and USDC payouts. See <a href="/migrate-from-stripe">Migrate from Stripe</a> for that setup.',
           html: true,
         },

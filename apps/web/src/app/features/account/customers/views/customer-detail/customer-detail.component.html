@@ -57,6 +57,7 @@
       <h2 class="section-title">Payments</h2>
       <app-paginated-list
         endpoint="payment_intents"
+        [expand]="['latest_charge']"
         [columns]="paymentColumns"
         [limit]="5"
         [queryParams]="paymentQueryParams()"

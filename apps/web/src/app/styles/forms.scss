@@ -33,6 +33,28 @@
   font-size: $font-size-small;
 }
 
+.amount-input-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid $darkest-background-color;
+  border-radius: $border-radius-small;
+  overflow: hidden;
+}
+
+.amount-prefix {
+  padding: 0 $spacing-small 0 $spacing;
+  font-size: $font-size;
+  opacity: $dimmed;
+  white-space: nowrap;
+}
+
+.amount-input {
+  border: none !important;
+  border-radius: 0 !important;
+  flex: 1;
+  min-width: 0;
+}
+
 .field-top {
   display: flex;
   align-items: center;

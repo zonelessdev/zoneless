@@ -101,7 +101,7 @@ export const REFUNDS_PAGES: DocPage[] = [
             type: 'callout',
             variant: 'warning',
             title: 'Signing refunds: ',
-            text: 'Creating a refund does not send it. The refund has the status <code>requires_action</code> until your platform wallet signs its transaction, with the <a href="/refunds/build">build</a> and <a href="/refunds/broadcast">broadcast</a> endpoints or with the SDK helpers that wrap them. You can cancel it until then.',
+            text: 'Creating a refund does not send it. The refund has the status <code>requires_action</code> until your platform wallet signs its transaction, with the <a href="/refunds/build">build</a> and <a href="/refunds/broadcast">broadcast</a> endpoints or with the SDK helpers that wrap them. You can cancel it until then. The Refund button on the page of a payment in the Platform Dashboard creates a refund and sends it.',
             html: true,
           },
           {

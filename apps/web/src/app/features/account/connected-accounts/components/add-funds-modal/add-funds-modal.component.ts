@@ -7,7 +7,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ModalComponent, MoneyPipe } from '../../../../../shared';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
-import { FormatMoney } from '../../../../../utils';
+import { FormatMoney, ParseMoney } from '../../../../../utils';
 
 @Component({
   selector: 'app-add-funds-modal',
@@ -24,7 +24,7 @@ export class AddFundsModalComponent {
   );
 
   readonly confirmLabel = computed(() => {
-    const amount = this.actions.ParseAmountCents(this.actions.addFundsAmount());
+    const amount = ParseMoney(this.actions.addFundsAmount());
     const name = this.actions.GetDisplayName();
     return `Send ${FormatMoney(
       amount

@@ -1,0 +1,36 @@
+@for (refund of refunds(); track refund.id) {
+<div class="refund-row">
+  <div class="refund-main">
+    <div class="refund-title">
+      <span class="bolded">{{ refund.amount | money }} USDC</span>
+      <app-status-chip [status]="refund.status"></app-status-chip>
+    </div>
+    <div class="dimmed refund-detail">
+      {{ refund.created * 1000 | date : 'd MMM y, HH:mm' }}
+      @if (Reason(refund); as reason) { · {{ reason }} }
+    </div>
+    @if (Explanation(refund); as explanation) {
+    <div class="dimmed refund-detail">{{ explanation }}</div>
+    }
+    <app-copy-text [text]="refund.id"></app-copy-text>
+  </div>
+  @if (refund.status === 'requires_action') {
+  <div class="refund-actions">
+    <button
+      type="button"
+      class="action-button action-button-small outline"
+      (click)="cancelRefund.emit(refund)"
+    >
+      Cancel refund
+    </button>
+    <button
+      type="button"
+      class="action-button action-button-small"
+      (click)="send.emit(refund)"
+    >
+      Sign and send
+    </button>
+  </div>
+  }
+</div>
+}

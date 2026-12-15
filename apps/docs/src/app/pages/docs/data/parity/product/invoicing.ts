@@ -894,7 +894,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           id: 'invoicing.invoice-emails.refund-email',
           name: 'Refund email',
           status: 'missing',
-          needs: ['email', 'refunds'],
+          needs: ['email'],
           description: 'Email the customer when a refund is issued',
           docs: 'invoicing/send-email',
         },
@@ -1406,7 +1406,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           needs: ['invoice-editor'],
           description:
             'Lower what is owed on an open or paid invoice from its page, without voiding it',
-          note: 'No credit notes, in the API or the dashboard; the payment of an invoice can be refunded through the API',
+          note: 'No credit notes, in the API or the dashboard; the payment of an invoice can be refunded',
           docs: 'invoicing/dashboard/credit-notes',
         },
         {
@@ -1455,7 +1455,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           id: 'invoicing.credit-notes.paid-invoice-refund-the-payment',
           name: 'Paid invoice: refund the payment',
           status: 'missing',
-          needs: ['refunds', 'invoice-editor'],
+          needs: ['invoice-editor'],
           description:
             'Send the credited amount back the way the customer paid',
           docs: 'invoicing/dashboard/credit-notes',
@@ -1473,7 +1473,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           id: 'invoicing.credit-notes.paid-invoice-record-an-outside-refund',
           name: 'Paid invoice: record an outside refund',
           status: 'missing',
-          needs: ['invoice-editor', 'refunds'],
+          needs: ['invoice-editor'],
           description: 'Record that the money was returned some other way',
           docs: 'invoicing/dashboard/credit-notes',
         },
@@ -1526,7 +1526,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           id: 'invoicing.credit-notes.credit-notes-on-partly-paid-invoices',
           name: 'Credit notes on partly paid invoices',
           status: 'missing',
-          needs: ['invoice-editor', 'billing-logic', 'refunds'],
+          needs: ['invoice-editor', 'billing-logic'],
           description:
             'A credit first lowers what is still owed; any excess goes to a refund or the balance',
           docs: 'invoicing/partial-payments',
@@ -1553,7 +1553,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           id: 'invoicing.credit-notes.refunds-split-tax-proportionally',
           name: 'Refunds split tax proportionally',
           status: 'missing',
-          needs: ['refunds', 'tax'],
+          needs: ['tax'],
           description:
             'A refund on a taxed invoice is divided between net and tax at the original rates',
           docs: 'tax/invoicing/refunds',
