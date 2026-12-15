@@ -83,7 +83,7 @@ npm run format
 
 CI also runs `npm run format:check` and `npx nx run-many --target=test --all`. Run those locally before you open a PR.
 
-`npx nx e2e api-e2e` runs the end-to-end payment tests. It starts the built API in simulated test mode against a separate `zoneless_e2e` database, then drives checkout, transfers, and payouts over HTTP. MongoDB must be running (`npm run start:db`). CI runs it on every pull request.
+`npx nx e2e api-e2e` runs the end-to-end payment tests. It starts the built API in simulated test mode against a database of its own, then drives checkout, transfers, and payouts over HTTP. Each checkout of the repository has its own port and database, so two worktrees can run them at once. MongoDB must be running (`npm run start:db`). CI runs it on every pull request.
 
 ## Pull requests
 
