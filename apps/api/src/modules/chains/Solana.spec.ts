@@ -11,11 +11,13 @@ import {
   ACCOUNT_SIZE,
   AccountLayout,
   AccountState,
+  ASSOCIATED_TOKEN_PROGRAM_ID,
   createTransferCheckedInstruction,
   createTransferInstruction,
   TOKEN_PROGRAM_ID,
 } from '@solana/spl-token';
 import bs58 from 'bs58';
+import { GetCheckoutFeePayerSecretKey } from '../AppConfig';
 import { Solana, ValidateSponsoredCheckoutTransaction } from './Solana';
 
 jest.mock('@solana/kit', () => ({}));
@@ -136,6 +138,53 @@ describe('Solana sponsored checkout transactions', () => {
         sponsor.publicKey
       )
     ).toThrow('Sponsored checkout transaction signatures are invalid');
+  });
+});
+
+describe('Solana checkout payment', () => {
+  const sponsor = Keypair.generate();
+
+  beforeEach(() => {
+    jest
+      .mocked(GetCheckoutFeePayerSecretKey)
+      .mockReturnValue(bs58.encode(sponsor.secretKey));
+  });
+
+  async function Programs(feeSponsored: boolean): Promise<string[]> {
+    const solana = new Solana();
+    Object.assign(solana.connection, {
+      getLatestBlockhashAndContext: jest.fn().mockResolvedValue({
+        context: { slot: 1 },
+        value: {
+          blockhash: Keypair.generate().publicKey.toBase58(),
+          lastValidBlockHeight: 100,
+        },
+      }),
+      getFeeForMessage: jest.fn().mockResolvedValue({ value: 10_000 }),
+    });
+    const built = await solana.BuildCheckoutPaymentTransaction(
+      Keypair.generate().publicKey.toBase58(),
+      Keypair.generate().publicKey.toBase58(),
+      1000,
+      'cs_z_1',
+      { feeSponsored }
+    );
+    expect(built.cost_lamports).toBe(10_000);
+    return Transaction.from(
+      Buffer.from(built.unsigned_transaction, 'base64')
+    ).instructions.map(({ programId }) => programId.toBase58());
+  }
+
+  it('opens no account at the cost of the sponsor', async () => {
+    expect(await Programs(true)).not.toContain(
+      ASSOCIATED_TOKEN_PROGRAM_ID.toBase58()
+    );
+  });
+
+  it('lets a buyer who pays the costs open the account of the merchant', async () => {
+    expect(await Programs(false)).toContain(
+      ASSOCIATED_TOKEN_PROGRAM_ID.toBase58()
+    );
   });
 });
 

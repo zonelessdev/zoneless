@@ -27,7 +27,11 @@ import type { PaymentIntentModule } from './PaymentIntent';
 import type { ChargeModule } from './Charge';
 import type { PaymentLinkModule } from './PaymentLink';
 import { ExpandableId, IdOf } from './Util';
-import { SolanaExplorerUrl } from './chains/Solana';
+import { FeeSponsorModule } from './FeeSponsor';
+import {
+  SolanaExplorerUrl,
+  type UnsignedSolanaTransaction,
+} from './chains/Solana';
 import {
   GetSettlement,
   SimulatedSignature,
@@ -93,6 +97,10 @@ const NO_TRANSACTION = {
   min_context_slot: 0,
 };
 
+/** A transaction for a buyer to sign, and which step of a subscription it is. */
+type CheckoutTransaction = UnsignedSolanaTransaction &
+  Pick<PreparedCheckoutPayment, 'subscription_step'>;
+
 /** Convert a stored nullable address into CreateCustomer address input. */
 function ToCreateCustomerAddress(
   address:
@@ -143,6 +151,7 @@ export class CheckoutPaymentModule {
   private readonly subscriptionModule: SubscriptionModule;
   private readonly discountModule: CheckoutDiscountModule;
   private readonly solana: Settlement;
+  private readonly feeSponsor: FeeSponsorModule;
 
   constructor(
     db: Database,
@@ -172,6 +181,7 @@ export class CheckoutPaymentModule {
     this.subscriptionModule = subscriptionModule;
     this.discountModule = discountModule;
     this.solana = solana || GetSettlement();
+    this.feeSponsor = new FeeSponsorModule(db, this.solana);
   }
 
   /**
@@ -403,21 +413,30 @@ export class CheckoutPaymentModule {
       };
     }
 
-    const feeSponsored = IsCheckoutFeeSponsored();
-    const prepared =
+    const subscribed =
       session.mode === 'subscription'
-        ? await this.PrepareSubscribeTransaction(
-            session,
-            payerWallet,
-            feeSponsored
-          )
-        : await this.solana.BuildCheckoutPaymentTransaction(
-            payerWallet,
-            merchantWallet.wallet_address,
-            Present(session.amount_total, 'The total of the session'),
-            session.id,
-            { feeSponsored }
-          );
+        ? await this.FindSubscribed(session, payerWallet)
+        : null;
+    if (session.mode === 'subscription' && !subscribed) {
+      await this.AssertCanCollect(session, payerWallet);
+    }
+    const prepared = subscribed
+      ? { ...subscribed, fee_sponsored: IsCheckoutFeeSponsored() }
+      : await this.BuildSponsored(session, merchantWallet, (feeSponsored) =>
+          session.mode === 'subscription'
+            ? this.BuildSubscriptionTransaction(
+                session,
+                payerWallet,
+                feeSponsored
+              )
+            : this.solana.BuildCheckoutPaymentTransaction(
+                payerWallet,
+                merchantWallet.wallet_address,
+                Present(session.amount_total, 'The total of the session'),
+                session.id,
+                { feeSponsored }
+              )
+        );
 
     await this.MarkPaymentIntentRequiresConfirmation(session, payerWallet);
 
@@ -428,25 +447,42 @@ export class CheckoutPaymentModule {
       currency: session.currency,
       merchant_wallet_address: merchantWallet.wallet_address,
       ...prepared,
-      fee_sponsored: feeSponsored,
     };
   }
 
-  private async PrepareSubscribeTransaction(
+  /**
+   * Builds the transaction of a checkout with its network costs paid by this
+   * instance, or by the buyer when the platform has had its share of the day.
+   */
+  private async BuildSponsored(
     session: CheckoutSession,
-    payerWallet: string,
-    feeSponsored: boolean
+    merchantWallet: ExternalWallet,
+    Build: (feeSponsored: boolean) => Promise<CheckoutTransaction>
   ): Promise<
-    Omit<
-      PreparedCheckoutPayment,
-      | 'object'
-      | 'checkout_session'
-      | 'amount_total'
-      | 'currency'
-      | 'merchant_wallet_address'
-      | 'fee_sponsored'
-    >
+    Omit<CheckoutTransaction, 'cost_lamports'> & { fee_sponsored: boolean }
   > {
+    const platform = session.platform_account;
+    if (
+      IsCheckoutFeeSponsored() &&
+      (session.mode === 'subscription' ||
+        (await this.feeSponsor.OpenReceivingAccount(
+          platform,
+          merchantWallet.wallet_address
+        )))
+    ) {
+      const { cost_lamports, ...transaction } = await Build(true);
+      if (await this.feeSponsor.Reserve(platform, cost_lamports)) {
+        return { ...transaction, fee_sponsored: true };
+      }
+    }
+    const { cost_lamports: _paidByBuyer, ...transaction } = await Build(false);
+    return { ...transaction, fee_sponsored: false };
+  }
+
+  private RequirePlan(session: CheckoutSession): {
+    price: Price;
+    plan: string;
+  } {
     const price = this.RequireRecurringCheckoutPrice(session);
     if (!price.subscription_plan_pda) {
       throw AppError.From(
@@ -454,20 +490,74 @@ export class CheckoutPaymentModule {
         'This subscription price has no on-chain plan. Recreate the price and try again.'
       );
     }
+    return { price, plan: price.subscription_plan_pda };
+  }
 
+  /**
+   * The subscription a wallet already has to the plan of a session: a prior
+   * attempt likely landed on-chain while its confirmation failed.
+   */
+  private async FindSubscribed(session: CheckoutSession, payerWallet: string) {
     const existingPda = await this.solana.FindExistingSubscriptionDelegation(
-      price.subscription_plan_pda,
+      this.RequirePlan(session).plan,
       payerWallet
     );
-    if (existingPda) {
-      // Prior attempt likely landed on-chain while confirm failed (stale blockhash).
-      return {
+    return (
+      existingPda && {
         ...NO_TRANSACTION,
         already_subscribed: true,
         subscription_delegation_pda: existingPda,
-      };
+      }
+    );
+  }
+
+  /**
+   * Refuses a subscription whose first payment could not be collected, before
+   * anybody signs or pays for it. Nothing is due while a trial runs, but the
+   * wallet needs the account that the payments after it are taken from.
+   */
+  private async AssertCanCollect(
+    session: CheckoutSession,
+    payerWallet: string
+  ): Promise<void> {
+    const { price, plan } = this.RequirePlan(session);
+    const due = price.recurring?.trial_period_days
+      ? 0
+      : price.unit_amount ??
+        Present(session.amount_total, 'The total of the session');
+    const held = await this.solana.GetTokenAccountCents(payerWallet);
+    if (held === null || held < due) {
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        due > 0
+          ? `This wallet needs at least ${(due / 100).toFixed(
+              2
+            )} USDC for the first payment. Add USDC to it, then try again.`
+          : 'This wallet has never held USDC. Add some USDC to it, then try again.'
+      );
     }
 
+    const destination = await this.solana.GetPlanDestination(plan);
+    if (
+      destination &&
+      !(await this.feeSponsor.OpenReceivingAccount(
+        session.platform_account,
+        destination
+      ))
+    ) {
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'The wallet of this merchant cannot receive USDC yet. Contact the merchant.'
+      );
+    }
+  }
+
+  private async BuildSubscriptionTransaction(
+    session: CheckoutSession,
+    payerWallet: string,
+    feeSponsored: boolean
+  ): Promise<CheckoutTransaction> {
+    const { price, plan } = this.RequirePlan(session);
     const initTx = await this.solana.BuildInitSubscriptionAuthorityTransaction(
       payerWallet,
       { feeSponsored }
@@ -483,7 +573,7 @@ export class CheckoutPaymentModule {
       ...(await this.solana.BuildSubscribeTransaction(
         payerWallet,
         price.id,
-        price.subscription_plan_pda,
+        plan,
         { feeSponsored }
       )),
       subscription_step: 'subscribe',
@@ -981,6 +1071,11 @@ export class CheckoutPaymentModule {
           planPda: price.subscription_plan_pda,
           subscriptionPda: subscriptionDelegationPda,
           destinationWallet: merchantWallet.wallet_address,
+          OpenReceivingAccount: (wallet) =>
+            this.feeSponsor.OpenReceivingAccount(
+              session.platform_account,
+              wallet
+            ),
           amountCents:
             price.unit_amount ??
             Present(session.amount_total, 'The total of the session'),

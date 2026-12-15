@@ -1268,7 +1268,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           needs: ['stablecoin-extras'],
           description:
             "Have the platform pay the buyer's network fee so they need no gas token",
-          note: "Hosted checkout pays the buyer's fee when the instance sets TRANSACTION_FEE_PAYER_KEY; no agent payments",
+          note: "Hosted checkout pays the buyer's fee when the instance sets TRANSACTION_FEE_PAYER_KEY, up to a limit for each platform and day; no agent payments",
           docs: 'payments/machine/mpp',
         },
         {

@@ -22,6 +22,7 @@ import type { PriceModule } from './Price';
 import { BalanceModule } from './Balance';
 import { BalanceTransactionModule } from './BalanceTransaction';
 import { SolanaExplorerUrl } from './chains/Solana';
+import { FeeSponsorModule } from './FeeSponsor';
 import { GetSettlement, type Settlement } from './chains/Settlement';
 import { GenerateId } from '../utils/IdGenerator';
 import {
@@ -113,6 +114,7 @@ export class InvoiceModule {
   private readonly balanceModule: BalanceModule;
   private readonly balanceTransactionModule: BalanceTransactionModule;
   private readonly solana: Settlement;
+  private readonly feeSponsor: FeeSponsorModule;
 
   constructor(
     db: Database,
@@ -141,6 +143,7 @@ export class InvoiceModule {
     this.balanceModule = new BalanceModule(db, eventService);
     this.balanceTransactionModule = new BalanceTransactionModule(db);
     this.solana = solana || GetSettlement();
+    this.feeSponsor = new FeeSponsorModule(db, this.solana);
   }
 
   /**
@@ -1720,6 +1723,8 @@ export class InvoiceModule {
       planPda: price.subscription_plan_pda,
       subscriptionPda: subscription.subscription_delegation_pda,
       amountCents,
+      OpenReceivingAccount: (wallet) =>
+        this.feeSponsor.OpenReceivingAccount(invoice.platform_account, wallet),
     });
 
     // On-chain plans allow one pull per periodHours. Skipped Stripe cycles do

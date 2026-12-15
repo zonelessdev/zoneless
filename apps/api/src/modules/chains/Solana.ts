@@ -56,6 +56,7 @@ import {
   getInitSubscriptionAuthorityOverlayInstructionAsync,
   getSubscribeOverlayInstructionAsync,
   subscriptionsProgram,
+  type Plan,
 } from '@solana/subscriptions';
 import {
   GetAppConfig,
@@ -170,6 +171,8 @@ export interface UnsignedSolanaTransaction {
   blockhash: string;
   last_valid_block_height: number;
   min_context_slot: number;
+  /** What it takes from the wallet that pays for it: the fee and deposits. */
+  cost_lamports: number;
 }
 
 /** Represents a single recipient in a batch USDC transfer */
@@ -189,7 +192,7 @@ export interface SettledTransaction {
 }
 
 /** A wait for a transaction: it landed, it never will, or nobody can say yet. */
-interface Confirmation {
+export interface Confirmation {
   ok: boolean;
   unknown?: boolean;
   failure_message?: string;
@@ -226,6 +229,13 @@ function NeverExpires({ instructions: [first] }: Transaction): boolean {
     first?.programId.equals(SystemProgram.programId) === true &&
     SystemInstruction.decodeInstructionType(first) === 'AdvanceNonceAccount'
   );
+}
+
+/** The wallets that the payments of a subscription plan can go to. */
+function PlanDestinations(plan: Plan): string[] {
+  return plan.data.destinations
+    .map(String)
+    .filter((wallet: string) => wallet !== SystemProgram.programId.toBase58());
 }
 
 /** Represents an incoming USDC deposit detected on-chain */
@@ -268,6 +278,17 @@ export const MAX_BATCH_RECIPIENTS = 10;
 
 /** Rent-exempt deposit for a new token account (165 bytes), paid by the sender. */
 const TOKEN_ACCOUNT_RENT_LAMPORTS = 2_039_280;
+
+/** What the network charges for each signature of a transaction. */
+const SIGNATURE_LAMPORTS = 5000;
+
+/** The bytes of each account a wallet pays a deposit to open. */
+const ACCOUNT_BYTES = {
+  token: 165,
+  subscriptionAuthority: 106,
+  subscription: 155,
+  plan: 491,
+};
 
 /** USDC atomic units (6 decimals) as a 2-decimal string. */
 const FormatUsdc = (atomic: bigint): string =>
@@ -361,6 +382,101 @@ export class Solana {
     }
 
     return totalBalance;
+  }
+
+  /**
+   * What the USDC account of a wallet holds, in whole cents, or null when the
+   * wallet has no such account. It is the one account payments are taken from.
+   */
+  async GetTokenAccountCents(owner: string): Promise<number | null> {
+    const tokenAccount = await this.GetUSDCTokenAccount(owner);
+    const info = await this.WithRetry(() =>
+      this.connection.getAccountInfo(tokenAccount, 'confirmed')
+    );
+    return info
+      ? Number(unpackAccount(tokenAccount, info).amount / BigInt(10_000))
+      : null;
+  }
+
+  /** Whether a wallet can pay an amount and still hold what it has to. */
+  async CanAfford(wallet: string, lamports: number): Promise<boolean> {
+    const [balance, minimum] = await Promise.all([
+      this.WithRetry(() =>
+        this.connection.getBalance(new PublicKey(wallet), 'confirmed')
+      ),
+      this.DepositFor([0]),
+    ]);
+    return balance - lamports >= minimum;
+  }
+
+  /** What a wallet pays to open the USDC account of another. */
+  async TokenAccountCost(): Promise<number> {
+    return SIGNATURE_LAMPORTS + (await this.DepositFor([ACCOUNT_BYTES.token]));
+  }
+
+  /** What the owner of subscription plans pays to create one. */
+  async SubscriptionPlanCost(): Promise<number> {
+    return SIGNATURE_LAMPORTS + (await this.DepositFor([ACCOUNT_BYTES.plan]));
+  }
+
+  /** The wallet that pays to open accounts for others. */
+  GetSponsorPublicKey(): string {
+    return this.GetSponsorKeypair().publicKey.toBase58();
+  }
+
+  /** Opens the USDC account of a wallet, and waits until it is there. */
+  async OpenTokenAccount(owner: string): Promise<Confirmation> {
+    const payer = this.GetSponsorKeypair();
+    const transaction = new Transaction().add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        payer.publicKey,
+        await this.GetUSDCTokenAccount(owner),
+        new PublicKey(owner),
+        new PublicKey(this.GetUSDCMintAddress())
+      )
+    );
+    const { blockhash } = await this.WithRetry(() =>
+      this.connection.getLatestBlockhash('confirmed')
+    );
+    transaction.recentBlockhash = blockhash;
+    transaction.feePayer = payer.publicKey;
+    transaction.sign(payer);
+    try {
+      const signature = await this.WithRetry(() =>
+        this.connection.sendRawTransaction(transaction.serialize(), {
+          skipPreflight: false,
+          preflightCommitment: 'confirmed',
+        })
+      );
+      return await this.WaitForSignatureConfirmation(signature);
+    } catch (error) {
+      return {
+        ok: false,
+        // Only a refusal says that nothing was sent.
+        unknown: !(error instanceof SendTransactionError),
+        failure_message: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  /** The deposit the network holds for accounts of these sizes, in bytes. */
+  private async DepositFor(sizes: number[]): Promise<number> {
+    const deposits = await Promise.all(
+      sizes.map((bytes) =>
+        this.WithRetry(() =>
+          this.connection.getMinimumBalanceForRentExemption(bytes, 'confirmed')
+        )
+      )
+    );
+    return deposits.reduce((sum, deposit) => sum + deposit, 0);
+  }
+
+  private GetSponsorKeypair(): Keypair {
+    return Keypair.fromSecretKey(
+      bs58.decode(
+        GetCheckoutFeePayerSecretKey() || RequireSubscriptionOperatorSecretKey()
+      )
+    );
   }
 
   /**
@@ -1087,8 +1203,9 @@ export class Solana {
    * attaches an SPL Memo with the checkout session ID so the payment can be
    * unambiguously matched to the session during verification.
    *
-   * When `feeSponsored` is true, TRANSACTION_FEE_PAYER_KEY pays network fees
-   * and ATA rent; the customer only co-signs the transfer.
+   * When `feeSponsored` is true, TRANSACTION_FEE_PAYER_KEY pays the network
+   * fee and the customer only co-signs the transfer. The merchant's USDC
+   * account has to be open by then: the transaction does not open it.
    */
   async BuildCheckoutPaymentTransaction(
     payerPublicKey: string,
@@ -1114,7 +1231,7 @@ export class Solana {
     const payer = new PublicKey(payerPublicKey);
     const merchant = new PublicKey(merchantWalletAddress);
     const usdcMint = new PublicKey(this.GetUSDCMintAddress());
-    const rentPayer = feeSponsored
+    const feePayer = feeSponsored
       ? this.GetCheckoutFeePayerKeypair().publicKey
       : payer;
 
@@ -1129,15 +1246,16 @@ export class Solana {
 
     const transaction = new Transaction();
 
-    // Ensure the merchant's USDC token account exists
-    transaction.add(
-      createAssociatedTokenAccountIdempotentInstruction(
-        rentPayer,
-        merchantTokenAccount,
-        merchant,
-        usdcMint
-      )
-    );
+    if (!feeSponsored) {
+      transaction.add(
+        createAssociatedTokenAccountIdempotentInstruction(
+          payer,
+          merchantTokenAccount,
+          merchant,
+          usdcMint
+        )
+      );
+    }
 
     transaction.add(
       createTransferCheckedInstruction(
@@ -1159,7 +1277,7 @@ export class Solana {
       })
     );
 
-    return this.FinalizeUnsignedTransaction(transaction, rentPayer, {
+    return this.FinalizeUnsignedTransaction(transaction, feePayer, {
       feeSponsored: !!options?.feeSponsored,
     });
   }
@@ -1167,6 +1285,9 @@ export class Solana {
   /**
    * Build an init-only SubscriptionAuthority tx when the subscriber has none
    * for the USDC mint. Returns null when the authority already exists.
+   *
+   * The subscriber's USDC account has to be open already. A deposit that opens
+   * one goes back to its owner when it is closed, so nobody else pays it.
    *
    * Must land in its own transaction before subscribe: the program stores
    * `init_id = Clock::slot` at execution, and bundling with subscribe is
@@ -1220,18 +1341,11 @@ export class Solana {
     });
 
     const transaction = new Transaction();
-    transaction.add(
-      createAssociatedTokenAccountIdempotentInstruction(
-        rentPayerPubkey,
-        new PublicKey(subscriberAta),
-        new PublicKey(subscriberWallet),
-        new PublicKey(usdcMintAddress)
-      )
-    );
     transaction.add(this.ToWeb3Instruction(initIx));
 
     return this.FinalizeUnsignedTransaction(transaction, rentPayerPubkey, {
       feeSponsored,
+      opens: [ACCOUNT_BYTES.subscriptionAuthority],
     });
   }
 
@@ -1339,6 +1453,7 @@ export class Solana {
 
     return this.FinalizeUnsignedTransaction(transaction, rentPayerPubkey, {
       feeSponsored,
+      opens: [ACCOUNT_BYTES.subscription],
     });
   }
 
@@ -1400,6 +1515,17 @@ export class Solana {
       );
     }
     return { signature: broadcast.signature };
+  }
+
+  /** The wallet that the payments of a plan go to, or null when it names none. */
+  async GetPlanDestination(planPda: string): Promise<string | null> {
+    const plan = await fetchMaybePlan(
+      this.CreateSubscriptionsRpc(
+        createNoopSigner(address(this.GetPlanOwnerPublicKey()))
+      ).rpc,
+      address(planPda)
+    );
+    return plan.exists ? PlanDestinations(plan.data)[0] ?? null : null;
   }
 
   /**
@@ -1550,6 +1676,8 @@ export class Solana {
     amountCents: number;
     /** Optional; must match a plan destination if the plan has an allowlist. */
     destinationWallet?: string;
+    /** Sees that the USDC account of the wallet that is paid is open. */
+    OpenReceivingAccount: (wallet: string) => Promise<boolean>;
   }): Promise<{ signature: string; alreadyCollected: boolean }> {
     const {
       subscriberWallet,
@@ -1563,15 +1691,8 @@ export class Solana {
       throw new Error('Amount must be a positive integer number of cents');
     }
 
-    // Prefer transaction fee payer for ATA rent when configured; else operator.
-    const ataRentPayerSecret =
-      GetCheckoutFeePayerSecretKey() || RequireSubscriptionOperatorSecretKey();
-    const feePayerKeypair = Keypair.fromSecretKey(
-      bs58.decode(ataRentPayerSecret)
-    );
     const merchantSigner = await this.GetPlanOwnerSigner();
     const tokenMint = address(this.GetUSDCMintAddress());
-    const usdcMint = new PublicKey(this.GetUSDCMintAddress());
 
     const rpcClient = createClient()
       .use(signer(merchantSigner))
@@ -1587,10 +1708,7 @@ export class Solana {
       throw new Error(`Subscription plan not found on-chain: ${planPda}`);
     }
 
-    const SYSTEM_PROGRAM = '11111111111111111111111111111111';
-    const allowlisted = planAccount.data.data.destinations
-      .map((dest) => String(dest))
-      .filter((dest) => dest && dest !== SYSTEM_PROGRAM);
+    const allowlisted = PlanDestinations(planAccount.data);
     // Plans bake the receiving wallet in at create time — collect must use it.
     const resolvedDestination = allowlisted[0] || destinationWallet;
 
@@ -1610,47 +1728,12 @@ export class Solana {
       );
     }
 
-    const destinationPubkey = new PublicKey(resolvedDestination);
-    const receiverAta = await getAssociatedTokenAddress(
-      usdcMint,
-      destinationPubkey
-    );
+    const receiverAta = await this.GetUSDCTokenAccount(resolvedDestination);
 
-    // Only create+confirm the destination ATA when missing — otherwise every
-    // collect burns a full confirmation wait on a no-op idempotent create.
-    const existingAta = await this.WithRetry(() =>
-      this.connection.getAccountInfo(receiverAta, 'confirmed')
-    );
-    if (!existingAta) {
-      const createAtaTx = new Transaction().add(
-        createAssociatedTokenAccountIdempotentInstruction(
-          feePayerKeypair.publicKey,
-          receiverAta,
-          destinationPubkey,
-          usdcMint
-        )
+    if (!(await params.OpenReceivingAccount(resolvedDestination))) {
+      throw new Error(
+        `The wallet that receives this payment has no USDC account (${resolvedDestination})`
       );
-      const { blockhash } = await this.WithRetry(() =>
-        this.connection.getLatestBlockhash('confirmed')
-      );
-      createAtaTx.recentBlockhash = blockhash;
-      createAtaTx.feePayer = feePayerKeypair.publicKey;
-      createAtaTx.sign(feePayerKeypair);
-      const createAtaSignature = await this.WithRetry(() =>
-        this.connection.sendRawTransaction(createAtaTx.serialize(), {
-          skipPreflight: false,
-          preflightCommitment: 'confirmed',
-        })
-      );
-      const createAtaConfirmed = await this.WaitForSignatureConfirmation(
-        createAtaSignature
-      );
-      if (!createAtaConfirmed.ok) {
-        throw new Error(
-          createAtaConfirmed.failure_message ||
-            `Failed to confirm destination ATA creation (${createAtaSignature})`
-        );
-      }
     }
 
     const amount = BigInt(amountCents * 10_000);
@@ -1735,7 +1818,7 @@ export class Solana {
   private async FinalizeUnsignedTransaction(
     transaction: Transaction,
     feePayer: PublicKey,
-    options?: { feeSponsored?: boolean }
+    options: { feeSponsored?: boolean; opens?: number[] } = {}
   ): Promise<UnsignedSolanaTransaction> {
     const {
       context,
@@ -1748,16 +1831,19 @@ export class Solana {
 
     // Pre-sign with the fee payer so wallet simulation sees a funded payer
     // and does not warn about the subscriber's empty SOL balance.
-    if (options?.feeSponsored) {
+    if (options.feeSponsored) {
       transaction.partialSign(this.GetCheckoutFeePayerKeypair());
     }
 
-    const fee = await this.WithRetry(() =>
-      this.connection.getFeeForMessage(
-        transaction.compileMessage(),
-        'confirmed'
-      )
-    );
+    const [fee, deposit] = await Promise.all([
+      this.WithRetry(() =>
+        this.connection.getFeeForMessage(
+          transaction.compileMessage(),
+          'confirmed'
+        )
+      ),
+      this.DepositFor(options.opens ?? []),
+    ]);
 
     return {
       unsigned_transaction: transaction
@@ -1767,6 +1853,9 @@ export class Solana {
       blockhash,
       last_valid_block_height: lastValidBlockHeight,
       min_context_slot: context.slot,
+      cost_lamports:
+        (fee.value ?? transaction.signatures.length * SIGNATURE_LAMPORTS) +
+        deposit,
     };
   }
 

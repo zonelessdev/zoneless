@@ -12,6 +12,7 @@ import { GetAppConfig } from '../AppConfig';
 import {
   CheckoutPaymentVerification,
   CheckoutSubscribeVerification,
+  Confirmation,
   ExpectedCheckoutPayment,
   SettledTransaction,
   Solana,
@@ -47,6 +48,7 @@ function DummyUnsignedTransaction() {
     blockhash: 'sim_blockhash',
     last_valid_block_height: 1,
     min_context_slot: 0,
+    cost_lamports: 0,
   };
 }
 
@@ -73,6 +75,35 @@ export class SimulatedSettlement {
 
   async GetUSDCBalance(_publicKeyString: string): Promise<number> {
     return 0;
+  }
+
+  /** A simulated wallet can always pay. */
+  async GetTokenAccountCents(_owner: string): Promise<number | null> {
+    return Number.MAX_SAFE_INTEGER;
+  }
+
+  async CanAfford(_wallet: string, _lamports: number): Promise<boolean> {
+    return true;
+  }
+
+  async TokenAccountCost(): Promise<number> {
+    return 0;
+  }
+
+  async SubscriptionPlanCost(): Promise<number> {
+    return 0;
+  }
+
+  GetSponsorPublicKey(): string {
+    return 'SimulatedSponsor1111111111111111111111111';
+  }
+
+  async OpenTokenAccount(_owner: string): Promise<Confirmation> {
+    return { ok: true };
+  }
+
+  async GetPlanDestination(_planPda: string): Promise<string | null> {
+    return null;
   }
 
   GetUSDCMintAddress(): string {
@@ -150,6 +181,7 @@ export class SimulatedSettlement {
     subscriptionPda: string;
     amountCents: number;
     destinationWallet?: string;
+    OpenReceivingAccount: (wallet: string) => Promise<boolean>;
   }): Promise<{ signature: string; alreadyCollected: boolean }> {
     return {
       signature: `sim_collect:${params.subscriberWallet}`,

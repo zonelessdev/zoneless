@@ -28,6 +28,13 @@ export class Solana {
   CheckWalletExists = jest.fn().mockResolvedValue(true);
   GetUSDCBalance = jest.fn().mockResolvedValue(100);
   GetSOLBalance = jest.fn().mockResolvedValue(1);
+  GetTokenAccountCents = jest.fn().mockResolvedValue(1_000_000);
+  CanAfford = jest.fn().mockResolvedValue(true);
+  TokenAccountCost = jest.fn().mockResolvedValue(759475);
+  SubscriptionPlanCost = jest.fn().mockResolvedValue(1600000);
+  GetSponsorPublicKey = jest.fn().mockReturnValue('Sponsor111');
+  OpenTokenAccount = jest.fn().mockResolvedValue({ ok: true });
+  GetPlanDestination = jest.fn().mockResolvedValue('Merchant111');
   GetUSDCMintAddress = jest.fn().mockReturnValue('UsdcMint_test');
   GetPlanOwnerPublicKey = jest.fn().mockReturnValue('PlanOwner111');
   GetIncomingDeposits = jest.fn().mockResolvedValue([]);
@@ -38,6 +45,7 @@ export class Solana {
     blockhash: 'blockhash123',
     last_valid_block_height: 100000,
     min_context_slot: 99990,
+    cost_lamports: 10000,
   });
   BuildSubscribeTransaction = jest.fn().mockResolvedValue({
     unsigned_transaction: 'base64subscribe',
@@ -45,6 +53,7 @@ export class Solana {
     blockhash: 'blockhash123',
     last_valid_block_height: 100000,
     min_context_slot: 99990,
+    cost_lamports: 10000,
   });
   BuildInitSubscriptionAuthorityTransaction = jest.fn().mockResolvedValue(null);
   WaitForSubscriptionAuthority = jest.fn().mockResolvedValue(undefined);

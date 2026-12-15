@@ -12,6 +12,7 @@ import { EventService } from '../modules/EventService';
 import { ExternalWalletModule } from '../modules/ExternalWallet';
 import { PaymentIntentModule } from '../modules/PaymentIntent';
 import { ProductModule } from '../modules/Product';
+import { IsCheckoutFeeSponsored } from '../modules/AppConfig';
 import { Solana } from '../modules/chains/Solana';
 import {
   CheckoutSession,
@@ -95,6 +96,12 @@ describe('CheckoutPaymentModule', () => {
       | 'FindExistingSubscriptionDelegation'
       | 'WaitForSubscriptionAuthority'
       | 'GetUSDCMintAddress'
+      | 'GetTokenAccountCents'
+      | 'GetPlanDestination'
+      | 'GetSponsorPublicKey'
+      | 'CanAfford'
+      | 'TokenAccountCost'
+      | 'OpenTokenAccount'
     >
   >;
   let mockExternalWalletModule: jest.Mocked<
@@ -152,6 +159,7 @@ describe('CheckoutPaymentModule', () => {
         blockhash: 'blockhash_1',
         last_valid_block_height: 100,
         min_context_slot: 90,
+        cost_lamports: 10000,
       }),
       BuildInitSubscriptionAuthorityTransaction: jest
         .fn()
@@ -162,6 +170,7 @@ describe('CheckoutPaymentModule', () => {
         blockhash: 'blockhash_1',
         last_valid_block_height: 100,
         min_context_slot: 90,
+        cost_lamports: 10000,
       }),
       VerifyCheckoutPayment: jest.fn(),
       VerifySubscribeTransaction: jest.fn(),
@@ -175,6 +184,12 @@ describe('CheckoutPaymentModule', () => {
       FindExistingSubscriptionDelegation: jest.fn().mockResolvedValue(null),
       WaitForSubscriptionAuthority: jest.fn().mockResolvedValue(undefined),
       GetUSDCMintAddress: jest.fn().mockReturnValue('UsdcMint111'),
+      GetTokenAccountCents: jest.fn().mockResolvedValue(1000),
+      GetPlanDestination: jest.fn().mockResolvedValue('MerchantWallet111'),
+      GetSponsorPublicKey: jest.fn().mockReturnValue('Sponsor111'),
+      CanAfford: jest.fn().mockResolvedValue(true),
+      TokenAccountCost: jest.fn().mockResolvedValue(759475),
+      OpenTokenAccount: jest.fn().mockResolvedValue({ ok: true }),
     };
 
     mockExternalWalletModule = {
@@ -366,6 +381,7 @@ describe('CheckoutPaymentModule', () => {
         blockhash: 'blockhash_1',
         last_valid_block_height: 100,
         min_context_slot: 90,
+        cost_lamports: 607550,
       });
 
       jest
@@ -385,6 +401,115 @@ describe('CheckoutPaymentModule', () => {
       expect(mockSolana.BuildSubscribeTransaction).not.toHaveBeenCalled();
       expect(result.unsigned_transaction).toBe('unsigned_init_base64');
       expect(result.subscription_step).toBe('init_authority');
+    });
+  });
+
+  describe('PreparePayment with the network costs paid by the instance', () => {
+    beforeEach(() => {
+      jest.mocked(IsCheckoutFeeSponsored).mockReturnValue(true);
+      mockDb.FindOneAndUpdateByFilter.mockResolvedValue({ id: 'fees' });
+    });
+
+    afterEach(() => {
+      jest.mocked(IsCheckoutFeeSponsored).mockReturnValue(false);
+    });
+
+    function Prepare(overrides: Partial<CheckoutSession> = {}) {
+      const session = BuildOpenSession({ payment_intent: null, ...overrides });
+      jest
+        .spyOn(checkoutSessionModule, 'GetCheckoutSessionByUrlSlug')
+        .mockResolvedValue(session);
+      jest
+        .spyOn(checkoutSessionModule, 'GetCheckoutSession')
+        .mockResolvedValue(session);
+      return module.PreparePayment(session.url_slug, 'PayerWallet111', {
+        email: 'buyer@example.com',
+      });
+    }
+
+    function Subscription(
+      trial_period_days: number | null = null
+    ): Partial<CheckoutSession> {
+      const price = BuildPrice({
+        type: 'recurring',
+        recurring: {
+          interval: 'month',
+          interval_count: 1,
+          meter: null,
+          trial_period_days,
+          usage_type: 'licensed',
+        },
+        subscription_plan_pda: 'PlanPda111',
+      });
+      return {
+        mode: 'subscription',
+        line_items: {
+          object: 'list',
+          data: [BuildLineItem({ price })],
+          has_more: false,
+          url: '/v1/checkout/sessions/cs_z_1/line_items',
+        },
+      };
+    }
+
+    it('should pay for a payment, and keep what it costs to itself', async () => {
+      const prepared = await Prepare();
+
+      expect(prepared.fee_sponsored).toBe(true);
+      expect(prepared).not.toHaveProperty('cost_lamports');
+    });
+
+    it('should leave the costs to the buyer once the platform has had its share of the day', async () => {
+      mockDb.FindOneAndUpdateByFilter.mockResolvedValue(null);
+
+      const prepared = await Prepare();
+
+      expect(prepared.fee_sponsored).toBe(false);
+      expect(
+        mockSolana.BuildCheckoutPaymentTransaction
+      ).toHaveBeenLastCalledWith(
+        'PayerWallet111',
+        'MerchantWallet111',
+        1000,
+        expect.any(String),
+        { feeSponsored: false }
+      );
+    });
+
+    it('should leave the costs to the buyer when the platform opened an account before', async () => {
+      mockSolana.GetTokenAccountCents.mockResolvedValue(null);
+      mockDb.Insert.mockResolvedValue(false);
+
+      const prepared = await Prepare();
+
+      expect(prepared.fee_sponsored).toBe(false);
+      expect(mockSolana.OpenTokenAccount).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['no USDC account', null, null, 'at least 10.00 USDC'],
+      ['less than the first payment', 999, null, 'at least 10.00 USDC'],
+      ['no USDC account for a trial', null, 7, 'has never held USDC'],
+    ])(
+      'should refuse a subscription to a wallet with %s before it pays for anything',
+      async (_title, held, trial, message) => {
+        mockSolana.GetTokenAccountCents.mockResolvedValue(held);
+
+        await expect(Prepare(Subscription(trial))).rejects.toThrow(message);
+        expect(
+          mockSolana.BuildInitSubscriptionAuthorityTransaction
+        ).not.toHaveBeenCalled();
+        expect(mockSolana.BuildSubscribeTransaction).not.toHaveBeenCalled();
+        expect(mockSolana.OpenTokenAccount).not.toHaveBeenCalled();
+      }
+    );
+
+    it('should let a wallet with an empty USDC account start a trial', async () => {
+      mockSolana.GetTokenAccountCents.mockResolvedValue(0);
+
+      const prepared = await Prepare(Subscription(7));
+
+      expect(prepared.subscription_step).toBe('subscribe');
     });
   });
 

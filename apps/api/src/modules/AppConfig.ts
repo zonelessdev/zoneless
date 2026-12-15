@@ -155,6 +155,22 @@ export function IsCheckoutFeeSponsored(): boolean {
   return !!GetCheckoutFeePayerSecretKey();
 }
 
+/** What is spent on network fees for one platform in a day, in SOL, unless set. */
+const DEFAULT_DAILY_FEE_LIMIT_SOL = 0.02;
+
+/**
+ * The most this instance spends on network fees for one platform in a day, in
+ * lamports: SPONSORED_FEES_DAILY_LIMIT_SOL.
+ */
+export function GetDailyFeeLimitLamports(): number {
+  const set = process.env.SPONSORED_FEES_DAILY_LIMIT_SOL;
+  const limit = set ? Number(set) : DEFAULT_DAILY_FEE_LIMIT_SOL;
+  if (!Number.isFinite(limit) || limit < 0) {
+    throw new Error('SPONSORED_FEES_DAILY_LIMIT_SOL must be a number of SOL');
+  }
+  return Math.round(limit * 1_000_000_000);
+}
+
 /**
  * Secret key for on-chain subscription plan ownership and payment pulls.
  * Required for recurring prices.
