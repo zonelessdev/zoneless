@@ -384,7 +384,8 @@ export class InvoiceModule {
     return OwnedByPlatform(
       await this.GetInvoice(id),
       platformAccountId,
-      ERRORS.INVOICE_NOT_FOUND
+      ERRORS.INVOICE_NOT_FOUND,
+      id
     );
   }
 
@@ -1381,7 +1382,7 @@ export class InvoiceModule {
       subscription.platform_account !== platformAccountId ||
       (customerId && ExpandableId(subscription.customer) !== customerId)
     ) {
-      throw AppError.From(ERRORS.SUBSCRIPTION_NOT_FOUND);
+      throw AppError.Missing(ERRORS.SUBSCRIPTION_NOT_FOUND, id);
     }
     return subscription;
   }

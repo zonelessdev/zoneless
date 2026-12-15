@@ -155,7 +155,7 @@ export class PayoutModule {
       wallet = await this.externalWalletModule.GetExternalWallet(destination);
 
       if (!wallet) {
-        throw AppError.From(ERRORS.EXTERNAL_WALLET_NOT_FOUND);
+        throw AppError.Missing(ERRORS.EXTERNAL_WALLET_NOT_FOUND, destination);
       }
 
       if (wallet.status === 'archived') {
@@ -479,8 +479,9 @@ export class PayoutModule {
       const payout = await this.GetPayout(payoutId);
 
       if (!payout) {
-        throw AppError.From(
+        throw AppError.Missing(
           ERRORS.PAYOUT_NOT_FOUND,
+          payoutId,
           `Payout ${payoutId} not found`
         );
       }
@@ -580,8 +581,9 @@ export class PayoutModule {
       const payout = await this.GetPayout(payoutId);
 
       if (!payout) {
-        throw AppError.From(
+        throw AppError.Missing(
           ERRORS.PAYOUT_NOT_FOUND,
+          payoutId,
           `Payout ${payoutId} not found`
         );
       }

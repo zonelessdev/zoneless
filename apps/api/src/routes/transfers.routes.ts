@@ -71,7 +71,7 @@ const requireTransferReadAccess = AsyncHandler(
     const transfer = await transferModule.GetTransfer(transferId);
 
     if (!transfer) {
-      throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
+      throw AppError.Missing(ERRORS.TRANSFER_NOT_FOUND, transferId);
     }
 
     // Platform can only access transfers involving their connected accounts
@@ -88,7 +88,7 @@ const requireTransferReadAccess = AsyncHandler(
         receiverAccount && CanAccessAccount(req.user.account, receiverAccount);
 
       if (!canAccessSender && !canAccessReceiver) {
-        throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
+        throw AppError.Missing(ERRORS.TRANSFER_NOT_FOUND, transferId);
       }
 
       req.transfer = transfer;
@@ -100,7 +100,7 @@ const requireTransferReadAccess = AsyncHandler(
     const isReceiver = transfer.destination === req.user.account;
 
     if (!isOwner && !isReceiver) {
-      throw AppError.From(ERRORS.TRANSFER_NOT_FOUND);
+      throw AppError.Missing(ERRORS.TRANSFER_NOT_FOUND, transferId);
     }
 
     req.transfer = transfer;
@@ -155,7 +155,8 @@ router.post(
     OwnedByPlatform(
       await accountModule.GetAccount(destination),
       platformAccountId,
-      ERRORS.NO_SUCH_CONNECTED_ACCOUNT
+      ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+      destination
     );
 
     Logger.info('Creating transfer', {

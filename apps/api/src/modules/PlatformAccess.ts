@@ -67,15 +67,16 @@ export function CanAccessAccount(
 /**
  * The object, when the platform owns it. One that is missing and one that
  * another platform owns are refused with the same error, so the answer does
- * not say which IDs exist.
+ * not say which IDs exist. `id` is the ID it was looked for by.
  */
 export function OwnedByPlatform<T extends { platform_account?: string | null }>(
   found: T | null | undefined,
   platformAccountId: string,
-  notFound: ErrorDefinition
+  notFound: ErrorDefinition,
+  id: string
 ): T {
   if (!found || found.platform_account !== platformAccountId) {
-    throw AppError.From(notFound);
+    throw AppError.Missing(notFound, id);
   }
   return found;
 }
@@ -88,10 +89,11 @@ export function OwnedByPlatform<T extends { platform_account?: string | null }>(
 export function OwnedByAccount<T extends { account?: string | null }>(
   found: T | null | undefined,
   accountId: string,
-  notFound: ErrorDefinition
+  notFound: ErrorDefinition,
+  id: string
 ): T {
   if (!found || found.account !== accountId) {
-    throw AppError.From(notFound);
+    throw AppError.Missing(notFound, id);
   }
   return found;
 }

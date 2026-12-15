@@ -238,7 +238,8 @@ export class ExternalWalletModule {
     return OwnedByAccount(
       await this.GetExternalWallet(walletId),
       accountId,
-      ERRORS.EXTERNAL_WALLET_NOT_FOUND
+      ERRORS.EXTERNAL_WALLET_NOT_FOUND,
+      walletId
     );
   }
 

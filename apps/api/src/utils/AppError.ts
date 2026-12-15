@@ -6,6 +6,8 @@ export class AppError extends Error {
   type: ApiErrorType;
   /** A short name for what went wrong, as Stripe gives: `charge_already_captured`. */
   code?: string;
+  /** The ID a request named that no object has, and what an ID in the path is called. */
+  missing?: { id: string; pathParam?: string };
 
   constructor(
     message: string,
@@ -32,5 +34,19 @@ export class AppError extends Error {
     code: string | undefined = entry.code
   ): AppError {
     return new AppError(message, entry.status, entry.type, code);
+  }
+
+  /**
+   * The error of an entry of `ERRORS` for an object that is not found. Given
+   * the ID that was looked for, the answer names the parameter that held it.
+   */
+  static Missing(
+    entry: ErrorDefinition,
+    id: string,
+    message?: string
+  ): AppError {
+    const error = AppError.From(entry, message);
+    error.missing = { id, pathParam: entry.pathParam };
+    return error;
   }
 }

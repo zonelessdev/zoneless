@@ -1,0 +1,9 @@
+{
+  "checked": "2026-12-15",
+  "hash": "0d31cb9a1e237a60",
+  "requests": [
+    { "method": "GET", "path": "/v1/invoices/{}", "parameters": [] },
+    { "method": "POST", "path": "/v1/invoices", "parameters": ["customer"] },
+    { "method": "POST", "path": "/v1/invoices/{}/finalize", "parameters": [] }
+  ]
+}

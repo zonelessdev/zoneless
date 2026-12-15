@@ -459,7 +459,8 @@ export class CheckoutSessionModule {
     return OwnedByPlatform(
       await this.GetCheckoutSession(id),
       platformAccountId,
-      ERRORS.CHECKOUT_SESSION_NOT_FOUND
+      ERRORS.CHECKOUT_SESSION_NOT_FOUND,
+      id
     );
   }
 

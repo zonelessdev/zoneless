@@ -241,7 +241,8 @@ export class CustomerModule {
     return OwnedByPlatform(
       await this.GetCustomer(id),
       platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND
+      ERRORS.CUSTOMER_NOT_FOUND,
+      id
     );
   }
 

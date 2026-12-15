@@ -154,7 +154,8 @@ export class ProductModule {
     return OwnedByPlatform(
       await this.GetProduct(id),
       platformAccountId,
-      ERRORS.PRODUCT_NOT_FOUND
+      ERRORS.PRODUCT_NOT_FOUND,
+      id
     );
   }
 

@@ -124,7 +124,8 @@ export class WebhookEndpointModule {
     return OwnedByAccount(
       await this.GetWebhookEndpoint(id),
       accountId,
-      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND
+      ERRORS.WEBHOOK_ENDPOINT_NOT_FOUND,
+      id
     );
   }
 

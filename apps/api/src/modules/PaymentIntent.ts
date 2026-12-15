@@ -457,7 +457,8 @@ export class PaymentIntentModule {
     return OwnedByPlatform(
       await this.GetPaymentIntent(id),
       platformAccountId,
-      ERRORS.PAYMENT_INTENT_NOT_FOUND
+      ERRORS.PAYMENT_INTENT_NOT_FOUND,
+      id
     );
   }
 
@@ -1095,8 +1096,9 @@ export class PaymentIntentModule {
   ): Promise<void> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account || GetPlatformAccountId(account) !== platformAccountId) {
-      throw AppError.From(
+      throw AppError.Missing(
         ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        accountId,
         `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${accountId}'`
       );
     }

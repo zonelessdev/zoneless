@@ -232,7 +232,8 @@ export class PersonModule {
     return OwnedByAccount(
       await this.GetPerson(personId),
       accountId,
-      ERRORS.PERSON_NOT_FOUND
+      ERRORS.PERSON_NOT_FOUND,
+      personId
     );
   }
 

@@ -201,7 +201,8 @@ export class IdentityVerificationSessionModule {
     const session = OwnedByPlatform(
       await this.Get(sessionId),
       platformAccountId,
-      ERRORS.VERIFICATION_SESSION_NOT_FOUND
+      ERRORS.VERIFICATION_SESSION_NOT_FOUND,
+      sessionId
     );
     return session;
   }

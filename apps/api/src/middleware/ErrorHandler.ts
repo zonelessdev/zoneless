@@ -6,6 +6,7 @@ import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../utils/AppError';
 import { Logger } from '../utils/Logger';
 import { ERRORS } from '../utils/Errors';
+import { MissingParameter } from '../utils/ParameterName';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -26,11 +27,13 @@ export const ErrorHandler = (
 
   // If it's our custom AppError, use its status and message
   if (err instanceof AppError) {
+    const param = MissingParameter(req, err);
     res.status(err.statusCode).json({
       error: {
         message: err.message,
         type: err.type,
         ...(err.code && { code: err.code }),
+        ...(param && { param }),
         // Include request ID for tracing in production
         ...(isProduction && { request_id: req.headers['x-request-id'] }),
       },

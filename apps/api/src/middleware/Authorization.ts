@@ -106,7 +106,7 @@ export function RequireResourceOwnership<T extends { account: string }>(
       const resource = await fetchFn(resourceId);
 
       if (!resource) {
-        throw AppError.From(notFoundError);
+        throw AppError.Missing(notFoundError, resourceId);
       }
 
       // Direct ownership check
@@ -130,7 +130,7 @@ export function RequireResourceOwnership<T extends { account: string }>(
 
       // One of another owner is answered as one that is not there is, so
       // that the answer does not say which IDs exist.
-      throw AppError.From(notFoundError);
+      throw AppError.Missing(notFoundError, resourceId);
     } catch (error) {
       next(error);
     }
@@ -172,7 +172,8 @@ export function RequireConnectedAccountOwnership() {
       const connectedAccount = OwnedByPlatform(
         await accountModule.GetAccount(connectedAccountId),
         req.user.account,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        connectedAccountId
       );
 
       // Attach the connected account to the request for use in handlers
@@ -212,7 +213,8 @@ export function OptionalConnectedAccount() {
       const connectedAccount = OwnedByPlatform(
         await accountModule.GetAccount(connectedAccountId),
         req.user.account,
-        ERRORS.NO_SUCH_CONNECTED_ACCOUNT
+        ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        connectedAccountId
       );
 
       // Attach the connected account to the request

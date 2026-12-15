@@ -46,6 +46,11 @@ const ERROR_SCHEMA: JsonSchema = {
             'A short name for what went wrong, such as `resource_missing`. Not every error has one.',
           type: 'string',
         },
+        param: {
+          description:
+            'The parameter that named an object that does not exist, such as `customer` or `items[0][price]`.',
+          type: 'string',
+        },
         request_id: {
           description: 'ID of the request, for tracing.',
           type: 'string',

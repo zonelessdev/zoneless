@@ -3,9 +3,10 @@ import { DocPage } from './types';
 
 const ERROR_RESPONSE_JSON = `{
   "error": {
-    "message": "Account not found",
+    "message": "Customer not found",
     "type": "invalid_request_error",
     "code": "resource_missing",
+    "param": "id",
     "request_id": "req_z_abc123"
   }
 }`;
@@ -65,6 +66,13 @@ export const ERRORS_PAGE: DocPage = {
               nullable: true,
               description:
                 'A short name for what went wrong, for an error the API can name. The common ones are listed below.',
+            },
+            {
+              name: 'param',
+              type: 'string',
+              nullable: true,
+              description:
+                'The parameter that named an object that does not exist, such as <code>customer</code> or <code>items[0][price]</code>. For an ID in the path, it is what the API calls that ID, such as <code>id</code> or <code>price</code>.',
             },
             {
               name: 'request_id',

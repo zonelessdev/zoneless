@@ -191,7 +191,8 @@ export class InvoiceItemModule {
     return OwnedByPlatform(
       await this.GetInvoiceItem(id),
       platformAccountId,
-      ERRORS.INVOICE_ITEM_NOT_FOUND
+      ERRORS.INVOICE_ITEM_NOT_FOUND,
+      id
     );
   }
 
@@ -652,7 +653,8 @@ export class InvoiceItemModule {
         subscriptionId
       ),
       platformAccountId,
-      ERRORS.SUBSCRIPTION_NOT_FOUND
+      ERRORS.SUBSCRIPTION_NOT_FOUND,
+      subscriptionId
     );
   }
 }

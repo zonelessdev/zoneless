@@ -18,12 +18,22 @@ describe('A request for a customer', () => {
     });
   });
 
+  it('is told which parameter named the customer that is missing', async () => {
+    await expect(
+      stripe.customers.retrieve('cus_NoSuchCustomer')
+    ).rejects.toMatchObject({ param: 'id' });
+  });
+
   Gap(
-    'is told which parameter named the customer that is missing',
+    'is told that `starting_after` named a customer that is missing when it lists the customers after one',
     async () => {
       await expect(
-        stripe.customers.retrieve('cus_NoSuchCustomer')
-      ).rejects.toMatchObject({ param: 'id' });
+        stripe.customers.list({ starting_after: 'cus_NoSuchCustomer' })
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        code: 'resource_missing',
+        param: 'starting_after',
+      });
     }
   );
 

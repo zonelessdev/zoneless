@@ -654,7 +654,8 @@ export class ChargeModule {
     return OwnedByPlatform(
       await this.GetCharge(id),
       platformAccountId,
-      ERRORS.CHARGE_NOT_FOUND
+      ERRORS.CHARGE_NOT_FOUND,
+      id
     );
   }
 
@@ -948,8 +949,9 @@ export class ChargeModule {
   ): Promise<void> {
     const account = await this.accountModule.GetAccount(accountId);
     if (!account || GetPlatformAccountId(account) !== platformAccountId) {
-      throw AppError.From(
+      throw AppError.Missing(
         ERRORS.NO_SUCH_CONNECTED_ACCOUNT,
+        accountId,
         `${ERRORS.NO_SUCH_CONNECTED_ACCOUNT.message}: '${accountId}'`
       );
     }

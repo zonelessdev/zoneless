@@ -78,7 +78,12 @@ describe('PlatformAccess', () => {
 
     it('should return an object of the platform', () => {
       expect(
-        OwnedByPlatform(customer, 'acct_platform', ERRORS.CUSTOMER_NOT_FOUND)
+        OwnedByPlatform(
+          customer,
+          'acct_platform',
+          ERRORS.CUSTOMER_NOT_FOUND,
+          'cus_1'
+        )
       ).toBe(customer);
     });
 
@@ -87,11 +92,12 @@ describe('PlatformAccess', () => {
       ['an object that is missing', null],
     ])('should refuse %s as not found', (_case, found) => {
       expect(() =>
-        OwnedByPlatform(found, 'acct_other', ERRORS.CUSTOMER_NOT_FOUND)
+        OwnedByPlatform(found, 'acct_other', ERRORS.CUSTOMER_NOT_FOUND, 'cus_1')
       ).toThrow(
         expect.objectContaining({
           statusCode: ERRORS.CUSTOMER_NOT_FOUND.status,
           message: ERRORS.CUSTOMER_NOT_FOUND.message,
+          missing: expect.objectContaining({ id: 'cus_1' }),
         })
       );
     });
@@ -102,7 +108,12 @@ describe('PlatformAccess', () => {
 
     it('should return an object of the account', () => {
       expect(
-        OwnedByAccount(person, 'acct_connected', ERRORS.PERSON_NOT_FOUND)
+        OwnedByAccount(
+          person,
+          'acct_connected',
+          ERRORS.PERSON_NOT_FOUND,
+          'person_1'
+        )
       ).toBe(person);
     });
 
@@ -111,11 +122,12 @@ describe('PlatformAccess', () => {
       ['an object that is missing', null],
     ])('should refuse %s as not found', (_case, found) => {
       expect(() =>
-        OwnedByAccount(found, 'acct_other', ERRORS.PERSON_NOT_FOUND)
+        OwnedByAccount(found, 'acct_other', ERRORS.PERSON_NOT_FOUND, 'person_1')
       ).toThrow(
         expect.objectContaining({
           statusCode: ERRORS.PERSON_NOT_FOUND.status,
           message: ERRORS.PERSON_NOT_FOUND.message,
+          missing: expect.objectContaining({ id: 'person_1' }),
         })
       );
     });

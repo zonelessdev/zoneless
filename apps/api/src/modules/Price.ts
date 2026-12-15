@@ -361,7 +361,8 @@ export class PriceModule {
     return OwnedByPlatform(
       await this.GetPrice(id),
       platformAccountId,
-      ERRORS.PRICE_NOT_FOUND
+      ERRORS.PRICE_NOT_FOUND,
+      id
     );
   }
 
