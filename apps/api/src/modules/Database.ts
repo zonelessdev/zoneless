@@ -533,7 +533,7 @@ export class Database {
 
     if (collectionName === 'CheckoutQuotes') {
       flexibleSchema.index({ session: 1 });
-      flexibleSchema.index({ coupon_ref: 1 });
+      flexibleSchema.index({ coupon_ref: 1, expires_at: 1 });
     }
 
     if (collectionName === 'PromotionCodes') {

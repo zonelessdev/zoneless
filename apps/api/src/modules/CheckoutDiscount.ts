@@ -14,6 +14,7 @@ import {
   CheckoutSessionLineItem,
   CustomerDiscount,
   Invoice,
+  QueryOperators,
 } from '@zoneless/shared-types';
 import type { CreateCheckoutSessionInput } from '@zoneless/shared-schemas';
 import { AppError } from '../utils/AppError';
@@ -560,10 +561,15 @@ export class CheckoutDiscountModule {
       return held;
     }
 
-    const quotes = await this.db.Find<Quote>(QUOTES, 'coupon_ref', coupon.id);
-    const others = quotes.filter(
-      (quote) => quote.session !== session.id && quote.expires_at > Now()
-    );
+    const others = await this.db.Query<Quote>({
+      collection: QUOTES,
+      method: 'READ',
+      parameters: [
+        { key: 'coupon_ref', operator: QueryOperators['=='], value: coupon.id },
+        { key: 'expires_at', operator: QueryOperators['>'], value: Now() },
+        { key: 'session', operator: QueryOperators['!='], value: session.id },
+      ],
+    });
     const Buyers = (with_: Quote[]) =>
       new Set(with_.map((quote) => quote.session)).size;
     const IsFull = (
