@@ -99,13 +99,13 @@ describe('An object of another platform, named in a request', () => {
     const ein = { type: 'us_ein', value: '47-3916825' };
     const { data: taxId } = await other.api.post(path, ein);
 
-    for (const request of [
-      platform.api.post(path, { ...ein, value: '47-3916826' }),
-      platform.api.get(path),
-      platform.api.get(`${path}/${taxId.id}`),
-      platform.api.delete(`${path}/${taxId.id}`),
+    for (const Request of [
+      () => platform.api.post(path, { ...ein, value: '47-3916826' }),
+      () => platform.api.get(path),
+      () => platform.api.get(`${path}/${taxId.id}`),
+      () => platform.api.delete(`${path}/${taxId.id}`),
     ]) {
-      await expect(request).rejects.toMatchObject(notFound);
+      await expect(Request()).rejects.toMatchObject(notFound);
     }
     const { data: taxIds } = await other.api.get(path);
     expect(taxIds.data).toMatchObject([{ id: taxId.id }]);
