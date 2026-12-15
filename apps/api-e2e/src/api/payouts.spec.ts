@@ -41,6 +41,17 @@ describe('Transfer and payout to a connected account', () => {
     expect(await GetAvailable(api, accountId)).toBe(TRANSFER);
   });
 
+  it('leaves the balance as it is when it is synced while an account is owed', async () => {
+    const { data: synced } = await platform.api.post('/balance/sync');
+
+    expect(synced).toMatchObject({
+      wallet_usdc: FUNDING / 100,
+      platform_available: FUNDING - TRANSFER,
+      connected_accounts_owed: TRANSFER,
+    });
+    expect(await GetAvailable(platform.api)).toBe(FUNDING - TRANSFER);
+  });
+
   it('rejects a transfer larger than the platform balance', async () => {
     const { api } = platform;
 

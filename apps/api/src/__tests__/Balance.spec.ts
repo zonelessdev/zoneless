@@ -1,4 +1,5 @@
 import { BalanceModule } from '../modules/Balance';
+import { IsSimulatedSettlement } from '../modules/chains/Settlement';
 import { Database } from '../modules/Database';
 import { EventService } from '../modules/EventService';
 import { Balance } from '@zoneless/shared-types';
@@ -190,6 +191,26 @@ describe('BalanceModule', () => {
           platform_available: 10000 - WAITING,
         });
       });
+    });
+
+    it('should change nothing when funds are simulated, whatever is owed', async () => {
+      jest.mocked(IsSimulatedSettlement).mockReturnValue(true);
+      Holds(10000, 'Payouts');
+      const OWED = 2000;
+      mockDb.Aggregate.mockImplementation(
+        async (collection) =>
+          [{ total: collection === 'Balances' ? OWED : WAITING }] as never
+      );
+
+      const details = await module.SyncBalance('acct_z_platform');
+      jest.mocked(IsSimulatedSettlement).mockReturnValue(false);
+
+      expect(details).toMatchObject({
+        wallet_usdc: (10000 + OWED + WAITING + WAITING) / 100,
+        platform_available: 10000,
+        connected_accounts_owed: OWED,
+      });
+      expect(mockDb.Update).not.toHaveBeenCalled();
     });
 
     it('should count the payouts that were sent and not confirmed', async () => {

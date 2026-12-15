@@ -323,8 +323,9 @@ export class BalanceModule {
 
     return {
       object: 'balance_details',
+      // With no wallet to read, it holds what the balances say it should.
       wallet_usdc: IsSimulatedSettlement()
-        ? (available + refundsWaiting + payoutsWaiting) / 100
+        ? (available + connectedOwed + refundsWaiting + payoutsWaiting) / 100
         : walletUsdc,
       wallet_sol: walletSol,
       connected_accounts_owed: connectedOwed,
