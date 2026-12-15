@@ -46,6 +46,7 @@ import {
   GetCheckoutRedirectUrl,
   HasCheckoutConfirmationDetails,
 } from './util/checkout-completion';
+import { OrderDiscountComponent } from './components/order-discount/order-discount.component';
 import { GetCheckoutSubmitLabel } from './util/checkout-format';
 import {
   BuildMobileWalletOptions,
@@ -114,6 +115,7 @@ function HasAddressDetails(form: AddressFormValue): boolean {
     FormsModule,
     PageLoaderComponent,
     LoaderComponent,
+    OrderDiscountComponent,
     WalletGuideComponent,
   ],
   templateUrl: './checkout.component.html',
@@ -148,7 +150,6 @@ export class CheckoutComponent implements OnInit {
   billingAddress = EmptyAddressForm();
   shippingAddress = EmptyAddressForm();
   taxId = '';
-  promotionCode = '';
   termsAccepted = false;
   customFieldValues: Record<string, string> = {};
 
@@ -282,6 +283,18 @@ export class CheckoutComponent implements OnInit {
     return `every ${count} ${interval}s`;
   }
 
+  /** Whether there is nothing to pay, and so no wallet to pay with. */
+  IsFree(): boolean {
+    const session = this.checkoutSession();
+    return session?.mode === 'payment' && session.amount_total === 0;
+  }
+
+  /** Shows an order whose price has changed, with what the buyer has typed. */
+  ShowSession(session: CheckoutSession): void {
+    this.checkoutSession.set(session);
+    this.paymentError.set(null);
+  }
+
   IsBusy(): boolean {
     const phase = this.paymentPhase();
     return phase === 'awaiting_wallet' || phase === 'processing';
@@ -292,7 +305,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   NeedsMobileWalletHandoff(): boolean {
-    if (this.IsSimulatedSettlement()) return false;
+    if (this.IsSimulatedSettlement() || this.IsFree()) return false;
     if (typeof navigator === 'undefined') return false;
     return (
       IsMobileBrowser(navigator.userAgent, navigator.maxTouchPoints) &&
@@ -303,7 +316,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   NeedsWalletSetup(): boolean {
-    if (this.IsSimulatedSettlement()) return false;
+    if (this.IsSimulatedSettlement() || this.IsFree()) return false;
     if (typeof navigator === 'undefined') return false;
     return (
       !this.solanaWalletService.HasWallet() && !this.NeedsMobileWalletHandoff()
@@ -341,6 +354,16 @@ export class CheckoutComponent implements OnInit {
 
     this.paymentError.set(null);
     this.mobileWalletHandoffRequested.set(false);
+
+    if (this.IsFree()) {
+      this.paymentPhase.set('processing');
+      try {
+        this.CompletePayment(await this.CompleteFreeOrder(session));
+      } catch (error) {
+        this.HandlePaymentError(error, 'idle');
+      }
+      return;
+    }
 
     if (this.IsSimulatedSettlement()) {
       this.simulatedWalletOpen.set(true);
@@ -523,6 +546,17 @@ export class CheckoutComponent implements OnInit {
     return null;
   }
 
+  private async CompleteFreeOrder(
+    session: CheckoutSession
+  ): Promise<CheckoutSession> {
+    await this.PreparePayment(
+      session,
+      undefined,
+      this.BuildCustomerDetailsPayload()
+    );
+    return this.checkoutSessionService.ConfirmPayment(session.url_slug, {});
+  }
+
   private async PayWithWallet(
     session: CheckoutSession,
     payerWallet: string,
@@ -579,16 +613,35 @@ export class CheckoutComponent implements OnInit {
     throw lastError;
   }
 
-  private PreparePayment(
+  /**
+   * The transaction to sign. One for another total than the page shows, as
+   * when a code was entered in another tab, is not signed: the buyer is shown
+   * the new total first.
+   */
+  private async PreparePayment(
     session: CheckoutSession,
-    payerWallet: string,
+    payerWallet: string | undefined,
     customerDetails: CustomerDetailsPayload
   ): Promise<CheckoutPaymentTransaction> {
-    return this.checkoutSessionService.PreparePayment(
+    const prepared = await this.checkoutSessionService.PreparePayment(
       session.url_slug,
       payerWallet,
       customerDetails
     );
+    if (
+      !this.IsSubscription() &&
+      prepared.amount_total !== session.amount_total
+    ) {
+      this.ShowSession(
+        await this.checkoutSessionService.GetPublicCheckoutSession(
+          session.url_slug
+        )
+      );
+      throw new Error(
+        'The total of this order has changed. Check it, then try again.'
+      );
+    }
+    return prepared;
   }
 
   private ConfirmAlreadySubscribed(
@@ -789,6 +842,7 @@ export class CheckoutComponent implements OnInit {
       ...completedSession,
       merchant: shown?.merchant,
       merchant_wallet: shown?.merchant_wallet,
+      applied_discount: shown?.applied_discount,
       line_items: shown?.line_items ?? completedSession.line_items,
     }));
     this.paymentPhase.set('complete');
@@ -832,25 +886,8 @@ export class CheckoutComponent implements OnInit {
 
   readonly FormatAmount = FormatBuyerMoney;
 
-  DiscountAmount(): number {
-    return this.checkoutSession()?.total_details?.amount_discount ?? 0;
-  }
-
-  DiscountLabel(): string {
-    const discounts =
-      this.checkoutSession()?.total_details?.breakdown?.discounts ?? [];
-    const discount = discounts[0]?.discount;
-    return discount?.promotion_code ?? discount?.source?.coupon ?? 'Discount';
-  }
-
-  DiscountPercent(): number | null {
-    const subtotal = this.checkoutSession()?.amount_subtotal ?? 0;
-    const discount = this.DiscountAmount();
-    if (subtotal <= 0 || discount <= 0) return null;
-    return Math.round((discount / subtotal) * 100);
-  }
-
   SubmitLabel(): string {
+    if (this.IsFree()) return 'Complete order';
     return GetCheckoutSubmitLabel(
       this.checkoutSession()?.submit_type,
       this.IsSubscription()
@@ -900,6 +937,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   FinePrintVerb(): string {
+    if (this.IsFree()) return 'completing your order';
     return this.IsSubscription() ? 'subscribing' : 'paying';
   }
 

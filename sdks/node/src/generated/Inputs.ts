@@ -631,6 +631,21 @@ export type CreateCheckoutSessionInput = {
   expand?: string[] | undefined;
 };
 
+export type CreateCouponInput = {
+  amount_off?: number | undefined;
+  applies_to?: { products?: string[] | undefined } | undefined;
+  currency?: string | undefined;
+  duration?: 'forever' | 'once' | 'repeating' | undefined;
+  duration_in_months?: number | undefined;
+  id?: string | undefined;
+  max_redemptions?: number | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
+  name?: string | undefined;
+  percent_off?: number | undefined;
+  redeem_by?: number | undefined;
+  expand?: string[] | undefined;
+};
+
 export type CreateCustomerInput = {
   payment_method?: string | undefined;
   tax?:
@@ -1823,6 +1838,24 @@ export type CreateProductInput = {
   expand?: string[] | undefined;
 };
 
+export type CreatePromotionCodeInput = {
+  promotion: { type: 'coupon'; coupon?: string | undefined };
+  active?: boolean | undefined;
+  code?: string | undefined;
+  customer?: string | undefined;
+  expires_at?: number | undefined;
+  max_redemptions?: number | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
+  restrictions?:
+    | {
+        first_time_transaction?: boolean | undefined;
+        minimum_amount?: number | undefined;
+        minimum_amount_currency?: string | undefined;
+      }
+    | undefined;
+  expand?: string[] | undefined;
+};
+
 export type CreateRefundInput = {
   expand?: string[] | undefined;
   amount?: number | undefined;
@@ -2253,6 +2286,22 @@ export type ListCheckoutSessionsInput = {
   expand?: string[] | undefined;
 };
 
+export type ListCouponsInput = {
+  created?:
+    | number
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
+    | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
+  expand?: string[] | undefined;
+};
+
 export type ListCustomerTaxIdsInput = {
   ending_before?: string | undefined;
   limit?: number | undefined;
@@ -2443,9 +2492,9 @@ export type ListPayoutsInput = {
   destination?: string | undefined;
   status?:
     | 'pending'
-    | 'failed'
     | 'in_transit'
     | 'paid'
+    | 'failed'
     | 'canceled'
     | undefined;
   arrival_date?:
@@ -2533,6 +2582,26 @@ export type ListProductsInput = {
   shippable?: boolean | undefined;
   ids?: string[] | undefined;
   url?: string | undefined;
+  expand?: string[] | undefined;
+};
+
+export type ListPromotionCodesInput = {
+  created?:
+    | number
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
+    | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
+  active?: boolean | undefined;
+  code?: string | undefined;
+  coupon?: string | undefined;
+  customer?: string | undefined;
   expand?: string[] | undefined;
 };
 
@@ -3033,6 +3102,12 @@ export type UpdateCheckoutSessionInput = {
       }[]
     | null
     | undefined;
+  expand?: string[] | undefined;
+};
+
+export type UpdateCouponInput = {
+  metadata?: Record<string, string | null> | null | undefined;
+  name?: string | undefined;
   expand?: string[] | undefined;
 };
 
@@ -3737,6 +3812,12 @@ export type UpdateProductInput = {
   statement_descriptor?: string | null | undefined;
   unit_label?: string | null | undefined;
   url?: string | null | undefined;
+  expand?: string[] | undefined;
+};
+
+export type UpdatePromotionCodeInput = {
+  active?: boolean | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
   expand?: string[] | undefined;
 };
 

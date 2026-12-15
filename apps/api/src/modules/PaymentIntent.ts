@@ -622,6 +622,7 @@ export class PaymentIntentModule {
   async MarkSucceeded(
     id: string,
     options: {
+      amount?: number;
       amountReceived?: number;
       latestCharge?: string | null;
       customer?: string | null;
@@ -637,6 +638,7 @@ export class PaymentIntentModule {
       allowedFromStatuses: TERMINAL_ATTEMPT_FROM,
       updatePayload: {
         status: 'succeeded',
+        ...(options.amount !== undefined && { amount: options.amount }),
         amount_received: options.amountReceived ?? previous.amount,
         latest_charge: options.latestCharge ?? previous.latest_charge,
         customer: options.customer ?? previous.customer,
@@ -989,7 +991,7 @@ export class PaymentIntentModule {
       );
     }
 
-    this.AssertAmountConstraints(input.amount, input);
+    this.AssertCoversTransfer(input.amount, input.transfer_data?.amount);
     this.AssertSupportedCurrency(input.currency);
   }
 
@@ -1037,43 +1039,22 @@ export class PaymentIntentModule {
     }
 
     const effectiveAmount = input.amount ?? previous.amount;
-    this.AssertAmountConstraints(effectiveAmount, {
-      application_fee_amount:
-        input.application_fee_amount ??
-        previous.application_fee_amount ??
-        undefined,
-      transfer_data: {
-        amount:
-          input.transfer_data?.amount ??
-          previous.transfer_data?.amount ??
-          undefined,
-      },
-    });
+    this.AssertCoversTransfer(
+      effectiveAmount,
+      input.transfer_data?.amount ?? previous.transfer_data?.amount
+    );
   }
 
-  private AssertAmountConstraints(
+  /**
+   * A fee can be more than the amount, as on Stripe, since a discount can
+   * lower the amount after the fee is set: what is taken is capped when the
+   * payment is made.
+   */
+  private AssertCoversTransfer(
     amount: number,
-    input: {
-      application_fee_amount?: number | null;
-      transfer_data?: { amount?: number | null } | null;
-    }
+    transferred?: number | null
   ): void {
-    if (
-      input.application_fee_amount !== undefined &&
-      input.application_fee_amount !== null &&
-      input.application_fee_amount > amount
-    ) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'application_fee_amount cannot exceed the PaymentIntent amount.'
-      );
-    }
-
-    if (
-      input.transfer_data?.amount !== undefined &&
-      input.transfer_data.amount !== null &&
-      input.transfer_data.amount > amount
-    ) {
+    if (transferred && transferred > amount) {
       throw AppError.From(
         ERRORS.INVALID_REQUEST,
         'transfer_data[amount] cannot exceed the PaymentIntent amount.'

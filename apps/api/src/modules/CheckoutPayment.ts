@@ -10,6 +10,12 @@ import { ClientSession } from 'mongoose';
 import { Present } from '../utils/Present';
 import { Database, IsDuplicateKey, SETTLED } from './Database';
 import { AccountModule } from './Account';
+import {
+  BEING_PAID,
+  CheckoutDiscountModule,
+  DiscountedTerms,
+  IsFree,
+} from './CheckoutDiscount';
 import { CheckoutSessionModule } from './CheckoutSession';
 import { ExternalWalletModule } from './ExternalWallet';
 import { BalanceModule, Posting } from './Balance';
@@ -71,7 +77,21 @@ export interface PreparedCheckoutPayment {
    * Omitted for one-time payments.
    */
   subscription_step?: 'init_authority' | 'subscribe';
+  /**
+   * False when there is nothing to pay. There is no transaction to sign, and
+   * the checkout is confirmed without one.
+   */
+  payment_required?: boolean;
 }
+
+/** What is given in place of a transaction when there is none to sign. */
+const NO_TRANSACTION = {
+  unsigned_transaction: '',
+  estimated_fee_lamports: 0,
+  blockhash: '',
+  last_valid_block_height: 0,
+  min_context_slot: 0,
+};
 
 /** Convert a stored nullable address into CreateCustomer address input. */
 function ToCreateCustomerAddress(
@@ -121,6 +141,7 @@ export class CheckoutPaymentModule {
   private readonly paymentLinkModule: PaymentLinkModule;
   private readonly customerModule: CustomerModule;
   private readonly subscriptionModule: SubscriptionModule;
+  private readonly discountModule: CheckoutDiscountModule;
   private readonly solana: Settlement;
 
   constructor(
@@ -134,7 +155,8 @@ export class CheckoutPaymentModule {
     solana: Settlement | undefined,
     customerModule: CustomerModule,
     subscriptionModule: SubscriptionModule,
-    balanceModule: BalanceModule
+    balanceModule: BalanceModule,
+    discountModule: CheckoutDiscountModule
   ) {
     this.db = db;
     this.accountModule = new AccountModule(db);
@@ -148,6 +170,7 @@ export class CheckoutPaymentModule {
     this.paymentLinkModule = paymentLinkModule;
     this.customerModule = customerModule;
     this.subscriptionModule = subscriptionModule;
+    this.discountModule = discountModule;
     this.solana = solana || GetSettlement();
   }
 
@@ -157,11 +180,14 @@ export class CheckoutPaymentModule {
    */
   async GetPaymentPageSession(urlSlug: string): Promise<CheckoutSession> {
     const session = await this.GetSessionOrThrow(urlSlug);
-    const [merchantWallet, account, expandedSession] = await Promise.all([
-      this.ResolveMerchantWallet(session.platform_account),
-      this.accountModule.GetAccount(session.platform_account),
-      this.ExpandLineItemProducts(session),
-    ]);
+    const [merchantWallet, account, expandedSession, given] = await Promise.all(
+      [
+        this.ResolveMerchantWallet(session.platform_account),
+        this.accountModule.GetAccount(session.platform_account),
+        this.ExpandLineItemProducts(session),
+        this.discountModule.Of(session),
+      ]
+    );
 
     return {
       ...this.SanitizeCheckoutSession(expandedSession),
@@ -172,7 +198,77 @@ export class CheckoutPaymentModule {
         usdc_mint: this.solana.GetUSDCMintAddress(),
       },
       merchant: this.ResolveMerchant(session, account),
+      applied_discount: given && {
+        code: given.code?.code ?? null,
+        name: given.coupon.name,
+        percent_off: given.coupon.percent_off,
+      },
     };
+  }
+
+  /**
+   * Gives a session the discount of the promotion code its buyer enters, or
+   * takes it away when there is none, and gives back what the page then shows.
+   */
+  async ApplyPromotionCode(
+    urlSlug: string,
+    code: string | null
+  ): Promise<CheckoutSession> {
+    const session = await this.GetSessionOrThrow(urlSlug);
+    this.AssertSessionPayable(session);
+    if (session.mode !== 'payment' || !session.allow_promotion_codes) {
+      throw AppError.From(
+        ERRORS.INVALID_REQUEST,
+        'This Checkout Session does not take promotion codes'
+      );
+    }
+
+    const text = code?.trim();
+    const given = text
+      ? await this.discountModule.FromCode(session, text)
+      : null;
+    const total = Present(
+      DiscountedTerms(session, given).amount_total,
+      'The total of the session'
+    );
+    await this.AssertPriceCanChange(session, total);
+    await this.checkoutSessionModule.SyncPaymentIntent(session, total);
+    await this.discountModule.Change(session.id, given);
+
+    Logger.info('Promotion code of checkout session changed', {
+      checkoutSessionId: session.id,
+      promotionCodeId: given?.code?.id ?? null,
+    });
+
+    return this.GetPaymentPageSession(urlSlug);
+  }
+
+  /**
+   * Refuses a price that a payment being checked now was not for, or that
+   * does not cover what the platform passes on to another account.
+   */
+  private async AssertPriceCanChange(
+    session: CheckoutSession,
+    total: number
+  ): Promise<void> {
+    const paymentIntentId = ExpandableId(session.payment_intent);
+    const paymentIntent =
+      paymentIntentId &&
+      (await this.paymentIntentModule.GetPaymentIntent(paymentIntentId));
+    if (!paymentIntent) {
+      return;
+    }
+    if (
+      paymentIntent.status === 'processing' ||
+      paymentIntent.status === 'succeeded'
+    ) {
+      throw this.discountModule.RefuseCode(BEING_PAID);
+    }
+    if ((paymentIntent.transfer_data?.amount ?? 0) > total) {
+      throw this.discountModule.RefuseCode(
+        'This code cannot be used on this order.'
+      );
+    }
   }
 
   private async ExpandLineItemProducts(
@@ -257,12 +353,11 @@ export class CheckoutPaymentModule {
     payerWallet: string | undefined,
     customerDetails?: Omit<PrepareCheckoutPaymentInput, 'payer_wallet'>
   ): Promise<PreparedCheckoutPayment> {
-    if (!payerWallet || typeof payerWallet !== 'string') {
-      throw AppError.From(ERRORS.INVALID_REQUEST, 'payer_wallet is required');
-    }
-
     const session = await this.GetSessionOrThrow(urlSlug);
     this.AssertSessionPayable(session);
+    if (!payerWallet && !IsFree(session)) {
+      throw AppError.From(ERRORS.INVALID_REQUEST, 'payer_wallet is required');
+    }
 
     // Existing customers with an email cannot change it at checkout.
     const lockedEmail = session.customer
@@ -292,6 +387,21 @@ export class CheckoutPaymentModule {
       mode: session.mode,
       amountTotal: session.amount_total,
     });
+
+    // The price stands from here, and one redemption of its discount is held.
+    await this.discountModule.Quote(session);
+
+    if (!payerWallet || IsFree(session)) {
+      return {
+        object: 'checkout.payment_transaction',
+        checkout_session: session.id,
+        amount_total: 0,
+        currency: session.currency,
+        merchant_wallet_address: merchantWallet.wallet_address,
+        ...NO_TRANSACTION,
+        payment_required: false,
+      };
+    }
 
     const feeSponsored = IsCheckoutFeeSponsored();
     const prepared =
@@ -352,11 +462,7 @@ export class CheckoutPaymentModule {
     if (existingPda) {
       // Prior attempt likely landed on-chain while confirm failed (stale blockhash).
       return {
-        unsigned_transaction: '',
-        estimated_fee_lamports: 0,
-        blockhash: '',
-        last_valid_block_height: 0,
-        min_context_slot: 0,
+        ...NO_TRANSACTION,
         already_subscribed: true,
         subscription_delegation_pda: existingPda,
       };
@@ -432,6 +538,10 @@ export class CheckoutPaymentModule {
       return this.ConfirmSubscriptionFromExistingOnChain(session);
     }
 
+    if (IsFree(session) && !signature && !options?.signed_transaction) {
+      return this.CompleteFreeOrder(session);
+    }
+
     let resolvedSignature = signature;
     if (
       options?.signed_transaction &&
@@ -498,7 +608,9 @@ export class CheckoutPaymentModule {
     );
     return this.ConfirmPayment(
       urlSlug,
-      SimulatedSignature(prepared.checkout_session, payerWallet)
+      prepared.payment_required === false
+        ? undefined
+        : SimulatedSignature(prepared.checkout_session, payerWallet)
     );
   }
 
@@ -577,10 +689,12 @@ export class CheckoutPaymentModule {
 
     await this.MarkPaymentIntentProcessing(session);
 
+    const quotes = await this.discountModule.QuotedAmounts(session);
     const verification = await this.solana.VerifyCheckoutPayment(signature, {
       merchantWalletAddress: merchantWallet.wallet_address,
       amountInCents: Present(session.amount_total, 'The total of the session'),
       checkoutSessionId: session.id,
+      ...(quotes.length > 0 && { quotes }),
     });
 
     if (!verification.verified) {
@@ -602,14 +716,22 @@ export class CheckoutPaymentModule {
     }
 
     await this.ClaimTransaction(signature, session.id);
+    const settledSession = await this.SettlePrice(session, {
+      amount: verification.amount_cents,
+      at: verification.paid_at ?? Now(),
+    });
 
     // The customer comes first, so that the charge and the payment intent
     // carry it. A payment that was verified has the address of its payer.
     const customer =
-      this.ShouldCreateCheckoutCustomer(session) && verification.payer_address
-        ? await this.EnsureCheckoutCustomer(session, verification.payer_address)
-        : ExpandableId(session.customer);
-    const paidSession = { ...session, customer };
+      this.ShouldCreateCheckoutCustomer(settledSession) &&
+      verification.payer_address
+        ? await this.EnsureCheckoutCustomer(
+            settledSession,
+            verification.payer_address
+          )
+        : ExpandableId(settledSession.customer);
+    const paidSession = { ...settledSession, customer };
 
     // Stripe order: charge.succeeded → payment_intent.succeeded →
     // checkout.session.completed.
@@ -657,6 +779,64 @@ export class CheckoutPaymentModule {
     });
 
     return this.SanitizeCheckoutSession(completedSession);
+  }
+
+  /**
+   * Settles on what a payment was for before anything is made from it, so
+   * that the charge, the payment intent and the balance are all of one
+   * amount. A payment whose discount has run out since is a failed one.
+   */
+  private async SettlePrice(
+    session: CheckoutSession,
+    paid: { amount: number; at: number }
+  ): Promise<CheckoutSession> {
+    try {
+      return await this.discountModule.Settle(session, paid);
+    } catch (error) {
+      if (error instanceof AppError) {
+        await this.MarkPaymentIntentFailed(session, error.message);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Completes a session that comes to nothing, as Stripe completes one: with
+   * a customer, and without a payment intent, a charge or an entry in the
+   * balance. One it was created with, before the discount, is cancelled.
+   */
+  private async CompleteFreeOrder(
+    session: CheckoutSession
+  ): Promise<CheckoutSession> {
+    const settled = await this.discountModule.Settle(session, {
+      amount: 0,
+      at: Now(),
+    });
+    if (this.ShouldCreateCheckoutCustomer(settled)) {
+      await this.EnsureCheckoutCustomer(settled, null);
+    }
+
+    const paymentIntentId = ExpandableId(settled.payment_intent);
+    const paymentIntent =
+      paymentIntentId &&
+      (await this.paymentIntentModule.GetPaymentIntent(paymentIntentId));
+    if (paymentIntent && paymentIntent.status !== 'canceled') {
+      await this.paymentIntentModule.CancelPaymentIntent(paymentIntent.id);
+    }
+
+    const completed = await this.checkoutSessionModule.CompleteCheckoutSession(
+      session.id,
+      null
+    );
+    const paymentLink = ExpandableId(completed.payment_link);
+    if (paymentLink) {
+      await this.paymentLinkModule.RecordCompletedSession(paymentLink);
+    }
+
+    Logger.info('Checkout session completed with nothing to pay', {
+      checkoutSessionId: completed.id,
+    });
+    return this.SanitizeCheckoutSession(completed);
   }
 
   private async ConfirmSubscription(
@@ -924,7 +1104,7 @@ export class CheckoutPaymentModule {
 
   private async EnsureCheckoutCustomer(
     session: CheckoutSession,
-    payerWallet: string
+    payerWallet: string | null
   ): Promise<string> {
     const customerId = ExpandableId(session.customer);
     if (customerId) return customerId;
@@ -966,9 +1146,11 @@ export class CheckoutPaymentModule {
         phone,
         address,
         shipping,
-        description: `Checkout customer ${payerWallet}`,
+        description: ['Checkout customer', payerWallet]
+          .filter(Boolean)
+          .join(' '),
         metadata: {
-          wallet_address: payerWallet,
+          ...(payerWallet && { wallet_address: payerWallet }),
           checkout_session: session.id,
           ...customFieldMetadata,
         },
@@ -1174,10 +1356,7 @@ export class CheckoutPaymentModule {
       );
     }
 
-    if (
-      session.mode !== 'subscription' &&
-      (!session.amount_total || session.amount_total <= 0)
-    ) {
+    if (session.amount_total === null) {
       throw AppError.From(
         ERRORS.INVALID_REQUEST,
         'This Checkout Session has no amount due'
@@ -1326,6 +1505,7 @@ export class CheckoutPaymentModule {
     if (!paymentIntentId) return;
 
     await this.paymentIntentModule.MarkSucceeded(paymentIntentId, {
+      amount: Present(session.amount_total, 'The total of the session'),
       amountReceived: details.amountReceived,
       latestCharge: details.latestCharge,
       customer: ExpandableId(session.customer),
@@ -1391,7 +1571,11 @@ export class CheckoutPaymentModule {
         metadata: paymentIntent?.metadata ?? {},
         receipt_email:
           paymentIntent?.receipt_email ?? session.customer_email ?? null,
-        application_fee_amount: paymentIntent?.application_fee_amount ?? null,
+        // As on Stripe, the fee is at most what was paid.
+        application_fee_amount:
+          paymentIntent?.application_fee_amount != null
+            ? Math.min(paymentIntent.application_fee_amount, details.amount)
+            : null,
         transfer_data: paymentIntent?.transfer_data
           ? {
               amount: paymentIntent.transfer_data.amount,

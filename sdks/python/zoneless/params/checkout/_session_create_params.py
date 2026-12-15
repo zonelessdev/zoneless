@@ -21,6 +21,8 @@ class SessionCreateParams(TypedDict):
     allow_promotion_codes: NotRequired[bool]
     """
     Enables user redeemable promotion codes.
+    
+    The page takes codes in `payment` mode. You cannot set this together with `discounts`.
     """
     automatic_tax: NotRequired["SessionCreateParamsAutomaticTax"]
     """
@@ -81,6 +83,8 @@ class SessionCreateParams(TypedDict):
     discounts: NotRequired[List["SessionCreateParamsDiscount"]]
     """
     The coupon or promotion code to apply to this Session. Maximum of 1.
+    
+    It takes an amount off in `payment` mode.
     """
     excluded_payment_method_types: NotRequired[List[str]]
     """

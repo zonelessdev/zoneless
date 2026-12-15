@@ -509,6 +509,24 @@ export const EVENTS_PAGES: DocPage[] = [
                   'Occurs when a Checkout Session is expired. <code>data.object</code> is a <a href="/checkout-sessions/object">Checkout Session</a>.',
               },
               {
+                name: 'coupon.created',
+                type: 'Coupon',
+                description:
+                  'Occurs whenever a coupon is created. <code>data.object</code> is a <a href="/coupons/object">Coupon</a>.',
+              },
+              {
+                name: 'coupon.deleted',
+                type: 'Coupon',
+                description:
+                  'Occurs whenever a coupon is deleted. <code>data.object</code> is a <a href="/coupons/object">Coupon</a>.',
+              },
+              {
+                name: 'coupon.updated',
+                type: 'Coupon',
+                description:
+                  'Occurs whenever a coupon is updated, and when it has been redeemed as often as it can be and so is no longer valid. <code>data.object</code> is a <a href="/coupons/object">Coupon</a>.',
+              },
+              {
                 name: 'customer.created',
                 type: 'Customer',
                 description:
@@ -849,6 +867,18 @@ export const EVENTS_PAGES: DocPage[] = [
                 type: 'Price',
                 description:
                   'Occurs whenever a price is deleted. <code>data.object</code> is a <a href="/prices/object">Price</a>.',
+              },
+              {
+                name: 'promotion_code.created',
+                type: 'Promotion Code',
+                description:
+                  'Occurs whenever a promotion code is created. <code>data.object</code> is a <a href="/promotion-codes/object">Promotion Code</a>.',
+              },
+              {
+                name: 'promotion_code.updated',
+                type: 'Promotion Code',
+                description:
+                  'Occurs whenever a promotion code is updated, and when it can no longer be used because it, or its coupon, has been used as often as it can be. <code>data.object</code> is a <a href="/promotion-codes/object">Promotion Code</a>.',
               },
               {
                 name: 'refund.created',

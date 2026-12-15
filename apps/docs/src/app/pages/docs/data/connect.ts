@@ -8,6 +8,7 @@ import { BALANCE_SUBSECTION } from './generated/balance';
 import { BALANCE_TRANSACTIONS_SUBSECTION } from './generated/balance-transactions';
 import { CHARGES_SUBSECTION } from './generated/charges';
 import { CHECKOUT_SESSIONS_SUBSECTION } from './generated/checkout-sessions';
+import { COUPONS_SUBSECTION } from './generated/coupons';
 import { CUSTOMERS_SUBSECTION } from './generated/customers';
 import { TAX_IDS_SUBSECTION } from './generated/tax-ids';
 import { TRANSFER_REVERSALS_SUBSECTION } from './generated/transfer-reversals';
@@ -19,6 +20,7 @@ import { PAYMENT_INTENTS_SUBSECTION } from './generated/payment-intents';
 import { PAYMENT_LINKS_SUBSECTION } from './generated/payment-links';
 import { PRICES_SUBSECTION } from './generated/prices';
 import { PRODUCTS_SUBSECTION } from './generated/products';
+import { PROMOTION_CODES_SUBSECTION } from './generated/promotion-codes';
 import { SUBSCRIPTIONS_SUBSECTION } from './generated/subscriptions';
 import { SUBSCRIPTIONITEMS_SUBSECTION } from './generated/subscriptionitems';
 import { INVOICEITEMS_SUBSECTION } from './generated/invoiceitems';
@@ -46,7 +48,12 @@ export const CORE_RESOURCES_SECTION: DocSection = {
 export const PRODUCTS_SECTION: DocSection = {
   id: 'products-section',
   title: 'Products',
-  children: [PRODUCTS_SUBSECTION, PRICES_SUBSECTION],
+  children: [
+    PRODUCTS_SUBSECTION,
+    PRICES_SUBSECTION,
+    COUPONS_SUBSECTION,
+    PROMOTION_CODES_SUBSECTION,
+  ],
 };
 
 export const CHECKOUT_SECTION: DocSection = {

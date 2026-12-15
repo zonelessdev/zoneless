@@ -1,0 +1,48 @@
+@if (hasDiscount()) {
+<div class="discount">
+  <span>
+    <span class="discount-chip">
+      <img src="/assets/icons/sell.svg" alt="" />
+      {{ label() }}
+      @if (takesCode()) {
+      <button
+        type="button"
+        class="discount-remove"
+        [attr.aria-label]="'Remove ' + label()"
+        [disabled]="saving()"
+        (click)="Remove()"
+      >
+        <img src="/assets/icons/close.svg" alt="" />
+      </button>
+      }
+    </span>
+    @if (percentOff(); as percent) {
+    <span class="discount-percent">{{ percent }}% off</span>
+    }
+  </span>
+  <span class="discount-amount">{{ FormatAmount(-amount()) }}</span>
+</div>
+} @else if (takesCode()) {
+<form class="checkout-promotion-code" (ngSubmit)="Apply()">
+  <input
+    type="text"
+    name="promotionCode"
+    class="checkout-promotion-code-input"
+    placeholder="Add promotion code"
+    aria-label="Promotion code"
+    autocomplete="off"
+    autocapitalize="characters"
+    maxlength="500"
+    [ngModel]="code()"
+    (ngModelChange)="code.set($event); error.set(null)"
+    [attr.aria-invalid]="!!error()"
+  />
+  @if (code().trim()) {
+  <button type="submit" class="promotion-code-apply" [disabled]="saving()">
+    {{ saving() ? 'Applying' : 'Apply' }}
+  </button>
+  }
+</form>
+} @if (error(); as message) {
+<div class="promotion-code-error" role="alert">{{ message }}</div>
+}

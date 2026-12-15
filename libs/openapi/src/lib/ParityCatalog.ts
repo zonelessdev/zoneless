@@ -63,10 +63,6 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
         paths: ['/v1/checkout/sessions'],
         gaps: [
           {
-            text: 'allow_promotion_codes is stored, and the page a buyer pays on takes no code.',
-            reason: 'page',
-          },
-          {
             text: 'automatic_tax is stored, and no tax is worked out.',
             reason: 'setup',
           },

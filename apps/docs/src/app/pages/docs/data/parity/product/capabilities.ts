@@ -18,8 +18,9 @@ export const PRODUCT_CAPABILITIES: ProductCapability[] = [
   },
   {
     id: 'discounts',
-    name: 'Coupons and promotion codes',
-    description: 'Coupons, promotion codes, discounts applied anywhere',
+    name: 'Discounts beyond one-time checkouts',
+    description:
+      'Discounts on subscriptions, invoices and customers, several at once, and custom coupons',
   },
   {
     id: 'tax',

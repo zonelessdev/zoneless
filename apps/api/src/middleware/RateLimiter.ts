@@ -106,6 +106,13 @@ export const RateLimiters = {
     maxRequests: 100,
   }),
 
+  // Promotion codes a buyer enters: 100 per 15 minutes
+  promotionCodes: RateLimiter({
+    name: 'promotionCodes',
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 100,
+  }),
+
   // Rate limit by API key instead of IP
   byApiKey: RateLimiter({
     name: 'byApiKey',

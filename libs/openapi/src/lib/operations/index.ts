@@ -6,6 +6,7 @@ import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
 import { BILLING_OPERATIONS } from './billing';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
+import { COUPON_OPERATIONS } from './coupons';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { EVENT_OPERATIONS } from './events';
 import { EXTERNAL_ACCOUNT_OPERATIONS } from './externalAccounts';
@@ -19,6 +20,7 @@ import { PAYOUT_OPERATIONS } from './payouts';
 import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
+import { PROMOTION_CODE_OPERATIONS } from './promotionCodes';
 import { REFUND_OPERATIONS } from './refunds';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
@@ -51,6 +53,7 @@ export const OPERATIONS: ApiOperation[] = [
   ...BILLING_OPERATIONS,
   ...CHARGE_OPERATIONS,
   ...CHECKOUT_SESSION_OPERATIONS,
+  ...COUPON_OPERATIONS,
   ...CUSTOMER_OPERATIONS,
   ...EVENT_OPERATIONS,
   ...EXTERNAL_ACCOUNT_OPERATIONS,
@@ -64,6 +67,7 @@ export const OPERATIONS: ApiOperation[] = [
   ...PERSON_OPERATIONS,
   ...PRICE_OPERATIONS,
   ...PRODUCT_OPERATIONS,
+  ...PROMOTION_CODE_OPERATIONS,
   ...REFUND_OPERATIONS,
   ...SUBSCRIPTION_ITEM_OPERATIONS,
   ...SUBSCRIPTION_OPERATIONS,

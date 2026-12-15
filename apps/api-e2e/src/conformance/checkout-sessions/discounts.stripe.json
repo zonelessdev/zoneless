@@ -1,0 +1,76 @@
+{
+  "checked": "2026-12-15",
+  "hash": "4f5973c021043c37",
+  "requests": [
+    { "method": "DELETE", "path": "/v1/coupons/ifOO2mj3", "parameters": [] },
+    { "method": "GET", "path": "/v1/checkout/sessions/{}", "parameters": [] },
+    {
+      "method": "GET",
+      "path": "/v1/checkout/sessions/{}/line_items",
+      "parameters": []
+    },
+    { "method": "GET", "path": "/v1/coupons/2Phwqn2S", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/checkout/sessions",
+      "parameters": [
+        "allow_promotion_codes",
+        "customer",
+        "discounts",
+        "discounts[]",
+        "discounts[].coupon",
+        "discounts[].promotion_code",
+        "expand",
+        "expand[]",
+        "line_items",
+        "line_items[]",
+        "line_items[].price_data",
+        "line_items[].price_data.currency",
+        "line_items[].price_data.product",
+        "line_items[].price_data.product_data",
+        "line_items[].price_data.product_data.name",
+        "line_items[].price_data.recurring",
+        "line_items[].price_data.recurring.interval",
+        "line_items[].price_data.unit_amount",
+        "line_items[].quantity",
+        "mode",
+        "success_url"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/coupons",
+      "parameters": [
+        "amount_off",
+        "applies_to",
+        "applies_to.products",
+        "applies_to.products[]",
+        "currency",
+        "max_redemptions",
+        "name",
+        "percent_off"
+      ]
+    },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/promotion_codes",
+      "parameters": [
+        "customer",
+        "promotion",
+        "promotion.coupon",
+        "promotion.type",
+        "restrictions",
+        "restrictions.first_time_transaction",
+        "restrictions.minimum_amount",
+        "restrictions.minimum_amount_currency"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/promotion_codes/{}",
+      "parameters": ["active"]
+    }
+  ]
+}

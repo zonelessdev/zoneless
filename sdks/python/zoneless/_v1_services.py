@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from zoneless._balance_transaction_service import BalanceTransactionService
     from zoneless._billing_service import BillingService
     from zoneless._charge_service import ChargeService
+    from zoneless._coupon_service import CouponService
     from zoneless._customer_service import CustomerService
     from zoneless._event_service import EventService
     from zoneless._invoice_item_service import InvoiceItemService
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
     from zoneless._payout_service import PayoutService
     from zoneless._price_service import PriceService
     from zoneless._product_service import ProductService
+    from zoneless._promotion_code_service import PromotionCodeService
     from zoneless._refund_service import RefundService
     from zoneless._subscription_item_service import SubscriptionItemService
     from zoneless._subscription_service import SubscriptionService
@@ -38,6 +40,7 @@ _subservices = {
     "balance_transactions": ["zoneless._balance_transaction_service", "BalanceTransactionService"],
     "billing": ["zoneless._billing_service", "BillingService"],
     "charges": ["zoneless._charge_service", "ChargeService"],
+    "coupons": ["zoneless._coupon_service", "CouponService"],
     "customers": ["zoneless._customer_service", "CustomerService"],
     "events": ["zoneless._event_service", "EventService"],
     "invoice_items": ["zoneless._invoice_item_service", "InvoiceItemService"],
@@ -47,6 +50,7 @@ _subservices = {
     "payouts": ["zoneless._payout_service", "PayoutService"],
     "prices": ["zoneless._price_service", "PriceService"],
     "products": ["zoneless._product_service", "ProductService"],
+    "promotion_codes": ["zoneless._promotion_code_service", "PromotionCodeService"],
     "refunds": ["zoneless._refund_service", "RefundService"],
     "subscription_items": ["zoneless._subscription_item_service", "SubscriptionItemService"],
     "subscriptions": ["zoneless._subscription_service", "SubscriptionService"],
@@ -65,6 +69,7 @@ class V1Services(ZonelessService):
     balance_transactions: "BalanceTransactionService"
     billing: "BillingService"
     charges: "ChargeService"
+    coupons: "CouponService"
     customers: "CustomerService"
     events: "EventService"
     invoice_items: "InvoiceItemService"
@@ -74,6 +79,7 @@ class V1Services(ZonelessService):
     payouts: "PayoutService"
     prices: "PriceService"
     products: "ProductService"
+    promotion_codes: "PromotionCodeService"
     refunds: "RefundService"
     subscription_items: "SubscriptionItemService"
     subscriptions: "SubscriptionService"

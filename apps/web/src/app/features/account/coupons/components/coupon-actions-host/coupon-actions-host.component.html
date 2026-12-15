@@ -1,0 +1,74 @@
+<app-slide-panel
+  [isOpen]="actions.panel.open()"
+  [title]="
+    actions.panel.mode() === 'create' ? 'Create a coupon' : 'Edit coupon'
+  "
+  [loading]="actions.panel.loading()"
+  [error]="actions.panel.error()"
+  [submitLabel]="actions.panel.mode() === 'create' ? 'Create coupon' : 'Save'"
+  (closed)="actions.panel.Close()"
+  (submitted)="SaveCoupon()"
+>
+  @if (actions.panel.open()) {
+  <app-coupon-form
+    [coupon]="actions.panel.editing()"
+    [showErrors]="actions.panel.showErrors()"
+  ></app-coupon-form>
+  }
+</app-slide-panel>
+
+<app-slide-panel
+  [isOpen]="actions.createCode.open()"
+  title="Create a promotion code"
+  [loading]="actions.createCode.loading()"
+  [error]="actions.createCode.error()"
+  submitLabel="Create promotion code"
+  (closed)="CloseCode()"
+  (submitted)="SaveCode()"
+>
+  @if (actions.createCode.open() && actions.createCode.target(); as coupon) {
+  <app-promotion-code-form
+    [coupon]="coupon"
+    [showErrors]="showCodeErrors()"
+  ></app-promotion-code-form>
+  }
+</app-slide-panel>
+
+<app-confirm-dialog
+  [isOpen]="actions.delete.open()"
+  title="Delete coupon"
+  description="Nobody can redeem a coupon that is deleted, and its promotion codes are deactivated. A checkout that is open keeps its discount. This cannot be undone."
+  confirmLabel="Delete coupon"
+  [loading]="actions.delete.loading()"
+  [error]="actions.delete.error()"
+  [destructive]="true"
+  (confirmed)="actions.delete.Confirm()"
+  (cancelled)="actions.delete.Close()"
+></app-confirm-dialog>
+
+<app-confirm-dialog
+  [isOpen]="actions.deactivateCode.open()"
+  title="Deactivate promotion code"
+  description="Customers can no longer enter this code. Its coupon stays as it is, and you can activate the code again."
+  confirmLabel="Deactivate"
+  [loading]="actions.deactivateCode.loading()"
+  [error]="actions.deactivateCode.error()"
+  (confirmed)="actions.deactivateCode.Confirm()"
+  (cancelled)="actions.deactivateCode.Close()"
+></app-confirm-dialog>
+
+<app-confirm-dialog
+  [isOpen]="actions.activateCode.open()"
+  title="Activate promotion code"
+  description="Customers can enter this code again."
+  confirmLabel="Activate"
+  [loading]="actions.activateCode.loading()"
+  [error]="actions.activateCode.error()"
+  (confirmed)="actions.activateCode.Confirm()"
+  (cancelled)="actions.activateCode.Close()"
+></app-confirm-dialog>
+
+<app-metadata-edit-modal [edit]="actions.metadata"></app-metadata-edit-modal>
+<app-metadata-edit-modal
+  [edit]="actions.codeMetadata"
+></app-metadata-edit-modal>

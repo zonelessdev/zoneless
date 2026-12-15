@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from zoneless._balance import Balance
     from zoneless._balance_transaction import BalanceTransaction
     from zoneless._charge import Charge
+    from zoneless._coupon import Coupon
     from zoneless._customer import Customer
     from zoneless._external_wallet import ExternalWallet
     from zoneless._invoice import Invoice
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
     from zoneless._person import Person
     from zoneless._price import Price
     from zoneless._product import Product
+    from zoneless._promotion_code import PromotionCode
     from zoneless._refund import Refund
     from zoneless._subscription import Subscription
     from zoneless._tax_id import TaxId
@@ -35,7 +37,7 @@ if TYPE_CHECKING:
 class Event(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["event"]] = "event"
     class Data(ZonelessObject):
-        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Payout", "Refund", "Topup", "Transfer", "Customer", "Subscription", "Price", "Product", "Invoice", "TaxId", "InvoiceItem", "PaymentIntent", "TransferReversal", "Session", "PaymentLink", ZonelessObject, "VerificationSession"]
+        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Payout", "Refund", "Topup", "Transfer", "Customer", "Subscription", "Price", "Product", "Invoice", "TaxId", "InvoiceItem", "PaymentIntent", "TransferReversal", "Session", "Coupon", "PromotionCode", "PaymentLink", ZonelessObject, "VerificationSession"]
         """
         Object containing the API resource relevant to the event. For example, an `account.updated` event contains a full [Account object](https://docs.zoneless.com/accounts/object).
         """
@@ -94,7 +96,7 @@ class Event(ZonelessObject):
     """
     Information on the API request that triggers the event.
     """
-    type: Literal["*", "account.created", "account.updated", "api_key.created", "api_key.updated", "api_key.deleted", "balance.available", "charge.captured", "charge.expired", "charge.failed", "charge.pending", "charge.refund.updated", "charge.refunded", "charge.succeeded", "charge.updated", "checkout.session.async_payment_failed", "checkout.session.async_payment_succeeded", "checkout.session.completed", "checkout.session.expired", "customer.created", "customer.updated", "customer.deleted", "customer.subscription.created", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.pending_update_applied", "customer.subscription.pending_update_expired", "customer.subscription.resumed", "customer.subscription.trial_will_end", "customer.subscription.updated", "customer.tax_id.created", "customer.tax_id.deleted", "customer.tax_id.updated", "external_account.created", "external_account.updated", "external_account.deleted", "identity.verification_session.created", "identity.verification_session.processing", "identity.verification_session.verified", "identity.verification_session.requires_input", "identity.verification_session.canceled", "identity.verification_session.redacted", "invoice.created", "invoice.deleted", "invoice.finalized", "invoice.marked_uncollectible", "invoice.paid", "invoice.payment_failed", "invoice.payment_succeeded", "invoice.updated", "invoice.voided", "invoiceitem.created", "invoiceitem.deleted", "payment_intent.created", "payment_intent.updated", "payment_intent.canceled", "payment_intent.payment_failed", "payment_intent.processing", "payment_intent.requires_action", "payment_intent.succeeded", "payment_link.created", "payment_link.updated", "payout.created", "payout.updated", "payout.paid", "payout.failed", "payout.canceled", "person.created", "person.updated", "person.deleted", "product.created", "product.updated", "product.deleted", "price.created", "price.updated", "price.deleted", "refund.created", "refund.failed", "refund.updated", "topup.created", "topup.canceled", "topup.failed", "topup.reversed", "topup.succeeded", "transfer.created", "transfer.updated", "transfer.reversed"]
+    type: Literal["*", "account.created", "account.updated", "api_key.created", "api_key.updated", "api_key.deleted", "balance.available", "charge.captured", "charge.expired", "charge.failed", "charge.pending", "charge.refund.updated", "charge.refunded", "charge.succeeded", "charge.updated", "checkout.session.async_payment_failed", "checkout.session.async_payment_succeeded", "checkout.session.completed", "checkout.session.expired", "coupon.created", "coupon.deleted", "coupon.updated", "customer.created", "customer.updated", "customer.deleted", "customer.subscription.created", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.pending_update_applied", "customer.subscription.pending_update_expired", "customer.subscription.resumed", "customer.subscription.trial_will_end", "customer.subscription.updated", "customer.tax_id.created", "customer.tax_id.deleted", "customer.tax_id.updated", "external_account.created", "external_account.updated", "external_account.deleted", "identity.verification_session.created", "identity.verification_session.processing", "identity.verification_session.verified", "identity.verification_session.requires_input", "identity.verification_session.canceled", "identity.verification_session.redacted", "invoice.created", "invoice.deleted", "invoice.finalized", "invoice.marked_uncollectible", "invoice.paid", "invoice.payment_failed", "invoice.payment_succeeded", "invoice.updated", "invoice.voided", "invoiceitem.created", "invoiceitem.deleted", "payment_intent.created", "payment_intent.updated", "payment_intent.canceled", "payment_intent.payment_failed", "payment_intent.processing", "payment_intent.requires_action", "payment_intent.succeeded", "payment_link.created", "payment_link.updated", "payout.created", "payout.updated", "payout.paid", "payout.failed", "payout.canceled", "person.created", "person.updated", "person.deleted", "product.created", "product.updated", "product.deleted", "price.created", "price.updated", "price.deleted", "promotion_code.created", "promotion_code.updated", "refund.created", "refund.failed", "refund.updated", "topup.created", "topup.canceled", "topup.failed", "topup.reversed", "topup.succeeded", "transfer.created", "transfer.updated", "transfer.reversed"]
     """
     Description of the event (for example, `account.updated` or `payout.paid`). See the [types of events](https://docs.zoneless.com/events/types).
     """

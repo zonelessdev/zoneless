@@ -2,7 +2,10 @@ import * as express from 'express';
 import { AsyncHandler } from '../utils/AsyncHandler';
 
 import { ValidateRequest } from '../middleware/ValidateRequest';
+import { RateLimiters } from '../middleware/RateLimiter';
 import {
+  ApplyPromotionCodeInput,
+  ApplyPromotionCodeSchema,
   ConfirmCheckoutPaymentInput,
   ConfirmCheckoutPaymentSchema,
   PrepareCheckoutPaymentSchema,
@@ -36,6 +39,24 @@ router.get(
       req.params.urlSlug
     );
     res.json(session);
+  })
+);
+
+/**
+ * POST /v1/payment_pages/:urlSlug/promotion_code
+ * Use the promotion code a buyer enters, or take it away
+ *
+ * Limited as signing in is, so that codes cannot be guessed at.
+ */
+router.post(
+  '/:urlSlug/promotion_code',
+  RateLimiters.promotionCodes,
+  ValidateRequest(ApplyPromotionCodeSchema),
+  AsyncHandler(async (req: express.Request, res: express.Response) => {
+    const { code } = req.body as ApplyPromotionCodeInput;
+    res.json(
+      await checkoutPaymentModule.ApplyPromotionCode(req.params.urlSlug, code)
+    );
   })
 );
 

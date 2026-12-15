@@ -1084,7 +1084,9 @@ const CreateCheckoutSessionBaseSchema = z
     allow_promotion_codes: z
       .boolean()
       .optional()
-      .describe('Enables user redeemable promotion codes.'),
+      .describe(
+        'Enables user redeemable promotion codes.\n\nThe page takes codes in `payment` mode. You cannot set this together with `discounts`.'
+      ),
     automatic_tax: CheckoutSessionAutomaticTaxSchema.optional().describe(
       'Settings for automatic tax lookup for this session.'
     ),
@@ -1165,7 +1167,7 @@ const CreateCheckoutSessionBaseSchema = z
       .max(1)
       .optional()
       .describe(
-        'The coupon or promotion code to apply to this Session. Maximum of 1.'
+        'The coupon or promotion code to apply to this Session. Maximum of 1.\n\nIt takes an amount off in `payment` mode.'
       ),
     excluded_payment_method_types: z
       .array(z.string())
@@ -1598,7 +1600,8 @@ export type ConfirmCheckoutPaymentInput = z.infer<
 >;
 
 export const PrepareCheckoutPaymentSchema = z.object({
-  payer_wallet: z.string().min(1),
+  /** Left out when there is nothing to pay, and so no wallet. */
+  payer_wallet: z.string().min(1).optional(),
   email: z.string().email().max(512).optional(),
   name: z.string().max(150).optional(),
   business_name: z.string().max(150).optional(),
@@ -1621,14 +1624,17 @@ export type PrepareCheckoutPaymentInput = z.infer<
   typeof PrepareCheckoutPaymentSchema
 >;
 
+/** The code a buyer enters on the hosted page. Null, or an empty one, takes it away. */
+export const ApplyPromotionCodeSchema = z.object({
+  code: z.string().max(500).nullable(),
+});
+export type ApplyPromotionCodeInput = z.infer<typeof ApplyPromotionCodeSchema>;
+
 /**
  * Body of the test helper that completes a session: the details hosted
  * Checkout would collect. The payer defaults to the simulated test wallet.
  */
-export const CompleteSimulatedCheckoutSchema =
-  PrepareCheckoutPaymentSchema.extend({
-    payer_wallet: z.string().min(1).optional(),
-  });
+export const CompleteSimulatedCheckoutSchema = PrepareCheckoutPaymentSchema;
 export type CompleteSimulatedCheckoutInput = z.infer<
   typeof CompleteSimulatedCheckoutSchema
 >;

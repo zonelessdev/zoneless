@@ -1,0 +1,46 @@
+{
+  "checked": "2026-12-15",
+  "hash": "1f8c430b1a79f964",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/coupons",
+      "parameters": [
+        "created",
+        "created.gte",
+        "ending_before",
+        "expand",
+        "expand[]",
+        "limit",
+        "starting_after"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/coupons/kJtyt6W2",
+      "parameters": ["expand", "expand[]"]
+    },
+    { "method": "GET", "path": "/v1/coupons/SVVRt7IB", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/coupons",
+      "parameters": [
+        "amount_off",
+        "applies_to",
+        "applies_to.products",
+        "applies_to.products[]",
+        "currency",
+        "duration",
+        "duration_in_months",
+        "id",
+        "max_redemptions",
+        "metadata",
+        "metadata.campaign",
+        "name",
+        "percent_off",
+        "redeem_by"
+      ]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] }
+  ]
+}

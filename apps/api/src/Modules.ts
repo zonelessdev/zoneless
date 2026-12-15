@@ -10,8 +10,10 @@ import { ApiKeyModule } from './modules/ApiKey';
 import { BalanceModule } from './modules/Balance';
 import { BalanceTransactionModule } from './modules/BalanceTransaction';
 import { ChargeModule } from './modules/Charge';
+import { CheckoutDiscountModule } from './modules/CheckoutDiscount';
 import { CheckoutPaymentModule } from './modules/CheckoutPayment';
 import { CheckoutSessionModule } from './modules/CheckoutSession';
+import { CouponModule } from './modules/Coupon';
 import { CustomerModule } from './modules/Customer';
 import { EventModule } from './modules/Event';
 import { EventService } from './modules/EventService';
@@ -27,6 +29,7 @@ import { PayoutModule } from './modules/Payout';
 import { PersonModule } from './modules/Person';
 import { PriceModule } from './modules/Price';
 import { ProductModule } from './modules/Product';
+import { PromotionCodeModule } from './modules/PromotionCode';
 import { ReferenceExpansions } from './modules/ReferenceExpansions';
 import { RefundModule } from './modules/Refund';
 import { ReportingModule } from './modules/Reporting';
@@ -74,6 +77,13 @@ export const taxIdModule = new TaxIdModule(db, eventService, customerModule);
 export const productModule = new ProductModule(db, eventService);
 export const priceModule = new PriceModule(db, eventService, productModule);
 productModule.UsePriceModule(priceModule);
+export const couponModule = new CouponModule(db, eventService, productModule);
+export const promotionCodeModule = new PromotionCodeModule(
+  db,
+  eventService,
+  couponModule,
+  customerModule
+);
 
 export const paymentIntentModule = new PaymentIntentModule(
   db,
@@ -112,13 +122,19 @@ export const subscriptionModule = new SubscriptionModule(
   priceModule,
   invoiceModule
 );
+export const checkoutDiscountModule = new CheckoutDiscountModule(
+  db,
+  couponModule,
+  promotionCodeModule
+);
 export const checkoutSessionModule = new CheckoutSessionModule(
   db,
   eventService,
   priceModule,
   productModule,
   customerModule,
-  paymentIntentModule
+  paymentIntentModule,
+  checkoutDiscountModule
 );
 export const paymentLinkModule = new PaymentLinkModule(
   db,
@@ -138,5 +154,6 @@ export const checkoutPaymentModule = new CheckoutPaymentModule(
   undefined,
   customerModule,
   subscriptionModule,
-  balanceModule
+  balanceModule,
+  checkoutDiscountModule
 );

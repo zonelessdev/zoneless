@@ -8,6 +8,7 @@ import { BALANCE_OPERATIONS, BALANCE_TRANSACTION_OPERATIONS } from './balance';
 import { BILLING_OPERATIONS } from './billing';
 import { CHARGE_OPERATIONS } from './charges';
 import { CHECKOUT_SESSION_OPERATIONS } from './checkoutSessions';
+import { COUPON_OPERATIONS } from './coupons';
 import { CUSTOMER_OPERATIONS } from './customers';
 import { EVENT_OPERATIONS } from './events';
 import { EXTERNAL_ACCOUNT_OPERATIONS } from './externalAccounts';
@@ -21,6 +22,7 @@ import { PAYOUT_OPERATIONS } from './payouts';
 import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
+import { PROMOTION_CODE_OPERATIONS } from './promotionCodes';
 import { REFUND_OPERATIONS } from './refunds';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
@@ -83,6 +85,11 @@ const RESOURCES: {
     routeFile: 'checkoutSessions.routes.ts',
     mountPath: '/v1/checkout/sessions',
     operations: CHECKOUT_SESSION_OPERATIONS,
+  },
+  {
+    routeFile: 'coupons.routes.ts',
+    mountPath: '/v1/coupons',
+    operations: COUPON_OPERATIONS,
   },
   {
     routeFile: 'events.routes.ts',
@@ -148,6 +155,11 @@ const RESOURCES: {
     routeFile: 'products.routes.ts',
     mountPath: '/v1/products',
     operations: PRODUCT_OPERATIONS,
+  },
+  {
+    routeFile: 'promotionCodes.routes.ts',
+    mountPath: '/v1/promotion_codes',
+    operations: PROMOTION_CODE_OPERATIONS,
   },
   {
     routeFile: 'refunds.routes.ts',

@@ -37,6 +37,8 @@ from zoneless._charge import Charge as Charge
 from zoneless._charge_service import ChargeService as ChargeService
 from zoneless._check_deposits_response import CheckDepositsResponse as CheckDepositsResponse
 from zoneless._checkout_service import CheckoutService as CheckoutService
+from zoneless._coupon import Coupon as Coupon
+from zoneless._coupon_service import CouponService as CouponService
 from zoneless._customer import Customer as Customer
 from zoneless._customer_service import CustomerService as CustomerService
 from zoneless._customer_tax_id_service import CustomerTaxIdService as CustomerTaxIdService
@@ -66,6 +68,8 @@ from zoneless._price import Price as Price
 from zoneless._price_service import PriceService as PriceService
 from zoneless._product import Product as Product
 from zoneless._product_service import ProductService as ProductService
+from zoneless._promotion_code import PromotionCode as PromotionCode
+from zoneless._promotion_code_service import PromotionCodeService as PromotionCodeService
 from zoneless._refund import Refund as Refund
 from zoneless._refund_batch_broadcast_response import RefundBatchBroadcastResponse as RefundBatchBroadcastResponse
 from zoneless._refund_batch_build_response import RefundBatchBuildResponse as RefundBatchBuildResponse
@@ -109,6 +113,8 @@ __all__ = [
     "ChargeService",
     "CheckDepositsResponse",
     "CheckoutService",
+    "Coupon",
+    "CouponService",
     "Customer",
     "CustomerService",
     "CustomerTaxIdService",
@@ -143,6 +149,8 @@ __all__ = [
     "PriceService",
     "Product",
     "ProductService",
+    "PromotionCode",
+    "PromotionCodeService",
     "RateLimitError",
     "Refund",
     "RefundBatchBroadcastResponse",

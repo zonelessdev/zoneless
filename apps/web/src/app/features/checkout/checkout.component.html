@@ -61,22 +61,11 @@
           <span>{{ FormatAmount(session.amount_subtotal) }}</span>
         </div>
 
-        @if (DiscountAmount() > 0) {
-        <div class="summary-row">
-          <span>
-            <span class="discount-chip">
-              <img src="/assets/icons/sell.svg" alt="" />
-              {{ DiscountLabel() }}
-            </span>
-            @if (DiscountPercent(); as percent) {
-            <span class="discount-percent">{{ percent }}% off</span>
-            }
-          </span>
-          <span class="discount-amount">
-            {{ FormatAmount(-DiscountAmount()) }}
-          </span>
-        </div>
-        }
+        <app-order-discount
+          [session]="session"
+          [locked]="IsBusy() || IsComplete() || simulatedWalletOpen()"
+          (sessionChange)="ShowSession($event)"
+        ></app-order-discount>
 
         <div class="summary-row summary-row-total">
           <span>{{ TotalDueLabel() }}</span>
@@ -134,15 +123,19 @@
           alt=""
         />
         @if (IsRedirecting()) {
-        <div class="checkout-confirmation-title">Payment successful</div>
+        <div class="checkout-confirmation-title">
+          {{ IsFree() ? 'Order complete' : 'Payment successful' }}
+        </div>
         <p class="checkout-redirect-copy">Redirecting you back…</p>
         } @else {
         <div class="checkout-confirmation-title">
           {{ ConfirmationMessage() }}
         </div>
+        @if (!IsFree()) {
         <p class="checkout-confirmation-subtitle">
           {{ ConfirmationSubtitle() }}
         </p>
+        }
         <div class="checkout-confirmation-card">
           <div class="checkout-confirmation-body">
             @for (section of VisibleConfirmationSections(); track section.key) {
@@ -419,6 +412,7 @@
         }
       </div>
 
+      @if (!IsFree()) {
       <div class="form-section">
         <div class="checkout-section-label">Payment method</div>
         <div class="checkout-method-box">
@@ -439,7 +433,7 @@
         </div>
       </div>
 
-      @if (NeedsWalletSetup()) {
+      } @if (NeedsWalletSetup()) {
       <div class="form-section">
         <app-wallet-guide
           [expanded]="true"
@@ -447,17 +441,6 @@
           mode="checkout"
         ></app-wallet-guide>
       </div>
-      } @if (CollectionOptions().allowPromotionCodes) {
-      <label class="checkout-field">
-        <span class="checkout-field-label">Promotion code</span>
-        <input
-          class="checkout-field-control"
-          type="text"
-          name="promotionCode"
-          [(ngModel)]="promotionCode"
-          placeholder="Enter promotion code"
-        />
-      </label>
       } @if (CollectionOptions().requireTerms) {
       <label class="checkout-terms-row">
         <input

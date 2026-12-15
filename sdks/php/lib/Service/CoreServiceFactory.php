@@ -14,6 +14,7 @@ namespace Zoneless\Service;
  * @property BillingService $billing
  * @property ChargeService $charges
  * @property Checkout\CheckoutServiceFactory $checkout
+ * @property CouponService $coupons
  * @property CustomerService $customers
  * @property EventService $events
  * @property Identity\IdentityServiceFactory $identity
@@ -24,6 +25,7 @@ namespace Zoneless\Service;
  * @property PayoutService $payouts
  * @property PriceService $prices
  * @property ProductService $products
+ * @property PromotionCodeService $promotionCodes
  * @property RefundService $refunds
  * @property SubscriptionItemService $subscriptionItems
  * @property SubscriptionService $subscriptions
@@ -41,6 +43,7 @@ class CoreServiceFactory extends AbstractServiceFactory
         'billing' => BillingService::class,
         'charges' => ChargeService::class,
         'checkout' => Checkout\CheckoutServiceFactory::class,
+        'coupons' => CouponService::class,
         'customers' => CustomerService::class,
         'events' => EventService::class,
         'identity' => Identity\IdentityServiceFactory::class,
@@ -51,6 +54,7 @@ class CoreServiceFactory extends AbstractServiceFactory
         'payouts' => PayoutService::class,
         'prices' => PriceService::class,
         'products' => ProductService::class,
+        'promotionCodes' => PromotionCodeService::class,
         'refunds' => RefundService::class,
         'subscriptionItems' => SubscriptionItemService::class,
         'subscriptions' => SubscriptionService::class,

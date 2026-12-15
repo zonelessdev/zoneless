@@ -1,0 +1,134 @@
+<div class="field">
+  <div class="field-title">Code</div>
+  <p class="field-help">
+    What customers enter at checkout, in any case. One is made up if you leave
+    this empty.
+  </p>
+  <div class="field-value">
+    <input
+      type="text"
+      maxlength="500"
+      aria-label="Code"
+      placeholder="FRIENDS20"
+      [ngModel]="code()"
+      (ngModelChange)="code.set($event)"
+      [class.field-error]="showErrors() && errors().code"
+    />
+  </div>
+  @if (showErrors() && errors().code; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="firstOrder()"
+    (change)="firstOrder.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>For a customer's first order only</div>
+</label>
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="forCustomer()"
+    (change)="forCustomer.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Limit to a specific customer</div>
+</label>
+@if (forCustomer()) {
+<div class="nested-field">
+  <app-option-picker
+    [options]="customerOptions()"
+    [(picked)]="customer"
+    placeholder="Find a customer by name or email"
+    [invalid]="showErrors() && !!errors().customer"
+    (searched)="FindCustomer($event)"
+  ></app-option-picker>
+  @if (showErrors() && errors().customer; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+}
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="hasLimit()"
+    (change)="hasLimit.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Limit how many times this code can be used</div>
+</label>
+@if (hasLimit()) {
+<div class="nested-field">
+  <input
+    type="number"
+    min="1"
+    step="1"
+    aria-label="Number of uses"
+    [ngModel]="limit()"
+    (ngModelChange)="limit.set($event)"
+    [class.field-error]="showErrors() && errors().limit"
+  />
+  @if (showErrors() && errors().limit; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+}
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="hasExpiry()"
+    (change)="hasExpiry.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Add an expiry date</div>
+</label>
+@if (hasExpiry()) {
+<div class="nested-field">
+  <input
+    type="datetime-local"
+    aria-label="Expires at"
+    [ngModel]="expiresAt()"
+    (ngModelChange)="expiresAt.set($event)"
+    [class.field-error]="showErrors() && errors().expiresAt"
+  />
+  @if (showErrors() && errors().expiresAt; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+}
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="hasMinimum()"
+    (change)="hasMinimum.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Require a minimum order value</div>
+</label>
+@if (hasMinimum()) {
+<div class="nested-field">
+  <div class="dollar-input">
+    <span>$</span>
+    <input
+      type="number"
+      min="0.01"
+      step="0.01"
+      aria-label="Minimum order value"
+      [ngModel]="minimum()"
+      (ngModelChange)="minimum.set($event)"
+      [class.field-error]="showErrors() && errors().minimum"
+    />
+  </div>
+  @if (showErrors() && errors().minimum; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+}

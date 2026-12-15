@@ -96,6 +96,19 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
     payload: 'CheckoutSession',
     description: 'Occurs when a Checkout Session is expired.',
   },
+  'coupon.created': {
+    payload: 'Coupon',
+    description: 'Occurs whenever a coupon is created.',
+  },
+  'coupon.deleted': {
+    payload: 'Coupon',
+    description: 'Occurs whenever a coupon is deleted.',
+  },
+  'coupon.updated': {
+    payload: 'Coupon',
+    description:
+      'Occurs whenever a coupon is updated, and when it has been redeemed as often as it can be and so is no longer valid.',
+  },
   'customer.created': {
     payload: 'Customer',
     description: 'Occurs whenever a new customer is created.',
@@ -350,6 +363,15 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   'price.deleted': {
     payload: 'Price',
     description: 'Occurs whenever a price is deleted.',
+  },
+  'promotion_code.created': {
+    payload: 'PromotionCode',
+    description: 'Occurs whenever a promotion code is created.',
+  },
+  'promotion_code.updated': {
+    payload: 'PromotionCode',
+    description:
+      'Occurs whenever a promotion code is updated, and when it can no longer be used because it, or its coupon, has been used as often as it can be.',
   },
   'refund.created': {
     payload: 'Refund',

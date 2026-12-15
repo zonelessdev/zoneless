@@ -23,6 +23,8 @@ jest.mock('../utils/IdGenerator', () => {
     GenerateId: jest.fn((prefix: string) => DeterministicId(prefix)),
     GenerateUrlSlug: jest.fn(() => DeterministicUrlSlug()),
     GenerateInvoicePrefix: jest.fn(() => 'TESTPREF'),
+    GenerateCouponId: jest.fn(() => 'TESTCOUP'),
+    GeneratePromotionCode: jest.fn(() => 'TESTCODE'),
   };
 });
 

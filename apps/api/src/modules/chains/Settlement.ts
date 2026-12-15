@@ -12,6 +12,7 @@ import { GetAppConfig } from '../AppConfig';
 import {
   CheckoutPaymentVerification,
   CheckoutSubscribeVerification,
+  ExpectedCheckoutPayment,
   SettledTransaction,
   Solana,
   TransferRecipient,
@@ -158,11 +159,7 @@ export class SimulatedSettlement {
 
   async VerifyCheckoutPayment(
     signature: string,
-    expected: {
-      merchantWalletAddress: string;
-      amountInCents: number;
-      checkoutSessionId: string;
-    }
+    expected: ExpectedCheckoutPayment
   ): Promise<CheckoutPaymentVerification> {
     const payerAddress = PayerFromSimulatedSignature(signature);
     if (!payerAddress) {
@@ -175,7 +172,9 @@ export class SimulatedSettlement {
     }
     return {
       verified: true,
-      amount_cents: expected.amountInCents,
+      // The simulated wallet pays the price it was last given to sign.
+      amount_cents:
+        expected.quotes?.at(-1)?.amountInCents ?? expected.amountInCents,
       payer_address: payerAddress,
     };
   }

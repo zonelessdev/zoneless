@@ -1,0 +1,39 @@
+@for (option of picked(); track option.id) {
+<div class="picked">
+  <div>
+    <div>{{ option.name }}</div>
+    @if (option.detail) {
+    <div class="option-detail">{{ option.detail }}</div>
+    }
+  </div>
+  <button
+    type="button"
+    class="picked-remove"
+    [attr.aria-label]="'Remove ' + option.name"
+    (click)="Remove(option)"
+  >
+    <img src="assets/icons/close.svg" alt="" />
+  </button>
+</div>
+} @if (canPick()) {
+<input
+  type="text"
+  [placeholder]="placeholder()"
+  [attr.aria-label]="placeholder()"
+  [class.field-error]="invalid()"
+  [ngModel]="search()"
+  (ngModelChange)="Search($event)"
+/>
+<div class="options">
+  @for (option of found(); track option.id) {
+  <button type="button" class="option" (click)="Pick(option)">
+    <span>{{ option.name }}</span>
+    @if (option.detail) {
+    <span class="option-detail">{{ option.detail }}</span>
+    }
+  </button>
+  } @empty {
+  <div class="option-detail option-none">Nothing found</div>
+  }
+</div>
+}

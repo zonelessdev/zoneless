@@ -366,6 +366,56 @@ export async function Subscribe(
 }
 
 /**
+ * Uses a coupon or a promotion code once. Stripe counts it as redeemed by a
+ * subscription that starts with it, and the API by a Checkout Session that a
+ * buyer completes.
+ */
+export async function Redeem(
+  stripe: Stripe,
+  discount: { coupon: string } | { promotion_code: string }
+): Promise<void> {
+  if (AGAINST_STRIPE) {
+    await Unrecorded(async () => {
+      const customer = await stripe.customers.create({ name: 'Ines Varga' });
+      const product = await stripe.products.create({ name: 'Membership' });
+      await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [
+          {
+            price_data: {
+              currency: CURRENCY,
+              unit_amount: 2000,
+              product: product.id,
+              recurring: { interval: 'month' },
+            },
+          },
+        ],
+        // Keeps the subscription from needing a card.
+        trial_period_days: 7,
+        discounts: [discount],
+      });
+    });
+    return;
+  }
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    line_items: [
+      {
+        price_data: {
+          currency: CURRENCY,
+          unit_amount: 2000,
+          product_data: { name: 'Membership' },
+        },
+        quantity: 1,
+      },
+    ],
+    discounts: [discount],
+    success_url: PAID_URL,
+  });
+  await CompleteCheckout(stripe, session);
+}
+
+/**
  * A test of something the API does not do yet. Against Stripe it has to
  * pass, which shows the test is right. Against the API it has to fail: when
  * it passes, the gap is closed, and the test becomes an ordinary one.

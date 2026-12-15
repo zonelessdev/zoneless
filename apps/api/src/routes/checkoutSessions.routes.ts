@@ -11,18 +11,35 @@ import {
   UpdateCheckoutSessionSchema,
   ExpireCheckoutSessionSchema,
 } from '@zoneless/shared-schemas';
-import { RegisterExpansions } from '../utils/Expand';
+import { ExpansionField, RegisterExpansions } from '../utils/Expand';
 import {
   checkoutSessionModule,
+  couponModule,
   customerModule,
   invoiceModule,
   paymentIntentModule,
   paymentLinkModule,
+  promotionCodeModule,
   references,
   subscriptionModule,
 } from '../Modules';
 
 const router = express.Router();
+
+const Included = (
+  sourcePath: string,
+  targetObject: string
+): ExpansionField => ({
+  sourcePath,
+  targetObject,
+  embeddedList: true,
+  BatchLoad: async () => new Map(),
+});
+
+// The line item of a Checkout Session.
+RegisterExpansions('item', {
+  discounts: Included('discounts', 'discount'),
+});
 
 RegisterExpansions('checkout.session', {
   'automatic_tax.liability.account': references.Account(
@@ -31,6 +48,20 @@ RegisterExpansions('checkout.session', {
   'invoice_creation.invoice_data.issuer.account': references.Account(
     'invoice_creation.invoice_data.issuer.account'
   ),
+  // A response always has these in full. They are named for what is in them.
+  line_items: Included('line_items', 'item'),
+  'total_details.breakdown': Included('total_details.breakdown', 'breakdown'),
+  'discounts.coupon': {
+    sourcePath: 'discounts.coupon',
+    targetObject: 'coupon',
+    BatchLoad: (ids, ctx) => couponModule.BatchGet(ids, ctx.platformAccount),
+  },
+  'discounts.promotion_code': {
+    sourcePath: 'discounts.promotion_code',
+    targetObject: 'promotion_code',
+    BatchLoad: (ids, ctx) =>
+      promotionCodeModule.BatchGet(ids, ctx.platformAccount),
+  },
   customer: {
     sourcePath: 'customer',
     targetObject: 'customer',

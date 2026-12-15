@@ -18,13 +18,20 @@ import type { Product, Price } from '@zoneless/shared-types';
 import { ProductService } from '../../../../../data';
 import { ProductActionsService } from '../../services/product-actions.service';
 import { ProductActionsHostComponent } from '../../components/product-actions-host/product-actions-host.component';
+import { CouponListComponent } from '../../../coupons/components/coupon-list/coupon-list.component';
+import { CouponActionsService } from '../../../coupons/services/coupon-actions.service';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MetaService } from '../../../../../core';
 import { FormatPriceDisplay } from '../../util/price-display';
 
 @Component({
   selector: 'app-product-catalogue',
-  imports: [PaginatedListComponent, ProductActionsHostComponent],
+  imports: [
+    CouponListComponent,
+    PaginatedListComponent,
+    ProductActionsHostComponent,
+  ],
   templateUrl: './product-catalogue.component.html',
   styleUrl: './product-catalogue.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,11 +39,18 @@ import { FormatPriceDisplay } from '../../util/price-display';
 export class ProductCatalogueComponent implements OnInit, OnDestroy {
   readonly productService = inject(ProductService);
   readonly actions = inject(ProductActionsService);
+  readonly couponActions = inject(CouponActionsService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private sub?: Subscription;
   private readonly metaService = inject(MetaService);
   @ViewChild('productsList') productsList?: AnyPaginatedList;
 
-  productsTab: WritableSignal<'all'> = signal('all');
+  productsTab: WritableSignal<'all' | 'coupons'> = signal(
+    this.route.snapshot.queryParamMap.get('tab') === 'coupons'
+      ? 'coupons'
+      : 'all'
+  );
   productsActiveTab: WritableSignal<'all' | 'active' | 'archived'> =
     signal('active');
 
@@ -124,8 +138,13 @@ export class ProductCatalogueComponent implements OnInit, OnDestroy {
     this.sub?.unsubscribe();
   }
 
-  SetProductsTab(tab: 'all'): void {
+  SetProductsTab(tab: 'all' | 'coupons'): void {
     this.productsTab.set(tab);
+    // A link to the page, and the way back to it from a coupon, keep the tab.
+    void this.router.navigate([], {
+      queryParams: { tab: tab === 'all' ? null : tab },
+      replaceUrl: true,
+    });
   }
 
   SetProductsActiveTab(tab: 'all' | 'active' | 'archived'): void {

@@ -9,11 +9,13 @@ from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
     from zoneless._account import Account
+    from zoneless._coupon import Coupon
     from zoneless._customer import Customer
     from zoneless._invoice import Invoice
     from zoneless._line_item import LineItem
     from zoneless._payment_intent import PaymentIntent
     from zoneless._payment_link import PaymentLink
+    from zoneless._promotion_code import PromotionCode
     from zoneless._subscription import Subscription
 
 
@@ -459,11 +461,11 @@ class Session(ZonelessObject):
         _inner_class_types = {"address": Address, "tax_ids": TaxId}
 
     class Discount(ZonelessObject):
-        coupon: Optional[str]
+        coupon: Optional[Union[str, "Coupon"]]
         """
         Coupon attached to the Checkout Session.
         """
-        promotion_code: Optional[str]
+        promotion_code: Optional[Union[str, "PromotionCode"]]
         """
         Promotion code attached to the Checkout Session.
         """
@@ -828,6 +830,20 @@ class Session(ZonelessObject):
         The merchant's icon URL.
         """
 
+    class AppliedDiscount(ZonelessObject):
+        code: Optional[str]
+        """
+        The promotion code the buyer entered, or the session was created with.
+        """
+        name: Optional[str]
+        """
+        The name of the coupon.
+        """
+        percent_off: Optional[float]
+        """
+        Percentage that the coupon takes off. Null if it takes off an amount.
+        """
+
     id: str
     """
     Unique identifier for the object. Zoneless Checkout Session IDs are prefixed with `cs_z_`.
@@ -1138,4 +1154,10 @@ class Session(ZonelessObject):
     
     Only populated on the public response that renders the hosted checkout page.
     """
-    _inner_class_types = {"adaptive_pricing": AdaptivePricing, "after_expiration": AfterExpiration, "automatic_tax": AutomaticTax, "branding_settings": BrandingSettings, "collected_information": CollectedInformation, "consent": Consent, "consent_collection": ConsentCollection, "currency_conversion": CurrencyConversion, "custom_fields": CustomField, "custom_text": CustomText, "customer_details": CustomerDetails, "discounts": Discount, "invoice_creation": InvoiceCreation, "managed_payments": ManagedPayments, "name_collection": NameCollection, "payment_method_configuration_details": PaymentMethodConfigurationDetails, "permissions": Permissions, "phone_number_collection": PhoneNumberCollection, "presentment_details": PresentmentDetails, "saved_payment_method_options": SavedPaymentMethodOptions, "shipping_address_collection": ShippingAddressCollection, "shipping_cost": ShippingCost, "shipping_options": ShippingOption, "after_completion": AfterCompletion, "tax_id_collection": TaxIdCollection, "total_details": TotalDetails, "wallet_options": WalletOptions, "payment_details": PaymentDetails, "merchant_wallet": MerchantWallet, "merchant": Merchant}
+    applied_discount: Optional[AppliedDiscount]
+    """
+    The discount of the session, as the hosted checkout page shows it to the buyer.
+    
+    Only populated on the public response that renders the hosted checkout page.
+    """
+    _inner_class_types = {"adaptive_pricing": AdaptivePricing, "after_expiration": AfterExpiration, "automatic_tax": AutomaticTax, "branding_settings": BrandingSettings, "collected_information": CollectedInformation, "consent": Consent, "consent_collection": ConsentCollection, "currency_conversion": CurrencyConversion, "custom_fields": CustomField, "custom_text": CustomText, "customer_details": CustomerDetails, "discounts": Discount, "invoice_creation": InvoiceCreation, "managed_payments": ManagedPayments, "name_collection": NameCollection, "payment_method_configuration_details": PaymentMethodConfigurationDetails, "permissions": Permissions, "phone_number_collection": PhoneNumberCollection, "presentment_details": PresentmentDetails, "saved_payment_method_options": SavedPaymentMethodOptions, "shipping_address_collection": ShippingAddressCollection, "shipping_cost": ShippingCost, "shipping_options": ShippingOption, "after_completion": AfterCompletion, "tax_id_collection": TaxIdCollection, "total_details": TotalDetails, "wallet_options": WalletOptions, "payment_details": PaymentDetails, "merchant_wallet": MerchantWallet, "merchant": Merchant, "applied_discount": AppliedDiscount}

@@ -1,0 +1,27 @@
+{
+  "checked": "2026-12-15",
+  "hash": "9422160327591855",
+  "requests": [
+    { "method": "DELETE", "path": "/v1/coupons/no-such", "parameters": [] },
+    { "method": "GET", "path": "/v1/coupons/no-such", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/coupons",
+      "parameters": [
+        "amount_off",
+        "applies_to",
+        "applies_to.products",
+        "applies_to.products[]",
+        "currency",
+        "duration",
+        "duration_in_months",
+        "id",
+        "max_redemptions",
+        "name",
+        "percent_off",
+        "redeem_by"
+      ]
+    },
+    { "method": "POST", "path": "/v1/coupons/no-such", "parameters": ["name"] }
+  ]
+}

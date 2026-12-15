@@ -111,6 +111,68 @@ describe('An object of another platform, named in a request', () => {
     expect(taxIds.data).toMatchObject([{ id: taxId.id }]);
   });
 
+  it('is not found as a coupon or a promotion code', async () => {
+    const { data: coupon } = await other.api.post('/coupons', {
+      percent_off: 10,
+      applies_to: { products: [theirs.product] },
+    });
+    const promotion = { type: 'coupon', coupon: coupon.id };
+    const { data: code } = await other.api.post('/promotion_codes', {
+      promotion,
+    });
+    const Open = (discount: Record<string, string>) =>
+      platform.api.post('/checkout/sessions', {
+        mode: 'payment',
+        line_items: [
+          {
+            price_data: {
+              currency: 'usdc',
+              unit_amount: 900,
+              product_data: { name: 'Almanac' },
+            },
+          },
+        ],
+        discounts: [discount],
+        success_url: 'https://example.com/thanks',
+      });
+
+    const answers = await Promise.allSettled([
+      platform.api.get(`/coupons/${coupon.id}`),
+      platform.api.post(`/coupons/${coupon.id}`, { name: 'Ours' }),
+      platform.api.delete(`/coupons/${coupon.id}`),
+      platform.api.get(`/promotion_codes/${code.id}`),
+      platform.api.post(`/promotion_codes/${code.id}`, { active: false }),
+      platform.api.get('/promotion_codes', { params: { coupon: coupon.id } }),
+      platform.api.post('/promotion_codes', { promotion }),
+      platform.api.post('/promotion_codes', {
+        promotion,
+        customer: theirs.customer,
+      }),
+      platform.api.post('/coupons', {
+        percent_off: 10,
+        applies_to: { products: [theirs.product] },
+      }),
+      Open({ coupon: coupon.id }),
+      Open({ promotion_code: code.id }),
+    ]);
+    for (const answer of answers) {
+      expect(answer).toMatchObject({ status: 'rejected', reason: notFound });
+    }
+  });
+
+  it('is not changed by a coupon of the platform that has its ID', async () => {
+    const id = 'SHARED';
+    await other.api.post('/coupons', { id, percent_off: 10, name: 'Theirs' });
+    await platform.api.post('/coupons', { id, percent_off: 20, name: 'Ours' });
+    await platform.api.delete(`/coupons/${id}`);
+
+    expect((await other.api.get(`/coupons/${id}`)).data).toMatchObject({
+      id,
+      percent_off: 10,
+      name: 'Theirs',
+    });
+  });
+
   it('is taken when it is the platform’s own', async () => {
     const { data: invoice } = await platform.api.post('/invoices', {
       customer: mine.customer,

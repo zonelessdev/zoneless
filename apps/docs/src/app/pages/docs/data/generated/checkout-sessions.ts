@@ -1801,6 +1801,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     type: 'string',
                     description: 'Coupon attached to the Checkout Session.',
                     nullable: true,
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                   {
                     name: 'promotion_code',
@@ -1808,6 +1813,11 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                     description:
                       'Promotion code attached to the Checkout Session.',
                     nullable: true,
+                    tooltip: {
+                      label: 'Expandable',
+                      content:
+                        'This can be <a href="/expanding-responses">expanded</a> into an object with the <code>expand</code> request parameter.',
+                    },
                   },
                 ],
               },
@@ -2589,6 +2599,37 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                   },
                 ],
               },
+              {
+                name: 'applied_discount',
+                type: 'object',
+                description:
+                  '<strong>Zoneless extension:</strong> The discount of the session, as the hosted checkout page shows it to the buyer.',
+                nullable: true,
+                enumNote:
+                  'Only populated on the public response that renders the hosted checkout page.',
+                children: [
+                  {
+                    name: 'code',
+                    type: 'string',
+                    description:
+                      'The promotion code the buyer entered, or the session was created with.',
+                    nullable: true,
+                  },
+                  {
+                    name: 'name',
+                    type: 'string',
+                    description: 'The name of the coupon.',
+                    nullable: true,
+                  },
+                  {
+                    name: 'percent_off',
+                    type: 'float',
+                    description:
+                      'Percentage that the coupon takes off. Null if it takes off an amount.',
+                    nullable: true,
+                  },
+                ],
+              },
             ],
           },
         ],
@@ -3284,6 +3325,8 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 name: 'allow_promotion_codes',
                 type: 'boolean',
                 description: 'Enables user redeemable promotion codes.',
+                enumNote:
+                  'The page takes codes in <code>payment</code> mode. You cannot set this together with <code>discounts</code>.',
               },
               {
                 name: 'automatic_tax',
@@ -3719,6 +3762,8 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                 type: 'array of objects',
                 description:
                   'The coupon or promotion code to apply to this Session. Maximum of 1.',
+                enumNote:
+                  'It takes an amount off in <code>payment</code> mode.',
                 children: [
                   {
                     name: 'coupon',

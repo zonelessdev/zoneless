@@ -559,6 +559,33 @@ export const PRIMARY_ATTRIBUTES: Record<string, Record<string, string[]>> = {
     ],
     list: ['active'],
   },
+  coupons: {
+    object: [
+      'id',
+      'amount_off',
+      'currency',
+      'duration',
+      'metadata',
+      'name',
+      'percent_off',
+    ],
+    create: [
+      'amount_off',
+      'currency',
+      'duration',
+      'metadata',
+      'name',
+      'percent_off',
+    ],
+    update: ['metadata', 'name'],
+    list: [],
+  },
+  'promotion-codes': {
+    object: ['id', 'code', 'metadata', 'promotion'],
+    create: ['promotion', 'code', 'metadata'],
+    update: ['metadata'],
+    list: ['active', 'code', 'coupon', 'customer'],
+  },
   prices: {
     object: [
       'id',

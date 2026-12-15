@@ -149,6 +149,23 @@ from zoneless.params._charge_update_params import (
     ChargeUpdateParamsShipping as ChargeUpdateParamsShipping,
     ChargeUpdateParamsShippingAddress as ChargeUpdateParamsShippingAddress,
 )
+from zoneless.params._coupon_create_params import (
+    CouponCreateParams as CouponCreateParams,
+    CouponCreateParamsAppliesTo as CouponCreateParamsAppliesTo,
+)
+from zoneless.params._coupon_delete_params import (
+    CouponDeleteParams as CouponDeleteParams,
+)
+from zoneless.params._coupon_list_params import (
+    CouponListParams as CouponListParams,
+    CouponListParamsCreated as CouponListParamsCreated,
+)
+from zoneless.params._coupon_retrieve_params import (
+    CouponRetrieveParams as CouponRetrieveParams,
+)
+from zoneless.params._coupon_update_params import (
+    CouponUpdateParams as CouponUpdateParams,
+)
 from zoneless.params._customer_create_params import (
     CustomerCreateParams as CustomerCreateParams,
     CustomerCreateParamsAddress as CustomerCreateParamsAddress,
@@ -542,6 +559,21 @@ from zoneless.params._product_update_params import (
     ProductUpdateParams as ProductUpdateParams,
     ProductUpdateParamsMarketingFeature as ProductUpdateParamsMarketingFeature,
     ProductUpdateParamsPackageDimensions as ProductUpdateParamsPackageDimensions,
+)
+from zoneless.params._promotion_code_create_params import (
+    PromotionCodeCreateParams as PromotionCodeCreateParams,
+    PromotionCodeCreateParamsPromotion as PromotionCodeCreateParamsPromotion,
+    PromotionCodeCreateParamsRestrictions as PromotionCodeCreateParamsRestrictions,
+)
+from zoneless.params._promotion_code_list_params import (
+    PromotionCodeListParams as PromotionCodeListParams,
+    PromotionCodeListParamsCreated as PromotionCodeListParamsCreated,
+)
+from zoneless.params._promotion_code_retrieve_params import (
+    PromotionCodeRetrieveParams as PromotionCodeRetrieveParams,
+)
+from zoneless.params._promotion_code_update_params import (
+    PromotionCodeUpdateParams as PromotionCodeUpdateParams,
 )
 from zoneless.params._refund_broadcast_params import (
     RefundBroadcastParams as RefundBroadcastParams,

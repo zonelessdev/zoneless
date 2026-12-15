@@ -1,0 +1,103 @@
+@if (error(); as message) {
+<div class="error">{{ message }}</div>
+} @if (coupon(); as item) {
+<div class="flex align-vert-start space-between">
+  <div class="flex flex-column gap-small">
+    <a
+      class="link-highlight"
+      routerLink="/account/products"
+      [queryParams]="{ tab: 'coupons' }"
+      >Coupons</a
+    >
+    <div class="flex align-vert gap-small">
+      <h1 class="mb-zero">{{ CouponTitle(item) }}</h1>
+      <app-status-chip [status]="CouponStatus(item)"></app-status-chip>
+    </div>
+    <div>{{ FormatTerms(item) }}</div>
+  </div>
+  <div class="flex align-vert gap-small">
+    <button
+      type="button"
+      class="action-button action-button-dainty outline"
+      (click)="actions.panel.OpenEdit(item)"
+    >
+      <span>Edit Coupon</span>
+    </button>
+    <app-popup-menu
+      [actions]="menu"
+      [item]="item"
+      [highlightIcon]="true"
+    ></app-popup-menu>
+  </div>
+</div>
+
+<div class="flex gap-extra-large view-panels">
+  <div class="view-left-panel">
+    <div class="view-section">
+      <div class="section-top">
+        <h2 class="section-title">Promotion codes</h2>
+        <button
+          type="button"
+          class="action-button action-button-dainty outline"
+          [disabled]="!item.valid"
+          (click)="actions.createCode.Open(item)"
+        >
+          <img src="assets/icons/add.svg" class="icon" alt="" />
+          <span>Create code</span>
+        </button>
+      </div>
+      <p class="section-description">
+        Customers enter a promotion code at checkout to redeem this coupon.
+      </p>
+      <app-paginated-list
+        #codes
+        endpoint="promotion_codes"
+        [columns]="codeColumns"
+        [limit]="10"
+        [queryParams]="codeQuery"
+      ></app-paginated-list>
+    </div>
+    <div class="view-section">
+      <h2 class="section-title">Events</h2>
+      <app-events-list [itemId]="item.id"></app-events-list>
+    </div>
+  </div>
+  <div class="view-right-panel">
+    <div class="view-section">
+      <h2 class="section-title">Details</h2>
+      <div class="mb">
+        <div class="bolded mb-small">Coupon ID</div>
+        <app-copy-text [text]="item.id"></app-copy-text>
+      </div>
+      <div class="mb">
+        <div class="bolded mb-small">Redemptions</div>
+        <div class="dimmed">{{ FormatRedemptions(item) }}</div>
+      </div>
+      <div class="mb">
+        <div class="bolded mb-small">Redeem by</div>
+        <div class="dimmed">{{ FormatEnd(item.redeem_by) }}</div>
+      </div>
+      <div class="mb">
+        <div class="bolded mb-small">Applies to</div>
+        @for (product of products(); track product.id) {
+        <div>
+          <a
+            class="link-highlight"
+            [routerLink]="['/account/products', product.id]"
+            >{{ product.name }}</a
+          >
+        </div>
+        } @empty {
+        <div class="dimmed">Every product</div>
+        }
+      </div>
+    </div>
+    <app-metadata-section
+      [metadata]="item.metadata"
+      (edit)="actions.metadata.Open(item)"
+    ></app-metadata-section>
+  </div>
+</div>
+}
+
+<app-coupon-actions-host></app-coupon-actions-host>
