@@ -15,6 +15,7 @@ import {
 import { InvoiceLineItem } from './InvoiceLineItem';
 import { InvoicePaymentsList } from './InvoicePayment';
 import type { Subscription } from './Subscription';
+import type { TaxId } from './TaxId';
 
 /**
  * Represents a statement of amounts owed by a customer, covering one-off charges and
@@ -415,11 +416,8 @@ export interface InvoiceConfirmationSecret {
  * A customer's tax ID as snapshotted on an invoice.
  */
 export interface InvoiceCustomerTaxId {
-  /**
-   * The type of the tax ID (e.g. `us_ein`, `eu_vat`).
-   * @remarks **Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.
-   */
-  type: string;
+  /** The type of the tax ID, such as `us_ein` or `eu_vat`. */
+  type: TaxId['type'];
   /** The value of the tax ID. */
   value: string | null;
 }

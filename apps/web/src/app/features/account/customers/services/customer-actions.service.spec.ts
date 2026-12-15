@@ -3,6 +3,7 @@
 import { Injector } from '@angular/core';
 import type { Customer } from '@zoneless/shared-types';
 import { CustomerActionsService } from './customer-actions.service';
+import type { TaxIdRow } from '../util/tax-ids';
 import { CustomerService } from '../../../../data';
 
 describe('CustomerActionsService', () => {
@@ -60,6 +61,71 @@ describe('CustomerActionsService', () => {
     await actions.panel.Save({ email: 'rosa@example.com' });
 
     expect(events).toEqual([{ type: 'created', customer: created }]);
+  });
+
+  describe('saving the tax IDs of a customer', () => {
+    const TaxIds = (...values: string[]) =>
+      ({
+        ...customer,
+        tax_ids: {
+          data: values.map((value) => ({
+            id: `txi_z_${value}`,
+            type: 'us_ein',
+            value,
+          })),
+        },
+      } as unknown as Customer);
+    const editing = TaxIds('47-3916825', '47-3916826');
+    const [first] = editing.tax_ids?.data ?? [];
+
+    function Save(now: Customer, entered: TaxIdRow[]) {
+      const service = {
+        UpdateCustomer: jest.fn().mockResolvedValue(now),
+        GetCustomer: jest.fn().mockResolvedValue(customer),
+        CreateTaxId: jest.fn(),
+        DeleteTaxId: jest.fn(),
+      };
+      const { actions } = Build(service);
+      actions.panel.OpenEdit(editing);
+      const saved = actions.panel.Save({ fields: {}, taxIds: entered });
+      return saved.then(() => service);
+    }
+
+    it('deletes those taken out and adds those entered', async () => {
+      const service = await Save(editing, [
+        first,
+        { type: 'us_ein', value: '473916827' },
+        { type: '', value: '' },
+      ]);
+
+      expect(service.DeleteTaxId.mock.calls).toEqual([
+        [customer.id, 'txi_z_47-3916826'],
+      ]);
+      expect(service.CreateTaxId.mock.calls).toEqual([
+        [customer.id, { type: 'us_ein', value: '47-3916827' }],
+      ]);
+      expect(service.GetCustomer).toHaveBeenCalled();
+    });
+
+    it('does again only what a failure left to do', async () => {
+      const service = await Save(TaxIds('47-3916825', '47-3916827'), [
+        first,
+        { type: 'us_ein', value: '47-3916827' },
+        { type: 'us_ein', value: '47-3916828' },
+      ]);
+
+      expect(service.DeleteTaxId).not.toHaveBeenCalled();
+      expect(service.CreateTaxId.mock.calls).toEqual([
+        [customer.id, { type: 'us_ein', value: '47-3916828' }],
+      ]);
+    });
+
+    it('changes nothing when they are as they were', async () => {
+      const service = await Save(editing, editing.tax_ids?.data ?? []);
+
+      expect(service.DeleteTaxId).not.toHaveBeenCalled();
+      expect(service.CreateTaxId).not.toHaveBeenCalled();
+    });
   });
 
   it('sends the metadata that was entered and reports the customer updated', async () => {

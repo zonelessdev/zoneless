@@ -695,160 +695,8 @@ export const CUSTOMERS_PAGES: DocPage[] = [
                     name: 'data',
                     type: 'array of objects',
                     description: 'Details about each object.',
-                    children: [
-                      {
-                        name: 'id',
-                        type: 'string',
-                        description: 'Unique identifier for the object.',
-                      },
-                      {
-                        name: 'object',
-                        type: 'string',
-                        description:
-                          "String representing the object's type. Objects of the same type share the same value.",
-                      },
-                      {
-                        name: 'country',
-                        type: 'string',
-                        description:
-                          'Two-letter ISO code representing the country of the tax ID.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'created',
-                        type: 'timestamp',
-                        description:
-                          'Time at which the object was created. Measured in seconds since the Unix epoch.',
-                      },
-                      {
-                        name: 'customer',
-                        type: 'string',
-                        description: 'ID of the customer.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'customer_account',
-                        type: 'string',
-                        description:
-                          'ID of the Account representing the customer.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'livemode',
-                        type: 'boolean',
-                        description:
-                          'If the object exists in live mode, the value is true. If the object exists in test mode, the value is false.',
-                      },
-                      {
-                        name: 'owner',
-                        type: 'object',
-                        description:
-                          'The account or customer the tax ID belongs to.',
-                        nullable: true,
-                        children: [
-                          {
-                            name: 'account',
-                            type: 'string',
-                            description:
-                              'The account being referenced when type is account.',
-                            nullable: true,
-                          },
-                          {
-                            name: 'application',
-                            type: 'string',
-                            description:
-                              'The Connect Application being referenced when type is application.',
-                            nullable: true,
-                          },
-                          {
-                            name: 'customer',
-                            type: 'string',
-                            description:
-                              'The customer being referenced when type is customer.',
-                            nullable: true,
-                          },
-                          {
-                            name: 'customer_account',
-                            type: 'string',
-                            description:
-                              'The Account representing the customer being referenced when type is customer.',
-                            nullable: true,
-                          },
-                          {
-                            name: 'type',
-                            type: 'enum',
-                            description: 'Type of owner referenced.',
-                            enumValues: [
-                              {
-                                value: 'account',
-                                description:
-                                  'Indicates an account is being referenced.',
-                              },
-                              {
-                                value: 'application',
-                                description:
-                                  'Indicates an application is being referenced.',
-                              },
-                              {
-                                value: 'customer',
-                                description:
-                                  'Indicates a customer is being referenced.',
-                              },
-                              {
-                                value: 'self',
-                                description:
-                                  'Indicates that the account being referenced is the account making the API request.',
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                      {
-                        name: 'type',
-                        type: 'string',
-                        description:
-                          'Type of the tax ID, e.g. <code>us_ein</code>, <code>eu_vat</code>, <code>gb_vat</code>, <code>jp_trn</code>.',
-                        enumNote:
-                          '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific values. Zoneless types this as a plain string.',
-                      },
-                      {
-                        name: 'value',
-                        type: 'string',
-                        description: 'Value of the tax ID.',
-                      },
-                      {
-                        name: 'verification',
-                        type: 'object',
-                        description: 'Tax ID verification information.',
-                        nullable: true,
-                        children: [
-                          {
-                            name: 'status',
-                            type: 'enum',
-                            description:
-                              'Verification status, one of pending, verified, unverified, or unavailable.',
-                            enumValues: [
-                              'pending',
-                              'unavailable',
-                              'unverified',
-                              'verified',
-                            ],
-                          },
-                          {
-                            name: 'verified_address',
-                            type: 'string',
-                            description: 'Verified address.',
-                            nullable: true,
-                          },
-                          {
-                            name: 'verified_name',
-                            type: 'string',
-                            description: 'Verified name.',
-                            nullable: true,
-                          },
-                        ],
-                      },
-                    ],
+                    enumNote:
+                      'See the <a href="/tax-ids/object">Tax ID object</a>.',
                   },
                   {
                     name: 'has_more',
@@ -1444,21 +1292,20 @@ export const CUSTOMERS_PAGES: DocPage[] = [
               {
                 name: 'tax_id_data',
                 type: 'array of objects',
-                description: "The customer's tax IDs.",
+                description: "The customer's tax IDs, up to 5.",
                 children: [
                   {
                     name: 'type',
                     type: 'string',
                     description:
-                      'Type of the tax ID, for example <code>us_ein</code>, <code>eu_vat</code>, <code>gb_vat</code>, or <code>jp_trn</code>.',
+                      'Type of the tax ID, such as <code>eu_vat</code>, <code>gb_vat</code> or <code>us_ein</code>.',
                     required: true,
-                    enumNote:
-                      '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific values. Zoneless takes any string.',
                   },
                   {
                     name: 'value',
                     type: 'string',
-                    description: 'Value of the tax ID.',
+                    description:
+                      'Value of the tax ID. It has to have the format of its type, and can be given with or without spaces and punctuation.',
                     required: true,
                   },
                 ],

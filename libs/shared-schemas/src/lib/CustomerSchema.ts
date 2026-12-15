@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ExpandableSchema } from './ExpandableSchema';
 import { CreatedFilterSchema, PaginationFields } from './ListSchema';
 import { MetadataSchema } from './MetadataSchema';
+import { MAX_TAX_IDS, TaxIdDataFields } from './TaxIdSchema';
 
 const CustomerAddressSchema = z.object({
   city: z
@@ -169,16 +170,6 @@ const CustomerUpdateTaxSchema = z.object({
     }),
 });
 
-const CustomerTaxIdDataSchema = z.object({
-  type: z
-    .string()
-    .min(1)
-    .describe(
-      'Type of the tax ID, for example `us_ein`, `eu_vat`, `gb_vat`, or `jp_trn`.\n\n**Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless takes any string.'
-    ),
-  value: z.string().min(1).describe('Value of the tax ID.'),
-});
-
 /** Parameters accepted when both creating and updating a customer. */
 const CustomerWritableFields = {
   address: CustomerAddressSchema.nullable()
@@ -310,9 +301,10 @@ export const CreateCustomerSchema = z
       'Tax details about the customer.'
     ),
     tax_id_data: z
-      .array(CustomerTaxIdDataSchema)
+      .array(z.object(TaxIdDataFields))
+      .max(MAX_TAX_IDS)
       .optional()
-      .describe("The customer's tax IDs."),
+      .describe("The customer's tax IDs, up to 5."),
     test_clock: z
       .string()
       .optional()

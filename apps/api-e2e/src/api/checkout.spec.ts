@@ -238,6 +238,23 @@ describe('Completing a session with the test helper', () => {
     expect(paymentIntent.customer).toBe(completed.customer);
     expect(charge.customer).toBe(completed.customer);
   });
+
+  it('keeps the tax ID a buyer enters on the customer the session creates', async () => {
+    const session = await CreateSession({
+      customer_email: 'noor.haddad@example.com',
+      customer_creation: 'always',
+      tax_id_collection: { enabled: true },
+    });
+
+    const { customer } = await Complete(session, { tax_id: 'de 473 916 825' });
+
+    const { data: taxIds } = await platform.api.get(
+      `/customers/${customer}/tax_ids`
+    );
+    expect(taxIds.data).toMatchObject([
+      { type: 'unknown', value: 'de 473 916 825', country: null },
+    ]);
+  });
 });
 
 describe('Paying an invoice', () => {

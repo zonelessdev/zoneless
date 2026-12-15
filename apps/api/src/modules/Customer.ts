@@ -27,8 +27,9 @@ import { ListHelper, ListOptions, ListResult } from '../utils/ListHelper';
 import { Now } from '../utils/Timestamp';
 import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
-import { ERRORS } from '../utils/Errors';
+import { ErrorDefinition, ERRORS } from '../utils/Errors';
 import { OwnedByPlatform } from './PlatformAccess';
+import { NewTaxId, TaxIdsOfNewCustomer } from './TaxId';
 
 type AddressInput = NonNullable<CreateCustomerInput['address']>;
 
@@ -78,15 +79,21 @@ export class CustomerModule {
    *
    * @param platformAccountId - The platform account ID
    * @param input - The input data for the customer
+   * @param taxIds - The customer's tax IDs, where they are not in the input
    * @returns The created customer
    */
   async CreateCustomer(
     platformAccountId: string,
-    input: CreateCustomerInput
+    input: CreateCustomerInput,
+    taxIds?: NewTaxId[]
   ): Promise<CustomerType> {
     const validatedInput = ValidateUpdate(CreateCustomerSchema, input);
 
-    const customer = this.CustomerObject(platformAccountId, validatedInput);
+    const customer = this.CustomerObject(
+      platformAccountId,
+      validatedInput,
+      taxIds
+    );
 
     await this.db.Set('Customers', customer.id, customer);
 
@@ -96,13 +103,21 @@ export class CustomerModule {
         customer.platform_account,
         customer
       );
+      for (const taxId of customer.tax_ids?.data ?? []) {
+        await this.eventService.Emit(
+          'customer.tax_id.created',
+          customer.platform_account,
+          taxId
+        );
+      }
     }
     return customer;
   }
 
   CustomerObject(
     platformAccountId: string,
-    input: CreateCustomerInput
+    input: CreateCustomerInput,
+    taxIds: NewTaxId[] = input.tax_id_data ?? []
   ): CustomerType {
     const id = GenerateId('cus_z');
     const requestedReconciliationMode =
@@ -192,25 +207,7 @@ export class CustomerModule {
       tax_exempt: input.tax_exempt ?? 'none',
       tax_ids: {
         object: 'list',
-        data: (input.tax_id_data ?? []).map((taxId) => ({
-          id: GenerateId('txi_z'),
-          object: 'tax_id' as const,
-          country: null,
-          created: Now(),
-          customer: id,
-          customer_account: null,
-          livemode: GetAppConfig().livemode,
-          owner: {
-            account: null,
-            application: null,
-            customer: id,
-            customer_account: null,
-            type: 'customer' as const,
-          },
-          type: taxId.type,
-          value: taxId.value,
-          verification: null,
-        })),
+        data: TaxIdsOfNewCustomer(id, taxIds),
         has_more: false,
         url: `/v1/customers/${id}/tax_ids`,
       },
@@ -236,12 +233,13 @@ export class CustomerModule {
    */
   async GetOwnedCustomer(
     id: string,
-    platformAccountId: string
+    platformAccountId: string,
+    notFound: ErrorDefinition = ERRORS.CUSTOMER_NOT_FOUND
   ): Promise<CustomerType> {
     return OwnedByPlatform(
       await this.GetCustomer(id),
       platformAccountId,
-      ERRORS.CUSTOMER_NOT_FOUND,
+      notFound,
       id
     );
   }

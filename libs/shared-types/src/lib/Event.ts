@@ -17,6 +17,7 @@ import { Price } from './Price';
 import { Product } from './Product';
 import { Refund } from './Refund';
 import { Subscription } from './Subscription';
+import { TaxId } from './TaxId';
 import { TopUp } from './TopUp';
 import { Transfer, TransferReversal } from './Transfer';
 
@@ -72,6 +73,9 @@ export const EVENT_TYPES = [
   'customer.subscription.resumed',
   'customer.subscription.trial_will_end',
   'customer.subscription.updated',
+  'customer.tax_id.created',
+  'customer.tax_id.deleted',
+  'customer.tax_id.updated',
 
   // External account (wallet) events
   'external_account.created',
@@ -180,6 +184,7 @@ export type EventDataObject =
   | Product
   | Refund
   | Subscription
+  | TaxId
   | TopUp
   | Transfer
   | TransferReversal

@@ -30,6 +30,25 @@ class CustomerService extends AbstractService
     }
 
     /**
+     * Returns a list of the tax IDs of a customer, in the order they were
+     * added.
+     *
+     * @see https://docs.zoneless.com/tax-ids/list
+     *
+     * @param string $parentId
+     * @param null|array{ending_before?: string, expand?: string[], limit?: int, starting_after?: string} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\Collection<\Zoneless\TaxId>
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function allTaxIds($parentId, $params = null, $opts = null)
+    {
+        return $this->requestCollection('get', $this->buildPath('/v1/customers/%s/tax_ids', $parentId), $params, $opts);
+    }
+
+    /**
      * Creates a new customer object.
      *
      * @see https://docs.zoneless.com/customers/create
@@ -44,6 +63,25 @@ class CustomerService extends AbstractService
     public function create($params = null, $opts = null)
     {
         return $this->request('post', '/v1/customers', $params, $opts);
+    }
+
+    /**
+     * Creates a new tax ID for a customer, who can have up to five. A tax ID
+     * cannot be changed: to correct one, delete it and create another.
+     *
+     * @see https://docs.zoneless.com/tax-ids/create
+     *
+     * @param string $parentId
+     * @param null|array{expand?: string[], type: string, value: string} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\TaxId
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function createTaxId($parentId, $params = null, $opts = null)
+    {
+        return $this->request('post', $this->buildPath('/v1/customers/%s/tax_ids', $parentId), $params, $opts);
     }
 
     /**
@@ -66,6 +104,25 @@ class CustomerService extends AbstractService
     }
 
     /**
+     * Deletes a tax ID of a customer. The invoices it was copied onto keep it.
+     *
+     * @see https://docs.zoneless.com/tax-ids/delete
+     *
+     * @param string $parentId
+     * @param string $id
+     * @param null|array $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\TaxId
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function deleteTaxId($parentId, $id, $params = null, $opts = null)
+    {
+        return $this->request('delete', $this->buildPath('/v1/customers/%s/tax_ids/%s', $parentId, $id), $params, $opts);
+    }
+
+    /**
      * Retrieves a Customer object.
      *
      * @see https://docs.zoneless.com/customers/retrieve
@@ -81,6 +138,25 @@ class CustomerService extends AbstractService
     public function retrieve($id, $params = null, $opts = null)
     {
         return $this->request('get', $this->buildPath('/v1/customers/%s', $id), $params, $opts);
+    }
+
+    /**
+     * Retrieves the tax ID of a customer with the given ID.
+     *
+     * @see https://docs.zoneless.com/tax-ids/retrieve
+     *
+     * @param string $parentId
+     * @param string $id
+     * @param null|array{expand?: string[]} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\TaxId
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function retrieveTaxId($parentId, $id, $params = null, $opts = null)
+    {
+        return $this->request('get', $this->buildPath('/v1/customers/%s/tax_ids/%s', $parentId, $id), $params, $opts);
     }
 
     /**

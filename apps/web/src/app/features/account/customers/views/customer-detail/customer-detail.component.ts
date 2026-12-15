@@ -32,6 +32,7 @@ import {
 import { MetaService } from '../../../../../core';
 import { PaymentStatus } from '../../../util/payment-status';
 import { Subscription } from 'rxjs';
+import { TAX_STATUSES, TaxIdTypeLabel } from '../../util/tax-ids';
 import {
   FormatInvoiceFrequency,
   FormatInvoiceNumber,
@@ -66,6 +67,8 @@ export class CustomerDetailComponent implements OnInit, OnDestroy {
   private readonly customerService = inject(CustomerService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(CustomerActionsService);
+  readonly TaxIdTypeLabel = TaxIdTypeLabel;
+  readonly TAX_STATUSES = TAX_STATUSES;
 
   customer: WritableSignal<Customer | null> = signal(null);
   loading: WritableSignal<boolean> = signal(false);

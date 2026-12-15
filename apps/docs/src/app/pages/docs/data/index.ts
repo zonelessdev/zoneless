@@ -30,6 +30,7 @@ export * from './generated/balance';
 export * from './generated/balance-transactions';
 export * from './generated/charges';
 export * from './generated/customers';
+export * from './generated/tax-ids';
 export * from './generated/payment-intents';
 export * from './generated/payment-links';
 export * from './generated/checkout-sessions';

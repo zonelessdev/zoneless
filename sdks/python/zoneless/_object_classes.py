@@ -40,6 +40,7 @@ _OBJECT_CLASSES = {
     "wallet": ("zoneless._external_wallet", "ExternalWallet"),
     "login_link": ("zoneless._login_link", "LoginLink"),
     "person": ("zoneless._person", "Person"),
+    "tax_id": ("zoneless._tax_id", "TaxId"),
 }
 
 

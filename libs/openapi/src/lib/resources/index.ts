@@ -22,6 +22,7 @@ import { PRODUCT_RESOURCE } from './products';
 import { REFUND_RESOURCE } from './refunds';
 import { SUBSCRIPTION_ITEM_RESOURCE } from './subscriptionItems';
 import { SUBSCRIPTION_RESOURCE } from './subscriptions';
+import { TAX_ID_RESOURCE } from './taxIds';
 import { TOPUP_RESOURCE } from './topups';
 import { TRANSFER_RESOURCE } from './transfers';
 import { WEBHOOK_ENDPOINT_RESOURCE } from './webhookEndpoints';
@@ -50,6 +51,7 @@ export const RESOURCES: ApiResource[] = [
   REFUND_RESOURCE,
   SUBSCRIPTION_ITEM_RESOURCE,
   SUBSCRIPTION_RESOURCE,
+  TAX_ID_RESOURCE,
   TOPUP_RESOURCE,
   TRANSFER_RESOURCE,
   WEBHOOK_ENDPOINT_RESOURCE,

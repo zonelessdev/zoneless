@@ -189,7 +189,14 @@
       </div>
       <div class="mb">
         <div class="bolded mb-small">Tax status and IDs</div>
-        <div class="dimmed">—</div>
+        <div class="dimmed mb-small">
+          {{ TAX_STATUSES[c.tax_exempt ?? 'none'] }}
+        </div>
+        @for (taxId of c.tax_ids?.data ?? []; track taxId.id) {
+        <div class="dimmed mb-small">
+          {{ TaxIdTypeLabel(taxId.type) }} {{ taxId.value }}
+        </div>
+        }
       </div>
       }
       <div

@@ -61,22 +61,23 @@ describe('ErrorHandler', () => {
   });
 });
 
+const ParamOf = (
+  error: AppError,
+  request: { path?: string; body?: object; query?: object }
+) => {
+  const json = jest.fn();
+  const res = { status: jest.fn().mockReturnThis(), json };
+  const req = { path: '/v1/prices', headers: {}, query: {}, ...request };
+  ErrorHandler(
+    error,
+    req as unknown as Request,
+    res as unknown as Response,
+    jest.fn()
+  );
+  return json.mock.calls[0][0].error.param;
+};
+
 describe('The parameter ErrorHandler says named a missing object', () => {
-  const ParamOf = (
-    error: AppError,
-    request: { path?: string; body?: object; query?: object }
-  ) => {
-    const json = jest.fn();
-    const res = { status: jest.fn().mockReturnThis(), json };
-    const req = { path: '/v1/prices', headers: {}, query: {}, ...request };
-    ErrorHandler(
-      error,
-      req as unknown as Request,
-      res as unknown as Response,
-      jest.fn()
-    );
-    return json.mock.calls[0][0].error.param;
-  };
   const price = AppError.Missing(ERRORS.PRICE_NOT_FOUND, 'price_1');
 
   it('is what the ID in the path is called', () => {
@@ -108,4 +109,13 @@ describe('The parameter ErrorHandler says named a missing object', () => {
 
     expect(ParamOf(error, { body: { price: 'price_1' } })).toBeUndefined();
   });
+});
+
+it('names the parameter an error is of', () => {
+  const error = AppError.OfParameter(
+    'tax_id_data[0][value]',
+    ERRORS.TAX_ID_INVALID
+  );
+
+  expect(ParamOf(error, {})).toBe('tax_id_data[0][value]');
 });

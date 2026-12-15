@@ -185,6 +185,19 @@ export const ERRORS = {
     code: 'resource_missing',
     pathParam: 'id',
   },
+  TAX_ID_NOT_FOUND: {
+    message: 'Tax ID not found',
+    status: 404,
+    type: 'invalid_request_error',
+    code: 'resource_missing',
+    pathParam: 'id',
+  },
+  TAX_ID_INVALID: {
+    message: 'The tax ID does not have the format of its type',
+    status: 400,
+    type: 'invalid_request_error',
+    code: 'tax_id_invalid',
+  },
   CHECKOUT_SESSION_NOT_FOUND: {
     message: 'Checkout session not found',
     status: 404,

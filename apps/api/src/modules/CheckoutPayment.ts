@@ -945,12 +945,6 @@ export class CheckoutPaymentModule {
             ...(phone ? { phone } : {}),
           }
         : undefined;
-    const taxIdData = (details?.tax_ids ?? [])
-      .filter((taxId) => !!taxId.value?.trim())
-      .map((taxId) => ({
-        type: taxId.type?.trim() || 'unknown',
-        value: taxId.value.trim(),
-      }));
     const customFieldMetadata: Record<string, string> = {};
     for (const field of session.custom_fields ?? []) {
       const value =
@@ -972,14 +966,14 @@ export class CheckoutPaymentModule {
         phone,
         address,
         shipping,
-        ...(taxIdData.length > 0 ? { tax_id_data: taxIdData } : {}),
         description: `Checkout customer ${payerWallet}`,
         metadata: {
           wallet_address: payerWallet,
           checkout_session: session.id,
           ...customFieldMetadata,
         },
-      }
+      },
+      details?.tax_ids ?? []
     );
 
     await this.db.Update<CheckoutSession>('CheckoutSessions', session.id, {

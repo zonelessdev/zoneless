@@ -16,11 +16,21 @@ import { Customer, CustomerAddress } from '@zoneless/shared-types';
 import { ConfigService } from '../../../../../data';
 import {
   CreateCustomerInput,
+  MAX_TAX_IDS,
   UpdateCustomerInput,
 } from '@zoneless/shared-schemas';
 import { MetadataEditorComponent } from '../../../components';
 import { ISO_CODES, GetCountryDialCode } from '../../../../../utils';
 import { MetadataUpdate } from '../../../util/metadata';
+import {
+  NewTaxIds,
+  TAX_ID_OPTIONS,
+  TAX_STATUSES,
+  TaxIdExample,
+  type TaxIdRow,
+  TaxIdsError,
+  TaxIdTypeLabel,
+} from '../../util/tax-ids';
 
 export type CustomerFormMode = 'create' | 'edit';
 export type CustomerAccountType = 'individual' | 'company';
@@ -40,11 +50,6 @@ interface PhoneFields {
   number: WritableSignal<string>;
   full: WritableSignal<string>;
   error: WritableSignal<string>;
-}
-
-interface TaxIdRow {
-  type: string;
-  value: string;
 }
 
 @Component({
@@ -80,47 +85,14 @@ export class CustomerFormComponent implements OnInit, OnChanges {
     { value: 'ko', label: 'Korean' },
   ];
 
-  readonly TAX_ID_TYPES: { value: string; label: string }[] = [
-    { value: 'eu_vat', label: 'EU VAT' },
-    { value: 'gb_vat', label: 'GB VAT' },
-    { value: 'us_ein', label: 'US EIN' },
-    { value: 'au_abn', label: 'AU ABN' },
-    { value: 'au_arn', label: 'AU ARN' },
-    { value: 'br_cnpj', label: 'BR CNPJ' },
-    { value: 'br_cpf', label: 'BR CPF' },
-    { value: 'ca_bn', label: 'CA BN' },
-    { value: 'ca_gst_hst', label: 'CA GST/HST' },
-    { value: 'ca_pst_bc', label: 'CA PST (BC)' },
-    { value: 'ca_pst_mb', label: 'CA PST (MB)' },
-    { value: 'ca_pst_sk', label: 'CA PST (SK)' },
-    { value: 'ca_qst', label: 'CA QST' },
-    { value: 'ch_vat', label: 'CH VAT' },
-    { value: 'cl_tin', label: 'CL TIN' },
-    { value: 'es_cif', label: 'ES CIF' },
-    { value: 'in_gst', label: 'IN GST' },
-    { value: 'jp_cn', label: 'JP CN' },
-    { value: 'jp_rn', label: 'JP RN' },
-    { value: 'jp_trn', label: 'JP TRN' },
-    { value: 'mx_rfc', label: 'MX RFC' },
-    { value: 'my_sst', label: 'MY SST' },
-    { value: 'no_vat', label: 'NO VAT' },
-    { value: 'nz_gst', label: 'NZ GST' },
-    { value: 'ru_inn', label: 'RU INN' },
-    { value: 'sg_gst', label: 'SG GST' },
-    { value: 'sg_uen', label: 'SG UEN' },
-    { value: 'th_vat', label: 'TH VAT' },
-    { value: 'tw_vat', label: 'TW VAT' },
-    { value: 'za_vat', label: 'ZA VAT' },
-  ];
+  readonly TAX_ID_OPTIONS = TAX_ID_OPTIONS;
+  readonly MAX_TAX_IDS = MAX_TAX_IDS;
+  readonly TaxIdTypeLabel = TaxIdTypeLabel;
+  readonly TaxIdExample = TaxIdExample;
 
-  readonly TAX_EXEMPT_OPTIONS: {
-    value: 'none' | 'exempt' | 'reverse';
-    label: string;
-  }[] = [
-    { value: 'none', label: 'None' },
-    { value: 'exempt', label: 'Exempt' },
-    { value: 'reverse', label: 'Reverse' },
-  ];
+  readonly TAX_EXEMPT_OPTIONS = Object.entries(TAX_STATUSES).map(
+    ([value, label]) => ({ value, label })
+  );
 
   @Input() customer: Customer | null = null;
   @Input() mode: CustomerFormMode = 'create';
@@ -226,7 +198,7 @@ export class CustomerFormComponent implements OnInit, OnChanges {
       this.preferredLocale.set(this.customer.preferred_locales?.[0] || '');
       this.taxExempt.set(this.customer.tax_exempt || 'none');
       this.metadata.set(this.customer.metadata || {});
-      this.taxIds.set([{ type: '', value: '' }]);
+      this.SetTaxIds(this.customer.tax_ids?.data ?? []);
     } else {
       this.accountType.set('individual');
       this.firstName.set('');
@@ -243,7 +215,7 @@ export class CustomerFormComponent implements OnInit, OnChanges {
       this.preferredLocale.set('');
       this.taxExempt.set('none');
       this.metadata.set({});
-      this.taxIds.set([{ type: '', value: '' }]);
+      this.SetTaxIds([]);
     }
 
     this.EmitFormChange();
@@ -461,7 +433,7 @@ export class CustomerFormComponent implements OnInit, OnChanges {
     this.EmitFormChange();
   }
 
-  OnTaxIdTypeChange(index: number, value: string): void {
+  OnTaxIdTypeChange(index: number, value: TaxIdRow['type']): void {
     this.taxIds.update((rows) =>
       rows.map((row, i) => (i === index ? { ...row, type: value } : row))
     );
@@ -482,10 +454,7 @@ export class CustomerFormComponent implements OnInit, OnChanges {
   }
 
   RemoveTaxId(index: number): void {
-    this.taxIds.update((rows) => {
-      const next = rows.filter((_, i) => i !== index);
-      return next.length > 0 ? next : [{ type: '', value: '' }];
-    });
+    this.SetTaxIds(this.taxIds().filter((_, i) => i !== index));
     this.ValidateTaxIds();
     this.EmitFormChange();
   }
@@ -559,15 +528,7 @@ export class CustomerFormComponent implements OnInit, OnChanges {
   }
 
   ValidateTaxIds(): void {
-    this.taxIdsError.set('');
-    for (const row of this.taxIds()) {
-      const hasType = !!row.type.trim();
-      const hasValue = !!row.value.trim();
-      if (hasType !== hasValue) {
-        this.taxIdsError.set('Each tax ID needs both a type and a value');
-        return;
-      }
-    }
+    this.taxIdsError.set(TaxIdsError(this.taxIds()));
   }
 
   ValidateAll(): boolean {
@@ -595,9 +556,7 @@ export class CustomerFormComponent implements OnInit, OnChanges {
     const shared = this.BuildSharedFormData();
     const data: CreateCustomerInput = { ...shared };
 
-    const taxIdData = this.taxIds()
-      .filter((row) => row.type.trim() && row.value.trim())
-      .map((row) => ({ type: row.type.trim(), value: row.value.trim() }));
+    const taxIdData = NewTaxIds(this.taxIds());
     if (taxIdData.length > 0) {
       data.tax_id_data = taxIdData;
     }
@@ -610,6 +569,10 @@ export class CustomerFormComponent implements OnInit, OnChanges {
       ...this.BuildSharedFormData(),
       metadata: MetadataUpdate(this.customer?.metadata, this.metadata()),
     };
+  }
+
+  private SetTaxIds(rows: TaxIdRow[]): void {
+    this.taxIds.set(rows.length > 0 ? rows : [{ type: '', value: '' }]);
   }
 
   private BuildSharedFormData(): {

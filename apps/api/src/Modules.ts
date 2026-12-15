@@ -32,6 +32,7 @@ import { RefundModule } from './modules/Refund';
 import { ReportingModule } from './modules/Reporting';
 import { SetupModule } from './modules/Setup';
 import { SubscriptionModule } from './modules/Subscription';
+import { TaxIdModule } from './modules/TaxId';
 import { TopUpModule } from './modules/TopUp';
 import { TransferModule } from './modules/Transfer';
 import { UsageModule } from './modules/Usage';
@@ -62,6 +63,7 @@ export const usageModule = new UsageModule(db);
 export const webhookEndpointModule = new WebhookEndpointModule(db);
 
 export const customerModule = new CustomerModule(db, eventService);
+export const taxIdModule = new TaxIdModule(db, eventService, customerModule);
 export const productModule = new ProductModule(db, eventService);
 export const priceModule = new PriceModule(db, eventService, productModule);
 productModule.UsePriceModule(priceModule);

@@ -3083,10 +3083,9 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.tax-ids.add-tax-ids-to-a-customer',
           name: 'Add tax IDs to a customer',
-          status: 'partial',
-          needs: ['dashboard-crud', 'tax'],
+          status: 'supported',
           description: "Add one or more tax IDs to a customer's details",
-          note: 'Entered when a customer is created, or by the buyer at checkout; the dashboard cannot change them later',
+          note: 'Up to five, added and removed in the panel that creates or edits a customer',
           docs: 'billing/customer/tax-ids',
         },
         {
@@ -3101,10 +3100,11 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.tax-ids.automatic-validation',
           name: 'Automatic validation',
-          status: 'missing',
+          status: 'partial',
           needs: ['tax'],
           description:
             'Check tax IDs for format and against government registers',
+          note: 'The format is checked; nothing is looked up in a register',
           docs: 'billing/customer/tax-ids',
         },
         {

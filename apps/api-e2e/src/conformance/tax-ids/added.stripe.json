@@ -1,0 +1,23 @@
+{
+  "checked": "2026-12-15",
+  "hash": "f2c7752aa9581a31",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/customers/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/customers/{}/tax_ids/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    { "method": "GET", "path": "/v1/events", "parameters": ["limit", "type"] },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/customers/{}/tax_ids",
+      "parameters": ["type", "value"]
+    }
+  ]
+}

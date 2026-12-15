@@ -173,11 +173,12 @@ describe('CustomerModule', () => {
       expect(customer.test_clock).toBe('clock_z_1');
     });
 
-    it('should persist tax_id_data on create', () => {
+    it('should write tax_id_data as its type is, and one given twice once', () => {
       const customer = module.CustomerObject('acct_z_platform', {
         tax_id_data: [
-          { type: 'eu_vat', value: 'DE123456789' },
+          { type: 'eu_vat', value: 'DE 123 456 789' },
           { type: 'gb_vat', value: 'GB123456789' },
+          { type: 'eu_vat', value: 'de123456789' },
         ],
       });
 
@@ -187,7 +188,13 @@ describe('CustomerModule', () => {
           object: 'tax_id',
           type: 'eu_vat',
           value: 'DE123456789',
+          country: 'DE',
           customer: customer.id,
+          verification: {
+            status: 'unavailable',
+            verified_address: null,
+            verified_name: null,
+          },
         })
       );
       expect(customer.tax_ids?.data[1]).toEqual(
@@ -196,6 +203,32 @@ describe('CustomerModule', () => {
           value: 'GB123456789',
         })
       );
+    });
+
+    it('should name the tax ID whose value is not one of its type', () => {
+      expect(() =>
+        module.CustomerObject('acct_z_platform', {
+          tax_id_data: [
+            { type: 'gb_vat', value: 'GB123456789' },
+            { type: 'eu_vat', value: '123456789' },
+          ],
+        })
+      ).toThrow(
+        expect.objectContaining({
+          code: 'tax_id_invalid',
+          param: 'tax_id_data[1][value]',
+        })
+      );
+    });
+
+    it('should keep a tax ID of an unknown type as it was typed', () => {
+      const customer = module.CustomerObject('acct_z_platform', {}, [
+        { type: 'unknown', value: 'de 123456789' },
+      ]);
+
+      expect(customer.tax_ids?.data).toMatchObject([
+        { type: 'unknown', value: 'de 123456789', country: null },
+      ]);
     });
 
     it('should respect an explicit cash_balance reconciliation_mode', () => {

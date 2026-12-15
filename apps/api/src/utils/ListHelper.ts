@@ -59,6 +59,58 @@ export interface ListConfig {
   accountField?: string;
 }
 
+/** What a request for a page of a list gives to say which page. */
+export type PageOptions = Pick<
+  ListOptions,
+  'limit' | 'startingAfter' | 'endingBefore'
+>;
+
+function AssertOneCursor({ startingAfter, endingBefore }: PageOptions): void {
+  if (startingAfter && endingBefore) {
+    throw InvalidRequest(
+      'You cannot parameterize both starting_after and ending_before.'
+    );
+  }
+}
+
+/**
+ * How many items a page holds. A limit below 1 is read as 1 and one above 100
+ * as 100, as on Stripe. What is not a whole number, as a limit read from
+ * `?limit=abc` is not, would leave a query with no limit.
+ */
+function PageSize(limit = 10): number {
+  return Number.isInteger(limit) ? Math.min(Math.max(limit, 1), 100) : 10;
+}
+
+/** A page of a list that is kept on another object, and so is at hand. */
+export function PageOf<T extends { id: string }>(
+  items: T[],
+  options: PageOptions,
+  url: string
+): ListResult<T> {
+  AssertOneCursor(options);
+  const { startingAfter, endingBefore } = options;
+  const size = PageSize(options.limit);
+  const cursor = startingAfter ?? endingBefore;
+  const index = items.findIndex(({ id }) => id === cursor);
+  if (cursor && index === -1) {
+    throw AppError.OfParameter(
+      startingAfter ? 'starting_after' : 'ending_before',
+      ERRORS.INVALID_REQUEST,
+      `The list has no item ${cursor}`,
+      'resource_missing'
+    );
+  }
+
+  const left = endingBefore ? items.slice(0, index) : items.slice(index + 1);
+  return {
+    object: 'list',
+    data: endingBefore ? left.slice(-size) : left.slice(0, size),
+    has_more: left.length > size,
+    url,
+  };
+}
+
 /**
  * Generic list helper that provides cursor-based pagination
  */
@@ -82,7 +134,7 @@ export class ListHelper<T extends { id: string; created: number }> {
   async List(options: ListOptions): Promise<ListResult<T>> {
     const {
       account,
-      limit = 10,
+      limit,
       startingAfter,
       endingBefore,
       created,
@@ -90,19 +142,8 @@ export class ListHelper<T extends { id: string; created: number }> {
       filters = {},
     } = options;
 
-    // Validate pagination parameters
-    if (startingAfter && endingBefore) {
-      throw InvalidRequest(
-        'You cannot parameterize both starting_after and ending_before.'
-      );
-    }
-
-    // A limit below 1 is read as 1 and one above 100 as 100, as on Stripe.
-    // What is not a whole number, as a limit read from `?limit=abc` is not,
-    // would leave the query with no limit.
-    const effectiveLimit = Number.isInteger(limit)
-      ? Math.min(Math.max(limit, 1), 100)
-      : 10;
+    AssertOneCursor(options);
+    const effectiveLimit = PageSize(limit);
 
     // Paging backwards reads the list in reverse from the cursor. The page
     // is put back into the list's order before it is returned.

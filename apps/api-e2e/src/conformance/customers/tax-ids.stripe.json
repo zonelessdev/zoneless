@@ -1,0 +1,21 @@
+{
+  "checked": "2026-12-15",
+  "hash": "532adda005d1bb21",
+  "requests": [
+    { "method": "GET", "path": "/v1/customers/{}", "parameters": [] },
+    { "method": "GET", "path": "/v1/events", "parameters": ["limit", "type"] },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": [
+        "expand",
+        "expand[]",
+        "name",
+        "tax_id_data",
+        "tax_id_data[]",
+        "tax_id_data[].type",
+        "tax_id_data[].value"
+      ]
+    }
+  ]
+}

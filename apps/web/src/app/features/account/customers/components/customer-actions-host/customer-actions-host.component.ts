@@ -43,7 +43,10 @@ export class CustomerActionsHostComponent {
     const data =
       this.actions.panel.mode() === 'create'
         ? this.customerForm.CreateCustomerFormData()
-        : this.customerForm.UpdateCustomerFormData();
+        : {
+            fields: this.customerForm.UpdateCustomerFormData(),
+            taxIds: this.customerForm.taxIds(),
+          };
     await this.actions.panel.Save(data);
   }
 

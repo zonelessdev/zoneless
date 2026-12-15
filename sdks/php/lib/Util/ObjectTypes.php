@@ -39,6 +39,7 @@ class ObjectTypes
         'refund_batch_build' => \Zoneless\RefundBatchBuildResponse::class,
         'subscription' => \Zoneless\Subscription::class,
         'subscription_item' => \Zoneless\SubscriptionItem::class,
+        'tax_id' => \Zoneless\TaxId::class,
         'topup' => \Zoneless\Topup::class,
         'transfer' => \Zoneless\Transfer::class,
         'wallet' => \Zoneless\ExternalWallet::class,

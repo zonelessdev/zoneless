@@ -9,6 +9,7 @@ from zoneless._zoneless_object import ZonelessObject
 
 if TYPE_CHECKING:
     from zoneless._subscription import Subscription
+    from zoneless._tax_id import TaxId
 
 
 class Customer(ZonelessObject):
@@ -285,7 +286,7 @@ class Customer(ZonelessObject):
     """
     Describes the customer's tax exemption status, which is none, exempt, or reverse. When set to reverse, invoice and receipt PDFs include the following text: "Reverse charge".
     """
-    tax_ids: Optional[ListObject[ZonelessObject]]
+    tax_ids: Optional[ListObject["TaxId"]]
     """
     The customer's tax IDs.
     """

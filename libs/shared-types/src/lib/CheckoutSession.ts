@@ -2,6 +2,7 @@ import type { Account } from './Account';
 import type { Subscription } from './Subscription';
 import type { PaymentLink } from './PaymentLink';
 import type { Invoice } from './Invoice';
+import type { TaxId } from './TaxId';
 import { Price } from './Price';
 import {
   Customer,
@@ -237,11 +238,8 @@ export interface CheckoutSession {
      */
     tax_ids:
       | {
-          /**
-           * The type of the tax ID.
-           * @remarks **Difference from Stripe:** Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.
-           */
-          type: string;
+          /** The type of the tax ID. It is `unknown` for one the buyer entered. */
+          type: TaxId['type'];
           /** The value of the tax ID. */
           value: string;
         }[]
