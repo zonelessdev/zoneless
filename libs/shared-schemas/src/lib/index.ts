@@ -24,6 +24,8 @@ export * from './ProductSchema';
 export * from './RefundSchema';
 export * from './SubscriptionItemSchema';
 export * from './SubscriptionSchema';
+export * from './TaxIdFormat';
+export * from './TaxIdSchema';
 export * from './TopUpSchema';
 
 export * from './TransferSchema';

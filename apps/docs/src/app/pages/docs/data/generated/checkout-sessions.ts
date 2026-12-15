@@ -1777,9 +1777,8 @@ export const CHECKOUT_SESSIONS_PAGES: DocPage[] = [
                       {
                         name: 'type',
                         type: 'string',
-                        description: 'The type of the tax ID.',
-                        enumNote:
-                          '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.',
+                        description:
+                          'The type of the tax ID. It is <code>unknown</code> for one the buyer entered.',
                       },
                       {
                         name: 'value',

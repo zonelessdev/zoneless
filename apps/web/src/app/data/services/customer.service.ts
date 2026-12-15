@@ -1,8 +1,9 @@
 import { Injectable, inject, signal, WritableSignal } from '@angular/core';
 import { ApiService } from '../../core';
-import { Customer } from '@zoneless/shared-types';
+import { Customer, TaxId, TaxIdDeleted } from '@zoneless/shared-types';
 import {
   CreateCustomerInput,
+  CreateCustomerTaxIdInput,
   UpdateCustomerInput,
 } from '@zoneless/shared-schemas';
 
@@ -61,5 +62,23 @@ export class CustomerService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  CreateTaxId(
+    customerId: string,
+    data: CreateCustomerTaxIdInput
+  ): Promise<TaxId> {
+    return this.api.Call<TaxId>(
+      'POST',
+      `customers/${customerId}/tax_ids`,
+      data
+    );
+  }
+
+  DeleteTaxId(customerId: string, taxIdId: string): Promise<TaxIdDeleted> {
+    return this.api.Call<TaxIdDeleted>(
+      'DELETE',
+      `customers/${customerId}/tax_ids/${taxIdId}`
+    );
   }
 }

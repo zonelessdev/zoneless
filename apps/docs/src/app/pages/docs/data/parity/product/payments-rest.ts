@@ -378,7 +378,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           name: 'Edit a customer',
           status: 'supported',
           description: "Change a customer's details after it was created",
-          note: 'A slide panel edits the same fields and metadata; tax IDs cannot be added or removed after creation',
+          note: 'A slide panel edits the same fields and metadata',
           docs: 'dashboard/basics',
         },
         {

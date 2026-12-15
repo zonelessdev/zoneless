@@ -1,0 +1,36 @@
+{
+  "checked": "2026-12-15",
+  "hash": "0a2303fe1b40d7d1",
+  "requests": [
+    {
+      "method": "DELETE",
+      "path": "/v1/customers/{}/tax_ids/{}",
+      "parameters": []
+    },
+    { "method": "GET", "path": "/v1/customers/{}/tax_ids", "parameters": [] },
+    { "method": "GET", "path": "/v1/invoices/{}", "parameters": [] },
+    {
+      "method": "POST",
+      "path": "/v1/customers",
+      "parameters": [
+        "email",
+        "name",
+        "tax_id_data",
+        "tax_id_data[]",
+        "tax_id_data[].type",
+        "tax_id_data[].value"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/customers/{}/tax_ids",
+      "parameters": ["type", "value"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/invoices",
+      "parameters": ["collection_method", "customer", "days_until_due"]
+    },
+    { "method": "POST", "path": "/v1/invoices/{}/finalize", "parameters": [] }
+  ]
+}

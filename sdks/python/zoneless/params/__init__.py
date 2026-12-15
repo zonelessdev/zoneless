@@ -172,6 +172,18 @@ from zoneless.params._customer_list_params import (
 from zoneless.params._customer_retrieve_params import (
     CustomerRetrieveParams as CustomerRetrieveParams,
 )
+from zoneless.params._customer_tax_id_create_params import (
+    CustomerTaxIdCreateParams as CustomerTaxIdCreateParams,
+)
+from zoneless.params._customer_tax_id_delete_params import (
+    CustomerTaxIdDeleteParams as CustomerTaxIdDeleteParams,
+)
+from zoneless.params._customer_tax_id_list_params import (
+    CustomerTaxIdListParams as CustomerTaxIdListParams,
+)
+from zoneless.params._customer_tax_id_retrieve_params import (
+    CustomerTaxIdRetrieveParams as CustomerTaxIdRetrieveParams,
+)
 from zoneless.params._customer_update_params import (
     CustomerUpdateParams as CustomerUpdateParams,
     CustomerUpdateParamsAddress as CustomerUpdateParamsAddress,

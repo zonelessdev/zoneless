@@ -27,7 +27,7 @@ export const ErrorHandler = (
 
   // If it's our custom AppError, use its status and message
   if (err instanceof AppError) {
-    const param = MissingParameter(req, err);
+    const param = err.param ?? MissingParameter(req, err);
     res.status(err.statusCode).json({
       error: {
         message: err.message,

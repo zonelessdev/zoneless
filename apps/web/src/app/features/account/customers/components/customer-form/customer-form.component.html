@@ -419,29 +419,38 @@
   </div>
 </div>
 
-@if (mode === 'create') {
 <div class="field">
-  <div class="field-title">Tax ID</div>
+  <div class="field-title">Tax IDs</div>
   <p class="field-help">
-    Tax IDs collected here are stored on the customer for invoicing.
+    The format of a tax ID is checked. It is not looked up in a government
+    register.
   </p>
   @for (taxId of taxIds(); track $index; let index = $index) {
   <div class="field-value field-double tax-id-row">
+    @if (taxId.id) {
+    <div class="tax-id-saved">
+      <span class="bolded">{{ TaxIdTypeLabel(taxId.type) }}</span>
+      {{ taxId.value }}
+    </div>
+    } @else {
     <select
+      aria-label="Tax ID type"
       [ngModel]="taxId.type"
       (ngModelChange)="OnTaxIdTypeChange(index, $event)"
     >
       <option value="">ID type</option>
-      @for (type of TAX_ID_TYPES; track type.value) {
+      @for (type of TAX_ID_OPTIONS; track type.value) {
       <option [value]="type.value">{{ type.label }}</option>
       }
     </select>
     <input
+      aria-label="Tax ID value"
       [ngModel]="taxId.value"
       (ngModelChange)="OnTaxIdValueChange(index, $event)"
       type="text"
-      placeholder="Value"
+      [placeholder]="TaxIdExample(taxId.type)"
     />
+    }
     <img
       src="assets/icons/close.svg"
       alt="Remove tax ID"
@@ -455,7 +464,7 @@
   </div>
   } @if (showErrors && taxIdsError()) {
   <div class="error">{{ taxIdsError() }}</div>
-  }
+  } @if (taxIds().length < MAX_TAX_IDS) {
   <div
     class="flex align-vert gap-extra-small dimmed-hover"
     tabindex="0"
@@ -467,8 +476,8 @@
     <img src="assets/icons/add.svg" class="icon" alt="" />
     <span class="uline">Add another ID</span>
   </div>
+  }
 </div>
-}
 
 <div class="line"></div>
 

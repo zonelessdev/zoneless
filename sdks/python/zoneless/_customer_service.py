@@ -1,5 +1,6 @@
 # File generated from the OpenAPI spec. Do not edit.
 
+from importlib import import_module
 from typing import Optional, cast
 
 from typing_extensions import TYPE_CHECKING
@@ -9,6 +10,7 @@ from zoneless._util import sanitize_id
 
 if TYPE_CHECKING:
     from zoneless._customer import Customer
+    from zoneless._customer_tax_id_service import CustomerTaxIdService
     from zoneless._list_object import ListObject
     from zoneless._request_options import RequestOptions
     from zoneless.params._customer_create_params import (
@@ -27,8 +29,23 @@ if TYPE_CHECKING:
         CustomerDeleteParams,
     )
 
+_subservices = {
+    "tax_ids": ["zoneless._customer_tax_id_service", "CustomerTaxIdService"],
+}
+
 
 class CustomerService(ZonelessService):
+    tax_ids: "CustomerTaxIdService"
+
+    def __getattr__(self, name):
+        try:
+            import_from, service = _subservices[name]
+        except KeyError:
+            raise AttributeError(name) from None
+        service_class = getattr(import_module(import_from), service)
+        setattr(self, name, service_class(self._requestor))
+        return getattr(self, name)
+
     def create(
         self,
         params: Optional["CustomerCreateParams"] = None,

@@ -9,6 +9,7 @@ import { BALANCE_TRANSACTIONS_SUBSECTION } from './generated/balance-transaction
 import { CHARGES_SUBSECTION } from './generated/charges';
 import { CHECKOUT_SESSIONS_SUBSECTION } from './generated/checkout-sessions';
 import { CUSTOMERS_SUBSECTION } from './generated/customers';
+import { TAX_IDS_SUBSECTION } from './generated/tax-ids';
 import { TRANSFERS_SUBSECTION } from './generated/transfers';
 import { TOPUPS_SUBSECTION } from './generated/topups';
 import { PAYOUTS_SUBSECTION } from './generated/payouts';
@@ -68,6 +69,7 @@ export const BILLING_SECTION: DocSection = {
     INVOICEITEMS_SUBSECTION,
     SUBSCRIPTIONS_SUBSECTION,
     SUBSCRIPTIONITEMS_SUBSECTION,
+    TAX_IDS_SUBSECTION,
   ],
 };
 

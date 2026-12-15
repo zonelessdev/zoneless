@@ -1183,9 +1183,7 @@ export const INVOICES_PAGES: DocPage[] = [
                     name: 'type',
                     type: 'string',
                     description:
-                      'The type of the tax ID (e.g. <code>us_ein</code>, <code>eu_vat</code>).',
-                    enumNote:
-                      '<strong>Difference from Stripe:</strong> Stripe lists 100+ country-specific tax ID types. Zoneless types this as a plain string.',
+                      'The type of the tax ID, such as <code>us_ein</code> or <code>eu_vat</code>.',
                   },
                   {
                     name: 'value',

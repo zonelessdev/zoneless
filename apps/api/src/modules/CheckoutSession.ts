@@ -783,7 +783,7 @@ export class CheckoutSessionModule {
       '';
 
     const taxIds = taxId
-      ? [{ type: 'unknown', value: taxId }]
+      ? [{ type: 'unknown' as const, value: taxId }]
       : session.customer_details?.tax_ids ?? null;
 
     const customFields =

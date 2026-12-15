@@ -1,0 +1,23 @@
+{
+  "checked": "2026-12-15",
+  "hash": "7a56f3f62324dfc9",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/customers/{}/tax_ids",
+      "parameters": [
+        "ending_before",
+        "expand",
+        "expand[]",
+        "limit",
+        "starting_after"
+      ]
+    },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/customers/{}/tax_ids",
+      "parameters": ["type", "value"]
+    }
+  ]
+}

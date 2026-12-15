@@ -1,4 +1,5 @@
 import type { SubscriptionList } from './Subscription';
+import type { TaxId } from './TaxId';
 
 /**
  * Represents a customer of the business.
@@ -415,64 +416,9 @@ export interface CustomerTaxIdList {
   /** String representing the object's type. Objects of the same type share the same value. Always has the value list. */
   object: 'list';
   /** Details about each object. */
-  data: CustomerTaxId[];
+  data: TaxId[];
   /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
   /** The URL where this list can be accessed. */
   url: string;
-}
-
-export interface CustomerTaxId {
-  /** Unique identifier for the object. */
-  id: string;
-  /** String representing the object's type. Objects of the same type share the same value. */
-  object: 'tax_id';
-  /** Two-letter ISO code representing the country of the tax ID. */
-  country: string | null;
-  /**
-   * Time at which the object was created. Measured in seconds since the Unix epoch.
-   * @timestamp
-   */
-  created: number;
-  /** ID of the customer. */
-  customer: string | null;
-  /** ID of the Account representing the customer. */
-  customer_account: string | null;
-  /** If the object exists in live mode, the value is true. If the object exists in test mode, the value is false. */
-  livemode: boolean;
-  /** The account or customer the tax ID belongs to. */
-  owner: {
-    /** The account being referenced when type is account. */
-    account: string | null;
-    /** The Connect Application being referenced when type is application. */
-    application: string | null;
-    /** The customer being referenced when type is customer. */
-    customer: string | null;
-    /** The Account representing the customer being referenced when type is customer. */
-    customer_account: string | null;
-    /**
-     * Type of owner referenced.
-     * @value account Indicates an account is being referenced.
-     * @value application Indicates an application is being referenced.
-     * @value customer Indicates a customer is being referenced.
-     * @value self Indicates that the account being referenced is the account making the API request.
-     */
-    type: 'account' | 'application' | 'customer' | 'self';
-  } | null;
-  /**
-   * Type of the tax ID, e.g. `us_ein`, `eu_vat`, `gb_vat`, `jp_trn`.
-   * @remarks **Difference from Stripe:** Stripe lists 100+ country-specific values. Zoneless types this as a plain string.
-   */
-  type: string;
-  /** Value of the tax ID. */
-  value: string;
-  /** Tax ID verification information. */
-  verification: {
-    /** Verification status, one of pending, verified, unverified, or unavailable. */
-    status: 'pending' | 'unavailable' | 'unverified' | 'verified';
-    /** Verified address. */
-    verified_address: string | null;
-    /** Verified name. */
-    verified_name: string | null;
-  } | null;
 }

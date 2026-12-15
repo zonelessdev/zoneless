@@ -2419,11 +2419,10 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
         {
           id: 'invoicing.customer-tax-ids.add-a-customer-s-tax-id',
           name: "Add a customer's tax ID",
-          status: 'partial',
-          needs: ['tax', 'dashboard-crud'],
+          status: 'supported',
           description:
             'Record one or more tax IDs, each of a chosen type, on a customer',
-          note: 'Tax IDs can be entered when a customer is created; not added, removed or shown afterwards',
+          note: 'Up to five, added and removed in the panel that creates or edits a customer',
           docs: 'invoicing/customer/tax-ids',
         },
         {
@@ -2438,10 +2437,10 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
         {
           id: 'invoicing.customer-tax-ids.format-check-on-entry',
           name: 'Format check on entry',
-          status: 'missing',
-          needs: ['tax'],
+          status: 'supported',
           description:
             'Check that each tax ID has the right format for its type',
+          note: 'In the dashboard and the API; a tax ID a buyer enters at checkout has no type to check it by',
           docs: 'invoicing/customer/tax-ids',
         },
         {
@@ -2456,10 +2455,11 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
         {
           id: 'invoicing.customer-tax-ids.validation-result-on-the-customer',
           name: 'Validation result on the customer',
-          status: 'missing',
+          status: 'partial',
           needs: ['tax'],
           description:
             'See the result of the check, with the registered name and address, on the customer',
+          note: 'The customer page shows the status, which is always unavailable, since nothing is looked up in a register',
           docs: 'invoicing/customer/tax-ids',
         },
         {

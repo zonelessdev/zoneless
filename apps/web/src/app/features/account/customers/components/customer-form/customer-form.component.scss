@@ -67,18 +67,22 @@ select {
 }
 
 .tax-id-row {
+  align-items: center;
+
   select {
-    min-width: 120px;
-    flex: 0 0 auto;
+    flex: 0 0 40%;
+    width: auto;
   }
 
-  input {
+  input,
+  .tax-id-saved {
     flex: 1;
+    min-width: 0;
   }
 }
 
 @media only screen and (max-width: 600px) {
-  .field-double {
+  .field-double:not(.tax-id-row) {
     flex-direction: column;
   }
 

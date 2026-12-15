@@ -24,6 +24,7 @@ import { PRODUCT_OPERATIONS } from './products';
 import { REFUND_OPERATIONS } from './refunds';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
+import { TAX_ID_OPERATIONS } from './taxIds';
 import { TOPUP_OPERATIONS } from './topups';
 import { TRANSFER_OPERATIONS } from './transfers';
 import { WEBHOOK_ENDPOINT_OPERATIONS } from './webhookEndpoints';
@@ -161,6 +162,11 @@ const RESOURCES: {
     routeFile: 'subscriptions.routes.ts',
     mountPath: '/v1/subscriptions',
     operations: SUBSCRIPTION_OPERATIONS,
+  },
+  {
+    routeFile: 'taxIds.routes.ts',
+    mountPath: '/v1/customers',
+    operations: TAX_ID_OPERATIONS,
   },
   {
     routeFile: 'topups.routes.ts',

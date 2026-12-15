@@ -39,6 +39,7 @@ from zoneless._check_deposits_response import CheckDepositsResponse as CheckDepo
 from zoneless._checkout_service import CheckoutService as CheckoutService
 from zoneless._customer import Customer as Customer
 from zoneless._customer_service import CustomerService as CustomerService
+from zoneless._customer_tax_id_service import CustomerTaxIdService as CustomerTaxIdService
 from zoneless._event import Event as Event
 from zoneless._event_service import EventService as EventService
 from zoneless._external_wallet import ExternalWallet as ExternalWallet
@@ -73,6 +74,7 @@ from zoneless._subscription import Subscription as Subscription
 from zoneless._subscription_item import SubscriptionItem as SubscriptionItem
 from zoneless._subscription_item_service import SubscriptionItemService as SubscriptionItemService
 from zoneless._subscription_service import SubscriptionService as SubscriptionService
+from zoneless._tax_id import TaxId as TaxId
 from zoneless._topup import Topup as Topup
 from zoneless._topup_service import TopupService as TopupService
 from zoneless._transfer import Transfer as Transfer
@@ -107,6 +109,7 @@ __all__ = [
     "CheckoutService",
     "Customer",
     "CustomerService",
+    "CustomerTaxIdService",
     "Event",
     "EventService",
     "ExternalWallet",
@@ -149,6 +152,7 @@ __all__ = [
     "SubscriptionItem",
     "SubscriptionItemService",
     "SubscriptionService",
+    "TaxId",
     "Topup",
     "TopupService",
     "Transfer",

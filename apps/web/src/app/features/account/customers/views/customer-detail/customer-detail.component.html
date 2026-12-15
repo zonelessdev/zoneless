@@ -189,7 +189,20 @@
       </div>
       <div class="mb">
         <div class="bolded mb-small">Tax status and IDs</div>
-        <div class="dimmed">—</div>
+        <div class="dimmed mb-small">
+          {{ TAX_STATUSES[c.tax_exempt ?? 'none'] }}
+        </div>
+        @for (taxId of c.tax_ids?.data ?? []; track taxId.id) {
+        <div class="flex align-vert gap-small mb-small">
+          <span class="dimmed"
+            >{{ TaxIdTypeLabel(taxId.type) }} {{ taxId.value }}</span
+          >
+          <app-status-chip
+            [status]="taxId.verification?.status ?? 'unavailable'"
+            title="Whether a government register has verified the tax ID"
+          ></app-status-chip>
+        </div>
+        }
       </div>
       }
       <div

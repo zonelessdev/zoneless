@@ -575,6 +575,24 @@ export const EVENTS_PAGES: DocPage[] = [
                   'Occurs whenever a subscription changes (for example, switching from one price to another, or changing the status from trial to active). <code>data.object</code> is a <a href="/subscriptions/object">Subscription</a>.',
               },
               {
+                name: 'customer.tax_id.created',
+                type: 'Tax ID',
+                description:
+                  'Occurs whenever a tax ID is added to a customer, which includes each one a customer is created with. <code>data.object</code> is a <a href="/tax-ids/object">Tax ID</a>.',
+              },
+              {
+                name: 'customer.tax_id.deleted',
+                type: 'Tax ID',
+                description:
+                  'Occurs whenever a tax ID is deleted from a customer. It is not sent when the customer is deleted. <code>data.object</code> is a <a href="/tax-ids/object">Tax ID</a>.',
+              },
+              {
+                name: 'customer.tax_id.updated',
+                type: 'Tax ID',
+                description:
+                  'Occurs whenever the verification of a customer\'s tax ID changes. Zoneless does not look tax IDs up in a government register, so it does not send this event. <code>data.object</code> is a <a href="/tax-ids/object">Tax ID</a>.',
+              },
+              {
                 name: 'external_account.created',
                 type: 'External Wallet',
                 description:

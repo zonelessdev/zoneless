@@ -1,5 +1,10 @@
 import { Database } from '../modules/Database';
-import { ListHelper, ParseQueryArray } from '../utils/ListHelper';
+import {
+  ListHelper,
+  PageOf,
+  PageOptions,
+  ParseQueryArray,
+} from '../utils/ListHelper';
 
 interface Item {
   id: string;
@@ -133,6 +138,32 @@ describe('ListHelper', () => {
     db.Get.mockResolvedValue(null);
 
     await expect(helper.List(options)).rejects.toThrow(message);
+  });
+});
+
+describe('PageOf', () => {
+  const items = ['txi_1', 'txi_2', 'txi_3', 'txi_4'].map((id) => ({ id }));
+  const Page = (options: PageOptions) => {
+    const { data, has_more } = PageOf(items, options, '/v1/tax_ids');
+    return [data.map(({ id }) => id), has_more];
+  };
+
+  it.each([
+    [{}, ['txi_1', 'txi_2', 'txi_3', 'txi_4'], false],
+    [{ limit: 2 }, ['txi_1', 'txi_2'], true],
+    [{ limit: 2, startingAfter: 'txi_2' }, ['txi_3', 'txi_4'], false],
+    [{ limit: 2, endingBefore: 'txi_4' }, ['txi_2', 'txi_3'], true],
+    [{ limit: 2, endingBefore: 'txi_3' }, ['txi_1', 'txi_2'], false],
+    [{ endingBefore: 'txi_1' }, [], false],
+  ])('takes the page %j asks for', (options, ids, hasMore) => {
+    expect(Page(options)).toEqual([ids, hasMore]);
+  });
+
+  it('refuses a cursor that is not in the list, and two at once', () => {
+    expect(() => Page({ startingAfter: 'txi_5' })).toThrow('no item txi_5');
+    expect(() =>
+      Page({ startingAfter: 'txi_1', endingBefore: 'txi_3' })
+    ).toThrow('both starting_after and ending_before');
   });
 });
 

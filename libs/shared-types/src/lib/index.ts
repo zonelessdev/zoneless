@@ -36,6 +36,7 @@ export * from './Refund';
 export * from './Reporting';
 export * from './Subscription';
 export * from './SubscriptionItem';
+export * from './TaxId';
 export * from './Telemetry';
 export * from './TopUp';
 export * from './Transfer';

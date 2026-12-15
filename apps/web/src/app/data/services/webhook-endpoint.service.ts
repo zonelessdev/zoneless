@@ -64,6 +64,9 @@ const EVENT_TYPE_LABELS: Record<(typeof EVENT_TYPES)[number], string> = {
   'customer.subscription.trial_will_end':
     'Customer subscription trial will end',
   'customer.subscription.updated': 'Customer subscription updated',
+  'customer.tax_id.created': 'Customer tax ID created',
+  'customer.tax_id.deleted': 'Customer tax ID deleted',
+  'customer.tax_id.updated': 'Customer tax ID updated',
   'external_account.created': 'External account created',
   'external_account.updated': 'External account updated',
   'external_account.deleted': 'External account deleted',

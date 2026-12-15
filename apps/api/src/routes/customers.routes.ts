@@ -12,9 +12,19 @@ import {
   ListCustomersSchema,
   UpdateCustomerSchema,
 } from '@zoneless/shared-schemas';
+import { RegisterExpansions } from '../utils/Expand';
 import { customerModule, subscriptionModule } from '../Modules';
 
 const router = express.Router();
+
+RegisterExpansions('customer', {
+  tax_ids: {
+    sourcePath: 'tax_ids',
+    targetObject: 'tax_id',
+    embeddedList: true,
+    BatchLoad: async () => new Map(),
+  },
+});
 
 /**
  * POST /v1/customers

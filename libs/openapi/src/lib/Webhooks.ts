@@ -147,6 +147,21 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
     description:
       'Occurs whenever a subscription changes (for example, switching from one price to another, or changing the status from trial to active).',
   },
+  'customer.tax_id.created': {
+    payload: 'TaxId',
+    description:
+      'Occurs whenever a tax ID is added to a customer, which includes each one a customer is created with.',
+  },
+  'customer.tax_id.deleted': {
+    payload: 'TaxId',
+    description:
+      'Occurs whenever a tax ID is deleted from a customer. It is not sent when the customer is deleted.',
+  },
+  'customer.tax_id.updated': {
+    payload: 'TaxId',
+    description:
+      "Occurs whenever the verification of a customer's tax ID changes. Zoneless does not look tax IDs up in a government register, so it does not send this event.",
+  },
   'external_account.created': {
     payload: 'ExternalWallet',
     description:
