@@ -126,7 +126,7 @@ export interface BalanceTransaction {
    */
   net: number;
   /**
-   * A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
+   * A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `transfer_reversal`, `payout`, and `topup`.
    */
   reporting_category: string;
   /** The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, Refund, or TopUp). */
@@ -142,7 +142,7 @@ export interface BalanceTransaction {
    * @value transfer Funds transferred to an account.
    * @value transfer_cancel A transfer was canceled.
    * @value transfer_failure A transfer failed.
-   * @value transfer_refund A transfer was refunded.
+   * @value transfer_refund A transfer was reversed, in whole or in part.
    * @value payout Funds paid out to an external wallet.
    * @value payout_cancel A payout was canceled.
    * @value payout_failure A payout failed.

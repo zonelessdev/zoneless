@@ -55,17 +55,21 @@ describe('BalanceTransactionModule', () => {
       expect(txn.fee).toBe(250);
     });
 
-    it('should map transfer-related types to transfer reporting category', () => {
+    it.each([
+      ['transfer', 'transfer'],
+      ['transfer_refund', 'transfer_reversal'],
+      ['transfer_cancel', 'transfer_reversal'],
+    ] as const)('should report a %s as a %s', (type, category) => {
       const txn = module.BalanceTransactionObject({
         amount: 1000,
         currency: 'usdc',
         account: 'acct_z_1',
         platformAccountId: 'acct_z_platform',
-        type: 'transfer_cancel',
+        type,
         status: 'available',
       });
 
-      expect(txn.reporting_category).toBe('transfer');
+      expect(txn.reporting_category).toBe(category);
     });
 
     it('should report a payment with the charges, and its refund with the refunds', () => {

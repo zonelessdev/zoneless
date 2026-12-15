@@ -40,6 +40,7 @@ import {
 import {
   EventsListComponent,
   MetadataSectionComponent,
+  TransactionListComponent,
 } from '../../../components';
 import { ConnectedAccountActionsService } from '../../services/connected-account-actions.service';
 import { ConnectedAccountActionsHostComponent } from '../../components/connected-account-actions-host/connected-account-actions-host.component';
@@ -80,6 +81,7 @@ type DetailPanel = 'main' | 'identity_document';
     PaginatedListComponent,
     EventsListComponent,
     MetadataSectionComponent,
+    TransactionListComponent,
     ConnectedAccountActionsHostComponent,
   ],
   templateUrl: './connected-account-detail.component.html',
@@ -372,11 +374,11 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
   private actionsSub?: Subscription;
 
   @ViewChild('overviewTransfers')
-  overviewTransfersList?: AnyPaginatedList;
+  overviewTransfersList?: TransactionListComponent;
   @ViewChild('overviewPayouts')
   overviewPayoutsList?: AnyPaginatedList;
   @ViewChild('paymentsTransfers')
-  paymentsTransfersList?: AnyPaginatedList;
+  paymentsTransfersList?: TransactionListComponent;
   @ViewChild('paymentsPayouts')
   paymentsPayoutsList?: AnyPaginatedList;
 
@@ -442,7 +444,7 @@ export class ConnectedAccountDetailViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async RefreshBalance(id: string): Promise<void> {
+  async RefreshBalance(id: string): Promise<void> {
     try {
       const balance = await this.balanceService.GetBalance(id);
       this.availableBalance.set(

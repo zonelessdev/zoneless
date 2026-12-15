@@ -78,6 +78,8 @@ from zoneless._tax_id import TaxId as TaxId
 from zoneless._topup import Topup as Topup
 from zoneless._topup_service import TopupService as TopupService
 from zoneless._transfer import Transfer as Transfer
+from zoneless._transfer_reversal import TransferReversal as TransferReversal
+from zoneless._transfer_reversal_service import TransferReversalService as TransferReversalService
 from zoneless._transfer_service import TransferService as TransferService
 from zoneless._webhook_endpoint import WebhookEndpoint as WebhookEndpoint
 from zoneless._webhook_endpoint_service import WebhookEndpointService as WebhookEndpointService
@@ -156,6 +158,8 @@ __all__ = [
     "Topup",
     "TopupService",
     "Transfer",
+    "TransferReversal",
+    "TransferReversalService",
     "TransferService",
     "Webhook",
     "WebhookEndpoint",

@@ -21,7 +21,7 @@ namespace Zoneless;
  * @property int $net Net impact to your Zoneless balance (in cents). A positive value represents incrementing a balance, and a negative value decrementing a balance. You can calculate the net impact of a transaction on a balance by `amount` - `fee`.
  * @property string $object String representing the object's type. Objects of the same type share the same value.
  * @property string $platform_account The platform account that owns this resource. For connected account resources, this is the platform's account ID. For the platform's own resources, this equals the account field (self-referential).
- * @property string $reporting_category A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
+ * @property string $reporting_category A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `transfer_reversal`, `payout`, and `topup`.
  * @property null|\Zoneless\Charge|\Zoneless\Payout|\Zoneless\Refund|\Zoneless\Topup|\Zoneless\Transfer|string $source The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, Refund, or TopUp).
  * @property string $status The transaction's net funds status in the Zoneless balance.
  * @property string $type Transaction type. The most common types for Zoneless are `transfer`, `payout`, and `topup`.

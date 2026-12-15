@@ -1,7 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../../core';
-import type { Transfer } from '@zoneless/shared-types';
-import type { CreateTransferInput } from '@zoneless/shared-schemas';
+import type { Transfer, TransferReversal } from '@zoneless/shared-types';
+import type {
+  CreateTransferInput,
+  CreateTransferReversalInput,
+} from '@zoneless/shared-schemas';
 
 @Injectable({
   providedIn: 'root',
@@ -31,5 +34,16 @@ export class TransferService {
 
   async GetTransfer(transferId: string): Promise<Transfer> {
     return this.api.Call<Transfer>('GET', `transfers/${transferId}`);
+  }
+
+  async CreateReversal(
+    transferId: string,
+    input: CreateTransferReversalInput
+  ): Promise<TransferReversal> {
+    return this.api.Call<TransferReversal>(
+      'POST',
+      `transfers/${transferId}/reversals`,
+      input
+    );
   }
 }

@@ -132,7 +132,7 @@ export const PRODUCT_CAPABILITIES: ProductCapability[] = [
     id: 'connect-money',
     name: 'Connect fees and fund flows',
     description:
-      'Application fees, destination charges, transfers tied to a payment, reversals, negative balance handling',
+      'Application fees, destination charges, transfers tied to a payment, reversals tied to a refund, negative balance handling',
   },
   {
     id: 'payouts-automation',

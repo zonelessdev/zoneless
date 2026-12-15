@@ -1,8 +1,11 @@
 <app-paginated-list
+  #list
   endpoint="balance_transactions"
-  [columns]="transactionColumns"
+  [columns]="columns"
+  [expand]="['source']"
   [limit]="limit"
   [paginationEnabled]="paginationEnabled"
+  [showResultCount]="showResultCount"
   [queryParams]="queryParams"
   [zonelessAccount]="zonelessAccount"
   (rowClick)="OnTransactionClick($event)"
@@ -28,6 +31,7 @@
     [transfer]="detail.transfer"
     [isPlatform]="IsPlatform()"
     (accountClicked)="OnTransferAccountClick($event)"
+    (reverse)="reverseDialog.Open(detail.transfer)"
   ></app-transfer-detail>
   } } @else {
   <div class="loading-state">
@@ -35,3 +39,7 @@
   </div>
   }
 </app-slide-panel>
+
+<app-reverse-transfer-modal
+  [dialog]="reverseDialog"
+></app-reverse-transfer-modal>

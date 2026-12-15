@@ -35,6 +35,7 @@ import { SubscriptionModule } from './modules/Subscription';
 import { TaxIdModule } from './modules/TaxId';
 import { TopUpModule } from './modules/TopUp';
 import { TransferModule } from './modules/Transfer';
+import { TransferReversalModule } from './modules/TransferReversal';
 import { UsageModule } from './modules/Usage';
 import { WebhookEndpointModule } from './modules/WebhookEndpoint';
 
@@ -59,6 +60,12 @@ export const sessionModule = new IdentityVerificationSessionModule(
 export const setupModule = new SetupModule(db);
 export const topUpModule = new TopUpModule(db, eventService);
 export const transferModule = new TransferModule(db, eventService);
+export const transferReversalModule = new TransferReversalModule(
+  db,
+  eventService,
+  transferModule,
+  balanceModule
+);
 export const usageModule = new UsageModule(db);
 export const webhookEndpointModule = new WebhookEndpointModule(db);
 

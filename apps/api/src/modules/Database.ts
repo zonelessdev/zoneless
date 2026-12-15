@@ -453,6 +453,7 @@ export class Database {
       'Subscriptions',
       'TelemetryConfigs',
       'TopUps',
+      'TransferReversals',
       'Transfers',
       'UsageCounters',
       'VerificationSessions',
@@ -505,6 +506,11 @@ export class Database {
     // Each change to a refund reads every refund of its charge.
     if (collectionName === 'Refunds') {
       flexibleSchema.index({ charge: 1 });
+    }
+
+    // The reversals of a transfer are listed with the newest first.
+    if (collectionName === 'TransferReversals') {
+      flexibleSchema.index({ transfer: 1, created: -1, _id: -1 });
     }
 
     return mongoose.model(collectionName, flexibleSchema);

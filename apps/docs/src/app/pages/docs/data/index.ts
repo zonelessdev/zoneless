@@ -35,6 +35,7 @@ export * from './generated/payment-intents';
 export * from './generated/payment-links';
 export * from './generated/checkout-sessions';
 export * from './generated/transfers';
+export * from './generated/transfer-reversals';
 export * from './generated/topups';
 export * from './generated/payouts';
 export * from './generated/refunds';

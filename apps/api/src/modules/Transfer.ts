@@ -16,11 +16,11 @@ import { ExtractChangedFields } from './Event';
 import { AccountModule } from './Account';
 import { BalanceModule } from './Balance';
 import { GetAppConfig } from './AppConfig';
-import { GetPlatformAccountId } from './PlatformAccess';
+import { GetPlatformAccountId, OwnedByPlatform } from './PlatformAccess';
 import { GenerateId } from '../utils/IdGenerator';
 import { Now } from '../utils/Timestamp';
 import { AppError } from '../utils/AppError';
-import { ERRORS } from '../utils/Errors';
+import { ERRORS, ErrorDefinition } from '../utils/Errors';
 import {
   Charge as ChargeType,
   Transfer as TransferType,
@@ -58,6 +58,13 @@ export interface TransferListOptions extends Omit<ListOptions, 'filters'> {
   transferGroup?: string;
 }
 
+/** Who asks for a transfer. */
+export interface TransferOwner {
+  platform: string;
+  /** The connected account the platform acts as, which then has to be the one that sent it. */
+  sender?: string;
+}
+
 export class TransferModule {
   private readonly db: Database;
   private readonly eventService: EventService | null;
@@ -84,6 +91,21 @@ export class TransferModule {
    */
   async GetTransfer(id: string): Promise<TransferType | null> {
     return this.db.Get('Transfers', id);
+  }
+
+  /**
+   * A transfer that is the platform's, and that was sent by the connected
+   * account it acts as, if it does. One that is missing, or another's, is
+   * refused as not found.
+   */
+  async GetOwnedTransfer(
+    id: string,
+    { platform, sender }: TransferOwner,
+    notFound: ErrorDefinition = ERRORS.TRANSFER_NOT_FOUND
+  ): Promise<TransferType> {
+    const transfer = await this.GetTransfer(id);
+    const ofAnother = sender && transfer && transfer.account !== sender;
+    return OwnedByPlatform(ofAnother ? null : transfer, platform, notFound, id);
   }
 
   /**

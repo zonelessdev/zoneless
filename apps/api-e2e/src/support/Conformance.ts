@@ -293,6 +293,46 @@ export async function ConnectedAccount(
 }
 
 /**
+ * Has a connected account spend a little of its balance, which then no longer
+ * covers what the platform sent it. On Stripe the account takes a payment and
+ * refunds it, and is out the fee. On the API it pays the platform.
+ */
+export async function SpendFrom(
+  stripe: Stripe,
+  account: string
+): Promise<void> {
+  const asAccount = { stripeAccount: account };
+  if (AGAINST_STRIPE) {
+    await Unrecorded(async () => {
+      const paid = await stripe.paymentIntents.create(
+        {
+          amount: 100,
+          currency: CURRENCY,
+          payment_method: 'pm_card_bypassPending',
+          automatic_payment_methods: {
+            enabled: true,
+            allow_redirects: 'never',
+          },
+          confirm: true,
+        },
+        asAccount
+      );
+      await stripe.refunds.create({ payment_intent: paid.id }, asAccount);
+    });
+    return;
+  }
+  const platform = await stripe.balance.retrieve();
+  await stripe.transfers.create(
+    {
+      amount: 1,
+      currency: CURRENCY,
+      destination: (platform as unknown as { account: string }).account,
+    },
+    asAccount
+  );
+}
+
+/**
  * A subscription of a customer who can pay for it, whose first payment has
  * been taken. Stripe charges a test card kept for the customer, and the API
  * collects under what the customer authorises in a Checkout Session.

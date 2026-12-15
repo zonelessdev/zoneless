@@ -78,11 +78,19 @@ function ServiceAttribute(tag: string): string {
   return tag.toLowerCase().replace(/-/g, '').replace(/\s/g, '_');
 }
 
-/** The path of a tag's collection: `/v1/accounts/{account}/persons`. */
+/** Whether two segments of a path are the same, whatever a placeholder is called. */
+const IsSameSegment = (one: string, other = ''): boolean =>
+  one === other || (one.startsWith('{') && other.startsWith('{'));
+
+/**
+ * The path of a tag's collection: `/v1/accounts/{account}/persons`. Stripe
+ * does not always call the resource above it by one name: a transfer is the
+ * `{id}` of its reversals, and the `{transfer}` of one of them.
+ */
 function CollectionPath(paths: string[]): string {
   const [first, ...others] = paths.map((path) => path.split('/'));
   const shared = first.filter((segment, index) =>
-    others.every((other) => other[index] === segment)
+    others.every((other) => IsSameSegment(segment, other[index]))
   );
   const length = first.findIndex((segment, index) => shared[index] !== segment);
   return first

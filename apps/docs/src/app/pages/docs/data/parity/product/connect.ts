@@ -1177,11 +1177,10 @@ export const CONNECT_PRODUCT_AREA: ProductArea = {
         {
           id: 'connect.platform-dashboard-account-detai.reverse-a-transfer',
           name: 'Reverse a transfer',
-          status: 'missing',
-          needs: ['connect-money'],
+          status: 'supported',
           description:
             'Take back a specific transfer, for example after a refund',
-          note: 'Pull funds makes a new transfer back; it is not tied to the original',
+          note: 'A transfer opened from Transactions or the account page can be reversed in full or in part, and lists its reversals',
           docs: 'connect/disputes',
         },
         {

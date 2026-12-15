@@ -92,7 +92,7 @@ class BalanceTransaction(ZonelessObject):
     """
     reporting_category: str
     """
-    A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
+    A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `transfer_reversal`, `payout`, and `topup`.
     """
     source: Optional[Union[ZonelessObject, "Charge", "Payout", "Refund", "Topup", "Transfer"]]
     """

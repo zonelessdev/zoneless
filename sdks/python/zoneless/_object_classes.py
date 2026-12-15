@@ -41,6 +41,7 @@ _OBJECT_CLASSES = {
     "login_link": ("zoneless._login_link", "LoginLink"),
     "person": ("zoneless._person", "Person"),
     "tax_id": ("zoneless._tax_id", "TaxId"),
+    "transfer_reversal": ("zoneless._transfer_reversal", "TransferReversal"),
 }
 
 

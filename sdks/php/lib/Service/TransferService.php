@@ -31,6 +31,26 @@ class TransferService extends AbstractService
     }
 
     /**
+     * Returns a list of the reversals of a transfer, the newest first. The
+     * transfer holds the 10 newest in its `reversals` property. Use this
+     * endpoint to page through the rest.
+     *
+     * @see https://docs.zoneless.com/transfer-reversals/list
+     *
+     * @param string $parentId
+     * @param null|array{ending_before?: string, expand?: string[], limit?: int, starting_after?: string} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\Collection<\Zoneless\TransferReversal>
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function allReversals($parentId, $params = null, $opts = null)
+    {
+        return $this->requestCollection('get', $this->buildPath('/v1/transfers/%s/reversals', $parentId), $params, $opts);
+    }
+
+    /**
      * Sends funds from your platform account to a connected account. Your
      * platform balance must have sufficient funds to cover the transfer amount,
      * or you receive an "Insufficient Funds" error.
@@ -47,6 +67,28 @@ class TransferService extends AbstractService
     public function create($params = null, $opts = null)
     {
         return $this->request('post', '/v1/transfers', $params, $opts);
+    }
+
+    /**
+     * Reverses a transfer. Give an `amount` to reverse part of it. You can do
+     * so more than once, until the whole transfer has been reversed.
+     *
+     * The amount is added to your available balance and taken off the connected
+     * account's.
+     *
+     * @see https://docs.zoneless.com/transfer-reversals/create
+     *
+     * @param string $parentId
+     * @param null|array{amount?: int, expand?: string[], metadata?: null|array<string, null|string>} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\TransferReversal
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function createReversal($parentId, $params = null, $opts = null)
+    {
+        return $this->request('post', $this->buildPath('/v1/transfers/%s/reversals', $parentId), $params, $opts);
     }
 
     /**
@@ -69,6 +111,26 @@ class TransferService extends AbstractService
     }
 
     /**
+     * Retrieves a reversal of a transfer. The transfer itself holds its 10
+     * newest.
+     *
+     * @see https://docs.zoneless.com/transfer-reversals/retrieve
+     *
+     * @param string $parentId
+     * @param string $id
+     * @param null|array{expand?: string[]} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\TransferReversal
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function retrieveReversal($parentId, $id, $params = null, $opts = null)
+    {
+        return $this->request('get', $this->buildPath('/v1/transfers/%s/reversals/%s', $parentId, $id), $params, $opts);
+    }
+
+    /**
      * Updates the specified transfer by setting the values of the parameters
      * passed. Only `description` and `metadata` can be updated after a transfer
      * is created.
@@ -86,5 +148,25 @@ class TransferService extends AbstractService
     public function update($id, $params = null, $opts = null)
     {
         return $this->request('post', $this->buildPath('/v1/transfers/%s', $id), $params, $opts);
+    }
+
+    /**
+     * Updates the `metadata` of a reversal. Nothing else of a reversal can be
+     * changed.
+     *
+     * @see https://docs.zoneless.com/transfer-reversals/update
+     *
+     * @param string $parentId
+     * @param string $id
+     * @param null|array{expand?: string[], metadata?: null|array<string, null|string>} $params
+     * @param null|RequestOptionsArray|\Zoneless\Util\RequestOptions $opts
+     *
+     * @return \Zoneless\TransferReversal
+     *
+     * @throws \Zoneless\Exception\ApiErrorException if the request fails
+     */
+    public function updateReversal($parentId, $id, $params = null, $opts = null)
+    {
+        return $this->request('post', $this->buildPath('/v1/transfers/%s/reversals/%s', $parentId, $id), $params, $opts);
     }
 }

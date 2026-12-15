@@ -11,6 +11,7 @@ import externalAccountsRouter from './externalAccounts.routes';
 import accountLinksRouter from './accountLinks.routes';
 import loginLinksRouter from './loginLinks.routes';
 import transfersRouter from './transfers.routes';
+import transferReversalsRouter from './transferReversals.routes';
 import payoutsRouter from './payouts.routes';
 import balanceRouter from './balance.routes';
 import balanceTransactionsRouter from './balanceTransactions.routes';
@@ -90,6 +91,7 @@ router.use('/accounts', loginLinksRouter);
 
 router.use('/account_links', accountLinksRouter);
 router.use('/transfers', transfersRouter);
+router.use('/transfers', transferReversalsRouter);
 router.use('/payouts', payoutsRouter);
 router.use('/balance', balanceRouter);
 router.use('/balance_transactions', balanceTransactionsRouter);
