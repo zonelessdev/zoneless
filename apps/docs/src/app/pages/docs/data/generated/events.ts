@@ -461,10 +461,16 @@ export const EVENTS_PAGES: DocPage[] = [
                   'Occurs whenever a pending charge is created. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
               },
               {
+                name: 'charge.refund.updated',
+                type: 'Refund',
+                description:
+                  'Occurs whenever a refund of a charge is updated, which includes when it succeeds, fails or is canceled. <code>data.object</code> is a <a href="/refunds/object">Refund</a>.',
+              },
+              {
                 name: 'charge.refunded',
                 type: 'Charge',
                 description:
-                  'Occurs whenever a charge is refunded, including partial refunds. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
+                  'Occurs whenever a charge is refunded, including partial refunds. It is sent when the refund is created. Listen to <code>refund.updated</code> to know when the refund has succeeded. <code>data.object</code> is a <a href="/charges/object">Charge</a>.',
               },
               {
                 name: 'charge.succeeded',
@@ -825,6 +831,24 @@ export const EVENTS_PAGES: DocPage[] = [
                 type: 'Price',
                 description:
                   'Occurs whenever a price is deleted. <code>data.object</code> is a <a href="/prices/object">Price</a>.',
+              },
+              {
+                name: 'refund.created',
+                type: 'Refund',
+                description:
+                  'Occurs whenever a refund is created. <code>data.object</code> is a <a href="/refunds/object">Refund</a>.',
+              },
+              {
+                name: 'refund.failed',
+                type: 'Refund',
+                description:
+                  'Occurs whenever the transaction of a refund does not go through. The amount is back on your available balance. <code>data.object</code> is a <a href="/refunds/object">Refund</a>.',
+              },
+              {
+                name: 'refund.updated',
+                type: 'Refund',
+                description:
+                  'Occurs whenever a refund is updated, which includes when it is sent, succeeds or is canceled. <code>data.object</code> is a <a href="/refunds/object">Refund</a>.',
               },
               {
                 name: 'topup.created',

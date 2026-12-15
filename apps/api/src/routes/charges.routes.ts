@@ -9,12 +9,15 @@ import { AsyncHandler } from '../utils/AsyncHandler';
 import { Logger } from '../utils/Logger';
 import { ParseCreatedFilter } from '../utils/ListHelper';
 
-import { ValidateRequest } from '../middleware/ValidateRequest';
+import { ValidateQuery, ValidateRequest } from '../middleware/ValidateRequest';
 import { RequirePlatform } from '../middleware/Authorization';
 
 import {
   CreateChargeSchema,
+  CreateChargeRefundSchema,
+  ListChargeRefundsSchema,
   UpdateChargeSchema,
+  UpdateRefundSchema,
   CaptureChargeSchema,
 } from '@zoneless/shared-schemas';
 import { RegisterExpansions } from '../utils/Expand';
@@ -23,6 +26,7 @@ import {
   customerModule,
   paymentIntentModule,
   references,
+  refundModule,
 } from '../Modules';
 
 const router = express.Router();
@@ -46,6 +50,12 @@ RegisterExpansions('charge', {
     targetObject: 'payment_intent',
     BatchLoad: (ids, ctx) =>
       paymentIntentModule.BatchGet(ids, ctx.platformAccount),
+  },
+  refunds: {
+    sourcePath: 'refunds',
+    targetObject: 'refund',
+    embeddedList: true,
+    BatchLoad: async () => new Map(),
   },
 });
 
@@ -104,6 +114,102 @@ router.post(
     });
 
     res.json(capturedCharge);
+  })
+);
+
+/**
+ * POST /v1/charges/:id/refund
+ * Refund a charge, and give the charge back
+ */
+router.post(
+  '/:id/refund',
+  RequirePlatform(),
+  ValidateRequest(CreateChargeRefundSchema),
+  AsyncHandler(async (req: express.Request, res: express.Response) => {
+    const { id } = req.params;
+
+    await refundModule.CreateRefund(req.user.account, {
+      ...req.body,
+      charge: id,
+    });
+
+    res.json(await chargeModule.RetrieveCharge(id));
+  })
+);
+
+/**
+ * POST /v1/charges/:id/refunds
+ * Create a refund of a charge
+ */
+router.post(
+  '/:id/refunds',
+  RequirePlatform(),
+  ValidateRequest(CreateChargeRefundSchema),
+  AsyncHandler(async (req: express.Request, res: express.Response) => {
+    res.json(
+      await refundModule.CreateRefund(req.user.account, {
+        ...req.body,
+        charge: req.params.id,
+      })
+    );
+  })
+);
+
+/**
+ * GET /v1/charges/:id/refunds
+ * List the refunds of a charge
+ */
+router.get(
+  '/:id/refunds',
+  RequirePlatform(),
+  AsyncHandler(async (req: express.Request, res: express.Response) => {
+    const { id } = req.params;
+    const { limit, starting_after, ending_before } = ValidateQuery(
+      ListChargeRefundsSchema,
+      req
+    );
+
+    const refunds = await refundModule.ListRefunds(req.user.account, {
+      charge: id,
+      limit,
+      startingAfter: starting_after,
+      endingBefore: ending_before,
+    });
+
+    res.json({ ...refunds, url: `/v1/charges/${id}/refunds` });
+  })
+);
+
+/**
+ * POST /v1/charges/:id/refunds/:refund
+ * Update a refund of a charge
+ */
+router.post(
+  '/:id/refunds/:refund',
+  RequirePlatform(),
+  ValidateRequest(UpdateRefundSchema),
+  AsyncHandler(async (req: express.Request, res: express.Response) => {
+    const { id, refund } = req.params;
+
+    await refundModule.GetOwnedRefund(refund, req.user.account, id);
+
+    res.json(
+      await refundModule.UpdateRefund(refund, req.user.account, req.body)
+    );
+  })
+);
+
+/**
+ * GET /v1/charges/:id/refunds/:refund
+ * Retrieve a refund of a charge
+ */
+router.get(
+  '/:id/refunds/:refund',
+  RequirePlatform(),
+  AsyncHandler(async (req: express.Request, res: express.Response) => {
+    const { id, refund } = req.params;
+
+    res.json(await refundModule.GetOwnedRefund(refund, req.user.account, id));
   })
 );
 

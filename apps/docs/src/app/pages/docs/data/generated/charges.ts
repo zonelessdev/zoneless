@@ -81,7 +81,7 @@ export const CHARGES_PAGES: DocPage[] = [
         name: 'charge.refunded',
         type: 'event',
         description:
-          'Occurs whenever a charge is refunded, including partial refunds.',
+          'Occurs whenever a charge is refunded, including partial refunds. It is sent when the refund is created. Listen to <code>refund.updated</code> to know when the refund has succeeded.',
       },
       {
         name: 'charge.succeeded',
@@ -660,8 +660,7 @@ export const CHARGES_PAGES: DocPage[] = [
               {
                 name: 'refunds',
                 type: 'object',
-                description:
-                  'A list of refunds that have been applied to the charge.',
+                description: 'The refunds of the charge, the newest first.',
                 nullable: true,
                 children: [
                   {
@@ -673,236 +672,10 @@ export const CHARGES_PAGES: DocPage[] = [
                   {
                     name: 'data',
                     type: 'array of objects',
-                    description: 'Details about each refund.',
-                    children: [
-                      {
-                        name: 'id',
-                        type: 'string',
-                        description: 'Unique identifier for the refund.',
-                      },
-                      {
-                        name: 'object',
-                        type: 'string',
-                        description:
-                          "String representing the object's type. Always <code>refund</code>.",
-                      },
-                      {
-                        name: 'amount',
-                        type: 'integer',
-                        description:
-                          'Amount refunded, in the smallest currency unit.',
-                      },
-                      {
-                        name: 'balance_transaction',
-                        type: 'string',
-                        description:
-                          'Balance transaction that describes the impact on your account balance.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'charge',
-                        type: 'string',
-                        description: "ID of the charge that's refunded.",
-                        nullable: true,
-                      },
-                      {
-                        name: 'created',
-                        type: 'timestamp',
-                        description:
-                          'Time at which the object was created. Measured in seconds since the Unix epoch.',
-                      },
-                      {
-                        name: 'currency',
-                        type: 'string',
-                        description:
-                          'Three-letter currency code, in lowercase. Typically <code>usdc</code>.',
-                      },
-                      {
-                        name: 'description',
-                        type: 'string',
-                        description:
-                          'An arbitrary string attached to the refund.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'destination_details',
-                        type: 'object',
-                        description:
-                          'Transaction-specific details for the refund.',
-                        nullable: true,
-                        children: [
-                          {
-                            name: 'type',
-                            type: 'string',
-                            description:
-                              'The type of refund destination details. For Zoneless, this is typically <code>crypto</code>.',
-                          },
-                          {
-                            name: 'crypto',
-                            type: 'object',
-                            description: 'Crypto-specific refund details.',
-                            nullable: true,
-                            children: [
-                              {
-                                name: 'reference',
-                                type: 'string',
-                                description:
-                                  'The blockchain transaction hash of the refund.',
-                                nullable: true,
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                      {
-                        name: 'failure_balance_transaction',
-                        type: 'string',
-                        description:
-                          'After the refund fails, this balance transaction describes the adjustment that reverses the initial balance transaction.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'failure_reason',
-                        type: 'enum',
-                        description:
-                          'Reason for the refund failure, when available (for example, <code>insufficient_funds</code> or <code>declined</code>).',
-                        nullable: true,
-                        enumValues: [
-                          'lost_or_stolen_card',
-                          'expired_or_canceled_card',
-                          'charge_for_pending_refund_disputed',
-                          'insufficient_funds',
-                          'declined',
-                          'merchant_request',
-                          'unknown',
-                        ],
-                      },
-                      {
-                        name: 'instructions_email',
-                        type: 'string',
-                        description:
-                          'Email address for refund instructions when native refund support is unavailable.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'metadata',
-                        type: 'object',
-                        description:
-                          'Set of key-value pairs attached to the refund.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'next_action',
-                        type: 'object',
-                        description:
-                          'The next action required to complete the refund, when its status is <code>requires_action</code>.',
-                        nullable: true,
-                        children: [
-                          {
-                            name: 'type',
-                            type: 'string',
-                            description: 'The type of next action to perform.',
-                          },
-                          {
-                            name: 'display_details',
-                            type: 'object',
-                            description:
-                              'Details to display to the customer about the action.',
-                            nullable: true,
-                            children: [
-                              {
-                                name: 'email_sent',
-                                type: 'object',
-                                description:
-                                  'Details of the email sent to the customer.',
-                                children: [
-                                  {
-                                    name: 'email_sent_at',
-                                    type: 'timestamp',
-                                    description: 'The time the email was sent.',
-                                  },
-                                  {
-                                    name: 'email_sent_to',
-                                    type: 'string',
-                                    description:
-                                      'The email address the email was sent to.',
-                                  },
-                                ],
-                              },
-                              {
-                                name: 'expires_at',
-                                type: 'timestamp',
-                                description:
-                                  'The time by which the customer must complete the action.',
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                      {
-                        name: 'payment_intent',
-                        type: 'string',
-                        description: "ID of the PaymentIntent that's refunded.",
-                        nullable: true,
-                      },
-                      {
-                        name: 'pending_reason',
-                        type: 'enum',
-                        description: 'Reason the refund is pending.',
-                        nullable: true,
-                        enumValues: [
-                          'processing',
-                          'insufficient_funds',
-                          'charge_pending',
-                        ],
-                      },
-                      {
-                        name: 'reason',
-                        type: 'enum',
-                        description: 'Reason for the refund.',
-                        nullable: true,
-                        enumValues: [
-                          'duplicate',
-                          'fraudulent',
-                          'requested_by_customer',
-                          'expired_uncaptured_charge',
-                        ],
-                      },
-                      {
-                        name: 'receipt_number',
-                        type: 'string',
-                        description:
-                          'Transaction number that appears on email receipts for this refund.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'source_transfer_reversal',
-                        type: 'string',
-                        description:
-                          'ID of the transfer reversal associated with the refund, when the charge came from another account.',
-                        nullable: true,
-                      },
-                      {
-                        name: 'status',
-                        type: 'enum',
-                        description: 'Status of the refund.',
-                        nullable: true,
-                        enumValues: [
-                          'pending',
-                          'requires_action',
-                          'succeeded',
-                          'failed',
-                          'canceled',
-                        ],
-                      },
-                      {
-                        name: 'transfer_reversal',
-                        type: 'string',
-                        description:
-                          "ID of the transfer reversal created when the refund reverses the charge's destination transfer.",
-                        nullable: true,
-                      },
-                    ],
+                    description:
+                      'The most recent refunds of the charge, the newest first, up to 10.',
+                    enumNote:
+                      'See the <a href="/refunds/object">Refund object</a>.',
                   },
                   {
                     name: 'has_more',

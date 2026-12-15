@@ -447,6 +447,7 @@ export class Database {
       'Persons',
       'Prices',
       'Products',
+      'Refunds',
       'SettledTransactions',
       'SubscriptionItems',
       'Subscriptions',
@@ -495,9 +496,15 @@ export class Database {
     // ordering the documents created in the same second.
     if (
       collectionName === 'Events' ||
-      collectionName === 'BalanceTransactions'
+      collectionName === 'BalanceTransactions' ||
+      collectionName === 'Refunds'
     ) {
       flexibleSchema.index({ platform_account: 1, created: -1, _id: -1 });
+    }
+
+    // Each change to a refund reads every refund of its charge.
+    if (collectionName === 'Refunds') {
+      flexibleSchema.index({ charge: 1 });
     }
 
     return mongoose.model(collectionName, flexibleSchema);

@@ -43,7 +43,7 @@ namespace Zoneless;
  * @property null|string $receipt_number The transaction number that appears on email receipts sent for this charge. This attribute is `null` until a receipt has been sent.
  * @property null|string $receipt_url URL to view the receipt for this charge, when available.
  * @property bool $refunded Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute remains `false`.
- * @property null|\Zoneless\ZonelessObject $refunds A list of refunds that have been applied to the charge.
+ * @property null|\Zoneless\ZonelessObject $refunds The refunds of the charge, the newest first.
  * @property null|string $review ID of the review associated with this charge, if one exists.
  * @property null|\Zoneless\ZonelessObject $shipping Shipping information for the charge.
  * @property null|\Zoneless\Transfer|string $source_transfer The transfer ID which created this charge. Only present if the charge came from another Zoneless account.

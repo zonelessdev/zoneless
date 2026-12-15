@@ -1,0 +1,30 @@
+{
+  "checked": "2026-12-15",
+  "hash": "715bc40e55d0b79f",
+  "requests": [
+    { "method": "GET", "path": "/v1/events", "parameters": ["limit", "type"] },
+    {
+      "method": "GET",
+      "path": "/v1/refunds",
+      "parameters": ["expand", "expand[]", "payment_intent"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/refunds/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "parameters": [
+        "amount",
+        "metadata",
+        "metadata.agent",
+        "metadata.ticket",
+        "payment_intent",
+        "reason"
+      ]
+    },
+    { "method": "POST", "path": "/v1/refunds/{}/cancel", "parameters": [] }
+  ]
+}

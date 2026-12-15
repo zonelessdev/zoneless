@@ -213,6 +213,35 @@ final class LiveApiTest extends TestCase
         self::assertContainsOnlyInstancesOf(\Zoneless\BalanceTransaction::class, $transactions->data);
     }
 
+    public function testAPaymentIsRefundedInOneCall(): void
+    {
+        $session = self::$client->checkout->sessions->create([
+            'mode' => 'payment',
+            'line_items' => [[
+                'price_data' => ['currency' => 'usdc', 'unit_amount' => self::UNIT_AMOUNT, 'product_data' => ['name' => 'Trail Map']],
+                'quantity' => 2,
+            ]],
+            'customer_email' => 'ada.fenwick@example.com',
+            'success_url' => 'https://example.com/thanks',
+        ]);
+        self::runTestHelper("checkout/sessions/{$session->id}/complete");
+        $intent = self::$client->checkout->sessions->retrieve($session->id)->payment_intent;
+        $before = self::available();
+
+        $refund = self::$client->refunds->create(['payment_intent' => $intent, 'amount' => self::UNIT_AMOUNT]);
+        $canceled = self::$client->refunds->create(['payment_intent' => $intent]);
+        $sent = self::$client->refunds->processBatch('not used', ['refunds' => [$refund->id]]);
+        self::$client->refunds->cancel($canceled->id);
+        $refunded = self::$client->refunds->retrieve($refund->id, ['expand' => ['charge']]);
+
+        self::assertInstanceOf(\Zoneless\Refund::class, $refund);
+        self::assertSame(['requires_action', self::UNIT_AMOUNT], [$refund->status, $refund->amount]);
+        self::assertSame(['succeeded', 'sim_tx'], [$sent->status, $sent->signed_transaction]);
+        self::assertSame(['succeeded', self::UNIT_AMOUNT], [$refunded->status, $refunded->charge->amount_refunded]);
+        self::assertSame([$canceled->id, $refund->id], self::ids(self::$client->refunds->all(['payment_intent' => $intent])));
+        self::assertSame(self::UNIT_AMOUNT, $before - self::available());
+    }
+
     public function testAConnectedAccountIsPaidThroughATransferAndAPayout(): string
     {
         self::runTestHelper('treasury/topups', ['amount' => self::FUNDING]);

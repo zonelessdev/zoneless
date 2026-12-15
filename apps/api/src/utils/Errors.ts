@@ -211,6 +211,13 @@ export const ERRORS = {
     status: 400,
     type: 'invalid_request_error',
   },
+  REFUND_NOT_FOUND: {
+    message: 'Refund not found',
+    status: 404,
+    type: 'invalid_request_error',
+    code: 'resource_missing',
+    pathParam: 'refund',
+  },
   CHARGE_NOT_FOUND: {
     message: 'Charge not found',
     status: 404,

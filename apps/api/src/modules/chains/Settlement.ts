@@ -7,11 +7,14 @@
  * @module Settlement
  */
 
+import { GenerateId } from '../../utils/IdGenerator';
 import { GetAppConfig } from '../AppConfig';
 import {
   CheckoutPaymentVerification,
   CheckoutSubscribeVerification,
+  SettledTransaction,
   Solana,
+  TransferRecipient,
 } from './Solana';
 
 export type SettlementRail = 'simulated' | 'onchain';
@@ -22,7 +25,7 @@ const SIM_SIG_PREFIX = 'sim_sig:';
 export const SIMULATED_TEST_WALLET =
   'D8VMZCmmTUUfhejNhNQKAmqvZCKfUq1qU6RqQKxQwXyX';
 
-/** A signed transaction that simulated funds refuse, to test a payout that fails. */
+/** A signed transaction that simulated funds refuse, to test a payout or a refund that fails. */
 export const SIMULATED_FAILED_TRANSACTION = 'sim_tx_fail';
 
 export function IsSimulatedSettlement(): boolean {
@@ -189,7 +192,8 @@ export class SimulatedSettlement {
 
   async BuildBatchPayoutTransaction(
     _senderPublicKey: string,
-    recipients: { destinationAddress: string; amountInCents: number }[]
+    recipients: TransferRecipient[],
+    _purpose?: 'payout' | 'refund'
   ): Promise<{
     unsigned_transaction: string;
     estimated_fee_lamports: number;
@@ -222,6 +226,24 @@ export class SimulatedSettlement {
       status: 'paid',
       viewer_url: '',
     };
+  }
+
+  async VerifySignedTransfers(
+    _signedTransaction: string,
+    _senderPublicKey: string,
+    _recipients: TransferRecipient[]
+  ): Promise<string> {
+    return GenerateId('sim_sig_refund');
+  }
+
+  async SettleTransaction(
+    signedTransaction: string,
+    _signature: string,
+    _sentBefore: boolean
+  ): Promise<SettledTransaction> {
+    return signedTransaction === SIMULATED_FAILED_TRANSACTION
+      ? { status: 'failed', failure_message: 'Simulated failure' }
+      : { status: 'paid' };
   }
 }
 

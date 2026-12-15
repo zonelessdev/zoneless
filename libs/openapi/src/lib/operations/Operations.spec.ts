@@ -21,6 +21,7 @@ import { PAYOUT_OPERATIONS } from './payouts';
 import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
+import { REFUND_OPERATIONS } from './refunds';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 import { TOPUP_OPERATIONS } from './topups';
@@ -145,6 +146,11 @@ const RESOURCES: {
     routeFile: 'products.routes.ts',
     mountPath: '/v1/products',
     operations: PRODUCT_OPERATIONS,
+  },
+  {
+    routeFile: 'refunds.routes.ts',
+    mountPath: '/v1/refunds',
+    operations: REFUND_OPERATIONS,
   },
   {
     routeFile: 'subscriptionItems.routes.ts',

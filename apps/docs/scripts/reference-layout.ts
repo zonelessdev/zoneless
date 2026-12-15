@@ -839,4 +839,80 @@ console.log(
       },
     ],
   },
+  refunds: {
+    broadcast: [
+      {
+        left: [
+          { type: 'heading', level: 2, text: 'Using the SDK helper' },
+          {
+            type: 'paragraph',
+            text: 'Every SDK has a helper that builds the transaction, signs it on your server and broadcasts it, in one call. It returns what this endpoint does, with the <code>signed_transaction</code>. If the status is <code>pending</code>, keep that transaction and broadcast it again.',
+            html: true,
+          },
+        ],
+        right: [
+          {
+            type: 'code',
+            title: 'CREATE AND SEND A REFUND',
+            tabs: [
+              {
+                id: 'node',
+                label: 'Node.js',
+                code: `${NODE_INIT}
+
+const refund = await zoneless.refunds.create({
+  charge: 'ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a',
+});
+
+const result = await zoneless.refunds.processBatch(
+  process.env.SOLANA_SECRET_KEY,
+  { refunds: [refund.id] }
+);
+
+console.log(result.status);`,
+              },
+              {
+                id: 'python',
+                label: 'Python',
+                code: `import os
+from zoneless import ZonelessClient
+
+client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
+
+refund = client.v1.refunds.create(
+    {"charge": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a"}
+)
+
+result = client.v1.refunds.process_batch(
+    os.environ["SOLANA_SECRET_KEY"],
+    {"refunds": [refund.id]},
+)
+
+print(result.status)`,
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: `$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => 'sk_live_z_YOUR_API_KEY',
+  'api_base' => 'https://api.zoneless.com',
+]);
+
+$refund = $zoneless->refunds->create([
+  'charge' => 'ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a',
+]);
+
+$result = $zoneless->refunds->processBatch(
+  getenv('SOLANA_SECRET_KEY'),
+  ['refunds' => [$refund->id]]
+);
+
+echo $result->status;`,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 };

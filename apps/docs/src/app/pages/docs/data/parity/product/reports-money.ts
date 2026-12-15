@@ -73,7 +73,7 @@ export const REPORTS_MONEY_PRODUCT_AREA: ProductArea = {
           needs: ['refunds'],
           description:
             'Refund all or part of a payment to the wallet that paid',
-          note: 'There are no refunds of any kind',
+          note: 'Refunds are made through the API; the dashboard has no button for one',
           docs: 'payments/stablecoin-payments',
         },
         {

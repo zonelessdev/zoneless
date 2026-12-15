@@ -16,6 +16,11 @@ export interface BalanceDetails {
   platform_available: number;
   /** Platform's own pending balance from the internal ledger (in cents). */
   platform_pending: number;
+  /**
+   * Total of the refunds that are off the available balance and whose USDC
+   * has not been seen to leave the on-chain wallet (in cents).
+   */
+  refunds_waiting: number;
   /** The wallet address these balances correspond to. */
   wallet_address: string;
 }

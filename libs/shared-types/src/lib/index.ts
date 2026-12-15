@@ -32,6 +32,7 @@ export * from './Person';
 export * from './Price';
 export * from './Product';
 export * from './QueryParameters';
+export * from './Refund';
 export * from './Reporting';
 export * from './Subscription';
 export * from './SubscriptionItem';

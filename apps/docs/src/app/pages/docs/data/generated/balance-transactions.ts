@@ -177,7 +177,7 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                 name: 'source',
                 type: 'string',
                 description:
-                  'The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp).',
+                  'The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, Refund, or TopUp).',
                 nullable: true,
                 tooltip: {
                   label: 'Expandable',
@@ -227,7 +227,11 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   'contribution',
                   'payment',
                   'payment_failure_refund',
-                  'payment_refund',
+                  {
+                    value: 'payment_refund',
+                    description:
+                      'A payment was refunded to the wallet that paid.',
+                  },
                   'payment_reversal',
                   {
                     value: 'payout',
@@ -239,7 +243,11 @@ export const BALANCE_TRANSACTIONS_PAGES: DocPage[] = [
                   },
                   { value: 'payout_failure', description: 'A payout failed.' },
                   'refund',
-                  'refund_failure',
+                  {
+                    value: 'refund_failure',
+                    description:
+                      'A refund failed or was canceled, and its amount was put back.',
+                  },
                   'reserve_transaction',
                   'reserved_funds',
                   'stripe_fee',

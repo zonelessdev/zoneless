@@ -70,6 +70,8 @@ EXTENSION_FIELDS = {
     "Price.CurrencyOptions.CustomUnitAmount": {"enabled"},
     "Price.CustomUnitAmount": {"enabled"},
     "Product": {"platform_account"},
+    "Refund": {"platform_account"},
+    "Refund.DestinationDetails.Crypto": {"wallet_address"},
     "Subscription": {"billing_lock_until", "platform_account", "subscription_delegation_pda"},
     "SubscriptionItem": {"platform_account"},
     "Topup": {"account", "arrival_date", "platform_account"},

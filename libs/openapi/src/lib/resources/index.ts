@@ -19,6 +19,7 @@ import { PAYOUT_RESOURCE } from './payouts';
 import { PERSON_RESOURCE } from './persons';
 import { PRICE_RESOURCE } from './prices';
 import { PRODUCT_RESOURCE } from './products';
+import { REFUND_RESOURCE } from './refunds';
 import { SUBSCRIPTION_ITEM_RESOURCE } from './subscriptionItems';
 import { SUBSCRIPTION_RESOURCE } from './subscriptions';
 import { TOPUP_RESOURCE } from './topups';
@@ -46,6 +47,7 @@ export const RESOURCES: ApiResource[] = [
   PERSON_RESOURCE,
   PRICE_RESOURCE,
   PRODUCT_RESOURCE,
+  REFUND_RESOURCE,
   SUBSCRIPTION_ITEM_RESOURCE,
   SUBSCRIPTION_RESOURCE,
   TOPUP_RESOURCE,

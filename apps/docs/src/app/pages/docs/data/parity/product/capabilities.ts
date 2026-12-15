@@ -20,7 +20,7 @@ export const PRODUCT_CAPABILITIES: ProductCapability[] = [
     id: 'refunds',
     name: 'Refunds',
     description:
-      'Refunding a payment in full or in part, and everything shown about refunds',
+      'Refunding a payment from the dashboard, where the platform signs it, and everything shown about refunds. The API has them',
   },
   {
     id: 'discounts',

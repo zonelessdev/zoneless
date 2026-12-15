@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from zoneless._payout_service import PayoutService
     from zoneless._price_service import PriceService
     from zoneless._product_service import ProductService
+    from zoneless._refund_service import RefundService
     from zoneless._subscription_item_service import SubscriptionItemService
     from zoneless._subscription_service import SubscriptionService
     from zoneless._topup_service import TopupService
@@ -46,6 +47,7 @@ _subservices = {
     "payouts": ["zoneless._payout_service", "PayoutService"],
     "prices": ["zoneless._price_service", "PriceService"],
     "products": ["zoneless._product_service", "ProductService"],
+    "refunds": ["zoneless._refund_service", "RefundService"],
     "subscription_items": ["zoneless._subscription_item_service", "SubscriptionItemService"],
     "subscriptions": ["zoneless._subscription_service", "SubscriptionService"],
     "topups": ["zoneless._topup_service", "TopupService"],
@@ -72,6 +74,7 @@ class V1Services(ZonelessService):
     payouts: "PayoutService"
     prices: "PriceService"
     products: "ProductService"
+    refunds: "RefundService"
     subscription_items: "SubscriptionItemService"
     subscriptions: "SubscriptionService"
     topups: "TopupService"

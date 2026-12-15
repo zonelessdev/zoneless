@@ -1406,7 +1406,7 @@ export const INVOICING_PRODUCT_AREA: ProductArea = {
           needs: ['invoice-editor'],
           description:
             'Lower what is owed on an open or paid invoice from its page, without voiding it',
-          note: 'No credit notes or refunds, in the API or the dashboard',
+          note: 'No credit notes, in the API or the dashboard; the payment of an invoice can be refunded through the API',
           docs: 'invoicing/dashboard/credit-notes',
         },
         {

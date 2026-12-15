@@ -1,6 +1,6 @@
 {
-  "checked": "2026-12-09",
-  "hash": "69f57c360eac7abb",
+  "checked": "2026-12-15",
+  "hash": "555a5f62eb48f86d",
   "requests": [
     { "method": "GET", "path": "/v1/charges/{}", "parameters": [] },
     { "method": "GET", "path": "/v1/refunds", "parameters": ["charge"] },

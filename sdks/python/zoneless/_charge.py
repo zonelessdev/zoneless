@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from zoneless._balance_transaction import BalanceTransaction
     from zoneless._customer import Customer
     from zoneless._payment_intent import PaymentIntent
+    from zoneless._refund import Refund
     from zoneless._transfer import Transfer
 
 
@@ -619,9 +620,9 @@ class Charge(ZonelessObject):
     """
     Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute remains `false`.
     """
-    refunds: Optional[ListObject[ZonelessObject]]
+    refunds: Optional[ListObject["Refund"]]
     """
-    A list of refunds that have been applied to the charge.
+    The refunds of the charge, the newest first.
     """
     review: Optional[str]
     """

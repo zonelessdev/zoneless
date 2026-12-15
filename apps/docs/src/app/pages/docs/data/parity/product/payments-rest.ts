@@ -311,10 +311,11 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
         {
           id: 'payments.refunds.cancel-a-refund',
           name: 'Cancel a refund',
-          status: 'not_applicable',
+          status: 'missing',
+          needs: ['refunds'],
           description:
             'Stop a refund before it reaches the customer, choosing which partial refund to cancel',
-          note: 'Only card refunds and refunds waiting on bank details can be canceled',
+          note: 'The API cancels a refund that waits to be signed; the dashboard does not show one',
           docs: 'refunds',
         },
         {

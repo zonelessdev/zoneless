@@ -497,7 +497,7 @@ export const CONNECT_PRODUCT_AREA: ProductArea = {
           status: 'supported',
           description:
             'Show the seller everything that changed their balance, by type, date and amount',
-          note: 'Home shows the last five; Balance lists transfers and payouts with All and Payouts tabs. No refunds exist to list',
+          note: 'Home shows the last five; Balance lists transfers and payouts with All and Payouts tabs. Refunds are paid by the platform, so a seller has none to list',
           docs: 'connect/express-dashboard',
         },
         {
@@ -534,7 +534,7 @@ export const CONNECT_PRODUCT_AREA: ProductArea = {
           status: 'missing',
           needs: ['refunds', 'connect-seller'],
           description: 'Let the seller refund a payment themselves',
-          note: 'Zoneless has no refunds',
+          note: 'Only the platform can refund a payment, through the API',
           docs: 'connect/express-dashboard/payments',
         },
         {

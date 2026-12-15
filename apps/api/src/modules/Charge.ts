@@ -794,38 +794,6 @@ export class ChargeModule {
     return charge;
   }
 
-  /**
-   * Mark a Charge as refunded (full or partial). Emits `charge.refunded`.
-   */
-  async MarkRefunded(id: string, amountRefunded: number): Promise<ChargeType> {
-    const previous = await this.RequireCharge(id);
-
-    if (amountRefunded < 0 || amountRefunded > previous.amount) {
-      throw AppError.From(
-        ERRORS.INVALID_REQUEST,
-        'Refund amount must be between 0 and the charge amount.'
-      );
-    }
-
-    const updatePayload: Partial<ChargeType> = {
-      amount_refunded: amountRefunded,
-      refunded: amountRefunded >= previous.amount_captured,
-    };
-
-    await this.db.Update<ChargeType>('Charges', id, updatePayload);
-    const charge = await this.RequireCharge(id);
-
-    if (this.eventService) {
-      await this.eventService.Emit(
-        'charge.refunded',
-        charge.platform_account,
-        charge
-      );
-    }
-
-    return charge;
-  }
-
   private async RequireCharge(id: string): Promise<ChargeType> {
     const charge = await this.GetCharge(id);
     if (!charge) {

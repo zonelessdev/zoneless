@@ -164,6 +164,49 @@ def test_a_checkout_payment_reaches_the_balance(client):
     )
 
 
+def test_a_payment_is_refunded_in_one_call(client):
+    session = client.v1.checkout.sessions.create(
+        {
+            "mode": "payment",
+            "line_items": [
+                {
+                    "price_data": {
+                        "currency": "usdc",
+                        "unit_amount": UNIT_AMOUNT,
+                        "product_data": {"name": "Trail Map"},
+                    },
+                    "quantity": 2,
+                }
+            ],
+            "customer_email": "ada.fenwick@example.com",
+            "success_url": "https://example.com/thanks",
+        }
+    )
+    run_test_helper("checkout/sessions/{0}/complete".format(session.id))
+    intent = client.v1.checkout.sessions.retrieve(session.id).payment_intent
+    before = available(client)
+
+    refund = client.v1.refunds.create({"payment_intent": intent, "amount": UNIT_AMOUNT})
+    canceled = client.v1.refunds.create({"payment_intent": intent})
+    sent = client.v1.refunds.process_batch("not used", {"refunds": [refund.id]})
+    client.v1.refunds.cancel(canceled.id)
+    refunded = client.v1.refunds.retrieve(refund.id, {"expand": ["charge"]})
+    listed = client.v1.refunds.list({"payment_intent": intent})
+
+    assert isinstance(refund, zoneless.Refund)
+    assert (refund.status, refund.amount) == ("requires_action", UNIT_AMOUNT)
+    assert (sent.status, sent.signed_transaction) == ("succeeded", "sim_tx")
+    assert (refunded.status, refunded.charge.amount_refunded) == (
+        "succeeded",
+        UNIT_AMOUNT,
+    )
+    assert [(each.id, each.status) for each in listed.data] == [
+        (canceled.id, "canceled"),
+        (refund.id, "succeeded"),
+    ]
+    assert before - available(client) == UNIT_AMOUNT
+
+
 _payable = {}
 
 

@@ -3,6 +3,7 @@ import type { Account } from './Account';
 import type { BalanceTransaction } from './BalanceTransaction';
 import type { PaymentIntent } from './PaymentIntent';
 import type { Customer } from './Customer';
+import type { Refund } from './Refund';
 
 /**
  * Billing information associated with the payment method at the time of the transaction.
@@ -262,123 +263,13 @@ export interface ChargePaymentMethodDetails {
 }
 
 /**
- * A Refund applied to a Charge.
- */
-export interface ChargeRefund {
-  /** Unique identifier for the refund. */
-  id: string;
-  /** String representing the object's type. Always `refund`. */
-  object: 'refund';
-  /**
-   * Amount refunded, in the smallest currency unit.
-   * @integer
-   */
-  amount: number;
-  /** Balance transaction that describes the impact on your account balance. */
-  balance_transaction: string | null;
-  /** ID of the charge that's refunded. */
-  charge: string | null;
-  /**
-   * Time at which the object was created. Measured in seconds since the Unix epoch.
-   * @timestamp
-   */
-  created: number;
-  /** Three-letter currency code, in lowercase. Typically `usdc`. */
-  currency: string;
-  /** An arbitrary string attached to the refund. */
-  description: string | null;
-  /** Transaction-specific details for the refund. */
-  destination_details: {
-    /** The type of refund destination details. For Zoneless, this is typically `crypto`. */
-    type: string;
-    /** Crypto-specific refund details. */
-    crypto?: {
-      /** The blockchain transaction hash of the refund. */
-      reference: string | null;
-    } | null;
-    [key: string]: unknown;
-  } | null;
-  /**
-   * After the refund fails, this balance transaction describes the adjustment that reverses the
-   * initial balance transaction.
-   */
-  failure_balance_transaction: string | null;
-  /**
-   * Reason for the refund failure, when available (for example, `insufficient_funds` or
-   * `declined`).
-   */
-  failure_reason:
-    | 'lost_or_stolen_card'
-    | 'expired_or_canceled_card'
-    | 'charge_for_pending_refund_disputed'
-    | 'insufficient_funds'
-    | 'declined'
-    | 'merchant_request'
-    | 'unknown'
-    | null;
-  /** Email address for refund instructions when native refund support is unavailable. */
-  instructions_email: string | null;
-  /** Set of key-value pairs attached to the refund. */
-  metadata: Record<string, string> | null;
-  /** The next action required to complete the refund, when its status is `requires_action`. */
-  next_action: {
-    /** The type of next action to perform. */
-    type: string;
-    /** Details to display to the customer about the action. */
-    display_details?: {
-      /** Details of the email sent to the customer. */
-      email_sent: {
-        /**
-         * The time the email was sent.
-         * @timestamp
-         */
-        email_sent_at: number;
-        /** The email address the email was sent to. */
-        email_sent_to: string;
-      };
-      /**
-       * The time by which the customer must complete the action.
-       * @timestamp
-       */
-      expires_at: number;
-    } | null;
-    [key: string]: unknown;
-  } | null;
-  /** ID of the PaymentIntent that's refunded. */
-  payment_intent: string | null;
-  /** Reason the refund is pending. */
-  pending_reason: 'processing' | 'insufficient_funds' | 'charge_pending' | null;
-  /** Reason for the refund. */
-  reason:
-    | 'duplicate'
-    | 'fraudulent'
-    | 'requested_by_customer'
-    | 'expired_uncaptured_charge'
-    | null;
-  /** Transaction number that appears on email receipts for this refund. */
-  receipt_number: string | null;
-  /** ID of the transfer reversal associated with the refund, when the charge came from another account. */
-  source_transfer_reversal: string | null;
-  /** Status of the refund. */
-  status:
-    | 'pending'
-    | 'requires_action'
-    | 'succeeded'
-    | 'failed'
-    | 'canceled'
-    | null;
-  /** ID of the transfer reversal created when the refund reverses the charge's destination transfer. */
-  transfer_reversal: string | null;
-}
-
-/**
  * List of refunds embedded on a Charge.
  */
 export interface ChargeRefundsList {
   /** String representing the object's type. Always has the value `list`. */
   object: 'list';
-  /** Details about each refund. */
-  data: ChargeRefund[];
+  /** The most recent refunds of the charge, the newest first, up to 10. */
+  data: Refund[];
   /** True if this list has another page of items after this one that can be fetched. */
   has_more: boolean;
   /** The URL where this list can be accessed. */
@@ -534,7 +425,7 @@ export interface Charge {
    * attribute remains `false`.
    */
   refunded: boolean;
-  /** A list of refunds that have been applied to the charge. */
+  /** The refunds of the charge, the newest first. */
   refunds: ChargeRefundsList | null;
   /** ID of the review associated with this charge, if one exists. */
   review: string | null;

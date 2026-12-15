@@ -1,0 +1,7 @@
+{
+  "checked": "2026-12-15",
+  "hash": "cdd7148fa9074a0d",
+  "requests": [
+    { "method": "GET", "path": "/v1/refunds", "parameters": ["charge"] }
+  ]
+}

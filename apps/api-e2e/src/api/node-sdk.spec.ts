@@ -228,6 +228,57 @@ describe('Node SDK', () => {
     expect(transactions.data.length).toBeGreaterThan(0);
   });
 
+  it('refunds a payment in one call, once it is created', async () => {
+    const session = await zoneless.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [
+        {
+          price_data: {
+            currency: 'usdc',
+            unit_amount: UNIT_AMOUNT,
+            product_data: { name: 'Trail Map' },
+          },
+          quantity: 1,
+        },
+      ],
+      customer_email: 'ada.fenwick.node@example.com',
+      success_url: 'https://example.com/thanks',
+    });
+    await RunTestHelper(`checkout/sessions/${session.id}/complete`);
+    const { payment_intent } = await zoneless.checkout.sessions.retrieve(
+      session.id
+    );
+    const before = await Available();
+
+    const refund = await zoneless.refunds.create({
+      payment_intent: payment_intent as string,
+    });
+    const sent = await zoneless.refunds.processBatch('not used', {
+      refunds: [refund.id],
+    });
+    const refunded = await zoneless.refunds.retrieve(refund.id, {
+      expand: ['charge'],
+    });
+    const spare = await zoneless.refunds.list({
+      payment_intent: payment_intent as string,
+    });
+
+    expect(refund).toMatchObject({
+      status: 'requires_action',
+      amount: UNIT_AMOUNT,
+    });
+    expect(sent).toMatchObject({
+      status: 'succeeded',
+      signed_transaction: 'sim_tx',
+    });
+    expect(refunded).toMatchObject({
+      status: 'succeeded',
+      charge: { refunded: true },
+    });
+    expect(spare.data.map(({ id }) => id)).toEqual([refund.id]);
+    expect(before - (await Available())).toBe(UNIT_AMOUNT);
+  });
+
   it('pays a connected account through a transfer and a payout', async () => {
     await RunTestHelper('treasury/topups', { amount: FUNDING });
     const before = await Available();

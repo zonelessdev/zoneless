@@ -4,6 +4,7 @@ import {
   ExternalWallet,
   Payout,
   QueryOperators,
+  Refund,
   TopUp,
   Transfer,
 } from '@zoneless/shared-types';
@@ -82,13 +83,14 @@ export class ReferenceExpansions {
 
   /**
    * What a balance transaction is for. Its ID is that of a charge, a payout,
-   * a top-up or a transfer, and each is looked for where it is kept.
+   * a refund, a top-up or a transfer, and each is looked for where it is kept.
    */
   BalanceTransactionSource(sourcePath: string): ExpansionField {
     const fields = [
       this.Charge(sourcePath),
       this.Transfer(sourcePath),
       this.Owned<Payout>(sourcePath, 'payout', 'Payouts'),
+      this.Refund(sourcePath),
       this.Owned<TopUp>(sourcePath, 'topup', 'TopUps'),
     ];
     return {
@@ -110,6 +112,16 @@ export class ReferenceExpansions {
       targetObject: 'charge',
       BatchLoad: (ids, { platformAccount }) =>
         this.chargeModule.BatchGet(ids, platformAccount),
+    };
+  }
+
+  private Refund(sourcePath: string): ExpansionField {
+    return {
+      sourcePath,
+      targetObject: 'refund',
+      BatchLoad: this.LoadOwned<Refund>('Refunds', (refund) => [
+        refund.platform_account,
+      ]),
     };
   }
 
