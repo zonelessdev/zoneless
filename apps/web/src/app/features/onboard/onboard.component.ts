@@ -149,7 +149,7 @@ export class OnboardComponent implements OnInit {
       this.loading.set(false);
     } catch (error) {
       console.error(error);
-      if (this.accountLinkService.linkError()) {
+      if (this.accountLinkService.linkError()?.type === 'link_expired') {
         this.router.navigateByUrl('/session-expired?reason=link_expired');
         return;
       }
