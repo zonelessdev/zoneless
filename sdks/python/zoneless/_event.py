@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from zoneless._tax_id import TaxId
     from zoneless._topup import Topup
     from zoneless._transfer import Transfer
+    from zoneless._transfer_reversal import TransferReversal
     from zoneless.checkout._session import Session
     from zoneless.identity._verification_session import VerificationSession
 
@@ -36,7 +37,7 @@ if TYPE_CHECKING:
 class Event(ZonelessObject):
     OBJECT_NAME: ClassVar[Literal["event"]] = "event"
     class Data(ZonelessObject):
-        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Payout", "Refund", "Topup", "Transfer", "Customer", "Subscription", "Price", "Product", "Invoice", "TaxId", "InvoiceItem", "PaymentIntent", ZonelessObject, "Session", "Coupon", "PromotionCode", "PaymentLink", "VerificationSession"]
+        object: Union["Account", "ExternalWallet", "Person", "Balance", "BalanceTransaction", "Charge", "Payout", "Refund", "Topup", "Transfer", "Customer", "Subscription", "Price", "Product", "Invoice", "TaxId", "InvoiceItem", "PaymentIntent", "TransferReversal", "Session", "Coupon", "PromotionCode", "PaymentLink", ZonelessObject, "VerificationSession"]
         """
         Object containing the API resource relevant to the event. For example, an `account.updated` event contains a full [Account object](https://docs.zoneless.com/accounts/object).
         """
