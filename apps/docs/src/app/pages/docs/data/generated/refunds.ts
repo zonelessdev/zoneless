@@ -1158,6 +1158,11 @@ export const REFUNDS_PAGES: DocPage[] = [
             text: 'Sends one batch of up to 10. The result has a <code>has_more</code> flag that says whether more refunds remain. In Python it is <code>process_batch()</code>.',
             html: true,
           },
+          {
+            type: 'paragraph',
+            text: 'If the status of a result is <code>pending</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.',
+            html: true,
+          },
         ],
         right: [
           {
@@ -1210,11 +1215,6 @@ export const REFUNDS_PAGES: DocPage[] = [
           {
             type: 'paragraph',
             text: 'Give <code>processBatch()</code> the IDs of up to 10 refunds to send those and no others, such as the one you have just created.',
-            html: true,
-          },
-          {
-            type: 'paragraph',
-            text: 'If the status of a result is <code>pending</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.',
             html: true,
           },
         ],

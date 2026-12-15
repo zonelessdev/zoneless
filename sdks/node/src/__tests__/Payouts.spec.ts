@@ -123,6 +123,7 @@ describe('Signing a batch of payouts', () => {
       status: 'paid',
       total_amount: 3000,
       has_more: true,
+      signed_transaction,
     });
   });
 });

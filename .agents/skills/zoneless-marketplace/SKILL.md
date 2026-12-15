@@ -232,7 +232,9 @@ The adapter must:
 For payouts, call `/v1/payouts/build`, sign the returned transaction with a
 maintained Solana signer for that backend language, then call
 `/v1/payouts/broadcast`. Confirm the build response contains the payout IDs and
-total expected by the claimed marketplace operation. Do not invent mint,
+total expected by the claimed marketplace operation. If the broadcast answers
+with the status `in_transit`, or not at all, broadcast the same signed
+transaction again; never build another for those payouts. Do not invent mint,
 cluster, token-account, or RPC configuration; Zoneless builds the transaction.
 If the runtime cannot sign it, stop and ask before adding a sidecar or changing
 runtimes.

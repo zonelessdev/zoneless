@@ -113,6 +113,7 @@ def test_builds_signs_and_broadcasts_the_pending_payouts(client, http, is_async)
     assert (result.signature, result.status) == ("sig_1", "paid")
     assert (result.total_amount, result.has_more) == (3000, True)
     assert result.payouts[1].id == "po_z_2"
+    assert result.signed_transaction == CASE["signed_transaction"]
     assert "failure_message" not in result.to_dict()
 
 

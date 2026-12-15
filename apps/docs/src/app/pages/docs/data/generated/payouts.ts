@@ -1063,7 +1063,7 @@ export const PAYOUTS_PAGES: DocPage[] = [
     id: 'broadcast',
     title: 'Broadcast a payout batch',
     description:
-      'Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to <code>paid</code> or <code>failed</code>. The transaction must be the signed form of the one returned by the build endpoint.',
+      'Broadcasts a signed batch payout transaction to the Solana network, once it is checked to pay each payout and nobody else, and updates all included payouts to <code>paid</code> or <code>failed</code>. The transaction must be the signed form of the one returned by the build endpoint.',
     endpoints: [{ method: 'POST', path: '/v1/payouts/broadcast' }],
     sections: [
       {
@@ -1123,7 +1123,12 @@ export const PAYOUTS_PAGES: DocPage[] = [
           },
           {
             type: 'paragraph',
-            text: 'After broadcasting, Zoneless sends a <code>payout.paid</code> or <code>payout.failed</code> event for each payout in the batch.',
+            text: 'If the network does not answer in time, the status is <code>in_transit</code>: the amounts stay off the balances, since the transaction may still land. Broadcast the same signed transaction again to find out, and do not create the payouts again.',
+            html: true,
+          },
+          {
+            type: 'paragraph',
+            text: 'Once the payouts are settled, Zoneless sends a <code>payout.paid</code> or <code>payout.failed</code> event for each payout in the batch. If the transaction does not pay the payouts as they were built, this call raises an error and leaves them <code>pending</code>.',
             html: true,
           },
           { type: 'heading', level: 3, text: 'Response attributes' },
@@ -1143,8 +1148,24 @@ export const PAYOUTS_PAGES: DocPage[] = [
               {
                 name: 'status',
                 type: 'enum',
-                description: "Status of the broadcast: 'paid' or 'failed'.",
-                enumValues: ['paid', 'failed'],
+                description: 'What became of the transaction.',
+                enumValues: [
+                  {
+                    value: 'paid',
+                    description:
+                      'The transaction was confirmed, and the payouts are paid.',
+                  },
+                  {
+                    value: 'failed',
+                    description:
+                      'The transaction did not go through, and the payouts have failed.',
+                  },
+                  {
+                    value: 'in_transit',
+                    description:
+                      'The network has not answered yet. Broadcast the same signed transaction again to find out.',
+                  },
+                ],
               },
               {
                 name: 'viewer_url',
@@ -1218,6 +1239,11 @@ export const PAYOUTS_PAGES: DocPage[] = [
           {
             type: 'paragraph',
             text: 'Sends one batch of up to 10. The result has a <code>has_more</code> flag that says whether more payouts remain. In Python it is <code>process_batch()</code>.',
+            html: true,
+          },
+          {
+            type: 'paragraph',
+            text: 'If the status of a result is <code>in_transit</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.',
             html: true,
           },
         ],

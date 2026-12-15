@@ -24,7 +24,9 @@ export class Payouts extends PayoutMethods {
    * @param options - Optional configuration
    * @param options.limit - Maximum number of payouts to process (default: 10, max: 10)
    * @param options.requestOptions - Additional request options
-   * @returns Result containing transaction signature, processed payouts, and has_more flag
+   * @returns Result containing transaction signature, processed payouts, and
+   * has_more flag. If the status is `in_transit`, give the
+   * `signed_transaction` to `broadcast()` again.
    *
    * @example
    * ```typescript
@@ -63,6 +65,7 @@ export class Payouts extends PayoutMethods {
         payouts: [],
         total_amount: 0,
         has_more: false,
+        signed_transaction: '',
       };
     }
 
@@ -99,6 +102,7 @@ export class Payouts extends PayoutMethods {
       total_amount: buildResult.total_amount,
       has_more: pendingPayouts.has_more,
       failure_message: broadcastResult.failure_message,
+      signed_transaction: signedTransaction,
     };
   }
 

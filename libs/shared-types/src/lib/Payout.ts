@@ -261,8 +261,13 @@ export interface PayoutBatchBroadcastResponse {
   object: 'payout_batch_broadcast';
   /** Transaction signature on Solana. */
   signature: string;
-  /** Status of the broadcast: 'paid' or 'failed'. */
-  status: 'paid' | 'failed';
+  /**
+   * What became of the transaction.
+   * @value paid The transaction was confirmed, and the payouts are paid.
+   * @value failed The transaction did not go through, and the payouts have failed.
+   * @value in_transit The network has not answered yet. Broadcast the same signed transaction again to find out.
+   */
+  status: 'paid' | 'failed' | 'in_transit';
   /** URL to view the transaction on Solana Explorer. */
   viewer_url: string;
   /** Array of updated payout objects. */
@@ -277,8 +282,8 @@ export interface PayoutBatchBroadcastResponse {
 export interface ProcessPendingResult {
   /** Transaction signature on Solana. */
   signature: string;
-  /** Status of the operation: 'paid' or 'failed'. */
-  status: 'paid' | 'failed';
+  /** What became of the transaction, as the broadcast endpoint says. */
+  status: PayoutBatchBroadcastResponse['status'];
   /** URL to view the transaction on Solana Explorer. */
   viewer_url: string;
   /** Array of processed payout objects. */
@@ -289,4 +294,9 @@ export interface ProcessPendingResult {
   has_more: boolean;
   /** Error message if the operation failed. */
   failure_message?: string;
+  /**
+   * The signed transaction, as a base64-encoded string. Keep it while the
+   * status is `in_transit`, to broadcast it again.
+   */
+  signed_transaction: string;
 }

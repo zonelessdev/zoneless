@@ -109,4 +109,35 @@ describe('Paying out a connected account', () => {
     expect(payouts.BuildPayoutsBatch).toHaveBeenCalledTimes(1);
     expect(actions.payoutOpen()).toBe(false);
   });
+
+  it('stays open while the network does not answer, and broadcasts the same transaction again', async () => {
+    const { actions, payouts } = await Open();
+    payouts.BroadcastPayoutsBatch.mockResolvedValueOnce({
+      status: 'in_transit',
+    });
+
+    await actions.ConfirmPayout();
+    expect(actions.payoutOpen()).toBe(true);
+    expect(actions.payoutInTransit()).toBe(true);
+    await actions.ConfirmPayout();
+
+    expect(payouts.CreatePayoutForConnectedAccount).toHaveBeenCalledTimes(1);
+    expect(payouts.BuildPayoutsBatch).toHaveBeenCalledTimes(1);
+    expect(payouts.BroadcastPayoutsBatch).toHaveBeenCalledTimes(2);
+    expect(actions.payoutOpen()).toBe(false);
+  });
+
+  it('does not cancel a payout in transit when it is closed', async () => {
+    const { actions, payouts } = await Open();
+    payouts.BroadcastPayoutsBatch.mockResolvedValueOnce({
+      status: 'in_transit',
+    });
+
+    await actions.ConfirmPayout();
+    await actions.ClosePayout();
+
+    expect(payouts.CancelPayout).not.toHaveBeenCalled();
+    expect(actions.payoutOpen()).toBe(false);
+    expect(actions.payoutInTransit()).toBe(false);
+  });
 });

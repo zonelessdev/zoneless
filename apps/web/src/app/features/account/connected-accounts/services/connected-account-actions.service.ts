@@ -124,6 +124,8 @@ export class ConnectedAccountActionsService {
   payoutLoading: WritableSignal<boolean> = signal(false);
   payoutError: WritableSignal<string> = signal('');
   readonly payoutSigner = new PlatformSigner();
+  /** Whether the payout was sent and the network has not answered yet. */
+  payoutInTransit: WritableSignal<boolean> = signal(false);
   payoutCreatedId: WritableSignal<string> = signal('');
   payoutBuildResult: WritableSignal<PayoutBatchBuildResponse | null> =
     signal(null);
@@ -173,6 +175,7 @@ export class ConnectedAccountActionsService {
   });
 
   readonly canSubmitPayout = computed(() => {
+    if (this.payoutInTransit()) return !this.payoutLoading();
     const amount = ParseMoney(this.payoutAmount());
     const available = this.GetAvailableAmount(this.connectedBalance());
     const account = this.activeAccount();
@@ -481,7 +484,7 @@ export class ConnectedAccountActionsService {
 
   async ClosePayout(): Promise<void> {
     const pendingPayoutId = this.payoutCreatedId();
-    if (pendingPayoutId) {
+    if (pendingPayoutId && !this.payoutInTransit()) {
       try {
         await this.payoutService.CancelPayout(pendingPayoutId);
       } catch {
@@ -528,6 +531,9 @@ export class ConnectedAccountActionsService {
         type: 'payout_processed',
         accountId: account.id,
       });
+
+      this.payoutInTransit.set(result.status === 'in_transit');
+      if (this.payoutInTransit()) return;
 
       if (result.status === 'failed') {
         this.ClearPayoutRetryState();
@@ -590,6 +596,7 @@ export class ConnectedAccountActionsService {
     this.payoutSigner.Forget();
     this.payoutCreatedId.set('');
     this.payoutBuildResult.set(null);
+    this.payoutInTransit.set(false);
   }
 
   // ── Profile panel ────────────────────────────────────────────────────────

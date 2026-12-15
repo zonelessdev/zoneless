@@ -38,7 +38,7 @@ trait PayoutServiceTrait
      * @param null|array{limit?: int} $params
      * @param null|array<string, mixed>|\Zoneless\Util\RequestOptions $opts
      *
-     * @return ZonelessObject with `signature`, `status`, `viewer_url`, `payouts`, `total_amount`, `has_more` and, if it failed, `failure_message`
+     * @return ZonelessObject with `signature`, `status`, `viewer_url`, `payouts`, `total_amount`, `has_more`, `signed_transaction` and, if it failed, `failure_message`. If the status is `in_transit`, give the `signed_transaction` to `broadcast()` again.
      *
      * @throws \Zoneless\Exception\ApiErrorException if a request fails
      */
@@ -54,6 +54,7 @@ trait PayoutServiceTrait
                 'payouts' => [],
                 'total_amount' => 0,
                 'has_more' => false,
+                'signed_transaction' => '',
             ]);
         }
 
@@ -61,8 +62,9 @@ trait PayoutServiceTrait
             return $payout->id;
         }, $pending->data);
         $built = $this->build(['payouts' => $payouts], $opts);
+        $signed = $this->sign($built->unsigned_transaction, $secretKey);
         $sent = $this->broadcast(\array_filter([
-            'signed_transaction' => $this->sign($built->unsigned_transaction, $secretKey),
+            'signed_transaction' => $signed,
             'payouts' => $payouts,
             'blockhash' => $built->blockhash,
             'last_valid_block_height' => $built->last_valid_block_height,
@@ -78,6 +80,7 @@ trait PayoutServiceTrait
             'total_amount' => $built->total_amount,
             'has_more' => $pending->has_more,
             'failure_message' => $sent->failure_message,
+            'signed_transaction' => $signed,
         ], static function ($value) {
             return null !== $value;
         }));

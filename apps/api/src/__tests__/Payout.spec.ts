@@ -1,10 +1,17 @@
 import { PayoutModule } from '../modules/Payout';
-import { Database } from '../modules/Database';
+import { Database, IsDuplicateKey, SETTLED } from '../modules/Database';
+import { EventService } from '../modules/EventService';
 import { Payout } from '@zoneless/shared-types';
 import { CreateMockDatabase, ResetIdCounter } from './Setup';
 
+const settlement = {
+  VerifySignedTransfers: jest.fn(),
+  SettleTransaction: jest.fn(),
+};
+
 jest.mock('../modules/chains/Settlement', () => ({
   GetSettlement: () => ({
+    ...settlement,
     CheckWalletExists: jest.fn().mockResolvedValue(true),
     GetUSDCBalance: jest.fn().mockResolvedValue(100),
     GetSOLBalance: jest.fn().mockResolvedValue(1),
@@ -14,11 +21,6 @@ jest.mock('../modules/chains/Settlement', () => ({
       blockhash: 'blockhash123',
       last_valid_block_height: 100000,
       recipients_count: 1,
-    }),
-    BroadcastSignedTransaction: jest.fn().mockResolvedValue({
-      status: 'paid',
-      signature: 'sig123',
-      viewer_url: 'https://solscan.io/tx/sig123',
     }),
   }),
   IsSimulatedSettlement: jest.fn(() => false),
@@ -316,6 +318,207 @@ describe('PayoutModule', () => {
 
       expect(result.payouts).toEqual([payout]);
       expect(mockDb.Update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('BroadcastPayoutsBatch', () => {
+    const PLATFORM = 'acct_z_platform';
+    const SELLER = 'acct_z_seller';
+    const AMOUNT = 1000;
+    let rows: Record<string, Record<string, Record<string, unknown>>>;
+    let emitted: string[];
+
+    /** A database that keeps what is written to it, and no more than that. */
+    function KeepRows() {
+      const Table = (collection: string) => (rows[collection] ??= {});
+      mockDb.Get.mockImplementation(
+        async (collection, id) => (Table(collection)[id] ?? null) as never
+      );
+      mockDb.Set.mockImplementation(async (collection, id, data) => {
+        Table(collection)[id] = { ...(data as object) };
+      });
+      mockDb.Update.mockImplementation(async (collection, id, data) => {
+        Table(collection)[id] = {
+          ...Table(collection)[id],
+          ...(data as object),
+        };
+      });
+      mockDb.Find.mockImplementation(
+        async (collection, field, value) =>
+          Object.values(Table(collection)).filter(
+            (row) => row[field] === value
+          ) as never
+      );
+      mockDb.Insert.mockImplementation(async (collection, id, data) => {
+        if (Table(collection)[id]) {
+          throw Object.assign(new Error('E11000 duplicate key'), {
+            code: 11000,
+          });
+        }
+        Table(collection)[id] = data;
+        return true;
+      });
+      mockDb.FindOneAndUpdateByFilter.mockImplementation((async (
+        collection: string,
+        { id, status }: { id: string; status: { $in: string[] } },
+        { $set }: { $set: object }
+      ) => {
+        const row = Table(collection)[id];
+        if (!status.$in.includes(row.status as string)) return null;
+        return (Table(collection)[id] = { ...row, ...$set });
+      }) as never);
+    }
+
+    const Stored = (id = 'po_z_1') => rows.Payouts[id] as unknown as Payout;
+    const Available = () =>
+      (rows.Balances.bal_z_1.available as { amount: number }[])[0].amount;
+    const Broadcast = (...payouts: string[]) =>
+      module.BroadcastPayoutsBatch(PLATFORM, {
+        signed_transaction: 'signed',
+        payouts: payouts.length ? payouts : ['po_z_1'],
+      });
+
+    beforeEach(() => {
+      emitted = [];
+      // Two payouts of the same amount, already off the balance.
+      const payout = {
+        object: 'payout',
+        account: SELLER,
+        platform_account: PLATFORM,
+        amount: AMOUNT,
+        currency: 'usdc',
+        destination: 'wa_z_seller',
+        status: 'pending',
+        metadata: {},
+      };
+      rows = {
+        Payouts: {
+          po_z_1: { ...payout, id: 'po_z_1', balance_transaction: 'txn_z_1' },
+          po_z_2: { ...payout, id: 'po_z_2', balance_transaction: 'txn_z_2' },
+        },
+        Accounts: { [SELLER]: { id: SELLER, platform_account: PLATFORM } },
+        Balances: {
+          bal_z_1: {
+            id: 'bal_z_1',
+            account: SELLER,
+            available: [{ amount: 0, currency: 'usdc' }],
+            pending: [],
+          },
+        },
+      };
+      KeepRows();
+      jest
+        .mocked(IsDuplicateKey)
+        .mockImplementation(
+          (error) => (error as { code?: number }).code === 11000
+        );
+      module = new PayoutModule(mockDb, {
+        Emit: async (type: string) => void emitted.push(type),
+      } as unknown as EventService);
+      const { externalWalletModule } = module as any;
+      jest
+        .spyOn(externalWalletModule, 'GetExternalWallet')
+        .mockResolvedValue({ wallet_address: 'SellerWallet' });
+      jest
+        .spyOn(externalWalletModule, 'GetExternalWalletsByAccount')
+        .mockResolvedValue([{ wallet_address: 'PlatformWallet' }]);
+      settlement.VerifySignedTransfers.mockResolvedValue('sig_1');
+      settlement.SettleTransaction.mockResolvedValue({ status: 'paid' });
+    });
+
+    const Announced = () =>
+      emitted.filter((type) => type.startsWith('payout.'));
+
+    it('pays the payouts once their transaction lands', async () => {
+      const result = await Broadcast('po_z_1', 'po_z_2');
+
+      expect(settlement.VerifySignedTransfers).toHaveBeenCalledWith(
+        'signed',
+        'PlatformWallet',
+        [
+          { destinationAddress: 'SellerWallet', amountInCents: AMOUNT },
+          { destinationAddress: 'SellerWallet', amountInCents: AMOUNT },
+        ]
+      );
+      expect(result).toMatchObject({
+        status: 'paid',
+        signature: 'sig_1',
+        payouts: [{ status: 'paid' }, { status: 'paid' }],
+      });
+      expect(Available()).toBe(0);
+      expect(Announced()).toEqual(['payout.paid', 'payout.paid']);
+    });
+
+    it('sends nothing, and leaves the payout pending, when the transaction pays something else', async () => {
+      settlement.VerifySignedTransfers.mockRejectedValue(
+        new Error('Not the transfers')
+      );
+
+      await expect(Broadcast()).rejects.toThrow('Not the transfers');
+      expect(settlement.SettleTransaction).not.toHaveBeenCalled();
+      expect(Stored().status).toBe('pending');
+    });
+
+    it('keeps a payout in transit, and its amount off the balance, while nobody can say if it was sent', async () => {
+      settlement.SettleTransaction.mockResolvedValue({ status: 'unknown' });
+
+      const result = await Broadcast();
+
+      expect(result).toMatchObject({
+        status: 'in_transit',
+        signature: 'sig_1',
+        payouts: [{ status: 'in_transit' }],
+      });
+      expect(Available()).toBe(0);
+      expect(Announced()).toEqual([]);
+      await expect(module.CancelPayout('po_z_1')).rejects.toThrow(/in_transit/);
+    });
+
+    it.each([
+      ['paid' as const, 0],
+      ['failed' as const, AMOUNT],
+    ])(
+      'settles a payout in transit when its transaction is broadcast again and is %s',
+      async (outcome, available) => {
+        settlement.SettleTransaction.mockResolvedValueOnce({
+          status: 'unknown',
+        });
+        await Broadcast();
+        settlement.SettleTransaction.mockResolvedValue({ status: outcome });
+
+        const again = await Broadcast();
+
+        expect(settlement.SettleTransaction).toHaveBeenLastCalledWith(
+          'signed',
+          'sig_1',
+          true
+        );
+        expect(again.status).toBe(outcome);
+        expect(Stored().status).toBe(outcome);
+        expect(Available()).toBe(available);
+
+        // A third time changes nothing, and says the same.
+        expect((await Broadcast()).payouts[0].status).toBe(outcome);
+        expect(Available()).toBe(available);
+        expect(Announced()).toEqual([`payout.${outcome}`]);
+      }
+    );
+
+    it('does not send another transaction for a payout in transit', async () => {
+      settlement.SettleTransaction.mockResolvedValue({ status: 'unknown' });
+      await Broadcast();
+      settlement.VerifySignedTransfers.mockResolvedValue('sig_2');
+
+      await expect(Broadcast()).rejects.toThrow(/not ready for broadcast/);
+      expect(settlement.SettleTransaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not settle a second payout with the transaction of the first', async () => {
+      await Broadcast('po_z_1');
+
+      await expect(Broadcast('po_z_2')).rejects.toThrow(/already sent/);
+      expect(Stored('po_z_2').status).toBe('pending');
+      expect(Object.keys(rows[SETTLED])).toEqual(['payout:sig_1']);
     });
   });
 });

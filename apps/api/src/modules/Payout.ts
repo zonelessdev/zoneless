@@ -7,13 +7,14 @@
 
 import { ClientSession } from 'mongoose';
 import { Present } from '../utils/Present';
-import { Database } from './Database';
+import { Database, IsDuplicateKey, SETTLED } from './Database';
 import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { BalanceModule } from './Balance';
 import { ExternalWalletModule } from './ExternalWallet';
 import { AccountModule } from './Account';
 import { GetSettlement, IsSimulatedSettlement } from './chains/Settlement';
+import { SolanaExplorerUrl, TransferRecipient } from './chains/Solana';
 import { GetPlatformAccountId } from './PlatformAccess';
 import { GetAppConfig } from './AppConfig';
 import { GenerateId } from '../utils/IdGenerator';
@@ -62,6 +63,15 @@ export interface PayoutPlatformListOptions
   extends Omit<PayoutListOptions, 'account'> {
   platformAccount: string;
 }
+
+/** What a transaction sent for payouts is kept under, apart from a deposit. */
+const SentKey = (signature: string): string => `payout:${signature}`;
+
+const SentForOthers = (): AppError =>
+  AppError.From(
+    ERRORS.INVALID_REQUEST,
+    'This transaction was already sent for other payouts.'
+  );
 
 export class PayoutModule {
   private readonly db: Database;
@@ -472,69 +482,20 @@ export class PayoutModule {
   ): Promise<PayoutBatchBuildResponse> {
     const { payouts: payoutIds } = input;
 
-    // Fetch all payouts and validate they exist and are pending
-    const payouts: PayoutType[] = [];
-
-    for (const payoutId of payoutIds) {
-      const payout = await this.GetPayout(payoutId);
-
-      if (!payout) {
-        throw AppError.Missing(
-          ERRORS.PAYOUT_NOT_FOUND,
-          payoutId,
-          `Payout ${payoutId} not found`
-        );
-      }
-
-      // Verify payout is pending
-      if (payout.status !== 'pending') {
+    const payouts = await this.GetPayoutsOfPlatform(
+      payoutIds,
+      platformAccountId
+    );
+    for (const { id, status } of payouts) {
+      if (status !== 'pending') {
         throw AppError.From(
           ERRORS.INVALID_REQUEST,
-          `Payout ${payoutId} is not pending (status: ${payout.status})`
+          `Payout ${id} is not pending (status: ${status})`
         );
       }
-
-      // Verify payout belongs to a connected account of this platform
-      const payoutAccount = await this.accountModule.GetAccount(payout.account);
-      if (!payoutAccount) {
-        throw AppError.From(
-          ERRORS.INVALID_REQUEST,
-          `Account ${payout.account} not found for payout ${payoutId}`
-        );
-      }
-
-      const accountPlatformId = GetPlatformAccountId(payoutAccount);
-      if (accountPlatformId !== platformAccountId) {
-        throw AppError.From(
-          ERRORS.PERMISSION_DENIED,
-          `Payout ${payoutId} does not belong to your platform`
-        );
-      }
-
-      payouts.push(payout);
     }
 
-    // Build recipients list from payouts
-    const recipients: { destinationAddress: string; amountInCents: number }[] =
-      [];
-
-    for (const payout of payouts) {
-      const wallet = await this.externalWalletModule.GetExternalWallet(
-        IdOf(payout.destination)
-      );
-
-      if (!wallet) {
-        throw AppError.From(
-          ERRORS.INVALID_REQUEST,
-          `External wallet ${payout.destination} not found for payout ${payout.id}`
-        );
-      }
-
-      recipients.push({
-        destinationAddress: wallet.wallet_address,
-        amountInCents: payout.amount,
-      });
-    }
+    const recipients = await this.RecipientsOf(payouts);
 
     // Get the platform's wallet public key from ExternalWallet
     const platformWalletPublicKey = await this.GetPlatformWalletPublicKey(
@@ -561,25 +522,14 @@ export class PayoutModule {
     };
   }
 
-  /**
-   * Broadcast a signed batch payout transaction and update payout statuses.
-   *
-   * @param platformAccountId - The platform account ID (for verification)
-   * @param input - Object containing signed transaction and payout IDs
-   * @returns Broadcast result with updated payouts
-   */
-  async BroadcastPayoutsBatch(
-    platformAccountId: string,
-    input: BroadcastPayoutsBatchInput
-  ): Promise<PayoutBatchBroadcastResponse> {
-    const { signed_transaction, payouts: payoutIds } = input;
-
-    // Fetch and validate all payouts
+  /** Payouts by their IDs, each of them of an account of the platform. */
+  private async GetPayoutsOfPlatform(
+    payoutIds: string[],
+    platformAccountId: string
+  ): Promise<PayoutType[]> {
     const payouts: PayoutType[] = [];
-
     for (const payoutId of payoutIds) {
       const payout = await this.GetPayout(payoutId);
-
       if (!payout) {
         throw AppError.Missing(
           ERRORS.PAYOUT_NOT_FOUND,
@@ -588,102 +538,178 @@ export class PayoutModule {
         );
       }
 
-      // Accept legacy processing payouts as well as newly built pending payouts.
-      if (payout.status !== 'processing' && payout.status !== 'pending') {
-        throw AppError.From(
-          ERRORS.INVALID_REQUEST,
-          `Payout ${payoutId} is not ready for broadcast (status: ${payout.status})`
-        );
-      }
-
-      // Verify payout belongs to a connected account of this platform
-      const payoutAccount = await this.accountModule.GetAccount(payout.account);
-      if (!payoutAccount) {
+      const account = await this.accountModule.GetAccount(payout.account);
+      if (!account) {
         throw AppError.From(
           ERRORS.INVALID_REQUEST,
           `Account ${payout.account} not found for payout ${payoutId}`
         );
       }
-
-      const accountPlatformId = GetPlatformAccountId(payoutAccount);
-      if (accountPlatformId !== platformAccountId) {
+      if (GetPlatformAccountId(account) !== platformAccountId) {
         throw AppError.From(
           ERRORS.PERMISSION_DENIED,
           `Payout ${payoutId} does not belong to your platform`
         );
       }
-
       payouts.push(payout);
     }
+    return payouts;
+  }
 
-    // Mark payouts as in_transit before broadcasting. One that was
-    // cancelled, or sent by another request, since it was read stops the
-    // broadcast: its balance is no longer set aside for it.
-    await this.db.RunTransaction(async (session: ClientSession) => {
-      for (const payout of payouts) {
-        const moved = await this.MoveStatus(
-          payout.id,
-          ['pending', 'processing'],
-          { status: 'in_transit' },
-          session
+  /** The wallet each payout is sent to, and its amount. */
+  private async RecipientsOf(
+    payouts: PayoutType[]
+  ): Promise<TransferRecipient[]> {
+    const recipients: TransferRecipient[] = [];
+    for (const payout of payouts) {
+      const wallet = await this.externalWalletModule.GetExternalWallet(
+        IdOf(payout.destination)
+      );
+      if (!wallet) {
+        throw AppError.From(
+          ERRORS.INVALID_REQUEST,
+          `External wallet ${payout.destination} not found for payout ${payout.id}`
         );
-        if (!moved) {
-          throw AppError.From(
-            ERRORS.INVALID_REQUEST,
-            `Payout ${payout.id} is no longer ready for broadcast`
-          );
-        }
       }
-    });
+      recipients.push({
+        destinationAddress: wallet.wallet_address,
+        amountInCents: payout.amount,
+      });
+    }
+    return recipients;
+  }
 
-    // Broadcast the transaction
-    const result = await this.solana.BroadcastSignedTransaction(
-      signed_transaction
+  /**
+   * Sends the signed transaction of a batch of payouts, once it is seen to
+   * pay each of them and nobody else. They are paid when it lands. If it can
+   * no longer land they fail, and their amounts go back on the balances they
+   * came from. If the network does not say, they stay `in_transit`, and the
+   * same transaction can be broadcast again to settle them.
+   */
+  async BroadcastPayoutsBatch(
+    platformAccountId: string,
+    input: BroadcastPayoutsBatchInput
+  ): Promise<PayoutBatchBroadcastResponse> {
+    const { signed_transaction, payouts: payoutIds } = input;
+    const payouts = await this.GetPayoutsOfPlatform(
+      payoutIds,
+      platformAccountId
     );
 
-    // Update all payouts based on result
-    const updatedPayouts: PayoutType[] = [];
+    const signature = await this.solana.VerifySignedTransfers(
+      signed_transaction,
+      await this.GetPlatformWalletPublicKey(platformAccountId),
+      await this.RecipientsOf(payouts)
+    );
+    const sentBefore = await this.WasSentFor(signature, payoutIds);
+    if (!sentBefore) {
+      await this.MarkSent(payouts, platformAccountId, signature);
+    }
 
-    if (result.status === 'paid') {
-      // Success: mark all payouts as paid
-      for (const payout of payouts) {
+    const { status, failure_message } = await this.solana.SettleTransaction(
+      signed_transaction,
+      signature,
+      sentBefore
+    );
+    const viewer_url = SolanaExplorerUrl('tx', signature);
+
+    const updatedPayouts: PayoutType[] = [];
+    for (const payout of payouts) {
+      if (status === 'paid') {
         await this.MarkPayoutPaid(payout, {
           network: IsSimulatedSettlement() ? 'simulated' : 'solana',
-          blockchain_tx: result.signature,
+          blockchain_tx: signature,
           gas_fee: 0, // Fee was paid by platform, not deducted from payout
           gas_fee_currency: 'sol',
-          viewer_url: result.viewer_url,
+          viewer_url,
         });
-
-        const updatedPayout = await this.GetPayout(payout.id);
-        if (updatedPayout) {
-          updatedPayouts.push(updatedPayout);
-        }
-      }
-    } else {
-      // Failed: mark all payouts as failed and refund balances
-      for (const payout of payouts) {
+      } else if (status === 'failed') {
         await this.MarkPayoutFailed(
           payout,
           'blockchain_error',
-          result.failure_message || 'Transaction broadcast failed'
+          failure_message || 'Transaction broadcast failed'
         );
-
-        const updatedPayout = await this.GetPayout(payout.id);
-        if (updatedPayout) {
-          updatedPayouts.push(updatedPayout);
-        }
       }
+      updatedPayouts.push(
+        Present(await this.GetPayout(payout.id), 'The payout')
+      );
     }
 
     return {
       object: 'payout_batch_broadcast',
-      signature: result.signature,
-      status: result.status,
-      viewer_url: result.viewer_url,
+      signature,
+      status: status === 'unknown' ? 'in_transit' : status,
+      viewer_url,
       payouts: updatedPayouts,
-      failure_message: result.failure_message,
+      failure_message,
     };
+  }
+
+  /**
+   * Whether a transaction was sent before for these payouts. One that was
+   * sent for others is refused: it has paid them, and not these.
+   */
+  private async WasSentFor(
+    signature: string,
+    payoutIds: string[]
+  ): Promise<boolean> {
+    const sent = await this.db.Get<{ payouts: string[] }>(
+      SETTLED,
+      SentKey(signature)
+    );
+    if (!sent) {
+      return false;
+    }
+    if ([...sent.payouts].sort().join() !== [...payoutIds].sort().join()) {
+      throw SentForOthers();
+    }
+    return true;
+  }
+
+  /**
+   * Moves payouts to `in_transit` for the transaction that is about to be
+   * sent. They move together or not at all: one that was cancelled, or sent
+   * by another request, since it was read has no balance set aside for it. A
+   * transaction is taken for one batch only, so that it cannot settle two
+   * payouts it pays once.
+   */
+  private async MarkSent(
+    payouts: PayoutType[],
+    platformAccountId: string,
+    signature: string
+  ): Promise<void> {
+    await this.db
+      .RunTransaction(async (session: ClientSession) => {
+        for (const { id } of payouts) {
+          // A payout of an earlier version may be `processing`.
+          const moved = await this.MoveStatus(
+            id,
+            ['pending', 'processing'],
+            { status: 'in_transit' },
+            session
+          );
+          if (!moved) {
+            throw AppError.From(
+              ERRORS.INVALID_REQUEST,
+              `Payout ${id} is not ready for broadcast: it is no longer \`pending\`.`
+            );
+          }
+        }
+        await this.db.Insert(
+          SETTLED,
+          SentKey(signature),
+          {
+            object: 'settled_transaction',
+            settles: platformAccountId,
+            payouts: payouts.map(({ id }) => id),
+            created: Now(),
+          },
+          session
+        );
+      })
+      .catch((error) => {
+        throw IsDuplicateKey(error) ? SentForOthers() : error;
+      });
   }
 
   /**
@@ -718,7 +744,7 @@ export class PayoutModule {
       viewer_url: string;
     }
   ): Promise<void> {
-    await this.db.RunTransaction(async (session: ClientSession) => {
+    const moved = await this.db.RunTransaction(async (session) => {
       const updateData = {
         status: 'paid' as const,
         arrival_date: Now(),
@@ -744,7 +770,12 @@ export class PayoutModule {
           session
         );
       }
+      return moved;
     });
+    // Another request has settled it, and announced it.
+    if (!moved) {
+      return;
+    }
 
     // Emit payout.paid event
     if (this.eventService) {
@@ -780,12 +811,12 @@ export class PayoutModule {
     failureCode: PayoutFailureCode,
     failureMessage: string
   ): Promise<void> {
-    await this.db.RunTransaction(async (session: ClientSession) => {
+    const moved = await this.db.RunTransaction(async (session) => {
       // A payout is failed, and refunded, once: by the request that takes
-      // it out of a status in which its balance is still set aside.
+      // it out of the status in which its balance is still set aside.
       const moved = await this.MoveStatus(
         payout.id,
-        ['pending', 'processing', 'in_transit'],
+        ['in_transit'],
         {
           status: 'failed',
           failure_code: failureCode,
@@ -793,12 +824,14 @@ export class PayoutModule {
         },
         session
       );
-      if (!moved) {
-        return;
+      if (moved) {
+        await this.ReturnToBalance(payout, 'payout_failure', session);
       }
-
-      await this.ReturnToBalance(payout, 'payout_failure', session);
+      return moved;
     });
+    if (!moved) {
+      return;
+    }
 
     // Emit payout.failed event
     if (this.eventService) {

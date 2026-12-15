@@ -21,6 +21,7 @@ _NOTHING_PENDING = {
     "payouts": [],
     "total_amount": 0,
     "has_more": False,
+    "signed_transaction": "",
 }
 
 
@@ -29,10 +30,10 @@ def _pending(params: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     return {"status": "pending", "limit": limit}
 
 
-def _signed(built: Any, payouts: List[str], secret_key: str) -> Dict[str, Any]:
+def _signed(built: Any, payouts: List[str], signed: str) -> Dict[str, Any]:
     """The parameters to broadcast a batch with, once it is signed."""
     fields = {
-        "signed_transaction": sign_transaction(built.unsigned_transaction, secret_key),
+        "signed_transaction": signed,
         "payouts": payouts,
         "blockhash": getattr(built, "blockhash", None),
         "last_valid_block_height": getattr(built, "last_valid_block_height", None),
@@ -40,7 +41,7 @@ def _signed(built: Any, payouts: List[str], secret_key: str) -> Dict[str, Any]:
     return {name: value for name, value in fields.items() if value is not None}
 
 
-def _result(pending: Any, built: Any, sent: Any) -> ZonelessObject:
+def _result(pending: Any, built: Any, signed: str, sent: Any) -> ZonelessObject:
     fields = {
         "signature": sent.signature,
         "status": sent.status,
@@ -49,6 +50,7 @@ def _result(pending: Any, built: Any, sent: Any) -> ZonelessObject:
         "total_amount": built.total_amount,
         "has_more": pending.has_more,
         "failure_message": getattr(sent, "failure_message", None),
+        "signed_transaction": signed,
     }
     return ZonelessObject.construct_from(
         {name: value for name, value in fields.items() if value is not None}
@@ -74,15 +76,16 @@ class PayoutServiceHelpers:
         options: Optional[RequestOptions] = None,
     ) -> ZonelessObject:
         """
-        Pays up to ten pending payouts in one transaction: builds it, signs it and broadcasts it. `params` may give a lower `limit`. Returns an object with `signature`, `status`, `viewer_url`, `payouts`, `total_amount`, `has_more` and, if it failed, `failure_message`.
+        Pays up to ten pending payouts in one transaction: builds it, signs it and broadcasts it. `params` may give a lower `limit`. Returns an object with `signature`, `status`, `viewer_url`, `payouts`, `total_amount`, `has_more`, `signed_transaction` and, if it failed, `failure_message`. If the status is `in_transit`, give the `signed_transaction` to `broadcast` again.
         """
         pending = self.list(_pending(params), options)
         if pending.is_empty:
             return ZonelessObject.construct_from(_NOTHING_PENDING)
         payouts = [payout.id for payout in pending.data]
         built = self.build({"payouts": payouts}, options)
-        sent = self.broadcast(_signed(built, payouts, secret_key), options)
-        return _result(pending, built, sent)
+        signed = sign_transaction(built.unsigned_transaction, secret_key)
+        sent = self.broadcast(_signed(built, payouts, signed), options)
+        return _result(pending, built, signed, sent)
 
     async def process_batch_async(
         self: Any,
@@ -91,15 +94,16 @@ class PayoutServiceHelpers:
         options: Optional[RequestOptions] = None,
     ) -> ZonelessObject:
         """
-        Pays up to ten pending payouts in one transaction: builds it, signs it and broadcasts it. `params` may give a lower `limit`. Returns an object with `signature`, `status`, `viewer_url`, `payouts`, `total_amount`, `has_more` and, if it failed, `failure_message`.
+        Pays up to ten pending payouts in one transaction: builds it, signs it and broadcasts it. `params` may give a lower `limit`. Returns an object with `signature`, `status`, `viewer_url`, `payouts`, `total_amount`, `has_more`, `signed_transaction` and, if it failed, `failure_message`. If the status is `in_transit`, give the `signed_transaction` to `broadcast` again.
         """
         pending = await self.list_async(_pending(params), options)
         if pending.is_empty:
             return ZonelessObject.construct_from(_NOTHING_PENDING)
         payouts = [payout.id for payout in pending.data]
         built = await self.build_async({"payouts": payouts}, options)
-        sent = await self.broadcast_async(_signed(built, payouts, secret_key), options)
-        return _result(pending, built, sent)
+        signed = sign_transaction(built.unsigned_transaction, secret_key)
+        sent = await self.broadcast_async(_signed(built, payouts, signed), options)
+        return _result(pending, built, signed, sent)
 
     def process_all(
         self: Any,
