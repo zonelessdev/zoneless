@@ -12,6 +12,21 @@ The API, object shapes, webhook events, and dashboard flows should match Stripe.
 
 Prefer existing patterns in this repo over new ones. Do not add a dependency unless the work cannot be done with what is already here.
 
+## Decisions
+
+Do not stop to ask what Stripe's behaviour, this file or the code can settle. Do what Stripe does, and where you had to choose, choose, and say what you chose in the pull request.
+
+These are settled, for a platform that hosts itself and for one on Zoneless Cloud:
+
+- Money leaves a platform's wallet only in a transaction the platform has signed. Zoneless never holds a platform's funds, nor a key or an approval that could move them.
+- So where Stripe sends money at once, the API creates the object in the status Stripe has for one that is waiting, builds the transaction for the platform to sign, and takes it back signed to broadcast. Copy [payouts](apps/api/src/modules/Payout.ts), with a helper in each SDK that does the three in one call.
+- The amount is taken from the platform's balance when the object is created, and put back if it fails or is cancelled. It has succeeded only once the transaction on chain is seen to pay that amount to that wallet.
+- The platform pays the network fee, in SOL, and it is not taken from the amount.
+- Money that goes back to a customer goes to the wallet that paid.
+- Payments are in USDC on Solana. Do not add another token, network or currency.
+
+Ask before you change what an endpoint that exists answers to a request it accepts today, add a service someone has to run or pay for, or go against a rule above. Ask once, with what you would do, and carry on with what does not depend on the answer.
+
 ## Building a feature
 
 The page on [Stripe parity](https://docs.zoneless.com/stripe-parity) lists every feature of Stripe, how much of it Zoneless has, and a score. It is the list of what is left to build, and a feature is done when the page says so. Build one in this order; the sections below say how each step is done.
