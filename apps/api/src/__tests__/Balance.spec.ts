@@ -151,7 +151,7 @@ describe('BalanceModule', () => {
   describe('SyncBalance', () => {
     const WAITING = 3000;
 
-    function Holds(available: number) {
+    function Holds(available: number, waiting: 'Refunds' | 'Payouts') {
       mockDb.Find2Custom = jest
         .fn()
         .mockResolvedValue([
@@ -165,28 +165,47 @@ describe('BalanceModule', () => {
       ]);
       mockDb.Aggregate.mockImplementation(
         async (collection) =>
-          (collection === 'Refunds' ? [{ total: WAITING }] : []) as never
+          (collection === waiting ? [{ total: WAITING }] : []) as never
       );
     }
 
-    it('should leave out of the balance the refunds whose USDC is still in the wallet', async () => {
-      Holds(10000 - WAITING);
+    describe.each(['Refunds', 'Payouts'] as const)('with %s', (waiting) => {
+      it('should leave out of the balance those whose USDC is still in the wallet', async () => {
+        Holds(10000 - WAITING, waiting);
 
-      const details = await module.SyncBalance('acct_z_platform');
+        const details = await module.SyncBalance('acct_z_platform');
 
-      expect(details).toMatchObject({
-        platform_available: 10000 - WAITING,
-        refunds_waiting: WAITING,
+        expect(details).toMatchObject({
+          platform_available: 10000 - WAITING,
+          refunds_waiting: waiting === 'Refunds' ? WAITING : 0,
+          payouts_waiting: waiting === 'Payouts' ? WAITING : 0,
+        });
+        expect(mockDb.Update).not.toHaveBeenCalled();
       });
-      expect(mockDb.Update).not.toHaveBeenCalled();
+
+      it('should add a deposit and not those that wait', async () => {
+        Holds(5000 - WAITING, waiting);
+
+        expect(await module.SyncBalance('acct_z_platform')).toMatchObject({
+          platform_available: 10000 - WAITING,
+        });
+      });
     });
 
-    it('should add a deposit and not the refunds that wait', async () => {
-      Holds(5000 - WAITING);
+    it('should count the payouts that were sent and not confirmed', async () => {
+      Holds(10000 - WAITING, 'Payouts');
 
-      expect(await module.SyncBalance('acct_z_platform')).toMatchObject({
-        platform_available: 10000 - WAITING,
-      });
+      await module.SyncBalance('acct_z_platform');
+
+      expect(mockDb.Aggregate).toHaveBeenCalledWith('Payouts', [
+        {
+          $match: {
+            platform_account: 'acct_z_platform',
+            status: { $in: ['pending', 'processing', 'in_transit'] },
+          },
+        },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]);
     });
   });
 

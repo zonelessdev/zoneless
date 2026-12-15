@@ -21,6 +21,11 @@ export interface BalanceDetails {
    * has not been seen to leave the on-chain wallet (in cents).
    */
   refunds_waiting: number;
+  /**
+   * Total of the payouts that are off the balance of their account and whose
+   * USDC has not been seen to leave the on-chain wallet (in cents).
+   */
+  payouts_waiting: number;
   /** The wallet address these balances correspond to. */
   wallet_address: string;
 }
