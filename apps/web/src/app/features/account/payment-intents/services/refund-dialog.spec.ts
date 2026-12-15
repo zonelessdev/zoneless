@@ -3,7 +3,12 @@
 import { Injector, runInInjectionContext } from '@angular/core';
 import type { Charge, Refund } from '@zoneless/shared-types';
 import { SolanaWalletService } from '../../../../core';
-import { ConfigService, RefundService, TopupService } from '../../../../data';
+import {
+  BalanceService,
+  ConfigService,
+  RefundService,
+  TopupService,
+} from '../../../../data';
 import { RefundDialog } from './refund-dialog';
 
 describe('RefundDialog', () => {
@@ -27,7 +32,10 @@ describe('RefundDialog', () => {
     refunds: [{ ...refund, status }],
   });
 
-  function Build() {
+  function Build(simulated = true) {
+    const GetBalanceDetails = jest
+      .fn()
+      .mockResolvedValue({ wallet_sol: 0, wallet_address: 'w' });
     const api = {
       CreateRefund: jest.fn().mockResolvedValue(refund),
       GetRefund: jest.fn().mockResolvedValue(refund),
@@ -43,15 +51,21 @@ describe('RefundDialog', () => {
     const injector = Injector.create({
       providers: [
         { provide: RefundService, useValue: api },
+        { provide: BalanceService, useValue: { GetBalanceDetails } },
         {
           provide: SolanaWalletService,
-          useValue: { GetAddress: () => '' },
+          useValue: {
+            GetAddress: () => 'w',
+            SignUnsignedTransaction: async () => new Uint8Array(),
+            BytesToBase64: () => 'signed_tx',
+          },
         },
         {
           provide: ConfigService,
           useValue: {
             LoadConfig: jest.fn(),
-            IsSimulatedSettlement: () => true,
+            config: () => ({ livemode: false }),
+            IsSimulatedSettlement: () => simulated,
           },
         },
         {
@@ -64,7 +78,7 @@ describe('RefundDialog', () => {
       injector,
       () => new RefundDialog(changed)
     );
-    return { dialog, api, changed };
+    return { dialog, api, changed, GetBalanceDetails };
   }
 
   it('refunds all that is left unless another amount is entered', async () => {
@@ -109,6 +123,23 @@ describe('RefundDialog', () => {
       amount: 150,
       metadata: { note: 'Arrived late' },
     });
+  });
+
+  it('creates no refund until the wallet has the SOL to send it', async () => {
+    const { dialog, api, changed, GetBalanceDetails } = Build(false);
+
+    await dialog.Open(charge);
+    dialog.reason.set('duplicate');
+    await dialog.Confirm();
+    expect(dialog.error()).toContain('Send 0.01 SOL to w');
+    expect(dialog.open()).toBe(true);
+    expect(api.CreateRefund).not.toHaveBeenCalled();
+    expect(changed).not.toHaveBeenCalled();
+
+    GetBalanceDetails.mockResolvedValue({ wallet_sol: 0.01 });
+    await dialog.Confirm();
+    expect(api.CreateRefund).toHaveBeenCalledTimes(1);
+    expect(dialog.open()).toBe(false);
   });
 
   it('creates one refund however often sending it is tried', async () => {

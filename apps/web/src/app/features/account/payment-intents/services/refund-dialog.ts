@@ -1,6 +1,6 @@
 import { computed, inject, signal } from '@angular/core';
 import type { Charge, Refund, RefundReason } from '@zoneless/shared-types';
-import { RefundService } from '../../../../data';
+import { BalanceService, RefundService } from '../../../../data';
 import {
   CentsToDecimal,
   FormatMoney,
@@ -14,6 +14,9 @@ import { AmountLeft } from '../../util/payment-status';
 /** Why a person refunds a payment. `other` asks them to say why in a note. */
 export type RefundChoice = RefundReason | 'other' | '';
 
+/** The fee of a transaction, and the SOL that Solana has a wallet keep. */
+const MIN_WALLET_SOL = 0.0004;
+
 /**
  * The dialog that refunds a payment, or sends a refund that waits to be
  * signed. It creates the refund, has the platform sign its transaction, and
@@ -22,6 +25,7 @@ export type RefundChoice = RefundReason | 'other' | '';
  */
 export class RefundDialog {
   private readonly refundService = inject(RefundService);
+  private readonly balanceService = inject(BalanceService);
   private readonly charge = signal<Charge | null>(null);
   private createdHere = false;
 
@@ -136,6 +140,7 @@ export class RefundDialog {
   private async Create(): Promise<Refund> {
     const charge = this.charge();
     if (!charge) throw new Error('There is no payment to refund.');
+    await this.AssertCanPayFee();
     const reason = this.reason();
     const refund = await this.refundService.CreateRefund({
       charge: charge.id,
@@ -148,6 +153,21 @@ export class RefundDialog {
     this.createdHere = true;
     this.refund.set(refund);
     return refund;
+  }
+
+  /**
+   * Refuses to create a refund that the wallet has too little SOL to send,
+   * since creating it already tells the platform's webhooks of it.
+   */
+  private async AssertCanPayFee(): Promise<void> {
+    if (this.signer.simulated()) return;
+    const { wallet_sol, wallet_address } =
+      await this.balanceService.GetBalanceDetails();
+    if (wallet_sol < MIN_WALLET_SOL) {
+      throw new Error(
+        `Your platform's wallet has too little SOL to pay the network fee. Send 0.01 SOL to ${wallet_address}, then try again.`
+      );
+    }
   }
 
   /**
