@@ -484,6 +484,9 @@ export class Database {
         collection: collectionName.toLowerCase(),
         autoCreate: false,
         autoIndex: false,
+        // Mongoose gives a document an `id` of its own making, which would
+        // take the place of the one it is written with.
+        id: false,
       }
     );
 
