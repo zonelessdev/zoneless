@@ -40,6 +40,10 @@ const COLLECTIONS: Record<
     { id: 'po_z_seller', account: SELLER },
     { id: 'po_z_stranger', account: OTHER_SELLER },
   ],
+  Refunds: [
+    { id: 're_z_platform', platform_account: PLATFORM },
+    { id: 're_z_other', platform_account: OTHER_PLATFORM },
+  ],
   TopUps: [
     { id: 'tu_z_platform', account: PLATFORM },
     { id: 'tu_z_other', account: OTHER_PLATFORM },
@@ -148,6 +152,8 @@ describe('ReferenceExpansions', () => {
     const ids = [
       'po_z_seller',
       'po_z_stranger',
+      're_z_other',
+      're_z_platform',
       'tr_z_ours',
       'tr_z_theirs',
       'tu_z_platform',
@@ -158,10 +164,12 @@ describe('ReferenceExpansions', () => {
       'charge',
       'transfer',
       'payout',
+      'refund',
       'topup',
     ]);
     expect(await Loaded(field, PLATFORM, ids)).toEqual([
       'po_z_seller',
+      're_z_platform',
       'tr_z_ours',
       'tu_z_platform',
     ]);

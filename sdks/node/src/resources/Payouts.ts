@@ -1,8 +1,7 @@
-import { Keypair, Transaction } from '@solana/web3.js';
-import bs58 from 'bs58';
 import type { ProcessPendingResult } from '@zoneless/shared-types';
 import { Payouts as PayoutMethods } from '../generated/Payouts';
 import type { RequestExtraOptions } from '../HttpClient';
+import { SignTransaction } from '../SignTransaction';
 
 /**
  * The payout endpoints, with helpers that build, sign and broadcast a batch
@@ -76,7 +75,7 @@ export class Payouts extends PayoutMethods {
     );
 
     // Step 3: Sign the transaction locally
-    const signedTransaction = this.SignTransaction(
+    const signedTransaction = SignTransaction(
       buildResult.unsigned_transaction,
       secretKey
     );
@@ -175,28 +174,6 @@ export class Payouts extends PayoutMethods {
    * @see https://docs.zoneless.com/payouts/sign
    */
   sign(unsignedTransaction: string, secretKey: string): string {
-    return this.SignTransaction(unsignedTransaction, secretKey);
-  }
-
-  /**
-   * Sign a transaction locally using a Solana secret key.
-   *
-   * @param unsignedTransaction - Base64-encoded unsigned transaction
-   * @param secretKey - Solana secret key (base58 encoded)
-   * @returns Base64-encoded signed transaction
-   */
-  private SignTransaction(
-    unsignedTransaction: string,
-    secretKey: string
-  ): string {
-    if (unsignedTransaction === 'sim_tx') {
-      return unsignedTransaction;
-    }
-
-    const keypair = Keypair.fromSecretKey(bs58.decode(secretKey));
-    const txBuffer = Buffer.from(unsignedTransaction, 'base64');
-    const transaction = Transaction.from(txBuffer);
-    transaction.partialSign(keypair);
-    return transaction.serialize().toString('base64');
+    return SignTransaction(unsignedTransaction, secretKey);
   }
 }

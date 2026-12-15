@@ -69,11 +69,9 @@ export const REPORTS_MONEY_PRODUCT_AREA: ProductArea = {
         {
           id: 'money.stablecoin-payments.stablecoin-refunds',
           name: 'Stablecoin refunds',
-          status: 'missing',
-          needs: ['refunds'],
+          status: 'supported',
           description:
             'Refund all or part of a payment to the wallet that paid',
-          note: 'There are no refunds of any kind',
           docs: 'payments/stablecoin-payments',
         },
         {
@@ -166,7 +164,7 @@ export const REPORTS_MONEY_PRODUCT_AREA: ProductArea = {
           id: 'money.stablecoin-payments.deposit-mode-refunds',
           name: 'Deposit-mode refunds',
           status: 'missing',
-          needs: ['refunds', 'stablecoin-extras'],
+          needs: ['stablecoin-extras'],
           description:
             'Refund a deposit payment to the wallet the funds came from',
           docs: 'payments/deposit-mode-stablecoin-payments',
@@ -2341,7 +2339,7 @@ export const REPORTS_MONEY_PRODUCT_AREA: ProductArea = {
           id: 'money.global-payouts.reuse-a-customer-s-payment-method-for-payouts',
           name: "Reuse a customer's payment method for payouts",
           status: 'missing',
-          needs: ['stablecoin-extras', 'refunds'],
+          needs: ['stablecoin-extras'],
           description:
             'Pay a customer back to the payment method they paid with',
           note: "Payouts go only to a connected account's wallet, not to the wallet a customer paid from",

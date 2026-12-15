@@ -219,6 +219,31 @@ export async function Pay(
 }
 
 /**
+ * Refunds a payment, with the money on its way back. Stripe sends it when the
+ * refund is created. On the API a refund waits for the platform to sign its
+ * transaction, which its test mode takes unsigned.
+ */
+export async function Refund(
+  stripe: Stripe,
+  params: Stripe.RefundCreateParams
+): Promise<Stripe.Refund> {
+  const refund = await stripe.refunds.create(params);
+  if (AGAINST_STRIPE) {
+    return refund;
+  }
+  const refunds = [refund.id];
+  const built = await stripe.rawRequest('POST', '/v1/refunds/build', {
+    refunds,
+  });
+  await stripe.rawRequest('POST', '/v1/refunds/broadcast', {
+    refunds,
+    signed_transaction: (built as unknown as { unsigned_transaction: string })
+      .unsigned_transaction,
+  });
+  return stripe.refunds.retrieve(refund.id);
+}
+
+/**
  * Gives the platform a balance it can spend at once, of at least `amount`.
  * Stripe takes it from a test card whose funds do not wait to be available,
  * and keeps a fee, so the card is charged twice the amount. The API's test

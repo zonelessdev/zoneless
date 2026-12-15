@@ -286,17 +286,23 @@ export class BalanceModule {
     if (!wallet) return null;
 
     const settlement = GetSettlement();
-    const [walletUsdc, walletSol, platformBalance, connectedOwed] =
-      await Promise.all([
-        IsSimulatedSettlement()
-          ? Promise.resolve(0)
-          : settlement.GetUSDCBalance(wallet.wallet_address),
-        IsSimulatedSettlement()
-          ? Promise.resolve(0)
-          : settlement.GetSOLBalance(wallet.wallet_address),
-        this.GetBalance(platformAccountId),
-        this.GetConnectedAccountsOwed(platformAccountId),
-      ]);
+    const [
+      walletUsdc,
+      walletSol,
+      platformBalance,
+      connectedOwed,
+      refundsWaiting,
+    ] = await Promise.all([
+      IsSimulatedSettlement()
+        ? Promise.resolve(0)
+        : settlement.GetUSDCBalance(wallet.wallet_address),
+      IsSimulatedSettlement()
+        ? Promise.resolve(0)
+        : settlement.GetSOLBalance(wallet.wallet_address),
+      this.GetBalance(platformAccountId),
+      this.GetConnectedAccountsOwed(platformAccountId),
+      this.GetRefundsWaiting(platformAccountId),
+    ]);
 
     const available =
       platformBalance?.available?.find((b) => b.currency === 'usdc')?.amount ??
@@ -306,11 +312,14 @@ export class BalanceModule {
 
     return {
       object: 'balance_details',
-      wallet_usdc: IsSimulatedSettlement() ? available / 100 : walletUsdc,
+      wallet_usdc: IsSimulatedSettlement()
+        ? (available + refundsWaiting) / 100
+        : walletUsdc,
       wallet_sol: walletSol,
       connected_accounts_owed: connectedOwed,
       platform_available: available,
       platform_pending: pending,
+      refunds_waiting: refundsWaiting,
       wallet_address: wallet.wallet_address,
     };
   }
@@ -373,9 +382,28 @@ export class BalanceModule {
   }
 
   /**
+   * Sums the refunds of a platform that its balance has paid for, and whose
+   * USDC is still in its wallet or may be: those that wait to be signed, and
+   * those whose transaction has not been confirmed.
+   */
+  private async GetRefundsWaiting(platformAccountId: string): Promise<number> {
+    const [waiting] = await this.db.Aggregate<{ total: number }>('Refunds', [
+      {
+        $match: {
+          platform_account: platformAccountId,
+          status: { $in: ['requires_action', 'pending'] },
+        },
+      },
+      { $group: { _id: null, total: { $sum: '$amount' } } },
+    ]);
+    return waiting?.total ?? 0;
+  }
+
+  /**
    * Synchronises the platform's internal balance with the on-chain USDC wallet.
    * Adjusts the available balance so that:
-   *   platform_available = wallet_usdc_cents - connected_accounts_owed
+   *   platform_available =
+   *     wallet_usdc_cents - connected_accounts_owed - refunds_waiting
    *
    * Only adjusts if there is a discrepancy. Emits a balance.available event
    * when the balance has grown.
@@ -388,7 +416,10 @@ export class BalanceModule {
     if (!details) return null;
 
     const walletUsdcCents = Math.round(details.wallet_usdc * 100);
-    const expectedAvailable = walletUsdcCents - details.connected_accounts_owed;
+    const expectedAvailable =
+      walletUsdcCents -
+      details.connected_accounts_owed -
+      details.refunds_waiting;
 
     if (details.platform_available !== expectedAvailable) {
       const balance = await this.GetBalance(platformAccountId);

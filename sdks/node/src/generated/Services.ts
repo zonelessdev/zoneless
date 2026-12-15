@@ -17,6 +17,7 @@ import { PaymentLinks } from './PaymentLinks';
 import { Payouts } from '../resources/Payouts';
 import { Prices } from './Prices';
 import { Products } from './Products';
+import { Refunds } from '../resources/Refunds';
 import { SubscriptionItems } from './SubscriptionItems';
 import { Subscriptions } from './Subscriptions';
 import { TopUps } from './TopUps';
@@ -41,6 +42,7 @@ export abstract class Services {
   readonly payouts: Payouts;
   readonly prices: Prices;
   readonly products: Products;
+  readonly refunds: Refunds;
   readonly subscriptionItems: SubscriptionItems;
   readonly subscriptions: Subscriptions;
   readonly topups: TopUps;
@@ -65,6 +67,7 @@ export abstract class Services {
     this.payouts = new Payouts(client);
     this.prices = new Prices(client);
     this.products = new Products(client);
+    this.refunds = new Refunds(client);
     this.subscriptionItems = new SubscriptionItems(client);
     this.subscriptions = new Subscriptions(client);
     this.topups = new TopUps(client);

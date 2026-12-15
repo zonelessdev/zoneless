@@ -28,6 +28,7 @@ import { PersonModule } from './modules/Person';
 import { PriceModule } from './modules/Price';
 import { ProductModule } from './modules/Product';
 import { ReferenceExpansions } from './modules/ReferenceExpansions';
+import { RefundModule } from './modules/Refund';
 import { ReportingModule } from './modules/Reporting';
 import { SetupModule } from './modules/Setup';
 import { SubscriptionModule } from './modules/Subscription';
@@ -71,6 +72,14 @@ export const paymentIntentModule = new PaymentIntentModule(
   customerModule
 );
 export const chargeModule = new ChargeModule(db, eventService, customerModule);
+export const refundModule = new RefundModule(
+  db,
+  eventService,
+  chargeModule,
+  paymentIntentModule,
+  balanceModule,
+  externalWalletModule
+);
 export const references = new ReferenceExpansions(db, chargeModule);
 export const invoiceItemModule = new InvoiceItemModule(
   db,

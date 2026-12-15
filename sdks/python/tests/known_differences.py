@@ -15,6 +15,8 @@ ZONELESS_ONLY_METHODS = {
     ("billing", "run_for_platform"),
     ("payouts", "broadcast"),
     ("payouts", "build"),
+    ("refunds", "broadcast"),
+    ("refunds", "build"),
     ("topups", "check_deposits"),
 }
 
@@ -27,6 +29,8 @@ ZONELESS_ONLY = {
     "ExternalWallet",
     "PayoutBatchBroadcastResponse",
     "PayoutBatchBuildResponse",
+    "RefundBatchBroadcastResponse",
+    "RefundBatchBuildResponse",
 }
 
 # Extensions that share a name with a Stripe field of another shape. A
@@ -58,6 +62,8 @@ EXTRA_PARAMS: Dict[str, Set[str]] = {
         "signed_transaction",
     },
     "PayoutBuildParams": {"payouts"},
+    "RefundBroadcastParams": {"refunds", "signed_transaction"},
+    "RefundBuildParams": {"refunds"},
     **{
         f"{resource}{method}Params{options}{suffix}": keys
         for resource, options in (

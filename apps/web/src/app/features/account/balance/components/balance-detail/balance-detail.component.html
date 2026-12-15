@@ -72,6 +72,15 @@
       }}</span>
     </div>
 
+    @if (details.refunds_waiting > 0) {
+    <div class="panel-row">
+      <span class="panel-label">Refunds not sent yet</span>
+      <span class="panel-value balance-owed">{{
+        -details.refunds_waiting | money
+      }}</span>
+    </div>
+    }
+
     <div class="breakdown-divider"></div>
 
     <div class="panel-row">

@@ -72,6 +72,11 @@ export interface ApiOperation {
   response: OperationResponse;
   /** True for an endpoint Stripe does not have. */
   extension?: boolean;
+  /**
+   * The path of the endpoint the SDKs call for this, where Stripe keeps an
+   * older one beside it and its SDKs have no method for that.
+   */
+  alternativeTo?: string;
   /** False for a POST route that is mounted outside the idempotency middleware. */
   idempotent?: boolean;
   /** Whether the `Zoneless-Account` header is accepted, and if so whether it is required. */

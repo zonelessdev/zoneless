@@ -310,6 +310,32 @@
       "x-zoneless-object-name": "Product"
     },
     {
+      "name": "Refunds",
+      "description": "A Refund object sends all or part of a payment back to the wallet that paid it. You can refund a payment in parts, until its whole amount has been refunded.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/refunds"
+      },
+      "x-zoneless-object-name": "Refund",
+      "x-zoneless-notes": [
+        {
+          "variant": "warning",
+          "title": "Signing refunds:",
+          "text": "Creating a refund does not send it. The refund has the status `requires_action` until your platform wallet signs its transaction, with the [build](https://docs.zoneless.com/refunds/build) and [broadcast](https://docs.zoneless.com/refunds/broadcast) endpoints or with the SDK helpers that wrap them. You can cancel it until then. The Refund button on the page of a payment in the Platform Dashboard creates a refund and sends it."
+        },
+        {
+          "variant": "info",
+          "title": "Your balance:",
+          "text": "The amount leaves your available balance when you create the refund, and comes back if the refund fails or you cancel it. Your wallet pays the network fee in SOL, which is not taken from the amount."
+        },
+        {
+          "variant": "info",
+          "title": "Connected accounts:",
+          "text": "A refund is paid from the balance of your platform. It does not take back what you transferred to a connected account."
+        }
+      ]
+    },
+    {
       "name": "Subscription Items",
       "description": "Subscription items let a subscription hold more than one price. Each item pairs a price with a quantity, and the subscription bills for all of its items on the same cycle. Items are also added and changed through the `items` parameter when you create or update a subscription.",
       "externalDocs": {
@@ -3464,6 +3490,467 @@
           }
         },
         "x-zoneless-docs-url": "https://docs.zoneless.com/charges/retrieve"
+      }
+    },
+    "/v1/charges/{charge}/refund": {
+      "post": {
+        "operationId": "PostChargesChargeRefund",
+        "summary": "Refund a charge, and give the charge back",
+        "description": "Creates a refund of the charge and returns the charge. To get the refund itself, create it at `/v1/refunds`.",
+        "tags": ["Charges"],
+        "x-zoneless-alternative-to": "/v1/refunds",
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "A positive integer in cents representing how much of the payment to refund. It cannot be more than what is left to refund. Defaults to all that is left.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "description": "Why you refund the payment.",
+                    "x-enumDescriptions": {
+                      "duplicate": "The customer was charged twice.",
+                      "fraudulent": "The payment was fraudulent.",
+                      "requested_by_customer": "The customer asked for the refund."
+                    },
+                    "type": "string",
+                    "enum": ["duplicate", "fraudulent", "requested_by_customer"]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Charge` object, with the refund in its `refunds`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Charge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/create"
+      }
+    },
+    "/v1/charges/{charge}/refunds": {
+      "post": {
+        "operationId": "PostChargesChargeRefunds",
+        "summary": "Create a refund of a charge",
+        "description": "Refunds the charge, as a refund created at `/v1/refunds` does.",
+        "tags": ["Charges"],
+        "x-zoneless-alternative-to": "/v1/refunds",
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "A positive integer in cents representing how much of the payment to refund. It cannot be more than what is left to refund. Defaults to all that is left.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "description": "Why you refund the payment.",
+                    "x-enumDescriptions": {
+                      "duplicate": "The customer was charged twice.",
+                      "fraudulent": "The payment was fraudulent.",
+                      "requested_by_customer": "The customer asked for the refund."
+                    },
+                    "type": "string",
+                    "enum": ["duplicate", "fraudulent", "requested_by_customer"]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object, with the status `requires_action`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/create"
+      },
+      "get": {
+        "operationId": "GetChargesChargeRefunds",
+        "summary": "List the refunds of a charge",
+        "description": "Returns the refunds of the charge, the newest first.",
+        "tags": ["Charges"],
+        "x-zoneless-alternative-to": "/v1/refunds",
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that holds up to `limit` refunds of the charge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Refund"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/list"
+      }
+    },
+    "/v1/charges/{charge}/refunds/{refund}": {
+      "post": {
+        "operationId": "PostChargesChargeRefundsRefund",
+        "summary": "Update a refund of a charge",
+        "description": "Updates the `metadata` of a refund of the charge.",
+        "tags": ["Charges"],
+        "x-zoneless-alternative-to": "/v1/refunds/{refund}",
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refund",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object if the update succeeds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/update"
+      },
+      "get": {
+        "operationId": "GetChargesChargeRefundsRefund",
+        "summary": "Retrieve a refund of a charge",
+        "description": "Retrieves the details of a refund of the charge.",
+        "tags": ["Charges"],
+        "x-zoneless-alternative-to": "/v1/refunds/{refund}",
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refund",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object. Raises an error if it is not a refund of the charge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/retrieve"
       }
     },
     "/v1/checkout/sessions": {
@@ -19543,6 +20030,820 @@
         "x-zoneless-docs-url": "https://docs.zoneless.com/products/delete"
       }
     },
+    "/v1/refunds": {
+      "post": {
+        "operationId": "PostRefunds",
+        "summary": "Create a refund",
+        "description": "Refunds a payment that has succeeded, named by its charge or its PaymentIntent. Give an `amount` to refund part of it. You can do so more than once, until the whole payment has been refunded.\n\nThe refund goes to the wallet that paid.",
+        "tags": ["Refunds"],
+        "x-zoneless-notes": [
+          {
+            "variant": "warning",
+            "title": "Platform requirements:",
+            "text": "Your platform's available balance must cover the refund. To send it, your platform's wallet needs the USDC, and SOL for the network fee."
+          }
+        ],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/refunds/create"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "description": "A positive integer in cents representing how much of the payment to refund. It cannot be more than what is left to refund. Defaults to all that is left.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "charge": {
+                    "description": "The ID of the charge to refund.",
+                    "x-zoneless-required": "Required unless `payment_intent` is provided",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "payment_intent": {
+                    "description": "The ID of the PaymentIntent to refund.",
+                    "x-zoneless-required": "Required unless `charge` is provided",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "description": "Why you refund the payment.",
+                    "x-enumDescriptions": {
+                      "duplicate": "The customer was charged twice.",
+                      "fraudulent": "The payment was fraudulent.",
+                      "requested_by_customer": "The customer asked for the refund."
+                    },
+                    "type": "string",
+                    "enum": ["duplicate", "fraudulent", "requested_by_customer"]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "charge": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a",
+                "amount": 1800
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object, with the status `requires_action`. Send it with the [build](https://docs.zoneless.com/refunds/build) and [broadcast](https://docs.zoneless.com/refunds/broadcast) endpoints, or with the SDK helpers that call both.\n\nRaises an error if the payment has already been refunded in full, if the amount is more than what is left of it, or if your available balance does not cover it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/create"
+      },
+      "get": {
+        "operationId": "GetRefunds",
+        "summary": "List all refunds",
+        "description": "Returns a list of your refunds, the newest first. A charge also holds its 10 newest refunds in its `refunds` property.",
+        "tags": ["Refunds"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/refunds/list"
+        },
+        "parameters": [
+          {
+            "name": "charge",
+            "in": "query",
+            "required": false,
+            "description": "Only return refunds of the charge with this ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return refunds that were created during the given date interval.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 3
+          },
+          {
+            "name": "payment_intent",
+            "in": "query",
+            "required": false,
+            "description": "Only return refunds of the PaymentIntent with this ID.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only return refunds that have the given status.",
+            "schema": {
+              "x-zoneless-extension": true,
+              "type": "string",
+              "enum": [
+                "canceled",
+                "failed",
+                "pending",
+                "requires_action",
+                "succeeded"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that holds up to `limit` refunds, starting after the refund `starting_after`. If there are no more refunds, the array is empty. Raises an error if you give a charge or a PaymentIntent that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Refund"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/list"
+      }
+    },
+    "/v1/refunds/build": {
+      "post": {
+        "operationId": "PostRefundsBuild",
+        "summary": "Build a refund batch",
+        "description": "Builds the unsigned transaction that sends up to 10 refunds from your platform wallet to the wallets that paid. Each refund must have the status `requires_action`.",
+        "tags": ["Refunds"],
+        "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Zoneless extension:",
+            "text": "This endpoint is specific to Zoneless. Together, the build and broadcast endpoints let your platform sign refunds with its own wallet, so its secret key never leaves your servers."
+          },
+          {
+            "variant": "info",
+            "title": "Self-custodial signing:",
+            "text": "Sign the transaction with your platform's secret key on your own server, then send it with the [broadcast endpoint](https://docs.zoneless.com/refunds/broadcast). Do so within about a minute, after which Solana no longer accepts it. You can build another for the same refunds."
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refunds": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "The IDs of the refunds to send in one transaction, each with the status `requires_action`. Maximum 10 refunds per batch."
+                  }
+                },
+                "required": ["refunds"]
+              },
+              "example": {
+                "refunds": ["re_z_4Tq8NcVw2RyKjLmX", "re_z_4Tq9FhZs5UbGdWqE"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns a `refund_batch_build` object with the unsigned transaction, its estimated network fee, and the refunds it sends. Raises an error, and leaves the refunds as they are, if your platform wallet lacks the USDC for them or the SOL for the fee.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundBatchBuildResponse"
+                },
+                "example": {
+                  "object": "refund_batch_build",
+                  "unsigned_transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAMHpY...",
+                  "estimated_fee_lamports": 5000,
+                  "blockhash": "9fLw4XzQmT7sVbR2cYhKpN6gJdEuA8iW3tFoCxB5yMqP",
+                  "last_valid_block_height": 271904418,
+                  "refunds": [
+                    {
+                      "id": "re_z_4Tq8NcVw2RyKjLmX",
+                      "object": "refund",
+                      "amount": 1800,
+                      "balance_transaction": "txn_z_4Tq8NcVw2RyKpB6s",
+                      "charge": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a",
+                      "created": 1716321048,
+                      "currency": "usdc",
+                      "customer": "cus_z_NffrFeUfNV2Hib",
+                      "destination_details": {
+                        "type": "crypto",
+                        "crypto": {
+                          "reference": null,
+                          "wallet_address": "Gq7RtW2yZpXcVb9NmKjHfDsA4eL6uTiP3oYxC8vB5nM1"
+                        }
+                      },
+                      "failure_balance_transaction": null,
+                      "failure_reason": null,
+                      "metadata": {},
+                      "next_action": {
+                        "type": "sign_transaction"
+                      },
+                      "payment_intent": "pi_z_3NqR2xLkdIwHu7ix1aK8vL3d",
+                      "payment_method": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+                      "pending_reason": null,
+                      "reason": "requested_by_customer",
+                      "receipt_number": null,
+                      "source_transfer_reversal": null,
+                      "status": "requires_action",
+                      "transfer_reversal": null,
+                      "platform_account": "acct_z_Platform123abc"
+                    },
+                    {
+                      "id": "re_z_4Tq9FhZs5UbGdWqE",
+                      "object": "refund",
+                      "amount": 4200,
+                      "balance_transaction": "txn_z_4Tq9FhZs5UbGnC3v",
+                      "charge": "ch_z_3Np1VbTkdIwHu7ix6cW9sE5j",
+                      "created": 1716321048,
+                      "currency": "usdc",
+                      "customer": null,
+                      "destination_details": {
+                        "type": "crypto",
+                        "crypto": {
+                          "reference": null,
+                          "wallet_address": "Gq7RtW2yZpXcVb9NmKjHfDsA4eL6uTiP3oYxC8vB5nM1"
+                        }
+                      },
+                      "failure_balance_transaction": null,
+                      "failure_reason": null,
+                      "metadata": {},
+                      "next_action": {
+                        "type": "sign_transaction"
+                      },
+                      "payment_intent": "pi_z_3Np1VbTkdIwHu7ix4dX2rF8k",
+                      "payment_method": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+                      "pending_reason": null,
+                      "reason": null,
+                      "receipt_number": null,
+                      "source_transfer_reversal": null,
+                      "status": "requires_action",
+                      "transfer_reversal": null,
+                      "platform_account": "acct_z_Platform123abc"
+                    }
+                  ],
+                  "total_amount": 6000,
+                  "recipients_count": 2
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/build"
+      }
+    },
+    "/v1/refunds/broadcast": {
+      "post": {
+        "operationId": "PostRefundsBroadcast",
+        "summary": "Broadcast a refund batch",
+        "description": "Sends the signed transaction of a batch of refunds to the Solana network, and waits for it to be confirmed. The transaction must make the transfers it was built with. Otherwise the request is refused, and the refunds still wait to be signed.",
+        "tags": ["Refunds"],
+        "x-zoneless-extension": true,
+        "x-zoneless-notes": [
+          {
+            "variant": "info",
+            "title": "Zoneless extension:",
+            "text": "This endpoint is specific to Zoneless. Together, the build and broadcast endpoints let your platform sign refunds with its own wallet, so its secret key never leaves your servers."
+          },
+          {
+            "variant": "warning",
+            "title": "A refund that stays pending:",
+            "text": "If the network does not answer in time, the `status` is `pending`, and so is that of each refund. The transaction may still go through, so do not create another refund. Broadcast the same signed transaction again, with the same refunds, to find out what became of it."
+          },
+          {
+            "variant": "info",
+            "title": "Test mode:",
+            "text": "Simulated test mode takes the `unsigned_transaction` from the [build endpoint](https://docs.zoneless.com/refunds/build) as it is. Send `sim_tx_fail` in its place to test a refund that fails."
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refunds": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "The IDs of the refunds the transaction sends. Must match the refunds used in the build request."
+                  },
+                  "signed_transaction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The signed Solana transaction as a base64-encoded string. Sign the unsigned transaction from the build endpoint with your platform's wallet."
+                  }
+                },
+                "required": ["signed_transaction", "refunds"]
+              },
+              "example": {
+                "signed_transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAMHpY...",
+                "refunds": ["re_z_4Tq8NcVw2RyKjLmX", "re_z_4Tq9FhZs5UbGdWqE"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns a `refund_batch_broadcast` object with the signature of the transaction, its status, and the refunds. Each refund has the status `succeeded` once the transaction is confirmed. If the transaction failed, each has the status `failed` and its amount is back on your balance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundBatchBroadcastResponse"
+                },
+                "example": {
+                  "object": "refund_batch_broadcast",
+                  "signature": "3nVfYpQ8sLrXk2uTzWbC7mHdJ5aRgE9yNq4KvPx6MtSiB1oDwUjZc8hFeGrA7TkLmYp2XsQnVbJd5RuWz9CiHf4",
+                  "status": "succeeded",
+                  "viewer_url": "https://explorer.solana.com/tx/3nVfYpQ8sLrXk2uTzWbC7mHdJ5aRgE9yNq4KvPx6MtSiB1oDwUjZc8hFeGrA7TkLmYp2XsQnVbJd5RuWz9CiHf4",
+                  "refunds": [
+                    {
+                      "id": "re_z_4Tq8NcVw2RyKjLmX",
+                      "object": "refund",
+                      "amount": 1800,
+                      "balance_transaction": "txn_z_4Tq8NcVw2RyKpB6s",
+                      "charge": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a",
+                      "created": 1716321048,
+                      "currency": "usdc",
+                      "customer": "cus_z_NffrFeUfNV2Hib",
+                      "destination_details": {
+                        "type": "crypto",
+                        "crypto": {
+                          "reference": "3nVfYpQ8sLrXk2uTzWbC7mHdJ5aRgE9yNq4KvPx6MtSiB1oDwUjZc8hFeGrA7TkLmYp2XsQnVbJd5RuWz9CiHf4",
+                          "wallet_address": "Gq7RtW2yZpXcVb9NmKjHfDsA4eL6uTiP3oYxC8vB5nM1"
+                        }
+                      },
+                      "failure_balance_transaction": null,
+                      "failure_reason": null,
+                      "metadata": {},
+                      "next_action": null,
+                      "payment_intent": "pi_z_3NqR2xLkdIwHu7ix1aK8vL3d",
+                      "payment_method": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+                      "pending_reason": null,
+                      "reason": "requested_by_customer",
+                      "receipt_number": null,
+                      "source_transfer_reversal": null,
+                      "status": "succeeded",
+                      "transfer_reversal": null,
+                      "platform_account": "acct_z_Platform123abc"
+                    },
+                    {
+                      "id": "re_z_4Tq9FhZs5UbGdWqE",
+                      "object": "refund",
+                      "amount": 4200,
+                      "balance_transaction": "txn_z_4Tq9FhZs5UbGnC3v",
+                      "charge": "ch_z_3Np1VbTkdIwHu7ix6cW9sE5j",
+                      "created": 1716321048,
+                      "currency": "usdc",
+                      "customer": null,
+                      "destination_details": {
+                        "type": "crypto",
+                        "crypto": {
+                          "reference": "3nVfYpQ8sLrXk2uTzWbC7mHdJ5aRgE9yNq4KvPx6MtSiB1oDwUjZc8hFeGrA7TkLmYp2XsQnVbJd5RuWz9CiHf4",
+                          "wallet_address": "Gq7RtW2yZpXcVb9NmKjHfDsA4eL6uTiP3oYxC8vB5nM1"
+                        }
+                      },
+                      "failure_balance_transaction": null,
+                      "failure_reason": null,
+                      "metadata": {},
+                      "next_action": null,
+                      "payment_intent": "pi_z_3Np1VbTkdIwHu7ix4dX2rF8k",
+                      "payment_method": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+                      "pending_reason": null,
+                      "reason": null,
+                      "receipt_number": null,
+                      "source_transfer_reversal": null,
+                      "status": "succeeded",
+                      "transfer_reversal": null,
+                      "platform_account": "acct_z_Platform123abc"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/broadcast"
+      }
+    },
+    "/v1/refunds/{refund}": {
+      "post": {
+        "operationId": "PostRefundsRefund",
+        "summary": "Update a refund",
+        "description": "Updates the `metadata` of a refund. Nothing else of a refund can be changed.",
+        "tags": ["Refunds"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/refunds/update"
+        },
+        "parameters": [
+          {
+            "name": "refund",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "re_z_4Tq8NcVw2RyKjLmX"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "metadata": {
+                  "ticket": "7714"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object if the update succeeds. Raises an error if a parameter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/update"
+      },
+      "get": {
+        "operationId": "GetRefundsRefund",
+        "summary": "Retrieve a refund",
+        "description": "Retrieves the details of an existing refund.",
+        "tags": ["Refunds"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/refunds/retrieve"
+        },
+        "parameters": [
+          {
+            "name": "refund",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "re_z_4Tq8NcVw2RyKjLmX"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object if you give a valid ID. Raises an error otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/retrieve"
+      }
+    },
+    "/v1/refunds/{refund}/cancel": {
+      "post": {
+        "operationId": "PostRefundsRefundCancel",
+        "summary": "Cancel a refund",
+        "description": "Cancels a refund that has the status `requires_action`, and puts its amount back on your available balance. A refund that has been sent cannot be canceled.",
+        "tags": ["Refunds"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/refunds/cancel"
+        },
+        "parameters": [
+          {
+            "name": "refund",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "re_z_4Tq8NcVw2RyKjLmX"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Refund` object with the status `canceled`. Raises an error if the refund no longer waits to be signed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/refunds/cancel"
+      }
+    },
     "/v1/subscription_items": {
       "post": {
         "operationId": "PostSubscriptionItems",
@@ -26211,11 +27512,60 @@
         }
       }
     },
+    "charge.refund.updated": {
+      "post": {
+        "operationId": "WebhookChargeRefundUpdated",
+        "summary": "charge.refund.updated",
+        "description": "Occurs whenever a refund of a charge is updated, which includes when it succeeds, fails or is canceled.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["charge.refund.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Refund"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
     "charge.refunded": {
       "post": {
         "operationId": "WebhookChargeRefunded",
         "summary": "charge.refunded",
-        "description": "Occurs whenever a charge is refunded, including partial refunds.",
+        "description": "Occurs whenever a charge is refunded, including partial refunds. It is sent when the refund is created. Listen to `refund.updated` to know when the refund has succeeded.",
         "tags": ["Webhooks"],
         "parameters": [
           {
@@ -29201,6 +30551,153 @@
         }
       }
     },
+    "refund.created": {
+      "post": {
+        "operationId": "WebhookRefundCreated",
+        "summary": "refund.created",
+        "description": "Occurs whenever a refund is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["refund.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Refund"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "refund.failed": {
+      "post": {
+        "operationId": "WebhookRefundFailed",
+        "summary": "refund.failed",
+        "description": "Occurs whenever the transaction of a refund does not go through. The amount is back on your available balance.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["refund.failed"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Refund"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "refund.updated": {
+      "post": {
+        "operationId": "WebhookRefundUpdated",
+        "summary": "refund.updated",
+        "description": "Occurs whenever a refund is updated, which includes when it is sent, succeeds or is canceled.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["refund.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Refund"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
     "topup.created": {
       "post": {
         "operationId": "WebhookTopupCreated",
@@ -30878,7 +32375,7 @@
             "type": "string"
           },
           "source": {
-            "description": "The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp).",
+            "description": "The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, Refund, or TopUp).",
             "anyOf": [
               {
                 "type": "string"
@@ -30888,6 +32385,9 @@
               },
               {
                 "$ref": "#/components/schemas/Payout"
+              },
+              {
+                "$ref": "#/components/schemas/Refund"
               },
               {
                 "$ref": "#/components/schemas/TopUp"
@@ -30951,6 +32451,8 @@
               "payout": "Funds paid out to an external wallet.",
               "payout_cancel": "A payout was canceled.",
               "payout_failure": "A payout failed.",
+              "payment_refund": "A payment was refunded to the wallet that paid.",
+              "refund_failure": "A refund failed or was canceled, and its amount was put back.",
               "topup": "Funds added to the balance.",
               "topup_reversal": "A topup was reversed.",
               "application_fee": "Platform fee collected.",
@@ -31406,7 +32908,7 @@
             "type": "boolean"
           },
           "refunds": {
-            "description": "A list of refunds that have been applied to the charge.",
+            "description": "The refunds of the charge, the newest first.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ChargeRefundsList"
@@ -32174,206 +33676,6 @@
           "transaction_hash"
         ]
       },
-      "ChargeRefund": {
-        "description": "A Refund applied to a Charge.",
-        "title": "ChargeRefund",
-        "type": "object",
-        "properties": {
-          "id": {
-            "description": "Unique identifier for the refund.",
-            "type": "string"
-          },
-          "object": {
-            "description": "String representing the object's type. Always `refund`.",
-            "type": "string",
-            "enum": ["refund"]
-          },
-          "amount": {
-            "description": "Amount refunded, in the smallest currency unit.",
-            "type": "integer"
-          },
-          "balance_transaction": {
-            "description": "Balance transaction that describes the impact on your account balance.",
-            "type": ["string", "null"]
-          },
-          "charge": {
-            "description": "ID of the charge that's refunded.",
-            "type": ["string", "null"]
-          },
-          "created": {
-            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
-            "type": "integer",
-            "format": "unix-time"
-          },
-          "currency": {
-            "description": "Three-letter currency code, in lowercase. Typically `usdc`.",
-            "type": "string"
-          },
-          "description": {
-            "description": "An arbitrary string attached to the refund.",
-            "type": ["string", "null"]
-          },
-          "destination_details": {
-            "description": "Transaction-specific details for the refund.",
-            "type": ["object", "null"],
-            "properties": {
-              "type": {
-                "description": "The type of refund destination details. For Zoneless, this is typically `crypto`.",
-                "type": "string"
-              },
-              "crypto": {
-                "description": "Crypto-specific refund details.",
-                "type": ["object", "null"],
-                "properties": {
-                  "reference": {
-                    "description": "The blockchain transaction hash of the refund.",
-                    "type": ["string", "null"]
-                  }
-                },
-                "required": ["reference"]
-              }
-            },
-            "required": ["type"],
-            "additionalProperties": {}
-          },
-          "failure_balance_transaction": {
-            "description": "After the refund fails, this balance transaction describes the adjustment that reverses the initial balance transaction.",
-            "type": ["string", "null"]
-          },
-          "failure_reason": {
-            "description": "Reason for the refund failure, when available (for example, `insufficient_funds` or `declined`).",
-            "type": ["string", "null"],
-            "enum": [
-              "lost_or_stolen_card",
-              "expired_or_canceled_card",
-              "charge_for_pending_refund_disputed",
-              "insufficient_funds",
-              "declined",
-              "merchant_request",
-              "unknown",
-              null
-            ]
-          },
-          "instructions_email": {
-            "description": "Email address for refund instructions when native refund support is unavailable.",
-            "type": ["string", "null"]
-          },
-          "metadata": {
-            "description": "Set of key-value pairs attached to the refund.",
-            "type": ["object", "null"],
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "next_action": {
-            "description": "The next action required to complete the refund, when its status is `requires_action`.",
-            "type": ["object", "null"],
-            "properties": {
-              "type": {
-                "description": "The type of next action to perform.",
-                "type": "string"
-              },
-              "display_details": {
-                "description": "Details to display to the customer about the action.",
-                "type": ["object", "null"],
-                "properties": {
-                  "email_sent": {
-                    "description": "Details of the email sent to the customer.",
-                    "type": "object",
-                    "properties": {
-                      "email_sent_at": {
-                        "description": "The time the email was sent.",
-                        "type": "integer",
-                        "format": "unix-time"
-                      },
-                      "email_sent_to": {
-                        "description": "The email address the email was sent to.",
-                        "type": "string"
-                      }
-                    },
-                    "required": ["email_sent_at", "email_sent_to"]
-                  },
-                  "expires_at": {
-                    "description": "The time by which the customer must complete the action.",
-                    "type": "integer",
-                    "format": "unix-time"
-                  }
-                },
-                "required": ["email_sent", "expires_at"]
-              }
-            },
-            "required": ["type"],
-            "additionalProperties": {}
-          },
-          "payment_intent": {
-            "description": "ID of the PaymentIntent that's refunded.",
-            "type": ["string", "null"]
-          },
-          "pending_reason": {
-            "description": "Reason the refund is pending.",
-            "type": ["string", "null"],
-            "enum": ["processing", "insufficient_funds", "charge_pending", null]
-          },
-          "reason": {
-            "description": "Reason for the refund.",
-            "type": ["string", "null"],
-            "enum": [
-              "duplicate",
-              "fraudulent",
-              "requested_by_customer",
-              "expired_uncaptured_charge",
-              null
-            ]
-          },
-          "receipt_number": {
-            "description": "Transaction number that appears on email receipts for this refund.",
-            "type": ["string", "null"]
-          },
-          "source_transfer_reversal": {
-            "description": "ID of the transfer reversal associated with the refund, when the charge came from another account.",
-            "type": ["string", "null"]
-          },
-          "status": {
-            "description": "Status of the refund.",
-            "type": ["string", "null"],
-            "enum": [
-              "pending",
-              "requires_action",
-              "succeeded",
-              "failed",
-              "canceled",
-              null
-            ]
-          },
-          "transfer_reversal": {
-            "description": "ID of the transfer reversal created when the refund reverses the charge's destination transfer.",
-            "type": ["string", "null"]
-          }
-        },
-        "required": [
-          "id",
-          "object",
-          "amount",
-          "balance_transaction",
-          "charge",
-          "created",
-          "currency",
-          "description",
-          "destination_details",
-          "failure_balance_transaction",
-          "failure_reason",
-          "instructions_email",
-          "metadata",
-          "next_action",
-          "payment_intent",
-          "pending_reason",
-          "reason",
-          "receipt_number",
-          "source_transfer_reversal",
-          "status",
-          "transfer_reversal"
-        ]
-      },
       "ChargeRefundsList": {
         "description": "List of refunds embedded on a Charge.",
         "title": "ChargeRefundsList",
@@ -32385,10 +33687,10 @@
             "enum": ["list"]
           },
           "data": {
-            "description": "Details about each refund.",
+            "description": "The most recent refunds of the charge, the newest first, up to 10.",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ChargeRefund"
+              "$ref": "#/components/schemas/Refund"
             }
           },
           "has_more": {
@@ -35426,6 +36728,9 @@
                     "$ref": "#/components/schemas/Payout"
                   },
                   {
+                    "$ref": "#/components/schemas/Refund"
+                  },
+                  {
                     "$ref": "#/components/schemas/TopUp"
                   },
                   {
@@ -35514,6 +36819,7 @@
               "charge.expired",
               "charge.failed",
               "charge.pending",
+              "charge.refund.updated",
               "charge.refunded",
               "charge.succeeded",
               "charge.updated",
@@ -35575,6 +36881,9 @@
               "price.created",
               "price.updated",
               "price.deleted",
+              "refund.created",
+              "refund.failed",
+              "refund.updated",
               "topup.created",
               "topup.canceled",
               "topup.failed",
@@ -41701,6 +43010,366 @@
           }
         },
         "required": ["id", "object", "deleted"]
+      },
+      "Refund": {
+        "description": "Represents money on its way back to the wallet that paid a charge.",
+        "title": "Refund",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object. Zoneless refund IDs are prefixed with `re_z_`.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["refund"]
+          },
+          "amount": {
+            "description": "The amount of the refund, in cents.",
+            "type": "integer"
+          },
+          "balance_transaction": {
+            "description": "The balance transaction that took the amount of the refund off your balance.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "charge": {
+            "description": "The ID of the charge that is refunded.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Charge"
+              }
+            ]
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "integer",
+            "format": "unix-time"
+          },
+          "currency": {
+            "description": "Currency code, in lowercase. For Zoneless, this is `usdc`.",
+            "type": "string"
+          },
+          "customer": {
+            "description": "The ID of the customer whose payment is refunded, if the charge has one.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Customer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination_details": {
+            "description": "Where the refund is sent, and the transaction that sends it.",
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "The type of destination. For Zoneless, this is `crypto`.",
+                "type": "string",
+                "enum": ["crypto"]
+              },
+              "crypto": {
+                "description": "The details of a refund sent to a wallet.",
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "description": "The signature of the Solana transaction that sends the refund. It is `null` until you broadcast the transaction.",
+                    "type": ["string", "null"]
+                  },
+                  "wallet_address": {
+                    "description": "The address of the wallet the refund is sent to, which is the wallet that paid.",
+                    "type": "string",
+                    "x-zoneless-extension": true
+                  }
+                },
+                "required": ["reference", "wallet_address"]
+              }
+            },
+            "required": ["type", "crypto"]
+          },
+          "failure_balance_transaction": {
+            "description": "The balance transaction that put the amount back on your balance, after the refund failed or was canceled.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/BalanceTransaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure_reason": {
+            "description": "Why the refund did not reach the customer, if it failed or was canceled.",
+            "type": ["string", "null"],
+            "enum": ["declined", "merchant_request", null],
+            "x-enumDescriptions": {
+              "declined": "The transaction of the refund was not accepted on chain.",
+              "merchant_request": "You canceled the refund."
+            }
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "next_action": {
+            "description": "What you have to do for the refund to be sent, while its status is `requires_action`.",
+            "type": ["object", "null"],
+            "properties": {
+              "type": {
+                "description": "The type of action. For Zoneless, this is `sign_transaction`.",
+                "type": "string",
+                "enum": ["sign_transaction"]
+              }
+            },
+            "required": ["type"]
+          },
+          "payment_intent": {
+            "description": "The ID of the PaymentIntent that is refunded, if the charge has one.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_method": {
+            "description": "The ID of the payment method that paid the charge, if it has one.",
+            "type": ["string", "null"]
+          },
+          "pending_reason": {
+            "description": "Why the refund is `pending`.",
+            "type": ["string", "null"],
+            "enum": ["processing", null],
+            "x-enumDescriptions": {
+              "processing": "The transaction was sent and has not been confirmed yet."
+            }
+          },
+          "reason": {
+            "description": "Why the payment was refunded, if you gave a reason.",
+            "type": ["string", "null"],
+            "enum": ["duplicate", "fraudulent", "requested_by_customer", null],
+            "x-enumDescriptions": {
+              "duplicate": "The customer was charged twice.",
+              "fraudulent": "The payment was fraudulent.",
+              "requested_by_customer": "The customer asked for the refund."
+            }
+          },
+          "receipt_number": {
+            "description": "The number of the refund on the receipts that are emailed for it.",
+            "type": ["string", "null"]
+          },
+          "source_transfer_reversal": {
+            "description": "The transfer reversal that goes with the refund, if the charge came from another account.",
+            "type": ["string", "null"]
+          },
+          "status": {
+            "description": "The status of the refund.",
+            "type": "string",
+            "enum": [
+              "canceled",
+              "failed",
+              "pending",
+              "requires_action",
+              "succeeded"
+            ],
+            "x-enumDescriptions": {
+              "canceled": "You canceled the refund before you signed it.",
+              "failed": "The transaction did not go through, and the amount is back on your balance.",
+              "pending": "The transaction was sent and has not been confirmed yet.",
+              "requires_action": "The refund waits for you to sign its transaction.",
+              "succeeded": "The wallet that paid has the money back."
+            }
+          },
+          "transfer_reversal": {
+            "description": "The transfer reversal that goes with the refund, if it took a transfer back.",
+            "type": ["string", "null"]
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource.",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "amount",
+          "balance_transaction",
+          "charge",
+          "created",
+          "currency",
+          "customer",
+          "destination_details",
+          "failure_balance_transaction",
+          "failure_reason",
+          "metadata",
+          "next_action",
+          "payment_intent",
+          "payment_method",
+          "pending_reason",
+          "reason",
+          "receipt_number",
+          "source_transfer_reversal",
+          "status",
+          "transfer_reversal",
+          "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "re_z_4Tq8NcVw2RyKjLmX",
+            "object": "refund",
+            "amount": 1800,
+            "balance_transaction": "txn_z_4Tq8NcVw2RyKpB6s",
+            "charge": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a",
+            "created": 1716321048,
+            "currency": "usdc",
+            "customer": "cus_z_NffrFeUfNV2Hib",
+            "destination_details": {
+              "type": "crypto",
+              "crypto": {
+                "reference": "3nVfYpQ8sLrXk2uTzWbC7mHdJ5aRgE9yNq4KvPx6MtSiB1oDwUjZc8hFeGrA7TkLmYp2XsQnVbJd5RuWz9CiHf4",
+                "wallet_address": "Gq7RtW2yZpXcVb9NmKjHfDsA4eL6uTiP3oYxC8vB5nM1"
+              }
+            },
+            "failure_balance_transaction": null,
+            "failure_reason": null,
+            "metadata": {},
+            "next_action": null,
+            "payment_intent": "pi_z_3NqR2xLkdIwHu7ix1aK8vL3d",
+            "payment_method": "pm_z_1NqR2xLkdIwHu7ixWallet9",
+            "pending_reason": null,
+            "reason": "requested_by_customer",
+            "receipt_number": null,
+            "source_transfer_reversal": null,
+            "status": "succeeded",
+            "transfer_reversal": null,
+            "platform_account": "acct_z_Platform123abc"
+          }
+        ]
+      },
+      "RefundBatchBroadcastResponse": {
+        "description": "What the broadcast endpoint gives for a batch of refunds.",
+        "title": "RefundBatchBroadcastResponse",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "String representing the object's type.",
+            "type": "string",
+            "enum": ["refund_batch_broadcast"]
+          },
+          "signature": {
+            "description": "The signature of the transaction on Solana.",
+            "type": "string"
+          },
+          "status": {
+            "description": "What became of the transaction.",
+            "type": "string",
+            "enum": ["succeeded", "failed", "pending"],
+            "x-enumDescriptions": {
+              "succeeded": "The transaction was confirmed, and the refunds have succeeded.",
+              "failed": "The transaction did not go through, and the refunds have failed.",
+              "pending": "The network has not answered yet. Broadcast the same signed transaction again to find out."
+            }
+          },
+          "viewer_url": {
+            "description": "The URL of the transaction in Solana Explorer.",
+            "type": "string"
+          },
+          "refunds": {
+            "description": "The refunds, as they are after the broadcast.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Refund"
+            }
+          },
+          "failure_message": {
+            "description": "Why the transaction failed, if it did.",
+            "type": "string"
+          }
+        },
+        "required": ["object", "signature", "status", "viewer_url", "refunds"]
+      },
+      "RefundBatchBuildResponse": {
+        "description": "What the build endpoint gives for a batch of refunds: an unsigned transaction, ready to be signed by the platform's wallet.",
+        "title": "RefundBatchBuildResponse",
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "String representing the object's type.",
+            "type": "string",
+            "enum": ["refund_batch_build"]
+          },
+          "unsigned_transaction": {
+            "description": "The unsigned Solana transaction, as a base64-encoded string.",
+            "type": "string"
+          },
+          "estimated_fee_lamports": {
+            "description": "The network fee of the transaction, as estimated, in lamports. Your wallet pays it.",
+            "type": "integer"
+          },
+          "blockhash": {
+            "description": "The blockhash the transaction was built with.",
+            "type": "string"
+          },
+          "last_valid_block_height": {
+            "description": "The block height after which the transaction can no longer be sent.",
+            "type": "integer"
+          },
+          "refunds": {
+            "description": "The refunds the transaction sends.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Refund"
+            }
+          },
+          "total_amount": {
+            "description": "The total of the refunds, in cents.",
+            "type": "integer"
+          },
+          "recipients_count": {
+            "description": "The number of transfers in the transaction.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "object",
+          "unsigned_transaction",
+          "estimated_fee_lamports",
+          "blockhash",
+          "last_valid_block_height",
+          "refunds",
+          "total_amount",
+          "recipients_count"
+        ]
       },
       "Subscription": {
         "description": "Represents a customer's subscription to one or more recurring prices. Settled in USDC on Solana.",

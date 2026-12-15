@@ -19,6 +19,7 @@ import { PAYOUT_OPERATIONS } from './payouts';
 import { PERSON_OPERATIONS } from './persons';
 import { PRICE_OPERATIONS } from './prices';
 import { PRODUCT_OPERATIONS } from './products';
+import { REFUND_OPERATIONS } from './refunds';
 import { SUBSCRIPTION_ITEM_OPERATIONS } from './subscriptionItems';
 import { SUBSCRIPTION_OPERATIONS } from './subscriptions';
 import { TOPUP_OPERATIONS } from './topups';
@@ -61,6 +62,7 @@ export const OPERATIONS: ApiOperation[] = [
   ...PERSON_OPERATIONS,
   ...PRICE_OPERATIONS,
   ...PRODUCT_OPERATIONS,
+  ...REFUND_OPERATIONS,
   ...SUBSCRIPTION_ITEM_OPERATIONS,
   ...SUBSCRIPTION_OPERATIONS,
   ...TOPUP_OPERATIONS,

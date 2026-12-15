@@ -5,13 +5,17 @@ import {
   SendTransactionError,
   SystemProgram,
   Transaction,
+  TransactionInstruction,
 } from '@solana/web3.js';
 import {
   ACCOUNT_SIZE,
   AccountLayout,
   AccountState,
+  createTransferCheckedInstruction,
+  createTransferInstruction,
   TOKEN_PROGRAM_ID,
 } from '@solana/spl-token';
+import bs58 from 'bs58';
 import { Solana, ValidateSponsoredCheckoutTransaction } from './Solana';
 
 jest.mock('@solana/kit', () => ({}));
@@ -451,6 +455,277 @@ describe('Solana broadcast preflight retries', () => {
       failure_message: expect.stringContaining('insufficient funds'),
     });
     expect(sendRawTransaction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('A signed transaction, checked before it is sent', () => {
+  const platform = Keypair.generate();
+  const customer = Keypair.generate().publicKey.toBase58();
+  const other = Keypair.generate().publicKey.toBase58();
+  const solana = new Solana();
+  const refused = { statusCode: 400 };
+  /** What a wallet may add to a transaction it signs. */
+  const priorityFee = new TransactionInstruction({
+    programId: new PublicKey('ComputeBudget111111111111111111111111111111'),
+    keys: [],
+    data: Buffer.from([3, 0, 0, 0, 0, 0, 0, 0, 0]),
+  });
+
+  /** A transfer of USDC from the platform's wallet, as `build` writes it. */
+  async function Transfer(wallet: string, cents: number, checked = false) {
+    const [source, destination] = await Promise.all(
+      [platform.publicKey.toBase58(), wallet].map((owner) =>
+        solana.GetUSDCTokenAccount(owner)
+      )
+    );
+    return checked
+      ? createTransferCheckedInstruction(
+          source,
+          new PublicKey(solana.GetUSDCMintAddress()),
+          destination,
+          platform.publicKey,
+          cents * 10_000,
+          6
+        )
+      : createTransferInstruction(
+          source,
+          destination,
+          platform.publicKey,
+          cents * 10_000
+        );
+  }
+
+  function Unsigned(instructions: TransactionInstruction[]): Transaction {
+    return new Transaction({
+      feePayer: platform.publicKey,
+      recentBlockhash: Keypair.generate().publicKey.toBase58(),
+    }).add(...instructions);
+  }
+
+  function Signed(...instructions: TransactionInstruction[]): string {
+    const transaction = Unsigned(instructions);
+    transaction.sign(platform);
+    return transaction.serialize().toString('base64');
+  }
+
+  const Verify = (
+    signed: string,
+    recipients = [{ destinationAddress: customer, amountInCents: 1800 }]
+  ) =>
+    solana.VerifySignedTransfers(
+      signed,
+      platform.publicKey.toBase58(),
+      recipients
+    );
+
+  it('passes with the transfers it was built with, and gives its signature', async () => {
+    const signed = Signed(
+      await Transfer(customer, 1800),
+      await Transfer(other, 250)
+    );
+    const { signature } = Transaction.from(Buffer.from(signed, 'base64'));
+
+    expect(
+      await Verify(signed, [
+        { destinationAddress: other, amountInCents: 250 },
+        { destinationAddress: customer, amountInCents: 1800 },
+      ])
+    ).toBe(bs58.encode(signature as Buffer));
+  });
+
+  it('passes with an instruction a wallet added that moves no USDC', async () => {
+    const signed = Signed(priorityFee, await Transfer(customer, 1800));
+
+    await expect(Verify(signed)).resolves.toEqual(expect.any(String));
+  });
+
+  it.each([
+    ['pays less', () => [Transfer(customer, 1799)]],
+    ['pays another wallet', () => [Transfer(other, 1800)]],
+    ['pays nobody', () => [priorityFee]],
+    [
+      'pays another wallet as well',
+      () => [Transfer(customer, 1800), Transfer(other, 1, true)],
+    ],
+    [
+      'pays the customer twice',
+      () => [Transfer(customer, 1800), Transfer(customer, 1800)],
+    ],
+  ])('is refused when it %s', async (_title, Transfers) => {
+    const signed = Signed(...(await Promise.all(Transfers())));
+
+    await expect(Verify(signed)).rejects.toMatchObject(refused);
+  });
+
+  it('is refused when two refunds are paid by one transfer', async () => {
+    const refund = { destinationAddress: customer, amountInCents: 1800 };
+
+    await expect(
+      Verify(Signed(await Transfer(customer, 1800)), [refund, refund])
+    ).rejects.toMatchObject(refused);
+  });
+
+  it('is refused when it is not signed', async () => {
+    const transaction = Unsigned([await Transfer(customer, 1800)]);
+
+    await expect(
+      Verify(SerializePartiallySignedTransaction(transaction))
+    ).rejects.toMatchObject(refused);
+  });
+
+  it('is refused when it would never expire', async () => {
+    const signed = Signed(
+      SystemProgram.nonceAdvance({
+        noncePubkey: Keypair.generate().publicKey,
+        authorizedPubkey: platform.publicKey,
+      }),
+      await Transfer(customer, 1800)
+    );
+
+    await expect(Verify(signed)).rejects.toMatchObject(refused);
+  });
+
+  it('is refused when it cannot be read', async () => {
+    await expect(Verify('sim_tx')).rejects.toMatchObject(refused);
+  });
+});
+
+describe('A transaction that is sent to be settled', () => {
+  const LANDED = { value: [{ err: null, confirmationStatus: 'confirmed' }] };
+  const SENT_AT = 1000;
+
+  /** What becomes of a transaction, given how the node answers. */
+  async function Settle(
+    sendRawTransaction: jest.Mock,
+    {
+      statuses = { value: [null] } as object | Error,
+      finalized = SENT_AT as number | Error,
+      sentBefore = false,
+    }
+  ) {
+    const solana = new Solana();
+    const Answer = async <T>(answer: T | Error) => {
+      if (answer instanceof Error) {
+        throw answer;
+      }
+      return answer;
+    };
+    Object.assign(solana.connection, {
+      sendRawTransaction,
+      getSignatureStatuses: jest.fn(() => Answer(statuses)),
+      getBlockHeight: jest.fn((commitment: string) =>
+        Answer(commitment === 'finalized' ? finalized : SENT_AT)
+      ),
+    });
+    const settled = solana.SettleTransaction(
+      'c2lnbmVk',
+      'sig_refund',
+      sentBefore
+    );
+    await jest.runAllTimersAsync();
+    return (await settled).status;
+  }
+
+  const Sends = () => jest.fn().mockResolvedValue('sig_refund');
+  const Rejects = (transactionMessage: string, logs = ['Program log: ran']) =>
+    jest.fn().mockRejectedValue(
+      new SendTransactionError({
+        action: 'simulate',
+        signature: '',
+        transactionMessage,
+        logs,
+      })
+    );
+  const Unreachable = () => jest.fn().mockRejectedValue(new Error('timeout'));
+  const EXPIRED = SENT_AT + 151;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('is paid when it lands', async () => {
+    expect(await Settle(Sends(), { statuses: LANDED })).toBe('paid');
+  });
+
+  it('has failed when the node rejects it', async () => {
+    expect(await Settle(Rejects('insufficient funds'), {})).toBe('failed');
+  });
+
+  it('is paid when the wallet sent it by itself, and the node rejects it as too old', async () => {
+    expect(
+      await Settle(Rejects('Blockhash not found', []), { statuses: LANDED })
+    ).toBe('paid');
+  });
+
+  it('is unknown when the node rejects it and cannot say whether it landed', async () => {
+    expect(
+      await Settle(Rejects('insufficient funds'), {
+        statuses: new Error('timeout'),
+      })
+    ).toBe('unknown');
+  });
+
+  it('is unknown when the node gives an error that is not of the transaction', async () => {
+    const send = jest.fn().mockRejectedValue(
+      new SendTransactionError({
+        action: 'simulate',
+        signature: '',
+        transactionMessage: 'Internal error',
+      })
+    );
+
+    expect(await Settle(send, {})).toBe('unknown');
+  });
+
+  it('has failed when it expires', async () => {
+    expect(await Settle(Sends(), { finalized: EXPIRED })).toBe('failed');
+  });
+
+  it('is unknown, and has not failed, when nothing is heard of it', async () => {
+    expect(await Settle(Sends(), {})).toBe('unknown');
+  });
+
+  it('is unknown when the node cannot be reached', async () => {
+    const down = new Error('timeout');
+
+    expect(
+      await Settle(Unreachable(), { statuses: down, finalized: down })
+    ).toBe('unknown');
+  });
+
+  it('is paid when it lands though the node did not answer the request that sent it', async () => {
+    expect(await Settle(Unreachable(), { statuses: LANDED })).toBe('paid');
+  });
+
+  it('is paid when the node says it has landed already', async () => {
+    expect(
+      await Settle(Rejects('This transaction has already been processed'), {
+        statuses: LANDED,
+      })
+    ).toBe('paid');
+  });
+
+  it('is paid when it is sent again after it landed, and the node rejects it as too old', async () => {
+    expect(
+      await Settle(Rejects('Blockhash not found'), {
+        statuses: LANDED,
+        sentBefore: true,
+      })
+    ).toBe('paid');
+  });
+
+  it('has failed when it is sent again and expires', async () => {
+    expect(
+      await Settle(Rejects('Blockhash not found'), {
+        finalized: EXPIRED,
+        sentBefore: true,
+      })
+    ).toBe('failed');
   });
 });
 

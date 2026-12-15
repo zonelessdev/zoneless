@@ -11,6 +11,8 @@ import {
   clusterApiUrl,
   Cluster,
   PublicKey,
+  SystemInstruction,
+  SystemProgram,
   Transaction,
   TransactionInstruction,
   ParsedTransactionWithMeta,
@@ -23,7 +25,10 @@ import {
   createTransferInstruction,
   createTransferCheckedInstruction,
   createAssociatedTokenAccountIdempotentInstruction,
+  decodeTransferCheckedInstruction,
+  decodeTransferInstruction,
   unpackAccount,
+  TokenInstruction,
   TOKEN_PROGRAM_ID,
 } from '@solana/spl-token';
 import { createHash } from 'crypto';
@@ -149,6 +154,56 @@ export interface UnsignedSolanaTransaction {
 export interface TransferRecipient {
   destinationAddress: string;
   amountInCents: number;
+}
+
+/** What became of a transaction that was sent to the network. */
+export interface SettledTransaction {
+  /**
+   * `unknown` when the network did not say. The transaction may still land,
+   * so what it pays for has neither been paid nor failed.
+   */
+  status: 'paid' | 'failed' | 'unknown';
+  failure_message?: string;
+}
+
+/** A wait for a transaction: it landed, it never will, or nobody can say yet. */
+interface Confirmation {
+  ok: boolean;
+  unknown?: boolean;
+  failure_message?: string;
+}
+
+/** The transfer of tokens an instruction makes, or null when it makes none. */
+function TokenTransfer(
+  instruction: TransactionInstruction
+): { source: PublicKey; destination: PublicKey; amount: bigint } | null {
+  if (!instruction.programId.equals(TOKEN_PROGRAM_ID)) {
+    return null;
+  }
+  const decoded =
+    instruction.data[0] === TokenInstruction.TransferChecked
+      ? decodeTransferCheckedInstruction(instruction)
+      : instruction.data[0] === TokenInstruction.Transfer
+      ? decodeTransferInstruction(instruction)
+      : null;
+  return (
+    decoded && {
+      source: decoded.keys.source.pubkey,
+      destination: decoded.keys.destination.pubkey,
+      amount: decoded.data.amount,
+    }
+  );
+}
+
+/**
+ * Whether a transaction holds a nonce in place of a recent blockhash. Such a
+ * transaction never expires, so it could never be said to have failed.
+ */
+function NeverExpires({ instructions: [first] }: Transaction): boolean {
+  return (
+    first?.programId.equals(SystemProgram.programId) === true &&
+    SystemInstruction.decodeInstructionType(first) === 'AdvanceNonceAccount'
+  );
 }
 
 /** Represents an incoming USDC deposit detected on-chain */
@@ -292,11 +347,13 @@ export class Solana {
    *
    * @param senderPublicKey - The sender's public key (for fee payer and token account)
    * @param recipients - Array of recipients with destination addresses and amounts
+   * @param purpose - What the transfers are, for the error when they cannot be made
    * @returns Object containing the unsigned transaction (base64), fee estimate, and blockhash
    */
   async BuildBatchPayoutTransaction(
     senderPublicKey: string,
-    recipients: TransferRecipient[]
+    recipients: TransferRecipient[],
+    purpose: 'payout' | 'refund' = 'payout'
   ): Promise<{
     unsigned_transaction: string;
     estimated_fee_lamports: number;
@@ -345,7 +402,7 @@ export class Solana {
     if (recipients.some((r) => r.destinationAddress === senderPublicKey)) {
       throw AppError.From(
         ERRORS.INVALID_REQUEST,
-        `The payout destination is the platform wallet ${senderPublicKey} itself. Choose a different destination wallet.`
+        `The ${purpose} destination is the platform wallet ${senderPublicKey} itself. Choose a different destination wallet.`
       );
     }
 
@@ -368,7 +425,9 @@ export class Solana {
         ERRORS.BALANCE_INSUFFICIENT,
         `Platform wallet ${senderPublicKey} holds ${FormatUsdc(
           senderUsdc
-        )} USDC, but this payout needs ${(totalAmount / 100).toFixed(2)} USDC.`
+        )} USDC, but this ${purpose} needs ${(totalAmount / 100).toFixed(
+          2
+        )} USDC.`
       );
     }
 
@@ -524,6 +583,116 @@ export class Solana {
   }
 
   /**
+   * Checks a signed transaction before it is sent: that it carries every
+   * signature it needs, and that the USDC it takes from the sender's wallet
+   * goes to the recipients and to nobody else, each amount in a transfer of
+   * its own. A wallet may have added instructions that move no USDC. Since a
+   * transaction lands whole or not at all, one that passes has paid them all
+   * once it lands.
+   *
+   * @returns The signature of the transaction, which it has before it is sent
+   */
+  async VerifySignedTransfers(
+    signedTransaction: string,
+    senderPublicKey: string,
+    recipients: TransferRecipient[]
+  ): Promise<string> {
+    const Refuse = (message: string) =>
+      AppError.From(ERRORS.INVALID_REQUEST, message);
+
+    let transaction: Transaction;
+    let sent: string[];
+    const source = await this.GetUSDCTokenAccount(senderPublicKey);
+    try {
+      transaction = Transaction.from(Buffer.from(signedTransaction, 'base64'));
+      sent = transaction.instructions
+        .map(TokenTransfer)
+        .filter((transfer) => transfer?.source.equals(source))
+        .map((transfer) => `${transfer?.destination}:${transfer?.amount}`);
+    } catch {
+      throw Refuse('The signed transaction could not be read.');
+    }
+
+    if (!transaction.signature || !transaction.verifySignatures()) {
+      throw Refuse(
+        'The transaction is not signed by every wallet that has to sign it.'
+      );
+    }
+    if (NeverExpires(transaction)) {
+      throw Refuse('The transaction must have a recent blockhash.');
+    }
+
+    const expected = await Promise.all(
+      recipients.map(
+        async ({ destinationAddress, amountInCents }) =>
+          `${await this.GetUSDCTokenAccount(destinationAddress)}:${
+            amountInCents * 10_000
+          }`
+      )
+    );
+    if (sent.sort().join() !== expected.sort().join()) {
+      throw Refuse(
+        'The transfers in the signed transaction are not the ones it was built with. Build it again and sign it as it is.'
+      );
+    }
+
+    return bs58.encode(transaction.signature);
+  }
+
+  /**
+   * Sends a transaction that `VerifySignedTransfers` gave the signature of,
+   * and waits to see it land. It has failed only when it can no longer land.
+   *
+   * @param sentBefore - Whether it may have been sent by an earlier request
+   */
+  async SettleTransaction(
+    signedTransaction: string,
+    signature: string,
+    sentBefore: boolean
+  ): Promise<SettledTransaction> {
+    try {
+      await this.SendRawTransaction(Buffer.from(signedTransaction, 'base64'));
+    } catch (error) {
+      // Preflight gives logs, if only an empty list, and a node does not pass
+      // on what it rejects there. One that gives another error, or no answer,
+      // may have, and so may an earlier request.
+      const rejected =
+        !sentBefore &&
+        error instanceof SendTransactionError &&
+        Array.isArray(error.transactionError.logs) &&
+        !error.message.includes('already been processed');
+      if (rejected && !(await this.MayHaveLanded(signature))) {
+        return {
+          status: 'failed',
+          failure_message: `Broadcast failed: ${error.message}`,
+        };
+      }
+    }
+
+    const { ok, unknown, failure_message } =
+      await this.WaitForSignatureConfirmation(
+        signature,
+        await this.ExpiryHeight()
+      );
+    return {
+      status: ok ? 'paid' : unknown ? 'unknown' : 'failed',
+      failure_message,
+    };
+  }
+
+  /**
+   * Whether a transaction that a node rejected had landed all the same, as one
+   * does that the wallet sent by itself. True when the network does not say.
+   */
+  private async MayHaveLanded(signature: string): Promise<boolean> {
+    try {
+      return (await this.SignatureOutcome(signature)) !== null;
+    } catch {
+      return true;
+    }
+  }
+
+  /**
    * Send a signed transaction, resending it when preflight rejects it before
    * any program ran (no logs). RPC pools can serve the blockhash and the
    * simulation from different nodes, so a node that is behind reports a fresh
@@ -605,7 +774,7 @@ export class Solana {
   private async WaitForSignatureConfirmation(
     signature: string,
     expiryHeight?: number
-  ): Promise<{ ok: boolean; failure_message?: string }> {
+  ): Promise<Confirmation> {
     const attempts =
       expiryHeight === undefined ? CONFIRM_MAX_ATTEMPTS : EXPIRY_MAX_ATTEMPTS;
     for (let attempt = 0; attempt < attempts; attempt++) {
@@ -638,6 +807,7 @@ export class Solana {
     }
     return {
       ok: false,
+      unknown: true,
       failure_message: 'Transaction confirmation timed out',
     };
   }

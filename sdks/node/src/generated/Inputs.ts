@@ -11,7 +11,14 @@ export type BroadcastPayoutsBatchInput = {
   last_valid_block_height?: number | undefined;
 };
 
+export type BroadcastRefundsBatchInput = {
+  signed_transaction: string;
+  refunds: string[];
+};
+
 export type BuildPayoutsBatchInput = { payouts: string[] };
+
+export type BuildRefundsBatchInput = { refunds: string[] };
 
 export type CancelPaymentIntentInput = {
   cancellation_reason?:
@@ -1535,6 +1542,15 @@ export type CreateProductInput = {
   expand?: string[] | undefined;
 };
 
+export type CreateRefundInput = {
+  expand?: string[] | undefined;
+  amount?: number | undefined;
+  charge?: string | undefined;
+  payment_intent?: string | undefined;
+  reason?: 'fraudulent' | 'duplicate' | 'requested_by_customer' | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
+};
+
 export type CreateSubscriptionInput = {
   items: {
     billing_thresholds?: '' | { usage_gte: number } | undefined;
@@ -2103,11 +2119,11 @@ export type ListPaymentIntentsInput = {
   status?:
     | 'processing'
     | 'canceled'
-    | 'succeeded'
     | 'requires_action'
     | 'requires_capture'
     | 'requires_confirmation'
     | 'requires_payment_method'
+    | 'succeeded'
     | 'incomplete'
     | undefined;
   expand?: string[] | undefined;
@@ -2226,6 +2242,31 @@ export type ListProductsInput = {
   expand?: string[] | undefined;
 };
 
+export type ListRefundsInput = {
+  expand?: string[] | undefined;
+  charge?: string | undefined;
+  payment_intent?: string | undefined;
+  status?:
+    | 'pending'
+    | 'failed'
+    | 'canceled'
+    | 'requires_action'
+    | 'succeeded'
+    | undefined;
+  created?:
+    | number
+    | {
+        gt?: number | undefined;
+        gte?: number | undefined;
+        lt?: number | undefined;
+        lte?: number | undefined;
+      }
+    | undefined;
+  ending_before?: string | undefined;
+  limit?: number | undefined;
+  starting_after?: string | undefined;
+};
+
 export type ListSubscriptionItemsInput = {
   subscription: string;
   ending_before?: string | undefined;
@@ -2292,8 +2333,8 @@ export type ListTopUpsInput = {
     | 'pending'
     | 'failed'
     | 'canceled'
-    | 'reversed'
     | 'succeeded'
+    | 'reversed'
     | undefined;
   amount?:
     | number
@@ -3396,6 +3437,11 @@ export type UpdateProductInput = {
   unit_label?: string | null | undefined;
   url?: string | null | undefined;
   expand?: string[] | undefined;
+};
+
+export type UpdateRefundInput = {
+  expand?: string[] | undefined;
+  metadata?: Record<string, string | null> | null | undefined;
 };
 
 export type UpdateSubscriptionInput = {

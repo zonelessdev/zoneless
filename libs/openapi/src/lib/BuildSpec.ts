@@ -256,6 +256,9 @@ function BuildOperation(
     description: operation.description,
     tags: [operation.tag],
     ...(operation.extension && { 'x-zoneless-extension': true }),
+    ...(operation.alternativeTo && {
+      'x-zoneless-alternative-to': operation.alternativeTo,
+    }),
     ...(operation.notes && { 'x-zoneless-notes': operation.notes }),
     ...(operation.moreExamples && {
       'x-zoneless-examples': operation.moreExamples,

@@ -24,6 +24,7 @@ namespace Zoneless\Service;
  * @property PayoutService $payouts
  * @property PriceService $prices
  * @property ProductService $products
+ * @property RefundService $refunds
  * @property SubscriptionItemService $subscriptionItems
  * @property SubscriptionService $subscriptions
  * @property TopupService $topups
@@ -50,6 +51,7 @@ class CoreServiceFactory extends AbstractServiceFactory
         'payouts' => PayoutService::class,
         'prices' => PriceService::class,
         'products' => ProductService::class,
+        'refunds' => RefundService::class,
         'subscriptionItems' => SubscriptionItemService::class,
         'subscriptions' => SubscriptionService::class,
         'topups' => TopupService::class,

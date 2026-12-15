@@ -1,0 +1,32 @@
+@use '../../../../../styles/base.scss' as *;
+@use '../../../../../styles/forms.scss' as *;
+@use '../../../../../styles/spacing.scss' as *;
+
+.refund-modal {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing;
+}
+
+.refund-intro {
+  margin: 0;
+  font-size: $font-size;
+  line-height: 1.5;
+}
+
+.refund-wallet {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+.refund-note {
+  margin-top: $spacing-small;
+}
+
+.refund-pending {
+  padding: $spacing;
+  border-radius: $border-radius-small;
+  background-color: $darker-background-color;
+  font-size: $font-size;
+  line-height: 1.5;
+}

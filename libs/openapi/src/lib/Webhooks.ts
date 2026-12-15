@@ -60,10 +60,15 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
     payload: 'Charge',
     description: 'Occurs whenever a pending charge is created.',
   },
+  'charge.refund.updated': {
+    payload: 'Refund',
+    description:
+      'Occurs whenever a refund of a charge is updated, which includes when it succeeds, fails or is canceled.',
+  },
   'charge.refunded': {
     payload: 'Charge',
     description:
-      'Occurs whenever a charge is refunded, including partial refunds.',
+      'Occurs whenever a charge is refunded, including partial refunds. It is sent when the refund is created. Listen to `refund.updated` to know when the refund has succeeded.',
   },
   'charge.succeeded': {
     payload: 'Charge',
@@ -330,6 +335,20 @@ export const WEBHOOK_EVENTS: Record<Exclude<EventType, '*'>, WebhookEvent> = {
   'price.deleted': {
     payload: 'Price',
     description: 'Occurs whenever a price is deleted.',
+  },
+  'refund.created': {
+    payload: 'Refund',
+    description: 'Occurs whenever a refund is created.',
+  },
+  'refund.failed': {
+    payload: 'Refund',
+    description:
+      'Occurs whenever the transaction of a refund does not go through. The amount is back on your available balance.',
+  },
+  'refund.updated': {
+    payload: 'Refund',
+    description:
+      'Occurs whenever a refund is updated, which includes when it is sent, succeeds or is canceled.',
   },
   'topup.created': {
     payload: 'TopUp',

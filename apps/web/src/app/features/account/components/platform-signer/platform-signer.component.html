@@ -1,0 +1,72 @@
+@if (!signer().simulated()) {
+<div class="field">
+  <div class="field-title">Sign {{ noun() }}</div>
+  <div class="field-help signer-help">
+    Sign with the platform wallet that holds the funds.
+  </div>
+  <div class="signer-options">
+    <label class="signer-option">
+      <input
+        type="radio"
+        [name]="noun() + '-signer'"
+        [checked]="signer().method() === 'wallet'"
+        (change)="signer().SetMethod('wallet')"
+        [disabled]="disabled()"
+      />
+      <span>Browser wallet</span>
+    </label>
+    <label class="signer-option">
+      <input
+        type="radio"
+        [name]="noun() + '-signer'"
+        [checked]="signer().method() === 'private_key'"
+        (change)="signer().SetMethod('private_key')"
+        [disabled]="disabled()"
+      />
+      <span>Private key</span>
+    </label>
+  </div>
+
+  <div class="signer-details">
+    @if (signer().method() === 'wallet') {
+    <button
+      type="button"
+      class="action-button action-button-dainty outline signer-button"
+      (click)="signer().Connect()"
+      [disabled]="disabled()"
+    >
+      {{ walletLabel() ? 'Change wallet' : 'Connect platform wallet' }}
+    </button>
+    @if (walletLabel()) {
+    <div class="field-help signer-address">
+      Connected:
+      <span [title]="signer().walletAddress()">{{ walletLabel() }}</span>
+    </div>
+    } } @else {
+    <input
+      type="password"
+      class="text-input private-key-input"
+      [name]="noun() + '-private-key'"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="Paste base58 private key"
+      [value]="signer().privateKey()"
+      (input)="OnPrivateKeyInput($event)"
+      (blur)="signer().ValidatePrivateKey()"
+      [disabled]="disabled()"
+    />
+    <div class="field-help">
+      Your private key is used only in this browser to sign this {{ noun() }}.
+      It is never sent to or stored by Zoneless.
+    </div>
+    @if (signer().privateKeyValid()) {
+    <div class="field-help signer-valid">Private key verified.</div>
+    } }
+  </div>
+
+  @if (signer().error()) {
+  <div class="signer-error" role="alert">{{ signer().error() }}</div>
+  }
+</div>
+}

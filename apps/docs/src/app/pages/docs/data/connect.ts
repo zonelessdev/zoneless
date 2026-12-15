@@ -12,6 +12,7 @@ import { CUSTOMERS_SUBSECTION } from './generated/customers';
 import { TRANSFERS_SUBSECTION } from './generated/transfers';
 import { TOPUPS_SUBSECTION } from './generated/topups';
 import { PAYOUTS_SUBSECTION } from './generated/payouts';
+import { REFUNDS_SUBSECTION } from './generated/refunds';
 import { PAYMENT_INTENTS_SUBSECTION } from './generated/payment-intents';
 import { PAYMENT_LINKS_SUBSECTION } from './generated/payment-links';
 import { PRICES_SUBSECTION } from './generated/prices';
@@ -36,6 +37,7 @@ export const CORE_RESOURCES_SECTION: DocSection = {
     EVENTS_SUBSECTION,
     PAYMENT_INTENTS_SUBSECTION,
     PAYOUTS_SUBSECTION,
+    REFUNDS_SUBSECTION,
   ],
 };
 

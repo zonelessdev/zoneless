@@ -36,6 +36,7 @@ export * from './generated/checkout-sessions';
 export * from './generated/transfers';
 export * from './generated/topups';
 export * from './generated/payouts';
+export * from './generated/refunds';
 export * from './generated/events';
 export * from './generated/webhook-endpoints';
 export * from './migrate-from-stripe';

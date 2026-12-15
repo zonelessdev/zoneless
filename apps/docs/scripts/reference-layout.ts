@@ -1,5 +1,8 @@
 import { NODE_INIT } from '../src/app/pages/docs/data/shared';
-import type { DocPageSection } from '../src/app/pages/docs/data/types';
+import type {
+  CodeBlock,
+  DocPageSection,
+} from '../src/app/pages/docs/data/types';
 
 /**
  * What a generated reference page takes from here and not from the spec,
@@ -764,6 +767,104 @@ export const SHOWN_FIELDS: Record<string, string[]> = {
   ChargePaymentMethodDetails: ['type', 'crypto'],
 };
 
+type Statement = { node: string; python: string; php: string };
+
+/** A block of code that shows the same statements in each SDK. */
+function SdkCode(title: string, { node, python, php }: Statement): CodeBlock {
+  return {
+    type: 'code',
+    title,
+    tabs: [
+      { id: 'node', label: 'Node.js', code: `${NODE_INIT}\n\n${node}` },
+      {
+        id: 'python',
+        label: 'Python',
+        code: `import os
+from zoneless import ZonelessClient
+
+client = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")
+
+${python}`,
+      },
+      {
+        id: 'php',
+        label: 'PHP',
+        code: `$zoneless = new \\Zoneless\\ZonelessClient([
+  'api_key' => 'sk_live_z_YOUR_API_KEY',
+  'api_base' => 'https://api.zoneless.com',
+]);
+
+${php}`,
+      },
+    ],
+  };
+}
+
+/**
+ * The section on the SDK helpers that send what waits for the platform's
+ * signature. The helpers of every resource that has them work the same way.
+ */
+function SigningHelpers(
+  resource: 'payouts' | 'refunds',
+  waiting: string
+): DocPageSection {
+  return {
+    left: [
+      { type: 'heading', level: 2, text: 'Using SDK helper functions' },
+      {
+        type: 'paragraph',
+        text: `Every SDK has two helpers that find the ${resource} with the status <code>${waiting}</code>, build the transaction, sign it on your server and broadcast it. For most platforms they are the simplest way to send ${resource}.`,
+        html: true,
+      },
+      { type: 'heading', level: 3, text: 'processAll()' },
+      {
+        type: 'paragraph',
+        text: `Sends all of them, in batches of up to 10, until none remain. Returns an array of results, one per batch. In Python it is <code>process_all()</code>.`,
+        html: true,
+      },
+      { type: 'heading', level: 3, text: 'processBatch()' },
+      {
+        type: 'paragraph',
+        text: `Sends one batch of up to 10. The result has a <code>has_more</code> flag that says whether more ${resource} remain. In Python it is <code>process_batch()</code>.`,
+        html: true,
+      },
+    ],
+    right: [
+      SdkCode('SEND ALL OF THEM', {
+        node: `const results = await zoneless.${resource}.processAll(
+  process.env.SOLANA_SECRET_KEY
+);
+
+for (const result of results) {
+  console.log(result.status, result.${resource}.length);
+}`,
+        python: `results = client.v1.${resource}.process_all(os.environ["SOLANA_SECRET_KEY"])
+
+for result in results:
+    print(result.status, len(result.${resource}))`,
+        php: `$results = $zoneless->${resource}->processAll(getenv('SOLANA_SECRET_KEY'));
+
+foreach ($results as $result) {
+  echo $result->status, ' ', count($result->${resource}), PHP_EOL;
+}`,
+      }),
+      SdkCode('SEND ONE BATCH', {
+        node: `const result = await zoneless.${resource}.processBatch(
+  process.env.SOLANA_SECRET_KEY
+);
+
+console.log(result.status, result.has_more);`,
+        python: `result = client.v1.${resource}.process_batch(os.environ["SOLANA_SECRET_KEY"])
+
+print(result.status, result.has_more)`,
+        php: `$result = $zoneless->${resource}->processBatch(getenv('SOLANA_SECRET_KEY'));
+
+echo $result->status;`,
+      }),
+    ],
+  };
+}
+
 /**
  * Sections added to the end of a generated page. They describe helpers of an
  * SDK that wrap several endpoints, which the spec has no place for.
@@ -772,69 +873,57 @@ export const EXTRA_SECTIONS: Record<
   string,
   Record<string, DocPageSection[]>
 > = {
-  payouts: {
+  payouts: { broadcast: [SigningHelpers('payouts', 'pending')] },
+  refunds: {
     broadcast: [
+      SigningHelpers('refunds', 'requires_action'),
       {
         left: [
-          { type: 'heading', level: 2, text: 'Using SDK helper functions' },
+          { type: 'heading', level: 3, text: 'Sending a refund right away' },
           {
             type: 'paragraph',
-            text: 'The Node SDK has helper functions that build, sign and broadcast in a single call. For most platforms they are the simplest way to process payouts.',
-          },
-          { type: 'heading', level: 3, text: 'processBatch()' },
-          {
-            type: 'paragraph',
-            text: 'Process up to 10 pending payouts in a single batch. Returns a <code>has_more</code> flag indicating if more payouts remain.',
+            text: 'Give <code>processBatch()</code> the IDs of up to 10 refunds to send those and no others, such as the one you have just created.',
             html: true,
           },
-          { type: 'heading', level: 3, text: 'processAll()' },
           {
             type: 'paragraph',
-            text: 'Process all pending payouts automatically, handling multiple batches until none remain. Returns an array of results, one per batch.',
+            text: 'If the status of a result is <code>pending</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.',
+            html: true,
           },
         ],
         right: [
-          {
-            type: 'code',
-            title: 'SDK HELPER FUNCTIONS',
-            tabs: [
-              {
-                id: 'processBatch',
-                label: 'processBatch()',
-                code: `${NODE_INIT}
+          SdkCode('CREATE A REFUND AND SEND IT', {
+            node: `const refund = await zoneless.refunds.create({
+  charge: 'ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a',
+});
 
-// Process up to 10 pending payouts
-const result = await zoneless.payouts.processBatch(
-  process.env.SOLANA_SECRET_KEY
+const result = await zoneless.refunds.processBatch(
+  process.env.SOLANA_SECRET_KEY,
+  { refunds: [refund.id] }
 );
 
-console.log(\`Processed \${result.payouts.length} payouts\`);
-console.log(\`Transaction: \${result.signature}\`);
+console.log(result.status);`,
+            python: `refund = client.v1.refunds.create(
+    {"charge": "ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a"}
+)
 
-if (result.has_more) {
-  console.log('More payouts pending...');
-}`,
-              },
-              {
-                id: 'processAll',
-                label: 'processAll()',
-                code: `${NODE_INIT}
+result = client.v1.refunds.process_batch(
+    os.environ["SOLANA_SECRET_KEY"],
+    {"refunds": [refund.id]},
+)
 
-// Process ALL pending payouts (multiple batches)
-const results = await zoneless.payouts.processAll(
-  process.env.SOLANA_SECRET_KEY
+print(result.status)`,
+            php: `$refund = $zoneless->refunds->create([
+  'charge' => 'ch_z_3NqR2xLkdIwHu7ix8kP4mQ2a',
+]);
+
+$result = $zoneless->refunds->processBatch(
+  getenv('SOLANA_SECRET_KEY'),
+  ['refunds' => [$refund->id]]
 );
 
-const totalProcessed = results.reduce(
-  (sum, r) => sum + r.payouts.length, 0
-);
-
-console.log(
-  \`Processed \${totalProcessed} payouts in \${results.length} batches\`
-);`,
-              },
-            ],
-          },
+echo $result->status;`,
+          }),
         ],
       },
     ],

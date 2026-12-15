@@ -1,5 +1,6 @@
 import type { Charge } from './Charge';
 import type { Payout } from './Payout';
+import type { Refund } from './Refund';
 import type { TopUp } from './TopUp';
 import type { Transfer } from './Transfer';
 /**
@@ -128,8 +129,8 @@ export interface BalanceTransaction {
    * A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
    */
   reporting_category: string;
-  /** The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp). */
-  source: string | Charge | Payout | TopUp | Transfer | null;
+  /** The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, Refund, or TopUp). */
+  source: string | Charge | Payout | Refund | TopUp | Transfer | null;
   /**
    * The transaction's net funds status in the Zoneless balance.
    * @value available Funds are available for use.
@@ -145,6 +146,8 @@ export interface BalanceTransaction {
    * @value payout Funds paid out to an external wallet.
    * @value payout_cancel A payout was canceled.
    * @value payout_failure A payout failed.
+   * @value payment_refund A payment was refunded to the wallet that paid.
+   * @value refund_failure A refund failed or was canceled, and its amount was put back.
    * @value topup Funds added to the balance.
    * @value topup_reversal A topup was reversed.
    * @value application_fee Platform fee collected.

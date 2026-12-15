@@ -15,6 +15,7 @@ import { Payout } from './Payout';
 import { Person } from './Person';
 import { Price } from './Price';
 import { Product } from './Product';
+import { Refund } from './Refund';
 import { Subscription } from './Subscription';
 import { TopUp } from './TopUp';
 import { Transfer, TransferReversal } from './Transfer';
@@ -48,6 +49,7 @@ export const EVENT_TYPES = [
   'charge.expired',
   'charge.failed',
   'charge.pending',
+  'charge.refund.updated',
   'charge.refunded',
   'charge.succeeded',
   'charge.updated',
@@ -134,6 +136,11 @@ export const EVENT_TYPES = [
   'price.updated',
   'price.deleted',
 
+  // Refund events
+  'refund.created',
+  'refund.failed',
+  'refund.updated',
+
   // Top-up events
   'topup.created',
   'topup.canceled',
@@ -171,6 +178,7 @@ export type EventDataObject =
   | Person
   | Price
   | Product
+  | Refund
   | Subscription
   | TopUp
   | Transfer

@@ -17,12 +17,6 @@ export const PRODUCT_CAPABILITIES: ProductCapability[] = [
       'Generating a PDF: invoices, receipts, credit notes, quotes, statements',
   },
   {
-    id: 'refunds',
-    name: 'Refunds',
-    description:
-      'Refunding a payment in full or in part, and everything shown about refunds',
-  },
-  {
     id: 'discounts',
     name: 'Coupons and promotion codes',
     description: 'Coupons, promotion codes, discounts applied anywhere',

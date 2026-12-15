@@ -103,6 +103,25 @@ The errors have the classes of Stripe's SDK under the name of Zoneless: a check 
 
 Payments are in USDC, so there are no cards or bank accounts: an account's external account is a wallet. The endpoints Stripe does not have are methods of the resource their path belongs to, such as `payouts.build` and `payouts.broadcast`.
 
+## Sending payouts and refunds
+
+A payout or a refund is sent on Solana in a transaction your platform's wallet signs. The API builds the transaction and broadcasts it, and never sees the key: the SDK signs in between.
+
+```ts
+// Pays every pending payout, ten to a transaction
+await zoneless.payouts.processAll(process.env.SOLANA_SECRET_KEY);
+
+// Sends every refund with the status `requires_action`, in the same way
+await zoneless.refunds.processAll(process.env.SOLANA_SECRET_KEY);
+
+// Or sends the refund you have just created, and no other
+const refund = await zoneless.refunds.create({ charge: 'ch_z_...' });
+const result = await zoneless.refunds.processBatch(process.env.SOLANA_SECRET_KEY, { refunds: [refund.id] });
+console.log(result.status); // 'succeeded'
+```
+
+The key is the secret key of the wallet, in base58.
+
 ## Documentation
 
 Full API documentation is available at [docs.zoneless.com](https://docs.zoneless.com).

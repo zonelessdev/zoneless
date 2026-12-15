@@ -199,7 +199,9 @@ describe('BuildSpec', () => {
     );
 
     expect(described.sort()).toEqual(
-      OPERATIONS.map(({ method, path }) => OperationId(method, path)).sort()
+      OPERATIONS.filter(({ alternativeTo }) => !alternativeTo)
+        .map(({ method, path }) => OperationId(method, path))
+        .sort()
     );
     expect(Object.keys(customers)).toEqual(['post', 'get']);
     expect(Object.keys(customer)).toEqual(['post', 'get', 'delete']);

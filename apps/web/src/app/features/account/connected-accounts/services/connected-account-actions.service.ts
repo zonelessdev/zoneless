@@ -20,20 +20,18 @@ import {
   AccountService,
   AccountLinkService,
   BalanceService,
-  ConfigService,
   ExternalWalletService,
   IdentityService,
   PayoutService,
-  TopupService,
   TransferService,
 } from '../../../../data';
-import { SolanaWalletService } from '../../../../core';
 import {
   FormatBusinessType,
   GetCountryName,
-  DollarsToCents,
+  ParseMoney,
 } from '../../../../utils';
 import { MetadataEdit } from '../../util/actions';
+import { PlatformSigner } from '../../util/platform-signer';
 
 export type CreateConnectedAccountStep = 'summary' | 'edit-details' | 'success';
 
@@ -74,10 +72,7 @@ export class ConnectedAccountActionsService {
   private readonly transferService = inject(TransferService);
   private readonly externalWalletService = inject(ExternalWalletService);
   private readonly payoutService = inject(PayoutService);
-  private readonly topupService = inject(TopupService);
-  private readonly configService = inject(ConfigService);
   private readonly identityService = inject(IdentityService);
-  readonly solanaWalletService = inject(SolanaWalletService);
 
   // ── Create flow ──────────────────────────────────────────────────────────
   flowOpen: WritableSignal<boolean> = signal(false);
@@ -128,13 +123,8 @@ export class ConnectedAccountActionsService {
   payoutConfirmed: WritableSignal<boolean> = signal(false);
   payoutLoading: WritableSignal<boolean> = signal(false);
   payoutError: WritableSignal<string> = signal('');
-  payoutSignerMethod: WritableSignal<'wallet' | 'private_key'> =
-    signal('wallet');
-  payoutPrivateKey: WritableSignal<string> = signal('');
-  payoutPrivateKeyAddress: WritableSignal<string> = signal('');
-  payoutPlatformWalletAddress: WritableSignal<string> = signal('');
+  readonly payoutSigner = new PlatformSigner();
   payoutCreatedId: WritableSignal<string> = signal('');
-  payoutSignedTransaction: WritableSignal<string> = signal('');
   payoutBuildResult: WritableSignal<PayoutBatchBuildResponse | null> =
     signal(null);
 
@@ -166,7 +156,7 @@ export class ConnectedAccountActionsService {
   rejectPausePayouts: WritableSignal<boolean> = signal(true);
 
   readonly canSubmitAddFunds = computed(() => {
-    const amount = this.ParseAmountCents(this.addFundsAmount());
+    const amount = ParseMoney(this.addFundsAmount());
     const available = this.GetAvailableAmount(this.platformBalance());
     return (
       amount > 0 &&
@@ -177,25 +167,21 @@ export class ConnectedAccountActionsService {
   });
 
   readonly canSubmitPullFunds = computed(() => {
-    const amount = this.ParseAmountCents(this.pullFundsAmount());
+    const amount = ParseMoney(this.pullFundsAmount());
     const available = this.GetAvailableAmount(this.connectedBalance());
     return amount > 0 && amount <= available && !this.pullFundsLoading();
   });
 
   readonly canSubmitPayout = computed(() => {
-    const amount = this.ParseAmountCents(this.payoutAmount());
+    const amount = ParseMoney(this.payoutAmount());
     const available = this.GetAvailableAmount(this.connectedBalance());
-    const signerReady =
-      this.configService.IsSimulatedSettlement() ||
-      !!this.payoutSignedTransaction() ||
-      this.GetPayoutSignerAddress() === this.payoutPlatformWalletAddress();
     const account = this.activeAccount();
     return (
       amount > 0 &&
       amount <= available &&
       !!this.GetDefaultWallet() &&
       !!account?.payouts_enabled &&
-      signerReady &&
+      this.payoutSigner.ready() &&
       this.payoutConfirmed() &&
       !this.payoutLoading()
     );
@@ -397,19 +383,11 @@ export class ConnectedAccountActionsService {
     this.addFundsLoading.set(false);
   }
 
-  ParseAmountCents(raw: string): number {
-    const cleaned = raw.replace(/[^0-9.]/g, '');
-    if (!cleaned) return 0;
-    const value = Number.parseFloat(cleaned);
-    if (Number.isNaN(value) || value <= 0) return 0;
-    return DollarsToCents(value);
-  }
-
   async ConfirmAddFunds(): Promise<void> {
     const account = this.activeAccount();
     if (!account || !this.canSubmitAddFunds()) return;
 
-    const amount = this.ParseAmountCents(this.addFundsAmount());
+    const amount = ParseMoney(this.addFundsAmount());
     this.addFundsLoading.set(true);
     this.addFundsError.set('');
     try {
@@ -458,7 +436,7 @@ export class ConnectedAccountActionsService {
     const platform = this.accountService.account();
     if (!account || !platform || !this.canSubmitPullFunds()) return;
 
-    const amount = this.ParseAmountCents(this.pullFundsAmount());
+    const amount = ParseMoney(this.pullFundsAmount());
     this.pullFundsLoading.set(true);
     this.pullFundsError.set('');
     try {
@@ -488,14 +466,12 @@ export class ConnectedAccountActionsService {
     this.payoutLoading.set(false);
     this.ResetPayoutSigner();
     try {
-      const [connectedBalance, , depositInfo] = await Promise.all([
+      const [connectedBalance] = await Promise.all([
         this.balanceService.GetBalance(account.id),
         this.LoadExternalWallets(account.id),
-        this.topupService.GetDepositInfo(),
-        this.configService.LoadConfig(),
+        this.payoutSigner.Load(),
       ]);
       this.connectedBalance.set(connectedBalance);
-      this.payoutPlatformWalletAddress.set(depositInfo.wallet_address);
     } catch {
       this.connectedBalance.set(null);
       this.payoutError.set('Failed to load payout signing details.');
@@ -538,7 +514,7 @@ export class ConnectedAccountActionsService {
       const statementDescriptor =
         account.settings?.payouts?.statement_descriptor?.trim() ?? '';
       const input = {
-        amount: this.ParseAmountCents(this.payoutAmount()),
+        amount: ParseMoney(this.payoutAmount()),
         currency: 'usdc',
         destination: wallet.id,
         method: 'instant' as const,
@@ -572,74 +548,10 @@ export class ConnectedAccountActionsService {
     }
   }
 
-  GetPayoutSignerAddress(): string {
-    return this.payoutSignerMethod() === 'wallet'
-      ? this.solanaWalletService.GetAddress()
-      : this.payoutPrivateKeyAddress();
-  }
-
-  async ConnectPayoutWallet(): Promise<void> {
-    this.payoutError.set('');
-    try {
-      await this.solanaWalletService.Connect();
-      this.ValidatePayoutSignerAddress(this.solanaWalletService.GetAddress());
-    } catch (error) {
-      this.payoutError.set(
-        error instanceof Error ? error.message : 'Failed to connect wallet.'
-      );
-    }
-  }
-
-  async ValidatePayoutPrivateKey(): Promise<void> {
-    this.payoutPrivateKeyAddress.set('');
-    const secretKey = this.payoutPrivateKey().trim();
-    if (!secretKey) return;
-
-    try {
-      const address = await this.solanaWalletService.GetSecretKeyAddress(
-        secretKey
-      );
-      this.ValidatePayoutSignerAddress(address);
-      this.payoutPrivateKeyAddress.set(address);
-      this.payoutError.set('');
-    } catch (error) {
-      this.payoutError.set(
-        error instanceof Error ? error.message : 'Invalid Solana private key.'
-      );
-    }
-  }
-
-  SetPayoutSignerMethod(method: 'wallet' | 'private_key'): void {
-    this.payoutSignerMethod.set(method);
-    this.payoutSignedTransaction.set('');
-    this.payoutError.set('');
-  }
-
-  SetPayoutPrivateKey(secretKey: string): void {
-    this.payoutPrivateKey.set(secretKey);
-    this.payoutPrivateKeyAddress.set('');
-    this.payoutSignedTransaction.set('');
-    this.payoutError.set('');
-  }
-
-  private ValidatePayoutSignerAddress(address: string): void {
-    if (!address || address !== this.payoutPlatformWalletAddress()) {
-      throw new Error(
-        'Signer does not match the configured platform payout wallet'
-      );
-    }
-  }
-
   private async ConfirmProcessedPayout(
     connectedAccountId: string,
     input: Parameters<PayoutService['CreatePayoutForConnectedAccount']>[1]
   ) {
-    const simulated = this.configService.IsSimulatedSettlement();
-    const expectedSigner = this.payoutPlatformWalletAddress();
-    if (!simulated && !this.payoutSignedTransaction()) {
-      this.ValidatePayoutSignerAddress(this.GetPayoutSignerAddress());
-    }
-
     let buildResult = this.payoutBuildResult();
     if (!buildResult) {
       let payoutId = this.payoutCreatedId();
@@ -657,34 +569,9 @@ export class ConnectedAccountActionsService {
       this.payoutBuildResult.set(buildResult);
     }
 
-    let signedTransaction = this.payoutSignedTransaction();
-    if (!signedTransaction) {
-      if (simulated) {
-        signedTransaction = buildResult.unsigned_transaction;
-      } else {
-        const chain = this.configService.config()?.livemode
-          ? 'solana:mainnet'
-          : 'solana:devnet';
-        const signedBytes =
-          this.payoutSignerMethod() === 'wallet'
-            ? await this.solanaWalletService.SignUnsignedTransaction(
-                buildResult.unsigned_transaction,
-                chain
-              )
-            : await this.solanaWalletService.SignUnsignedTransactionWithSecretKey(
-                buildResult.unsigned_transaction,
-                this.payoutPrivateKey(),
-                expectedSigner
-              );
-        signedTransaction = this.solanaWalletService.BytesToBase64(signedBytes);
-
-        if (this.payoutSignerMethod() === 'private_key') {
-          this.payoutPrivateKey.set('');
-          this.payoutPrivateKeyAddress.set('');
-        }
-      }
-      this.payoutSignedTransaction.set(signedTransaction);
-    }
+    const signedTransaction =
+      this.payoutSigner.signed() ||
+      (await this.payoutSigner.Sign(buildResult.unsigned_transaction));
 
     return this.payoutService.BroadcastPayoutsBatch({
       signed_transaction: signedTransaction,
@@ -695,16 +582,13 @@ export class ConnectedAccountActionsService {
   }
 
   private ResetPayoutSigner(): void {
-    this.payoutSignerMethod.set('wallet');
-    this.payoutPlatformWalletAddress.set('');
+    this.payoutSigner.Reset();
     this.ClearPayoutRetryState();
   }
 
   private ClearPayoutRetryState(): void {
-    this.payoutPrivateKey.set('');
-    this.payoutPrivateKeyAddress.set('');
+    this.payoutSigner.Forget();
     this.payoutCreatedId.set('');
-    this.payoutSignedTransaction.set('');
     this.payoutBuildResult.set(null);
   }
 

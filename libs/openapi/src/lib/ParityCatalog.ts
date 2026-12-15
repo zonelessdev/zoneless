@@ -50,6 +50,13 @@ export const PARITY_CATALOG: ParityAreaSpec[] = [
           '/v1/charges/{}/refunds',
           '/v1/test_helpers/refunds',
         ],
+        note: 'Zoneless does not hold the key of the platform wallet, so a refund has the status requires_action until the platform signs its transaction, and can be canceled until then.',
+        gaps: [
+          {
+            text: 'A refund that the balance does not cover is refused. It is not kept pending until the balance does.',
+            reason: 'payment',
+          },
+        ],
       },
       {
         name: 'Checkout Sessions',

@@ -25,6 +25,7 @@ const STATUS_CHIP_MAP: Record<string, ChipType> = {
 
   // Yellow - Pending states
   pending: 'yellow',
+  refund_pending: 'yellow',
   processing: 'yellow',
   requires_capture: 'yellow',
   requires_confirmation: 'yellow',
@@ -58,6 +59,7 @@ const STATUS_CHIP_MAP: Record<string, ChipType> = {
 
   // Grey - Neutral states
   refunded: 'grey',
+  partial_refund: 'grey',
   cancelled: 'grey',
   canceled: 'grey',
   incomplete: 'grey',
@@ -88,6 +90,8 @@ export class StatusChipComponent {
     const key = this.status.toLowerCase();
     const labels: Record<string, string> = {
       in_review: 'In review',
+      partial_refund: 'Partial refund',
+      refund_pending: 'Refund pending',
     };
     if (labels[key]) return labels[key];
 

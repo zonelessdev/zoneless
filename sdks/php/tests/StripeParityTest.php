@@ -38,6 +38,8 @@ final class StripeParityTest extends TestCase
         'check_deposits_result',
         'payout_batch_broadcast',
         'payout_batch_build',
+        'refund_batch_broadcast',
+        'refund_batch_build',
         'wallet',
     ];
 

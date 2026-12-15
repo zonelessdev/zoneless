@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-15",
+  "hash": "c36758a85ed4c869",
+  "requests": [
+    { "method": "GET", "path": "/v1/events", "parameters": ["limit", "type"] },
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "parameters": [
+        "metadata",
+        "metadata.agent",
+        "metadata.ticket",
+        "payment_intent",
+        "reason"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/refunds/{}",
+      "parameters": [
+        "expand",
+        "expand[]",
+        "metadata",
+        "metadata.agent",
+        "metadata.order"
+      ]
+    }
+  ]
+}

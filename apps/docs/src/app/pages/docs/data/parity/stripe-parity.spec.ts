@@ -122,7 +122,9 @@ describe('The page on Stripe parity', () => {
     const markdown = GeneratePageMarkdown(STRIPE_PARITY_PAGE);
 
     expect(markdown).toContain('| Feature | Status | Endpoints | Note |');
-    expect(markdown).toMatch(/\| Refunds \| Missing \| 0 of \d+ endpoints \|/);
+    expect(markdown).toMatch(
+      /\| Shipping rates \| Missing \| 0 of \d+ endpoints \|/
+    );
     expect(markdown).toMatch(
       /- Not carried out yet: .+ No test checks this against Stripe: \w/
     );
@@ -133,7 +135,7 @@ describe('The page on Stripe parity', () => {
     expect(markdown).toContain(
       '- Stripe does this and Zoneless does not yet: '
     );
-    expect(markdown).toContain('`POST /v1/refunds`: Missing');
+    expect(markdown).toContain('`POST /v1/shipping_rates`: Missing');
     expect(markdown).toMatch(/\d+(\.\d)?% of Stripe's API\./);
     expect(markdown).toMatch(/\d+ left out\..* Left out: `[a-z_.[\]]+`/);
     expect(markdown).toMatch(/Checked against Stripe: `[a-z_.[\]]+`/);

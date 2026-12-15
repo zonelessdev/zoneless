@@ -93,6 +93,18 @@ echo $result->status; // "paid"
 
 The key is the secret key of the wallet, in base58. To do the steps yourself, sign what `payouts->build()` returns with `payouts->sign($unsignedTransaction, $secretKey)` and give the result to `payouts->broadcast()`. Signing needs PHP's `sodium` extension, which PHP comes with.
 
+Refunds have the same helpers. A new refund waits with the status `requires_action` until you send it:
+
+```php
+// Sends every refund that waits
+$results = $client->refunds->processAll(getenv('SOLANA_SECRET_KEY'));
+
+// Or the refund you have just created, and no other
+$refund = $client->refunds->create(['charge' => 'ch_z_...']);
+$result = $client->refunds->processBatch(getenv('SOLANA_SECRET_KEY'), ['refunds' => [$refund->id]]);
+echo $result->status; // "succeeded"
+```
+
 ## Errors
 
 A request that fails throws an exception whose class says what went wrong. All of them extend `\Zoneless\Exception\ApiErrorException`:

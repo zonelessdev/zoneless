@@ -7,7 +7,7 @@
         {{ pi.amount | money }}
         <span class="currency-label">{{ FormatCurrency(pi.currency) }}</span>
       </h1>
-      <app-status-chip [status]="pi.status"></app-status-chip>
+      <app-status-chip [status]="PaymentStatus(pi, charge())"></app-status-chip>
     </div>
     @if (GetChargedToLabel(); as chargedTo) {
     <div class="charged-to dimmed">
@@ -21,6 +21,16 @@
     </div>
     }
   </div>
+  @if (canRefund()) {
+  <button
+    type="button"
+    class="action-button action-button-dainty outline"
+    (click)="OnRefund()"
+  >
+    <img class="button-icon-dark" src="assets/icons/undo.svg" alt="" />
+    <span>Refund</span>
+  </button>
+  }
 </div>
 
 <div class="flex gap-extra-large view-panels">
@@ -29,7 +39,7 @@
     <div class="view-section">
       <h2 class="section-title">Recent activity</h2>
       <div class="panel-timeline">
-        @for (event of timelineEvents(); track event.title; let last = $last) {
+        @for (event of timelineEvents(); track $index; let last = $last) {
         <div class="panel-timeline-item">
           <div class="panel-timeline-dot" [class.active]="event.active"></div>
           @if (!last) {
@@ -59,6 +69,11 @@
             >{{ -feeAmount()! | money }} {{ FormatCurrency(pi.currency) }}</span
           >
         </div>
+        } @if (charge()?.amount_refunded; as refunded) {
+        <div class="breakdown-row">
+          <span class="dimmed">Refunded</span>
+          <span>{{ -refunded | money }} {{ FormatCurrency(pi.currency) }}</span>
+        </div>
         }
         <div class="breakdown-row breakdown-row-net">
           <span class="bolded">Net amount</span>
@@ -68,6 +83,18 @@
         </div>
       </div>
     </div>
+
+    <!-- Refunds -->
+    @if (refunds().length > 0) {
+    <div class="view-section">
+      <h2 class="section-title">Refunds</h2>
+      <app-payment-refunds
+        [refunds]="refunds()"
+        (send)="actions.refund.OpenWaiting($event)"
+        (cancelRefund)="actions.cancelRefund.Open($event)"
+      ></app-payment-refunds>
+    </div>
+    }
 
     <!-- Payment method -->
     <div class="view-section">

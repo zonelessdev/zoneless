@@ -11,7 +11,7 @@ from zoneless._transaction_signer import sign_transaction
 from zoneless._zoneless_object import ZonelessObject
 
 # The most payouts one transaction can pay.
-_BATCH_SIZE = 10
+BATCH_SIZE = 10
 _DELAY_BETWEEN_BATCHES_MS = 2000
 
 _NOTHING_PENDING = {
@@ -25,7 +25,7 @@ _NOTHING_PENDING = {
 
 
 def _pending(params: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
-    limit = min((params or {}).get("limit", _BATCH_SIZE), _BATCH_SIZE)
+    limit = min((params or {}).get("limit", BATCH_SIZE), BATCH_SIZE)
     return {"status": "pending", "limit": limit}
 
 
@@ -55,7 +55,7 @@ def _result(pending: Any, built: Any, sent: Any) -> ZonelessObject:
     )
 
 
-def _delay_seconds(params: Optional[Mapping[str, Any]]) -> float:
+def delay_seconds(params: Optional[Mapping[str, Any]]) -> float:
     delay = (params or {}).get("delay_between_batches_ms", _DELAY_BETWEEN_BATCHES_MS)
     return delay / 1000
 
@@ -117,7 +117,7 @@ class PayoutServiceHelpers:
                 results.append(result)
             if not result.has_more:
                 return results
-            time.sleep(_delay_seconds(params))
+            time.sleep(delay_seconds(params))
 
     async def process_all_async(
         self: Any,
@@ -135,4 +135,4 @@ class PayoutServiceHelpers:
                 results.append(result)
             if not result.has_more:
                 return results
-            await asyncio.sleep(_delay_seconds(params))
+            await asyncio.sleep(delay_seconds(params))

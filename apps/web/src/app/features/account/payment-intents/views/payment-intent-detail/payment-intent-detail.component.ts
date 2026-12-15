@@ -14,11 +14,18 @@ import type {
   ChargePaymentMethodDetailsCrypto,
   Customer,
   PaymentIntent,
+  Refund,
 } from '@zoneless/shared-types';
-import { ChargeService, PaymentIntentService } from '../../../../../data';
+import {
+  ChargeService,
+  PaymentIntentService,
+  RefundService,
+} from '../../../../../data';
 import { PaymentIntentActionsService } from '../../services/payment-intent-actions.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PaymentIntentActionsHostComponent } from '../../components/payment-intent-actions-host/payment-intent-actions-host.component';
+import { PaymentRefundsComponent } from '../../components/payment-refunds/payment-refunds.component';
+import { AmountLeft, PaymentStatus } from '../../../util/payment-status';
 import {
   CopyTextComponent,
   StatusChipComponent,
@@ -38,10 +45,24 @@ interface TimelineEvent {
   active: boolean;
 }
 
+const REFUND_EVENTS: Record<Refund['status'], string> = {
+  requires_action: 'is waiting to be signed',
+  pending: 'is being sent',
+  succeeded: 'succeeded',
+  failed: 'failed',
+  canceled: 'was canceled',
+};
+
+const RefundEvent = ({ amount, status, created }: Refund) => ({
+  title: `${FormatMoney(amount)} refund ${REFUND_EVENTS[status]}`,
+  timestamp: created * 1000,
+});
+
 @Component({
   selector: 'app-payment-intent-detail',
   imports: [
     PaymentIntentActionsHostComponent,
+    PaymentRefundsComponent,
     MoneyPipe,
     DatePipe,
     TitleCasePipe,
@@ -59,13 +80,18 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly paymentIntentService = inject(PaymentIntentService);
   private readonly chargeService = inject(ChargeService);
+  private readonly refundService = inject(RefundService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(PaymentIntentActionsService);
   readonly IdOf = IdOf;
+  readonly PaymentStatus = PaymentStatus;
 
   paymentIntent: WritableSignal<PaymentIntent | null> = signal(null);
   charge: WritableSignal<Charge | null> = signal(null);
+  refunds: WritableSignal<Refund[]> = signal([]);
   loading: WritableSignal<boolean> = signal(false);
+
+  readonly canRefund = computed(() => AmountLeft(this.charge()) > 0);
 
   readonly customer = computed(() => {
     const customer = this.paymentIntent()?.customer;
@@ -98,13 +124,17 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
     const pi = this.paymentIntent();
     if (!pi) return 0;
     const fee = this.feeAmount() ?? 0;
-    return (pi.amount_received || pi.amount) - fee;
+    const refunded = this.charge()?.amount_refunded ?? 0;
+    return (pi.amount_received || pi.amount) - fee - refunded;
   });
 
   readonly timelineEvents = computed((): TimelineEvent[] => {
     const pi = this.paymentIntent();
     if (!pi) return [];
-    return this.BuildTimeline(pi, this.charge());
+    return [
+      ...this.refunds().map(RefundEvent),
+      ...this.BuildTimeline(pi, this.charge()),
+    ].map((event, index) => ({ ...event, active: index === 0 }));
   });
 
   private sub?: Subscription;
@@ -115,7 +145,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
     await this.LoadPaymentIntent(id);
     this.metaService.SetMetaTitle(this.GetMetaTitle());
     this.sub = this.actions.events$.subscribe((event) => {
-      if (event.type === 'updated' && event.paymentIntent.id === id) {
+      if (event.type === 'updated' && event.paymentIntentId === id) {
         void this.LoadPaymentIntent(id);
       }
     });
@@ -136,8 +166,12 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
       const { latest_charge: latestCharge } = paymentIntent;
       if (latestCharge) {
         try {
-          const charge = await this.chargeService.GetCharge(IdOf(latestCharge));
+          const [charge, refunds] = await Promise.all([
+            this.chargeService.GetCharge(IdOf(latestCharge)),
+            this.refundService.ListRefunds(id),
+          ]);
           this.charge.set(charge);
+          this.refunds.set(refunds);
         } catch (error) {
           console.error('Failed to load charge:', error);
           this.charge.set(null);
@@ -154,6 +188,11 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
     const pi = this.paymentIntent();
     if (!pi) return 'Payment';
     return `${FormatMoney(pi.amount)} ${pi.currency.toUpperCase()}`;
+  }
+
+  OnRefund(): void {
+    const charge = this.charge();
+    if (charge) void this.actions.refund.Open(charge);
   }
 
   OnEditMetadata(): void {
@@ -213,8 +252,8 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   private BuildTimeline(
     pi: PaymentIntent,
     charge: Charge | null
-  ): TimelineEvent[] {
-    const events: TimelineEvent[] = [];
+  ): Omit<TimelineEvent, 'active'>[] {
+    const events: Omit<TimelineEvent, 'active'>[] = [];
     const startedAt = pi.created * 1000;
     const completedAt =
       (charge?.created ?? pi.canceled_at ?? pi.created) * 1000;
@@ -223,56 +262,47 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
       events.push({
         title: 'Payment succeeded',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.status === 'canceled') {
       events.push({
         title: 'Payment canceled',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.status === 'processing') {
       events.push({
         title: 'Payment processing',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.last_payment_error) {
       events.push({
         title: 'Payment failed',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.status === 'requires_action') {
       events.push({
         title: 'Requires action',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.status === 'requires_capture') {
       events.push({
         title: 'Requires capture',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.status === 'requires_confirmation') {
       events.push({
         title: 'Requires confirmation',
         timestamp: completedAt,
-        active: true,
       });
     } else if (pi.status === 'requires_payment_method') {
       events.push({
         title: 'Requires payment method',
         timestamp: completedAt,
-        active: true,
       });
     }
 
     events.push({
       title: 'Payment started',
       timestamp: startedAt,
-      active: events.length === 0,
     });
 
     return events;

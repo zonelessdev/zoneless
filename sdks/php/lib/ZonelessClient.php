@@ -25,6 +25,7 @@ namespace Zoneless;
  * @property \Zoneless\Service\PayoutService $payouts
  * @property \Zoneless\Service\PriceService $prices
  * @property \Zoneless\Service\ProductService $products
+ * @property \Zoneless\Service\RefundService $refunds
  * @property \Zoneless\Service\SubscriptionItemService $subscriptionItems
  * @property \Zoneless\Service\SubscriptionService $subscriptions
  * @property \Zoneless\Service\TopupService $topups

@@ -10,6 +10,7 @@ from zoneless._zoneless_object import ZonelessObject
 if TYPE_CHECKING:
     from zoneless._charge import Charge
     from zoneless._payout import Payout
+    from zoneless._refund import Refund
     from zoneless._topup import Topup
     from zoneless._transfer import Transfer
 
@@ -93,9 +94,9 @@ class BalanceTransaction(ZonelessObject):
     """
     A category that helps you understand balance transactions from an accounting perspective. Common values include `transfer`, `payout`, and `topup`.
     """
-    source: Optional[Union[ZonelessObject, "Charge", "Payout", "Topup", "Transfer"]]
+    source: Optional[Union[ZonelessObject, "Charge", "Payout", "Refund", "Topup", "Transfer"]]
     """
-    The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, or TopUp).
+    The ID of the object that this transaction relates to (e.g., a Charge, Transfer, Payout, Refund, or TopUp).
     """
     status: Literal["available", "pending"]
     """

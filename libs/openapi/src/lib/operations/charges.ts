@@ -1,13 +1,82 @@
 import {
   CaptureChargeSchema,
+  CreateChargeRefundSchema,
   CreateChargeSchema,
+  ListChargeRefundsSchema,
   ListChargesSchema,
   RetrieveChargeSchema,
   UpdateChargeSchema,
+  UpdateRefundSchema,
 } from '@zoneless/shared-schemas';
 import type { ApiOperation } from '../OpenApi';
 
 const TAG = 'Charges';
+
+/**
+ * Stripe's older paths for the refunds of a charge. They take no charge or
+ * PaymentIntent, since the path names the charge, and otherwise do what the
+ * endpoints at `/v1/refunds` do.
+ */
+const CHARGE_REFUND_OPERATIONS: ApiOperation[] = [
+  {
+    method: 'post',
+    path: '/v1/charges/{charge}/refund',
+    tag: TAG,
+    summary: 'Refund a charge, and give the charge back',
+    description:
+      'Creates a refund of the charge and returns the charge. To get the refund itself, create it at `/v1/refunds`.',
+    body: CreateChargeRefundSchema,
+    response: { type: 'Charge' },
+    alternativeTo: '/v1/refunds',
+    returns: 'Returns the `Charge` object, with the refund in its `refunds`.',
+  },
+  {
+    method: 'post',
+    path: '/v1/charges/{charge}/refunds',
+    tag: TAG,
+    summary: 'Create a refund of a charge',
+    description:
+      'Refunds the charge, as a refund created at `/v1/refunds` does.',
+    body: CreateChargeRefundSchema,
+    response: { type: 'Refund' },
+    alternativeTo: '/v1/refunds',
+    returns: 'Returns the `Refund` object, with the status `requires_action`.',
+  },
+  {
+    method: 'get',
+    path: '/v1/charges/{charge}/refunds',
+    tag: TAG,
+    summary: 'List the refunds of a charge',
+    description: 'Returns the refunds of the charge, the newest first.',
+    query: ListChargeRefundsSchema,
+    response: { list: 'Refund' },
+    alternativeTo: '/v1/refunds',
+    returns:
+      'A dictionary with a `data` property that holds up to `limit` refunds of the charge.',
+  },
+  {
+    method: 'post',
+    path: '/v1/charges/{charge}/refunds/{refund}',
+    tag: TAG,
+    summary: 'Update a refund of a charge',
+    description: 'Updates the `metadata` of a refund of the charge.',
+    body: UpdateRefundSchema,
+    response: { type: 'Refund' },
+    alternativeTo: '/v1/refunds/{refund}',
+    returns: 'Returns the `Refund` object if the update succeeds.',
+  },
+  {
+    method: 'get',
+    path: '/v1/charges/{charge}/refunds/{refund}',
+    tag: TAG,
+    summary: 'Retrieve a refund of a charge',
+    description: 'Retrieves the details of a refund of the charge.',
+    response: { type: 'Refund' },
+    alternativeTo: '/v1/refunds/{refund}',
+    returns:
+      'Returns the `Refund` object. Raises an error if it is not a refund of the charge.',
+  },
+];
 
 export const CHARGE_OPERATIONS: ApiOperation[] = [
   {
@@ -98,4 +167,5 @@ export const CHARGE_OPERATIONS: ApiOperation[] = [
       'A dictionary with a `data` property that contains an array of up to `limit` charges, starting after charge `starting_after`. Each entry in the array is a separate `Charge` object. If no more charges are available, the resulting array is empty. If you provide a non-existent customer ID, this call raises an error.',
     stripeDocsUrl: 'https://docs.stripe.com/api/charges/list',
   },
+  ...CHARGE_REFUND_OPERATIONS,
 ];

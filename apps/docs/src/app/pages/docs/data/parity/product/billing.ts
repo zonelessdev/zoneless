@@ -62,7 +62,7 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
           id: 'billing.subscription-management.refund-choice-on-cancel',
           name: 'Refund choice on cancel',
           status: 'missing',
-          needs: ['refunds', 'subscription-editor'],
+          needs: ['subscription-editor'],
           description:
             'Refund the unused time or the last payment when cancelling',
           docs: 'billing/subscriptions/cancel',
@@ -3061,7 +3061,7 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
           id: 'billing.customer-balance.credit-note-to-balance-or-refund',
           name: 'Credit note to balance or refund',
           status: 'missing',
-          needs: ['invoice-editor', 'refunds', 'billing-logic'],
+          needs: ['invoice-editor', 'billing-logic'],
           description:
             "Send a credit note's amount to a refund or to the customer's balance",
           docs: 'billing/customer/balance',

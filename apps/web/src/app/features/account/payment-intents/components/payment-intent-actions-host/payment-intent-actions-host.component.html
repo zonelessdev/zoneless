@@ -12,3 +12,22 @@
   (confirmed)="actions.export.Confirm()"
   (cancelled)="actions.export.Close()"
 ></app-confirm-dialog>
+
+<app-refund-modal [dialog]="actions.refund"></app-refund-modal>
+
+<app-confirm-dialog
+  [isOpen]="actions.cancelRefund.open()"
+  title="Cancel refund"
+  [description]="
+    'This refund has not been sent. Its ' +
+    (actions.cancelRefund.target()?.amount | money) +
+    ' goes back on your balance.'
+  "
+  confirmLabel="Yes, cancel refund"
+  cancelLabel="Keep refund"
+  [destructive]="true"
+  [loading]="actions.cancelRefund.loading()"
+  [error]="actions.cancelRefund.error()"
+  (confirmed)="actions.cancelRefund.Confirm()"
+  (cancelled)="actions.cancelRefund.Close()"
+></app-confirm-dialog>

@@ -1205,34 +1205,62 @@ export const PAYOUTS_PAGES: DocPage[] = [
           { type: 'heading', level: 2, text: 'Using SDK helper functions' },
           {
             type: 'paragraph',
-            text: 'The Node SDK has helper functions that build, sign and broadcast in a single call. For most platforms they are the simplest way to process payouts.',
-          },
-          { type: 'heading', level: 3, text: 'processBatch()' },
-          {
-            type: 'paragraph',
-            text: 'Process up to 10 pending payouts in a single batch. Returns a <code>has_more</code> flag indicating if more payouts remain.',
+            text: 'Every SDK has two helpers that find the payouts with the status <code>pending</code>, build the transaction, sign it on your server and broadcast it. For most platforms they are the simplest way to send payouts.',
             html: true,
           },
           { type: 'heading', level: 3, text: 'processAll()' },
           {
             type: 'paragraph',
-            text: 'Process all pending payouts automatically, handling multiple batches until none remain. Returns an array of results, one per batch.',
+            text: 'Sends all of them, in batches of up to 10, until none remain. Returns an array of results, one per batch. In Python it is <code>process_all()</code>.',
+            html: true,
+          },
+          { type: 'heading', level: 3, text: 'processBatch()' },
+          {
+            type: 'paragraph',
+            text: 'Sends one batch of up to 10. The result has a <code>has_more</code> flag that says whether more payouts remain. In Python it is <code>process_batch()</code>.',
+            html: true,
           },
         ],
         right: [
           {
             type: 'code',
-            title: 'SDK HELPER FUNCTIONS',
+            title: 'SEND ALL OF THEM',
             tabs: [
               {
-                id: 'processBatch',
-                label: 'processBatch()',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\n// Process up to 10 pending payouts\nconst result = await zoneless.payouts.processBatch(\n  process.env.SOLANA_SECRET_KEY\n);\n\nconsole.log(`Processed ${result.payouts.length} payouts`);\nconsole.log(`Transaction: ${result.signature}`);\n\nif (result.has_more) {\n  console.log('More payouts pending...');\n}",
+                id: 'node',
+                label: 'Node.js',
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst results = await zoneless.payouts.processAll(\n  process.env.SOLANA_SECRET_KEY\n);\n\nfor (const result of results) {\n  console.log(result.status, result.payouts.length);\n}",
               },
               {
-                id: 'processAll',
-                label: 'processAll()',
-                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\n// Process ALL pending payouts (multiple batches)\nconst results = await zoneless.payouts.processAll(\n  process.env.SOLANA_SECRET_KEY\n);\n\nconst totalProcessed = results.reduce(\n  (sum, r) => sum + r.payouts.length, 0\n);\n\nconsole.log(\n  `Processed ${totalProcessed} payouts in ${results.length} batches`\n);",
+                id: 'python',
+                label: 'Python',
+                code: 'import os\nfrom zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nresults = client.v1.payouts.process_all(os.environ["SOLANA_SECRET_KEY"])\n\nfor result in results:\n    print(result.status, len(result.payouts))',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$results = $zoneless->payouts->processAll(getenv('SOLANA_SECRET_KEY'));\n\nforeach ($results as $result) {\n  echo $result->status, ' ', count($result->payouts), PHP_EOL;\n}",
+              },
+            ],
+          },
+          {
+            type: 'code',
+            title: 'SEND ONE BATCH',
+            tabs: [
+              {
+                id: 'node',
+                label: 'Node.js',
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst result = await zoneless.payouts.processBatch(\n  process.env.SOLANA_SECRET_KEY\n);\n\nconsole.log(result.status, result.has_more);",
+              },
+              {
+                id: 'python',
+                label: 'Python',
+                code: 'import os\nfrom zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nresult = client.v1.payouts.process_batch(os.environ["SOLANA_SECRET_KEY"])\n\nprint(result.status, result.has_more)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$result = $zoneless->payouts->processBatch(getenv('SOLANA_SECRET_KEY'));\n\necho $result->status;",
               },
             ],
           },

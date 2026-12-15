@@ -5,6 +5,15 @@ import { Balance } from '@zoneless/shared-types';
 import { ClientSession } from 'mongoose';
 import { CreateMockDatabase, ResetIdCounter } from './Setup';
 
+// The wallet holds 100 USDC on chain.
+jest.mock('../modules/chains/Settlement', () => ({
+  GetSettlement: () => ({
+    GetUSDCBalance: jest.fn().mockResolvedValue(100),
+    GetSOLBalance: jest.fn().mockResolvedValue(1),
+  }),
+  IsSimulatedSettlement: jest.fn(() => false),
+}));
+
 describe('BalanceModule', () => {
   let module: BalanceModule;
   let mockDb: jest.Mocked<Database>;
@@ -136,6 +145,48 @@ describe('BalanceModule', () => {
 
       expect(updated.pending[0].amount).toBe(800);
       expect(updated.available[0].amount).toBe(1000);
+    });
+  });
+
+  describe('SyncBalance', () => {
+    const WAITING = 3000;
+
+    function Holds(available: number) {
+      mockDb.Find2Custom = jest
+        .fn()
+        .mockResolvedValue([
+          { id: 'wa_z_1', wallet_address: 'PlatformWallet' },
+        ]);
+      mockDb.Find = jest.fn().mockResolvedValue([
+        {
+          ...module.BalanceObject('acct_z_platform', 'acct_z_platform'),
+          available: [{ amount: available, currency: 'usdc' }],
+        },
+      ]);
+      mockDb.Aggregate.mockImplementation(
+        async (collection) =>
+          (collection === 'Refunds' ? [{ total: WAITING }] : []) as never
+      );
+    }
+
+    it('should leave out of the balance the refunds whose USDC is still in the wallet', async () => {
+      Holds(10000 - WAITING);
+
+      const details = await module.SyncBalance('acct_z_platform');
+
+      expect(details).toMatchObject({
+        platform_available: 10000 - WAITING,
+        refunds_waiting: WAITING,
+      });
+      expect(mockDb.Update).not.toHaveBeenCalled();
+    });
+
+    it('should add a deposit and not the refunds that wait', async () => {
+      Holds(5000 - WAITING);
+
+      expect(await module.SyncBalance('acct_z_platform')).toMatchObject({
+        platform_available: 10000 - WAITING,
+      });
     });
   });
 

@@ -4,19 +4,27 @@ import {
   WritableSignal,
   signal,
   inject,
+  viewChild,
+  DestroyRef,
   OnInit,
 } from '@angular/core';
 import {
+  AnyPaginatedList,
   PaginatedListComponent,
   PaginatedListColumn,
 } from '../../../../../shared';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import type { Customer, PaymentIntent } from '@zoneless/shared-types';
-import { GetPaymentIntentListStatus } from '@zoneless/shared-types';
 import { MetaService } from '../../../../../core';
 import { PaymentIntentActionsHostComponent } from '../../components/payment-intent-actions-host/payment-intent-actions-host.component';
 import { TransactionListComponent } from '../../../components';
 import { PaymentIntentActionsService } from '../../services/payment-intent-actions.service';
+import {
+  AmountLeft,
+  ChargeOf,
+  PaymentStatus,
+} from '../../../util/payment-status';
 import {
   BalanceTransactionExportDataset,
   ExportDataset,
@@ -46,6 +54,8 @@ export class PaymentIntentListComponent implements OnInit {
   readonly route = inject(ActivatedRoute);
   readonly actions = inject(PaymentIntentActionsService);
   private readonly metaService = inject(MetaService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly paymentList = viewChild<AnyPaginatedList>('paymentList');
 
   transactionsTab: WritableSignal<TransactionsTab> = signal('payments');
   paymentsStatusTab: WritableSignal<PaymentsStatusTab> = signal('all');
@@ -61,8 +71,7 @@ export class PaymentIntentListComponent implements OnInit {
       header: '',
       field: 'status',
       type: 'status',
-      formatter: (item: unknown) =>
-        GetPaymentIntentListStatus((item as PaymentIntent).status),
+      formatter: (item: unknown) => PaymentStatus(item as PaymentIntent),
     },
     {
       header: 'Payment method',
@@ -99,6 +108,11 @@ export class PaymentIntentListComponent implements OnInit {
       field: '',
       type: 'actions',
       actions: [
+        {
+          title: 'Refund payment',
+          hidden: (item: PaymentIntent) => AmountLeft(ChargeOf(item)) <= 0,
+          action: (item: PaymentIntent) => this.OnRefund(item),
+        },
         {
           title: 'Copy payment ID',
           action: (item: PaymentIntent) => this.CopyPaymentId(item),
@@ -155,7 +169,10 @@ export class PaymentIntentListComponent implements OnInit {
   paymentIntentsQueryParams: WritableSignal<Record<string, string>> = signal(
     {}
   );
-  paymentIntentsExpand: WritableSignal<string[]> = signal(['customer']);
+  paymentIntentsExpand: WritableSignal<string[]> = signal([
+    'customer',
+    'latest_charge',
+  ]);
 
   payoutQueryParams = { type: 'payout' };
   topupQueryParams = { type: 'topup' };
@@ -167,6 +184,9 @@ export class PaymentIntentListComponent implements OnInit {
     this.metaService.SetMetaTitle('Transactions');
     this.customerFilter = this.route.snapshot.queryParamMap.get('customer');
     this.SyncPaymentIntentsQueryParams();
+    this.actions.events$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => void this.paymentList()?.Reload());
   }
 
   SetTransactionsTab(tab: TransactionsTab): void {
@@ -248,6 +268,11 @@ export class PaymentIntentListComponent implements OnInit {
   private ShortenId(id: string): string {
     if (id.length <= 12) return id;
     return `${id.slice(0, 6)}...${id.slice(-4)}`;
+  }
+
+  private OnRefund(paymentIntent: PaymentIntent): void {
+    const charge = ChargeOf(paymentIntent);
+    if (charge) void this.actions.refund.Open(charge);
   }
 
   private CopyPaymentId(paymentIntent: PaymentIntent): void {

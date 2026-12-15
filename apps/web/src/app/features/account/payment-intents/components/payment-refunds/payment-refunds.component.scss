@@ -1,0 +1,33 @@
+@use '../../../../../styles/base.scss' as *;
+@use '../../../../../styles/buttons.scss' as *;
+@use '../../../../../styles/spacing.scss' as *;
+
+.refund-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: $spacing;
+  padding: $spacing 0;
+  border-bottom: 1px solid $darkest-background-color;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.refund-title,
+.refund-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-small;
+}
+
+.refund-detail {
+  margin: $spacing-extra-small 0;
+  font-size: $font-size-small;
+}
