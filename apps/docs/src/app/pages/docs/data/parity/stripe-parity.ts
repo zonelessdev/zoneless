@@ -8,10 +8,10 @@ import type { Parity } from '../types';
 export const STRIPE_PARITY: Parity = {
   stripeVersion: '2026-11-18.endive',
   score: {
-    percent: 11.6,
+    percent: 11.7,
     endpoints: { have: 145, of: 706 },
     parameters: { have: 2526, of: 2762 },
-    checked: { have: 236, of: 2526 },
+    checked: { have: 241, of: 2526 },
   },
   totals: { supported: 3, partial: 21, missing: 27, not_applicable: 11 },
   gapReasons: {
@@ -929,6 +929,34 @@ export const STRIPE_PARITY: Parity = {
               checked: '2026-12-15',
             },
             {
+              subject:
+                'A Checkout Session of two of a product, with a promotion code',
+              name: 'has no payment intent until its buyer pays',
+              state: 'gap',
+              checked: '2026-12-15',
+            },
+            {
+              subject:
+                'A Checkout Session of two of a product, with a promotion code',
+              name: 'gives the product of a line item in full when that is expanded',
+              state: 'verified',
+              checked: '2026-12-15',
+            },
+            {
+              subject:
+                'A Checkout Session of two of a product, with a promotion code',
+              name: 'gives the coupon of its promotion code in full when that is expanded',
+              state: 'verified',
+              checked: '2026-12-15',
+            },
+            {
+              subject:
+                'A Checkout Session of two of a product, with a promotion code',
+              name: 'cannot be listed with more than four levels expanded',
+              state: 'gap',
+              checked: '2026-12-15',
+            },
+            {
               subject: 'A Checkout Session with a coupon for a fifth off',
               name: 'takes the discount off its total',
               state: 'verified',
@@ -966,6 +994,8 @@ export const STRIPE_PARITY: Parity = {
               path: '/v1/checkout/sessions',
               supported: true,
               parameters: 18,
+              checked: true,
+              checkedParameters: ['expand', 'expand[]', 'limit'],
             },
             {
               method: 'POST',
@@ -1030,6 +1060,7 @@ export const STRIPE_PARITY: Parity = {
               supported: true,
               parameters: 2,
               checked: true,
+              checkedParameters: ['expand', 'expand[]'],
             },
             {
               method: 'POST',

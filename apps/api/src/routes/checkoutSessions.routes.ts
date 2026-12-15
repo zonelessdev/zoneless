@@ -19,6 +19,7 @@ import {
   invoiceModule,
   paymentIntentModule,
   paymentLinkModule,
+  priceModule,
   promotionCodeModule,
   references,
   subscriptionModule,
@@ -39,6 +40,11 @@ const Included = (
 // The line item of a Checkout Session.
 RegisterExpansions('item', {
   discounts: Included('discounts', 'discount'),
+  price: {
+    sourcePath: 'price',
+    targetObject: 'price',
+    BatchLoad: (ids, ctx) => priceModule.BatchGet(ids, ctx.platformAccount),
+  },
 });
 
 RegisterExpansions('checkout.session', {

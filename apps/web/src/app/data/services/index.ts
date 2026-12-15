@@ -3,6 +3,7 @@ export * from './account-link.service';
 export * from './api-key.service';
 export * from './balance.service';
 export * from './charge.service';
+export * from './checkout-session.service';
 export * from './coupon.service';
 export * from './customer.service';
 export * from './config.service';

@@ -54,6 +54,14 @@
       </div>
     </div>
 
+    <!-- Checkout summary -->
+    @if (checkoutSession(); as session) {
+    <div class="view-section">
+      <h2 class="section-title">Checkout summary</h2>
+      <app-checkout-summary [session]="session"></app-checkout-summary>
+    </div>
+    }
+
     <!-- Payment breakdown -->
     <div class="view-section">
       <h2 class="section-title">Payment breakdown</h2>

@@ -1,0 +1,67 @@
+<table class="detail-table amounts-table">
+  <thead>
+    <tr>
+      <th>Items</th>
+      <th>Qty</th>
+      <th>Unit price</th>
+      <th>Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of items(); track item.id) {
+    <tr>
+      <td>
+        <div class="summary-item">
+          @if (item.image; as image) {
+          <img class="summary-image" [src]="image" alt="" />
+          }
+          <div class="flex flex-column gap-extra-small">
+            @if (item.productId; as productId) {
+            <a
+              class="link-highlight"
+              [routerLink]="['/account/products', productId]"
+              >{{ item.name }}</a
+            >
+            } @else {
+            <span class="bolded">{{ item.name }}</span>
+            } @if (item.description; as description) {
+            <span class="dimmed">{{ description }}</span>
+            }
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="dimmed">{{ item.quantity }}</span>
+      </td>
+      <td>
+        <span class="dimmed">{{ item.unitAmount | money }}</span>
+      </td>
+      <td>
+        <span class="dimmed">{{ item.amount | money }}</span>
+      </td>
+    </tr>
+    }
+  </tbody>
+</table>
+<div class="detail-totals">
+  <div class="breakdown-row">
+    <span class="dimmed">Subtotal</span>
+    <span class="bolded">{{ session().amount_subtotal | money }}</span>
+  </div>
+  @if (discount(); as given) {
+  <div class="breakdown-row">
+    @if (given.couponId; as couponId) {
+    <a class="link-highlight" [routerLink]="['/account/coupons', couponId]">{{
+      given.label
+    }}</a>
+    } @else {
+    <span class="dimmed">{{ given.label }}</span>
+    }
+    <span class="dimmed">{{ -given.amount | money }}</span>
+  </div>
+  }
+  <div class="breakdown-row breakdown-row-net">
+    <span class="bolded">Total</span>
+    <span class="bolded">{{ session().amount_total | money }}</span>
+  </div>
+</div>

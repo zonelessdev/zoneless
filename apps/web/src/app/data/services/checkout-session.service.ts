@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, WritableSignal } from '@angular/core';
 import { ApiService } from '../../core';
-import { CheckoutSession } from '@zoneless/shared-types';
+import { CheckoutSession, ListResponse } from '@zoneless/shared-types';
 import {
   CreateCheckoutSessionInput,
   UpdateCheckoutSessionInput,
@@ -79,6 +79,30 @@ export class CheckoutSessionService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /**
+   * The Checkout Session a payment was made in, with its products and its
+   * discount in full, or null for a payment that was made without one.
+   */
+  async FindForPayment(
+    paymentIntentId: string
+  ): Promise<CheckoutSession | null> {
+    const { data } = await this.api.Call<ListResponse<CheckoutSession>>(
+      'GET',
+      `checkout/sessions?limit=1&payment_intent=${paymentIntentId}`
+    );
+    if (data.length === 0) return null;
+
+    const expand = [
+      'line_items.data.price.product',
+      'discounts.coupon',
+      'discounts.promotion_code.promotion.coupon',
+    ];
+    return this.api.Call<CheckoutSession>(
+      'GET',
+      `checkout/sessions/${data[0].id}?expand[]=${expand.join('&expand[]=')}`
+    );
   }
 
   /**

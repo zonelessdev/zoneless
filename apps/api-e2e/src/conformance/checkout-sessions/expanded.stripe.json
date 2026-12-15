@@ -1,0 +1,43 @@
+{
+  "checked": "2026-12-15",
+  "hash": "f4963d1ef24d2294",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/checkout/sessions",
+      "parameters": ["expand", "expand[]", "limit"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/checkout/sessions/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/checkout/sessions",
+      "parameters": [
+        "discounts",
+        "discounts[]",
+        "discounts[].promotion_code",
+        "line_items",
+        "line_items[]",
+        "line_items[].price",
+        "line_items[].quantity",
+        "mode",
+        "success_url"
+      ]
+    },
+    { "method": "POST", "path": "/v1/coupons", "parameters": ["percent_off"] },
+    {
+      "method": "POST",
+      "path": "/v1/prices",
+      "parameters": ["currency", "product", "unit_amount"]
+    },
+    { "method": "POST", "path": "/v1/products", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/promotion_codes",
+      "parameters": ["promotion", "promotion.coupon", "promotion.type"]
+    }
+  ]
+}

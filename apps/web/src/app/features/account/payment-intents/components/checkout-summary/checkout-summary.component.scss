@@ -1,0 +1,22 @@
+@use '../../../../../styles/base.scss' as *;
+@use '../../../../../styles/align.scss' as *;
+@use '../../../../../styles/spacing.scss' as *;
+@use '../../../../../styles/detail-table.scss' as *;
+
+.link-highlight {
+  font-weight: 500;
+}
+
+.summary-item {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-snug;
+}
+
+.summary-image {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: $border-radius-small;
+}

@@ -105,7 +105,7 @@
     <!-- Line items -->
     <div class="view-section">
       @if (lineItems().length > 0) {
-      <table class="detail-table">
+      <table class="detail-table amounts-table">
         <thead>
           <tr>
             <th>Description</th>
@@ -142,7 +142,7 @@
           }
         </tbody>
       </table>
-      <div class="invoice-totals">
+      <div class="detail-totals">
         <div class="breakdown-row">
           <span class="dimmed">Subtotal</span>
           <span class="bolded">{{ inv.subtotal | money }}</span>
@@ -187,7 +187,7 @@
     <div class="view-section">
       <h2 class="section-title">Payments</h2>
       @if (payments().length > 0) {
-      <table class="detail-table payments-table">
+      <table class="detail-table amounts-table payments-table">
         <thead>
           <tr>
             <th>Amount</th>
