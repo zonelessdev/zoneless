@@ -75,6 +75,13 @@ export const ListRefundsSchema = z.object({
     .string()
     .optional()
     .describe('Only return refunds of the PaymentIntent with this ID.'),
+  status: z
+    .enum(['canceled', 'failed', 'pending', 'requires_action', 'succeeded'])
+    .optional()
+    .meta({
+      description: 'Only return refunds that have the given status.',
+      'x-zoneless-extension': true,
+    }),
   created: CreatedFilterSchema.optional().describe(
     'Only return refunds that were created during the given date interval.'
   ),

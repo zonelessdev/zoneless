@@ -34,6 +34,10 @@ class RefundListParams(TypedDict):
     """
     A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.
     """
+    status: NotRequired[Literal["canceled", "failed", "pending", "requires_action", "succeeded"]]
+    """
+    Only return refunds that have the given status.
+    """
 
 
 class RefundListParamsCreated(TypedDict):

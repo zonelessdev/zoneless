@@ -181,9 +181,14 @@ export interface RefundBatchBroadcastResponse {
 
 /**
  * What an SDK's helper that builds, signs and broadcasts a batch of refunds
- * gives: the answer to the broadcast, and the transaction it signed.
+ * gives.
  */
-export interface ProcessRefundsResult extends RefundBatchBroadcastResponse {
+export interface ProcessRefundsResult
+  extends Omit<RefundBatchBroadcastResponse, 'object'> {
+  /** The total of the refunds, in cents. */
+  total_amount: number;
+  /** Whether more refunds wait to be sent (call again if true). */
+  has_more: boolean;
   /**
    * The signed transaction, as a base64-encoded string. Keep it while the
    * status is `pending`, to broadcast it again.

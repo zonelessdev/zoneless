@@ -111,9 +111,13 @@ print(result.status)  # "paid"
 
 The key is the secret key of the wallet, in base58. To do the steps yourself, sign what `payouts.build` returns with `payouts.sign(unsigned_transaction, secret_key)` and give the result to `payouts.broadcast`. `process_batch_async` and `process_all_async` do the same without blocking.
 
-Refunds are signed in the same way. A new refund waits with the status `requires_action` until you send it:
+Refunds have the same helpers. A new refund waits with the status `requires_action` until you send it:
 
 ```python
+# Sends every refund that waits
+results = client.v1.refunds.process_all(os.environ["SOLANA_SECRET_KEY"])
+
+# Or the refund you have just created, and no other
 refund = client.v1.refunds.create({"charge": "ch_z_..."})
 result = client.v1.refunds.process_batch(
     os.environ["SOLANA_SECRET_KEY"], {"refunds": [refund.id]}

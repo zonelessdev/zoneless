@@ -171,6 +171,7 @@ router.get(
       created,
       charge,
       payment_intent,
+      status,
     } = ValidateQuery(ListRefundsSchema, req);
 
     res.json(
@@ -181,6 +182,7 @@ router.get(
         created,
         charge,
         payment_intent,
+        status,
       })
     );
   })

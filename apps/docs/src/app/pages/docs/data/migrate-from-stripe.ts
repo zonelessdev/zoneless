@@ -208,7 +208,7 @@ $account = $zoneless->accounts->create([
         { type: 'heading', level: 3, text: 'Signing refunds' },
         {
           type: 'paragraph',
-          text: 'Your platform signs refunds too. A new refund has the status <code>requires_action</code>, with its amount off your balance, until you sign its transaction. If your code takes a refund as done when it is created, call <code>refunds.processBatch()</code> after <code>refunds.create()</code>. See <a href="/refunds">Refunds</a>.',
+          text: 'Your platform signs refunds too. A new refund has the status <code>requires_action</code>, with its amount off your balance, until you sign its transaction. If your code takes a refund as done when it is created, call <code>refunds.processBatch()</code> with its ID after <code>refunds.create()</code>. To send every refund that waits, call <code>refunds.processAll()</code>. See <a href="/refunds">Refunds</a>.',
           html: true,
         },
         { type: 'heading', level: 3, text: 'Payout timing' },

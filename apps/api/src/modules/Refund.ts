@@ -188,9 +188,9 @@ export class RefundModule {
   async ListRefunds(
     platformAccountId: string,
     options: Omit<ListOptions, 'account' | 'filters'> &
-      Pick<ListRefundsInput, 'charge' | 'payment_intent'>
+      Pick<ListRefundsInput, 'charge' | 'payment_intent' | 'status'>
   ): Promise<ListResult<RefundType>> {
-    const { charge, payment_intent, ...listOptions } = options;
+    const { charge, payment_intent, status, ...listOptions } = options;
     if (charge) {
       await this.chargeModule.GetOwnedCharge(charge, platformAccountId);
     }
@@ -206,6 +206,7 @@ export class RefundModule {
       filters: {
         ...(charge && { charge }),
         ...(payment_intent && { payment_intent }),
+        ...(status && { status }),
       },
     });
   }

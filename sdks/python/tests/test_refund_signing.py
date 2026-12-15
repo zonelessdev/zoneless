@@ -28,6 +28,7 @@ def test_builds_signs_and_broadcasts_the_refunds_it_is_given(client, http, is_as
         {
             "object": "refund_batch_build",
             "unsigned_transaction": CASE["unsigned_transaction"],
+            "total_amount": 3000,
         }
     )
     http.respond(
@@ -66,5 +67,56 @@ def test_builds_signs_and_broadcasts_the_refunds_it_is_given(client, http, is_as
         ),
     ]
     assert (result.signature, result.status) == ("sig_1", "pending")
+    assert (result.total_amount, result.has_more) == (3000, False)
     assert result.signed_transaction == CASE["signed_transaction"]
     assert result.refunds[1].id == "re_z_2"
+
+
+def waiting(refunds, has_more):
+    return {
+        "object": "list",
+        "url": "/v1/refunds",
+        "has_more": has_more,
+        "data": [{"id": refund, "object": "refund"} for refund in refunds],
+    }
+
+
+def test_sends_no_transaction_when_no_refund_waits(client, http):
+    http.respond(waiting([], False))
+
+    result = client.v1.refunds.process_batch("no key needed", {"limit": 25})
+
+    assert len(http.requests) == 1
+    assert http.requests[0]["url"].endswith(
+        "/v1/refunds?status=requires_action&limit=10"
+    )
+    assert (result.status, result.refunds, result.has_more) == ("succeeded", [], False)
+
+
+@pytest.mark.parametrize("is_async", [False, True])
+def test_sends_batch_after_batch_until_no_refund_waits(client, http, is_async):
+    for refund, has_more in (("re_z_1", True), ("re_z_2", False)):
+        http.respond(waiting([refund], has_more))
+        http.respond({"unsigned_transaction": "sim_tx", "total_amount": 1000})
+        http.respond(
+            {
+                "signature": "sig_" + refund,
+                "status": "succeeded",
+                "refunds": [{"id": refund, "object": "refund"}],
+            }
+        )
+    params = {"delay_between_batches_ms": 0}
+
+    if is_async:
+        results = asyncio.run(
+            client.v1.refunds.process_all_async("no key needed", params)
+        )
+    else:
+        results = client.v1.refunds.process_all("no key needed", params)
+
+    assert len(http.requests) == 6
+    assert [result.signature for result in results] == ["sig_re_z_1", "sig_re_z_2"]
+    assert http.requests[-1]["body"] == {
+        "signed_transaction": "sim_tx",
+        "refunds": ["re_z_2"],
+    }

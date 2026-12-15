@@ -250,12 +250,16 @@ describe('Node SDK', () => {
     );
     const before = await Available();
 
-    const refund = await zoneless.refunds.create({
+    const half = {
       payment_intent: payment_intent as string,
-    });
+      amount: UNIT_AMOUNT / 2,
+    };
+    const refund = await zoneless.refunds.create(half);
+    const other = await zoneless.refunds.create(half);
     const sent = await zoneless.refunds.processBatch('not used', {
       refunds: [refund.id],
     });
+    const rest = await zoneless.refunds.processAll('not used');
     const refunded = await zoneless.refunds.retrieve(refund.id, {
       expand: ['charge'],
     });
@@ -265,17 +269,22 @@ describe('Node SDK', () => {
 
     expect(refund).toMatchObject({
       status: 'requires_action',
-      amount: UNIT_AMOUNT,
+      amount: UNIT_AMOUNT / 2,
     });
     expect(sent).toMatchObject({
       status: 'succeeded',
       signed_transaction: 'sim_tx',
+      has_more: false,
     });
+    expect(sent.refunds.map(({ id }) => id)).toEqual([refund.id]);
+    expect(rest.flatMap(({ refunds }) => refunds.map(({ id }) => id))).toEqual([
+      other.id,
+    ]);
     expect(refunded).toMatchObject({
       status: 'succeeded',
       charge: { refunded: true },
     });
-    expect(spare.data.map(({ id }) => id)).toEqual([refund.id]);
+    expect(spare.data.map(({ id }) => id)).toEqual([other.id, refund.id]);
     expect(before - (await Available())).toBe(UNIT_AMOUNT);
   });
 

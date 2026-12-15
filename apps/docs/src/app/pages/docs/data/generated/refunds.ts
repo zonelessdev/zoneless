@@ -101,7 +101,7 @@ export const REFUNDS_PAGES: DocPage[] = [
             type: 'callout',
             variant: 'warning',
             title: 'Signing refunds: ',
-            text: 'Creating a refund does not send it. The refund has the status <code>requires_action</code> until your platform wallet signs its transaction, with the <a href="/refunds/build">build</a> and <a href="/refunds/broadcast">broadcast</a> endpoints or with the SDK helper that calls both. You can cancel it until then.',
+            text: 'Creating a refund does not send it. The refund has the status <code>requires_action</code> until your platform wallet signs its transaction, with the <a href="/refunds/build">build</a> and <a href="/refunds/broadcast">broadcast</a> endpoints or with the SDK helpers that wrap them. You can cancel it until then.',
             html: true,
           },
           {
@@ -473,7 +473,7 @@ export const REFUNDS_PAGES: DocPage[] = [
           { type: 'heading', level: 2, text: 'Returns' },
           {
             type: 'paragraph',
-            text: 'Returns the <code>Refund</code> object, with the status <code>requires_action</code>. Send it with the <a href="/refunds/build">build</a> and <a href="/refunds/broadcast">broadcast</a> endpoints, or with the SDK helper that calls both.',
+            text: 'Returns the <code>Refund</code> object, with the status <code>requires_action</code>. Send it with the <a href="/refunds/build">build</a> and <a href="/refunds/broadcast">broadcast</a> endpoints, or with the SDK helpers that call both.',
             html: true,
           },
           {
@@ -734,6 +734,19 @@ export const REFUNDS_PAGES: DocPage[] = [
                 type: 'string',
                 description:
                   'A cursor for use in pagination. <code>starting_after</code> is an object ID that defines your place in the list. If a list request returns 100 objects ending with <code>obj_foo</code>, pass <code>starting_after=obj_foo</code> to fetch the next page.',
+              },
+              {
+                name: 'status',
+                type: 'enum',
+                description:
+                  '<strong>Zoneless extension:</strong> Only return refunds that have the given status.',
+                enumValues: [
+                  'canceled',
+                  'failed',
+                  'pending',
+                  'requires_action',
+                  'succeeded',
+                ],
               },
             ],
             parameters: true,
@@ -1127,17 +1140,88 @@ export const REFUNDS_PAGES: DocPage[] = [
       },
       {
         left: [
-          { type: 'heading', level: 2, text: 'Using the SDK helper' },
+          { type: 'heading', level: 2, text: 'Using SDK helper functions' },
           {
             type: 'paragraph',
-            text: 'Every SDK has a helper that builds the transaction, signs it on your server and broadcasts it, in one call. It returns what this endpoint does, with the <code>signed_transaction</code>. If the status is <code>pending</code>, keep that transaction and broadcast it again.',
+            text: 'Every SDK has two helpers that find the refunds with the status <code>requires_action</code>, build the transaction, sign it on your server and broadcast it. For most platforms they are the simplest way to send refunds.',
+            html: true,
+          },
+          { type: 'heading', level: 3, text: 'processAll()' },
+          {
+            type: 'paragraph',
+            text: 'Sends all of them, in batches of up to 10, until none remain. Returns an array of results, one per batch. In Python it is <code>process_all()</code>.',
+            html: true,
+          },
+          { type: 'heading', level: 3, text: 'processBatch()' },
+          {
+            type: 'paragraph',
+            text: 'Sends one batch of up to 10. The result has a <code>has_more</code> flag that says whether more refunds remain. In Python it is <code>process_batch()</code>.',
             html: true,
           },
         ],
         right: [
           {
             type: 'code',
-            title: 'CREATE AND SEND A REFUND',
+            title: 'SEND ALL OF THEM',
+            tabs: [
+              {
+                id: 'node',
+                label: 'Node.js',
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst results = await zoneless.refunds.processAll(\n  process.env.SOLANA_SECRET_KEY\n);\n\nfor (const result of results) {\n  console.log(result.status, result.refunds.length);\n}",
+              },
+              {
+                id: 'python',
+                label: 'Python',
+                code: 'import os\nfrom zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nresults = client.v1.refunds.process_all(os.environ["SOLANA_SECRET_KEY"])\n\nfor result in results:\n    print(result.status, len(result.refunds))',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$results = $zoneless->refunds->processAll(getenv('SOLANA_SECRET_KEY'));\n\nforeach ($results as $result) {\n  echo $result->status, ' ', count($result->refunds), PHP_EOL;\n}",
+              },
+            ],
+          },
+          {
+            type: 'code',
+            title: 'SEND ONE BATCH',
+            tabs: [
+              {
+                id: 'node',
+                label: 'Node.js',
+                code: "import { Zoneless } from '@zoneless/node';\nconst zoneless = new Zoneless('sk_live_z_YOUR_API_KEY', 'https://api.zoneless.com');\n\nconst result = await zoneless.refunds.processBatch(\n  process.env.SOLANA_SECRET_KEY\n);\n\nconsole.log(result.status, result.has_more);",
+              },
+              {
+                id: 'python',
+                label: 'Python',
+                code: 'import os\nfrom zoneless import ZonelessClient\n\nclient = ZonelessClient("sk_live_z_YOUR_API_KEY", base_url="https://api.zoneless.com")\n\nresult = client.v1.refunds.process_batch(os.environ["SOLANA_SECRET_KEY"])\n\nprint(result.status, result.has_more)',
+              },
+              {
+                id: 'php',
+                label: 'PHP',
+                code: "$zoneless = new \\Zoneless\\ZonelessClient([\n  'api_key' => 'sk_live_z_YOUR_API_KEY',\n  'api_base' => 'https://api.zoneless.com',\n]);\n\n$result = $zoneless->refunds->processBatch(getenv('SOLANA_SECRET_KEY'));\n\necho $result->status;",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        left: [
+          { type: 'heading', level: 3, text: 'Sending a refund right away' },
+          {
+            type: 'paragraph',
+            text: 'Give <code>processBatch()</code> the IDs of up to 10 refunds to send those and no others, such as the one you have just created.',
+            html: true,
+          },
+          {
+            type: 'paragraph',
+            text: 'If the status of a result is <code>pending</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.',
+            html: true,
+          },
+        ],
+        right: [
+          {
+            type: 'code',
+            title: 'CREATE A REFUND AND SEND IT',
             tabs: [
               {
                 id: 'node',

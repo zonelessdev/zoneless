@@ -183,6 +183,20 @@ describe('Refunds sent in one transaction', () => {
     });
   });
 
+  it('are listed with the status `requires_action` until they are sent', async () => {
+    const ListIds = async (status: string) => {
+      const { data } = await platform.api.get('/refunds', {
+        params: { status },
+      });
+      return data.data.map(({ id }: Refund) => id);
+    };
+
+    expect(await ListIds('requires_action')).toEqual(
+      expect.arrayContaining(refunds.map(({ id }) => id))
+    );
+    expect(await ListIds('succeeded')).toEqual([]);
+  });
+
   it('succeed together, under the signature of the transaction', async () => {
     const broadcast = await Broadcast(
       platform,

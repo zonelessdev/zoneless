@@ -28,6 +28,7 @@ EXTENSION_PARAMS = {
     "AccountUpdateParamsSettingsIdentityRulesCountryThreshold": {"countries", "payout_volume_threshold_cents"},
     "EventListParams": {"related_object"},
     "PaymentIntentListParams": {"status"},
+    "RefundListParams": {"status"},
     "checkout.SessionCreateParams": {"after_completion"},
     "checkout.SessionCreateParamsAfterCompletion": {"hosted_confirmation", "redirect", "type"},
     "checkout.SessionCreateParamsAfterCompletionHostedConfirmation": {"custom_message"},

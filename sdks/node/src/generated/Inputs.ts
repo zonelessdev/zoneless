@@ -2246,6 +2246,13 @@ export type ListRefundsInput = {
   expand?: string[] | undefined;
   charge?: string | undefined;
   payment_intent?: string | undefined;
+  status?:
+    | 'pending'
+    | 'failed'
+    | 'canceled'
+    | 'requires_action'
+    | 'succeeded'
+    | undefined;
   created?:
     | number
     | {

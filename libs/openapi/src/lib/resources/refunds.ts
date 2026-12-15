@@ -99,7 +99,7 @@ export const REFUND_RESOURCE: ApiResource = {
     {
       variant: 'warning',
       title: 'Signing refunds:',
-      text: 'Creating a refund does not send it. The refund has the status `requires_action` until your platform wallet signs its transaction, with the [build](https://docs.zoneless.com/refunds/build) and [broadcast](https://docs.zoneless.com/refunds/broadcast) endpoints or with the SDK helper that calls both. You can cancel it until then.',
+      text: 'Creating a refund does not send it. The refund has the status `requires_action` until your platform wallet signs its transaction, with the [build](https://docs.zoneless.com/refunds/build) and [broadcast](https://docs.zoneless.com/refunds/broadcast) endpoints or with the SDK helpers that wrap them. You can cancel it until then.',
     },
     {
       variant: 'info',

@@ -41,7 +41,7 @@ export const REFUND_OPERATIONS: ApiOperation[] = [
       },
     ],
     example: { params: { charge: REFUND_EXAMPLE.charge, amount: 1800 } },
-    returns: `Returns the \`Refund\` object, with the status \`requires_action\`. Send it with the [build](${BUILD_URL}) and [broadcast](${BROADCAST_URL}) endpoints, or with the SDK helper that calls both.\n\nRaises an error if the payment has already been refunded in full, if the amount is more than what is left of it, or if your available balance does not cover it.`,
+    returns: `Returns the \`Refund\` object, with the status \`requires_action\`. Send it with the [build](${BUILD_URL}) and [broadcast](${BROADCAST_URL}) endpoints, or with the SDK helpers that call both.\n\nRaises an error if the payment has already been refunded in full, if the amount is more than what is left of it, or if your available balance does not cover it.`,
     stripeDocsUrl: 'https://docs.stripe.com/api/refunds/create',
   },
   {

@@ -111,7 +111,10 @@ A payout or a refund is sent on Solana in a transaction your platform's wallet s
 // Pays every pending payout, ten to a transaction
 await zoneless.payouts.processAll(process.env.SOLANA_SECRET_KEY);
 
-// A new refund waits with the status `requires_action` until you send it
+// Sends every refund with the status `requires_action`, in the same way
+await zoneless.refunds.processAll(process.env.SOLANA_SECRET_KEY);
+
+// Or sends the refund you have just created, and no other
 const refund = await zoneless.refunds.create({ charge: 'ch_z_...' });
 const result = await zoneless.refunds.processBatch(process.env.SOLANA_SECRET_KEY, { refunds: [refund.id] });
 console.log(result.status); // 'succeeded'
