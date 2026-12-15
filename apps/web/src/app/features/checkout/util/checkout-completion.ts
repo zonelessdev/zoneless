@@ -99,7 +99,11 @@ export function BuildCheckoutConfirmationSections(
     {
       key: 'payment',
       label: 'Payment method',
-      lines: [`USDC — ${formatAmount(session.amount_total)}`],
+      lines: [
+        session.amount_total === 0
+          ? 'No payment required'
+          : `USDC — ${formatAmount(session.amount_total)}`,
+      ],
       detailOnly: false,
     },
     {

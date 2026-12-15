@@ -24,6 +24,16 @@
         </div>
         }
       </div>
+      } @if (TakesPromotionCodes()) {
+      <div class="checkout-promotion-code preview-promo">
+        <input
+          class="checkout-promotion-code-input"
+          type="text"
+          placeholder="Add promotion code"
+          aria-label="Promotion code"
+          disabled
+        />
+      </div>
       }
     </div>
 
@@ -189,17 +199,7 @@
         </div>
       </div>
 
-      @if (state().allowPromotionCodes) {
-      <label class="checkout-field preview-promo">
-        <span class="checkout-field-label">Promotion code</span>
-        <input
-          class="checkout-field-control"
-          type="text"
-          placeholder="Enter promotion code"
-          disabled
-        />
-      </label>
-      } @if (state().requireTerms) {
+      @if (state().requireTerms) {
       <label class="checkout-terms-row">
         <input type="checkbox" disabled />
         <span>I agree to the Terms of Service</span>

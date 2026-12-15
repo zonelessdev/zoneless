@@ -31,6 +31,7 @@ describe('CheckoutComponent mobile wallet handoff', () => {
   const checkoutSessionService = {
     PreparePayment: jest.fn(),
     ConfirmPayment: jest.fn(),
+    GetPublicCheckoutSession: jest.fn(),
   };
   const checkoutSession = {
     id: 'cs_test',
@@ -343,5 +344,44 @@ describe('CheckoutComponent mobile wallet handoff', () => {
     expect(component.simulatedWalletOpen()).toBe(true);
     expect(walletService.Connect).not.toHaveBeenCalled();
     expect(component.NeedsMobileWalletHandoff()).toBe(false);
+  });
+
+  it('completes an order with nothing to pay without a wallet', async () => {
+    const free = { ...checkoutSession, amount_total: 0 } as CheckoutSession;
+    component.checkoutSession.set(free);
+    walletService.HasWallet.mockReturnValue(false);
+    checkoutSessionService.PreparePayment.mockResolvedValue({
+      ...preparedPayment,
+      amount_total: 0,
+    });
+
+    expect(component.SubmitLabel()).toBe('Complete order');
+    expect(component.NeedsWalletSetup()).toBe(false);
+    await component.Pay();
+
+    expect(walletService.Connect).not.toHaveBeenCalled();
+    expect(checkoutSessionService.ConfirmPayment).toHaveBeenCalledWith(
+      free.url_slug,
+      {}
+    );
+    expect(component.paymentPhase()).toBe('complete');
+  });
+
+  it('asks for no signature when the total is not the one it showed', async () => {
+    const changed = { ...checkoutSession, amount_total: 140 };
+    walletService.GetAddress.mockReturnValue('payer-wallet');
+    checkoutSessionService.GetPublicCheckoutSession.mockResolvedValue(changed);
+    checkoutSessionService.PreparePayment.mockResolvedValue({
+      ...preparedPayment,
+      amount_total: 140,
+    });
+
+    await component.Pay();
+
+    expect(walletService.SignAndSendUnsignedTransaction).not.toHaveBeenCalled();
+    expect(checkoutSessionService.ConfirmPayment).not.toHaveBeenCalled();
+    expect(component.checkoutSession()?.amount_total).toBe(140);
+    expect(component.paymentError()).toContain('total of this order');
+    expect(component.IsBusy()).toBe(false);
   });
 });

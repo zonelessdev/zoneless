@@ -393,10 +393,10 @@ export const CHECKOUT_LINKS_PRODUCT_AREA: ProductArea = {
           id: 'checkout.checkout-shapes.full-order-summary',
           name: 'Full order summary',
           status: 'partial',
-          needs: ['checkout-behaviour', 'discounts', 'tax'],
+          needs: ['checkout-behaviour', 'tax'],
           description:
             'Show the buyer the subtotal, tax, shipping, discounts and trials beside the form',
-          note: 'Shows items, images, quantities, subtotal and total; no tax, shipping, discount or trial lines',
+          note: 'Shows items, images, quantities, subtotal, discount and total; no tax, shipping or trial lines',
           docs: 'payments/checkout',
         },
         {
@@ -563,20 +563,18 @@ export const CHECKOUT_LINKS_PRODUCT_AREA: ProductArea = {
         {
           id: 'checkout.buyer-actions.promotion-code-field',
           name: 'Promotion code field',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Let the buyer type a code to get a discount',
-          note: 'The box appears when allowed, but the code is never sent or applied',
+          note: 'On one-time payments, where the seller allows codes; the box shows why a code is refused, and the buyer can remove one',
           docs: 'payments/checkout/discounts',
         },
         {
           id: 'checkout.buyer-actions.discount-applied-in-advance',
           name: 'Discount applied in advance',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description:
             'Open the checkout with a coupon already taken off the total',
-          note: 'Discounts are stored on the session and never taken off the total',
+          note: 'On one-time payments, with a coupon or a promotion code; an order that comes to nothing needs no wallet',
           docs: 'payments/checkout/discounts',
         },
         {
@@ -1443,10 +1441,10 @@ export const CHECKOUT_LINKS_PRODUCT_AREA: ProductArea = {
         {
           id: 'checkout.payment-links.promotion-codes-on-a-link',
           name: 'Promotion codes on a link',
-          status: 'missing',
+          status: 'partial',
           needs: ['discounts'],
           description: "Let buyers enter a promotion code on the link's page",
-          note: 'The builder has the option, but codes are never applied',
+          note: 'Works on links for one-time payments; links for subscriptions take no codes',
           docs: 'payment-links/promotions',
         },
         {
@@ -1518,7 +1516,7 @@ export const CHECKOUT_LINKS_PRODUCT_AREA: ProductArea = {
           id: 'checkout.payment-links.prefilled-promotion-code-parameter',
           name: 'Prefilled promotion code parameter',
           status: 'missing',
-          needs: ['discounts', 'checkout-behaviour'],
+          needs: ['checkout-behaviour'],
           description:
             'Add a code to the link URL so the discount is already entered',
           docs: 'payment-links/customize',
@@ -2222,7 +2220,7 @@ export const CHECKOUT_LINKS_PRODUCT_AREA: ProductArea = {
           id: 'checkout.abandoned-carts.promotion-codes-on-a-recovered-checkout',
           name: 'Promotion codes on a recovered checkout',
           status: 'missing',
-          needs: ['discounts', 'checkout-behaviour'],
+          needs: ['checkout-behaviour'],
           description:
             'Let the reopened checkout accept a promotion code as an incentive',
           docs: 'payments/checkout/abandoned-carts',

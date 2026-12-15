@@ -22,6 +22,7 @@ export interface CheckoutPaymentTransaction {
   already_subscribed?: boolean;
   subscription_delegation_pda?: string;
   subscription_step?: 'init_authority' | 'subscribe';
+  payment_required?: boolean;
 }
 
 @Injectable({
@@ -113,13 +114,26 @@ export class CheckoutSessionService {
     }
   }
 
+  /** Use the promotion code a buyer enters, or take it away with null. */
+  ApplyPromotionCode(
+    urlSlug: string,
+    code: string | null
+  ): Promise<CheckoutSession> {
+    return this.api.Call<CheckoutSession>(
+      'POST',
+      `payment_pages/${urlSlug}/promotion_code`,
+      { code }
+    );
+  }
+
   /**
    * Build an unsigned USDC payment transaction for a checkout session via
    * the public payment pages endpoint. The customer signs it in their wallet.
+   * An order that comes to nothing has none, and needs no wallet.
    */
   async PreparePayment(
     urlSlug: string,
-    payerWallet: string,
+    payerWallet: string | undefined,
     customerDetails?: {
       email?: string;
       name?: string;

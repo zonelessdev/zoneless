@@ -54,6 +54,14 @@ export class PaymentLinkPreviewComponent {
     );
   }
 
+  /** The page takes codes for a one-time payment alone. */
+  TakesPromotionCodes(): boolean {
+    const { allowPromotionCodes, lineItems } = this.state();
+    return (
+      allowPromotionCodes && !lineItems.some((item) => item.recurringInterval)
+    );
+  }
+
   SubmitLabel(): string {
     return GetCheckoutSubmitLabel(this.state().submitType);
   }

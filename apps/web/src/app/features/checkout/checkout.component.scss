@@ -128,33 +128,6 @@
   font-size: $font-size;
 }
 
-.discount-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: $spacing-extra-small;
-  background-color: rgba(255, 255, 255, 0.12);
-  padding: 2px $spacing-small;
-  border-radius: $border-radius-small;
-  font-size: $font-size-small;
-
-  img {
-    width: 12px;
-    height: 12px;
-    filter: $background-color-filter;
-  }
-}
-
-.discount-percent {
-  display: block;
-  font-size: $font-size-small;
-  opacity: $dimmed-extra;
-  margin-top: $spacing-extra-small;
-}
-
-.discount-amount {
-  opacity: $dimmed;
-}
-
 .summary-row-total {
   border-top: 1px solid rgba(255, 255, 255, 0.15);
   padding-top: $spacing;

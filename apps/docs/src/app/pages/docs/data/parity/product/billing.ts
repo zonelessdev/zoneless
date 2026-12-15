@@ -1594,11 +1594,11 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.coupons-and-promotion-codes.promotion-code-box-in-checkout',
           name: 'Promotion code box in Checkout',
-          status: 'missing',
+          status: 'partial',
           needs: ['discounts'],
           description:
             'Show a field at checkout where the customer enters a code',
-          note: 'The box can be shown at checkout, but a code typed into it is never applied',
+          note: 'On one-time payments; a checkout that starts a subscription takes no codes',
           docs: 'billing/subscriptions/coupons',
         },
         {

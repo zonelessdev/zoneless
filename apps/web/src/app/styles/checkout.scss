@@ -203,6 +203,36 @@ select.checkout-field-control {
   }
 }
 
+// The box for a promotion code, in the order summary.
+.checkout-promotion-code {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: $checkout-field-radius;
+  background-color: rgba(255, 255, 255, 0.08);
+
+  &:focus-within {
+    border-color: $checkout-summary-fg;
+  }
+}
+
+.checkout-promotion-code-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 $spacing-snug;
+  border: none;
+  outline: none;
+  background: none;
+  font: inherit;
+  color: $checkout-summary-fg;
+
+  &::placeholder {
+    color: $checkout-summary-fg;
+    opacity: $dimmed-extra;
+  }
+}
+
 .checkout-method-box {
   border: 1px solid $checkout-muted-border;
   border-radius: $checkout-field-radius;

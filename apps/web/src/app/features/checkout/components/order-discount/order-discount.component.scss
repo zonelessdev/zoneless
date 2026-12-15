@@ -1,0 +1,84 @@
+@use '../../../../styles/base.scss' as *;
+@use '../../../../styles/checkout.scss' as *;
+
+// Part of the order summary, which is light on dark.
+:host {
+  display: block;
+  font-size: $font-size;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.discount {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.discount-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-extra-small;
+  background-color: rgba(255, 255, 255, 0.12);
+  padding: 2px $spacing-small;
+  border-radius: $border-radius-small;
+  font-size: $font-size-small;
+  overflow-wrap: anywhere;
+
+  img {
+    width: 12px;
+    height: 12px;
+    filter: $background-color-filter;
+  }
+}
+
+.discount-remove {
+  display: inline-flex;
+  padding: $spacing-extra-small;
+  margin-right: -$spacing-extra-small;
+  border: none;
+  background: none;
+  cursor: pointer;
+  opacity: $dimmed-extra;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.discount-percent {
+  display: block;
+  font-size: $font-size-small;
+  opacity: $dimmed-extra;
+  margin-top: $spacing-extra-small;
+}
+
+.discount-amount {
+  opacity: $dimmed;
+}
+
+.promotion-code-apply {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 $spacing-snug;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: $medium-weight;
+  color: $checkout-summary-fg;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: $dimmed-extra;
+  }
+}
+
+.promotion-code-error {
+  margin-top: $spacing-small;
+  font-size: $font-size-small;
+  color: #ffb3b3;
+}
