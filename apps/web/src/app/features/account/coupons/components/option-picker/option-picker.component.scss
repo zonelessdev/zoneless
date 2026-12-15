@@ -1,0 +1,69 @@
+@use '../../../../../styles/base.scss' as *;
+@use '../../../../../styles/forms.scss' as *;
+
+.picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing;
+  padding: $spacing-small $spacing-snug;
+  margin-bottom: $spacing-small;
+  background-color: $darker-background-color;
+  border-radius: $border-radius-small;
+  font-size: $font-size;
+}
+
+.picked-remove {
+  display: flex;
+  padding: $spacing-extra-small;
+  border: none;
+  border-radius: $border-radius-small;
+  background: none;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $darkest-background-color;
+  }
+
+  img {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.options {
+  margin-top: $spacing-small;
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid $darkest-background-color;
+  border-radius: $border-radius-small;
+}
+
+.option {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: $spacing;
+  padding: $spacing-small $spacing-snug;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: $text-font;
+  font-size: $font-size;
+  color: $text-color;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: $darker-background-color;
+  }
+}
+
+.option-detail {
+  font-size: $font-size-small;
+  opacity: $dimmed;
+}
+
+.option-none {
+  padding: $spacing-small $spacing-snug;
+}

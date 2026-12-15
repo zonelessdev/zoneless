@@ -151,10 +151,10 @@ export const ACCOUNT_DASHBOARD_PRODUCT_AREA: ProductArea = {
           id: 'account.dashboard-basics.billing-section',
           name: 'Billing section',
           status: 'partial',
-          needs: ['discounts', 'reports-analytics', 'invoice-editor'],
+          needs: ['reports-analytics', 'invoice-editor'],
           description:
             'Manage invoices, subscriptions, discounts and revenue reports in one area',
-          note: 'Subscriptions and Invoices pages, mostly read-only; no discounts or revenue reports',
+          note: 'Subscriptions and Invoices pages, mostly read-only, and coupons in the product catalogue; no revenue reports',
           docs: 'dashboard/basics',
         },
         {

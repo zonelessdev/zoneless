@@ -1,6 +1,11 @@
 import { Injectable, inject, signal, WritableSignal } from '@angular/core';
 import { ApiService } from '../../core';
-import { Customer, TaxId, TaxIdDeleted } from '@zoneless/shared-types';
+import {
+  Customer,
+  ListResponse,
+  TaxId,
+  TaxIdDeleted,
+} from '@zoneless/shared-types';
 import {
   CreateCustomerInput,
   CreateCustomerTaxIdInput,
@@ -62,6 +67,20 @@ export class CustomerService {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** The customers of the platform, the latest first, or those with an email. */
+  async ListCustomers(
+    params: { limit?: number; email?: string } = {}
+  ): Promise<Customer[]> {
+    const query = new URLSearchParams(
+      Object.entries(params).map(([key, value]) => [key, String(value)])
+    );
+    const { data } = await this.api.Call<ListResponse<Customer>>(
+      'GET',
+      `customers?${query}`
+    );
+    return data;
   }
 
   CreateTaxId(

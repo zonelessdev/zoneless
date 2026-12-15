@@ -1465,18 +1465,16 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.coupons-and-promotion-codes.create-a-coupon',
           name: 'Create a coupon',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description:
             'Create a discount with a name, type and amount from the product catalogue',
-          note: 'There are no coupons or promotion codes',
+          note: 'Coupons are for one-time checkouts; subscriptions and invoices do not take them yet',
           docs: 'billing/subscriptions/coupons',
         },
         {
           id: 'billing.coupons-and-promotion-codes.percentage-or-fixed-amount-off',
           name: 'Percentage or fixed amount off',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Take a percentage or a flat amount off',
           docs: 'billing/subscriptions/coupons',
         },
@@ -1487,21 +1485,20 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
           needs: ['discounts'],
           description:
             'Apply a discount once, for a number of months, or forever',
+          note: 'The API stores a duration, which changes nothing while a discount is only for one payment',
           docs: 'billing/subscriptions/coupons',
         },
         {
           id: 'billing.coupons-and-promotion-codes.apply-to-specific-products',
           name: 'Apply to specific products',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Restrict a coupon to chosen products',
           docs: 'billing/subscriptions/coupons',
         },
         {
           id: 'billing.coupons-and-promotion-codes.coupon-redemption-limit-and-expiry',
           name: 'Coupon redemption limit and expiry',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description:
             'Cap how many times a coupon can be used and set a last date for it',
           docs: 'billing/subscriptions/coupons',
@@ -1535,8 +1532,7 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.coupons-and-promotion-codes.delete-a-coupon',
           name: 'Delete a coupon',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description:
             'Stop a coupon being used again without removing it where already applied',
           docs: 'billing/subscriptions/coupons',
@@ -1544,24 +1540,21 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.coupons-and-promotion-codes.customer-facing-promotion-codes',
           name: 'Customer-facing promotion codes',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Create codes that customers type to redeem a coupon',
           docs: 'billing/subscriptions/coupons',
         },
         {
           id: 'billing.coupons-and-promotion-codes.code-limited-to-one-customer',
           name: 'Code limited to one customer',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Let only a named customer redeem a code',
           docs: 'billing/subscriptions/coupons',
         },
         {
           id: 'billing.coupons-and-promotion-codes.code-for-first-time-orders-only',
           name: 'Code for first-time orders only',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description:
             'Make a code work only for customers with no earlier purchase',
           docs: 'billing/subscriptions/coupons',
@@ -1569,16 +1562,14 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.coupons-and-promotion-codes.minimum-order-value',
           name: 'Minimum order value',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Make a code work only above a minimum amount',
           docs: 'billing/subscriptions/coupons',
         },
         {
           id: 'billing.coupons-and-promotion-codes.code-expiry-and-redemption-cap',
           name: 'Code expiry and redemption cap',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description:
             'Give each code its own expiry date and maximum number of uses',
           docs: 'billing/subscriptions/coupons',
@@ -1586,8 +1577,7 @@ export const BILLING_PRODUCT_AREA: ProductArea = {
         {
           id: 'billing.coupons-and-promotion-codes.archive-a-promotion-code',
           name: 'Archive a promotion code',
-          status: 'missing',
-          needs: ['discounts'],
+          status: 'supported',
           description: 'Deactivate one code without touching its coupon',
           docs: 'billing/subscriptions/coupons',
         },

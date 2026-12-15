@@ -1,5 +1,15 @@
 <div class="header-wrapper">
   <h1>Product Catalogue</h1>
+  @if (productsTab() === 'coupons') {
+  <button
+    type="button"
+    class="action-button action-button-dainty"
+    (click)="couponActions.panel.OpenCreate()"
+  >
+    <img class="button-icon" src="assets/icons/add.svg" alt="" />
+    <span>Create Coupon</span>
+  </button>
+  } @else {
   <button
     type="button"
     class="action-button action-button-dainty"
@@ -8,6 +18,7 @@
     <img class="button-icon" src="assets/icons/add.svg" alt="" />
     <span>Create Product</span>
   </button>
+  }
 </div>
 <div class="tab-bar">
   <button
@@ -17,6 +28,14 @@
     (click)="SetProductsTab('all')"
   >
     All Products
+  </button>
+  <button
+    type="button"
+    class="tab-button"
+    [class.tab-active]="productsTab() === 'coupons'"
+    (click)="SetProductsTab('coupons')"
+  >
+    Coupons
   </button>
 </div>
 
@@ -67,6 +86,8 @@
   [expand]="productsExpand()"
   rowLinkPrefix="/account/products"
 ></app-paginated-list>
+} @else {
+<app-coupon-list></app-coupon-list>
 }
 
 <app-product-actions-host></app-product-actions-host>

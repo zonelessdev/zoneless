@@ -1,0 +1,31 @@
+@use '../../../../../styles/base.scss' as *;
+@use '../../../../../styles/forms.scss' as *;
+
+.type-option {
+  display: flex;
+  align-items: center;
+  gap: $spacing-small;
+  margin-bottom: $spacing-small;
+  font-size: $font-size;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: $text-color;
+  }
+}
+
+.percent-input {
+  display: flex;
+  align-items: center;
+  gap: $spacing-small;
+}
+
+.field-check {
+  margin-bottom: $spacing-snug;
+  cursor: pointer;
+}
+
+.nested-field {
+  margin: 0 0 $spacing $spacing-large;
+}

@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
 import { ProductActionsService } from './services/product-actions.service';
+import { CouponActionsService } from '../coupons/services/coupon-actions.service';
 import { PriceActionsService } from './services/price-actions.service';
 
 export const productRoutes: Routes = [
   {
     path: '',
-    providers: [ProductActionsService, PriceActionsService],
+    providers: [
+      ProductActionsService,
+      PriceActionsService,
+      CouponActionsService,
+    ],
     children: [
       {
         path: '',

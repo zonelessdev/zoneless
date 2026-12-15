@@ -1,0 +1,173 @@
+<div class="field">
+  <div class="field-title">Name</div>
+  <p class="field-help">Shown to customers at checkout.</p>
+  <div class="field-value">
+    <input
+      type="text"
+      maxlength="40"
+      aria-label="Name"
+      placeholder="First purchase discount"
+      [ngModel]="name()"
+      (ngModelChange)="name.set($event)"
+    />
+  </div>
+</div>
+
+@if (!coupon()) {
+<div class="field">
+  <div class="field-title">ID</div>
+  <p class="field-help">
+    Names the coupon in the API. One is made up if you leave this empty.
+  </p>
+  <div class="field-value">
+    <input
+      type="text"
+      maxlength="200"
+      aria-label="ID"
+      [ngModel]="id()"
+      (ngModelChange)="id.set($event)"
+      [class.field-error]="showErrors() && errors().id"
+    />
+  </div>
+  @if (showErrors() && errors().id; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+
+<div class="field">
+  <div class="field-title">Type</div>
+  <label class="type-option">
+    <input
+      type="radio"
+      name="couponType"
+      [checked]="type() === 'percent'"
+      (change)="type.set('percent')"
+    />
+    <span>Percentage discount</span>
+  </label>
+  <label class="type-option">
+    <input
+      type="radio"
+      name="couponType"
+      [checked]="type() === 'amount'"
+      (change)="type.set('amount')"
+    />
+    <span>Fixed amount discount</span>
+  </label>
+</div>
+
+<div class="field">
+  <div class="field-title">
+    {{ type() === 'percent' ? 'Percentage off' : 'Discount amount' }}
+    (required)
+  </div>
+  @if (type() === 'percent') {
+  <div class="percent-input">
+    <input
+      type="number"
+      min="0.01"
+      max="100"
+      step="0.01"
+      aria-label="Percentage off"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event)"
+      [class.field-error]="showErrors() && errors().value"
+    />
+    <span>%</span>
+  </div>
+  } @else {
+  <div class="dollar-input">
+    <span>$</span>
+    <input
+      type="number"
+      min="0.01"
+      step="0.01"
+      aria-label="Discount amount"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event)"
+      [class.field-error]="showErrors() && errors().value"
+    />
+  </div>
+  } @if (showErrors() && errors().value; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="forProducts()"
+    (change)="forProducts.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Apply to specific products</div>
+</label>
+@if (forProducts()) {
+<div class="nested-field">
+  <app-option-picker
+    [options]="productOptions()"
+    [(picked)]="products"
+    [multiple]="true"
+    placeholder="Find a product"
+    [invalid]="showErrors() && !!errors().products"
+  ></app-option-picker>
+  @if (showErrors() && errors().products; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+}
+
+<h3>Redemption limits</h3>
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="hasRedeemBy()"
+    (change)="hasRedeemBy.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Set a last day and time to redeem this coupon</div>
+</label>
+@if (hasRedeemBy()) {
+<div class="nested-field">
+  <input
+    type="datetime-local"
+    aria-label="Redeem by"
+    [ngModel]="redeemBy()"
+    (ngModelChange)="redeemBy.set($event)"
+    [class.field-error]="showErrors() && errors().redeemBy"
+  />
+  @if (showErrors() && errors().redeemBy; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+}
+
+<label class="custom-checkbox field-check">
+  <input
+    type="checkbox"
+    [checked]="hasLimit()"
+    (change)="hasLimit.set($any($event.target).checked)"
+  />
+  <span class="checkmark"></span>
+  <div>Limit how many times this coupon can be redeemed</div>
+  <app-more-info-hover
+    text="The limit is for all customers together, and not for each."
+  ></app-more-info-hover>
+</label>
+@if (hasLimit()) {
+<div class="nested-field">
+  <input
+    type="number"
+    min="1"
+    step="1"
+    aria-label="Number of redemptions"
+    [ngModel]="limit()"
+    (ngModelChange)="limit.set($event)"
+    [class.field-error]="showErrors() && errors().limit"
+  />
+  @if (showErrors() && errors().limit; as error) {
+  <div class="error">{{ error }}</div>
+  }
+</div>
+} }

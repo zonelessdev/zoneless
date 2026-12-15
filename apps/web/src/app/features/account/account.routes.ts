@@ -75,6 +75,12 @@ export const accountRoutes: Routes = [
       import('./products/prices.routes').then((m) => m.priceRoutes),
   },
   {
+    path: 'coupons',
+    canActivate: [platformOnlyGuard],
+    loadChildren: () =>
+      import('./coupons/coupons.routes').then((m) => m.couponRoutes),
+  },
+  {
     path: 'payment-links',
     canActivate: [platformOnlyGuard],
     loadChildren: () =>
