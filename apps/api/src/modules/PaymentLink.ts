@@ -10,6 +10,7 @@ import { EventService } from './EventService';
 import { ExtractChangedFields } from './Event';
 import { GenerateId, GenerateUrlSlug } from '../utils/IdGenerator';
 import {
+  Account as AccountType,
   CheckoutSessionLineItem,
   PaymentLink as PaymentLinkType,
   Price as PriceType,
@@ -36,7 +37,7 @@ import { GetAppConfig } from './AppConfig';
 import { AppError } from '../utils/AppError';
 import { PriceAmount } from '../utils/PriceAmount';
 import { ERRORS } from '../utils/Errors';
-import { OwnedByPlatform } from './PlatformAccess';
+import { AssertTakesPayments, OwnedByPlatform } from './PlatformAccess';
 
 type LineItemInput = NonNullable<CreatePaymentLinkInput['line_items']>[number];
 type UpdateLineItemInput = NonNullable<
@@ -802,6 +803,9 @@ export class PaymentLinkModule {
     if (!paymentLink) {
       throw AppError.From(ERRORS.PAYMENT_LINK_NOT_FOUND);
     }
+    AssertTakesPayments(
+      await this.db.Get<AccountType>('Accounts', paymentLink.platform_account)
+    );
 
     if (!paymentLink.active) {
       throw AppError.From(

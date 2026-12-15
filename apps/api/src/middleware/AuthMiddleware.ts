@@ -2,7 +2,10 @@ import { Request, Response, NextFunction } from 'express';
 import { db } from '../modules/Database';
 import { ApiKeyModule } from '../modules/ApiKey';
 import { AccountModule } from '../modules/Account';
-import { IsPlatformAccount } from '../modules/PlatformAccess';
+import {
+  IsDisabledPlatform,
+  IsPlatformAccount,
+} from '../modules/PlatformAccess';
 import { GetJwtSecret, IsOperatorMode } from '../modules/AppConfig';
 import { AppError } from '../utils/AppError';
 import { ERRORS } from '../utils/Errors';
@@ -63,7 +66,7 @@ async function GetAuthenticatedUser(
       ? account
       : await accountModule.GetAccount(account.platform_account);
 
-    if (platformAccount?.managed?.disabled === true) {
+    if (IsDisabledPlatform(platformAccount)) {
       throw AppError.From(ERRORS.ACCOUNT_DISABLED);
     }
   }
