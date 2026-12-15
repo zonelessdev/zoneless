@@ -162,7 +162,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           needs: ['dashboard-crud', 'tax'],
           description:
             'From a payment, reach the product, invoice and subscription behind it and see its tax',
-          note: 'Links the customer; shows charge, balance transaction and statement descriptor. No product, invoice or tax',
+          note: 'Links the customer and, for a payment made at checkout, its products and coupon; shows charge, balance transaction and statement descriptor. No invoice, subscription or tax',
           docs: 'payments/managed-payments/set-up',
         },
         {
@@ -172,7 +172,7 @@ export const PAYMENTS_REST_PRODUCT_AREA: ProductArea = {
           needs: ['tax'],
           description:
             "See how a payment's amount splits into fees, tax and what is left",
-          note: 'Payment detail shows amount, application fee and net; no tax lines',
+          note: 'Payment detail shows the items, subtotal, discount and total of the checkout, then the application fee, refunds and net; no tax lines',
           docs: 'payments/managed-payments/changelog',
         },
         {

@@ -4,6 +4,7 @@
 @use '../../../../../styles/account.scss' as *;
 @use '../../../../../styles/align.scss' as *;
 @use '../../../../../styles/spacing.scss' as *;
+@use '../../../../../styles/detail-table.scss' as *;
 @use '../../../../../styles/panels.scss' as *;
 
 .link-highlight {
@@ -25,20 +26,6 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-small;
-}
-
-.breakdown-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $spacing;
-  padding: $spacing-extra-small 0;
-}
-
-.breakdown-row-net {
-  border-top: 1px solid $darkest-background-color;
-  padding-top: $spacing-small;
-  margin-top: $spacing-extra-small;
 }
 
 .payment-method-grid {

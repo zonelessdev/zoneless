@@ -12,18 +12,21 @@ import { DatePipe, TitleCasePipe } from '@angular/common';
 import type {
   Charge,
   ChargePaymentMethodDetailsCrypto,
+  CheckoutSession,
   Customer,
   PaymentIntent,
   Refund,
 } from '@zoneless/shared-types';
 import {
   ChargeService,
+  CheckoutSessionService,
   PaymentIntentService,
   RefundService,
 } from '../../../../../data';
 import { PaymentIntentActionsService } from '../../services/payment-intent-actions.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PaymentIntentActionsHostComponent } from '../../components/payment-intent-actions-host/payment-intent-actions-host.component';
+import { CheckoutSummaryComponent } from '../../components/checkout-summary/checkout-summary.component';
 import { PaymentRefundsComponent } from '../../components/payment-refunds/payment-refunds.component';
 import { AmountLeft, PaymentStatus } from '../../../util/payment-status';
 import {
@@ -62,6 +65,7 @@ const RefundEvent = ({ amount, status, created }: Refund) => ({
   selector: 'app-payment-intent-detail',
   imports: [
     PaymentIntentActionsHostComponent,
+    CheckoutSummaryComponent,
     PaymentRefundsComponent,
     MoneyPipe,
     DatePipe,
@@ -81,6 +85,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   private readonly paymentIntentService = inject(PaymentIntentService);
   private readonly chargeService = inject(ChargeService);
   private readonly refundService = inject(RefundService);
+  private readonly checkoutSessionService = inject(CheckoutSessionService);
   private readonly metaService = inject(MetaService);
   readonly actions = inject(PaymentIntentActionsService);
   readonly IdOf = IdOf;
@@ -89,6 +94,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   paymentIntent: WritableSignal<PaymentIntent | null> = signal(null);
   charge: WritableSignal<Charge | null> = signal(null);
   refunds: WritableSignal<Refund[]> = signal([]);
+  checkoutSession: WritableSignal<CheckoutSession | null> = signal(null);
   loading: WritableSignal<boolean> = signal(false);
 
   readonly canRefund = computed(() => AmountLeft(this.charge()) > 0);
@@ -142,6 +148,7 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('paymentIntentId');
     if (!id) return;
+    void this.LoadCheckoutSession(id);
     await this.LoadPaymentIntent(id);
     this.metaService.SetMetaTitle(this.GetMetaTitle());
     this.sub = this.actions.events$.subscribe((event) => {
@@ -181,6 +188,17 @@ export class PaymentIntentDetailComponent implements OnInit, OnDestroy {
       }
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** What was bought does not change with the payment, so it is loaded once. */
+  private async LoadCheckoutSession(id: string): Promise<void> {
+    try {
+      this.checkoutSession.set(
+        await this.checkoutSessionService.FindForPayment(id)
+      );
+    } catch (error) {
+      console.error('Failed to load checkout session:', error);
     }
   }
 
