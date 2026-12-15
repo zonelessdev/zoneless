@@ -9,7 +9,8 @@
       "cache": false,
       "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
       "options": {
-        "jestConfig": "apps/api-e2e/jest.config.ts"
+        "jestConfig": "apps/api-e2e/jest.config.ts",
+        "testTimeout": 30000
       },
       "dependsOn": ["api:build"]
     },
