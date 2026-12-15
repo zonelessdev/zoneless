@@ -73,9 +73,6 @@ export class Solana {
     last_valid_block_height: 100000,
     recipients_count: 1,
   });
-  BroadcastSignedTransaction = jest.fn().mockResolvedValue({
-    status: 'paid',
-    signature: 'sig123',
-    viewer_url: 'https://solscan.io/tx/sig123',
-  });
+  VerifySignedTransfers = jest.fn().mockResolvedValue('sig123');
+  SettleTransaction = jest.fn().mockResolvedValue({ status: 'paid' });
 }

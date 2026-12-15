@@ -24,9 +24,9 @@ class PayoutBatchBroadcastResponse(ZonelessObject):
     """
     Transaction signature on Solana.
     """
-    status: Literal["paid", "failed"]
+    status: Literal["paid", "failed", "in_transit"]
     """
-    Status of the broadcast: 'paid' or 'failed'.
+    What became of the transaction.
     """
     viewer_url: str
     """

@@ -69,11 +69,7 @@ describe('SimulatedSettlement', () => {
       recipients_count: 1,
     });
     await expect(
-      settlement.BroadcastSignedTransaction('sim_tx')
-    ).resolves.toEqual({
-      signature: 'sim_sig_payout',
-      status: 'paid',
-      viewer_url: '',
-    });
+      settlement.SettleTransaction('sim_tx', 'sim_sig_1', false)
+    ).resolves.toEqual({ status: 'paid' });
   });
 });

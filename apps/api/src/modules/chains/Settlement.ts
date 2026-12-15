@@ -207,33 +207,12 @@ export class SimulatedSettlement {
     };
   }
 
-  async BroadcastSignedTransaction(signedTransaction: string): Promise<{
-    signature: string;
-    status: 'paid' | 'failed';
-    viewer_url: string;
-    failure_message?: string;
-  }> {
-    if (signedTransaction === SIMULATED_FAILED_TRANSACTION) {
-      return {
-        signature: '',
-        status: 'failed',
-        viewer_url: '',
-        failure_message: 'Simulated failure',
-      };
-    }
-    return {
-      signature: 'sim_sig_payout',
-      status: 'paid',
-      viewer_url: '',
-    };
-  }
-
   async VerifySignedTransfers(
     _signedTransaction: string,
     _senderPublicKey: string,
     _recipients: TransferRecipient[]
   ): Promise<string> {
-    return GenerateId('sim_sig_refund');
+    return GenerateId('sim_sig');
   }
 
   async SettleTransaction(

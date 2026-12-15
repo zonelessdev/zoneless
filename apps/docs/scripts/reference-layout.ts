@@ -806,7 +806,8 @@ ${php}`,
  */
 function SigningHelpers(
   resource: 'payouts' | 'refunds',
-  waiting: string
+  waiting: string,
+  unanswered: string
 ): DocPageSection {
   return {
     left: [
@@ -826,6 +827,11 @@ function SigningHelpers(
       {
         type: 'paragraph',
         text: `Sends one batch of up to 10. The result has a <code>has_more</code> flag that says whether more ${resource} remain. In Python it is <code>process_batch()</code>.`,
+        html: true,
+      },
+      {
+        type: 'paragraph',
+        text: `If the status of a result is <code>${unanswered}</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.`,
         html: true,
       },
     ],
@@ -873,21 +879,16 @@ export const EXTRA_SECTIONS: Record<
   string,
   Record<string, DocPageSection[]>
 > = {
-  payouts: { broadcast: [SigningHelpers('payouts', 'pending')] },
+  payouts: { broadcast: [SigningHelpers('payouts', 'pending', 'in_transit')] },
   refunds: {
     broadcast: [
-      SigningHelpers('refunds', 'requires_action'),
+      SigningHelpers('refunds', 'requires_action', 'pending'),
       {
         left: [
           { type: 'heading', level: 3, text: 'Sending a refund right away' },
           {
             type: 'paragraph',
             text: 'Give <code>processBatch()</code> the IDs of up to 10 refunds to send those and no others, such as the one you have just created.',
-            html: true,
-          },
-          {
-            type: 'paragraph',
-            text: 'If the status of a result is <code>pending</code>, the network has not answered yet. Keep the <code>signed_transaction</code> of the result, and broadcast it again to find out what became of it.',
             html: true,
           },
         ],

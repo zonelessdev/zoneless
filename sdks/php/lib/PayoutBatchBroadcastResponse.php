@@ -12,7 +12,7 @@ namespace Zoneless;
  * @property string $object String representing the object's type.
  * @property \Zoneless\Payout[] $payouts Array of updated payout objects.
  * @property string $signature Transaction signature on Solana.
- * @property string $status Status of the broadcast: 'paid' or 'failed'.
+ * @property string $status What became of the transaction.
  * @property string $viewer_url URL to view the transaction on Solana Explorer.
  */
 class PayoutBatchBroadcastResponse extends ApiResource

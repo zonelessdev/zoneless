@@ -170,7 +170,7 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "PayoutBatchBroadcastResponse":
         """
-        Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+        Broadcasts a signed batch payout transaction to the Solana network, once it is checked to pay each payout and nobody else, and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
         
         See https://docs.zoneless.com/payouts/broadcast
         """
@@ -191,7 +191,7 @@ class PayoutService(PayoutServiceHelpers, ZonelessService):
         options: Optional["RequestOptions"] = None,
     ) -> "PayoutBatchBroadcastResponse":
         """
-        Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
+        Broadcasts a signed batch payout transaction to the Solana network, once it is checked to pay each payout and nobody else, and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.
         
         See https://docs.zoneless.com/payouts/broadcast
         """

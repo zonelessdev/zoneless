@@ -1,8 +1,8 @@
 <app-modal
   [isOpen]="actions.payoutOpen()"
   title="Pay out to wallet"
-  closeLabel="Cancel"
-  submitLabel="Pay out"
+  [closeLabel]="actions.payoutInTransit() ? 'Close' : 'Cancel'"
+  [submitLabel]="actions.payoutInTransit() ? 'Check again' : 'Pay out'"
   [loading]="actions.payoutLoading()"
   [submitDisabled]="!actions.canSubmitPayout()"
   (submitted)="actions.ConfirmPayout()"
@@ -30,7 +30,7 @@
           placeholder="0.00"
           [value]="actions.payoutAmount()"
           (input)="OnAmountInput($event)"
-          [disabled]="actions.payoutLoading()"
+          [disabled]="actions.payoutLoading() || actions.payoutInTransit()"
         />
       </div>
       <div class="field-help">
@@ -48,6 +48,12 @@
       </div>
     </div>
 
+    @if (actions.payoutInTransit()) {
+    <div class="payout-in-transit" role="status">
+      The payout was sent, and the network has not confirmed it yet. Keep this
+      open and check again in a moment. Do not make another payout for it.
+    </div>
+    } @else {
     <app-platform-signer
       [signer]="actions.payoutSigner"
       noun="payout"
@@ -66,8 +72,7 @@
         <span>{{ confirmLabel() }}</span>
       </label>
     </div>
-
-    @if (actions.payoutError()) {
+    } @if (actions.payoutError()) {
     <div class="fund-error">{{ actions.payoutError() }}</div>
     }
   </div>

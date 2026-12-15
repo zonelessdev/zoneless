@@ -14,6 +14,14 @@
   opacity: $dimmed;
 }
 
+.payout-in-transit {
+  padding: $spacing;
+  border-radius: $border-radius-small;
+  background-color: $darker-background-color;
+  font-size: $font-size;
+  line-height: 1.5;
+}
+
 .fund-static-value {
   font-size: $font-size;
   padding: $spacing-extra-small 0;

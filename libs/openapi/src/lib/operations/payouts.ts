@@ -76,7 +76,7 @@ export const PAYOUT_OPERATIONS: ApiOperation[] = [
     tag: TAG,
     summary: 'Broadcast a payout batch',
     description:
-      'Broadcasts a signed batch payout transaction to the Solana network and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.',
+      'Broadcasts a signed batch payout transaction to the Solana network, once it is checked to pay each payout and nobody else, and updates all included payouts to `paid` or `failed`. The transaction must be the signed form of the one returned by the build endpoint.',
     body: BroadcastPayoutsBatchSchema,
     response: { type: 'PayoutBatchBroadcastResponse' },
     extension: true,
@@ -98,7 +98,7 @@ export const PAYOUT_OPERATIONS: ApiOperation[] = [
       },
     },
     returns:
-      'Returns a `payout_batch_broadcast` object containing the transaction signature, status, viewer URL, and the updated payout objects. Every payout has its status set to `paid` on success, or `failed` if the transaction failed.\n\nAfter broadcasting, Zoneless sends a `payout.paid` or `payout.failed` event for each payout in the batch.',
+      'Returns a `payout_batch_broadcast` object containing the transaction signature, status, viewer URL, and the updated payout objects. Every payout has its status set to `paid` on success, or `failed` if the transaction failed.\n\nIf the network does not answer in time, the status is `in_transit`: the amounts stay off the balances, since the transaction may still land. Broadcast the same signed transaction again to find out, and do not create the payouts again.\n\nOnce the payouts are settled, Zoneless sends a `payout.paid` or `payout.failed` event for each payout in the batch. If the transaction does not pay the payouts as they were built, this call raises an error and leaves them `pending`.',
     responseExample: PAYOUT_BATCH_BROADCAST_EXAMPLE,
   },
   {

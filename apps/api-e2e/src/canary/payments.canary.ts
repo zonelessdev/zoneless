@@ -194,21 +194,22 @@ describePayout('Live payout', () => {
           });
           expect(built.total_amount).toBe(AMOUNT);
 
-          const { data: broadcast } = await platform.post(
-            '/payouts/broadcast',
-            {
-              signed_transaction: SignPayout(
-                built.unsigned_transaction,
-                platformWallet,
-                wallet.publicKey,
-                AMOUNT
-              ),
-              payouts: [created.id],
-              blockhash: built.blockhash,
-              last_valid_block_height: built.last_valid_block_height,
-            }
+          const signed_transaction = SignPayout(
+            built.unsigned_transaction,
+            platformWallet,
+            wallet.publicKey,
+            AMOUNT
           );
-          if (broadcast.status !== 'paid') throw new PayoutNotConfirmed();
+          // The same transaction again says what became of one in transit.
+          let status = 'in_transit';
+          while (status === 'in_transit') {
+            const { data: broadcast } = await platform.post(
+              '/payouts/broadcast',
+              { signed_transaction, payouts: [created.id] }
+            );
+            status = broadcast.status;
+          }
+          if (status !== 'paid') throw new PayoutNotConfirmed();
         } catch (error) {
           if (!(error instanceof PayoutNotConfirmed)) {
             await platform

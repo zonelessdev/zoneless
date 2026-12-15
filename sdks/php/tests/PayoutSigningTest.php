@@ -117,6 +117,7 @@ final class PayoutSigningTest extends TestCase
         }
         self::assertSame(['sig_1', 'paid', 3000, true], [$result->signature, $result->status, $result->total_amount, $result->has_more]);
         self::assertSame('po_z_2', $result->payouts[1]->id);
+        self::assertSame($case['signed_transaction'], $result->signed_transaction);
         self::assertNull($result->failure_message);
     }
 
