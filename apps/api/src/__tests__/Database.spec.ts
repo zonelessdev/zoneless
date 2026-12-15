@@ -86,3 +86,20 @@ describe('Database.RunTransaction', () => {
     );
   });
 });
+
+describe('Database.Insert', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('should write the document with the ID it is given', async () => {
+    const written: Record<string, unknown>[] = [];
+    jest
+      .spyOn(mongoose.Model.prototype, '$save')
+      .mockImplementation(async function (this: mongoose.Document) {
+        written.push(this.toObject());
+      });
+
+    await new Database().Insert('Things', 'thing_1', { colour: 'green' });
+
+    expect(written).toMatchObject([{ id: 'thing_1', colour: 'green' }]);
+  });
+});
