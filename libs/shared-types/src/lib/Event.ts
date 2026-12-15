@@ -4,6 +4,7 @@ import { Balance } from './Balance';
 import { BalanceTransaction } from './BalanceTransaction';
 import { Charge } from './Charge';
 import { CheckoutSession } from './CheckoutSession';
+import { Coupon } from './Coupon';
 import { Customer } from './Customer';
 import { ExternalWallet } from './ExternalWallet';
 import { IdentityVerificationSession } from './IdentityVerificationSession';
@@ -15,6 +16,7 @@ import { Payout } from './Payout';
 import { Person } from './Person';
 import { Price } from './Price';
 import { Product } from './Product';
+import { PromotionCode } from './PromotionCode';
 import { Refund } from './Refund';
 import { Subscription } from './Subscription';
 import { TaxId } from './TaxId';
@@ -60,6 +62,11 @@ export const EVENT_TYPES = [
   'checkout.session.async_payment_succeeded',
   'checkout.session.completed',
   'checkout.session.expired',
+
+  // Coupon events
+  'coupon.created',
+  'coupon.deleted',
+  'coupon.updated',
 
   // Customer events
   'customer.created',
@@ -140,6 +147,10 @@ export const EVENT_TYPES = [
   'price.updated',
   'price.deleted',
 
+  // Promotion code events
+  'promotion_code.created',
+  'promotion_code.updated',
+
   // Refund events
   'refund.created',
   'refund.failed',
@@ -171,6 +182,7 @@ export type EventDataObject =
   | BalanceTransaction
   | Charge
   | CheckoutSession
+  | Coupon
   | Customer
   | ExternalWallet
   | IdentityVerificationSession
@@ -182,6 +194,7 @@ export type EventDataObject =
   | Person
   | Price
   | Product
+  | PromotionCode
   | Refund
   | Subscription
   | TaxId

@@ -120,6 +120,22 @@
       ]
     },
     {
+      "name": "Coupons",
+      "description": "A coupon takes a percentage or an amount off what a customer pays. You can limit it to some of your products, to a number of redemptions, or to a date.\n\nGive a coupon to a [Checkout Session](https://docs.zoneless.com/checkout-sessions) in `discounts`, or create [promotion codes](https://docs.zoneless.com/promotion-codes) for it that customers enter at checkout.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/coupons/object"
+      },
+      "x-zoneless-object-name": "Coupon",
+      "x-zoneless-notes": [
+        {
+          "variant": "info",
+          "title": "One-time payments:",
+          "text": "Coupons apply to Checkout Sessions in `payment` mode. Subscriptions, invoices and customers do not take them yet, so `duration` has no effect."
+        }
+      ]
+    },
+    {
       "name": "Customers",
       "description": "This object represents a customer of your business. Use it to create recurring subscriptions, save wallet and contact information, and track USDC payments that belong to the same customer.",
       "externalDocs": {
@@ -308,6 +324,15 @@
         "url": "https://docs.stripe.com/api/products"
       },
       "x-zoneless-object-name": "Product"
+    },
+    {
+      "name": "Promotion Codes",
+      "description": "A promotion code is what a customer enters at checkout to use a [coupon](https://docs.zoneless.com/coupons). A coupon can have many, each with its own limits: one customer, a first order, a minimum amount, a number of redemptions, or a date.\n\nSet `allow_promotion_codes` on a [Checkout Session](https://docs.zoneless.com/checkout-sessions) or a [payment link](https://docs.zoneless.com/payment-links) to let customers enter one.",
+      "externalDocs": {
+        "description": "The same object in Stripe's API reference.",
+        "url": "https://docs.stripe.com/api/promotion_codes/object"
+      },
+      "x-zoneless-object-name": "Promotion Code"
     },
     {
       "name": "Refunds",
@@ -4097,7 +4122,7 @@
                     }
                   },
                   "allow_promotion_codes": {
-                    "description": "Enables user redeemable promotion codes.",
+                    "description": "Enables user redeemable promotion codes.\n\nThe page takes codes in `payment` mode. You cannot set this together with `discounts`.",
                     "type": "boolean"
                   },
                   "automatic_tax": {
@@ -4468,7 +4493,7 @@
                     }
                   },
                   "discounts": {
-                    "description": "The coupon or promotion code to apply to this Session. Maximum of 1.",
+                    "description": "The coupon or promotion code to apply to this Session. Maximum of 1.\n\nIt takes an amount off in `payment` mode.",
                     "maxItems": 1,
                     "type": "array",
                     "items": {
@@ -6603,6 +6628,496 @@
           }
         },
         "x-zoneless-docs-url": "https://docs.zoneless.com/checkout-sessions/list-line-items"
+      }
+    },
+    "/v1/coupons": {
+      "post": {
+        "operationId": "PostCoupons",
+        "summary": "Create a coupon",
+        "description": "Creates a coupon that takes off a percentage, in `percent_off`, or an amount, in `amount_off` and `currency`. What it takes off cannot be changed afterwards. A percentage is rounded to the nearest cent, and an amount that is more than the total makes it zero.",
+        "tags": ["Coupons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/coupons/create"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount_off": {
+                    "description": "Amount to take off, in the smallest currency unit. It is taken off once, whatever the quantity of what is bought.",
+                    "x-zoneless-required": "Required unless percent_off is provided",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "applies_to": {
+                    "description": "What the coupon applies to. It applies to every product unless you name some.",
+                    "type": "object",
+                    "properties": {
+                      "products": {
+                        "description": "The IDs of the products the coupon applies to.",
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "currency": {
+                    "description": "ISO currency code of `amount_off`, in lowercase. Should always be `usdc`.",
+                    "x-zoneless-required": "Required if amount_off is provided",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4
+                  },
+                  "duration": {
+                    "description": "How long a customer who uses the coupon has the discount. Defaults to `once`. A one-time payment has it once, whatever the duration.",
+                    "x-enumDescriptions": {
+                      "forever": "The discount applies to every payment, for as long as the customer has it.",
+                      "once": "The discount applies to the first payment.",
+                      "repeating": "The discount applies to the payments of the first `duration_in_months` months."
+                    },
+                    "type": "string",
+                    "enum": ["forever", "once", "repeating"]
+                  },
+                  "duration_in_months": {
+                    "description": "The number of months the coupon applies for. Give it only when `duration` is `repeating`.",
+                    "x-zoneless-required": "Required if duration is repeating",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "id": {
+                    "description": "An ID of your choice, such as `SPRING25`. One is generated if you give none.",
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "max_redemptions": {
+                    "description": "The number of times the coupon can be redeemed, by all customers together.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "description": "The name of the coupon, which a customer sees at checkout. Up to 40 characters long.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "percent_off": {
+                    "description": "Percentage to take off, from 0.01 to 100, with at most two decimal places.",
+                    "x-zoneless-required": "Required unless amount_off is provided",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "redeem_by": {
+                    "description": "Time after which the coupon can no longer be redeemed, as a Unix timestamp at most five years away.",
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "percent_off": 15,
+                "name": "Harvest sale"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Coupon` object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coupon"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/coupons/create"
+      },
+      "get": {
+        "operationId": "GetCoupons",
+        "summary": "List all coupons",
+        "description": "Returns a list of your coupons, the newest first.",
+        "tags": ["Coupons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/coupons/list"
+        },
+        "parameters": [
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return coupons that were created during the given date interval.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 3
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` coupons. If no more coupons are available, the resulting array is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Coupon"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/coupons/list"
+      }
+    },
+    "/v1/coupons/{coupon}": {
+      "post": {
+        "operationId": "PostCouponsCoupon",
+        "summary": "Update a coupon",
+        "description": "Updates the name or the metadata of a coupon. What it takes off, and its limits, cannot be changed.",
+        "tags": ["Coupons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/coupons/update"
+        },
+        "parameters": [
+          {
+            "name": "coupon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "HARVEST15"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "description": "The name of the coupon, which a customer sees at checkout. Up to 40 characters long.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              },
+              "example": {
+                "name": "Late harvest sale"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Coupon` object if the update succeeds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coupon"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/coupons/update"
+      },
+      "get": {
+        "operationId": "GetCouponsCoupon",
+        "summary": "Retrieve a coupon",
+        "description": "Retrieves the coupon with the given ID.",
+        "tags": ["Coupons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/coupons/retrieve"
+        },
+        "parameters": [
+          {
+            "name": "coupon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "HARVEST15"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a `Coupon` object if a valid identifier was provided. Raises [an error](https://docs.zoneless.com/errors) otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coupon"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/coupons/retrieve"
+      },
+      "delete": {
+        "operationId": "DeleteCouponsCoupon",
+        "summary": "Delete a coupon",
+        "description": "Deletes a coupon and turns its promotion codes off. No new discount can be given with it. One that was given stays, on a Checkout Session that is still open too. Once a coupon is deleted, its ID can be used for a new one.",
+        "tags": ["Coupons"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/coupons/delete"
+        },
+        "parameters": [
+          {
+            "name": "coupon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "HARVEST15"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns an object with a `deleted` parameter on success. If the coupon does not exist, this call raises [an error](https://docs.zoneless.com/errors).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponDeleted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/coupons/delete"
       }
     },
     "/v1/customers": {
@@ -14115,7 +14630,7 @@
                     "required": ["type"]
                   },
                   "allow_promotion_codes": {
-                    "description": "Enables user redeemable promotion codes.",
+                    "description": "Enables user redeemable promotion codes.\n\nThe page takes codes when the link is for a one-time payment.",
                     "type": "boolean"
                   },
                   "application_fee_amount": {
@@ -15493,7 +16008,7 @@
                     "required": ["type"]
                   },
                   "allow_promotion_codes": {
-                    "description": "Enables user redeemable promotion codes.",
+                    "description": "Enables user redeemable promotion codes.\n\nThe page takes codes when the link is for a one-time payment.",
                     "type": "boolean"
                   },
                   "automatic_tax": {
@@ -20211,6 +20726,482 @@
           }
         },
         "x-zoneless-docs-url": "https://docs.zoneless.com/products/delete"
+      }
+    },
+    "/v1/promotion_codes": {
+      "post": {
+        "operationId": "PostPromotionCodes",
+        "summary": "Create a promotion code",
+        "description": "Creates a promotion code for a coupon. What you leave out has no limit, except that a code expires when its coupon does.",
+        "tags": ["Promotion Codes"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/promotion_codes/create"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the code can be used. Defaults to `true`.",
+                    "type": "boolean"
+                  },
+                  "code": {
+                    "description": "The code a customer enters, in any case. No two active codes for the same customer can have the same text. One is generated if you give none.",
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "customer": {
+                    "description": "The ID of the customer who can use the code. Every customer can if you give none.",
+                    "type": "string"
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expires_at": {
+                    "description": "Time at which the code can no longer be used, as a Unix timestamp. It cannot be later than the `redeem_by` of the coupon, which it defaults to.",
+                    "type": "integer"
+                  },
+                  "max_redemptions": {
+                    "description": "The number of times the code can be used, by all customers together. It cannot be more than the `max_redemptions` of the coupon.",
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "promotion": {
+                    "type": "object",
+                    "properties": {
+                      "coupon": {
+                        "description": "The ID of the coupon the code is for.",
+                        "x-zoneless-required": "Required if type is coupon",
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["coupon"],
+                        "description": "The type of promotion."
+                      }
+                    },
+                    "required": ["type"],
+                    "description": "What the code gives to a customer who uses it."
+                  },
+                  "restrictions": {
+                    "description": "What an order has to be for the code to be used on it.",
+                    "type": "object",
+                    "properties": {
+                      "first_time_transaction": {
+                        "description": "Whether the code is only for customers who have not paid before.",
+                        "type": "boolean"
+                      },
+                      "minimum_amount": {
+                        "description": "The least an order can come to before the discount, in the smallest currency unit.",
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      },
+                      "minimum_amount_currency": {
+                        "description": "ISO currency code of `minimum_amount`, in lowercase. Should always be `usdc`.",
+                        "x-zoneless-required": "Required if minimum_amount is provided",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4
+                      }
+                    }
+                  }
+                },
+                "required": ["promotion"]
+              },
+              "example": {
+                "promotion": {
+                  "type": "coupon",
+                  "coupon": "HARVEST15"
+                },
+                "code": "ORCHARD"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Promotion Code` object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionCode"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/promotion-codes/create"
+      },
+      "get": {
+        "operationId": "GetPromotionCodes",
+        "summary": "List all promotion codes",
+        "description": "Returns a list of your promotion codes, the newest first.",
+        "tags": ["Promotion Codes"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/promotion_codes/list"
+        },
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "description": "Only return promotion codes that can, or cannot, be used.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "Only return promotion codes with this text, in any case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "coupon",
+            "in": "query",
+            "required": false,
+            "description": "Only return promotion codes for this coupon.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "created",
+            "in": "query",
+            "required": false,
+            "description": "Only return promotion codes that were created during the given date interval.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "gt": {
+                      "description": "Minimum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "description": "Minimum value to filter by (inclusive).",
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "description": "Maximum value to filter by (exclusive).",
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "description": "Maximum value to filter by (inclusive).",
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            },
+            "style": "deepObject",
+            "explode": true
+          },
+          {
+            "name": "customer",
+            "in": "query",
+            "required": false,
+            "description": "Only return promotion codes that are for this customer alone.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ending_before",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. If a list request returns 100 objects starting with `obj_bar`, pass `ending_before=obj_bar` to fetch the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 3
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. If a list request returns 100 objects ending with `obj_foo`, pass `starting_after=obj_foo` to fetch the next page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A dictionary with a `data` property that contains an array of up to `limit` promotion codes. If no more promotion codes are available, the resulting array is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "description": "String representing the object's type. Always has the value `list`.",
+                      "type": "string",
+                      "enum": ["list"]
+                    },
+                    "data": {
+                      "description": "Details about each object.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PromotionCode"
+                      }
+                    },
+                    "has_more": {
+                      "description": "True if this list has another page of items after this one that can be fetched.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "The URL where this list can be accessed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["object", "data", "has_more", "url"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/promotion-codes/list"
+      }
+    },
+    "/v1/promotion_codes/{promotion_code}": {
+      "post": {
+        "operationId": "PostPromotionCodesPromotionCode",
+        "summary": "Update a promotion code",
+        "description": "Turns a promotion code off or on, or updates its metadata. Nothing else of it can be changed. A code that is off cannot be entered at checkout; a discount that was given with it stays.",
+        "tags": ["Promotion Codes"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/promotion_codes/update"
+        },
+        "parameters": [
+          {
+            "name": "promotion_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "promo_z_4Kd8WnYt2RsVq7Lm"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "description": "Whether the code can be used. It can be turned on again only while its coupon is valid and the code has not expired or been used as often as it can be.",
+                    "type": "boolean"
+                  },
+                  "expand": {
+                    "description": "Specifies which fields in the response should be expanded.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metadata": {
+                    "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n\nTo remove a key, give it an empty value. To remove every key, give `metadata` an empty value.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "active": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the `Promotion Code` object if the update succeeds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionCode"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/promotion-codes/update"
+      },
+      "get": {
+        "operationId": "GetPromotionCodesPromotionCode",
+        "summary": "Retrieve a promotion code",
+        "description": "Retrieves the promotion code with the given ID. To find one by the code a customer enters, [list the promotion codes](https://docs.zoneless.com/promotion-codes/list) with that `code`.",
+        "tags": ["Promotion Codes"],
+        "externalDocs": {
+          "description": "The same endpoint in Stripe's API reference.",
+          "url": "https://docs.stripe.com/api/promotion_codes/retrieve"
+        },
+        "parameters": [
+          {
+            "name": "promotion_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "promo_z_4Kd8WnYt2RsVq7Lm"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "description": "Specifies which fields in the response should be expanded.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a `Promotion Code` object if a valid identifier was provided. Raises [an error](https://docs.zoneless.com/errors) otherwise.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionCode"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-zoneless-docs-url": "https://docs.zoneless.com/promotion-codes/retrieve"
       }
     },
     "/v1/refunds": {
@@ -28961,6 +29952,153 @@
         }
       }
     },
+    "coupon.created": {
+      "post": {
+        "operationId": "WebhookCouponCreated",
+        "summary": "coupon.created",
+        "description": "Occurs whenever a coupon is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["coupon.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Coupon"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "coupon.deleted": {
+      "post": {
+        "operationId": "WebhookCouponDeleted",
+        "summary": "coupon.deleted",
+        "description": "Occurs whenever a coupon is deleted.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["coupon.deleted"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Coupon"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "coupon.updated": {
+      "post": {
+        "operationId": "WebhookCouponUpdated",
+        "summary": "coupon.updated",
+        "description": "Occurs whenever a coupon is updated, and when it has been redeemed as often as it can be and so is no longer valid.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["coupon.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/Coupon"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
     "customer.created": {
       "post": {
         "operationId": "WebhookCustomerCreated",
@@ -31738,6 +32876,104 @@
                         "properties": {
                           "object": {
                             "$ref": "#/components/schemas/Price"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "promotion_code.created": {
+      "post": {
+        "operationId": "WebhookPromotionCodeCreated",
+        "summary": "promotion_code.created",
+        "description": "Occurs whenever a promotion code is created.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["promotion_code.created"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PromotionCode"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status to acknowledge receipt."
+          }
+        }
+      }
+    },
+    "promotion_code.updated": {
+      "post": {
+        "operationId": "WebhookPromotionCodeUpdated",
+        "summary": "promotion_code.updated",
+        "description": "Occurs whenever a promotion code is updated, and when it can no longer be used because it, or its coupon, has been used as often as it can be.",
+        "tags": ["Webhooks"],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ZonelessSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["promotion_code.updated"]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "object": {
+                            "$ref": "#/components/schemas/PromotionCode"
                           }
                         }
                       }
@@ -35729,11 +36965,31 @@
               "properties": {
                 "coupon": {
                   "description": "Coupon attached to the Checkout Session.",
-                  "type": ["string", "null"]
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Coupon"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "promotion_code": {
                   "description": "Promotion code attached to the Checkout Session.",
-                  "type": ["string", "null"]
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PromotionCode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": ["coupon", "promotion_code"]
@@ -36419,6 +37675,26 @@
               "icon_url"
             ],
             "x-zoneless-extension": true
+          },
+          "applied_discount": {
+            "description": "The discount of the session, as the hosted checkout page shows it to the buyer.\n\nOnly populated on the public response that renders the hosted checkout page.",
+            "type": ["object", "null"],
+            "properties": {
+              "code": {
+                "description": "The promotion code the buyer entered, or the session was created with.",
+                "type": ["string", "null"]
+              },
+              "name": {
+                "description": "The name of the coupon.",
+                "type": ["string", "null"]
+              },
+              "percent_off": {
+                "description": "Percentage that the coupon takes off. Null if it takes off an amount.",
+                "type": ["number", "null"]
+              }
+            },
+            "required": ["code", "name", "percent_off"],
+            "x-zoneless-extension": true
           }
         },
         "required": [
@@ -36954,6 +38230,168 @@
           }
         },
         "required": ["amount", "rate", "taxability_reason", "taxable_amount"]
+      },
+      "Coupon": {
+        "description": "A percentage or an amount to take off what a customer pays.",
+        "title": "Coupon",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object. It is the ID the coupon was created with, or one that was generated for it.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["coupon"]
+          },
+          "amount_off": {
+            "description": "Amount that the coupon takes off, in the smallest unit of `currency`. Null if it takes off a percentage.",
+            "type": ["integer", "null"]
+          },
+          "applies_to": {
+            "description": "The products the coupon applies to. Included when it is expanded, and the coupon does not apply to every product.",
+            "$ref": "#/components/schemas/CouponAppliesTo"
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "integer",
+            "format": "unix-time"
+          },
+          "currency": {
+            "description": "The currency of `amount_off`, in lowercase.",
+            "type": ["string", "null"]
+          },
+          "duration": {
+            "description": "How long a customer who uses the coupon has the discount. A one-time payment has it once, whatever the duration.",
+            "type": "string",
+            "enum": ["forever", "once", "repeating"],
+            "x-enumDescriptions": {
+              "forever": "The discount applies to every payment, for as long as the customer has it.",
+              "once": "The discount applies to the first payment.",
+              "repeating": "The discount applies to the payments of the first `duration_in_months` months."
+            }
+          },
+          "duration_in_months": {
+            "description": "The number of months the coupon applies for. Null unless `duration` is `repeating`.",
+            "type": ["integer", "null"]
+          },
+          "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
+            "type": "boolean"
+          },
+          "max_redemptions": {
+            "description": "The number of times the coupon can be redeemed, by all customers together. After that it is no longer valid.",
+            "type": ["integer", "null"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "description": "The name of the coupon, which a customer sees at checkout.",
+            "type": ["string", "null"]
+          },
+          "percent_off": {
+            "description": "Percentage that the coupon takes off. Null if it takes off an amount.",
+            "type": ["number", "null"]
+          },
+          "redeem_by": {
+            "description": "Time after which the coupon can no longer be redeemed.",
+            "type": ["integer", "null"],
+            "format": "unix-time"
+          },
+          "times_redeemed": {
+            "description": "The number of times the coupon has been redeemed.",
+            "type": "integer"
+          },
+          "valid": {
+            "description": "Whether the coupon can still be redeemed, given `redeem_by`, `max_redemptions` and `times_redeemed`.",
+            "type": "boolean"
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource.",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "amount_off",
+          "created",
+          "currency",
+          "duration",
+          "duration_in_months",
+          "livemode",
+          "max_redemptions",
+          "metadata",
+          "name",
+          "percent_off",
+          "redeem_by",
+          "times_redeemed",
+          "valid",
+          "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "HARVEST15",
+            "object": "coupon",
+            "amount_off": null,
+            "created": 1779184320,
+            "currency": null,
+            "duration": "once",
+            "duration_in_months": null,
+            "livemode": false,
+            "max_redemptions": 200,
+            "metadata": {},
+            "name": "Harvest sale",
+            "percent_off": 15,
+            "redeem_by": null,
+            "times_redeemed": 0,
+            "valid": true,
+            "platform_account": "acct_z_Platform123abc"
+          }
+        ]
+      },
+      "CouponAppliesTo": {
+        "title": "CouponAppliesTo",
+        "type": "object",
+        "properties": {
+          "products": {
+            "description": "The IDs of the products the coupon applies to.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["products"]
+      },
+      "CouponDeleted": {
+        "description": "What is left of a coupon that has been deleted.",
+        "title": "CouponDeleted",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type.",
+            "type": "string",
+            "enum": ["coupon"]
+          },
+          "deleted": {
+            "description": "Always true for a deleted object.",
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "required": ["id", "object", "deleted"]
       },
       "Customer": {
         "description": "Represents a customer of the business.",
@@ -37992,6 +39430,12 @@
                     "$ref": "#/components/schemas/CheckoutSession"
                   },
                   {
+                    "$ref": "#/components/schemas/Coupon"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PromotionCode"
+                  },
+                  {
                     "$ref": "#/components/schemas/PaymentLink"
                   },
                   {
@@ -38055,6 +39499,9 @@
               "checkout.session.async_payment_succeeded",
               "checkout.session.completed",
               "checkout.session.expired",
+              "coupon.created",
+              "coupon.deleted",
+              "coupon.updated",
               "customer.created",
               "customer.updated",
               "customer.deleted",
@@ -38112,6 +39559,8 @@
               "price.created",
               "price.updated",
               "price.deleted",
+              "promotion_code.created",
+              "promotion_code.updated",
               "refund.created",
               "refund.failed",
               "refund.updated",
@@ -44384,6 +45833,180 @@
           }
         },
         "required": ["id", "object", "deleted"]
+      },
+      "PromotionCode": {
+        "description": "A code a customer enters to use a coupon.",
+        "title": "PromotionCode",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique identifier for the object. Zoneless promotion code IDs are prefixed with `promo_z_`.",
+            "type": "string"
+          },
+          "object": {
+            "description": "String representing the object's type. Objects of the same type share the same value.",
+            "type": "string",
+            "enum": ["promotion_code"]
+          },
+          "active": {
+            "description": "Whether the code can be used. It cannot once it has expired or been used as often as it can be, or once its coupon is no longer valid.",
+            "type": "boolean"
+          },
+          "code": {
+            "description": "The code a customer enters, in any case. No two active codes for the same customer have the same text.",
+            "type": "string"
+          },
+          "created": {
+            "description": "Time at which the object was created. Measured in seconds since the Unix epoch.",
+            "type": "integer",
+            "format": "unix-time"
+          },
+          "customer": {
+            "description": "The customer who can use the code. Null if every customer can.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Customer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "customer_account": {
+            "description": "Always null: a code for an account is given the account's customer.",
+            "type": ["string", "null"]
+          },
+          "expires_at": {
+            "description": "Time at which the code can no longer be used.",
+            "type": ["integer", "null"],
+            "format": "unix-time"
+          },
+          "livemode": {
+            "description": "Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.",
+            "type": "boolean"
+          },
+          "max_redemptions": {
+            "description": "The number of times the code can be used, by all customers together.",
+            "type": ["integer", "null"]
+          },
+          "metadata": {
+            "description": "Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "promotion": {
+            "description": "What the code gives to a customer who uses it.",
+            "type": "object",
+            "properties": {
+              "coupon": {
+                "description": "The coupon the code is for.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Coupon"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CouponDeleted"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "description": "The type of promotion.",
+                "type": "string",
+                "enum": ["coupon"],
+                "x-enumDescriptions": {
+                  "coupon": "The code is for a coupon."
+                }
+              }
+            },
+            "required": ["coupon", "type"]
+          },
+          "restrictions": {
+            "description": "What an order has to be for the code to be used on it.",
+            "type": "object",
+            "properties": {
+              "first_time_transaction": {
+                "description": "Whether the code is only for customers who have not paid before.",
+                "type": "boolean"
+              },
+              "minimum_amount": {
+                "description": "The least an order can come to before the discount, in the smallest unit of `minimum_amount_currency`.",
+                "type": ["integer", "null"]
+              },
+              "minimum_amount_currency": {
+                "description": "The currency of `minimum_amount`, in lowercase.",
+                "type": ["string", "null"]
+              }
+            },
+            "required": [
+              "first_time_transaction",
+              "minimum_amount",
+              "minimum_amount_currency"
+            ]
+          },
+          "times_redeemed": {
+            "description": "The number of times the code has been used.",
+            "type": "integer"
+          },
+          "platform_account": {
+            "description": "The platform account that owns this resource.",
+            "type": "string",
+            "x-zoneless-extension": true
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "active",
+          "code",
+          "created",
+          "customer",
+          "customer_account",
+          "expires_at",
+          "livemode",
+          "max_redemptions",
+          "metadata",
+          "promotion",
+          "restrictions",
+          "times_redeemed",
+          "platform_account"
+        ],
+        "examples": [
+          {
+            "id": "promo_z_4Kd8WnYt2RsVq7Lm",
+            "object": "promotion_code",
+            "active": true,
+            "code": "ORCHARD",
+            "created": 1779184377,
+            "customer": null,
+            "customer_account": null,
+            "expires_at": null,
+            "livemode": false,
+            "max_redemptions": null,
+            "metadata": {},
+            "promotion": {
+              "type": "coupon",
+              "coupon": "HARVEST15"
+            },
+            "restrictions": {
+              "first_time_transaction": false,
+              "minimum_amount": null,
+              "minimum_amount_currency": null
+            },
+            "times_redeemed": 0,
+            "platform_account": "acct_z_Platform123abc"
+          }
+        ]
       },
       "Refund": {
         "description": "Represents money on its way back to the wallet that paid a charge.",

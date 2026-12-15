@@ -1,5 +1,8 @@
+import { CheckoutDiscountModule } from '../modules/CheckoutDiscount';
 import { CheckoutPaymentModule } from '../modules/CheckoutPayment';
+import type { CouponModule } from '../modules/Coupon';
 import type { CustomerModule } from '../modules/Customer';
+import type { PromotionCodeModule } from '../modules/PromotionCode';
 import type { SubscriptionModule } from '../modules/Subscription';
 import { BalanceModule } from '../modules/Balance';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
@@ -78,6 +81,7 @@ describe('CheckoutPaymentModule', () => {
   let checkoutSessionModule: CheckoutSessionModule;
   let paymentIntentModule: PaymentIntentModule;
   let chargeModule: ChargeModule;
+  let discountModule: CheckoutDiscountModule;
   let mockSolana: jest.Mocked<
     Pick<
       Solana,
@@ -120,6 +124,11 @@ describe('CheckoutPaymentModule', () => {
     } as unknown as jest.Mocked<EventService>;
 
     const productModule = new ProductModule(mockDb);
+    discountModule = new CheckoutDiscountModule(
+      mockDb,
+      {} as CouponModule,
+      {} as PromotionCodeModule
+    );
     paymentIntentModule = new PaymentIntentModule(
       mockDb,
       eventService,
@@ -132,7 +141,8 @@ describe('CheckoutPaymentModule', () => {
       {} as PriceModule,
       productModule,
       {} as CustomerModule,
-      paymentIntentModule
+      paymentIntentModule,
+      discountModule
     );
 
     mockSolana = {
@@ -184,7 +194,8 @@ describe('CheckoutPaymentModule', () => {
         CreateCustomer: jest.fn().mockResolvedValue({ id: 'cus_z_1' }),
       } as unknown as CustomerModule,
       {} as SubscriptionModule,
-      new BalanceModule(mockDb)
+      new BalanceModule(mockDb),
+      discountModule
     );
   });
 
@@ -429,7 +440,8 @@ describe('CheckoutPaymentModule', () => {
         mockSolana as unknown as Solana,
         {} as CustomerModule,
         subscriptionModule as unknown as SubscriptionModule,
-        new BalanceModule(mockDb)
+        new BalanceModule(mockDb),
+        discountModule
       );
     });
 

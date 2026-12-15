@@ -73,5 +73,9 @@ export function CreateMockDatabase(): jest.Mocked<Database> {
     return result;
   });
 
+  mockDb.RunInTurn = jest
+    .fn()
+    .mockImplementation((_name, fn) => mockDb.RunTransaction(fn));
+
   return mockDb;
 }

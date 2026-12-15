@@ -1,0 +1,53 @@
+{
+  "checked": "2026-12-15",
+  "hash": "49d8c68a64f25f3e",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/promotion_codes",
+      "parameters": [
+        "active",
+        "code",
+        "coupon",
+        "created",
+        "created.gte",
+        "customer"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/promotion_codes/{}",
+      "parameters": ["expand", "expand[]"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/coupons",
+      "parameters": ["max_redemptions", "percent_off", "redeem_by"]
+    },
+    { "method": "POST", "path": "/v1/customers", "parameters": ["name"] },
+    {
+      "method": "POST",
+      "path": "/v1/promotion_codes",
+      "parameters": [
+        "code",
+        "customer",
+        "expires_at",
+        "max_redemptions",
+        "metadata",
+        "metadata.sent_by",
+        "promotion",
+        "promotion.coupon",
+        "promotion.type",
+        "restrictions",
+        "restrictions.first_time_transaction",
+        "restrictions.minimum_amount",
+        "restrictions.minimum_amount_currency"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/promotion_codes/{}",
+      "parameters": ["active", "metadata", "metadata.sent_by"]
+    }
+  ]
+}

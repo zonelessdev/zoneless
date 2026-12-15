@@ -799,3 +799,76 @@ describe('Solana incoming deposits', () => {
     expect(deposits).toEqual([]);
   });
 });
+
+describe('A payment of a Checkout Session whose price has changed', () => {
+  const merchant = Keypair.generate().publicKey.toBase58();
+  const payer = Keypair.generate().publicKey.toBase58();
+  const checkoutSessionId = 'cs_z_4mQe8TkWn2RbXcVd7LpYs0Ha';
+  const LANDED = 1700000000;
+
+  /** Verifies a transfer of some cents, for a session that is 40 USDC now. */
+  async function Verify(
+    cents: number,
+    quotes: { amountInCents: number; expiresAt: number }[] = []
+  ) {
+    const solana = new Solana();
+    const destination = await solana.GetUSDCTokenAccount(merchant);
+    const transfer = {
+      type: 'transferChecked',
+      info: {
+        destination: destination.toBase58(),
+        authority: payer,
+        tokenAmount: { amount: String(cents * 10_000) },
+      },
+    };
+    Object.assign(solana.connection, {
+      getParsedTransaction: jest.fn().mockResolvedValue({
+        blockTime: LANDED,
+        meta: { err: null },
+        transaction: {
+          message: {
+            instructions: [
+              { program: 'spl-token', parsed: transfer },
+              { program: 'spl-memo', parsed: checkoutSessionId },
+            ],
+          },
+        },
+      }),
+    });
+    return solana.VerifyCheckoutPayment('sig_payment', {
+      merchantWalletAddress: merchant,
+      amountInCents: 4000,
+      checkoutSessionId,
+      quotes,
+    });
+  }
+
+  it('is taken at a price that stood when it landed, and says when that was', async () => {
+    const quotes = [{ amountInCents: 3000, expiresAt: LANDED }];
+    expect(await Verify(3000, quotes)).toEqual({
+      verified: true,
+      amount_cents: 3000,
+      payer_address: payer,
+      paid_at: LANDED,
+    });
+  });
+
+  it('is refused at a price that no longer stood', async () => {
+    const quotes = [{ amountInCents: 3000, expiresAt: LANDED - 1 }];
+    expect(await Verify(3000, quotes)).toMatchObject({ verified: false });
+  });
+
+  it('is refused at a price the buyer was not given', async () => {
+    const quotes = [{ amountInCents: 3000, expiresAt: LANDED }];
+    expect(await Verify(2999, quotes)).toMatchObject({ verified: false });
+    expect(await Verify(3000)).toMatchObject({ verified: false });
+  });
+
+  it('is taken at the price there is now, whatever was quoted', async () => {
+    const quotes = [{ amountInCents: 3000, expiresAt: LANDED }];
+    expect(await Verify(4000, quotes)).toMatchObject({
+      verified: true,
+      amount_cents: 4000,
+    });
+  });
+});

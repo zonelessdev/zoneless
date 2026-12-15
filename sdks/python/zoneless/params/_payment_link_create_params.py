@@ -13,6 +13,8 @@ class PaymentLinkCreateParams(TypedDict):
     allow_promotion_codes: NotRequired[bool]
     """
     Enables user redeemable promotion codes.
+    
+    The page takes codes when the link is for a one-time payment.
     """
     application_fee_amount: NotRequired[int]
     """

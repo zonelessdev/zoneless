@@ -6,6 +6,7 @@ import { BALANCE_TRANSACTION_RESOURCE } from './balanceTransactions';
 import { BILLING_RESOURCE } from './billing';
 import { CHARGE_RESOURCE } from './charges';
 import { CHECKOUT_SESSION_RESOURCE } from './checkoutSessions';
+import { COUPON_RESOURCE } from './coupons';
 import { CUSTOMER_RESOURCE } from './customers';
 import { EVENT_RESOURCE } from './events';
 import { EXTERNAL_ACCOUNT_RESOURCE } from './externalAccounts';
@@ -19,6 +20,7 @@ import { PAYOUT_RESOURCE } from './payouts';
 import { PERSON_RESOURCE } from './persons';
 import { PRICE_RESOURCE } from './prices';
 import { PRODUCT_RESOURCE } from './products';
+import { PROMOTION_CODE_RESOURCE } from './promotionCodes';
 import { REFUND_RESOURCE } from './refunds';
 import { SUBSCRIPTION_ITEM_RESOURCE } from './subscriptionItems';
 import { SUBSCRIPTION_RESOURCE } from './subscriptions';
@@ -36,6 +38,7 @@ export const RESOURCES: ApiResource[] = [
   BILLING_RESOURCE,
   CHARGE_RESOURCE,
   CHECKOUT_SESSION_RESOURCE,
+  COUPON_RESOURCE,
   CUSTOMER_RESOURCE,
   EVENT_RESOURCE,
   EXTERNAL_ACCOUNT_RESOURCE,
@@ -49,6 +52,7 @@ export const RESOURCES: ApiResource[] = [
   PERSON_RESOURCE,
   PRICE_RESOURCE,
   PRODUCT_RESOURCE,
+  PROMOTION_CODE_RESOURCE,
   REFUND_RESOURCE,
   SUBSCRIPTION_ITEM_RESOURCE,
   SUBSCRIPTION_RESOURCE,

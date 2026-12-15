@@ -17,6 +17,8 @@ class PaymentLinkUpdateParams(TypedDict):
     allow_promotion_codes: NotRequired[bool]
     """
     Enables user redeemable promotion codes.
+    
+    The page takes codes when the link is for a one-time payment.
     """
     automatic_tax: NotRequired["PaymentLinkUpdateParamsAutomaticTax"]
     """

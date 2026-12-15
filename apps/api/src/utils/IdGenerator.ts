@@ -3,8 +3,8 @@ import * as crypto from 'crypto';
 const URL_SAFE_CHARS =
   '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
-/** Uppercase alphanumeric charset used for customer invoice prefixes (Stripe-shaped). */
-const INVOICE_PREFIX_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** What a customer's invoice prefix and a promotion code are made of, as on Stripe. */
+const UPPERCASE_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /**
  * Generates a random ID with a prefix, similar to Stripe IDs.
@@ -36,7 +36,17 @@ export function GenerateUrlSlug(livemode = false, length = 18): string {
  */
 export function GenerateInvoicePrefix(length = 8): string {
   const clamped = Math.min(12, Math.max(3, length));
-  return RandomFromCharset(INVOICE_PREFIX_CHARS, clamped);
+  return RandomFromCharset(UPPERCASE_CHARS, clamped);
+}
+
+/** The ID of a coupon that was given none: 8 letters and digits, as Stripe makes one. */
+export function GenerateCouponId(): string {
+  return RandomFromCharset(URL_SAFE_CHARS, 8);
+}
+
+/** The text of a promotion code that was given none: 8 capital letters and digits. */
+export function GeneratePromotionCode(): string {
+  return RandomFromCharset(UPPERCASE_CHARS, 8);
 }
 
 function RandomFromCharset(charset: string, length: number): string {

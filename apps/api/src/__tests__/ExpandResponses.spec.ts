@@ -73,6 +73,24 @@ RegisterExpansions('balance_transaction', {
   },
 });
 
+RegisterExpansions('order', {
+  // The items of a list, each of which names a transfer.
+  'parts.transfer': {
+    sourcePath: 'parts.transfer',
+    targetObject: 'transfer',
+    BatchLoad: async (ids) =>
+      new Map(ids.map((id) => [id, { id, object: 'transfer' }])),
+  },
+  // A field that is left out of an order unless it is expanded.
+  notes: {
+    sourcePath: 'notes',
+    idPath: 'id',
+    targetObject: 'notes',
+    BatchLoad: async (ids) =>
+      new Map(ids.map((id) => [id, { text: `Notes of ${id}` }])),
+  },
+});
+
 function Call(
   request: Partial<Request>,
   sent = jest.fn()
@@ -296,6 +314,41 @@ describe('ExpandResponses', () => {
     const run = () => Call({ body: { expand: ['currency'] } });
 
     expect(run).toThrow("'currency' is not an expandable field of 'transfer'");
+  });
+
+  it('expands a field in each item of a list an object holds', async () => {
+    const order = {
+      id: 'or_1',
+      object: 'order',
+      parts: [
+        { transfer: 'tr_z_1' },
+        { transfer: null },
+        { transfer: 'tr_z_2' },
+      ],
+    };
+    const { Answer } = Call({
+      path: '/reporting/orders',
+      body: { expand: ['parts.transfer'] },
+    });
+
+    expect(await Answer(order)).toMatchObject({
+      parts: [
+        { transfer: { id: 'tr_z_1', object: 'transfer' } },
+        { transfer: null },
+        { transfer: { id: 'tr_z_2', object: 'transfer' } },
+      ],
+    });
+  });
+
+  it('expands a field that is left out, by the ID of its object', async () => {
+    const { Answer } = Call({
+      path: '/reporting/orders',
+      body: { expand: ['notes'] },
+    });
+
+    expect(await Answer({ id: 'or_1', object: 'order' })).toMatchObject({
+      notes: { text: 'Notes of or_1' },
+    });
   });
 
   it('refuses a field of a list that is not under `data`', () => {

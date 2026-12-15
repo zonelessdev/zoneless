@@ -244,7 +244,9 @@ const PaymentLinkWritableFields = {
   allow_promotion_codes: z
     .boolean()
     .optional()
-    .describe('Enables user redeemable promotion codes.'),
+    .describe(
+      'Enables user redeemable promotion codes.\n\nThe page takes codes when the link is for a one-time payment.'
+    ),
   automatic_tax: CheckoutSessionAutomaticTaxSchema.optional().describe(
     'Configuration for automatic tax collection.'
   ),

@@ -25,9 +25,16 @@ export interface ExpansionField {
   /**
    * Field on the parent object that holds the id (and where we write the hydrated
    * object). Dot-separated paths are supported for nested ids
-   * (e.g. `parent.subscription_details.subscription`).
+   * (e.g. `parent.subscription_details.subscription`). Where a path leads
+   * through an array, as `discounts.coupon` does, every item of it is expanded.
    */
   sourcePath: string;
+  /**
+   * Where the ID to load by is, when it is not in the field itself: a field
+   * that a response leaves out unless it is expanded is loaded by the `id` of
+   * its parent.
+   */
+  idPath?: string;
   /**
    * `object` string of the linked resource. Used to recurse via the registry.
    * A field that holds one of several objects, as the `source` of a balance
@@ -284,19 +291,21 @@ async function ExpandObjects(
       continue;
     }
 
-    const idToParents = new Map<string, AnyObject[]>();
+    const idToParents = new Map<string, FieldHolder[]>();
     // What a response already holds in full, as an item of a subscription
     // holds its price: the rest of a path is followed from it.
     const included: AnyObject[] = [];
     for (const item of items) {
-      const value = GetByPath(item, field.sourcePath);
-      if (value && typeof value === 'object' && tails.length > 0) {
-        included.push(value as AnyObject);
+      for (const holder of HoldersOf(item, field.sourcePath)) {
+        const value = holder.object[holder.key];
+        if (value && typeof value === 'object') {
+          if (tails.length > 0) included.push(value as AnyObject);
+          continue;
+        }
+        const id = field.idPath ? GetByPath(item, field.idPath) : value;
+        if (typeof id !== 'string') continue;
+        idToParents.set(id, [...(idToParents.get(id) ?? []), holder]);
       }
-      if (typeof value !== 'string') continue;
-      const parents = idToParents.get(value) ?? [];
-      parents.push(item);
-      idToParents.set(value, parents);
     }
 
     const missingIds: string[] = [];
@@ -321,7 +330,7 @@ async function ExpandObjects(
         // Each parent gets a copy of its own. A path that leads back to an
         // object would otherwise put that object inside itself.
         const expanded: AnyObject = JSON.parse(JSON.stringify(loaded));
-        SetByPath(parent, field.sourcePath, expanded);
+        parent.object[parent.key] = expanded;
         if (tails.length > 0) {
           nextItems.push(expanded);
         }
@@ -356,17 +365,27 @@ function GetByPath(obj: AnyObject, path: string): unknown {
   return current;
 }
 
-function SetByPath(obj: AnyObject, path: string, value: unknown): void {
+/** The object that has a field, and the name it has it by. */
+interface FieldHolder {
+  object: AnyObject;
+  key: string;
+}
+
+/**
+ * Where the field at a path is: in one object, or in each item of the arrays
+ * the path leads through.
+ */
+function HoldersOf(item: AnyObject, path: string): FieldHolder[] {
   const parts = path.split('.');
-  let current: AnyObject = obj;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const next = current[parts[i]];
-    if (next === null || next === undefined || typeof next !== 'object') {
-      return;
-    }
-    current = next as AnyObject;
-  }
-  current[parts[parts.length - 1]] = value;
+  const key = parts.pop() as string;
+  const objects = parts.reduce<unknown[]>(
+    (held, part) =>
+      held.flatMap((each) => (each as AnyObject | null)?.[part] ?? []),
+    [item]
+  );
+  return objects
+    .filter((each): each is AnyObject => typeof each === 'object')
+    .map((object) => ({ object, key }));
 }
 
 function CacheKey(objectType: string | string[], id: string): string {

@@ -23,7 +23,7 @@ describe('A Checkout Session with a coupon for a fifth off', () => {
     stripe = await ConformanceClient('Checkout Discount Conformance');
   });
 
-  Gap('takes the discount off its total', async () => {
+  it('takes the discount off its total', async () => {
     const coupon = await stripe.coupons.create({
       percent_off: 20,
       duration: 'once',

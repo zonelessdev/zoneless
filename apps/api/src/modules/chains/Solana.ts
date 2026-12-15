@@ -64,6 +64,7 @@ import {
 } from '../AppConfig';
 import { AppError } from '../../utils/AppError';
 import { ERRORS } from '../../utils/Errors';
+import { Now } from '../../utils/Timestamp';
 
 /** The ID of a Checkout Session, which its payment carries as a memo. */
 const CHECKOUT_SESSION_ID = /^cs_z_[0-9A-Za-z]{24}$/;
@@ -126,8 +127,29 @@ export interface CheckoutPaymentVerification {
   amount_cents: number;
   /** The payer's wallet address (transfer authority) */
   payer_address: string | null;
+  /** When the transaction landed, if the network says. */
+  paid_at?: number;
   /** Reason verification failed, if it did */
   failure_reason?: string;
+}
+
+/** A price a buyer was given a transaction for, and until when it stands. */
+export interface QuotedAmount {
+  amountInCents: number;
+  expiresAt: number;
+}
+
+/** What a transaction has to be to pay a Checkout Session. */
+export interface ExpectedCheckoutPayment {
+  merchantWalletAddress: string;
+  amountInCents: number;
+  checkoutSessionId: string;
+  /**
+   * The prices the buyer was given a transaction for, the latest last, where
+   * the price can have changed since. A transaction that landed while one
+   * stood can pay it, and not `amountInCents`.
+   */
+  quotes?: QuotedAmount[];
 }
 
 /** Result of verifying an on-chain subscribe transaction */
@@ -1763,11 +1785,7 @@ export class Solana {
    */
   async VerifyCheckoutPayment(
     signature: string,
-    expected: {
-      merchantWalletAddress: string;
-      amountInCents: number;
-      checkoutSessionId: string;
-    }
+    expected: ExpectedCheckoutPayment
   ): Promise<CheckoutPaymentVerification> {
     const merchant = new PublicKey(expected.merchantWalletAddress);
     const usdcMint = new PublicKey(this.GetUSDCMintAddress());
@@ -1862,7 +1880,17 @@ export class Solana {
       };
     }
 
-    if (transferredAtomic < expected.amountInCents * 10_000) {
+    const paidAt = tx.blockTime ?? undefined;
+    const paysQuote = expected.quotes?.some(
+      ({ amountInCents, expiresAt }) =>
+        transferredAtomic === amountInCents * 10_000 &&
+        (paidAt ?? Now()) <= expiresAt
+    );
+    if (
+      !paysQuote &&
+      (transferredAtomic === 0 ||
+        transferredAtomic < expected.amountInCents * 10_000)
+    ) {
       return {
         verified: false,
         amount_cents: transferredCents,
@@ -1875,6 +1903,7 @@ export class Solana {
       verified: true,
       amount_cents: transferredCents,
       payer_address: payerAddress,
+      paid_at: paidAt,
     };
   }
 

@@ -15,6 +15,7 @@ namespace Zoneless;
  * @property \Zoneless\Service\BillingService $billing
  * @property \Zoneless\Service\ChargeService $charges
  * @property \Zoneless\Service\Checkout\CheckoutServiceFactory $checkout
+ * @property \Zoneless\Service\CouponService $coupons
  * @property \Zoneless\Service\CustomerService $customers
  * @property \Zoneless\Service\EventService $events
  * @property \Zoneless\Service\Identity\IdentityServiceFactory $identity
@@ -25,6 +26,7 @@ namespace Zoneless;
  * @property \Zoneless\Service\PayoutService $payouts
  * @property \Zoneless\Service\PriceService $prices
  * @property \Zoneless\Service\ProductService $products
+ * @property \Zoneless\Service\PromotionCodeService $promotionCodes
  * @property \Zoneless\Service\RefundService $refunds
  * @property \Zoneless\Service\SubscriptionItemService $subscriptionItems
  * @property \Zoneless\Service\SubscriptionService $subscriptions

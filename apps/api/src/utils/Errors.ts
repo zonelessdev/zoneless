@@ -192,6 +192,20 @@ export const ERRORS = {
     code: 'resource_missing',
     pathParam: 'id',
   },
+  COUPON_NOT_FOUND: {
+    message: 'Coupon not found',
+    status: 404,
+    type: 'invalid_request_error',
+    code: 'resource_missing',
+    pathParam: 'coupon',
+  },
+  PROMOTION_CODE_NOT_FOUND: {
+    message: 'Promotion code not found',
+    status: 404,
+    type: 'invalid_request_error',
+    code: 'resource_missing',
+    pathParam: 'promotion_code',
+  },
   TAX_ID_NOT_FOUND: {
     message: 'Tax ID not found',
     status: 404,

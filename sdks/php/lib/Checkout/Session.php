@@ -14,6 +14,7 @@ namespace Zoneless\Checkout;
  * @property null|bool $allow_promotion_codes Enables user redeemable promotion codes.
  * @property null|int $amount_subtotal Total of all items before discounts or taxes are applied, in the smallest currency unit.
  * @property null|int $amount_total Total of all items after discounts and taxes are applied, in the smallest currency unit.
+ * @property null|\Zoneless\ZonelessObject $applied_discount The discount of the session, as the hosted checkout page shows it to the buyer.
  * @property \Zoneless\ZonelessObject $automatic_tax Details on the state of automatic tax for the session, including the status of the latest tax calculation.
  * @property null|string $billing_address_collection Describes whether Checkout should collect the customer's billing address. Defaults to auto.
  * @property null|\Zoneless\ZonelessObject $branding_settings Details on the state of branding settings for the session.

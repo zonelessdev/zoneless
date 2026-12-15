@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import {
   ConformanceClient,
   ConnectedAccount,
+  CURRENCY,
   Eventually,
   Gap,
   Pay,
@@ -69,5 +70,22 @@ describe('A payment for a connected account, with a fee for the platform', () =>
     const held = await Eventually(Held, (amount) => amount !== 0);
 
     expect(held).toBe(AMOUNT - FEE);
+  });
+});
+
+describe('A payment intent whose fee is more than its amount', () => {
+  it('is created, as its amount can change until it is paid', async () => {
+    const stripe = await ConformanceClient('Destination Fee Conformance');
+    const account = await ConnectedAccount(stripe);
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: 1000,
+      currency: CURRENCY,
+      application_fee_amount: 1500,
+      transfer_data: { destination: account.id },
+    });
+    expect(paymentIntent).toMatchObject({
+      amount: 1000,
+      application_fee_amount: 1500,
+    });
   });
 });

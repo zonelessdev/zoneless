@@ -1,5 +1,8 @@
 import { CreateCheckoutSessionSchema } from '@zoneless/shared-schemas';
+import { CheckoutDiscountModule } from '../modules/CheckoutDiscount';
 import { CheckoutSessionModule } from '../modules/CheckoutSession';
+import type { CouponModule } from '../modules/Coupon';
+import type { PromotionCodeModule } from '../modules/PromotionCode';
 import { Database } from '../modules/Database';
 import {
   CheckoutSession,
@@ -93,7 +96,12 @@ describe('CheckoutSessionModule', () => {
       priceModule,
       productModule,
       customerModule,
-      paymentIntentModule
+      paymentIntentModule,
+      new CheckoutDiscountModule(
+        mockDb,
+        {} as CouponModule,
+        {} as PromotionCodeModule
+      )
     );
   });
 

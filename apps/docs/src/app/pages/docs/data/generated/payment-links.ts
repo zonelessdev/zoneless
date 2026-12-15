@@ -1753,6 +1753,8 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 name: 'allow_promotion_codes',
                 type: 'boolean',
                 description: 'Enables user redeemable promotion codes.',
+                enumNote:
+                  'The page takes codes when the link is for a one-time payment.',
               },
               {
                 name: 'currency',
@@ -2746,6 +2748,8 @@ export const PAYMENT_LINKS_PAGES: DocPage[] = [
                 name: 'allow_promotion_codes',
                 type: 'boolean',
                 description: 'Enables user redeemable promotion codes.',
+                enumNote:
+                  'The page takes codes when the link is for a one-time payment.',
               },
               {
                 name: 'line_items',

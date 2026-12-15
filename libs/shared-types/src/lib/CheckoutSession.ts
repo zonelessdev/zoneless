@@ -1,4 +1,6 @@
 import type { Account } from './Account';
+import type { Coupon } from './Coupon';
+import type { PromotionCode } from './PromotionCode';
 import type { Subscription } from './Subscription';
 import type { PaymentLink } from './PaymentLink';
 import type { Invoice } from './Invoice';
@@ -253,9 +255,9 @@ export interface CheckoutSession {
   discounts:
     | {
         /** Coupon attached to the Checkout Session. */
-        coupon: string | null;
+        coupon: string | Coupon | null;
         /** Promotion code attached to the Checkout Session. */
-        promotion_code: string | null;
+        promotion_code: string | PromotionCode | null;
       }[]
     | null;
   /** The list of payment method types to exclude from use with this payment. */
@@ -624,6 +626,20 @@ export interface CheckoutSession {
     privacy_url: string | null;
     /** The merchant's icon URL. */
     icon_url: string | null;
+  } | null;
+
+  /**
+   * The discount of the session, as the hosted checkout page shows it to the buyer.
+   * @zoneless_extension
+   * @remarks Only populated on the public response that renders the hosted checkout page.
+   */
+  applied_discount?: {
+    /** The promotion code the buyer entered, or the session was created with. */
+    code: string | null;
+    /** The name of the coupon. */
+    name: string | null;
+    /** Percentage that the coupon takes off. Null if it takes off an amount. */
+    percent_off: number | null;
   } | null;
 }
 

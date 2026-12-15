@@ -220,6 +220,28 @@ export class Database {
   }
 
   /**
+   * Runs a transaction that waits its turn among those of the same name. A
+   * transaction is refused when another writes a document it writes, and not
+   * when another adds one it did not see, so a rule about what is not there
+   * yet, such as that no active code has the same text, needs this.
+   */
+  async RunInTurn<T>(
+    name: string,
+    updateFunction: (session: ClientSession) => Promise<T>
+  ): Promise<T> {
+    await this.Insert('Locks', name, {});
+    return this.RunTransaction(async (session) => {
+      await this.FindOneAndUpdateByFilter(
+        'Locks',
+        { id: name },
+        { $inc: { taken: 1 } },
+        session
+      );
+      return updateFunction(session);
+    });
+  }
+
+  /**
    * Does a task once the transaction of a session is committed, and not at
    * all if it is not. It is for what a transaction cannot take back, such as
    * an event, which must not be sent for a change that was never made.
@@ -432,14 +454,18 @@ export class Database {
       'BalanceTransactions',
       'Balances',
       'Charges',
+      'CheckoutQuotes',
       'CheckoutSessions',
+      'Coupons',
       'Customers',
       'DeletedCustomers',
+      'Discounts',
       'Events',
       'ExternalWallets',
       'IdempotencyKeys',
       'InvoiceItems',
       'Invoices',
+      'Locks',
       'LoginLinks',
       'PaymentIntents',
       'PaymentLinks',
@@ -447,6 +473,7 @@ export class Database {
       'Persons',
       'Prices',
       'Products',
+      'PromotionCodes',
       'Refunds',
       'SettledTransactions',
       'SubscriptionItems',
@@ -491,6 +518,28 @@ export class Database {
     );
 
     flexibleSchema.index({ id: 1 }, { unique: true, sparse: true });
+
+    // A platform chooses the IDs of its coupons, so another can have the same
+    // one, and it can use an ID again once the coupon that had it is deleted.
+    if (collectionName === 'Coupons') {
+      flexibleSchema.index(
+        { platform_account: 1, live_id: 1 },
+        {
+          unique: true,
+          partialFilterExpression: { live_id: { $exists: true } },
+        }
+      );
+    }
+
+    if (collectionName === 'CheckoutQuotes') {
+      flexibleSchema.index({ session: 1 });
+      flexibleSchema.index({ coupon_ref: 1 });
+    }
+
+    if (collectionName === 'PromotionCodes') {
+      flexibleSchema.index({ platform_account: 1, code_key: 1 });
+      flexibleSchema.index({ coupon_ref: 1 });
+    }
 
     if (collectionName === 'WebhookDeliveries') {
       flexibleSchema.index({ status: 1, next_attempt_at: 1 });

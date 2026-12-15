@@ -8,6 +8,7 @@ import { BalanceResource } from './BalanceResource';
 import { BalanceTransactions } from './BalanceTransactions';
 import { Billing } from './Billing';
 import { Charges } from './Charges';
+import { Coupons } from './Coupons';
 import { Customers } from './Customers';
 import { Events } from './Events';
 import { InvoiceItems } from './InvoiceItems';
@@ -17,6 +18,7 @@ import { PaymentLinks } from './PaymentLinks';
 import { Payouts } from '../resources/Payouts';
 import { Prices } from './Prices';
 import { Products } from './Products';
+import { PromotionCodes } from './PromotionCodes';
 import { Refunds } from '../resources/Refunds';
 import { SubscriptionItems } from './SubscriptionItems';
 import { Subscriptions } from './Subscriptions';
@@ -33,6 +35,7 @@ export abstract class Services {
   readonly balanceTransactions: BalanceTransactions;
   readonly billing: Billing;
   readonly charges: Charges;
+  readonly coupons: Coupons;
   readonly customers: Customers;
   readonly events: Events;
   readonly invoiceItems: InvoiceItems;
@@ -42,6 +45,7 @@ export abstract class Services {
   readonly payouts: Payouts;
   readonly prices: Prices;
   readonly products: Products;
+  readonly promotionCodes: PromotionCodes;
   readonly refunds: Refunds;
   readonly subscriptionItems: SubscriptionItems;
   readonly subscriptions: Subscriptions;
@@ -58,6 +62,7 @@ export abstract class Services {
     this.balanceTransactions = new BalanceTransactions(client);
     this.billing = new Billing(client);
     this.charges = new Charges(client);
+    this.coupons = new Coupons(client);
     this.customers = new Customers(client);
     this.events = new Events(client);
     this.invoiceItems = new InvoiceItems(client);
@@ -67,6 +72,7 @@ export abstract class Services {
     this.payouts = new Payouts(client);
     this.prices = new Prices(client);
     this.products = new Products(client);
+    this.promotionCodes = new PromotionCodes(client);
     this.refunds = new Refunds(client);
     this.subscriptionItems = new SubscriptionItems(client);
     this.subscriptions = new Subscriptions(client);

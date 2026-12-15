@@ -236,14 +236,12 @@ describe('PaymentIntentModule', () => {
       });
     });
 
-    it('should reject application_fee_amount greater than amount', async () => {
-      await expect(
-        module.CreatePaymentIntent('acct_z_platform', {
-          amount: 100,
-          currency: 'usdc',
-          application_fee_amount: 200,
-        })
-      ).rejects.toThrow(/application_fee_amount/);
+    it('should take an application_fee_amount greater than amount, as Stripe does', async () => {
+      const paymentIntent = await module.CreatePaymentIntent(
+        'acct_z_platform',
+        { amount: 100, currency: 'usdc', application_fee_amount: 200 }
+      );
+      expect(paymentIntent.application_fee_amount).toBe(200);
     });
 
     it('should validate the customer belongs to the platform', async () => {
@@ -657,14 +655,21 @@ describe('PaymentIntentModule', () => {
       ).rejects.toThrow(/not supported/);
     });
 
-    it('should reject application_fee_amount greater than amount', async () => {
-      SeedPaymentIntent({ amount: 100 });
+    it('should reject an amount less than what is to be transferred', async () => {
+      SeedPaymentIntent({
+        amount: 2000,
+        transfer_data: {
+          amount: 1500,
+          destination: 'acct_z_connected',
+          description: null,
+          metadata: null,
+          payment_data: null,
+        },
+      });
 
       await expect(
-        module.UpdatePaymentIntent('pi_z_test001', {
-          application_fee_amount: 200,
-        })
-      ).rejects.toThrow(/application_fee_amount/);
+        module.UpdatePaymentIntent('pi_z_test001', { amount: 1000 })
+      ).rejects.toThrow(/transfer_data/);
     });
 
     it('should reject changing transfer_group once set', async () => {

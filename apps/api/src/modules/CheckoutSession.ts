@@ -21,6 +21,11 @@ import type { ProductModule } from './Product';
 import type { CustomerModule } from './Customer';
 import type { PaymentIntentModule } from './PaymentIntent';
 import {
+  CheckoutDiscountModule,
+  DiscountedTerms,
+  TakesDiscount,
+} from './CheckoutDiscount';
+import {
   CreateCheckoutSessionSchema,
   CreateCheckoutSessionFromPaymentLinkSchema,
   CreateCheckoutSessionInput,
@@ -97,6 +102,7 @@ export class CheckoutSessionModule {
   private readonly productModule: ProductModule;
   private readonly customerModule: CustomerModule;
   private readonly paymentIntentModule: PaymentIntentModule;
+  private readonly discountModule: CheckoutDiscountModule;
 
   constructor(
     db: Database,
@@ -104,7 +110,8 @@ export class CheckoutSessionModule {
     priceModule: PriceModule,
     productModule: ProductModule,
     customerModule: CustomerModule,
-    paymentIntentModule: PaymentIntentModule
+    paymentIntentModule: PaymentIntentModule,
+    discountModule: CheckoutDiscountModule
   ) {
     this.db = db;
     this.eventService = eventService || null;
@@ -119,13 +126,15 @@ export class CheckoutSessionModule {
     this.productModule = productModule;
     this.customerModule = customerModule;
     this.paymentIntentModule = paymentIntentModule;
+    this.discountModule = discountModule;
   }
 
   /**
    * Create a new checkout session.
    *
    * For `payment` mode, creates a linked PaymentIntent (emitting
-   * `payment_intent.created`) and stores its id on the session. No
+   * `payment_intent.created`) and stores its id on the session, unless there
+   * is nothing to pay. No
    * `checkout.session.*` event is emitted on creation —
    * `checkout.session.completed` / async payment events come from the
    * payment flow; `checkout.session.expired` from ExpireCheckoutSession.
@@ -173,6 +182,10 @@ export class CheckoutSessionModule {
     );
 
     if (session.mode === 'payment') {
+      await this.GiveDiscount(session, validatedInput);
+    }
+
+    if (session.mode === 'payment' && session.amount_total !== 0) {
       const paymentIntent = await this.paymentIntentModule.CreatePaymentIntent(
         platformAccountId,
         this.BuildPaymentIntentCreateInput(session, validatedInput)
@@ -183,6 +196,38 @@ export class CheckoutSessionModule {
     await this.db.Set('CheckoutSessions', session.id, session);
 
     return session;
+  }
+
+  /** Gives a session that is being created the discount it was asked for. */
+  private async GiveDiscount(
+    session: CheckoutSessionType,
+    input: CreateCheckoutSessionInput
+  ): Promise<void> {
+    const given = await this.discountModule.FromRequest(input.discounts, {
+      platformAccountId: session.platform_account,
+      customer: ExpandableId(session.customer),
+      currency: session.currency,
+      lineItems: session.line_items?.data ?? [],
+    });
+    if (given && input.allow_promotion_codes !== undefined) {
+      throw AppError.OfParameter(
+        'allow_promotion_codes',
+        ERRORS.INVALID_REQUEST,
+        'Give either discounts or allow_promotion_codes, and not both.'
+      );
+    }
+    if (given) {
+      Object.assign(session, DiscountedTerms(session, given));
+    }
+
+    const transferred = input.payment_intent_data?.transfer_data?.amount ?? 0;
+    if (transferred > (session.amount_total ?? 0)) {
+      throw AppError.OfParameter(
+        'payment_intent_data[transfer_data][amount]',
+        ERRORS.INVALID_REQUEST,
+        'The amount to transfer cannot be more than the total of the Checkout Session.'
+      );
+    }
   }
 
   CheckoutSessionObject(
@@ -562,26 +607,25 @@ export class CheckoutSessionModule {
       );
       AssertRecurringQuantity(lineItems);
       const totals = this.ComputeTotals(lineItems);
-      updatePayload.line_items = {
-        ...previousSession.line_items,
-        object: 'list',
-        data: lineItems,
-        has_more: false,
-        url: `/v1/checkout/sessions/${id}/line_items`,
-      };
-      updatePayload.amount_subtotal = totals.amount_subtotal;
-      updatePayload.amount_total = totals.amount_total;
-
-      // Keep the linked PaymentIntent amount in sync (Stripe does the same).
-      const paymentIntentId = ExpandableId(previousSession.payment_intent);
-      if (
-        paymentIntentId &&
-        totals.amount_total !== previousSession.amount_total
-      ) {
-        await this.paymentIntentModule.UpdatePaymentIntent(paymentIntentId, {
-          amount: totals.amount_total,
-        });
-      }
+      Object.assign(
+        updatePayload,
+        TakesDiscount(previousSession)
+          ? await this.discountModule.AfterChange(previousSession, lineItems)
+          : {
+              line_items: {
+                ...previousSession.line_items,
+                object: 'list',
+                data: lineItems,
+                has_more: false,
+                url: `/v1/checkout/sessions/${id}/line_items`,
+              },
+              ...totals,
+            }
+      );
+      await this.SyncPaymentIntent(
+        previousSession,
+        Present(updatePayload.amount_total, 'The total of the session')
+      );
     }
 
     await this.db.Update<CheckoutSessionType>(
@@ -590,12 +634,47 @@ export class CheckoutSessionModule {
       updatePayload
     );
 
+    if (updatePayload.line_items && TakesDiscount(previousSession)) {
+      await this.discountModule.Withdraw(id);
+    }
+
     const session = await this.GetCheckoutSession(id);
     if (!session) {
       throw AppError.From(ERRORS.CHECKOUT_SESSION_NOT_FOUND);
     }
 
     return session;
+  }
+
+  /**
+   * Keeps the linked PaymentIntent at the total of its session, as Stripe
+   * does. It has no amount of zero: while there is nothing to pay it stays
+   * as it was, and completing the session cancels it.
+   */
+  async SyncPaymentIntent(
+    previousSession: CheckoutSessionType,
+    amount: number
+  ): Promise<void> {
+    if (
+      previousSession.mode !== 'payment' ||
+      amount === 0 ||
+      amount === previousSession.amount_total
+    ) {
+      return;
+    }
+    const paymentIntentId = ExpandableId(previousSession.payment_intent);
+    if (paymentIntentId) {
+      await this.paymentIntentModule.UpdatePaymentIntent(paymentIntentId, {
+        amount,
+      });
+    } else if (previousSession.amount_total === 0) {
+      // What its PaymentIntent was to be made with is not kept.
+      throw AppError.OfParameter(
+        'line_items',
+        ERRORS.INVALID_REQUEST,
+        'A Checkout Session that was created with nothing to pay cannot be given a price. Create another.'
+      );
+    }
   }
 
   /**
@@ -656,7 +735,8 @@ export class CheckoutSessionModule {
    * configured.
    *
    * @param id - The checkout session ID
-   * @param paymentDetails - The verified on-chain payment details
+   * @param paymentDetails - The verified on-chain payment details, or null
+   * when there was nothing to pay
    * @returns The completed CheckoutSession
    */
   async CompleteCheckoutSession(
@@ -664,7 +744,7 @@ export class CheckoutSessionModule {
     paymentDetails: {
       transaction_signature: string;
       payer_wallet: string | null;
-    },
+    } | null,
     options?: {
       subscription?: string | null;
       invoice?: string | null;
@@ -691,9 +771,11 @@ export class CheckoutSessionModule {
       {
         $set: {
           status: 'complete',
-          payment_status: 'paid',
+          payment_status: paymentDetails ? 'paid' : 'no_payment_required',
           url: null,
           payment_details: paymentDetails,
+          // Nothing was paid with it, and it has been cancelled.
+          ...(!paymentDetails && { payment_intent: null }),
           ...(options?.subscription !== undefined
             ? { subscription: options.subscription }
             : {}),
