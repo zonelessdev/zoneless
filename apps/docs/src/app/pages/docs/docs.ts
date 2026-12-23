@@ -56,6 +56,8 @@ interface SearchResult extends SearchItem {
   matchContext?: string;
 }
 
+const DEFAULT_SECTION = 'payment-link-quickstart';
+
 @Component({
   selector: 'app-docs',
   imports: [
@@ -75,7 +77,7 @@ export class Docs implements OnInit, OnDestroy, AfterViewInit {
   readonly agentMarketplacePrompt = marketplaceAgentPrompt;
   readonly agentPaymentsPrompt = paymentsAgentPrompt;
 
-  activeSection = signal<string>('payment-link-quickstart');
+  activeSection = signal<string>(DEFAULT_SECTION);
   activeSubSection = signal<string>('');
   expandedSections = signal<Set<string>>(
     new Set(docSections.map((section) => section.id))
@@ -190,15 +192,15 @@ export class Docs implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
     this.github.FetchStars();
     this.route.params.subscribe((params) => {
-      if (params['section']) {
-        this.activeSection.set(params['section']);
-        this.expandParentSections(params['section']);
+      const section = params['section'] ?? DEFAULT_SECTION;
+      const subSection = params['subsection'] ?? '';
+      this.activeSection.set(section);
+      this.activeSubSection.set(subSection);
+      this.expandParentSections(section);
 
-        if (params['subsection']) {
-          this.activeSubSection.set(params['subsection']);
-          // Scroll to subsection after view renders
-          setTimeout(() => this.scrollToSection(params['subsection']), 100);
-        }
+      if (subSection) {
+        // Scroll to subsection after view renders
+        setTimeout(() => this.scrollToSection(subSection), 100);
       }
     });
   }
