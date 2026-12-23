@@ -1,3 +1,20 @@
 <div class="login-wrapper">
+  @if (exchangeError()) {
+  <div class="login-error">
+    <h1>Something went wrong</h1>
+    <p>
+      We couldn't sign you in. This can happen due to a temporary connection
+      issue.
+    </p>
+    <button
+      type="button"
+      class="action-button action-button-wide"
+      (click)="RetryExchange()"
+    >
+      Try again
+    </button>
+  </div>
+  } @else {
   <app-page-loader [loading]="true"></app-page-loader>
+  }
 </div>
