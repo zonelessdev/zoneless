@@ -1,4 +1,5 @@
 @use '../../styles/base.scss' as *;
+@use '../../styles/buttons.scss' as *;
 
 .login-wrapper {
   height: 100vh;
@@ -6,4 +7,24 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.login-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 480px;
+  padding: $spacing-extra-extra-large $spacing-large;
+
+  h1 {
+    margin-bottom: $spacing;
+  }
+
+  p {
+    font-size: $font-size-large;
+    color: $text-color;
+    margin-bottom: $spacing-large;
+    line-height: 1.5;
+  }
 }
