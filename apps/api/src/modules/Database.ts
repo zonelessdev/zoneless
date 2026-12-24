@@ -493,8 +493,43 @@ export class Database {
     for (const name of collections) {
       const model = this.GetModel(name);
       await model.createCollection();
+      if (name === 'Prices') {
+        await this.KeepEachLookupKeyOnOnePrice();
+      }
       await model.ensureIndexes();
     }
+  }
+
+  /**
+   * Before #418 a lookup key could be on more than one price of a platform,
+   * and the index that keeps it to one cannot be built while it is. The key
+   * stays on the newest of them, which a list of prices by the key gives
+   * first, and is taken off the others.
+   */
+  private async KeepEachLookupKeyOnOnePrice(): Promise<void> {
+    const model = this.GetModel('Prices');
+    const shared: { prices: string[] }[] = await model.aggregate([
+      { $match: { lookup_key: { $type: 'string' } } },
+      { $sort: { created: -1, _id: -1 } },
+      {
+        $group: {
+          _id: { platform: '$platform_account', key: '$lookup_key' },
+          prices: { $push: '$id' },
+        },
+      },
+      { $match: { 'prices.1': { $exists: true } } },
+    ]);
+    const others = shared.flatMap(({ prices }) => prices.slice(1));
+    if (others.length === 0) {
+      return;
+    }
+    await model.updateMany(
+      { id: { $in: others } },
+      { $set: { lookup_key: null } }
+    );
+    Logger.warn('Took lookup keys off prices that shared them', {
+      prices: others,
+    });
   }
 
   /**
@@ -529,6 +564,18 @@ export class Database {
         {
           unique: true,
           partialFilterExpression: { live_id: { $exists: true } },
+        }
+      );
+    }
+
+    // A lookup key belongs to one price of a platform. A price without one
+    // has null, which `$exists` would count.
+    if (collectionName === 'Prices') {
+      flexibleSchema.index(
+        { platform_account: 1, lookup_key: 1 },
+        {
+          unique: true,
+          partialFilterExpression: { lookup_key: { $type: 'string' } },
         }
       );
     }

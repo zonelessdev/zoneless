@@ -103,3 +103,50 @@ describe('Database.Insert', () => {
     expect(written).toMatchObject([{ id: 'thing_1', colour: 'green' }]);
   });
 });
+
+describe('Database.EnsureCollections', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  /** Builds every collection, with the prices that share a lookup key given. */
+  async function EnsureWith(shared: { prices: string[] }[]) {
+    const order: string[] = [];
+    jest
+      .spyOn(mongoose.Model, 'createCollection')
+      .mockResolvedValue(undefined as never);
+    jest
+      .spyOn(mongoose.Model, 'ensureIndexes')
+      .mockImplementation(async function (this: mongoose.Model<unknown>) {
+        order.push(`indexes of ${this.modelName}`);
+      });
+    jest.spyOn(mongoose.Model, 'aggregate').mockResolvedValue(shared as never);
+    const updateMany = jest
+      .spyOn(mongoose.Model, 'updateMany')
+      .mockImplementation((async () => {
+        order.push('lookup keys taken');
+      }) as never);
+
+    await new Database().EnsureCollections();
+
+    return { order, updateMany };
+  }
+
+  it('takes a lookup key off all but the newest of the prices that share it, before the index is built', async () => {
+    const { order, updateMany } = await EnsureWith([
+      { prices: ['price_z_newest', 'price_z_older', 'price_z_oldest'] },
+    ]);
+
+    expect(updateMany).toHaveBeenCalledWith(
+      { id: { $in: ['price_z_older', 'price_z_oldest'] } },
+      { $set: { lookup_key: null } }
+    );
+    expect(order.indexOf('lookup keys taken')).toBeLessThan(
+      order.indexOf('indexes of Prices')
+    );
+  });
+
+  it('changes no price when no lookup key is shared', async () => {
+    const { updateMany } = await EnsureWith([]);
+
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+});
