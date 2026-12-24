@@ -553,6 +553,79 @@ describe('InvoiceModule', () => {
       );
     });
 
+    it('should be finalized with the details its customer has now', async () => {
+      const existing = DraftInvoice({ number: 'CUSTOM-0042', amount_due: 0 });
+      const address = {
+        city: 'Porto',
+        country: 'PT',
+        line1: 'Rua das Flores 12',
+        line2: null,
+        postal_code: '4050-262',
+        state: null,
+      };
+      const shipping = { name: 'Rosen & Filhos', phone: null, address };
+      customerModule.GetCustomer.mockResolvedValue(
+        MockCustomer({
+          name: 'Rosen & Filhos',
+          email: 'contas@rosen.example',
+          phone: '+351 22 000 0000',
+          address,
+          shipping,
+          tax_exempt: 'reverse',
+          tax_ids: {
+            object: 'list',
+            data: [{ type: 'eu_vat', value: 'PT123456789' }],
+            has_more: false,
+            url: '/v1/tax_ids',
+          },
+        }) as never
+      );
+      mockDb.Get = jest
+        .fn()
+        .mockResolvedValueOnce(existing)
+        .mockResolvedValueOnce({ ...existing, status: 'open' });
+
+      await module.FinalizeInvoice(existing.id);
+
+      expect(mockDb.Update).toHaveBeenCalledWith(
+        'Invoices',
+        existing.id,
+        expect.objectContaining({
+          customer_address: address,
+          customer_email: 'contas@rosen.example',
+          customer_name: 'Rosen & Filhos',
+          customer_phone: '+351 22 000 0000',
+          customer_shipping: shipping,
+          customer_tax_exempt: 'reverse',
+          customer_tax_ids: [{ type: 'eu_vat', value: 'PT123456789' }],
+        })
+      );
+    });
+
+    it('should keep the details it has when its customer has been deleted', async () => {
+      const existing = DraftInvoice({ number: 'CUSTOM-0042', amount_due: 0 });
+      customerModule.GetCustomer.mockResolvedValue(null as never);
+      mockDb.Get = jest
+        .fn()
+        .mockResolvedValueOnce(existing)
+        .mockResolvedValueOnce({ ...existing, status: 'open' });
+
+      await module.FinalizeInvoice(existing.id);
+
+      const [, , written] = mockDb.Update.mock.calls[0];
+      for (const field of [
+        'customer_address',
+        'customer_email',
+        'customer_name',
+        'customer_phone',
+        'customer_shipping',
+        'customer_tax_exempt',
+        'customer_tax_ids',
+      ]) {
+        expect(written).not.toHaveProperty(field);
+      }
+    });
+
     it('should create a PaymentIntent and confirmation_secret when amount_due > 0', async () => {
       const existing = DraftInvoice({
         number: null,

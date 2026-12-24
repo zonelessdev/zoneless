@@ -255,13 +255,7 @@ export class InvoiceModule {
         input.custom_fields ?? customer.invoice_settings?.custom_fields ?? null,
       customer: customer.id,
       customer_account: input.customer_account ?? null,
-      customer_address: customer.address,
-      customer_email: customer.email,
-      customer_name: customer.name,
-      customer_phone: customer.phone,
-      customer_shipping: customer.shipping,
-      customer_tax_exempt: customer.tax_exempt,
-      customer_tax_ids: this.SnapshotCustomerTaxIds(customer),
+      ...this.CustomerDetails(customer),
       default_payment_method: input.default_payment_method ?? null,
       default_source: input.default_source ?? null,
       default_tax_rates: [],
@@ -471,8 +465,8 @@ export class InvoiceModule {
   }
 
   /**
-   * Finalize a draft invoice (draft → open).
-   * For charge_automatically invoices with amount_due > 0, creates a
+   * Finalize a draft invoice (draft → open), with the details its customer
+   * has now. For charge_automatically invoices with amount_due > 0, creates a
    * PaymentIntent and default InvoicePayment, and sets confirmation_secret.
    * Emits `invoice.finalized`.
    */
@@ -487,7 +481,12 @@ export class InvoiceModule {
     const now = Now();
     const invoiceNumber =
       previous.number ?? (await this.AllocateInvoiceNumber(previous));
+    // A customer deleted since leaves the details the invoice has.
+    const customer = await this.customerModule.GetCustomer(
+      Present(ExpandableId(previous.customer), 'The customer of the invoice')
+    );
     const updatePayload: Partial<InvoiceType> = {
+      ...(customer && this.CustomerDetails(customer)),
       status: 'open',
       auto_advance:
         validatedInput.auto_advance !== undefined
@@ -1260,6 +1259,33 @@ export class InvoiceModule {
         }) => discount.discount ?? discount.coupon ?? discount.promotion_code
       )
       .filter((id): id is string => !!id);
+  }
+
+  /**
+   * The details of its customer that an invoice has. They follow the
+   * customer until the invoice is finalized, and stay as they were then.
+   */
+  private CustomerDetails(
+    customer: CustomerType
+  ): Pick<
+    InvoiceType,
+    | 'customer_address'
+    | 'customer_email'
+    | 'customer_name'
+    | 'customer_phone'
+    | 'customer_shipping'
+    | 'customer_tax_exempt'
+    | 'customer_tax_ids'
+  > {
+    return {
+      customer_address: customer.address,
+      customer_email: customer.email,
+      customer_name: customer.name,
+      customer_phone: customer.phone,
+      customer_shipping: customer.shipping,
+      customer_tax_exempt: customer.tax_exempt,
+      customer_tax_ids: this.SnapshotCustomerTaxIds(customer),
+    };
   }
 
   private SnapshotCustomerTaxIds(
