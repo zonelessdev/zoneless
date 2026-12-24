@@ -29,16 +29,28 @@ jest.mock('../modules/Database', () => ({
     async Update(_collection: string, id: string, data: object) {
       stored.set(id, { ...stored.get(id), ...data });
     }
+    async Delete(_collection: string, id: string) {
+      stored.delete(id);
+      return { deletedCount: 1 };
+    }
   },
 }));
 
 import { IdempotencyMiddleware } from '../middleware/IdempotencyMiddleware';
+import { NoteChange } from '../middleware/RequestContext';
 
 async function Send(
   account: string,
   key: string,
   body: object,
-  request: { method?: string; path?: string; parameters?: object } = {}
+  request: {
+    method?: string;
+    path?: string;
+    parameters?: object;
+    status?: number;
+    /** Whether the request writes something that stays before it answers. */
+    keeps?: boolean;
+  } = {}
 ) {
   const req = {
     headers: { 'idempotency-key': key },
@@ -71,6 +83,8 @@ async function Send(
       return;
     }
     ranHandler = true;
+    if (request.keeps) NoteChange();
+    res.statusCode = request.status ?? 200;
     res.json(body);
   });
   // Let the lock, the handler and the saved response settle.
@@ -164,6 +178,54 @@ describe('IdempotencyMiddleware', () => {
 
     expect(retry).toEqual({ ranHandler: false, body: { id: 'cus_z_a' } });
   });
+
+  const conflict = {
+    error: {
+      message:
+        'This object cannot be changed right now because another request is changing it. Please try again.',
+      type: 'invalid_request_error',
+      code: 'lock_timeout',
+    },
+  };
+
+  it('carries out a request that is sent again after it lost a write conflict', async () => {
+    await Send('acct_z_a', 'key_1', conflict, { status: 409 });
+
+    const retry = await Send('acct_z_a', 'key_1', { id: 'cus_z_a' });
+
+    expect(retry).toEqual({ ranHandler: true, body: { id: 'cus_z_a' } });
+  });
+
+  it('returns the saved response to a request that kept a write before it lost a write conflict', async () => {
+    await Send('acct_z_a', 'key_1', conflict, { status: 409, keeps: true });
+
+    const retry = await Send('acct_z_a', 'key_1', { id: 'cus_z_a' });
+
+    expect(retry).toEqual({ ranHandler: false, body: conflict });
+  });
+
+  it.each([
+    [500, { error: { message: 'Something went wrong.', type: 'api_error' } }],
+    [
+      409,
+      {
+        error: {
+          message: 'This object already exists.',
+          type: 'invalid_request_error',
+          code: 'resource_already_exists',
+        },
+      },
+    ],
+  ])(
+    'returns the saved response to a request that failed with a %i of another kind',
+    async (status, failure) => {
+      await Send('acct_z_a', 'key_1', failure, { status });
+
+      const retry = await Send('acct_z_a', 'key_1', { id: 'cus_z_a' });
+
+      expect(retry).toEqual({ ranHandler: false, body: failure });
+    }
+  );
 
   it('takes no notice of a key on a request that is not a POST', async () => {
     const read = { method: 'GET', path: '/customers/cus_z_a' };

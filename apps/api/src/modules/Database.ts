@@ -7,6 +7,7 @@ import mongoose, { ClientSession } from 'mongoose';
 import { Logger } from '../utils/Logger';
 import { AssertQueryValue, IsScalar } from '../utils/QueryValue';
 import { QueryParameters, QueryOperators } from '@zoneless/shared-types';
+import { NoteChange } from '../middleware/RequestContext';
 
 /** True for the error of a write that a unique index refused. */
 export function IsDuplicateKey(error: unknown): boolean {
@@ -61,6 +62,23 @@ export class Database {
     data: Record<string, unknown>,
     session?: ClientSession
   ): Promise<boolean> {
+    const inserted = await this.InsertUnnoted(
+      collection,
+      documentId,
+      data,
+      session
+    );
+    if (inserted) this.NoteWrite(session);
+    return inserted;
+  }
+
+  /** Writes a document as `Insert` does, without noting it as a change. */
+  private async InsertUnnoted(
+    collection: string,
+    documentId: string,
+    data: Record<string, unknown>,
+    session?: ClientSession
+  ): Promise<boolean> {
     const model = this.GetModel(collection);
     try {
       await model.create(
@@ -92,6 +110,7 @@ export class Database {
       .findOneAndUpdate({ id: documentId }, data, options)
       .lean()
       .exec();
+    if (result) this.NoteWrite(session);
     return result ? this.StripMongoFields(result as T) : null;
   }
 
@@ -115,6 +134,7 @@ export class Database {
       .findOneAndUpdate(filter, data, options)
       .lean()
       .exec();
+    if (result) this.NoteWrite(session);
     return result ? this.StripMongoFields(result as T) : null;
   }
 
@@ -125,6 +145,7 @@ export class Database {
     const model = this.GetModel(collection);
     const doc = new model(data);
     await doc.save();
+    this.NoteWrite();
     return this.StripMongoFields(doc.toObject() as T);
   }
 
@@ -148,6 +169,7 @@ export class Database {
       .findOneAndUpdate({ id: documentId }, data, options)
       .lean()
       .exec();
+    this.NoteWrite(session);
     return result ? this.StripMongoFields(result as T) : null;
   }
 
@@ -168,6 +190,7 @@ export class Database {
       update.$setOnInsert = setOnInsert;
     }
     await model.updateOne({ id: documentId }, update, { upsert: true }).exec();
+    this.NoteWrite();
   }
 
   /**
@@ -207,6 +230,7 @@ export class Database {
         this.afterCommit.set(session, []);
         return updateFunction(session);
       });
+      this.NoteWrite();
       for (const task of this.afterCommit.get(session) ?? []) {
         // The transaction stands whether or not the task can be done.
         await task().catch((error) =>
@@ -220,6 +244,17 @@ export class Database {
   }
 
   /**
+   * Notes that the request being answered has changed what is stored, so
+   * that it is not carried out again from the start. What a transaction
+   * writes is noted once it is committed.
+   */
+  private NoteWrite(session?: ClientSession): void {
+    if (!session) {
+      NoteChange();
+    }
+  }
+
+  /**
    * Runs a transaction that waits its turn among those of the same name. A
    * transaction is refused when another writes a document it writes, and not
    * when another adds one it did not see, so a rule about what is not there
@@ -229,7 +264,8 @@ export class Database {
     name: string,
     updateFunction: (session: ClientSession) => Promise<T>
   ): Promise<T> {
-    await this.Insert('Locks', name, {});
+    // A lock holds no change of the request, so it is not noted as one.
+    await this.InsertUnnoted('Locks', name, {});
     return this.RunTransaction(async (session) => {
       await this.FindOneAndUpdateByFilter(
         'Locks',
@@ -300,6 +336,7 @@ export class Database {
   ): Promise<{ deletedCount: number }> {
     const model = this.GetModel(collection);
     const result = await model.deleteOne({ id: documentId }).exec();
+    if (result.deletedCount > 0) this.NoteWrite();
     return { deletedCount: result.deletedCount };
   }
 
@@ -335,12 +372,16 @@ export class Database {
       case 'UPDATE':
         if (options.data) {
           const ids = docs.map((doc) => (doc as Record<string, unknown>).id);
-          await model.updateMany({ id: { $in: ids } }, options.data).exec();
+          const result = await model
+            .updateMany({ id: { $in: ids } }, options.data)
+            .exec();
+          if (result.modifiedCount > 0) this.NoteWrite();
         }
         break;
       case 'DELETE': {
         const ids = docs.map((doc) => (doc as Record<string, unknown>).id);
-        await model.deleteMany({ id: { $in: ids } }).exec();
+        const result = await model.deleteMany({ id: { $in: ids } }).exec();
+        if (result.deletedCount > 0) this.NoteWrite();
         break;
       }
       case 'READ':

@@ -21,6 +21,11 @@ export const IDEMPOTENT_REQUESTS_PAGE: DocPage = {
         },
         {
           type: 'paragraph',
+          text: 'A <code>409</code> error with the code <code>lock_timeout</code> is not saved when the request had changed nothing before another request got in its way. Send it again with the same key and it is carried out. If it had already changed something, its result is saved like any other.',
+          html: true,
+        },
+        {
+          type: 'paragraph',
           text: 'A client generates an idempotency key, which is a unique key that the server uses to recognize subsequent retries of the same request. How you create unique keys is up to you, but we suggest using V4 UUIDs, or another random string with enough entropy to avoid collisions.',
         },
         {

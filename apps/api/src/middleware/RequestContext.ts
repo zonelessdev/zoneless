@@ -56,3 +56,28 @@ export function RequestContextMiddleware(
     next();
   });
 }
+
+/** Whether a request has written something that stays. */
+export interface Changes {
+  kept: boolean;
+}
+
+/**
+ * Kept apart from the request context, so that a write begun for the request
+ * before the record was started, such as the count of its usage, is not
+ * counted in it.
+ */
+const changesOfRequest = new AsyncLocalStorage<Changes>();
+
+/** Runs the rest of a request with a record of what it writes that stays. */
+export function RecordChanges(changes: Changes, next: () => void): void {
+  changesOfRequest.run(changes, next);
+}
+
+/** Notes that the request being answered has written something that stays. */
+export function NoteChange(): void {
+  const changes = changesOfRequest.getStore();
+  if (changes) {
+    changes.kept = true;
+  }
+}
