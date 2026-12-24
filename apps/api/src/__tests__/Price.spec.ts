@@ -1,5 +1,5 @@
 import { PriceModule } from '../modules/Price';
-import { Database } from '../modules/Database';
+import { Database, IsDuplicateKey } from '../modules/Database';
 import { EventService } from '../modules/EventService';
 import { Price, QueryOperators } from '@zoneless/shared-types';
 import { ProductModule } from '../modules/Product';
@@ -276,6 +276,77 @@ describe('PriceModule', () => {
         { ...holder, lookup_key: null },
         { previousAttributes: { lookup_key: 'standard_monthly' } }
       );
+    });
+
+    describe('when another request gives the lookup key to a price after it was read', () => {
+      const holder = {
+        id: 'price_z_holder',
+        platform_account: 'acct_z_platform',
+        lookup_key: 'standard_monthly',
+      } as Price;
+      const Create = (transfer_lookup_key?: boolean) =>
+        module.CreatePrice(
+          'acct_z_platform',
+          {
+            currency: 'usdc',
+            product: 'prod_z_1',
+            unit_amount: 2000,
+            lookup_key: 'standard_monthly',
+            ...(transfer_lookup_key && { transfer_lookup_key }),
+          },
+          true
+        );
+
+      beforeEach(() => {
+        jest
+          .mocked(IsDuplicateKey)
+          .mockImplementation(
+            (error) => (error as { code?: number }).code === 11000
+          );
+        mockDb.Query.mockResolvedValueOnce([]).mockResolvedValueOnce([holder]);
+        mockDb.Set.mockRejectedValueOnce({ code: 11000 });
+      });
+
+      it('should refuse it as the check does', async () => {
+        await expect(Create()).rejects.toMatchObject({
+          statusCode: 400,
+          type: 'invalid_request_error',
+          message: expect.stringContaining('price_z_holder'),
+        });
+        expect(mockDb.Set).toHaveBeenCalledTimes(1);
+      });
+
+      it('should take the key from that price too when transfer_lookup_key is set', async () => {
+        const eventService = { Emit: jest.fn() };
+        module = new PriceModule(
+          mockDb,
+          eventService as unknown as EventService,
+          productModule
+        );
+
+        const price = await Create(true);
+
+        const session = expect.anything();
+        expect(mockDb.Update).toHaveBeenCalledWith(
+          'Prices',
+          'price_z_holder',
+          { lookup_key: null },
+          session
+        );
+        expect(mockDb.Set).toHaveBeenLastCalledWith(
+          'Prices',
+          price.id,
+          price,
+          session
+        );
+        expect(eventService.Emit).toHaveBeenCalledTimes(2);
+        expect(eventService.Emit).toHaveBeenCalledWith(
+          'price.updated',
+          'acct_z_platform',
+          { ...holder, lookup_key: null },
+          { previousAttributes: { lookup_key: 'standard_monthly' } }
+        );
+      });
     });
 
     it('should keep a fractional unit_amount_decimal given with a unit_amount', async () => {

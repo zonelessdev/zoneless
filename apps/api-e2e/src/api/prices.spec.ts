@@ -189,3 +189,51 @@ describe('Prices and default prices', () => {
     }
   );
 });
+
+describe('A lookup key that prices ask for at the same moment', () => {
+  let platform: Platform;
+  let productId: string;
+
+  beforeAll(async () => {
+    platform = await CreatePlatform('Lookup Key E2E');
+    const { data: product } = await platform.api.post('/products', {
+      name: 'Almanac',
+    });
+    productId = product.id;
+  });
+
+  it('is given to one price, and the others are refused', async () => {
+    const lookupKey = 'standard_weekly';
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: 5 }, () =>
+        platform.api.post('/prices', {
+          currency: 'usdc',
+          product: productId,
+          unit_amount: 300,
+          lookup_key: lookupKey,
+        })
+      )
+    );
+
+    const refused = outcomes.filter((each) => each.status === 'rejected');
+    expect(refused).toHaveLength(4);
+    for (const { reason } of refused as PromiseRejectedResult[]) {
+      expect(reason).toMatchObject({
+        response: {
+          status: 400,
+          data: {
+            error: {
+              type: 'invalid_request_error',
+              message: expect.stringContaining('already has this lookup key'),
+            },
+          },
+        },
+      });
+    }
+    const { data: prices } = await platform.api.get<{ data: unknown[] }>(
+      `/prices?lookup_keys[]=${lookupKey}`
+    );
+    expect(prices.data).toHaveLength(1);
+  });
+});
