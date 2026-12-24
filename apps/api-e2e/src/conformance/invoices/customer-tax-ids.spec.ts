@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { ConformanceClient, Gap } from '../../support/Conformance';
+import { ConformanceClient } from '../../support/Conformance';
 
 const FIRST = { type: 'us_ein', value: '47-3916825' } as const;
 const LATER = { type: 'us_ein', value: '47-3916826' } as const;
@@ -42,7 +42,7 @@ describe('An invoice of a customer with a tax ID', () => {
     expect(customer_tax_ids).toEqual([FIRST]);
   });
 
-  Gap('is finalized with one the customer was given since', async () => {
+  it('is finalized with one the customer was given since', async () => {
     const { customer, invoice } = await Draft();
     await stripe.customers.createTaxId(customer, LATER);
 

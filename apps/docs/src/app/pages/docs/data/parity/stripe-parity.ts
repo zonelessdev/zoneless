@@ -2029,7 +2029,7 @@ export const STRIPE_PARITY: Parity = {
             {
               subject: 'An invoice of a customer with a tax ID',
               name: 'is finalized with one the customer was given since',
-              state: 'gap',
+              state: 'verified',
               checked: '2026-12-15',
             },
             {
