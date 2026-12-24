@@ -249,6 +249,11 @@ describe('Solana batch payout wallet checks', () => {
         lastValidBlockHeight: 100,
       }),
       getFeeForMessage: jest.fn().mockResolvedValue({ value: 5000 }),
+      // What mainnet asks for now: 329,600 lamports for an account with no
+      // data, and 754,475 for a token account.
+      getMinimumBalanceForRentExemption: jest.fn(
+        async (bytes: number) => (128 + bytes) * 2575
+      ),
     });
     return { solana, getMultipleAccountsInfo };
   }
@@ -303,16 +308,32 @@ describe('Solana batch payout wallet checks', () => {
 
     await expect(Build(solana)).rejects.toMatchObject({
       statusCode: 400,
-      message: expect.stringContaining('needs at least 0.000005 SOL'),
+      message: expect.stringContaining('needs at least 0.0003346 SOL'),
     });
   });
 
-  it('counts the rent for recipient token accounts it must create', async () => {
+  it('rejects when paying the fee would leave the platform wallet below its own deposit', async () => {
+    const { solana } = StubSolana(334_599, 5821);
+
+    await expect(Build(solana)).rejects.toMatchObject({
+      message: expect.stringContaining('needs at least 0.0003346 SOL'),
+    });
+  });
+
+  it('counts the deposit the network asks for each token account it opens', async () => {
     const { solana } = StubSolana(1_000_000, 5821, false);
 
     await expect(Build(solana)).rejects.toMatchObject({
-      message: expect.stringContaining('needs at least 0.00204428 SOL'),
+      message: expect.stringContaining('needs at least 0.001089075 SOL'),
     });
+  });
+
+  it('builds when the wallet can pay the deposit the network asks for a token account', async () => {
+    const { solana } = StubSolana(1_089_075, 5821, false);
+
+    const result = await Build(solana);
+
+    expect(result.recipients_count).toBe(1);
   });
 });
 

@@ -276,9 +276,6 @@ const PREFLIGHT_RETRY_DELAY_MS = 500;
 // Conservative limit to ensure transactions don't exceed size limit.
 export const MAX_BATCH_RECIPIENTS = 10;
 
-/** Rent-exempt deposit for a new token account (165 bytes), paid by the sender. */
-const TOKEN_ACCOUNT_RENT_LAMPORTS = 2_039_280;
-
 /** What the network charges for each signature of a transaction. */
 const SIGNATURE_LAMPORTS = 5000;
 
@@ -627,9 +624,16 @@ export class Solana {
       } SOL)`
     );
 
-    const accountsToCreate = accountInfos.filter((info) => !info).length;
+    // The wallet pays the deposit of each token account it opens, and keeps
+    // its own, as in `CanAfford`: the network refuses a transaction that
+    // leaves it with less, unless it leaves it with nothing.
+    const opens = accountInfos.filter((info) => !info).length;
+    const [walletDeposit, tokenAccountDeposit] = await Promise.all([
+      this.DepositFor([0]),
+      this.DepositFor([ACCOUNT_BYTES.token]),
+    ]);
     const requiredLamports =
-      (fee.value || 0) + accountsToCreate * TOKEN_ACCOUNT_RENT_LAMPORTS;
+      (fee.value || 0) + walletDeposit + opens * tokenAccountDeposit;
     if ((senderInfo?.lamports ?? 0) < requiredLamports) {
       throw AppError.From(
         ERRORS.INVALID_REQUEST,
