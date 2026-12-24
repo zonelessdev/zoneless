@@ -7,6 +7,7 @@ import { ERRORS } from '../utils/Errors';
 import { Logger } from '../utils/Logger';
 import { Now } from '../utils/Timestamp';
 import { Database } from '../modules/Database';
+import { Changes, RecordChanges } from './RequestContext';
 import { IdempotencyKey } from '@zoneless/shared-types';
 
 const db = new Database();
@@ -32,6 +33,12 @@ function HashParameters(req: Request): string {
   return createHash('sha256')
     .update(JSON.stringify(Sorted(req.body ?? {})))
     .digest('hex');
+}
+
+/** Whether a response is the `lock_timeout` of a request that lost a write conflict. */
+function LostWriteConflict(body: unknown): boolean {
+  const { error } = (body ?? {}) as { error?: { code?: unknown } };
+  return error?.code === ERRORS.LOCK_TIMEOUT.code;
 }
 
 /**
@@ -139,12 +146,25 @@ export const IdempotencyMiddleware = AsyncHandler(
     }
 
     // Case 3: New key was just created, proceed with request
+    const changes: Changes = { kept: false };
 
     // --- Response Interception ---
     const originalJson = res.json;
 
     res.json = function (body: unknown): Response {
       res.json = originalJson;
+
+      // A request that lost a write conflict is asked to be sent again. If it
+      // kept nothing before it lost, its answer is not saved, and the next
+      // request with the key is carried out.
+      // It is answered once the key is gone, so that the request sent again
+      // is carried out, not refused as one still running.
+      if (LostWriteConflict(body) && !changes.kept) {
+        db.Delete(IDEMPOTENCY_COLLECTION, id)
+          .catch((err) => Logger.error('Failed to remove idempotency key', err))
+          .finally(() => originalJson.call(res, body));
+        return res;
+      }
 
       const updateData: Partial<IdempotencyKey> = {
         status: 'completed',
@@ -161,6 +181,6 @@ export const IdempotencyMiddleware = AsyncHandler(
       return originalJson.call(this, body);
     };
 
-    next();
+    RecordChanges(changes, next);
   }
 );
