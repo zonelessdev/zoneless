@@ -5,6 +5,7 @@ import {
   FormatBuyerMoney,
   FormatCompactMoney,
   FormatMoney,
+  ParseMoney,
 } from './money';
 
 describe('FormatMoney', () => {
@@ -45,6 +46,35 @@ describe('CentsToDecimal', () => {
   it('writes cents as a number with two decimals and no separator', () => {
     expect(CentsToDecimal(123456)).toBe('1234.56');
     expect(CentsToDecimal(null)).toBe('0.00');
+  });
+});
+
+describe('ParseMoney', () => {
+  it.each([
+    ['12', 1200],
+    ['12.50', 1250],
+    ['12.', 1200],
+    ['.5', 50],
+    [' 12.50 ', 1250],
+    ['1,250', 125000],
+    ['$1,234.5', 123450],
+    ['1,000,000.00', 100000000],
+  ])('reads %s as %s cents', (typed, cents) => {
+    expect(ParseMoney(typed)).toBe(cents);
+  });
+
+  it.each([
+    '12,50',
+    '0,99',
+    '1.234,56',
+    '1,2345',
+    '1.2.3',
+    '-5',
+    'abc',
+    '.',
+    '',
+  ])('does not take "%s" for an amount', (typed) => {
+    expect(ParseMoney(typed)).toBe(0);
   });
 });
 

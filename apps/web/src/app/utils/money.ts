@@ -43,8 +43,15 @@ export function CentsToDollars(cents: number | null | undefined): number {
   return (cents ?? 0) / 100;
 }
 
-/** An amount as a person typed it, such as `$1,234.5`, in cents, or 0. */
+/** What a person may type: commas only between thousands, as in `$1,234.5`. */
+const TYPED_AMOUNT = /^\$?(\d{1,3}(,\d{3})+|\d*)(\.\d*)?$/;
+
+/**
+ * An amount as a person typed it, such as `$1,234.5`, in cents, or 0. A decimal
+ * comma, as in `12,50`, gives 0, so that it is not taken for `1250`.
+ */
 export function ParseMoney(typed: string): number {
+  if (!TYPED_AMOUNT.test(typed.trim())) return 0;
   const dollars = Number.parseFloat(typed.replace(/[^0-9.]/g, ''));
   return Number.isNaN(dollars) ? 0 : DollarsToCents(dollars);
 }
